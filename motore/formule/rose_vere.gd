@@ -91,7 +91,7 @@ static func real_roster(rows: Array, seme: String, opt: Dictionary, prec: Callab
 	for o in lista:
 		if o["age"] != 0:
 			eta.append(o["age"])
-	eta.sort()
+	eta = Js.ordina_stabile(eta, func(a: Variant, b: Variant) -> float: return float(a) - float(b))
 	var min_rosa: int = opt["min"]
 	var flavor: String = str(opt.get("flavor", ""))
 	# GIOCATORI INVENTATI: solo se il roster vero non arriva al minimo; coerenti con i compagni (eta' di un compagno piu' o meno uno, livello da riserva)
@@ -104,7 +104,7 @@ static func real_roster(rows: Array, seme: String, opt: Dictionary, prec: Callab
 		var tots: Array = []
 		for o in lista:
 			tots.append(o["a"] + o["g"])
-		tots.sort()
+		tots = Js.ordina_stabile(tots, func(a: Variant, b: Variant) -> float: return float(a) - float(b))
 		var lo: int = tots[0] if tots.size() > 0 else 4
 		var mid: int = tots[tots.size() >> 1] if tots.size() > 0 else 10
 		while lista.size() < min_rosa:
@@ -151,7 +151,7 @@ static func real_roster(rows: Array, seme: String, opt: Dictionary, prec: Callab
 		var pc: Variant = null
 		if not o["gen"] and prec.is_valid():
 			pc = prec.call(full, age)
-		var gp: float = real_gap(age, h if pc == null else Precocita.mescola(pc, h))
+		var gp: float = real_gap(age, h if pc == null else MescolaPrecocita.mescola(pc, h))
 		var disp: String = _sn(o)
 		if cnt[disp] > 1:
 			disp = _sn(o) + " " + _primo(o)[0] + "."

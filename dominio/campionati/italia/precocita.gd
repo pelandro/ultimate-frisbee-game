@@ -6,7 +6,7 @@ extends RefCounted
 ## Livello «dominio»: costruisce la mappa chiamando RoseVere (motore), che a sua volta riceve questa funzione come parametro.
 
 const PREC_AGE: int = 23
-const PREC_W: float = 0.7
+const PREC_W: float = MescolaPrecocita.PREC_W
 
 static var _mappa: Variant = null   # null = non ancora costruita; {} = in costruzione (le rose di prova usano la fascia a caso)
 
@@ -47,13 +47,6 @@ static func valore(full: String, age: int) -> Variant:
 	return (_mappa as Dictionary).get("%s|%d" % [full, age])
 
 
-## PWA: precMix(p, h). Mescola precocita' e caso e riporta il risultato a una distribuzione uniforme.
+## PWA: precMix(p, h): la formula sta nel motore (MescolaPrecocita), perche' la generazione delle rose vere la usa.
 static func mescola(p: float, h: float) -> float:
-	var a: float = PREC_W
-	var b: float = 1 - PREC_W
-	var x: float = a * p + b * h
-	if x < b:
-		return x * x / (2 * a * b)
-	if x <= a:
-		return (x - b / 2) / a
-	return 1 - (1 - x) * (1 - x) / (2 * a * b)
+	return MescolaPrecocita.mescola(p, h)
