@@ -47,9 +47,20 @@
         "motore/formule/",
         "dati/",
         "tests/parita/test_formule.gd",
-        "tests/riferimenti/formule.json"
+        "tests/riferimenti/formule.json",
+        "dati/json/italia.json"
       ],
       "collegate": []
+    },
+    "campionati": {
+      "percorsi": [
+        "dominio/campionati/",
+        "tests/parita/test_rose_club.gd",
+        "tests/riferimenti/rose_"
+      ],
+      "collegate": [
+        "formule"
+      ]
     }
   },
   "tutto": [

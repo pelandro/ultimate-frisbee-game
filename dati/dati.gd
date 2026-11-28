@@ -25,6 +25,11 @@ static func generazione() -> Dictionary:
 	return tabella("generazione")
 
 
+## Campionato italiano: serie (club per serie), team (serie, rank, power), real (rose vere, gia' unite alla revisione Overall 2026).
+static func italia() -> Dictionary:
+	return tabella("italia")
+
+
 static func decodifica(x: Variant) -> Variant:
 	if x is String and (x as String).begins_with("f:"):
 		return da_bit(x.substr(2))

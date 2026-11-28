@@ -1,0 +1,64 @@
+class_name StatisticheDaOverall
+extends RefCounted
+## Statistiche di un giocatore con l'Overall voluto, esatto: il ruolo da' il profilo (handler = lanci, cutter = fisico, defender = difesa e agilita'),
+## che a livelli alti si appiattisce; si cerca per bisezione la media che da' proprio quell'Overall. Il rumore usa il generatore del giocatore.
+## PWA: UT_OFF, utStats, statsLineaDifesa (10-sim/22-statistiche-da-overall.js).
+
+const UT_OFF: Dictionary = {
+	"D": {"lan": -8, "buc": -9, "spa": -9, "vis": 1, "dif": 13, "sal": 6, "sca": 5, "tuf": 8, "vel": 6, "res": 5, "pre": -3, "agi": 6},
+	"H": {"lan": 8, "buc": 8, "spa": 8, "vis": 5, "dif": -7, "sal": -7, "sca": -7, "tuf": -7, "vel": -7, "res": -7, "pre": -2, "agi": -5},
+	"C": {"lan": -9, "buc": -9, "spa": -9, "vis": -3, "dif": 7, "sal": 7, "sca": 7, "tuf": 7, "vel": 7, "res": 7, "pre": 6, "agi": 7},
+}
+
+
+static func _mk(b: float, off: Dictionary, sc: float, rumore: Dictionary) -> Dictionary:
+	var st: Dictionary = {}
+	for k in Overall.KEYS:
+		st[k] = int(clampf(Js.arrotonda(b + off[k] * sc + rumore[k]), 25, 99))
+	return st
+
+
+## PWA: utStats(role, ovr, rng)
+static func ut_stats(ruolo: String, ovr: float, rng: Rng) -> Dictionary:
+	var sc: float = maxf(0.2, 1.0 - (ovr - 60.0) / 45.0) if ovr >= 60 else 1.0
+	var off: Dictionary = UT_OFF[ruolo]
+	var rumore: Dictionary = {}
+	for k in Overall.KEYS:
+		rumore[k] = (rng.prossimo() - 0.5) * 8
+	var lo: float = 0.0
+	var hi: float = 150.0
+	var rr: String = "H" if ruolo == "H" else "C"   # il valore della carta e' l'Overall nel ruolo, non la media di tutte le statistiche
+	for i in 26:
+		var mid: float = (lo + hi) / 2
+		var st: Dictionary = _mk(mid, off, sc, rumore)
+		if Overall.ovr_x({"s": st, "r": rr}) < ovr:
+			lo = mid
+		else:
+			hi = mid
+	return _mk((lo + hi) / 2, off, sc, rumore)
+
+
+static func _miglior_lancio(st: Dictionary, discendente: bool) -> String:
+	var ks: Array = Js.ordina_stabile(["lan", "buc", "spa"], func(a: String, b: String) -> float: return (st[b] - st[a]) if discendente else (st[a] - st[b]))
+	return ks[0]
+
+
+## PWA: statsLineaDifesa(st, ovr). Handler che gioca soprattutto nella linea di difesa: stesso Overall, ma piu' difesa, agilita' e velocita'. Modifica st.
+static func stats_linea_difesa(st: Dictionary, ovr: float) -> Dictionary:
+	var target: float = ovr - 1.2
+	var i: int = 0
+	while i < 40 and Overall.rate(st, "D") < target:
+		for k in ["dif", "agi", "vel", "tuf", "sca"]:
+			st[k] = mini(99, st[k] + 1)
+		var g: int = 0
+		while g < 40 and Overall.rate(st, "H") > ovr + 0.4:
+			var k2: String = _miglior_lancio(st, true)
+			st[k2] = maxi(25, st[k2] - 1)
+			g += 1
+		i += 1
+	var g2: int = 0
+	while g2 < 40 and Overall.rate(st, "H") < ovr - 0.4:
+		var k3: String = _miglior_lancio(st, false)
+		st[k3] = mini(99, st[k3] + 1)
+		g2 += 1
+	return st

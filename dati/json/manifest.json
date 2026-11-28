@@ -1,5 +1,5 @@
 {
- "DATI_V": 1,
+ "DATI_V": 2,
  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
  "tabelle": {
   "generazione": {
@@ -8,6 +8,14 @@
     "capelli": 14,
     "pelle": 7,
     "aspetti": 48
+   }
+  },
+  "italia": {
+   "voci": {
+    "serie": 3,
+    "nomi_serie": 25,
+    "team": 46,
+    "real": 46
    }
   }
  }
