@@ -209,7 +209,7 @@ function dangerMark(atk,def){
   const thr=a=>a.m.g*3+a.m.cut+a.m.pre+a.m.sal*0.5;let ta=null,tv=2.5;
   for(const a of atk){if(a===G.holder)continue;const v=thr(a);if(v>tv){tv=v;ta=a;}}
   if(!ta)return;
-  const best=def.filter(q=>!(G.holder&&q.mark===G.holder)).sort((x,y)=>(y.s.dif*0.6+y.s.vel*0.4)-(x.s.dif*0.6+x.s.vel*0.4))[0],cur=def.find(q=>q.mark===ta);
+  const best=def.filter(q=>!(G.holder&&q.mark===G.holder)).sort((x,y)=>(athStat(y,'dif')*0.6+y.s.vel*0.4)-(athStat(x,'dif')*0.6+x.s.vel*0.4))[0],cur=def.find(q=>q.mark===ta);
   if(!best||!cur||best===cur)return;
   cur.mark=best.mark;best.mark=ta;G.st.dm[dT]++;
 }

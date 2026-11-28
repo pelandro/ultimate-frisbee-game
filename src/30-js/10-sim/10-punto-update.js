@@ -23,7 +23,7 @@ function defEvt(f){
   G.diveCool=DEF_EVT_COOL;return true;
 }
 const DIVE_BONUS={green:0.22,yellow:0.06,red:-0.15};
-const drOf=p=>3+2.4*clamp((p.s.tuf-40)/60,0,1);   // quanto oltre la portata ci si puo' tuffare: da 3 m (Tuffo 40) a 5,4 m (Tuffo 100)
+const drOf=p=>3+2.4*clamp((athStat(p,'tuf')-40)/60,0,1);   // quanto oltre la portata ci si puo' tuffare: da 3 m (Tuffo 40) a 5,4 m (Tuffo 100)
 // difficolta' della partita veloce: 0 facile (com'era), 1 medio, 2 difficile. Agisce solo sulla squadra avversaria (team 1) e non sulle statistiche
 // smart = quanto legge mismatch, marcature e probabilita' dei lanci; poach = aiuti lontano dal disco; react = ritardo di reazione sul lancio;
 // adapt = quanto si adatta a cio' che ripeti; sw = cambi di marcatura quando un difensore e' battuto

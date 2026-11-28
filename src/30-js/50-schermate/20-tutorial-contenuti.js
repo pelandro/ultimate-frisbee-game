@@ -28,7 +28,7 @@ tip:`I Primi passi si aprono nella tua prima partita. Puoi fare le prove al tuo 
 `Le <b>Impostazioni</b> (menu iniziale, in «Altro», e pausa) hanno quattro schede: Partita, Comandi, Schermo e audio, Avanzate.`],
 tip:`Sul telefono si gioca in orizzontale: se lo tieni in verticale il gioco si gira da solo.`},
 {id:'ini-primi',t:'Imparare giocando',w:'Prime partite',b:[
-`Nella prima partita trovi 15 Primi passi. Leggi a gioco fermo, poi segui la barra sotto il campo.`,
+`Nella prima partita trovi 16 Primi passi. Leggi a gioco fermo, poi segui la barra sotto il campo.`,
 [`Se sbagli, riprovi senza subire mete. Per le prove difensive guidi tu un difensore. Alla fine riparte la partita con le tue impostazioni.`,
 `Puoi saltare una prova o uscire dal tutorial. Per rifarlo, spegni e riaccendi i Suggerimenti in Impostazioni › Partita.`]],
 tip:`Una Partita veloce in Facile è il posto migliore per imparare a mirare un huck o un lancio alto.`}
@@ -67,7 +67,7 @@ tip:`Isola il tuo cutter più veloce contro il marcatore più lento: è il modo 
 tip:`Gli avversari sfiniti hanno una goccia di sudore: cerca il duello con loro. Uno scatto sprecato stanca per il resto della meta.`},
 {id:'att-stall',t:'Stall, vento e momenti decisivi',b:[
 `Quando un difensore ti marca parte lo <b>stall</b>: lo vedi in alto («Stall 3») e, da 6, sopra chi ha il disco. A 9 c’è l’<b>ULTIMO LANCIO</b>, a 10 perdi il disco. Passa subito, anche corto, o chiama il <b>timeout</b>.`,
-[`<b>Serie</b>: tanti lanci riusciti di fila (alone rosso) migliorano i lanci; due errori di fila (alone azzurro) li peggiorano.`,
+[`<b>Serie di lancio</b>. Dopo 8 passaggi riusciti di fila lanci meglio. Dopo 2 errori di fila lanci peggio. Due passaggi riusciti di fila chiudono la serie negativa. Vedi una stella sotto i piedi, anche in corsa. Arancione per la serie positiva, azzurra per quella negativa.`,
 `A inizio meta compare <b>MATCH POINT</b> se una squadra è a una meta dalla vittoria, <b>UNIVERSE POINT</b> se lo sono entrambe.`,
 `<b>Vento</b> (in alto a destra): con il vento alle spalle si lancia più lungo, controvento meno; a ogni meta si cambia campo. <b>Pioggia e neve</b> rendono prese e lanci più difficili. Si spengono da Impostazioni › Partita › Meteo.`]],
 tip:`Con lo stall alto non cercare il lancio perfetto: uno scarico corto vale più di un huck forzato.`}
@@ -87,6 +87,7 @@ tip:`Contro chi spara tanti huck scegli il contenimento; contro chi gioca corto,
 [`<b>Handblock</b>: in difesa manuale compare sul marcatore un <b>cerchio che si stringe</b>: premi il pulsante a destra quando arriva sull’anello interno. Verde = giusto, giallo = discreto, rosso = sbagliato. Si blocca più facilmente nel <b>cono rosso</b>, il lato che chiude.`,
 `<b>Tuffo</b>: se un difensore è a distanza di tuffo, il gioco va al <b>rallentatore</b>: tocca quando il cerchio arriva sull’anello interno.`,
 `<b>Intercetto</b>: un difensore può prendere il disco in volo se gli passa a portata. I lanci alti lo scavalcano.`,
+`<b>Serie atletica</b>. Tre difese, tre tuffi o tre prese in salto accendono la scia arancione. Ogni tipo conta a sé. Difesa, Tuffo e Salto migliorano per cinque mete, compresa quella in corso.`,
 `<b>Callahan</b>: se un tuo difensore intercetta nella meta che attacchi tu, segna lui.`]],
 tip:`Non premere a caso: nell’handblock conta il tempismo, il verde vale moltissimo.`},
 {id:'sch-menu',t:'Gli schemi',w:'In partita › Schemi (a inizio meta)',b:[

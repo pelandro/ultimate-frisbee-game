@@ -25,52 +25,85 @@
   <!-- quattro schede piatte: prima c'erano interruttori travestiti da pagine e le dimensioni dell'interfaccia stavano sotto Comandi › Pulsanti › Dimensioni -->
   <div class="seg stabs" id="sTabs" role="tablist" aria-label="Sezioni delle impostazioni"><button type="button" class="sg" role="tab" id="sTabGame" data-p="game">Partita</button><button type="button" class="sg" role="tab" id="sTabCtl" data-p="ctl">Comandi</button><button type="button" class="sg" role="tab" id="sTabScr" data-p="scr">Schermo e audio</button><button type="button" class="sg" role="tab" id="sGoDiag" data-p="adv">Avanzate</button></div>
   <section class="spane" data-p="game" role="tabpanel" aria-labelledby="sTabGame">
-    <div class="srow"><label>Lingua</label><div class="seg" id="sLangSeg"></div></div>
-    <div class="srow"><label>Difesa <small id="sDefS"></small></label><div class="seg" id="sDefSeg"></div></div>
-    <div class="swl">
-      <button class="swr" id="sWind" type="button" role="switch" aria-checked="false"><span><strong>Meteo</strong><small id="sWindS"></small></span><i class="sw" aria-hidden="true"></i></button>
-      <button class="swr" id="sCine" type="button" role="switch" aria-checked="false"><span><strong>Salti, tuffi e replay</strong><small id="sCineS"></small></span><i class="sw" aria-hidden="true"></i></button>
-      <button class="swr" id="sTips" type="button" role="switch" aria-checked="false"><span><strong>Suggerimenti</strong><small id="sTipsS"></small></span><i class="sw" aria-hidden="true"></i></button>
-      <button class="swr" id="sStat" type="button" role="switch" aria-checked="false"><span><strong>Statistiche anonime</strong><small id="sStatS"></small></span><i class="sw" aria-hidden="true"></i></button>
+    <div class="sblocks">
+      <div class="scard">
+        <h3 class="sgh">Controllo</h3>
+        <div class="srow"><label>Lingua</label><div class="seg" id="sLangSeg"></div></div>
+        <div class="srow"><label>Difesa <small id="sDefS"></small></label><div class="seg" id="sDefSeg"></div></div>
+      </div>
+      <div class="scard">
+        <h3 class="sgh">Esperienza di gioco</h3>
+        <div class="swl">
+          <button class="swr" id="sWind" type="button" role="switch" aria-checked="false"><span><strong>Meteo</strong><small id="sWindS"></small></span><i class="sw" aria-hidden="true"></i></button>
+          <button class="swr" id="sCine" type="button" role="switch" aria-checked="false"><span><strong>Salti, tuffi e replay</strong><small id="sCineS"></small></span><i class="sw" aria-hidden="true"></i></button>
+          <button class="swr" id="sTips" type="button" role="switch" aria-checked="false"><span><strong>Suggerimenti</strong><small id="sTipsS"></small></span><i class="sw" aria-hidden="true"></i></button>
+        </div>
+      </div>
     </div>
   </section>
   <section class="spane hidden" data-p="ctl" role="tabpanel" aria-labelledby="sTabCtl">
-    <h3 class="sgh">Lancio con il dito</h3>
-    <div class="sgrid" id="sCharge">
-      <div class="scol">
-      <div class="srow"><label>Sensibilità del trascinamento <small>più è alta, meno devi trascinare il dito per lanciare lontano</small></label><div class="seg" id="sDs"></div></div>
-      <h3 class="sgh">Tastiera e controller</h3>
-      <div class="srow"><label>Velocità di carica <small>quanto si carica in fretta all’inizio tenendo premuto</small></label><div class="seg" id="sSpd"></div></div>
-      <div class="srow"><label>Rallentamento <small>quanto rallenta la carica sulle distanze lunghe: più è alto, più rallenta</small></label><div class="seg" id="sSlow"></div></div>
-      <p class="qp" id="sPrev"></p>
+    <div class="sblocks">
+      <div class="sstack">
+        <div class="scard">
+          <h3 class="sgh">Lancio con il dito</h3>
+          <div class="srow"><label>Sensibilità del trascinamento <small>Aumentala per lanciare lontano con un gesto più corto.</small></label><div class="seg" id="sDs"></div></div>
+        </div>
+        <div class="scard">
+          <h3 class="sgh">Pulsanti di gioco</h3>
+          <div class="srow"><label>Dimensione <small>Handblock, tuffo e scatto: compaiono in difesa e sui lanci lunghi</small></label><div class="seg" id="sBsz"></div></div>
+          <div class="sprevb">
+            <span class="tbtn red"></span>
+            <span class="tbtn red"></span>
+            <span class="tbtn"></span>
+            <div class="spos"><button class="sec" id="sGoPos" type="button">Sposta i pulsanti</button><small id="sSumP"></small></div>
+          </div>
+        </div>
       </div>
-      <div class="stest"><button id="sTest" class="tbtn" type="button" aria-label="Prova il caricamento"><svg class="ia" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16h23M19 8l8 8-8 8"/></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="rb" cx="50" cy="50" r="44"/><circle class="rf" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg></button><div class="sd" id="sDist">Prova</div><p class="qp">Tieni premuto</p></div>
-    </div>
-    <h3 class="sgh">Pulsanti di gioco</h3>
-    <div class="srow"><label>Dimensione <small>Handblock, tuffo e scatto: compaiono in difesa e sui lanci lunghi</small></label><div class="seg" id="sBsz"></div></div>
-    <div class="sprevb">
-      <span class="tbtn red"></span>
-      <span class="tbtn red"></span>
-      <span class="tbtn"></span>
-      <div class="spos"><button class="sec" id="sGoPos" type="button">Sposta i pulsanti</button><small id="sSumP"></small></div>
+      <div class="scard">
+        <h3 class="sgh">Tastiera e controller</h3>
+        <div class="srow"><label>Velocità di carica <small>Regola la velocità all’inizio della carica.</small></label><div class="seg" id="sSpd"></div></div>
+        <div class="srow"><label>Rallentamento <small>Regola quanto rallenta sulle distanze lunghe.</small></label><div class="seg" id="sSlow"></div></div>
+        <div class="stest"><button id="sTest" class="tbtn" type="button" aria-label="Prova il caricamento"><svg class="ia" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16h23M19 8l8 8-8 8"/></svg><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="rb" cx="50" cy="50" r="44"/><circle class="rf" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg></button><div class="sd" id="sDist">Prova</div><p class="qp">Tieni premuto</p></div>
+        <p class="qp" id="sPrev"></p>
+      </div>
     </div>
   </section>
   <section class="spane hidden" data-p="scr" role="tabpanel" aria-labelledby="sTabScr">
-    <div class="srow"><label>Dimensione dell’interfaccia <small>Menu, pannelli e testi si adattano da soli allo schermo (telefono, iPad, computer): da qui puoi rimpicciolirli o ingrandirli</small></label><div class="seg" id="sUz"></div></div>
-    <div class="srow"><label>Colonna della carriera <small>Il menu con Partita, Squadra, Allena, Mercato, Lega e Società. Automatica: dal lato opposto all’isola dinamica o al notch dell’iPhone (sugli altri schermi a sinistra)</small></label><div class="seg" id="sRl"></div></div>
-    <div class="swl">
-      <button class="swr" id="sSnd" type="button" role="switch" aria-checked="false"><span><strong>Musica</strong><small id="sSndS"></small></span><i class="sw" aria-hidden="true"></i></button>
-      <button class="swr" id="sFx" type="button" role="switch" aria-checked="false"><span><strong>Effetti sonori</strong><small id="sFxS"></small></span><i class="sw" aria-hidden="true"></i></button>
-      <button class="swr" id="sRot" type="button" role="switch" aria-checked="false"><span><strong>Rotazione automatica</strong><small id="sRotS"></small></span><i class="sw" aria-hidden="true"></i></button>
-      <button class="swr" id="sFs" type="button" role="switch" aria-checked="false"><span><strong>Schermo intero</strong><small id="hFs">Usa tutto lo schermo</small></span><i class="sw" aria-hidden="true"></i></button>
+    <div class="sblocks">
+      <div class="scard">
+        <h3 class="sgh">Schermo</h3>
+        <div class="srow"><label>Dimensione dell’interfaccia <small>Ingrandisci o riduci menu, pannelli e testi.</small></label><div class="seg" id="sUz"></div></div>
+        <div class="srow"><label>Colonna della carriera <small>Scegli il lato del menu. In automatico si adatta al ritaglio dello schermo.</small></label><div class="seg" id="sRl"></div></div>
+        <div class="swl">
+          <button class="swr" id="sRot" type="button" role="switch" aria-checked="false"><span><strong>Rotazione automatica</strong><small id="sRotS"></small></span><i class="sw" aria-hidden="true"></i></button>
+          <button class="swr" id="sFs" type="button" role="switch" aria-checked="false"><span><strong>Schermo intero</strong><small id="hFs">Usa tutto lo schermo</small></span><i class="sw" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div class="scard">
+        <h3 class="sgh">Audio</h3>
+        <div class="swl">
+          <button class="swr" id="sSnd" type="button" role="switch" aria-checked="false"><span><strong>Musica</strong><small id="sSndS"></small></span><i class="sw" aria-hidden="true"></i></button>
+          <button class="swr" id="sFx" type="button" role="switch" aria-checked="false"><span><strong>Effetti sonori</strong><small id="sFxS"></small></span><i class="sw" aria-hidden="true"></i></button>
+        </div>
+      </div>
     </div>
   </section>
   <section class="spane hidden" data-p="adv" role="tabpanel" aria-labelledby="sGoDiag">
-    <h3 class="sgh">Diagnostica</h3>
-    <div id="sDiag">
-    <p class="note" style="margin:0 0 8px">Fa giocare al gioco partite computer contro computer e controlla che tutto funzioni. Il test rapido dura circa mezzo minuto, quello completo qualche minuto, e la pagina resta ferma. La carriera non viene toccata.</p>
-    <div class="schrow"><button type="button" class="go" id="dgQuick">Test rapido</button><button type="button" class="sec" id="dgFull">Test completo</button><button type="button" class="sec" id="dgCar">Test carriera</button><button type="button" class="sec" id="dgUs">Test USA</button><button type="button" class="sec" id="dgLn">Test leghe europee</button><span class="note" id="dgState" style="margin:0"></span></div>
-    <div id="dgOut" style="margin-top:8px"></div>
+    <div class="sblocks">
+      <div class="scard">
+        <h3 class="sgh">Diagnostica</h3>
+        <div id="sDiag">
+          <p class="note" style="margin:0 0 8px">Avvia le prove del gioco. La pagina resta ferma finché finiscono.</p>
+          <div class="schrow"><button type="button" class="go" id="dgQuick">Test rapido</button><button type="button" class="sec" id="dgFull">Test completo</button><button type="button" class="sec" id="dgCar">Test carriera</button><button type="button" class="sec" id="dgUs">Test USA</button><button type="button" class="sec" id="dgLn">Test leghe europee</button><span class="note" id="dgState" style="margin:0"></span></div>
+          <div id="dgOut" style="margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="scard">
+        <h3 class="sgh">Privacy</h3>
+        <div class="swl">
+          <button class="swr" id="sStat" type="button" role="switch" aria-checked="false"><span><strong>Statistiche anonime</strong><small id="sStatS"></small></span><i class="sw" aria-hidden="true"></i></button>
+        </div>
+      </div>
     </div>
   </section>
 </div></div>
