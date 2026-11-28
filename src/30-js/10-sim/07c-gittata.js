@@ -19,7 +19,7 @@ function trustOf(c,th){
 function reachSeen(c,th){return lerp(throwComf(th),throwMax(th),trustOf(c,th));}
 // quanto in profondita' (m davanti al disco) il cutter e' disposto a spingersi: il minimo tra la sua corsa e cio' che il lanciatore puo' servire
 function deepRun(c,th){
-  const speedy=(c.s.vel+c.s.sal)/2,run=28+speedy*0.45;
+  const speedy=(c.s.vel+athStat(c,'sal'))/2,run=28+speedy*0.45;
   return th&&th.s?Math.max(14,Math.min(run,reachSeen(c,th)-3)):Math.min(run,40);
 }
 // peso della probabilita' di tagliare lungo: lanciatore che non spara = quasi nessuno parte, lanciatore e intesa da tutto campo = partono di piu'

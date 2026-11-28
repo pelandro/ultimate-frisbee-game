@@ -9,7 +9,7 @@ function closedness(th,vx,vy){
 function throwInfo(th,vx,vy,dist){
   const sparo=dist>=SPARO_D,m=streakMod(th),base=(sparo?th.s.spa:th.s.lan)+m,c=closedness(th,vx,vy);
   let skill=base*(1-0.65*c)+(th.s.buc+m)*0.65*c;
-  if(c>0&&G.marker)skill-=(8+(G.marker.s.dif-60)*0.1)*c*(hasT(th,'break')?0.5:1);
+  if(c>0&&G.marker)skill-=(8+(athStat(G.marker,'dif')-60)*0.1)*c*(hasT(th,'break')?0.5:1);
   skill-=Math.max(0,G.stallT-6)*2.2*(hasT(th,'general')?0.55:1);
   if(G.edge&&G.edge.t>0&&th.t===G.edge.rec)skill+=G.edge.thr;   // il pull appena tirato pesa sui primi lanci di chi riceve (PULL_EDGE)
   skill=clamp(skill,20,99);
@@ -138,7 +138,7 @@ function laneBlock(th,tx,ty,f){   // f = volo o progetto del lancio (con la sua 
   let best=null,bp=0;
   for(const q of T[1-th.t]){
     if(hyp(q.x-ox,q.y-oy)<2.5||hyp(q.x-tx,q.y-ty)<2.5)continue;
-    const fd=0.55+0.5*clamp((q.s.dif-40)/60,0,1);   // più Difesa, più intercetti
+    const fd=0.55+0.5*clamp((athStat(q,'dif')-40)/60,0,1);   // più Difesa, più intercetti
     const dd=f?pathDist(q,f):segDist(q.x,q.y,ox,oy,tx,ty);
     const pr=0.36*lk*(zone?ZONE_LANE_K:1)*fd*clamp(1-dd/(zone?ZONE_LANE_W:1.4),0,1);
     if(pr>bp){bp=pr;best=q;}
@@ -166,7 +166,7 @@ const HAMMER_HB=0.5,HAMMER_SIG=1.6;
 const hbColor=q=>q>=0.6?'green':(q>=0.25?'yellow':'red');
 const hbSkill=th=>th.s.buc+streakMod(th);   // il lanciatore si libera del marcatore con il Buco
 const hbCurve=(a,c)=>{c=clamp(c,0,1);return c<=0.5?lerp(a[0],a[1],c/0.5):lerp(a[1],a[2],(c-0.5)/0.5);};
-const hbRel=(th,mk)=>clamp(1+0.02*(mk.s.dif-hbSkill(th)),0.3,2);   // +20 di Difesa sul Buco = +40% di probabilita', -20 = -40%
+const hbRel=(th,mk)=>clamp(1+0.02*(athStat(mk,'dif')-hbSkill(th)),0.3,2);   // +20 di Difesa sul Buco = +40% di probabilita', -20 = -40%
 function hbProb(th,info,mk,ha){
   if(mk.t===1||G.auto||G.skip||!defMan())return clamp(hbCurve(HB_AI,info.c)*hbRel(th,mk)*AIK(mk.t).hb*HB_K,0,0.9);   // marcatore avversario, prova automatica o difesa automatica: decidono le statistiche
   if(!ha)return 0;                                                               // il tuo marcatore senza tocco: 0%
@@ -196,14 +196,14 @@ function doThrow(th,ax,ay,intended,style,exec){
   giveGo(th,dl);   // passaggio corto: chi lancia riparte per ricevere di nuovo
   HOOKS.vibe(14);HOOKS.sfx('throw',dl,sp.hi);
 }
-/* ---- streak: serie positiva (oltre 10 lanci riusciti di fila) e negativa (2 errori di fila) ---- */
+/* ---- streak: serie positiva (8 lanci riusciti di fila) e negativa (2 errori di fila) ---- */
 const streakMod=p=>p.hot?5:(p.cold?-5:0);
 function registerThrow(p,ok,cat){
   if(cat&&p.m)p.m[cat][ok?0:1]++;
   if(ok){
     p.run++;p.miss=0;
     if(p.cold&&p.run>=2)p.cold=false;          // due lanci riusciti: torna normale
-    else if(!p.cold&&p.run>10)p.hot=true;      // serie positiva
+    else if(!p.cold&&p.run>=8)p.hot=true;      // serie positiva
   }else{
     p.hot=false;p.run=0;p.miss++;
     if(p.miss>=2)p.cold=true;                  // serie negativa
@@ -211,7 +211,7 @@ function registerThrow(p,ok,cat){
 }
 // finestra per l'handblock: quando difendi e l'avversario sta per lanciare, il marcatore ha un cerchio che si stringe; il tocco giusto lo fa tentare
 // durata del cerchio: piu' e' bravo il lanciatore (Buco) piu' va veloce, piu' e' alta la Difesa del marcatore piu' va piano
-const hbDur=(h,mk)=>clamp(0.85+(mk.s.dif-hbSkill(h))*0.0102,0.5,1.3);
+const hbDur=(h,mk)=>clamp(0.85+(athStat(mk,'dif')-hbSkill(h))*0.0102,0.5,1.3);
 function hbWindow(){
   const h=G.holder,mk=G.marker;
   if(G.mode!=='play'||G.flight||G.walk||!h||h.t!==1||!mk||mk.t!==0||!defMan()||G.skip)return null;
@@ -227,7 +227,7 @@ function tryHandblock(){
   G.hbAtt={q:w.q,qual};HOOKS.sfx('timing',qual);return qual;
 }
 function handblock(th,q,cat){
-  registerThrow(th,false,cat);q.m.dif++;
+  registerThrow(th,false,cat);q.m.dif++;athSuccess(q,'dif');
   G.st.thr[th.t]++;G.st.blk[q.t]++;G.st.hb[q.t]++;
   HOOKS.vibe(30);HOOKS.sfx('slap');HOOKS.shake(5);G.freeze=Math.max(G.freeze,0.08);
   turnover(q.t,th.x,th.y,q,'Handblock!',q.t);
@@ -240,7 +240,7 @@ function assignFlight(){
   let rc=f.intended;
   if(!rc)rc=atk.filter(p=>p!==f.thrower).sort((a,b)=>a._t-b._t)[0];
   rc.fl=L;
-  const chase=q=>{q.fl=L;q.flD=Math.max(0.05,(0.3-q.s.dif*0.001+rnd(0,0.1)+Math.max(0,0.08+(0.6-q.s.vis/100)*0.5))*AIK(q.t).react);};
+  const chase=q=>{q.fl=L;q.flD=Math.max(0.05,(0.3-athStat(q,'dif')*0.001+rnd(0,0.1)+Math.max(0,0.08+(0.6-q.s.vis/100)*0.5))*AIK(q.t).react);};
   const zoneD=(P===0?G.opp.def:G.sch.def)==='zone';
   // uomo: insegue il marcatore del ricevitore. Zona: converge sul disco chi e' piu' vicino al punto d'arrivo (e un secondo se e' ad appena un passo), non chi ha "in custodia" il ricevitore
   if(zoneD){const near=def.slice().sort((a,b)=>a._t-b._t);chase(near[0]);if(near[1]&&near[1]._t<near[0]._t+0.45)chase(near[1]);}

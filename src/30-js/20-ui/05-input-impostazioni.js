@@ -176,7 +176,9 @@ function timeTo(d){for(let t=0;t<9;t+=0.01)if(chargeDist(t)>=d-0.01)return t;ret
 let sView='game';
 const S_TITLE={game:'Impostazioni',ctl:'Impostazioni',scr:'Impostazioni',adv:'Impostazioni'};
 function setSView(v){
-  if(!S_TITLE[v])v='game';sView=v;
+  if(!S_TITLE[v])v='game';
+  if(sView!==v)$('settings').scrollTop=0;
+  sView=v;
   for(const t of document.querySelectorAll('#sTabs [data-p]')){const on=t.dataset.p===v;t.classList.toggle('on',on);t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;}
   for(const sec of document.querySelectorAll('#settings .spane'))sec.classList.toggle('hidden',sec.dataset.p!==v);
   renderSettings();

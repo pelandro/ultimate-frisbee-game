@@ -29,7 +29,7 @@ function aiPick(th,refine){
     if(W&&dist>=22)sc+=clamp((dx*W.x+dy*W.y)/dist,-6.5,6.5)*0.22*lv.smart;   // VENTO: lungo con il vento alle spalle, corto e basso controvento
     if(dist<10)sc-=clamp(1+idn.deep*0.8,0,2);   // evita il gioco troppo vicino al portatore (le squadre da gioco corto lo accettano)
     // MISMATCH: cerca il compagno che ha un vantaggio sul suo marcatore (velocita', salto sul lungo, agilita' sul corto) e mani sicure
-    {const mq=defs.find(df=>df.mark===q);if(mq)sc+=clamp((q.s.vel-mq.s.vel)*0.025+(dist>=20?(q.s.sal-mq.s.sal)*0.025:(q.s.agi-mq.s.agi)*0.015)+(q.s.pre-65)*0.012,-1.5,1.5)*lv.smart;}
+    {const mq=defs.find(df=>df.mark===q);if(mq)sc+=clamp((q.s.vel-mq.s.vel)*0.025+(dist>=20?(athStat(q,'sal')-athStat(mq,'sal'))*0.025:(q.s.agi-mq.s.agi)*0.015)+(q.s.pre-65)*0.012,-1.5,1.5)*lv.smart;}
     // lettura della marcatura: contro l'anticipo conviene il lungo, contro il contenimento il taglio di rientro
     if(lv.smart>0.5){if(dmD===1&&fwd>18)sc+=0.9*lv.smart;else if(dmD===0&&fwd>4&&fwd<16)sc+=0.5*lv.smart;}
     // gestione dello stall: piu' il conteggio sale, piu' cerca un passaggio corto e sicuro e rinuncia al lungo

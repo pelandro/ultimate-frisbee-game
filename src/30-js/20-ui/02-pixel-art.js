@@ -422,7 +422,11 @@ function drawPlayers(dt){
     const dvp=diveProg(p),air=p.dv?diveAir(p):0;
     if(C&&C.dive)pell(x+C.dive.dir*5+1,y,10,1,'rgba(10,30,10,.28)');
     else pell(x+(p.dv?p.dv.dir*5*dvp:0)+1,y,5+ri(5*dvp),1,ghost?'rgba(10,30,10,.12)':'rgba(10,30,10,.28)');   // ombra
-    if(p.hot||p.cold){const c=p.hot?(Math.sin(G.tick*14+p.i)>0?'#ff5a3c':'#ffb03a'):'#7fd8ff';pring(x,y-9,10,12,c,1,2);}
+    if(!C&&!p.dv&&!ghost){
+      const athletic=athBonus(p)>0,throwing=p.hot||p.cold;
+      if(athletic)drawAthStreak(p,x,y,sp,throwing);
+      if(throwing)drawThrowStreak(x,y,p.hot);
+    }
     if(C){}   // chi esulta: niente cerchio del possesso
     else if(p===G.holder||p===G.puller){const pu=Math.sin(G.tick*6)>0?1:0;pring(x,y,9+pu,3,PAL.out,3);pring(x,y,9+pu,3,PAL.gold,1);}
     else if(p===G.marker&&G.holder)pring(x,y,9,3,G.dmode[p.t]===1?'#ff8a5c':'#ffffff',1,2);   // arancione: marca in anticipo (piu' pressione sul lancio)

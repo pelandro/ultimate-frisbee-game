@@ -98,7 +98,7 @@ function updateDefenders(dt){
       else{const sp=sprinting(q);moveTo(q,q.fl.x,q.fl.y,dt,(q.boost?1.15:1)*(sp?SPRINT_AM:1),(q.boost?1.08:1)*(sp?SPRINT_VM:1));continue;}
     }
     if(Hh&&q===mk){
-      moveTo(q,clamp(Hh.x+d*0.55,0,FIELD_L),clamp(Hh.y+cs*1.0,0,FIELD_W),dt,0.85+q.s.dif/180);continue;
+      moveTo(q,clamp(Hh.x+d*0.55,0,FIELD_L),clamp(Hh.y+cs*1.0,0,FIELD_W),dt,0.85+athStat(q,'dif')/180);continue;
     }
     if(sch==='zone'){
       const s=ZSLOTS[q.zs]||ZSLOTS[0];
@@ -110,7 +110,7 @@ function updateDefenders(dt){
       moveTo(q,zt.x,zt.y,dt,Hd&&hyp(q.x-Hd.x,q.y-Hd.y)<MIN_DEF?1.7:1);
     }else{
       const a=heroMarkOf(q);if(!a)continue;   // superpoteri: chi marca il clone a volte segue la sua copia (27-superpoteri.js)
-      const react=clamp(0.42-q.s.dif*0.0034+0.06+(0.6-q.s.vis/100)*0.4,0.08,0.55)*(hasT(q,'lock')?0.7:1)*(1+ADAPT_LEAD*ak)*(1+FIT_LEAD*ft);   // piu' anticipo sul taglio
+      const react=clamp(0.42-athStat(q,'dif')*0.0034+0.06+(0.6-q.s.vis/100)*0.4,0.08,0.55)*(hasT(q,'lock')?0.7:1)*(1+ADAPT_LEAD*ak)*(1+FIT_LEAD*ft);   // piu' anticipo sul taglio
       let px=a.x+a.vx*react+d*0.9+q.nx,py=a.y+a.vy*react+q.ny;
       if(front&&Hd){const ax=Hd.x-a.x,ay=Hd.y-a.y,al=hyp(ax,ay);if(al>6){px=a.x+a.vx*react+ax/al*1.25+q.nx;py=a.y+a.vy*react+ay/al*1.25+q.ny;}}   // anticipo: tra l'uomo e il disco
       else if(a===deepA&&Hd&&(a.x-Hd.x)*d<thR+3)px+=d*1.6;   // contenimento: chi marca l'attaccante piu' avanzato tiene un passo in piu' verso la meta (copre il profondo)
@@ -125,7 +125,7 @@ function updateDefenders(dt){
       if(run)px+=d*DEEP_CUSH*(0.6+0.4*q.s.vis/100);
       const close=hyp(q.x-a.x,q.y-a.y)<8;
       const mt0=Hd?awayFrom(Hd,px,py,MIN_DEF):{x:px,y:py},mt=markTgt(q,mt0.x,mt0.y,dt,run);   // il punto del marcatore scorre piano (filtro), cosi' non scatta a ogni cambio dell'attaccante
-      moveTo(q,mt.x,mt.y,dt,Hd&&hyp(q.x-Hd.x,q.y-Hd.y)<MIN_DEF?1.7:(close?0.85+q.s.dif/180:1));
+      moveTo(q,mt.x,mt.y,dt,Hd&&hyp(q.x-Hd.x,q.y-Hd.y)<MIN_DEF?1.7:(close?0.85+athStat(q,'dif')/180:1));
     }
   }
   drillPark(P,dT);

@@ -27,12 +27,11 @@
 
 /* Avviso evidente prima di entrare in un campionato con roster generati */
 #genNotice{z-index:120}
-#genNotice .genwarn{max-width:560px;text-align:center;border:3px solid #e6a323;background:linear-gradient(180deg,#fff8df,#fff);box-shadow:0 12px 40px rgba(0,0,0,.5);padding:clamp(20px,4vw,32px)}
-#genNotice .genwarnIcon{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:#e6a323;color:#241900;font-size:38px;font-weight:1000;line-height:1}
-#genNotice .genwarn h2{margin:0 0 14px;color:#684300;font-size:clamp(21px,4vw,28px);line-height:1.15}
-#genNotice .genwarn p{margin:10px 0;color:#332b1c;font-size:clamp(15px,2.5vw,18px);line-height:1.45}
-#genNotice .genwarn .genwarnMail{font-weight:800}
-#genNotice .genwarn a{color:#805000;text-decoration:underline}
-#genNotice .genwarn .schrow{justify-content:center;margin-top:18px}
-#genNotice .genwarn button{min-width:min(100%,240px);font-size:17px}
-@media(max-width:480px){#genNotice .genwarn{padding:20px 16px}#genNotice .genwarnIcon{width:48px;height:48px;font-size:34px}}
+#genNotice .genwarn{width:min(100%,570px);padding:clamp(12px,3vh,20px);text-align:left}
+.genwarnHead{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:2px solid #18283c}
+.genwarnIcon{display:grid;place-items:center;flex:none;width:34px;height:34px;border:2px solid #18283c;background:var(--gold);color:#211a0b;font-family:var(--pfont);font-size:15px}
+#genNoticeTitle{margin:0;color:var(--gold);font-family:var(--pfont);font-size:clamp(11px,3.5vh,15px);font-weight:400;line-height:1.6}
+#genNotice .genwarn p{margin:10px 0;color:#edf2fa;font-size:clamp(14px,4vh,17px);line-height:1.35}
+.genwarnMail a{color:#ffe293;overflow-wrap:anywhere}
+#genNotice .schrow{justify-content:flex-end;margin:12px 0 0}
+#genNoticeContinue{min-height:42px}

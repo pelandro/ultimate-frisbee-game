@@ -4,7 +4,10 @@ Una riga per aggiornamento, dal punto di vista di chi gioca. Le righe nuove vann
 Questo file si unisce da solo quando due rami aggiungono righe (vedi `.gitattributes`).
 
 ## Non ancora pubblicato
-- I Primi passi ora partono nella prima partita: 15 spiegazioni e prove con una barra sotto il campo, tentativi ripetibili e difesa manuale durante le prove difensive.
+- La serie di lancio mostra una stella sotto i piedi anche in corsa, arancione per la serie positiva e azzurra per quella negativa. Nei Primi passi puoi vedere tutte e tre le serie sugli omini.
+- La serie positiva di lancio parte dopo 8 passaggi riusciti di fila. Tre difese, tre tuffi o tre prese in salto attivano la scia arancione e migliorano Difesa, Tuffo e Salto per cinque mete, compresa quella in corso.
+- Impostazioni raggruppate per argomento, avviso sui roster nello stile del gioco e due icone distinte per Impostazioni e Opzioni in carriera.
+- I Primi passi ora partono nella prima partita: 16 spiegazioni e prove con una barra sotto il campo, tentativi ripetibili e difesa manuale durante le prove difensive.
 - Musica ed effetti sonori hanno interruttori separati. La musica continua all’intervallo e il tifo cresce con il pubblico e le tribune.
 - In carriera il menu apre le Impostazioni. Nei Cambi il bollino D viola sta sotto il ritratto. L’Universe point viene annunciato all’inizio della meta decisiva.
 - Carriera: dopo aver riaperto il gioco, un giocatore assente per un impegno non risulta più infortunato.
@@ -12,7 +15,7 @@ Questo file si unisce da solo quando due rami aggiungono righe (vedi `.gitattrib
 - Carriera: con il morale sotto 55 i giocatori possono trovare scuse (judo, storta a basket, serata in un rave, canne, vacanza con aumento), più spesso nelle serie minori.
 - Carriera: toccando la classifica in breve della schermata Partita si apre la classifica completa.
 - Nel menu iniziale il giocatore in tuffo ha la maglia rossa, non più blu.
-- Nella scelta della squadra in carriera, l’anteprima del roster avvisa che alcuni giocatori potrebbero essere inventati e permette di inviare informazioni più precise a pix3l.ultimate@gmail.com.
+- Nella scelta della squadra in carriera, l’anteprima del roster avvisa che alcuni giocatori potrebbero essere inventati e permette di inviare informazioni più precise tramite il contatto mostrato nel gioco.
 - Quando scegli un campionato che contiene giocatori generati, compare un avviso in primo piano prima della scelta della squadra; l’anteprima del roster non ripete più il messaggio. La prova nel browser verifica anche l’avviso e lo conferma nei percorsi automatici.
 - Chi ha il badge «Sostenitore» ha anche lo Stadio d’Oro: in carriera, al posto del campo di livello 6, una notte con tribune dorate, che a ogni meta si accende di fuochi d’artificio, luci colorate, scintille e coriandoli. Si spegne da Riconoscimenti › Altro.
 - Cotarica Grandes: Nicolò Zavattini è tra i più forti (Overall 90); quattro compagni hanno un punto in meno, la media della squadra resta quella di prima.

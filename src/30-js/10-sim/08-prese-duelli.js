@@ -2,7 +2,7 @@
 function clearFl(){for(const p of T[0].concat(T[1])){p.fl=null;p.boost=0;p.flD=0;}}
 // PRESA: quanto e' difficile una ricezione (0 = facile) e con che probabilita' il disco sfugge di mano.
 // Contano il tipo di lancio, il disco al limite della portata (presa a una mano), la corsa, un difensore addosso e la stanchezza: mai il caso da solo.
-const reachOf=(f,p)=>(f.high?1.2+p.s.sal*0.014+(hasT(p,'sky')?0.15:0)+(f.sparo&&hasT(p,'deep')?0.2:0):1.5)+heroReach(p);   // heroReach: la giraffa dei superpoteri
+const reachOf=(f,p)=>(f.high?1.2+athStat(p,'sal')*0.014+(hasT(p,'sky')?0.15:0)+(f.sparo&&hasT(p,'deep')?0.2:0):1.5)+heroReach(p);   // heroReach: la giraffa dei superpoteri
 function catchInfo(f,o,def){
   const p=o.p,edge=clamp(o.d/reachOf(f,p),0,1),sp=hyp(p.vx,p.vy);
   let nd=9;for(const q of def)nd=Math.min(nd,hyp(q.x-p.x,q.y-p.y));
@@ -38,11 +38,11 @@ function landDisc(){
   G.noCine=!!dv;   // dopo un tuffo a tempo la vista resta quella di gioco: niente scene laterali per questo disco
   if(dv&&out&&dv.p.t===1-f.team)D=D.filter(o=>o.p!==dv.p);   // tuffo verso un disco che esce: atterra fuori, non conta
   else if(dv&&dv.p.t===1-f.team){   // il tuo difensore ha tentato il tuffo a tempo
-    const p=dv.p,d=hyp(p.x-L.x,p.y-L.y),base=clamp(0.3+0.6*p.s.tuf/100-0.1*Math.max(0,d-reach(p)),0.08,0.95);
+    const p=dv.p,d=hyp(p.x-L.x,p.y-L.y),base=clamp(0.3+0.6*athStat(p,'tuf')/100-0.1*Math.max(0,d-reach(p)),0.08,0.95);
     let pr=clamp(base+DIVE_BONUS[dv.color],0.03,0.95);
     if(A.length)pr*=0.65;   // contro un ricevitore gia' a portata e' piu' difficile
     const caught=G.primi==='defDive'?dv.color==='green':Math.random()<pr;
-    if(caught){G.st.dive[p.t]++;p.m.tuf++;return finishTurn(f,p,'Intercetto in tuffo!',L);}
+    if(caught){G.st.dive[p.t]++;p.m.tuf++;return finishTurn(f,p,'Intercetto in tuffo!',L,'tuf');}
     HOOKS.toast('Tuffo mancato',f.team);
     D=D.filter(o=>o.p!==p);   // il difensore e' fuori posizione
   }
@@ -55,6 +55,9 @@ function landDisc(){
 function catchBy(f,p,msg,ck){
   registerThrow(f.thrower,true,f.cat);
   if(f.sparo)p.m.vel++;else p.m.sca++;
+  const catchKind=ck||(/tuffo/i.test(msg||'')?'tuffo':(/salto/i.test(msg||'')?'salto':''));
+  if(catchKind==='tuffo')athSuccess(p,'tuf');
+  if(catchKind==='salto')athSuccess(p,'sal');
   G.walk=null;playOnCatch(f.team,p);
   G.holder=p;G.poss=f.team;p.vx=p.vy=0;G.stallT=0;G.holdT=0;G.hbAtt=null;G.zoneH=null;G.hbOk=null;G.think=thinkFor(p.t,0.8,1.6,p);
   if(G.open){G.open=false;startPlay(f.team);}   // il passaggio d'apertura dopo il pull e' arrivato: adesso parte lo schema, da dove si trova il portatore
@@ -67,18 +70,19 @@ function catchBy(f,p,msg,ck){
    if(f.stall>=5){p.m.rst++;f.thrower.m.rst++;}                                                     // reset riuscito con lo stall alto
    const mk0=T[1-f.team].find(q=>q.mark===p);if(mk0&&nd<2)mk0.m.mk+=0.3;}                            // il marcatore era comunque addosso
   drillEvt('catch',f.team,p,f);
-  G.lastPlay={gain:(p.x-f.sx)*dirOf(f.team),duel:!!f._duel,ck:ck||(/tuffo/i.test(msg||'')?'tuffo':(/salto/i.test(msg||'')?'salto':'')),team:f.team,pt:G.pointNo};   // per il replay dell'interfaccia
+  G.lastPlay={gain:(p.x-f.sx)*dirOf(f.team),duel:!!f._duel,ck:catchKind,team:f.team,pt:G.pointNo};   // per il replay dell'interfaccia
   if(inEZ(p,f.team)){p.m.vis++;f.thrower.m.vis++;p.m.g++;f.thrower.m.a++;
     const dg=G.diveGoal;G.diveGoal=null;
     if(dg&&dg.p===p&&dg.gt===(G.gt||0)){G.goalWait={team:f.team,p,t:DIVE_GOAL_WAIT};G.think=9;return;}   // prima si vede il tuffo, poi la meta
     scoreGoal(f.team,p);return;}
   G.diveGoal=null;
   ezCheck(f.team,p);   // vicino alla meta: parte l'attacco in meta
-  HOOKS.toast(msg||'Presa!',f.team,{gain:(p.x-f.sx)*dirOf(f.team),p,ck:ck||(/tuffo/i.test(msg||'')?'tuffo':(/salto/i.test(msg||'')?'salto':''))});
+  HOOKS.toast(msg||'Presa!',f.team,{gain:(p.x-f.sx)*dirOf(f.team),p,ck:catchKind});
   HOOKS.sfx('catch',/salto|tuffo|contesa|mano/i.test(msg||'')?1:0.65,G.lastPlay.ck);
   if(/tuffo|salto/i.test(msg||'')){HOOKS.shake(4);G.freeze=Math.max(G.freeze,0.05);}
 }
-function finishTurn(f,p,msg,spot){
+function finishTurn(f,p,msg,spot,athKind='dif'){
+  athSuccess(p,athKind);
   registerThrow(f.thrower,false,f.cat);p.m.dif++;G.st.blk[p.t]++;
   if(f.intended){const mk0=T[1-f.team].find(q=>q.mark===f.intended);if(mk0)mk0.m.mk++;}   // buona marcatura: il lancio verso il suo uomo non e' arrivato
   const sp=spot&&inField(spot)?spot:{x:p.x,y:p.y};   // dove il difensore prende il disco; se lo prende sopra la zona fuori conta dove sta lui
@@ -142,8 +146,8 @@ function duelScore(f,a,d,reach){
   const hi=f.high;
   const base=(o,isA)=>{
     const p=o.p,near=(reach(p)-o.d)*8;   // la posizione conta: chi e' piu' dentro alla portata parte avvantaggiato
-    if(hi)return (isA?p.s.sal:p.s.sal*0.7+p.s.dif*0.3)+near;            // disco alto: conta il Salto (in difesa anche la Difesa)
-    return (isA?p.s.sca*0.5+p.s.vel*0.2+p.s.agi*0.3:p.s.dif*0.5+p.s.sca*0.3+p.s.agi*0.2)+near;   // disco basso: non si salta, contano Scatto, Agilita', Velocita' e Difesa
+    if(hi)return (isA?athStat(p,'sal'):athStat(p,'sal')*0.7+athStat(p,'dif')*0.3)+near;            // disco alto: conta il Salto (in difesa anche la Difesa)
+    return (isA?p.s.sca*0.5+p.s.vel*0.2+p.s.agi*0.3:athStat(p,'dif')*0.5+p.s.sca*0.3+p.s.agi*0.2)+near;   // disco basso: non si salta, contano Scatto, Agilita', Velocita' e Difesa
   };
   // duello: decidono qualita' fisiche, posizione (chi e' piu' vicino al disco), tempismo (chi e' arrivato prima sul punto) e le mani di chi riceve; il caso pesa meno di prima
   const early=clamp(((d.p._t||0)-(a.p._t||0))*7,-9,9);
@@ -183,11 +187,10 @@ function duel(f,a,d,reach){
 const DIVE_GOAL_WAIT=0.75;
 function fieldDive(p,L){p.dv={t0:G.tick||0,dir:L.x>=p.x?1:-1,end:(G.tick||0)+0.3};G.diveGoal={p,gt:G.gt||0};}   // diveGoal vale solo per la presa di questo stesso istante
 function diveChain(f,L,atk,def,reach){
-  const drOf=p=>3+2.4*clamp((p.s.tuf-40)/60,0,1);   // quanto oltre la portata ci si puo' tuffare: da 3 m (Tuffo 40) a 5,4 m (Tuffo 100)
   const lst=atk.map(p=>({p,att:true})).concat(def.map(p=>({p,att:false})))
     .map(o=>({...o,d:hyp(o.p.x-L.x,o.p.y-L.y)}))
     .filter(o=>o.d>reach(o.p)&&o.d<=reach(o.p)+drOf(o.p)).sort((a,b)=>a.d-b.d);
-  const used=new Set(),pOf=o=>clamp(0.3+0.6*o.p.s.tuf/100-0.1*(o.d-reach(o.p)),0.08,0.95);
+  const used=new Set(),pOf=o=>clamp(0.3+0.6*athStat(o.p,'tuf')/100-0.1*(o.d-reach(o.p)),0.08,0.95);
   const step=i=>{
     while(i<lst.length&&used.has(i))i++;
     if(i>=lst.length){
@@ -210,7 +213,7 @@ function diveChain(f,L,atk,def,reach){
       };
       const apply=out=>{
         if(out==='att'){G.st.dive[A.p.t]++;A.p.m.tuf++;catchBy(f,A.p,'Presa in tuffo!');}
-        else if(out==='def'){G.st.dive[D.p.t]++;D.p.m.tuf++;finishTurn(f,D.p,'Blocco in tuffo!',L);}
+        else if(out==='def'){G.st.dive[D.p.t]++;D.p.m.tuf++;finishTurn(f,D.p,'Blocco in tuffo!',L,'tuf');}
         else{HOOKS.toast('Tuffi mancati',1-f.team);step(i+1);}
       };
       if(resolve(0)===(mine.att?'att':'def')){fieldDive(A.p,L);fieldDive(D.p,L);if(resolve(0)!=='att')G.diveGoal=null;else G.diveGoal.p=A.p;return apply(resolve(0));}   // lo prende comunque: niente scena, il tuffo si vede sul campo
@@ -222,7 +225,7 @@ function diveChain(f,L,atk,def,reach){
     const apply=ok=>{
       if(ok){
         G.st.dive[o.p.t]++;o.p.m.tuf++;
-        if(o.att)catchBy(f,o.p,'Presa in tuffo!');else finishTurn(f,o.p,'Blocco in tuffo!',L);
+        if(o.att)catchBy(f,o.p,'Presa in tuffo!');else finishTurn(f,o.p,'Blocco in tuffo!',L,'tuf');
       }else{HOOKS.toast('Tuffo mancato',1-o.p.t);step(i+1);}
     };
     // la scena si apre solo per un tuo tuffo non gia' riuscito; quelli degli avversari da soli si vedono sul campo.

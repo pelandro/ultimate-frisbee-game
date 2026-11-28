@@ -5,7 +5,7 @@ const visOf=p=>p.s.vis/100;
 const wanderW=p=>clamp((0.5-visOf(p))*0.6,0,1)*AIK(p.t).wander*(G.holder&&G.holder.t===p.t&&hasT(G.holder,'general')?0.5:1);   // quanto si muove a caso (visione bassa)
 function pickCut(p,H,d,sch,w){
   if(Math.random()<w)return {x:rnd(6,FIELD_L-6),y:rnd(3,FIELD_W-3)};
-  const hand=p.role==='H',speedy=(p.s.vel+p.s.sal)/2;
+  const hand=p.role==='H',speedy=(p.s.vel+athStat(p,'sal'))/2;
   // velocita' e salto alti: il giocatore tende ad andare lungo (piu' spari, meno passaggi per fare meta)
   const th=H.s?H:null;   // in volo H e' solo il punto d'arrivo: nessuna stima del lanciatore
   const deepP=hand?0.05:clamp(clamp((sch==='vert'||sch==='t1'||sch==='side'||sch==='i34'?0.24:(sch==='horz'?0.22:0.18))+(speedy-55)/100*0.8,0.05,0.8)*deepAppetite(p,th),0.03,0.85);   // chi lancia non spara: pochi tagli lunghi; sparo da tutto campo e intesa: molti
