@@ -57,7 +57,7 @@ Dove sta ogni funzione della PWA: `docs/MAPPA-PORTING.md` (generata, dalla tappa
 
 ## Grafica
 
-Le parti ferme (campo, tribune) si disegnano una volta in una texture (`SubViewport` aggiornata una volta: misurato il più veloce, docs/PIANO, tappa M3). Strati: campo, tribune, pubblico, cartelloni, bordocampo, giocatori (un nodo per giocatore), disco, mira, effetti, meteo, fascia, toast. Gli strati fermi si ridisegnano solo al cambio (inizio partita, meteo, lato del campo, LED);
+Strati ridisegnati solo quando cambiano (misurato su un Galaxy A7 2018: 58 FPS con 5.000 rettangoli, contro 45 ridisegnando tutto; la texture di cache non ha dato vantaggi sul telefono: docs/PIANO, tappa M3). Strati: campo, tribune, pubblico, cartelloni, bordocampo, giocatori (un nodo per giocatore), disco, mira, effetti, meteo, fascia, toast. Gli strati fermi si ridisegnano solo al cambio (inizio partita, meteo, lato del campo, LED);
 il pubblico a una sua cadenza; lo spostamento di un giocatore è solo una posizione. `SchermoPixel` calcola `VW`, `VH`, `PXS`, `BAR`, `UIZ`, `BZ` e ingrandisce a numeri interi con filtro *nearest*.
 `Pittore` ha le stesse primitive della PWA (rettangoli, sprite a righe, ellissi a pixel, testo a pixel, trasparenza, ritaglio). Le tele nascoste della PWA diventano `Image`/`SubViewport`.
 
