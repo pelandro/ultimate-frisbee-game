@@ -38,6 +38,17 @@
         "tests/parita/test_math_js.gd",
         "tests/riferimenti/math_js.json"
       ],
+      "collegate": [
+        "formule"
+      ]
+    },
+    "formule": {
+      "percorsi": [
+        "motore/formule/",
+        "dati/",
+        "tests/parita/test_formule.gd",
+        "tests/riferimenti/formule.json"
+      ],
       "collegate": []
     }
   },

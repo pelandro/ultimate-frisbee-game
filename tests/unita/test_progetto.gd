@@ -37,6 +37,14 @@ func test_compressione_per_i_telefoni() -> void:
 	ok("texture ETC2/ASTC importate (obbligatorie per Android e iOS)", ProjectSettings.get_setting("rendering/textures/vram_compression/import_etc2_astc") == true)
 
 
+func test_dati_inclusi_nell_app() -> void:
+	# i JSON non sono risorse di Godot: senza il filtro di inclusione l'app esportata non avrebbe i dati (rose, nomi, aspetti)
+	var cfg: ConfigFile = ConfigFile.new()
+	cfg.load("res://export_presets.cfg")
+	for sez in ["preset.0", "preset.1"]:
+		ok("il preset %s include dati/json/*.json e build_info.json" % cfg.get_value(sez, "name"), str(cfg.get_value(sez, "include_filter")).contains("dati/json/*.json") and str(cfg.get_value(sez, "include_filter")).contains("build_info.json"), str(cfg.get_value(sez, "include_filter")))
+
+
 func test_grafica_a_pixel() -> void:
 	uguale("filtro delle texture: più vicino (niente sfocatura)", 0, ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter"))
 	ok("posizioni agganciate al pixel", ProjectSettings.get_setting("rendering/2d/snap/snap_2d_transforms_to_pixel") == true and ProjectSettings.get_setting("rendering/2d/snap/snap_2d_vertices_to_pixel") == true)

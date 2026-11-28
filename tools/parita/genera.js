@@ -44,6 +44,20 @@ const CASI={
       pow:[[2,10],[2,0.5],[-2,3],[-2,2],[0,0],[0,2],[10,-2],[1.5,2.5],[0.5,-0.5],[7,1],[7,-1],[-8,1/3],[1,1e10]],asin:[0,1,-1,0.5,-0.5,1e-9,0.9999],acos:[0,1,-1,0.5,-0.5,1e-9,0.9999]};
     for(const [nome,l] of Object.entries(sp))out.speciali[nome]=l.map(a=>({ingresso:a,uscita:Array.isArray(a)?f[nome](a[0],a[1]):f[nome](a)}));
     return out;
+  },
+  // formule pure: Overall, tratti, crescita, tetti, aspetto, rose generate, potenza e livello (motore/formule/)
+  formule:()=>{
+    const r=ev('mulberry32')(2027),K=ev('KEYS'),casi=[];
+    for(let i=0;i<240;i++){const s={};for(const k of K)s[k]=28+Math.floor(r()*72);casi.push({s,role:['H','C','C',''][i%4],name:'Giocatore '+i+(i%5?'':' Ferrè')});}
+    const o=c=>c.role?{s:c.s,role:c.role}:{s:c.s};
+    const formule=casi.map(c=>({ingresso:c,ovr:ev('ovr')(o(c)),ovrX:ev('ovrX')(o(c)),pos:ev('posOf')(o(c)),rate:{H:ev('rate')(c.s,'H'),C:ev('rate')(c.s,'C'),D:ev('rate')(c.s,'D')},
+      tratto:ev('traitFor')(c.name,c.s,c.role||'C')||'',dev:ev('devOf')(c.name),cap:ev('capVal')(c.name,K[casi.indexOf(c)%12],60+casi.indexOf(c)%40)}));
+    const rose=[[40,'a'],[55,'Serie C|7'],[63,'fps-a'],[63.5,'prova|1.5'],[70,'x'],[85,'UT|2|3'],[99,'z']].map(([p,seme])=>{const ros=ev('makeRoster')(p,seme);
+      return {potenza:p,seme,rosa:ros,rosterPower:ev('rosterPower')(ros),rosterLevel:ev('rosterLevel')(ros),bestSeven:ev('bestSeven')(ros).map(x=>x.n)};});
+    const vere=Object.keys(ev('LOOKS')).slice(0,6);
+    const aspetti=['Giulia Rossi','Mario Bianchi','Niccolò Ferrè','Anna Verdi',...vere].flatMap(k=>[false,true].map(f=>({chiave:k,f,aspetto:ev('makeLook')(k,f)})));
+    const vals=[[],[50],[60,70,80],[90,30,70,70,55.5],Array.from({length:30},(_,i)=>40+i*1.7),Array.from({length:21},(_,i)=>(i*37)%60+20)];
+    return {formule,rose,aspetti,power_of_vals:vals.map(v=>({vals:v,potenza:ev('powerOfVals')(v)}))};
   }
 };
 const verifica=process.argv.includes('--verifica');

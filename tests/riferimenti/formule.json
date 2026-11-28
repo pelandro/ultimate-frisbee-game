@@ -1,0 +1,10065 @@
+{
+ "origine": {
+  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
+  "generato_da": "tools/parita/genera.js",
+  "nota": "non modificare a mano: si rigenera"
+ },
+ "dati": {
+  "formule": [
+   {
+    "ingresso": {
+     "s": {
+      "lan": 99,
+      "buc": 65,
+      "spa": 42,
+      "dif": 57,
+      "sal": 53,
+      "sca": 59,
+      "tuf": 86,
+      "vel": 74,
+      "vis": 92,
+      "res": 75,
+      "pre": 99,
+      "agi": 56
+     },
+     "role": "H",
+     "name": "Giocatore 0 Ferrè"
+    },
+    "ovr": 74,
+    "ovrX": "f:4052900000000001",
+    "pos": "H",
+    "rate": {
+     "H": "f:4052900000000001",
+     "C": "f:4051ceb851eb851f",
+     "D": "f:4050566666666666"
+    },
+    "tratto": "",
+    "dev": "f:3ff547ae147ae148",
+    "cap": 62
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 41,
+      "buc": 75,
+      "spa": 91,
+      "dif": 77,
+      "sal": 96,
+      "sca": 60,
+      "tuf": 72,
+      "vel": 45,
+      "vis": 35,
+      "res": 71,
+      "pre": 65,
+      "agi": 74
+     },
+     "role": "C",
+     "name": "Giocatore 1"
+    },
+    "ovr": 70,
+    "ovrX": "f:40519147ae147ae0",
+    "pos": "D",
+    "rate": {
+     "H": "f:404f7eb851eb8520",
+     "C": "f:40509e147ae147ae",
+     "D": "f:40519147ae147ae0"
+    },
+    "tratto": "",
+    "dev": "f:3feae147ae147ae1",
+    "cap": 62
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 37,
+      "buc": 41,
+      "spa": 55,
+      "dif": 37,
+      "sal": 52,
+      "sca": 30,
+      "tuf": 80,
+      "vel": 57,
+      "vis": 51,
+      "res": 49,
+      "pre": 57,
+      "agi": 63
+     },
+     "role": "C",
+     "name": "Giocatore 2"
+    },
+    "ovr": 50,
+    "ovrX": "f:40490147ae147ae1",
+    "pos": "C",
+    "rate": {
+     "H": "f:404770a3d70a3d71",
+     "C": "f:40490147ae147ae1",
+     "D": "f:4048f0a3d70a3d6f"
+    },
+    "tratto": "",
+    "dev": "f:3fea8f5c28f5c28f",
+    "cap": 63
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 71,
+      "buc": 80,
+      "spa": 84,
+      "dif": 93,
+      "sal": 44,
+      "sca": 74,
+      "tuf": 38,
+      "vel": 76,
+      "vis": 92,
+      "res": 79,
+      "pre": 45,
+      "agi": 35
+     },
+     "role": "",
+     "name": "Giocatore 3"
+    },
+    "ovr": 68,
+    "ovrX": "f:4050eae147ae147a",
+    "pos": "D",
+    "rate": {
+     "H": "f:4051eae147ae147b",
+     "C": "f:404f83d70a3d70a3",
+     "D": "f:4050eae147ae147a"
+    },
+    "tratto": "",
+    "dev": "f:3fea3d70a3d70a3d",
+    "cap": 64
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 97,
+      "buc": 58,
+      "spa": 35,
+      "dif": 51,
+      "sal": 39,
+      "sca": 53,
+      "tuf": 70,
+      "vel": 63,
+      "vis": 41,
+      "res": 73,
+      "pre": 41,
+      "agi": 31
+     },
+     "role": "H",
+     "name": "Giocatore 4"
+    },
+    "ovr": 59,
+    "ovrX": "f:404d4e147ae147ae",
+    "pos": "H",
+    "rate": {
+     "H": "f:404d4e147ae147ae",
+     "C": "f:404a0b851eb851eb",
+     "D": "f:404915c28f5c28f6"
+    },
+    "tratto": "",
+    "dev": "f:3fe9eb851eb851eb",
+    "cap": 63
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 72,
+      "buc": 28,
+      "spa": 71,
+      "dif": 32,
+      "sal": 72,
+      "sca": 64,
+      "tuf": 85,
+      "vel": 90,
+      "vis": 38,
+      "res": 53,
+      "pre": 54,
+      "agi": 49
+     },
+     "role": "C",
+     "name": "Giocatore 5 Ferrè"
+    },
+    "ovr": 61,
+    "ovrX": "f:404e6e147ae147af",
+    "pos": "C",
+    "rate": {
+     "H": "f:404c4b851eb851ed",
+     "C": "f:404e6e147ae147af",
+     "D": "f:404c2e147ae147ac"
+    },
+    "tratto": "",
+    "dev": "f:3ff6666666666666",
+    "cap": 68
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 49,
+      "buc": 57,
+      "spa": 60,
+      "dif": 80,
+      "sal": 68,
+      "sca": 36,
+      "tuf": 61,
+      "vel": 81,
+      "vis": 50,
+      "res": 64,
+      "pre": 54,
+      "agi": 45
+     },
+     "role": "C",
+     "name": "Giocatore 6"
+    },
+    "ovr": 65,
+    "ovrX": "f:40502e147ae147ae",
+    "pos": "D",
+    "rate": {
+     "H": "f:404c747ae147ae13",
+     "C": "f:404db1eb851eb853",
+     "D": "f:40502e147ae147ae"
+    },
+    "tratto": "",
+    "dev": "f:3fe947ae147ae147",
+    "cap": 64
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 78,
+      "buc": 29,
+      "spa": 84,
+      "dif": 63,
+      "sal": 61,
+      "sca": 84,
+      "tuf": 61,
+      "vel": 90,
+      "vis": 51,
+      "res": 44,
+      "pre": 74,
+      "agi": 87
+     },
+     "role": "",
+     "name": "Giocatore 7"
+    },
+    "ovr": 73,
+    "ovrX": "f:405228f5c28f5c29",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050dccccccccccd",
+     "C": "f:405228f5c28f5c29",
+     "D": "f:4051866666666666"
+    },
+    "tratto": "",
+    "dev": "f:3fe8f5c28f5c28f5",
+    "cap": 64
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 57,
+      "buc": 37,
+      "spa": 35,
+      "dif": 95,
+      "sal": 89,
+      "sca": 86,
+      "tuf": 31,
+      "vel": 62,
+      "vis": 69,
+      "res": 33,
+      "pre": 69,
+      "agi": 63
+     },
+     "role": "H",
+     "name": "Giocatore 8"
+    },
+    "ovr": 75,
+    "ovrX": "f:4052a7ae147ae147",
+    "pos": "D",
+    "rate": {
+     "H": "f:404e600000000001",
+     "C": "f:405188f5c28f5c28",
+     "D": "f:4052a7ae147ae147"
+    },
+    "tratto": "",
+    "dev": "f:3fe8a3d70a3d70a4",
+    "cap": 70
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 81,
+      "buc": 46,
+      "spa": 31,
+      "dif": 90,
+      "sal": 75,
+      "sca": 93,
+      "tuf": 48,
+      "vel": 99,
+      "vis": 49,
+      "res": 36,
+      "pre": 83,
+      "agi": 66
+     },
+     "role": "C",
+     "name": "Giocatore 9"
+    },
+    "ovr": 78,
+    "ovrX": "f:4053828f5c28f5c2",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050e47ae147ae14",
+     "C": "f:4053700000000000",
+     "D": "f:4053828f5c28f5c2"
+    },
+    "tratto": "",
+    "dev": "f:3fe851eb851eb852",
+    "cap": 66
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 46,
+      "buc": 38,
+      "spa": 47,
+      "dif": 98,
+      "sal": 33,
+      "sca": 98,
+      "tuf": 53,
+      "vel": 52,
+      "vis": 74,
+      "res": 56,
+      "pre": 63,
+      "agi": 61
+     },
+     "role": "C",
+     "name": "Giocatore 10 Ferrè"
+    },
+    "ovr": 71,
+    "ovrX": "f:4051b8f5c28f5c28",
+    "pos": "D",
+    "rate": {
+     "H": "f:404d547ae147ae14",
+     "C": "f:404ffeb851eb851e",
+     "D": "f:4051b8f5c28f5c28"
+    },
+    "tratto": "",
+    "dev": "f:3fe8000000000000",
+    "cap": 70
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 50,
+      "buc": 76,
+      "spa": 89,
+      "dif": 97,
+      "sal": 57,
+      "sca": 71,
+      "tuf": 38,
+      "vel": 39,
+      "vis": 67,
+      "res": 41,
+      "pre": 39,
+      "agi": 57
+     },
+     "role": "",
+     "name": "Giocatore 11"
+    },
+    "ovr": 66,
+    "ovrX": "f:40506ae147ae147b",
+    "pos": "D",
+    "rate": {
+     "H": "f:404fc8f5c28f5c2a",
+     "C": "f:404ce3d70a3d70a5",
+     "D": "f:40506ae147ae147b"
+    },
+    "tratto": "lock",
+    "dev": "f:3fe9eb851eb851eb",
+    "cap": 69
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 72,
+      "buc": 79,
+      "spa": 57,
+      "dif": 95,
+      "sal": 52,
+      "sca": 78,
+      "tuf": 54,
+      "vel": 77,
+      "vis": 49,
+      "res": 40,
+      "pre": 75,
+      "agi": 74
+     },
+     "role": "H",
+     "name": "Giocatore 12"
+    },
+    "ovr": 74,
+    "ovrX": "f:4052751eb851eb85",
+    "pos": "D",
+    "rate": {
+     "H": "f:4051733333333334",
+     "C": "f:4051c8f5c28f5c29",
+     "D": "f:4052751eb851eb85"
+    },
+    "tratto": "lock",
+    "dev": "f:3fe9999999999999",
+    "cap": 71
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 94,
+      "buc": 30,
+      "spa": 51,
+      "dif": 74,
+      "sal": 67,
+      "sca": 55,
+      "tuf": 54,
+      "vel": 43,
+      "vis": 66,
+      "res": 60,
+      "pre": 94,
+      "agi": 66
+     },
+     "role": "C",
+     "name": "Giocatore 13"
+    },
+    "ovr": 67,
+    "ovrX": "f:4050b5c28f5c28f6",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050b33333333333",
+     "C": "f:4050b5c28f5c28f6",
+     "D": "f:40501e147ae147ae"
+    },
+    "tratto": "hands",
+    "dev": "f:3fe947ae147ae147",
+    "cap": 74
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 36,
+      "buc": 80,
+      "spa": 68,
+      "dif": 44,
+      "sal": 31,
+      "sca": 44,
+      "tuf": 91,
+      "vel": 76,
+      "vis": 36,
+      "res": 90,
+      "pre": 87,
+      "agi": 54
+     },
+     "role": "C",
+     "name": "Giocatore 14"
+    },
+    "ovr": 58,
+    "ovrX": "f:404cfae147ae147b",
+    "pos": "C",
+    "rate": {
+     "H": "f:404bce147ae147ae",
+     "C": "f:404cfae147ae147b",
+     "D": "f:404b6b851eb851ea"
+    },
+    "tratto": "iron",
+    "dev": "f:3fe8f5c28f5c28f5",
+    "cap": 75
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 84,
+      "buc": 98,
+      "spa": 98,
+      "dif": 38,
+      "sal": 57,
+      "sca": 56,
+      "tuf": 58,
+      "vel": 48,
+      "vis": 38,
+      "res": 75,
+      "pre": 69,
+      "agi": 41
+     },
+     "role": "",
+     "name": "Giocatore 15 Ferrè"
+    },
+    "ovr": 56,
+    "ovrX": "f:404c27ae147ae149",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050fc28f5c28f5b",
+     "C": "f:404c27ae147ae149",
+     "D": "f:404830a3d70a3d71"
+    },
+    "tratto": "",
+    "dev": "f:3fea3d70a3d70a3d",
+    "cap": 76
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 41,
+      "buc": 50,
+      "spa": 88,
+      "dif": 84,
+      "sal": 40,
+      "sca": 45,
+      "tuf": 52,
+      "vel": 37,
+      "vis": 82,
+      "res": 48,
+      "pre": 47,
+      "agi": 68
+     },
+     "role": "H",
+     "name": "Giocatore 16"
+    },
+    "ovr": 61,
+    "ovrX": "f:404e6147ae147ae3",
+    "pos": "D",
+    "rate": {
+     "H": "f:404d028f5c28f5c3",
+     "C": "f:404a9d70a3d70a3e",
+     "D": "f:404e6147ae147ae3"
+    },
+    "tratto": "lock",
+    "dev": "f:3fe851eb851eb852",
+    "cap": 75
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 36,
+      "buc": 62,
+      "spa": 77,
+      "dif": 45,
+      "sal": 57,
+      "sca": 54,
+      "tuf": 44,
+      "vel": 81,
+      "vis": 33,
+      "res": 74,
+      "pre": 37,
+      "agi": 37
+     },
+     "role": "C",
+     "name": "Giocatore 17"
+    },
+    "ovr": 51,
+    "ovrX": "f:40497eb851eb8520",
+    "pos": "C",
+    "rate": {
+     "H": "f:4048dc28f5c28f5c",
+     "C": "f:40497eb851eb8520",
+     "D": "f:404971eb851eb851"
+    },
+    "tratto": "iron",
+    "dev": "f:3fe8000000000000",
+    "cap": 77
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 59,
+      "buc": 51,
+      "spa": 67,
+      "dif": 77,
+      "sal": 96,
+      "sca": 61,
+      "tuf": 70,
+      "vel": 59,
+      "vis": 80,
+      "res": 61,
+      "pre": 28,
+      "agi": 33
+     },
+     "role": "C",
+     "name": "Giocatore 18"
+    },
+    "ovr": 67,
+    "ovrX": "f:4050ba3d70a3d70a",
+    "pos": "D",
+    "rate": {
+     "H": "f:404e8e147ae147af",
+     "C": "f:404e147ae147ae16",
+     "D": "f:4050ba3d70a3d70a"
+    },
+    "tratto": "sky",
+    "dev": "f:3fe7ae147ae147ae",
+    "cap": 76
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 45,
+      "buc": 71,
+      "spa": 49,
+      "dif": 55,
+      "sal": 76,
+      "sca": 59,
+      "tuf": 43,
+      "vel": 49,
+      "vis": 57,
+      "res": 39,
+      "pre": 46,
+      "agi": 48
+     },
+     "role": "",
+     "name": "Giocatore 19"
+    },
+    "ovr": 55,
+    "ovrX": "f:404b428f5c28f5c3",
+    "pos": "C",
+    "rate": {
+     "H": "f:404aaccccccccccd",
+     "C": "f:404ae28f5c28f5c4",
+     "D": "f:404b428f5c28f5c3"
+    },
+    "tratto": "sky",
+    "dev": "f:3fe75c28f5c28f5c",
+    "cap": 76
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 61,
+      "buc": 50,
+      "spa": 36,
+      "dif": 94,
+      "sal": 78,
+      "sca": 35,
+      "tuf": 49,
+      "vel": 30,
+      "vis": 84,
+      "res": 61,
+      "pre": 57,
+      "agi": 62
+     },
+     "role": "H",
+     "name": "Giocatore 20 Ferrè"
+    },
+    "ovr": 67,
+    "ovrX": "f:4050b51eb851eb85",
+    "pos": "D",
+    "rate": {
+     "H": "f:404df9999999999a",
+     "C": "f:404d95c28f5c28f6",
+     "D": "f:4050b51eb851eb85"
+    },
+    "tratto": "",
+    "dev": "f:3ff23d70a3d70a3d",
+    "cap": 82
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 64,
+      "buc": 86,
+      "spa": 45,
+      "dif": 97,
+      "sal": 51,
+      "sca": 76,
+      "tuf": 58,
+      "vel": 73,
+      "vis": 73,
+      "res": 57,
+      "pre": 31,
+      "agi": 58
+     },
+     "role": "C",
+     "name": "Giocatore 21"
+    },
+    "ovr": 72,
+    "ovrX": "f:40520147ae147ae1",
+    "pos": "D",
+    "rate": {
+     "H": "f:405095c28f5c28f6",
+     "C": "f:404fd851eb851eb9",
+     "D": "f:40520147ae147ae1"
+    },
+    "tratto": "",
+    "dev": "f:3ff35c28f5c28f5c",
+    "cap": 78
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 35,
+      "buc": 60,
+      "spa": 83,
+      "dif": 29,
+      "sal": 30,
+      "sca": 94,
+      "tuf": 71,
+      "vel": 98,
+      "vis": 98,
+      "res": 69,
+      "pre": 43,
+      "agi": 71
+     },
+     "role": "C",
+     "name": "Giocatore 22"
+    },
+    "ovr": 62,
+    "ovrX": "f:404ecb851eb851eb",
+    "pos": "C",
+    "rate": {
+     "H": "f:404e0f5c28f5c28f",
+     "C": "f:404ecb851eb851eb",
+     "D": "f:404d6147ae147ae1"
+    },
+    "tratto": "",
+    "dev": "f:3ff3333333333333",
+    "cap": 82
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 68,
+      "buc": 74,
+      "spa": 90,
+      "dif": 38,
+      "sal": 65,
+      "sca": 94,
+      "tuf": 33,
+      "vel": 71,
+      "vis": 72,
+      "res": 33,
+      "pre": 93,
+      "agi": 39
+     },
+     "role": "",
+     "name": "Giocatore 23"
+    },
+    "ovr": 65,
+    "ovrX": "f:405049999999999a",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050dfffffffffff",
+     "C": "f:405049999999999a",
+     "D": "f:404b39999999999a"
+    },
+    "tratto": "",
+    "dev": "f:3ff30a3d70a3d70a",
+    "cap": 82
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 84,
+      "buc": 63,
+      "spa": 86,
+      "dif": 82,
+      "sal": 67,
+      "sca": 83,
+      "tuf": 30,
+      "vel": 28,
+      "vis": 73,
+      "res": 28,
+      "pre": 33,
+      "agi": 96
+     },
+     "role": "H",
+     "name": "Giocatore 24"
+    },
+    "ovr": 71,
+    "ovrX": "f:4051a8f5c28f5c29",
+    "pos": "H",
+    "rate": {
+     "H": "f:4051a8f5c28f5c29",
+     "C": "f:404f547ae147ae15",
+     "D": "f:40508f5c28f5c28f"
+    },
+    "tratto": "",
+    "dev": "f:3ff2e147ae147ae1",
+    "cap": 84
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 90,
+      "buc": 51,
+      "spa": 84,
+      "dif": 95,
+      "sal": 49,
+      "sca": 53,
+      "tuf": 89,
+      "vel": 30,
+      "vis": 82,
+      "res": 37,
+      "pre": 81,
+      "agi": 63
+     },
+     "role": "C",
+     "name": "Giocatore 25 Ferrè"
+    },
+    "ovr": 69,
+    "ovrX": "f:4051328f5c28f5c2",
+    "pos": "D",
+    "rate": {
+     "H": "f:405240a3d70a3d72",
+     "C": "f:4050351eb851eb86",
+     "D": "f:4051328f5c28f5c2"
+    },
+    "tratto": "",
+    "dev": "f:3ff11eb851eb851e",
+    "cap": 82
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 96,
+      "buc": 90,
+      "spa": 29,
+      "dif": 36,
+      "sal": 86,
+      "sca": 71,
+      "tuf": 59,
+      "vel": 87,
+      "vis": 94,
+      "res": 34,
+      "pre": 91,
+      "agi": 67
+     },
+     "role": "C",
+     "name": "Giocatore 26"
+    },
+    "ovr": 74,
+    "ovrX": "f:40526cccccccccce",
+    "pos": "C",
+    "rate": {
+     "H": "f:4052a51eb851eb84",
+     "C": "f:40526cccccccccce",
+     "D": "f:404f9eb851eb851f"
+    },
+    "tratto": "",
+    "dev": "f:3ff28f5c28f5c28f",
+    "cap": 88
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 56,
+      "buc": 90,
+      "spa": 52,
+      "dif": 61,
+      "sal": 50,
+      "sca": 41,
+      "tuf": 71,
+      "vel": 50,
+      "vis": 67,
+      "res": 65,
+      "pre": 79,
+      "agi": 33
+     },
+     "role": "",
+     "name": "Giocatore 27"
+    },
+    "ovr": 56,
+    "ovrX": "f:404bdeb851eb851f",
+    "pos": "C",
+    "rate": {
+     "H": "f:404e400000000001",
+     "C": "f:404bdeb851eb851f",
+     "D": "f:404b5851eb851eba"
+    },
+    "tratto": "",
+    "dev": "f:3ff2666666666666",
+    "cap": 89
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 52,
+      "buc": 47,
+      "spa": 64,
+      "dif": 77,
+      "sal": 80,
+      "sca": 62,
+      "tuf": 32,
+      "vel": 53,
+      "vis": 65,
+      "res": 76,
+      "pre": 57,
+      "agi": 55
+     },
+     "role": "H",
+     "name": "Giocatore 28"
+    },
+    "ovr": 65,
+    "ovrX": "f:40502a3d70a3d70a",
+    "pos": "D",
+    "rate": {
+     "H": "f:404d90a3d70a3d71",
+     "C": "f:404ed0a3d70a3d71",
+     "D": "f:40502a3d70a3d70a"
+    },
+    "tratto": "",
+    "dev": "f:3ff23d70a3d70a3d",
+    "cap": 88
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 70,
+      "buc": 42,
+      "spa": 76,
+      "dif": 37,
+      "sal": 32,
+      "sca": 53,
+      "tuf": 52,
+      "vel": 82,
+      "vis": 82,
+      "res": 99,
+      "pre": 85,
+      "agi": 88
+     },
+     "role": "C",
+     "name": "Giocatore 29"
+    },
+    "ovr": 65,
+    "ovrX": "f:40503ccccccccccd",
+    "pos": "C",
+    "rate": {
+     "H": "f:40505d70a3d70a3e",
+     "C": "f:40503ccccccccccd",
+     "D": "f:404cfd70a3d70a3d"
+    },
+    "tratto": "",
+    "dev": "f:3ff2147ae147ae14",
+    "cap": 90
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 62,
+      "buc": 46,
+      "spa": 29,
+      "dif": 81,
+      "sal": 34,
+      "sca": 31,
+      "tuf": 44,
+      "vel": 84,
+      "vis": 95,
+      "res": 55,
+      "pre": 42,
+      "agi": 84
+     },
+     "role": "C",
+     "name": "Giocatore 30 Ferrè"
+    },
+    "ovr": 65,
+    "ovrX": "f:40505a3d70a3d70b",
+    "pos": "D",
+    "rate": {
+     "H": "f:404d9ae147ae147c",
+     "C": "f:404d666666666668",
+     "D": "f:40505a3d70a3d70b"
+    },
+    "tratto": "",
+    "dev": "f:3ff47ae147ae147a",
+    "cap": 93
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 49,
+      "buc": 57,
+      "spa": 74,
+      "dif": 92,
+      "sal": 74,
+      "sca": 82,
+      "tuf": 44,
+      "vel": 53,
+      "vis": 62,
+      "res": 40,
+      "pre": 85,
+      "agi": 36
+     },
+     "role": "",
+     "name": "Giocatore 31"
+    },
+    "ovr": 69,
+    "ovrX": "f:40512147ae147ae1",
+    "pos": "D",
+    "rate": {
+     "H": "f:404f570a3d70a3d8",
+     "C": "f:40508147ae147ae1",
+     "D": "f:40512147ae147ae1"
+    },
+    "tratto": "",
+    "dev": "f:3feccccccccccccc",
+    "cap": 89
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 60,
+      "buc": 44,
+      "spa": 37,
+      "dif": 41,
+      "sal": 61,
+      "sca": 54,
+      "tuf": 96,
+      "vel": 43,
+      "vis": 57,
+      "res": 42,
+      "pre": 48,
+      "agi": 83
+     },
+     "role": "H",
+     "name": "Giocatore 32"
+    },
+    "ovr": 57,
+    "ovrX": "f:404c55c28f5c28f6",
+    "pos": "D",
+    "rate": {
+     "H": "f:404add70a3d70a3d",
+     "C": "f:404c2cccccccccce",
+     "D": "f:404c55c28f5c28f6"
+    },
+    "tratto": "",
+    "dev": "f:3fec7ae147ae147a",
+    "cap": 95
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 79,
+      "buc": 48,
+      "spa": 78,
+      "dif": 50,
+      "sal": 71,
+      "sca": 78,
+      "tuf": 97,
+      "vel": 50,
+      "vis": 99,
+      "res": 81,
+      "pre": 58,
+      "agi": 63
+     },
+     "role": "C",
+     "name": "Giocatore 33"
+    },
+    "ovr": 67,
+    "ovrX": "f:4050b7ae147ae147",
+    "pos": "C",
+    "rate": {
+     "H": "f:40519851eb851eb8",
+     "C": "f:4050b7ae147ae147",
+     "D": "f:40505d70a3d70a3e"
+    },
+    "tratto": "",
+    "dev": "f:3fec28f5c28f5c28",
+    "cap": 91
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 97,
+      "buc": 70,
+      "spa": 62,
+      "dif": 68,
+      "sal": 72,
+      "sca": 89,
+      "tuf": 58,
+      "vel": 88,
+      "vis": 87,
+      "res": 45,
+      "pre": 64,
+      "agi": 98
+     },
+     "role": "C",
+     "name": "Giocatore 34"
+    },
+    "ovr": 78,
+    "ovrX": "f:40538f5c28f5c290",
+    "pos": "C",
+    "rate": {
+     "H": "f:4053cd70a3d70a3d",
+     "C": "f:40538f5c28f5c290",
+     "D": "f:4052f8f5c28f5c28"
+    },
+    "tratto": "",
+    "dev": "f:3febd70a3d70a3d7",
+    "cap": 95
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 36,
+      "buc": 68,
+      "spa": 55,
+      "dif": 79,
+      "sal": 90,
+      "sca": 90,
+      "tuf": 49,
+      "vel": 47,
+      "vis": 29,
+      "res": 70,
+      "pre": 87,
+      "agi": 82
+     },
+     "role": "",
+     "name": "Giocatore 35 Ferrè"
+    },
+    "ovr": 73,
+    "ovrX": "f:405235c28f5c28f6",
+    "pos": "C",
+    "rate": {
+     "H": "f:404e03d70a3d70a3",
+     "C": "f:4051f66666666666",
+     "D": "f:405235c28f5c28f6"
+    },
+    "tratto": "",
+    "dev": "f:3ff599999999999a",
+    "cap": 92
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 62,
+      "buc": 57,
+      "spa": 45,
+      "dif": 58,
+      "sal": 83,
+      "sca": 64,
+      "tuf": 36,
+      "vel": 65,
+      "vis": 90,
+      "res": 61,
+      "pre": 37,
+      "agi": 49
+     },
+     "role": "H",
+     "name": "Giocatore 36"
+    },
+    "ovr": 60,
+    "ovrX": "f:404e35c28f5c28f5",
+    "pos": "H",
+    "rate": {
+     "H": "f:404df99999999999",
+     "C": "f:404dacccccccccce",
+     "D": "f:404e35c28f5c28f5"
+    },
+    "tratto": "",
+    "dev": "f:3feb333333333333",
+    "cap": 97
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 91,
+      "buc": 54,
+      "spa": 84,
+      "dif": 47,
+      "sal": 85,
+      "sca": 62,
+      "tuf": 75,
+      "vel": 64,
+      "vis": 31,
+      "res": 70,
+      "pre": 32,
+      "agi": 44
+     },
+     "role": "C",
+     "name": "Giocatore 37"
+    },
+    "ovr": 59,
+    "ovrX": "f:404d747ae147ae14",
+    "pos": "C",
+    "rate": {
+     "H": "f:404fc51eb851eb86",
+     "C": "f:404d747ae147ae14",
+     "D": "f:404c90a3d70a3d70"
+    },
+    "tratto": "",
+    "dev": "f:3feae147ae147ae1",
+    "cap": 99
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 38,
+      "buc": 85,
+      "spa": 76,
+      "dif": 29,
+      "sal": 57,
+      "sca": 71,
+      "tuf": 98,
+      "vel": 69,
+      "vis": 98,
+      "res": 51,
+      "pre": 38,
+      "agi": 45
+     },
+     "role": "C",
+     "name": "Giocatore 38"
+    },
+    "ovr": 56,
+    "ovrX": "f:404be51eb851eb85",
+    "pos": "C",
+    "rate": {
+     "H": "f:404dd9999999999a",
+     "C": "f:404be51eb851eb85",
+     "D": "f:404b4f5c28f5c290"
+    },
+    "tratto": "",
+    "dev": "f:3fea8f5c28f5c28f",
+    "cap": 99
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 50,
+      "buc": 80,
+      "spa": 28,
+      "dif": 91,
+      "sal": 91,
+      "sca": 97,
+      "tuf": 55,
+      "vel": 53,
+      "vis": 71,
+      "res": 68,
+      "pre": 39,
+      "agi": 38
+     },
+     "role": "",
+     "name": "Giocatore 39"
+    },
+    "ovr": 73,
+    "ovrX": "f:40523a3d70a3d70a",
+    "pos": "D",
+    "rate": {
+     "H": "f:404ed99999999999",
+     "C": "f:40507d70a3d70a3d",
+     "D": "f:40523a3d70a3d70a"
+    },
+    "tratto": "lock",
+    "dev": "f:3fea3d70a3d70a3d",
+    "cap": 99
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 38,
+      "buc": 78,
+      "spa": 49,
+      "dif": 65,
+      "sal": 67,
+      "sca": 52,
+      "tuf": 63,
+      "vel": 40,
+      "vis": 37,
+      "res": 49,
+      "pre": 66,
+      "agi": 46
+     },
+     "role": "H",
+     "name": "Giocatore 40 Ferrè"
+    },
+    "ovr": 56,
+    "ovrX": "f:404c27ae147ae149",
+    "pos": "D",
+    "rate": {
+     "H": "f:404a3eb851eb851e",
+     "C": "f:404b43d70a3d70a4",
+     "D": "f:404c27ae147ae149"
+    },
+    "tratto": "break",
+    "dev": "f:3ff51eb851eb851e",
+    "cap": 59
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 99,
+      "buc": 96,
+      "spa": 68,
+      "dif": 61,
+      "sal": 55,
+      "sca": 39,
+      "tuf": 64,
+      "vel": 34,
+      "vis": 85,
+      "res": 48,
+      "pre": 64,
+      "agi": 31
+     },
+     "role": "C",
+     "name": "Giocatore 41"
+    },
+    "ovr": 55,
+    "ovrX": "f:404b5851eb851eb9",
+    "pos": "C",
+    "rate": {
+     "H": "f:4051e00000000000",
+     "C": "f:404b5851eb851eb9",
+     "D": "f:4049f9999999999a"
+    },
+    "tratto": "break",
+    "dev": "f:3ff4cccccccccccc",
+    "cap": 63
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 57,
+      "buc": 79,
+      "spa": 69,
+      "dif": 55,
+      "sal": 89,
+      "sca": 71,
+      "tuf": 92,
+      "vel": 91,
+      "vis": 43,
+      "res": 83,
+      "pre": 76,
+      "agi": 34
+     },
+     "role": "C",
+     "name": "Giocatore 42"
+    },
+    "ovr": 70,
+    "ovrX": "f:4051766666666666",
+    "pos": "C",
+    "rate": {
+     "H": "f:40503b851eb851ec",
+     "C": "f:4051766666666666",
+     "D": "f:4050d33333333334"
+    },
+    "tratto": "deep",
+    "dev": "f:3ff4a3d70a3d70a4",
+    "cap": 62
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 40,
+      "buc": 91,
+      "spa": 58,
+      "dif": 77,
+      "sal": 31,
+      "sca": 57,
+      "tuf": 88,
+      "vel": 40,
+      "vis": 75,
+      "res": 83,
+      "pre": 78,
+      "agi": 72
+     },
+     "role": "",
+     "name": "Giocatore 43"
+    },
+    "ovr": 65,
+    "ovrX": "f:4050466666666667",
+    "pos": "D",
+    "rate": {
+     "H": "f:404fa8f5c28f5c29",
+     "C": "f:404eae147ae147ae",
+     "D": "f:4050466666666667"
+    },
+    "tratto": "break",
+    "dev": "f:3ff47ae147ae147a",
+    "cap": 62
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 56,
+      "buc": 60,
+      "spa": 54,
+      "dif": 58,
+      "sal": 97,
+      "sca": 49,
+      "tuf": 54,
+      "vel": 85,
+      "vis": 48,
+      "res": 48,
+      "pre": 83,
+      "agi": 63
+     },
+     "role": "H",
+     "name": "Giocatore 44"
+    },
+    "ovr": 66,
+    "ovrX": "f:4050733333333333",
+    "pos": "D",
+    "rate": {
+     "H": "f:404e6b851eb851ea",
+     "C": "f:405117ae147ae149",
+     "D": "f:4050733333333333"
+    },
+    "tratto": "sky",
+    "dev": "f:3ff451eb851eb852",
+    "cap": 61
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 31,
+      "buc": 40,
+      "spa": 59,
+      "dif": 43,
+      "sal": 39,
+      "sca": 86,
+      "tuf": 85,
+      "vel": 69,
+      "vis": 30,
+      "res": 49,
+      "pre": 88,
+      "agi": 65
+     },
+     "role": "C",
+     "name": "Giocatore 45 Ferrè"
+    },
+    "ovr": 61,
+    "ovrX": "f:404ebc28f5c28f5c",
+    "pos": "C",
+    "rate": {
+     "H": "f:40490e147ae147ae",
+     "C": "f:404ebc28f5c28f5c",
+     "D": "f:404cf70a3d70a3d8"
+    },
+    "tratto": "",
+    "dev": "f:3ff4000000000000",
+    "cap": 68
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 69,
+      "buc": 77,
+      "spa": 78,
+      "dif": 71,
+      "sal": 46,
+      "sca": 71,
+      "tuf": 83,
+      "vel": 77,
+      "vis": 76,
+      "res": 90,
+      "pre": 81,
+      "agi": 75
+     },
+     "role": "C",
+     "name": "Giocatore 46"
+    },
+    "ovr": 72,
+    "ovrX": "f:40520147ae147ae2",
+    "pos": "C",
+    "rate": {
+     "H": "f:40525c28f5c28f5c",
+     "C": "f:40520147ae147ae2",
+     "D": "f:4051deb851eb851e"
+    },
+    "tratto": "iron",
+    "dev": "f:3ff4000000000000",
+    "cap": 68
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 69,
+      "buc": 53,
+      "spa": 99,
+      "dif": 31,
+      "sal": 32,
+      "sca": 28,
+      "tuf": 44,
+      "vel": 39,
+      "vis": 64,
+      "res": 35,
+      "pre": 84,
+      "agi": 59
+     },
+     "role": "",
+     "name": "Giocatore 47"
+    },
+    "ovr": 48,
+    "ovrX": "f:40483c28f5c28f5e",
+    "pos": "C",
+    "rate": {
+     "H": "f:404d466666666667",
+     "C": "f:40483c28f5c28f5e",
+     "D": "f:404443d70a3d70a4"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff3d70a3d70a3d7",
+    "cap": 68
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 54,
+      "buc": 92,
+      "spa": 70,
+      "dif": 39,
+      "sal": 30,
+      "sca": 94,
+      "tuf": 90,
+      "vel": 46,
+      "vis": 96,
+      "res": 80,
+      "pre": 83,
+      "agi": 81
+     },
+     "role": "H",
+     "name": "Giocatore 48"
+    },
+    "ovr": 69,
+    "ovrX": "f:40515c28f5c28f5d",
+    "pos": "H",
+    "rate": {
+     "H": "f:40515c28f5c28f5d",
+     "C": "f:40507eb851eb851f",
+     "D": "f:404e3c28f5c28f5d"
+    },
+    "tratto": "general",
+    "dev": "f:3ff3ae147ae147ae",
+    "cap": 70
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 87,
+      "buc": 88,
+      "spa": 98,
+      "dif": 68,
+      "sal": 54,
+      "sca": 29,
+      "tuf": 54,
+      "vel": 95,
+      "vis": 92,
+      "res": 72,
+      "pre": 47,
+      "agi": 63
+     },
+     "role": "C",
+     "name": "Giocatore 49"
+    },
+    "ovr": 64,
+    "ovrX": "f:40500851eb851eb8",
+    "pos": "C",
+    "rate": {
+     "H": "f:40530ae147ae147c",
+     "C": "f:404fc3d70a3d70a4",
+     "D": "f:40500851eb851eb8"
+    },
+    "tratto": "general",
+    "dev": "f:3ff3851eb851eb85",
+    "cap": 66
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 80,
+      "buc": 81,
+      "spa": 46,
+      "dif": 34,
+      "sal": 56,
+      "sca": 59,
+      "tuf": 81,
+      "vel": 95,
+      "vis": 32,
+      "res": 44,
+      "pre": 94,
+      "agi": 83
+     },
+     "role": "C",
+     "name": "Giocatore 50 Ferrè"
+    },
+    "ovr": 69,
+    "ovrX": "f:40515147ae147ae1",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050700000000000",
+     "C": "f:40515147ae147ae1",
+     "D": "f:404dfd70a3d70a3d"
+    },
+    "tratto": "",
+    "dev": "f:3ff028f5c28f5c29",
+    "cap": 71
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 45,
+      "buc": 46,
+      "spa": 95,
+      "dif": 29,
+      "sal": 71,
+      "sca": 31,
+      "tuf": 63,
+      "vel": 35,
+      "vis": 58,
+      "res": 86,
+      "pre": 72,
+      "agi": 83
+     },
+     "role": "",
+     "name": "Giocatore 51"
+    },
+    "ovr": 55,
+    "ovrX": "f:404ba147ae147ae2",
+    "pos": "C",
+    "rate": {
+     "H": "f:404c0ccccccccccd",
+     "C": "f:404ba147ae147ae2",
+     "D": "f:4049747ae147ae15"
+    },
+    "tratto": "",
+    "dev": "f:3fefae147ae147ae",
+    "cap": 68
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 56,
+      "buc": 71,
+      "spa": 52,
+      "dif": 99,
+      "sal": 97,
+      "sca": 99,
+      "tuf": 84,
+      "vel": 57,
+      "vis": 52,
+      "res": 55,
+      "pre": 89,
+      "agi": 77
+     },
+     "role": "H",
+     "name": "Giocatore 52"
+    },
+    "ovr": 85,
+    "ovrX": "f:40553eb851eb851f",
+    "pos": "D",
+    "rate": {
+     "H": "f:4051a47ae147ae14",
+     "C": "f:405433d70a3d70a4",
+     "D": "f:40553eb851eb851f"
+    },
+    "tratto": "",
+    "dev": "f:3fef5c28f5c28f5c",
+    "cap": 74
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 39,
+      "buc": 67,
+      "spa": 52,
+      "dif": 93,
+      "sal": 45,
+      "sca": 76,
+      "tuf": 72,
+      "vel": 67,
+      "vis": 57,
+      "res": 75,
+      "pre": 63,
+      "agi": 49
+     },
+     "role": "C",
+     "name": "Giocatore 53"
+    },
+    "ovr": 71,
+    "ovrX": "f:4051a70a3d70a3d6",
+    "pos": "D",
+    "rate": {
+     "H": "f:404d9d70a3d70a3e",
+     "C": "f:404fe28f5c28f5c5",
+     "D": "f:4051a70a3d70a3d6"
+    },
+    "tratto": "",
+    "dev": "f:3fef0a3d70a3d70a",
+    "cap": 76
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 39,
+      "buc": 65,
+      "spa": 86,
+      "dif": 76,
+      "sal": 43,
+      "sca": 80,
+      "tuf": 62,
+      "vel": 35,
+      "vis": 53,
+      "res": 29,
+      "pre": 32,
+      "agi": 51
+     },
+     "role": "C",
+     "name": "Giocatore 54"
+    },
+    "ovr": 58,
+    "ovrX": "f:404cf1eb851eb851",
+    "pos": "D",
+    "rate": {
+     "H": "f:404b8f5c28f5c28e",
+     "C": "f:4049c3d70a3d70a2",
+     "D": "f:404cf1eb851eb851"
+    },
+    "tratto": "",
+    "dev": "f:3feeb851eb851eb8",
+    "cap": 75
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 94,
+      "buc": 65,
+      "spa": 40,
+      "dif": 34,
+      "sal": 88,
+      "sca": 51,
+      "tuf": 42,
+      "vel": 68,
+      "vis": 91,
+      "res": 71,
+      "pre": 51,
+      "agi": 62
+     },
+     "role": "",
+     "name": "Giocatore 55 Ferrè"
+    },
+    "ovr": 62,
+    "ovrX": "f:404f370a3d70a3d6",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050c8f5c28f5c2a",
+     "C": "f:404f370a3d70a3d6",
+     "D": "f:404c15c28f5c28f5"
+    },
+    "tratto": "",
+    "dev": "f:3fee147ae147ae14",
+    "cap": 75
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 34,
+      "buc": 99,
+      "spa": 83,
+      "dif": 83,
+      "sal": 83,
+      "sca": 83,
+      "tuf": 59,
+      "vel": 66,
+      "vis": 60,
+      "res": 86,
+      "pre": 87,
+      "agi": 77
+     },
+     "role": "H",
+     "name": "Giocatore 56"
+    },
+    "ovr": 77,
+    "ovrX": "f:405349999999999a",
+    "pos": "D",
+    "rate": {
+     "H": "f:40518e147ae147ae",
+     "C": "f:4052e147ae147ae2",
+     "D": "f:405349999999999a"
+    },
+    "tratto": "",
+    "dev": "f:3fee147ae147ae14",
+    "cap": 74
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 53,
+      "buc": 59,
+      "spa": 63,
+      "dif": 85,
+      "sal": 71,
+      "sca": 53,
+      "tuf": 52,
+      "vel": 93,
+      "vis": 53,
+      "res": 45,
+      "pre": 74,
+      "agi": 80
+     },
+     "role": "C",
+     "name": "Giocatore 57"
+    },
+    "ovr": 74,
+    "ovrX": "f:40526b851eb851eb",
+    "pos": "D",
+    "rate": {
+     "H": "f:404ff47ae147ae15",
+     "C": "f:40519a3d70a3d70a",
+     "D": "f:40526b851eb851eb"
+    },
+    "tratto": "",
+    "dev": "f:3fedc28f5c28f5c2",
+    "cap": 77
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 63,
+      "buc": 84,
+      "spa": 71,
+      "dif": 57,
+      "sal": 43,
+      "sca": 56,
+      "tuf": 53,
+      "vel": 32,
+      "vis": 94,
+      "res": 84,
+      "pre": 87,
+      "agi": 88
+     },
+     "role": "C",
+     "name": "Giocatore 58"
+    },
+    "ovr": 63,
+    "ovrX": "f:404f970a3d70a3d8",
+    "pos": "C",
+    "rate": {
+     "H": "f:4051670a3d70a3d8",
+     "C": "f:404f970a3d70a3d8",
+     "D": "f:404df0a3d70a3d70"
+    },
+    "tratto": "",
+    "dev": "f:3fed70a3d70a3d70",
+    "cap": 81
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 80,
+      "buc": 88,
+      "spa": 64,
+      "dif": 45,
+      "sal": 45,
+      "sca": 62,
+      "tuf": 72,
+      "vel": 51,
+      "vis": 89,
+      "res": 44,
+      "pre": 60,
+      "agi": 99
+     },
+     "role": "",
+     "name": "Giocatore 59"
+    },
+    "ovr": 63,
+    "ovrX": "f:404f91eb851eb852",
+    "pos": "C",
+    "rate": {
+     "H": "f:4051c5c28f5c28f6",
+     "C": "f:404f91eb851eb852",
+     "D": "f:404dd0a3d70a3d71"
+    },
+    "tratto": "",
+    "dev": "f:3fed1eb851eb851e",
+    "cap": 81
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 93,
+      "buc": 37,
+      "spa": 86,
+      "dif": 40,
+      "sal": 44,
+      "sca": 50,
+      "tuf": 87,
+      "vel": 45,
+      "vis": 53,
+      "res": 82,
+      "pre": 45,
+      "agi": 88
+     },
+     "role": "H",
+     "name": "Giocatore 60 Ferrè"
+    },
+    "ovr": 65,
+    "ovrX": "f:40502851eb851eb9",
+    "pos": "H",
+    "rate": {
+     "H": "f:40502851eb851eb9",
+     "C": "f:404ccb851eb851eb",
+     "D": "f:404b8f5c28f5c28f"
+    },
+    "tratto": "",
+    "dev": "f:3fe6666666666666",
+    "cap": 80
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 59,
+      "buc": 41,
+      "spa": 41,
+      "dif": 28,
+      "sal": 36,
+      "sca": 94,
+      "tuf": 35,
+      "vel": 95,
+      "vis": 52,
+      "res": 93,
+      "pre": 59,
+      "agi": 49
+     },
+     "role": "C",
+     "name": "Giocatore 61"
+    },
+    "ovr": 60,
+    "ovrX": "f:404dd47ae147ae14",
+    "pos": "C",
+    "rate": {
+     "H": "f:404acb851eb851ea",
+     "C": "f:404dd47ae147ae14",
+     "D": "f:404a0a3d70a3d70a"
+    },
+    "tratto": "",
+    "dev": "f:3ff63d70a3d70a3d",
+    "cap": 79
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 71,
+      "buc": 73,
+      "spa": 45,
+      "dif": 65,
+      "sal": 36,
+      "sca": 64,
+      "tuf": 90,
+      "vel": 74,
+      "vis": 30,
+      "res": 99,
+      "pre": 93,
+      "agi": 71
+     },
+     "role": "C",
+     "name": "Giocatore 62"
+    },
+    "ovr": 69,
+    "ovrX": "f:4051200000000000",
+    "pos": "C",
+    "rate": {
+     "H": "f:405037ae147ae148",
+     "C": "f:4051200000000000",
+     "D": "f:40507e147ae147ae"
+    },
+    "tratto": "",
+    "dev": "f:3ff6147ae147ae14",
+    "cap": 80
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 32,
+      "buc": 52,
+      "spa": 48,
+      "dif": 40,
+      "sal": 56,
+      "sca": 36,
+      "tuf": 98,
+      "vel": 89,
+      "vis": 80,
+      "res": 68,
+      "pre": 31,
+      "agi": 88
+     },
+     "role": "",
+     "name": "Giocatore 63"
+    },
+    "ovr": 62,
+    "ovrX": "f:404ee3d70a3d70a5",
+    "pos": "D",
+    "rate": {
+     "H": "f:404a666666666667",
+     "C": "f:404ce7ae147ae147",
+     "D": "f:404ee3d70a3d70a5"
+    },
+    "tratto": "",
+    "dev": "f:3ff5eb851eb851ec",
+    "cap": 81
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 70,
+      "buc": 60,
+      "spa": 40,
+      "dif": 99,
+      "sal": 95,
+      "sca": 58,
+      "tuf": 28,
+      "vel": 33,
+      "vis": 48,
+      "res": 93,
+      "pre": 74,
+      "agi": 95
+     },
+     "role": "H",
+     "name": "Giocatore 64"
+    },
+    "ovr": 76,
+    "ovrX": "f:4052f0a3d70a3d71",
+    "pos": "D",
+    "rate": {
+     "H": "f:4050a8f5c28f5c29",
+     "C": "f:4051d70a3d70a3d8",
+     "D": "f:4052f0a3d70a3d71"
+    },
+    "tratto": "",
+    "dev": "f:3ff5c28f5c28f5c2",
+    "cap": 87
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 28,
+      "buc": 74,
+      "spa": 78,
+      "dif": 78,
+      "sal": 64,
+      "sca": 58,
+      "tuf": 76,
+      "vel": 60,
+      "vis": 62,
+      "res": 64,
+      "pre": 42,
+      "agi": 85
+     },
+     "role": "C",
+     "name": "Giocatore 65 Ferrè"
+    },
+    "ovr": 70,
+    "ovrX": "f:40517ccccccccccd",
+    "pos": "D",
+    "rate": {
+     "H": "f:404dce147ae147ae",
+     "C": "f:404f147ae147ae14",
+     "D": "f:40517ccccccccccd"
+    },
+    "tratto": "",
+    "dev": "f:3fe8a3d70a3d70a4",
+    "cap": 86
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 79,
+      "buc": 74,
+      "spa": 64,
+      "dif": 99,
+      "sal": 30,
+      "sca": 32,
+      "tuf": 93,
+      "vel": 88,
+      "vis": 76,
+      "res": 49,
+      "pre": 99,
+      "agi": 73
+     },
+     "role": "C",
+     "name": "Giocatore 66"
+    },
+    "ovr": 75,
+    "ovrX": "f:4052bc28f5c28f5b",
+    "pos": "D",
+    "rate": {
+     "H": "f:405291eb851eb852",
+     "C": "f:4051d33333333334",
+     "D": "f:4052bc28f5c28f5b"
+    },
+    "tratto": "",
+    "dev": "f:3ff570a3d70a3d70",
+    "cap": 88
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 47,
+      "buc": 79,
+      "spa": 75,
+      "dif": 85,
+      "sal": 59,
+      "sca": 84,
+      "tuf": 94,
+      "vel": 30,
+      "vis": 68,
+      "res": 91,
+      "pre": 91,
+      "agi": 57
+     },
+     "role": "",
+     "name": "Giocatore 67"
+    },
+    "ovr": 72,
+    "ovrX": "f:4051ee147ae147af",
+    "pos": "D",
+    "rate": {
+     "H": "f:40510147ae147ae1",
+     "C": "f:40513ccccccccccd",
+     "D": "f:4051ee147ae147af"
+    },
+    "tratto": "",
+    "dev": "f:3ff547ae147ae148",
+    "cap": 88
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 31,
+      "buc": 40,
+      "spa": 92,
+      "dif": 91,
+      "sal": 91,
+      "sca": 35,
+      "tuf": 61,
+      "vel": 85,
+      "vis": 45,
+      "res": 80,
+      "pre": 69,
+      "agi": 46
+     },
+     "role": "H",
+     "name": "Giocatore 68"
+    },
+    "ovr": 73,
+    "ovrX": "f:405220a3d70a3d72",
+    "pos": "D",
+    "rate": {
+     "H": "f:404ccccccccccccc",
+     "C": "f:40505e147ae147ae",
+     "D": "f:405220a3d70a3d72"
+    },
+    "tratto": "",
+    "dev": "f:3ff51eb851eb851e",
+    "cap": 87
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 55,
+      "buc": 36,
+      "spa": 71,
+      "dif": 29,
+      "sal": 92,
+      "sca": 78,
+      "tuf": 75,
+      "vel": 54,
+      "vis": 30,
+      "res": 28,
+      "pre": 58,
+      "agi": 74
+     },
+     "role": "C",
+     "name": "Giocatore 69"
+    },
+    "ovr": 61,
+    "ovrX": "f:404e799999999999",
+    "pos": "C",
+    "rate": {
+     "H": "f:404add70a3d70a3f",
+     "C": "f:404e799999999999",
+     "D": "f:404c200000000000"
+    },
+    "tratto": "",
+    "dev": "f:3ff4f5c28f5c28f6",
+    "cap": 90
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 51,
+      "buc": 81,
+      "spa": 56,
+      "dif": 80,
+      "sal": 65,
+      "sca": 61,
+      "tuf": 62,
+      "vel": 58,
+      "vis": 46,
+      "res": 81,
+      "pre": 47,
+      "agi": 80
+     },
+     "role": "C",
+     "name": "Giocatore 70 Ferrè"
+    },
+    "ovr": 69,
+    "ovrX": "f:40513a3d70a3d70a",
+    "pos": "D",
+    "rate": {
+     "H": "f:404f10a3d70a3d70",
+     "C": "f:404fd0a3d70a3d72",
+     "D": "f:40513a3d70a3d70a"
+    },
+    "tratto": "",
+    "dev": "f:3ff30a3d70a3d70a",
+    "cap": 87
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 35,
+      "buc": 83,
+      "spa": 69,
+      "dif": 98,
+      "sal": 56,
+      "sca": 40,
+      "tuf": 81,
+      "vel": 48,
+      "vis": 38,
+      "res": 77,
+      "pre": 79,
+      "agi": 29
+     },
+     "role": "",
+     "name": "Giocatore 71"
+    },
+    "ovr": 66,
+    "ovrX": "f:405068f5c28f5c29",
+    "pos": "D",
+    "rate": {
+     "H": "f:404d07ae147ae147",
+     "C": "f:404d3c28f5c28f5c",
+     "D": "f:405068f5c28f5c29"
+    },
+    "tratto": "lock",
+    "dev": "f:3ff147ae147ae148",
+    "cap": 94
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 71,
+      "buc": 85,
+      "spa": 68,
+      "dif": 86,
+      "sal": 94,
+      "sca": 98,
+      "tuf": 58,
+      "vel": 47,
+      "vis": 76,
+      "res": 36,
+      "pre": 61,
+      "agi": 56
+     },
+     "role": "H",
+     "name": "Giocatore 72"
+    },
+    "ovr": 74,
+    "ovrX": "f:405268f5c28f5c28",
+    "pos": "H",
+    "rate": {
+     "H": "f:405230a3d70a3d71",
+     "C": "f:4051d851eb851eb9",
+     "D": "f:405268f5c28f5c28"
+    },
+    "tratto": "sky",
+    "dev": "f:3ff11eb851eb851e",
+    "cap": 89
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 42,
+      "buc": 55,
+      "spa": 94,
+      "dif": 78,
+      "sal": 58,
+      "sca": 63,
+      "tuf": 38,
+      "vel": 55,
+      "vis": 90,
+      "res": 33,
+      "pre": 79,
+      "agi": 33
+     },
+     "role": "C",
+     "name": "Giocatore 73"
+    },
+    "ovr": 61,
+    "ovrX": "f:404e43d70a3d70a4",
+    "pos": "C",
+    "rate": {
+     "H": "f:404eb851eb851eb9",
+     "C": "f:404d87ae147ae147",
+     "D": "f:404e43d70a3d70a4"
+    },
+    "tratto": "general",
+    "dev": "f:3ff0f5c28f5c28f6",
+    "cap": 92
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 64,
+      "buc": 58,
+      "spa": 40,
+      "dif": 49,
+      "sal": 78,
+      "sca": 79,
+      "tuf": 75,
+      "vel": 77,
+      "vis": 75,
+      "res": 58,
+      "pre": 65,
+      "agi": 97
+     },
+     "role": "C",
+     "name": "Giocatore 74"
+    },
+    "ovr": 72,
+    "ovrX": "f:4052099999999999",
+    "pos": "C",
+    "rate": {
+     "H": "f:405050a3d70a3d71",
+     "C": "f:4052099999999999",
+     "D": "f:405180a3d70a3d70"
+    },
+    "tratto": "explosive",
+    "dev": "f:3ff0cccccccccccc",
+    "cap": 93
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 80,
+      "buc": 69,
+      "spa": 46,
+      "dif": 44,
+      "sal": 51,
+      "sca": 30,
+      "tuf": 97,
+      "vel": 87,
+      "vis": 95,
+      "res": 71,
+      "pre": 35,
+      "agi": 92
+     },
+     "role": "",
+     "name": "Giocatore 75 Ferrè"
+    },
+    "ovr": 63,
+    "ovrX": "f:404f79999999999b",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050c0a3d70a3d71",
+     "C": "f:404efeb851eb8520",
+     "D": "f:404f79999999999b"
+    },
+    "tratto": "",
+    "dev": "f:3ff1eb851eb851eb",
+    "cap": 92
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 35,
+      "buc": 45,
+      "spa": 56,
+      "dif": 85,
+      "sal": 41,
+      "sca": 93,
+      "tuf": 31,
+      "vel": 86,
+      "vis": 48,
+      "res": 48,
+      "pre": 56,
+      "agi": 34
+     },
+     "role": "H",
+     "name": "Giocatore 76"
+    },
+    "ovr": 64,
+    "ovrX": "f:40500e147ae147ae",
+    "pos": "D",
+    "rate": {
+     "H": "f:404a4ccccccccccc",
+     "C": "f:404e028f5c28f5c3",
+     "D": "f:40500e147ae147ae"
+    },
+    "tratto": "lock",
+    "dev": "f:3ff07ae147ae147b",
+    "cap": 93
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 90,
+      "buc": 69,
+      "spa": 70,
+      "dif": 32,
+      "sal": 98,
+      "sca": 58,
+      "tuf": 36,
+      "vel": 63,
+      "vis": 81,
+      "res": 33,
+      "pre": 41,
+      "agi": 44
+     },
+     "role": "C",
+     "name": "Giocatore 77"
+    },
+    "ovr": 58,
+    "ovrX": "f:404d08f5c28f5c2b",
+    "pos": "C",
+    "rate": {
+     "H": "f:40507b851eb851eb",
+     "C": "f:404d08f5c28f5c2b",
+     "D": "f:4049d5c28f5c28f7"
+    },
+    "tratto": "sky",
+    "dev": "f:3ff051eb851eb852",
+    "cap": 95
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 96,
+      "buc": 33,
+      "spa": 80,
+      "dif": 52,
+      "sal": 71,
+      "sca": 37,
+      "tuf": 38,
+      "vel": 53,
+      "vis": 77,
+      "res": 49,
+      "pre": 88,
+      "agi": 28
+     },
+     "role": "C",
+     "name": "Giocatore 78"
+    },
+    "ovr": 58,
+    "ovrX": "f:404cfc28f5c28f5b",
+    "pos": "C",
+    "rate": {
+     "H": "f:40504851eb851eb8",
+     "C": "f:404cfc28f5c28f5b",
+     "D": "f:4049a3d70a3d70a5"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff028f5c28f5c29",
+    "cap": 99
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 99,
+      "buc": 29,
+      "spa": 59,
+      "dif": 44,
+      "sal": 85,
+      "sca": 95,
+      "tuf": 80,
+      "vel": 89,
+      "vis": 85,
+      "res": 36,
+      "pre": 36,
+      "agi": 42
+     },
+     "role": "",
+     "name": "Giocatore 79"
+    },
+    "ovr": 67,
+    "ovrX": "f:4050d147ae147ae1",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050d9999999999a",
+     "C": "f:4050d147ae147ae1",
+     "D": "f:40500e147ae147ae"
+    },
+    "tratto": "deep",
+    "dev": 1,
+    "cap": 99
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 39,
+      "buc": 90,
+      "spa": 41,
+      "dif": 98,
+      "sal": 69,
+      "sca": 65,
+      "tuf": 74,
+      "vel": 55,
+      "vis": 93,
+      "res": 77,
+      "pre": 64,
+      "agi": 64
+     },
+     "role": "H",
+     "name": "Giocatore 80 Ferrè"
+    },
+    "ovr": 77,
+    "ovrX": "f:40532f5c28f5c290",
+    "pos": "D",
+    "rate": {
+     "H": "f:40508ae147ae147c",
+     "C": "f:40511a3d70a3d70a",
+     "D": "f:40532f5c28f5c290"
+    },
+    "tratto": "",
+    "dev": "f:3ff3ae147ae147ae",
+    "cap": 59
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 96,
+      "buc": 86,
+      "spa": 32,
+      "dif": 94,
+      "sal": 39,
+      "sca": 83,
+      "tuf": 69,
+      "vel": 95,
+      "vis": 86,
+      "res": 32,
+      "pre": 88,
+      "agi": 60
+     },
+     "role": "C",
+     "name": "Giocatore 81"
+    },
+    "ovr": 76,
+    "ovrX": "f:4053051eb851eb85",
+    "pos": "C",
+    "rate": {
+     "H": "f:40536d70a3d70a3e",
+     "C": "f:4052fc28f5c28f5b",
+     "D": "f:4053051eb851eb85"
+    },
+    "tratto": "",
+    "dev": "f:3fe8a3d70a3d70a4",
+    "cap": 63
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 45,
+      "buc": 68,
+      "spa": 55,
+      "dif": 78,
+      "sal": 35,
+      "sca": 54,
+      "tuf": 96,
+      "vel": 33,
+      "vis": 35,
+      "res": 61,
+      "pre": 35,
+      "agi": 82
+     },
+     "role": "C",
+     "name": "Giocatore 82"
+    },
+    "ovr": 62,
+    "ovrX": "f:404f199999999998",
+    "pos": "D",
+    "rate": {
+     "H": "f:404b333333333333",
+     "C": "f:404ad47ae147ae14",
+     "D": "f:404f199999999998"
+    },
+    "tratto": "",
+    "dev": "f:3fe851eb851eb852",
+    "cap": 60
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 39,
+      "buc": 42,
+      "spa": 97,
+      "dif": 63,
+      "sal": 29,
+      "sca": 57,
+      "tuf": 82,
+      "vel": 70,
+      "vis": 47,
+      "res": 39,
+      "pre": 83,
+      "agi": 33
+     },
+     "role": "",
+     "name": "Giocatore 83"
+    },
+    "ovr": 56,
+    "ovrX": "f:404bd5c28f5c28f7",
+    "pos": "C",
+    "rate": {
+     "H": "f:404b3851eb851eb9",
+     "C": "f:404bc00000000001",
+     "D": "f:404bd5c28f5c28f7"
+    },
+    "tratto": "",
+    "dev": "f:3fe8000000000000",
+    "cap": 60
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 39,
+      "buc": 35,
+      "spa": 77,
+      "dif": 95,
+      "sal": 78,
+      "sca": 99,
+      "tuf": 41,
+      "vel": 74,
+      "vis": 70,
+      "res": 87,
+      "pre": 80,
+      "agi": 92
+     },
+     "role": "H",
+     "name": "Giocatore 84"
+    },
+    "ovr": 83,
+    "ovrX": "f:4054d00000000000",
+    "pos": "D",
+    "rate": {
+     "H": "f:405099999999999a",
+     "C": "f:4053b33333333333",
+     "D": "f:4054d00000000000"
+    },
+    "tratto": "",
+    "dev": "f:3fe7ae147ae147ae",
+    "cap": 62
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 45,
+      "buc": 91,
+      "spa": 53,
+      "dif": 78,
+      "sal": 78,
+      "sca": 38,
+      "tuf": 87,
+      "vel": 39,
+      "vis": 28,
+      "res": 82,
+      "pre": 78,
+      "agi": 51
+     },
+     "role": "C",
+     "name": "Giocatore 85 Ferrè"
+    },
+    "ovr": 64,
+    "ovrX": "f:405011eb851eb852",
+    "pos": "D",
+    "rate": {
+     "H": "f:404d79999999999b",
+     "C": "f:404e666666666667",
+     "D": "f:405011eb851eb852"
+    },
+    "tratto": "",
+    "dev": "f:3ff4cccccccccccc",
+    "cap": 66
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 92,
+      "buc": 45,
+      "spa": 42,
+      "dif": 81,
+      "sal": 57,
+      "sca": 39,
+      "tuf": 83,
+      "vel": 90,
+      "vis": 93,
+      "res": 48,
+      "pre": 83,
+      "agi": 32
+     },
+     "role": "C",
+     "name": "Giocatore 86"
+    },
+    "ovr": 68,
+    "ovrX": "f:4050fb851eb851ec",
+    "pos": "C",
+    "rate": {
+     "H": "f:40513a3d70a3d70a",
+     "C": "f:4050ba3d70a3d70b",
+     "D": "f:4050fb851eb851ec"
+    },
+    "tratto": "",
+    "dev": "f:3fe70a3d70a3d70a",
+    "cap": 66
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 43,
+      "buc": 68,
+      "spa": 57,
+      "dif": 43,
+      "sal": 76,
+      "sca": 33,
+      "tuf": 93,
+      "vel": 54,
+      "vis": 95,
+      "res": 90,
+      "pre": 75,
+      "agi": 55
+     },
+     "role": "",
+     "name": "Giocatore 87"
+    },
+    "ovr": 60,
+    "ovrX": "f:404e3851eb851eb9",
+    "pos": "C",
+    "rate": {
+     "H": "f:404e1851eb851eb8",
+     "C": "f:404e3851eb851eb9",
+     "D": "f:404db70a3d70a3d7"
+    },
+    "tratto": "",
+    "dev": "f:3fe6b851eb851eb8",
+    "cap": 67
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 70,
+      "buc": 66,
+      "spa": 47,
+      "dif": 43,
+      "sal": 85,
+      "sca": 64,
+      "tuf": 75,
+      "vel": 86,
+      "vis": 33,
+      "res": 87,
+      "pre": 60,
+      "agi": 99
+     },
+     "role": "H",
+     "name": "Giocatore 88"
+    },
+    "ovr": 68,
+    "ovrX": "f:4050f47ae147ae15",
+    "pos": "D",
+    "rate": {
+     "H": 64,
+     "C": "f:4051ceb851eb851e",
+     "D": "f:4050f47ae147ae15"
+    },
+    "tratto": "",
+    "dev": "f:3fe6666666666666",
+    "cap": 66
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 92,
+      "buc": 80,
+      "spa": 39,
+      "dif": 84,
+      "sal": 53,
+      "sca": 84,
+      "tuf": 30,
+      "vel": 79,
+      "vis": 82,
+      "res": 54,
+      "pre": 54,
+      "agi": 63
+     },
+     "role": "C",
+     "name": "Giocatore 89"
+    },
+    "ovr": 69,
+    "ovrX": "f:405151eb851eb851",
+    "pos": "C",
+    "rate": {
+     "H": "f:40522c28f5c28f5d",
+     "C": "f:4051299999999999",
+     "D": "f:405151eb851eb851"
+    },
+    "tratto": "",
+    "dev": "f:3ff6666666666666",
+    "cap": 68
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 75,
+      "buc": 59,
+      "spa": 70,
+      "dif": 62,
+      "sal": 42,
+      "sca": 86,
+      "tuf": 43,
+      "vel": 77,
+      "vis": 83,
+      "res": 76,
+      "pre": 37,
+      "agi": 57
+     },
+     "role": "C",
+     "name": "Giocatore 90 Ferrè"
+    },
+    "ovr": 62,
+    "ovrX": "f:404eeccccccccccc",
+    "pos": "C",
+    "rate": {
+     "H": "f:405095c28f5c28f7",
+     "C": "f:404ee00000000000",
+     "D": "f:404eeccccccccccc"
+    },
+    "tratto": "general",
+    "dev": "f:3ff5eb851eb851ec",
+    "cap": 70
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 77,
+      "buc": 44,
+      "spa": 40,
+      "dif": 96,
+      "sal": 88,
+      "sca": 96,
+      "tuf": 33,
+      "vel": 30,
+      "vis": 35,
+      "res": 98,
+      "pre": 95,
+      "agi": 61
+     },
+     "role": "",
+     "name": "Giocatore 91"
+    },
+    "ovr": 74,
+    "ovrX": "f:405273d70a3d70a4",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050751eb851eb85",
+     "C": "f:4052666666666666",
+     "D": "f:405273d70a3d70a4"
+    },
+    "tratto": "",
+    "dev": "f:3ff2b851eb851eb8",
+    "cap": 74
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 40,
+      "buc": 85,
+      "spa": 67,
+      "dif": 68,
+      "sal": 35,
+      "sca": 45,
+      "tuf": 48,
+      "vel": 95,
+      "vis": 94,
+      "res": 68,
+      "pre": 57,
+      "agi": 60
+     },
+     "role": "H",
+     "name": "Giocatore 92"
+    },
+    "ovr": 63,
+    "ovrX": "f:404f628f5c28f5c4",
+    "pos": "H",
+    "rate": {
+     "H": "f:404f628f5c28f5c4",
+     "C": "f:404e11eb851eb850",
+     "D": "f:404f55c28f5c28f5"
+    },
+    "tratto": "",
+    "dev": "f:3ff28f5c28f5c28f",
+    "cap": 73
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 32,
+      "buc": 54,
+      "spa": 87,
+      "dif": 59,
+      "sal": 74,
+      "sca": 99,
+      "tuf": 82,
+      "vel": 73,
+      "vis": 42,
+      "res": 71,
+      "pre": 75,
+      "agi": 75
+     },
+     "role": "C",
+     "name": "Giocatore 93"
+    },
+    "ovr": 71,
+    "ovrX": "f:4051d7ae147ae149",
+    "pos": "C",
+    "rate": {
+     "H": "f:404e59999999999a",
+     "C": "f:4051d7ae147ae149",
+     "D": "f:4051c33333333333"
+    },
+    "tratto": "",
+    "dev": "f:3ff2666666666666",
+    "cap": 76
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 47,
+      "buc": 38,
+      "spa": 63,
+      "dif": 89,
+      "sal": 91,
+      "sca": 83,
+      "tuf": 43,
+      "vel": 91,
+      "vis": 40,
+      "res": 40,
+      "pre": 74,
+      "agi": 87
+     },
+     "role": "C",
+     "name": "Giocatore 94"
+    },
+    "ovr": 79,
+    "ovrX": "f:4053df5c28f5c28e",
+    "pos": "D",
+    "rate": {
+     "H": "f:404ef851eb851eb7",
+     "C": "f:4052fd70a3d70a3d",
+     "D": "f:4053df5c28f5c28e"
+    },
+    "tratto": "",
+    "dev": "f:3ff23d70a3d70a3d",
+    "cap": 73
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 74,
+      "buc": 38,
+      "spa": 78,
+      "dif": 34,
+      "sal": 53,
+      "sca": 52,
+      "tuf": 53,
+      "vel": 88,
+      "vis": 91,
+      "res": 83,
+      "pre": 47,
+      "agi": 70
+     },
+     "role": "",
+     "name": "Giocatore 95 Ferrè"
+    },
+    "ovr": 60,
+    "ovrX": "f:404e3d70a3d70a3d",
+    "pos": "C",
+    "rate": {
+     "H": "f:404fca3d70a3d70a",
+     "C": "f:404e3d70a3d70a3d",
+     "D": "f:404c3c28f5c28f5c"
+    },
+    "tratto": "general",
+    "dev": "f:3ff4cccccccccccc",
+    "cap": 76
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 43,
+      "buc": 81,
+      "spa": 52,
+      "dif": 97,
+      "sal": 59,
+      "sca": 91,
+      "tuf": 37,
+      "vel": 39,
+      "vis": 48,
+      "res": 51,
+      "pre": 34,
+      "agi": 65
+     },
+     "role": "H",
+     "name": "Giocatore 96"
+    },
+    "ovr": 68,
+    "ovrX": "f:40510851eb851eb9",
+    "pos": "D",
+    "rate": {
+     "H": "f:404d67ae147ae149",
+     "C": "f:404ddd70a3d70a3e",
+     "D": "f:40510851eb851eb9"
+    },
+    "tratto": "",
+    "dev": "f:3ff1eb851eb851eb",
+    "cap": 75
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 48,
+      "buc": 37,
+      "spa": 98,
+      "dif": 38,
+      "sal": 31,
+      "sca": 52,
+      "tuf": 74,
+      "vel": 81,
+      "vis": 62,
+      "res": 68,
+      "pre": 49,
+      "agi": 82
+     },
+     "role": "C",
+     "name": "Giocatore 97"
+    },
+    "ovr": 57,
+    "ovrX": "f:404c47ae147ae147",
+    "pos": "C",
+    "rate": {
+     "H": "f:404c799999999998",
+     "C": "f:404c47ae147ae147",
+     "D": "f:404bb9999999999a"
+    },
+    "tratto": "",
+    "dev": "f:3ff1c28f5c28f5c2",
+    "cap": 78
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 46,
+      "buc": 33,
+      "spa": 44,
+      "dif": 62,
+      "sal": 76,
+      "sca": 81,
+      "tuf": 80,
+      "vel": 58,
+      "vis": 69,
+      "res": 81,
+      "pre": 88,
+      "agi": 84
+     },
+     "role": "C",
+     "name": "Giocatore 98"
+    },
+    "ovr": 72,
+    "ovrX": "f:4052070a3d70a3d7",
+    "pos": "C",
+    "rate": {
+     "H": "f:404e0147ae147ae0",
+     "C": "f:4052070a3d70a3d7",
+     "D": "f:4051f7ae147ae148"
+    },
+    "tratto": "",
+    "dev": "f:3ff199999999999a",
+    "cap": 79
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 94,
+      "buc": 30,
+      "spa": 77,
+      "dif": 29,
+      "sal": 90,
+      "sca": 97,
+      "tuf": 31,
+      "vel": 74,
+      "vis": 32,
+      "res": 47,
+      "pre": 33,
+      "agi": 38
+     },
+     "role": "",
+     "name": "Giocatore 99"
+    },
+    "ovr": 59,
+    "ovrX": "f:404da00000000000",
+    "pos": "C",
+    "rate": {
+     "H": "f:404db47ae147ae15",
+     "C": "f:404da00000000000",
+     "D": "f:4049c147ae147ae2"
+    },
+    "tratto": "",
+    "dev": "f:3ff170a3d70a3d70",
+    "cap": 80
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 50,
+      "buc": 42,
+      "spa": 93,
+      "dif": 39,
+      "sal": 64,
+      "sca": 64,
+      "tuf": 85,
+      "vel": 43,
+      "vis": 39,
+      "res": 49,
+      "pre": 50,
+      "agi": 50
+     },
+     "role": "H",
+     "name": "Giocatore 100 Ferrè"
+    },
+    "ovr": 53,
+    "ovrX": "f:404aaccccccccccc",
+    "pos": "H",
+    "rate": {
+     "H": "f:404aaccccccccccc",
+     "C": "f:404a79999999999b",
+     "D": "f:4049d1eb851eb852"
+    },
+    "tratto": "poser",
+    "dev": "f:3ff199999999999a",
+    "cap": 78
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 33,
+      "buc": 91,
+      "spa": 31,
+      "dif": 28,
+      "sal": 75,
+      "sca": 35,
+      "tuf": 52,
+      "vel": 34,
+      "vis": 35,
+      "res": 49,
+      "pre": 99,
+      "agi": 39
+     },
+     "role": "C",
+     "name": "Giocatore 101"
+    },
+    "ovr": 51,
+    "ovrX": "f:4049828f5c28f5c4",
+    "pos": "C",
+    "rate": {
+     "H": "f:4047e8f5c28f5c29",
+     "C": "f:4049828f5c28f5c4",
+     "D": "f:4045933333333334"
+    },
+    "tratto": "",
+    "dev": "f:3ff2b851eb851eb8",
+    "cap": 83
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 79,
+      "buc": 92,
+      "spa": 51,
+      "dif": 47,
+      "sal": 33,
+      "sca": 90,
+      "tuf": 94,
+      "vel": 82,
+      "vis": 50,
+      "res": 76,
+      "pre": 28,
+      "agi": 48
+     },
+     "role": "C",
+     "name": "Giocatore 102"
+    },
+    "ovr": 60,
+    "ovrX": "f:404dcb851eb851ec",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050328f5c28f5c2",
+     "C": "f:404dcb851eb851ec",
+     "D": "f:404d4b851eb851eb"
+    },
+    "tratto": "",
+    "dev": "f:3ff28f5c28f5c28f",
+    "cap": 79
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 42,
+      "buc": 69,
+      "spa": 87,
+      "dif": 34,
+      "sal": 37,
+      "sca": 35,
+      "tuf": 50,
+      "vel": 61,
+      "vis": 58,
+      "res": 94,
+      "pre": 87,
+      "agi": 34
+     },
+     "role": "",
+     "name": "Giocatore 103"
+    },
+    "ovr": 51,
+    "ovrX": "f:4049b33333333333",
+    "pos": "C",
+    "rate": {
+     "H": "f:404b9ae147ae147b",
+     "C": "f:4049b33333333333",
+     "D": "f:404671eb851eb851"
+    },
+    "tratto": "",
+    "dev": "f:3ff2666666666666",
+    "cap": 81
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 48,
+      "buc": 66,
+      "spa": 65,
+      "dif": 90,
+      "sal": 75,
+      "sca": 84,
+      "tuf": 60,
+      "vel": 63,
+      "vis": 64,
+      "res": 41,
+      "pre": 98,
+      "agi": 74
+     },
+     "role": "H",
+     "name": "Giocatore 104"
+    },
+    "ovr": 76,
+    "ovrX": "f:40531f5c28f5c290",
+    "pos": "D",
+    "rate": {
+     "H": "f:4050d8f5c28f5c29",
+     "C": "f:4052b28f5c28f5c2",
+     "D": "f:40531f5c28f5c290"
+    },
+    "tratto": "",
+    "dev": "f:3ff23d70a3d70a3d",
+    "cap": 84
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 92,
+      "buc": 65,
+      "spa": 86,
+      "dif": 35,
+      "sal": 79,
+      "sca": 62,
+      "tuf": 77,
+      "vel": 75,
+      "vis": 60,
+      "res": 56,
+      "pre": 80,
+      "agi": 94
+     },
+     "role": "C",
+     "name": "Giocatore 105 Ferrè"
+    },
+    "ovr": 72,
+    "ovrX": "f:4051f66666666666",
+    "pos": "C",
+    "rate": {
+     "H": "f:40526eb851eb851f",
+     "C": "f:4051f66666666666",
+     "D": "f:404fc7ae147ae148"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff2b851eb851eb8",
+    "cap": 87
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 85,
+      "buc": 78,
+      "spa": 54,
+      "dif": 93,
+      "sal": 89,
+      "sca": 96,
+      "tuf": 32,
+      "vel": 65,
+      "vis": 71,
+      "res": 78,
+      "pre": 94,
+      "agi": 66
+     },
+     "role": "C",
+     "name": "Giocatore 106"
+    },
+    "ovr": 80,
+    "ovrX": "f:4054166666666667",
+    "pos": "C",
+    "rate": {
+     "H": "f:4053747ae147ae14",
+     "C": "f:4054166666666667",
+     "D": "f:4053b0a3d70a3d71"
+    },
+    "tratto": "",
+    "dev": "f:3ff1eb851eb851eb",
+    "cap": 88
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 80,
+      "buc": 65,
+      "spa": 69,
+      "dif": 49,
+      "sal": 38,
+      "sca": 86,
+      "tuf": 82,
+      "vel": 29,
+      "vis": 69,
+      "res": 91,
+      "pre": 75,
+      "agi": 62
+     },
+     "role": "",
+     "name": "Giocatore 107"
+    },
+    "ovr": 62,
+    "ovrX": "f:404ee66666666666",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050d8f5c28f5c29",
+     "C": "f:404ee66666666666",
+     "D": "f:404ca00000000001"
+    },
+    "tratto": "",
+    "dev": "f:3ff1c28f5c28f5c2",
+    "cap": 90
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 95,
+      "buc": 74,
+      "spa": 32,
+      "dif": 60,
+      "sal": 28,
+      "sca": 28,
+      "tuf": 42,
+      "vel": 72,
+      "vis": 38,
+      "res": 42,
+      "pre": 90,
+      "agi": 41
+     },
+     "role": "H",
+     "name": "Giocatore 108"
+    },
+    "ovr": 61,
+    "ovrX": "f:404e933333333332",
+    "pos": "H",
+    "rate": {
+     "H": "f:404e933333333332",
+     "C": "f:404b8e147ae147ae",
+     "D": "f:4048af5c28f5c28f"
+    },
+    "tratto": "",
+    "dev": "f:3ff199999999999a",
+    "cap": 90
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 52,
+      "buc": 78,
+      "spa": 43,
+      "dif": 68,
+      "sal": 87,
+      "sca": 86,
+      "tuf": 76,
+      "vel": 68,
+      "vis": 90,
+      "res": 87,
+      "pre": 81,
+      "agi": 99
+     },
+     "role": "C",
+     "name": "Giocatore 109"
+    },
+    "ovr": 79,
+    "ovrX": "f:4053d99999999999",
+    "pos": "C",
+    "rate": {
+     "H": "f:4051d33333333333",
+     "C": "f:4053ce147ae147ae",
+     "D": "f:4053d99999999999"
+    },
+    "tratto": "",
+    "dev": "f:3ff170a3d70a3d70",
+    "cap": 89
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 65,
+      "buc": 64,
+      "spa": 34,
+      "dif": 43,
+      "sal": 69,
+      "sca": 65,
+      "tuf": 64,
+      "vel": 37,
+      "vis": 67,
+      "res": 50,
+      "pre": 99,
+      "agi": 49
+     },
+     "role": "C",
+     "name": "Giocatore 110 Ferrè"
+    },
+    "ovr": 61,
+    "ovrX": "f:404e970a3d70a3d8",
+    "pos": "C",
+    "rate": {
+     "H": "f:404dae147ae147af",
+     "C": "f:404e970a3d70a3d8",
+     "D": "f:404b200000000000"
+    },
+    "tratto": "hands",
+    "dev": "f:3fe947ae147ae147",
+    "cap": 90
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 87,
+      "buc": 30,
+      "spa": 67,
+      "dif": 61,
+      "sal": 73,
+      "sca": 92,
+      "tuf": 61,
+      "vel": 82,
+      "vis": 62,
+      "res": 68,
+      "pre": 88,
+      "agi": 56
+     },
+     "role": "",
+     "name": "Giocatore 111"
+    },
+    "ovr": 74,
+    "ovrX": "f:4052851eb851eb84",
+    "pos": "C",
+    "rate": {
+     "H": "f:40513d70a3d70a3d",
+     "C": "f:4052851eb851eb84",
+     "D": "f:40513c28f5c28f5c"
+    },
+    "tratto": "",
+    "dev": "f:3feb851eb851eb85",
+    "cap": 91
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 89,
+      "buc": 64,
+      "spa": 71,
+      "dif": 32,
+      "sal": 79,
+      "sca": 83,
+      "tuf": 98,
+      "vel": 83,
+      "vis": 61,
+      "res": 63,
+      "pre": 49,
+      "agi": 50
+     },
+     "role": "H",
+     "name": "Giocatore 112"
+    },
+    "ovr": 69,
+    "ovrX": "f:4051200000000000",
+    "pos": "H",
+    "rate": {
+     "H": "f:4051200000000000",
+     "C": "f:4050a851eb851eb8",
+     "D": "f:404e7d70a3d70a3e"
+    },
+    "tratto": "",
+    "dev": "f:3feb333333333333",
+    "cap": 94
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 97,
+      "buc": 69,
+      "spa": 81,
+      "dif": 81,
+      "sal": 40,
+      "sca": 66,
+      "tuf": 83,
+      "vel": 58,
+      "vis": 55,
+      "res": 58,
+      "pre": 78,
+      "agi": 35
+     },
+     "role": "C",
+     "name": "Giocatore 113"
+    },
+    "ovr": 64,
+    "ovrX": "f:404fe7ae147ae148",
+    "pos": "C",
+    "rate": {
+     "H": "f:4052147ae147ae14",
+     "C": "f:404fe7ae147ae148",
+     "D": "f:404fa28f5c28f5c3"
+    },
+    "tratto": "",
+    "dev": "f:3feae147ae147ae1",
+    "cap": 94
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 28,
+      "buc": 81,
+      "spa": 46,
+      "dif": 48,
+      "sal": 45,
+      "sca": 49,
+      "tuf": 28,
+      "vel": 43,
+      "vis": 33,
+      "res": 67,
+      "pre": 72,
+      "agi": 97
+     },
+     "role": "C",
+     "name": "Giocatore 114"
+    },
+    "ovr": 55,
+    "ovrX": "f:404b5d70a3d70a3d",
+    "pos": "C",
+    "rate": {
+     "H": "f:40494ccccccccccc",
+     "C": "f:404b5d70a3d70a3d",
+     "D": "f:404a533333333334"
+    },
+    "tratto": "",
+    "dev": "f:3fea8f5c28f5c28f",
+    "cap": 97
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 87,
+      "buc": 37,
+      "spa": 73,
+      "dif": 82,
+      "sal": 37,
+      "sca": 41,
+      "tuf": 75,
+      "vel": 55,
+      "vis": 79,
+      "res": 94,
+      "pre": 83,
+      "agi": 69
+     },
+     "role": "",
+     "name": "Giocatore 115 Ferrè"
+    },
+    "ovr": 67,
+    "ovrX": "f:4050b70a3d70a3d7",
+    "pos": "C",
+    "rate": {
+     "H": "f:4051700000000000",
+     "C": "f:405050a3d70a3d71",
+     "D": "f:4050b70a3d70a3d7"
+    },
+    "tratto": "iron",
+    "dev": "f:3fe70a3d70a3d70a",
+    "cap": 94
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 86,
+      "buc": 89,
+      "spa": 58,
+      "dif": 73,
+      "sal": 65,
+      "sca": 62,
+      "tuf": 28,
+      "vel": 45,
+      "vis": 72,
+      "res": 44,
+      "pre": 90,
+      "agi": 51
+     },
+     "role": "H",
+     "name": "Giocatore 116"
+    },
+    "ovr": 71,
+    "ovrX": "f:4051c9999999999a",
+    "pos": "H",
+    "rate": {
+     "H": "f:4051c9999999999a",
+     "C": "f:405010a3d70a3d71",
+     "D": "f:404e07ae147ae149"
+    },
+    "tratto": "",
+    "dev": "f:3fe9eb851eb851eb",
+    "cap": 95
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 75,
+      "buc": 98,
+      "spa": 42,
+      "dif": 57,
+      "sal": 33,
+      "sca": 37,
+      "tuf": 73,
+      "vel": 69,
+      "vis": 47,
+      "res": 77,
+      "pre": 94,
+      "agi": 34
+     },
+     "role": "C",
+     "name": "Giocatore 117"
+    },
+    "ovr": 58,
+    "ovrX": "f:404d31eb851eb853",
+    "pos": "C",
+    "rate": {
+     "H": "f:404fd1eb851eb853",
+     "C": "f:404d31eb851eb853",
+     "D": "f:404ac66666666666"
+    },
+    "tratto": "",
+    "dev": "f:3fe9999999999999",
+    "cap": 94
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 28,
+      "buc": 81,
+      "spa": 98,
+      "dif": 64,
+      "sal": 69,
+      "sca": 35,
+      "tuf": 32,
+      "vel": 48,
+      "vis": 42,
+      "res": 95,
+      "pre": 45,
+      "agi": 28
+     },
+     "role": "C",
+     "name": "Giocatore 118"
+    },
+    "ovr": 52,
+    "ovrX": "f:4049d33333333333",
+    "pos": "D",
+    "rate": {
+     "H": "f:404a933333333334",
+     "C": "f:40485eb851eb851e",
+     "D": "f:4049d33333333333"
+    },
+    "tratto": "",
+    "dev": "f:3fe947ae147ae147",
+    "cap": 99
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 82,
+      "buc": 43,
+      "spa": 57,
+      "dif": 30,
+      "sal": 62,
+      "sca": 30,
+      "tuf": 79,
+      "vel": 95,
+      "vis": 77,
+      "res": 37,
+      "pre": 49,
+      "agi": 84
+     },
+     "role": "",
+     "name": "Giocatore 119"
+    },
+    "ovr": 61,
+    "ovrX": "f:404e43d70a3d70a4",
+    "pos": "C",
+    "rate": {
+     "H": "f:404f051eb851eb85",
+     "C": "f:404e43d70a3d70a4",
+     "D": "f:404c63d70a3d70a4"
+    },
+    "tratto": "",
+    "dev": "f:3fe8f5c28f5c28f5",
+    "cap": 99
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 85,
+      "buc": 91,
+      "spa": 90,
+      "dif": 79,
+      "sal": 47,
+      "sca": 31,
+      "tuf": 74,
+      "vel": 63,
+      "vis": 65,
+      "res": 98,
+      "pre": 68,
+      "agi": 36
+     },
+     "role": "H",
+     "name": "Giocatore 120 Ferrè"
+    },
+    "ovr": 73,
+    "ovrX": "f:4052347ae147ae14",
+    "pos": "H",
+    "rate": {
+     "H": "f:4052347ae147ae14",
+     "C": "f:404e451eb851eb86",
+     "D": "f:404ed99999999999"
+    },
+    "tratto": "iron",
+    "dev": "f:3fed70a3d70a3d70",
+    "cap": 59
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 39,
+      "buc": 32,
+      "spa": 97,
+      "dif": 58,
+      "sal": 65,
+      "sca": 94,
+      "tuf": 47,
+      "vel": 52,
+      "vis": 88,
+      "res": 60,
+      "pre": 63,
+      "agi": 45
+     },
+     "role": "C",
+     "name": "Giocatore 121"
+    },
+    "ovr": 61,
+    "ovrX": "f:404e9c28f5c28f5e",
+    "pos": "C",
+    "rate": {
+     "H": "f:404d7d70a3d70a3c",
+     "C": "f:404e9c28f5c28f5e",
+     "D": "f:404e71eb851eb852"
+    },
+    "tratto": "general",
+    "dev": "f:3ff428f5c28f5c29",
+    "cap": 60
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 85,
+      "buc": 78,
+      "spa": 36,
+      "dif": 32,
+      "sal": 57,
+      "sca": 44,
+      "tuf": 80,
+      "vel": 59,
+      "vis": 69,
+      "res": 98,
+      "pre": 31,
+      "agi": 84
+     },
+     "role": "C",
+     "name": "Giocatore 122"
+    },
+    "ovr": 58,
+    "ovrX": "f:404cce147ae147ae",
+    "pos": "C",
+    "rate": {
+     "H": "f:404fcb851eb851ed",
+     "C": "f:404cce147ae147ae",
+     "D": "f:404b9c28f5c28f5e"
+    },
+    "tratto": "iron",
+    "dev": "f:3ff4000000000000",
+    "cap": 61
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 83,
+      "buc": 66,
+      "spa": 29,
+      "dif": 82,
+      "sal": 55,
+      "sca": 66,
+      "tuf": 64,
+      "vel": 73,
+      "vis": 79,
+      "res": 40,
+      "pre": 85,
+      "agi": 36
+     },
+     "role": "",
+     "name": "Giocatore 123"
+    },
+    "ovr": 67,
+    "ovrX": "f:4050aa3d70a3d70b",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050c851eb851eb9",
+     "C": "f:4050aa3d70a3d70b",
+     "D": "f:4050a00000000000"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff3d70a3d70a3d7",
+    "cap": 62
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 97,
+      "buc": 58,
+      "spa": 63,
+      "dif": 86,
+      "sal": 62,
+      "sca": 53,
+      "tuf": 31,
+      "vel": 86,
+      "vis": 84,
+      "res": 52,
+      "pre": 89,
+      "agi": 42
+     },
+     "role": "H",
+     "name": "Giocatore 124"
+    },
+    "ovr": 74,
+    "ovrX": "f:405275c28f5c28f6",
+    "pos": "H",
+    "rate": {
+     "H": "f:405275c28f5c28f6",
+     "C": "f:40516147ae147ae0",
+     "D": "f:4050e47ae147ae15"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff3ae147ae147ae",
+    "cap": 65
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 98,
+      "buc": 42,
+      "spa": 58,
+      "dif": 65,
+      "sal": 56,
+      "sca": 53,
+      "tuf": 91,
+      "vel": 43,
+      "vis": 90,
+      "res": 99,
+      "pre": 64,
+      "agi": 37
+     },
+     "role": "C",
+     "name": "Giocatore 125 Ferrè"
+    },
+    "ovr": 61,
+    "ovrX": "f:404eaccccccccccd",
+    "pos": "C",
+    "rate": {
+     "H": "f:4051333333333333",
+     "C": "f:404eaccccccccccd",
+     "D": "f:404ea147ae147ae1"
+    },
+    "tratto": "iron",
+    "dev": "f:3fefae147ae147ae",
+    "cap": 65
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 70,
+      "buc": 60,
+      "spa": 75,
+      "dif": 82,
+      "sal": 51,
+      "sca": 65,
+      "tuf": 75,
+      "vel": 77,
+      "vis": 59,
+      "res": 90,
+      "pre": 93,
+      "agi": 63
+     },
+     "role": "C",
+     "name": "Giocatore 126"
+    },
+    "ovr": 72,
+    "ovrX": "f:40520b851eb851eb",
+    "pos": "C",
+    "rate": {
+     "H": "f:405197ae147ae148",
+     "C": "f:4052047ae147ae15",
+     "D": "f:40520b851eb851eb"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff35c28f5c28f5c",
+    "cap": 68
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 70,
+      "buc": 30,
+      "spa": 67,
+      "dif": 85,
+      "sal": 88,
+      "sca": 72,
+      "tuf": 55,
+      "vel": 59,
+      "vis": 34,
+      "res": 33,
+      "pre": 61,
+      "agi": 30
+     },
+     "role": "",
+     "name": "Giocatore 127"
+    },
+    "ovr": 66,
+    "ovrX": "f:405061eb851eb853",
+    "pos": "D",
+    "rate": {
+     "H": "f:404d23d70a3d70a5",
+     "C": "f:404f347ae147ae15",
+     "D": "f:405061eb851eb853"
+    },
+    "tratto": "sky",
+    "dev": "f:3ff3333333333333",
+    "cap": 70
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 81,
+      "buc": 41,
+      "spa": 67,
+      "dif": 28,
+      "sal": 67,
+      "sca": 89,
+      "tuf": 78,
+      "vel": 83,
+      "vis": 44,
+      "res": 38,
+      "pre": 73,
+      "agi": 32
+     },
+     "role": "H",
+     "name": "Giocatore 128"
+    },
+    "ovr": 60,
+    "ovrX": "f:404e27ae147ae148",
+    "pos": "H",
+    "rate": {
+     "H": "f:404e27ae147ae148",
+     "C": "f:404f6a3d70a3d70b",
+     "D": "f:404ae51eb851eb86"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff30a3d70a3d70a",
+    "cap": 66
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 75,
+      "buc": 85,
+      "spa": 95,
+      "dif": 86,
+      "sal": 96,
+      "sca": 40,
+      "tuf": 71,
+      "vel": 56,
+      "vis": 28,
+      "res": 79,
+      "pre": 88,
+      "agi": 82
+     },
+     "role": "C",
+     "name": "Giocatore 129"
+    },
+    "ovr": 74,
+    "ovrX": "f:40528851eb851eb9",
+    "pos": "C",
+    "rate": {
+     "H": "f:40527fffffffffff",
+     "C": "f:40524ae147ae147b",
+     "D": "f:40528851eb851eb9"
+    },
+    "tratto": "sky",
+    "dev": "f:3ff2e147ae147ae1",
+    "cap": 72
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 52,
+      "buc": 44,
+      "spa": 40,
+      "dif": 63,
+      "sal": 50,
+      "sca": 29,
+      "tuf": 98,
+      "vel": 63,
+      "vis": 64,
+      "res": 37,
+      "pre": 71,
+      "agi": 62
+     },
+     "role": "C",
+     "name": "Giocatore 130 Ferrè"
+    },
+    "ovr": 60,
+    "ovrX": "f:404e2147ae147ae0",
+    "pos": "D",
+    "rate": {
+     "H": "f:404b15c28f5c28f6",
+     "C": "f:404ca147ae147ae2",
+     "D": "f:404e2147ae147ae0"
+    },
+    "tratto": "hands",
+    "dev": "f:3fef0a3d70a3d70a",
+    "cap": 73
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 64,
+      "buc": 51,
+      "spa": 49,
+      "dif": 80,
+      "sal": 99,
+      "sca": 64,
+      "tuf": 29,
+      "vel": 30,
+      "vis": 38,
+      "res": 45,
+      "pre": 96,
+      "agi": 60
+     },
+     "role": "",
+     "name": "Giocatore 131"
+    },
+    "ovr": 66,
+    "ovrX": "f:405085c28f5c28f5",
+    "pos": "C",
+    "rate": {
+     "H": "f:404e2a3d70a3d70c",
+     "C": "f:405085c28f5c28f5",
+     "D": "f:4050347ae147ae15"
+    },
+    "tratto": "sky",
+    "dev": "f:3fee666666666666",
+    "cap": 72
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 77,
+      "buc": 70,
+      "spa": 37,
+      "dif": 81,
+      "sal": 77,
+      "sca": 69,
+      "tuf": 65,
+      "vel": 28,
+      "vis": 58,
+      "res": 48,
+      "pre": 95,
+      "agi": 48
+     },
+     "role": "H",
+     "name": "Giocatore 132"
+    },
+    "ovr": 66,
+    "ovrX": "f:40506eb851eb851f",
+    "pos": "H",
+    "rate": {
+     "H": "f:40506eb851eb851f",
+     "C": "f:4050833333333334",
+     "D": "f:405051eb851eb852"
+    },
+    "tratto": "hands",
+    "dev": "f:3fee147ae147ae14",
+    "cap": 72
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 95,
+      "buc": 62,
+      "spa": 92,
+      "dif": 51,
+      "sal": 96,
+      "sca": 70,
+      "tuf": 53,
+      "vel": 62,
+      "vis": 94,
+      "res": 98,
+      "pre": 92,
+      "agi": 84
+     },
+     "role": "C",
+     "name": "Giocatore 133"
+    },
+    "ovr": 78,
+    "ovrX": "f:4053770a3d70a3d7",
+    "pos": "C",
+    "rate": {
+     "H": "f:40543f5c28f5c28f",
+     "C": "f:4053770a3d70a3d7",
+     "D": "f:40518d70a3d70a3e"
+    },
+    "tratto": "iron",
+    "dev": "f:3fedc28f5c28f5c2",
+    "cap": 71
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 93,
+      "buc": 83,
+      "spa": 83,
+      "dif": 36,
+      "sal": 39,
+      "sca": 96,
+      "tuf": 66,
+      "vel": 30,
+      "vis": 83,
+      "res": 40,
+      "pre": 32,
+      "agi": 56
+     },
+     "role": "C",
+     "name": "Giocatore 134"
+    },
+    "ovr": 54,
+    "ovrX": "f:404b1851eb851eb8",
+    "pos": "C",
+    "rate": {
+     "H": "f:40514ae147ae147b",
+     "C": "f:404b1851eb851eb8",
+     "D": "f:4048a8f5c28f5c29"
+    },
+    "tratto": "poser",
+    "dev": "f:3fed70a3d70a3d70",
+    "cap": 72
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 39,
+      "buc": 51,
+      "spa": 97,
+      "dif": 51,
+      "sal": 32,
+      "sca": 56,
+      "tuf": 47,
+      "vel": 86,
+      "vis": 67,
+      "res": 30,
+      "pre": 85,
+      "agi": 67
+     },
+     "role": "",
+     "name": "Giocatore 135 Ferrè"
+    },
+    "ovr": 60,
+    "ovrX": "f:404dd0a3d70a3d71",
+    "pos": "C",
+    "rate": {
+     "H": "f:404d347ae147ae13",
+     "C": "f:404dd0a3d70a3d71",
+     "D": "f:404c228f5c28f5c2"
+    },
+    "tratto": "",
+    "dev": "f:3feccccccccccccc",
+    "cap": 78
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 56,
+      "buc": 36,
+      "spa": 92,
+      "dif": 39,
+      "sal": 36,
+      "sca": 80,
+      "tuf": 39,
+      "vel": 28,
+      "vis": 60,
+      "res": 52,
+      "pre": 37,
+      "agi": 82
+     },
+     "role": "H",
+     "name": "Giocatore 136"
+    },
+    "ovr": 55,
+    "ovrX": "f:404b666666666667",
+    "pos": "H",
+    "rate": {
+     "H": "f:404b666666666667",
+     "C": "f:4049347ae147ae14",
+     "D": "f:40483c28f5c28f5b"
+    },
+    "tratto": "",
+    "dev": "f:3feccccccccccccc",
+    "cap": 76
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 78,
+      "buc": 50,
+      "spa": 81,
+      "dif": 60,
+      "sal": 61,
+      "sca": 52,
+      "tuf": 52,
+      "vel": 56,
+      "vis": 57,
+      "res": 53,
+      "pre": 83,
+      "agi": 60
+     },
+     "role": "C",
+     "name": "Giocatore 137"
+    },
+    "ovr": 62,
+    "ovrX": "f:404f2147ae147ae2",
+    "pos": "C",
+    "rate": {
+     "H": "f:405045c28f5c28f6",
+     "C": "f:404f2147ae147ae2",
+     "D": "f:404d4f5c28f5c28f"
+    },
+    "tratto": "",
+    "dev": "f:3fec7ae147ae147a",
+    "cap": 76
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 99,
+      "buc": 64,
+      "spa": 29,
+      "dif": 83,
+      "sal": 58,
+      "sca": 93,
+      "tuf": 50,
+      "vel": 35,
+      "vis": 48,
+      "res": 63,
+      "pre": 78,
+      "agi": 80
+     },
+     "role": "C",
+     "name": "Giocatore 138"
+    },
+    "ovr": 70,
+    "ovrX": "f:4051866666666667",
+    "pos": "C",
+    "rate": {
+     "H": "f:405188f5c28f5c29",
+     "C": "f:4051866666666667",
+     "D": "f:40513851eb851eb9"
+    },
+    "tratto": "",
+    "dev": "f:3fec28f5c28f5c28",
+    "cap": 79
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 87,
+      "buc": 98,
+      "spa": 56,
+      "dif": 93,
+      "sal": 52,
+      "sca": 31,
+      "tuf": 46,
+      "vel": 42,
+      "vis": 80,
+      "res": 61,
+      "pre": 47,
+      "agi": 38
+     },
+     "role": "",
+     "name": "Giocatore 139"
+    },
+    "ovr": 60,
+    "ovrX": "f:404e199999999999",
+    "pos": "D",
+    "rate": {
+     "H": "f:40516147ae147ae1",
+     "C": "f:404b8ccccccccccd",
+     "D": "f:404e199999999999"
+    },
+    "tratto": "",
+    "dev": "f:3febd70a3d70a3d7",
+    "cap": 81
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 70,
+      "buc": 28,
+      "spa": 82,
+      "dif": 89,
+      "sal": 43,
+      "sca": 81,
+      "tuf": 63,
+      "vel": 60,
+      "vis": 38,
+      "res": 73,
+      "pre": 75,
+      "agi": 51
+     },
+     "role": "H",
+     "name": "Giocatore 140 Ferrè"
+    },
+    "ovr": 68,
+    "ovrX": "f:4050ed70a3d70a3e",
+    "pos": "D",
+    "rate": {
+     "H": "f:404f48f5c28f5c29",
+     "C": "f:405045c28f5c28f6",
+     "D": "f:4050ed70a3d70a3e"
+    },
+    "tratto": "lock",
+    "dev": "f:3fe7ae147ae147ae",
+    "cap": 78
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 40,
+      "buc": 78,
+      "spa": 79,
+      "dif": 90,
+      "sal": 84,
+      "sca": 44,
+      "tuf": 89,
+      "vel": 33,
+      "vis": 37,
+      "res": 47,
+      "pre": 76,
+      "agi": 86
+     },
+     "role": "C",
+     "name": "Giocatore 141"
+    },
+    "ovr": 72,
+    "ovrX": "f:40520f5c28f5c28f",
+    "pos": "D",
+    "rate": {
+     "H": "f:404f55c28f5c28f6",
+     "C": "f:405069999999999a",
+     "D": "f:40520f5c28f5c28f"
+    },
+    "tratto": "",
+    "dev": "f:3ff599999999999a",
+    "cap": 83
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 75,
+      "buc": 60,
+      "spa": 67,
+      "dif": 83,
+      "sal": 57,
+      "sca": 95,
+      "tuf": 34,
+      "vel": 39,
+      "vis": 71,
+      "res": 46,
+      "pre": 69,
+      "agi": 90
+     },
+     "role": "C",
+     "name": "Giocatore 142"
+    },
+    "ovr": 69,
+    "ovrX": "f:405159999999999a",
+    "pos": "C",
+    "rate": {
+     "H": "f:4051751eb851eb85",
+     "C": "f:4051300000000000",
+     "D": "f:405159999999999a"
+    },
+    "tratto": "",
+    "dev": "f:3ff570a3d70a3d70",
+    "cap": 81
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 46,
+      "buc": 96,
+      "spa": 94,
+      "dif": 94,
+      "sal": 30,
+      "sca": 46,
+      "tuf": 63,
+      "vel": 59,
+      "vis": 38,
+      "res": 32,
+      "pre": 81,
+      "agi": 40
+     },
+     "role": "",
+     "name": "Giocatore 143"
+    },
+    "ovr": 61,
+    "ovrX": "f:404e88f5c28f5c2a",
+    "pos": "D",
+    "rate": {
+     "H": "f:404f628f5c28f5c2",
+     "C": "f:404c800000000001",
+     "D": "f:404e88f5c28f5c2a"
+    },
+    "tratto": "",
+    "dev": "f:3ff547ae147ae148",
+    "cap": 83
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 72,
+      "buc": 73,
+      "spa": 65,
+      "dif": 72,
+      "sal": 50,
+      "sca": 87,
+      "tuf": 88,
+      "vel": 59,
+      "vis": 53,
+      "res": 98,
+      "pre": 38,
+      "agi": 52
+     },
+     "role": "H",
+     "name": "Giocatore 144"
+    },
+    "ovr": 67,
+    "ovrX": "f:4050a9999999999a",
+    "pos": "H",
+    "rate": {
+     "H": "f:405089999999999a",
+     "C": "f:404fa28f5c28f5c2",
+     "D": "f:4050a9999999999a"
+    },
+    "tratto": "",
+    "dev": "f:3ff51eb851eb851e",
+    "cap": 83
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 80,
+      "buc": 43,
+      "spa": 75,
+      "dif": 93,
+      "sal": 60,
+      "sca": 88,
+      "tuf": 33,
+      "vel": 55,
+      "vis": 71,
+      "res": 58,
+      "pre": 95,
+      "agi": 77
+     },
+     "role": "C",
+     "name": "Giocatore 145 Ferrè"
+    },
+    "ovr": 74,
+    "ovrX": "f:4052870a3d70a3d7",
+    "pos": "C",
+    "rate": {
+     "H": "f:40521d70a3d70a3d",
+     "C": "f:4052870a3d70a3d7",
+     "D": "f:40526fffffffffff"
+    },
+    "tratto": "",
+    "dev": "f:3fe9eb851eb851eb",
+    "cap": 85
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 56,
+      "buc": 70,
+      "spa": 86,
+      "dif": 72,
+      "sal": 73,
+      "sca": 64,
+      "tuf": 51,
+      "vel": 98,
+      "vis": 51,
+      "res": 41,
+      "pre": 88,
+      "agi": 41
+     },
+     "role": "C",
+     "name": "Giocatore 146"
+    },
+    "ovr": 69,
+    "ovrX": "f:405135c28f5c28f7",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050733333333333",
+     "C": "f:405135c28f5c28f7",
+     "D": "f:4050b851eb851eb8"
+    },
+    "tratto": "",
+    "dev": "f:3ff4cccccccccccc",
+    "cap": 83
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 75,
+      "buc": 56,
+      "spa": 82,
+      "dif": 62,
+      "sal": 74,
+      "sca": 57,
+      "tuf": 55,
+      "vel": 85,
+      "vis": 44,
+      "res": 69,
+      "pre": 71,
+      "agi": 77
+     },
+     "role": "",
+     "name": "Giocatore 147"
+    },
+    "ovr": 69,
+    "ovrX": "f:40514a3d70a3d70a",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050de147ae147af",
+     "C": "f:40514a3d70a3d70a",
+     "D": "f:4050b851eb851eb8"
+    },
+    "tratto": "",
+    "dev": "f:3ff4a3d70a3d70a4",
+    "cap": 84
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 41,
+      "buc": 99,
+      "spa": 81,
+      "dif": 95,
+      "sal": 65,
+      "sca": 38,
+      "tuf": 99,
+      "vel": 40,
+      "vis": 39,
+      "res": 28,
+      "pre": 44,
+      "agi": 73
+     },
+     "role": "H",
+     "name": "Giocatore 148"
+    },
+    "ovr": 69,
+    "ovrX": "f:405131eb851eb853",
+    "pos": "D",
+    "rate": {
+     "H": "f:404ef70a3d70a3d7",
+     "C": "f:404d19999999999a",
+     "D": "f:405131eb851eb853"
+    },
+    "tratto": "",
+    "dev": "f:3ff47ae147ae147a",
+    "cap": 87
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 58,
+      "buc": 93,
+      "spa": 99,
+      "dif": 76,
+      "sal": 44,
+      "sca": 77,
+      "tuf": 59,
+      "vel": 31,
+      "vis": 43,
+      "res": 33,
+      "pre": 97,
+      "agi": 94
+     },
+     "role": "C",
+     "name": "Giocatore 149"
+    },
+    "ovr": 67,
+    "ovrX": "f:4050a8f5c28f5c29",
+    "pos": "C",
+    "rate": {
+     "H": "f:40518e147ae147ad",
+     "C": "f:4050a8f5c28f5c29",
+     "D": "f:4050347ae147ae15"
+    },
+    "tratto": "",
+    "dev": "f:3ff451eb851eb852",
+    "cap": 87
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 95,
+      "buc": 85,
+      "spa": 51,
+      "dif": 48,
+      "sal": 60,
+      "sca": 99,
+      "tuf": 93,
+      "vel": 83,
+      "vis": 42,
+      "res": 84,
+      "pre": 86,
+      "agi": 34
+     },
+     "role": "C",
+     "name": "Giocatore 150 Ferrè"
+    },
+    "ovr": 72,
+    "ovrX": "f:4051f8f5c28f5c29",
+    "pos": "C",
+    "rate": {
+     "H": "f:4052000000000001",
+     "C": "f:4051f8f5c28f5c29",
+     "D": "f:404fdfffffffffff"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff0cccccccccccc",
+    "cap": 89
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 48,
+      "buc": 30,
+      "spa": 53,
+      "dif": 55,
+      "sal": 49,
+      "sca": 31,
+      "tuf": 69,
+      "vel": 98,
+      "vis": 63,
+      "res": 77,
+      "pre": 99,
+      "agi": 67
+     },
+     "role": "",
+     "name": "Giocatore 151"
+    },
+    "ovr": 65,
+    "ovrX": "f:40504b851eb851eb",
+    "pos": "C",
+    "rate": {
+     "H": "f:404c3c28f5c28f5d",
+     "C": "f:40504b851eb851eb",
+     "D": "f:404f6b851eb851eb"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff0a3d70a3d70a4",
+    "cap": 92
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 35,
+      "buc": 96,
+      "spa": 59,
+      "dif": 53,
+      "sal": 30,
+      "sca": 64,
+      "tuf": 76,
+      "vel": 90,
+      "vis": 70,
+      "res": 57,
+      "pre": 96,
+      "agi": 43
+     },
+     "role": "H",
+     "name": "Giocatore 152"
+    },
+    "ovr": 61,
+    "ovrX": "f:404e7d70a3d70a3e",
+    "pos": "H",
+    "rate": {
+     "H": "f:404e7d70a3d70a3e",
+     "C": "f:404f5c28f5c28f5d",
+     "D": "f:404d866666666664"
+    },
+    "tratto": "break",
+    "dev": "f:3ff07ae147ae147b",
+    "cap": 95
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 51,
+      "buc": 39,
+      "spa": 55,
+      "dif": 92,
+      "sal": 53,
+      "sca": 82,
+      "tuf": 74,
+      "vel": 67,
+      "vis": 72,
+      "res": 84,
+      "pre": 92,
+      "agi": 55
+     },
+     "role": "C",
+     "name": "Giocatore 153"
+    },
+    "ovr": 75,
+    "ovrX": "f:4052cb851eb851ec",
+    "pos": "D",
+    "rate": {
+     "H": "f:404fe00000000001",
+     "C": "f:4051e7ae147ae148",
+     "D": "f:4052cb851eb851ec"
+    },
+    "tratto": "lock",
+    "dev": "f:3ff051eb851eb852",
+    "cap": 94
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 97,
+      "buc": 98,
+      "spa": 94,
+      "dif": 59,
+      "sal": 38,
+      "sca": 83,
+      "tuf": 93,
+      "vel": 33,
+      "vis": 90,
+      "res": 92,
+      "pre": 75,
+      "agi": 42
+     },
+     "role": "C",
+     "name": "Giocatore 154"
+    },
+    "ovr": 64,
+    "ovrX": "f:405010a3d70a3d71",
+    "pos": "C",
+    "rate": {
+     "H": "f:4053eae147ae147d",
+     "C": "f:405010a3d70a3d71",
+     "D": "f:404df47ae147ae15"
+    },
+    "tratto": "break",
+    "dev": "f:3ff028f5c28f5c29",
+    "cap": 92
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 34,
+      "buc": 67,
+      "spa": 61,
+      "dif": 81,
+      "sal": 85,
+      "sca": 55,
+      "tuf": 66,
+      "vel": 89,
+      "vis": 49,
+      "res": 87,
+      "pre": 53,
+      "agi": 70
+     },
+     "role": "",
+     "name": "Giocatore 155 Ferrè"
+    },
+    "ovr": 75,
+    "ovrX": "f:4052a7ae147ae149",
+    "pos": "D",
+    "rate": {
+     "H": "f:404de8f5c28f5c29",
+     "C": "f:40511851eb851eb9",
+     "D": "f:4052a7ae147ae149"
+    },
+    "tratto": "deep",
+    "dev": "f:3ff147ae147ae148",
+    "cap": 95
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 55,
+      "buc": 28,
+      "spa": 69,
+      "dif": 74,
+      "sal": 68,
+      "sca": 43,
+      "tuf": 96,
+      "vel": 42,
+      "vis": 57,
+      "res": 61,
+      "pre": 29,
+      "agi": 95
+     },
+     "role": "H",
+     "name": "Giocatore 156"
+    },
+    "ovr": 68,
+    "ovrX": "f:4050f47ae147ae13",
+    "pos": "D",
+    "rate": {
+     "H": "f:404c770a3d70a3d7",
+     "C": "f:404d6ccccccccccc",
+     "D": "f:4050f47ae147ae13"
+    },
+    "tratto": "lock",
+    "dev": "f:3fefae147ae147ae",
+    "cap": 94
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 41,
+      "buc": 70,
+      "spa": 76,
+      "dif": 33,
+      "sal": 75,
+      "sca": 31,
+      "tuf": 47,
+      "vel": 36,
+      "vis": 73,
+      "res": 62,
+      "pre": 90,
+      "agi": 95
+     },
+     "role": "C",
+     "name": "Giocatore 157"
+    },
+    "ovr": 59,
+    "ovrX": "f:404d999999999999",
+    "pos": "C",
+    "rate": {
+     "H": "f:404d9fffffffffff",
+     "C": "f:404d999999999999",
+     "D": "f:404ab0a3d70a3d70"
+    },
+    "tratto": "hands",
+    "dev": "f:3fef5c28f5c28f5c",
+    "cap": 99
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 38,
+      "buc": 58,
+      "spa": 77,
+      "dif": 29,
+      "sal": 53,
+      "sca": 75,
+      "tuf": 37,
+      "vel": 70,
+      "vis": 65,
+      "res": 96,
+      "pre": 70,
+      "agi": 77
+     },
+     "role": "C",
+     "name": "Giocatore 158"
+    },
+    "ovr": 61,
+    "ovrX": "f:404e91eb851eb853",
+    "pos": "C",
+    "rate": {
+     "H": "f:404caccccccccccd",
+     "C": "f:404e91eb851eb853",
+     "D": "f:404b5c28f5c28f5c"
+    },
+    "tratto": "iron",
+    "dev": "f:3fef0a3d70a3d70a",
+    "cap": 99
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 39,
+      "buc": 94,
+      "spa": 42,
+      "dif": 96,
+      "sal": 74,
+      "sca": 98,
+      "tuf": 76,
+      "vel": 76,
+      "vis": 74,
+      "res": 78,
+      "pre": 35,
+      "agi": 63
+     },
+     "role": "",
+     "name": "Giocatore 159"
+    },
+    "ovr": 81,
+    "ovrX": "f:405425c28f5c28f6",
+    "pos": "D",
+    "rate": {
+     "H": "f:40507ae147ae147b",
+     "C": "f:4051c851eb851eb8",
+     "D": "f:405425c28f5c28f6"
+    },
+    "tratto": "lock",
+    "dev": "f:3feeb851eb851eb8",
+    "cap": 99
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 83,
+      "buc": 36,
+      "spa": 94,
+      "dif": 82,
+      "sal": 36,
+      "sca": 95,
+      "tuf": 91,
+      "vel": 97,
+      "vis": 49,
+      "res": 82,
+      "pre": 39,
+      "agi": 43
+     },
+     "role": "H",
+     "name": "Giocatore 160 Ferrè"
+    },
+    "ovr": 71,
+    "ovrX": "f:4051df5c28f5c28f",
+    "pos": "D",
+    "rate": {
+     "H": "f:4051170a3d70a3d8",
+     "C": "f:4050d70a3d70a3d7",
+     "D": "f:4051df5c28f5c28f"
+    },
+    "tratto": "poser",
+    "dev": "f:3feae147ae147ae1",
+    "cap": 63
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 51,
+      "buc": 93,
+      "spa": 71,
+      "dif": 76,
+      "sal": 83,
+      "sca": 75,
+      "tuf": 49,
+      "vel": 82,
+      "vis": 70,
+      "res": 40,
+      "pre": 47,
+      "agi": 50
+     },
+     "role": "C",
+     "name": "Giocatore 161"
+    },
+    "ovr": 69,
+    "ovrX": "f:4051347ae147ae14",
+    "pos": "D",
+    "rate": {
+     "H": "f:4050928f5c28f5c3",
+     "C": "f:405078f5c28f5c29",
+     "D": "f:4051347ae147ae14"
+    },
+    "tratto": "break",
+    "dev": "f:3fe75c28f5c28f5c",
+    "cap": 58
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 45,
+      "buc": 63,
+      "spa": 30,
+      "dif": 96,
+      "sal": 67,
+      "sca": 44,
+      "tuf": 83,
+      "vel": 88,
+      "vis": 76,
+      "res": 48,
+      "pre": 71,
+      "agi": 58
+     },
+     "role": "C",
+     "name": "Giocatore 162"
+    },
+    "ovr": 76,
+    "ovrX": "f:4053028f5c28f5c3",
+    "pos": "D",
+    "rate": {
+     "H": "f:404e8147ae147ae2",
+     "C": "f:4051070a3d70a3d7",
+     "D": "f:4053028f5c28f5c3"
+    },
+    "tratto": "lock",
+    "dev": "f:3fe70a3d70a3d70a",
+    "cap": 61
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 64,
+      "buc": 65,
+      "spa": 48,
+      "dif": 49,
+      "sal": 33,
+      "sca": 41,
+      "tuf": 36,
+      "vel": 34,
+      "vis": 38,
+      "res": 38,
+      "pre": 46,
+      "agi": 40
+     },
+     "role": "",
+     "name": "Giocatore 163"
+    },
+    "ovr": 42,
+    "ovrX": "f:40452147ae147ae0",
+    "pos": "C",
+    "rate": {
+     "H": "f:4048b70a3d70a3d7",
+     "C": "f:40452147ae147ae0",
+     "D": "f:40446f5c28f5c290"
+    },
+    "tratto": "break",
+    "dev": "f:3fe6b851eb851eb8",
+    "cap": 63
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 65,
+      "buc": 82,
+      "spa": 31,
+      "dif": 82,
+      "sal": 44,
+      "sca": 53,
+      "tuf": 60,
+      "vel": 74,
+      "vis": 49,
+      "res": 46,
+      "pre": 96,
+      "agi": 84
+     },
+     "role": "H",
+     "name": "Giocatore 164"
+    },
+    "ovr": 69,
+    "ovrX": "f:40513ccccccccccd",
+    "pos": "D",
+    "rate": {
+     "H": "f:40504cccccccccce",
+     "C": "f:405138f5c28f5c2a",
+     "D": "f:40513ccccccccccd"
+    },
+    "tratto": "hands",
+    "dev": "f:3fe6666666666666",
+    "cap": 66
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 92,
+      "buc": 75,
+      "spa": 69,
+      "dif": 95,
+      "sal": 91,
+      "sca": 78,
+      "tuf": 92,
+      "vel": 50,
+      "vis": 63,
+      "res": 66,
+      "pre": 97,
+      "agi": 36
+     },
+     "role": "C",
+     "name": "Giocatore 165 Ferrè"
+    },
+    "ovr": 77,
+    "ovrX": "f:405330a3d70a3d71",
+    "pos": "C",
+    "rate": {
+     "H": "f:40536e147ae147ae",
+     "C": "f:40530a3d70a3d70b",
+     "D": "f:405330a3d70a3d71"
+    },
+    "tratto": "hands",
+    "dev": "f:3fe8a3d70a3d70a4",
+    "cap": 64
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 71,
+      "buc": 52,
+      "spa": 78,
+      "dif": 63,
+      "sal": 32,
+      "sca": 28,
+      "tuf": 91,
+      "vel": 83,
+      "vis": 95,
+      "res": 82,
+      "pre": 68,
+      "agi": 94
+     },
+     "role": "C",
+     "name": "Giocatore 166"
+    },
+    "ovr": 67,
+    "ovrX": "f:4050beb851eb851e",
+    "pos": "C",
+    "rate": {
+     "H": "f:40515ae147ae147a",
+     "C": "f:405057ae147ae148",
+     "D": "f:4050beb851eb851e"
+    },
+    "tratto": "general",
+    "dev": "f:3ff63d70a3d70a3d",
+    "cap": 63
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 90,
+      "buc": 90,
+      "spa": 59,
+      "dif": 53,
+      "sal": 78,
+      "sca": 34,
+      "tuf": 33,
+      "vel": 87,
+      "vis": 68,
+      "res": 95,
+      "pre": 98,
+      "agi": 32
+     },
+     "role": "",
+     "name": "Giocatore 167"
+    },
+    "ovr": 67,
+    "ovrX": "f:4050a99999999999",
+    "pos": "C",
+    "rate": {
+     "H": "f:4051f51eb851eb85",
+     "C": "f:4050a99999999999",
+     "D": "f:404d10a3d70a3d70"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff6147ae147ae14",
+    "cap": 65
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 39,
+      "buc": 28,
+      "spa": 73,
+      "dif": 81,
+      "sal": 43,
+      "sca": 88,
+      "tuf": 75,
+      "vel": 38,
+      "vis": 50,
+      "res": 59,
+      "pre": 34,
+      "agi": 93
+     },
+     "role": "H",
+     "name": "Giocatore 168"
+    },
+    "ovr": 68,
+    "ovrX": "f:405113d70a3d70a4",
+    "pos": "D",
+    "rate": {
+     "H": "f:404b4a3d70a3d70b",
+     "C": "f:404ddeb851eb851f",
+     "D": "f:405113d70a3d70a4"
+    },
+    "tratto": "explosive",
+    "dev": "f:3ff5eb851eb851ec",
+    "cap": 65
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 93,
+      "buc": 71,
+      "spa": 64,
+      "dif": 28,
+      "sal": 92,
+      "sca": 47,
+      "tuf": 65,
+      "vel": 32,
+      "vis": 60,
+      "res": 73,
+      "pre": 51,
+      "agi": 39
+     },
+     "role": "C",
+     "name": "Giocatore 169"
+    },
+    "ovr": 55,
+    "ovrX": "f:404b466666666666",
+    "pos": "C",
+    "rate": {
+     "H": "f:404fd1eb851eb853",
+     "C": "f:404b466666666666",
+     "D": "f:4047e3d70a3d70a5"
+    },
+    "tratto": "sky",
+    "dev": "f:3ff5c28f5c28f5c2",
+    "cap": 71
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 55,
+      "buc": 77,
+      "spa": 90,
+      "dif": 42,
+      "sal": 92,
+      "sca": 53,
+      "tuf": 70,
+      "vel": 90,
+      "vis": 31,
+      "res": 41,
+      "pre": 95,
+      "agi": 34
+     },
+     "role": "C",
+     "name": "Giocatore 170 Ferrè"
+    },
+    "ovr": 66,
+    "ovrX": "f:405068f5c28f5c2a",
+    "pos": "C",
+    "rate": {
+     "H": "f:404f23d70a3d70a4",
+     "C": "f:405068f5c28f5c2a",
+     "D": "f:404d2f5c28f5c28e"
+    },
+    "tratto": "",
+    "dev": "f:3febd70a3d70a3d7",
+    "cap": 71
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 79,
+      "buc": 35,
+      "spa": 71,
+      "dif": 32,
+      "sal": 67,
+      "sca": 81,
+      "tuf": 55,
+      "vel": 60,
+      "vis": 49,
+      "res": 74,
+      "pre": 65,
+      "agi": 96
+     },
+     "role": "",
+     "name": "Giocatore 171"
+    },
+    "ovr": 66,
+    "ovrX": "f:4050870a3d70a3d7",
+    "pos": "C",
+    "rate": {
+     "H": "f:404f90a3d70a3d70",
+     "C": "f:4050870a3d70a3d7",
+     "D": "f:404d866666666667"
+    },
+    "tratto": "",
+    "dev": "f:3ff2147ae147ae14",
+    "cap": 73
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 71,
+      "buc": 93,
+      "spa": 59,
+      "dif": 92,
+      "sal": 41,
+      "sca": 75,
+      "tuf": 81,
+      "vel": 44,
+      "vis": 67,
+      "res": 72,
+      "pre": 74,
+      "agi": 51
+     },
+     "role": "H",
+     "name": "Giocatore 172"
+    },
+    "ovr": 71,
+    "ovrX": "f:4051aae147ae147c",
+    "pos": "H",
+    "rate": {
+     "H": "f:4051aae147ae147c",
+     "C": "f:4050566666666667",
+     "D": "f:4051347ae147ae14"
+    },
+    "tratto": "",
+    "dev": "f:3ff1eb851eb851eb",
+    "cap": 69
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 51,
+      "buc": 42,
+      "spa": 54,
+      "dif": 85,
+      "sal": 89,
+      "sca": 97,
+      "tuf": 73,
+      "vel": 56,
+      "vis": 31,
+      "res": 46,
+      "pre": 84,
+      "agi": 67
+     },
+     "role": "C",
+     "name": "Giocatore 173"
+    },
+    "ovr": 76,
+    "ovrX": "f:4052e147ae147ae1",
+    "pos": "D",
+    "rate": {
+     "H": "f:404e3c28f5c28f5d",
+     "C": "f:405248f5c28f5c2a",
+     "D": "f:4052e147ae147ae1"
+    },
+    "tratto": "",
+    "dev": "f:3ff1c28f5c28f5c2",
+    "cap": 76
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 72,
+      "buc": 35,
+      "spa": 52,
+      "dif": 31,
+      "sal": 50,
+      "sca": 35,
+      "tuf": 82,
+      "vel": 92,
+      "vis": 30,
+      "res": 71,
+      "pre": 96,
+      "agi": 91
+     },
+     "role": "C",
+     "name": "Giocatore 174"
+    },
+    "ovr": 65,
+    "ovrX": "f:40505f5c28f5c290",
+    "pos": "C",
+    "rate": {
+     "H": "f:404d1c28f5c28f5d",
+     "C": "f:40505f5c28f5c290",
+     "D": "f:404cdd70a3d70a3e"
+    },
+    "tratto": "",
+    "dev": "f:3ff199999999999a",
+    "cap": 72
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 79,
+      "buc": 40,
+      "spa": 99,
+      "dif": 72,
+      "sal": 98,
+      "sca": 74,
+      "tuf": 41,
+      "vel": 55,
+      "vis": 81,
+      "res": 97,
+      "pre": 41,
+      "agi": 77
+     },
+     "role": "",
+     "name": "Giocatore 175 Ferrè"
+    },
+    "ovr": 72,
+    "ovrX": "f:4051e70a3d70a3d6",
+    "pos": "C",
+    "rate": {
+     "H": "f:4051f7ae147ae148",
+     "C": "f:405167ae147ae148",
+     "D": "f:4051e70a3d70a3d6"
+    },
+    "tratto": "",
+    "dev": "f:3fee147ae147ae14",
+    "cap": 78
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 38,
+      "buc": 79,
+      "spa": 72,
+      "dif": 49,
+      "sal": 48,
+      "sca": 57,
+      "tuf": 77,
+      "vel": 68,
+      "vis": 29,
+      "res": 50,
+      "pre": 83,
+      "agi": 88
+     },
+     "role": "H",
+     "name": "Giocatore 176"
+    },
+    "ovr": 60,
+    "ovrX": "f:404df851eb851eb9",
+    "pos": "D",
+    "rate": {
+     "H": "f:404ceb851eb851eb",
+     "C": "f:404f428f5c28f5c2",
+     "D": "f:404df851eb851eb9"
+    },
+    "tratto": "",
+    "dev": "f:3ff147ae147ae148",
+    "cap": 77
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 52,
+      "buc": 92,
+      "spa": 91,
+      "dif": 54,
+      "sal": 34,
+      "sca": 69,
+      "tuf": 99,
+      "vel": 28,
+      "vis": 89,
+      "res": 48,
+      "pre": 63,
+      "agi": 47
+     },
+     "role": "C",
+     "name": "Giocatore 177"
+    },
+    "ovr": 55,
+    "ovrX": "f:404b651eb851eb86",
+    "pos": "C",
+    "rate": {
+     "H": "f:40504eb851eb851f",
+     "C": "f:404b651eb851eb86",
+     "D": "f:404b651eb851eb86"
+    },
+    "tratto": "",
+    "dev": "f:3ff11eb851eb851e",
+    "cap": 76
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 91,
+      "buc": 76,
+      "spa": 91,
+      "dif": 66,
+      "sal": 53,
+      "sca": 63,
+      "tuf": 34,
+      "vel": 79,
+      "vis": 47,
+      "res": 63,
+      "pre": 94,
+      "agi": 42
+     },
+     "role": "C",
+     "name": "Giocatore 178"
+    },
+    "ovr": 66,
+    "ovrX": "f:405097ae147ae148",
+    "pos": "C",
+    "rate": {
+     "H": "f:4052166666666667",
+     "C": "f:405097ae147ae148",
+     "D": "f:404dcf5c28f5c291"
+    },
+    "tratto": "",
+    "dev": "f:3ff0f5c28f5c28f6",
+    "cap": 81
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 53,
+      "buc": 50,
+      "spa": 45,
+      "dif": 96,
+      "sal": 38,
+      "sca": 93,
+      "tuf": 75,
+      "vel": 69,
+      "vis": 71,
+      "res": 32,
+      "pre": 56,
+      "agi": 34
+     },
+     "role": "",
+     "name": "Giocatore 179"
+    },
+    "ovr": 70,
+    "ovrX": "f:405163d70a3d70a3",
+    "pos": "D",
+    "rate": {
+     "H": "f:404da66666666667",
+     "C": "f:404f3c28f5c28f5e",
+     "D": "f:405163d70a3d70a3"
+    },
+    "tratto": "",
+    "dev": "f:3ff0cccccccccccc",
+    "cap": 76
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 53,
+      "buc": 47,
+      "spa": 32,
+      "dif": 68,
+      "sal": 36,
+      "sca": 66,
+      "tuf": 92,
+      "vel": 76,
+      "vis": 73,
+      "res": 43,
+      "pre": 46,
+      "agi": 48
+     },
+     "role": "H",
+     "name": "Giocatore 180 Ferrè"
+    },
+    "ovr": 63,
+    "ovrX": "f:404f43d70a3d70a4",
+    "pos": "D",
+    "rate": {
+     "H": "f:404b651eb851eb85",
+     "C": "f:404cdae147ae147b",
+     "D": "f:404f43d70a3d70a4"
+    },
+    "tratto": "general",
+    "dev": "f:3ff051eb851eb852",
+    "cap": 82
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 87,
+      "buc": 92,
+      "spa": 77,
+      "dif": 41,
+      "sal": 40,
+      "sca": 82,
+      "tuf": 95,
+      "vel": 87,
+      "vis": 39,
+      "res": 28,
+      "pre": 84,
+      "agi": 64
+     },
+     "role": "C",
+     "name": "Giocatore 181"
+    },
+    "ovr": 68,
+    "ovrX": "f:4050ea3d70a3d70b",
+    "pos": "C",
+    "rate": {
+     "H": "f:4051cccccccccccd",
+     "C": "f:4050ea3d70a3d70b",
+     "D": "f:404db851eb851eb8"
+    },
+    "tratto": "",
+    "dev": "f:3fea3d70a3d70a3d",
+    "cap": 82
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 73,
+      "buc": 72,
+      "spa": 87,
+      "dif": 69,
+      "sal": 63,
+      "sca": 54,
+      "tuf": 88,
+      "vel": 71,
+      "vis": 58,
+      "res": 76,
+      "pre": 62,
+      "agi": 60
+     },
+     "role": "C",
+     "name": "Giocatore 182"
+    },
+    "ovr": 67,
+    "ovrX": "f:4050bccccccccccd",
+    "pos": "C",
+    "rate": {
+     "H": "f:4051600000000001",
+     "C": "f:405071eb851eb852",
+     "D": "f:4050bccccccccccd"
+    },
+    "tratto": "",
+    "dev": "f:3fe9eb851eb851eb",
+    "cap": 83
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 68,
+      "buc": 95,
+      "spa": 59,
+      "dif": 76,
+      "sal": 58,
+      "sca": 87,
+      "tuf": 30,
+      "vel": 89,
+      "vis": 47,
+      "res": 41,
+      "pre": 62,
+      "agi": 93
+     },
+     "role": "",
+     "name": "Giocatore 183"
+    },
+    "ovr": 72,
+    "ovrX": "f:4051e9999999999a",
+    "pos": "C",
+    "rate": {
+     "H": "f:4051870a3d70a3d8",
+     "C": "f:4051e9999999999a",
+     "D": "f:4051beb851eb851f"
+    },
+    "tratto": "",
+    "dev": "f:3fe9999999999999",
+    "cap": 84
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 50,
+      "buc": 76,
+      "spa": 38,
+      "dif": 63,
+      "sal": 71,
+      "sca": 51,
+      "tuf": 42,
+      "vel": 56,
+      "vis": 52,
+      "res": 90,
+      "pre": 73,
+      "agi": 74
+     },
+     "role": "H",
+     "name": "Giocatore 184"
+    },
+    "ovr": 62,
+    "ovrX": "f:404f3c28f5c28f5d",
+    "pos": "D",
+    "rate": {
+     "H": "f:404d8a3d70a3d709",
+     "C": "f:404f7d70a3d70a3e",
+     "D": "f:404f3c28f5c28f5d"
+    },
+    "tratto": "",
+    "dev": "f:3fe947ae147ae147",
+    "cap": 87
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 59,
+      "buc": 80,
+      "spa": 94,
+      "dif": 84,
+      "sal": 37,
+      "sca": 60,
+      "tuf": 89,
+      "vel": 58,
+      "vis": 49,
+      "res": 97,
+      "pre": 85,
+      "agi": 62
+     },
+     "role": "C",
+     "name": "Giocatore 185 Ferrè"
+    },
+    "ovr": 69,
+    "ovrX": "f:40513147ae147ae2",
+    "pos": "D",
+    "rate": {
+     "H": "f:4051600000000000",
+     "C": "f:4050a1eb851eb852",
+     "D": "f:40513147ae147ae2"
+    },
+    "tratto": "iron",
+    "dev": "f:3fee666666666666",
+    "cap": 82
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 67,
+      "buc": 55,
+      "spa": 75,
+      "dif": 87,
+      "sal": 86,
+      "sca": 32,
+      "tuf": 44,
+      "vel": 58,
+      "vis": 38,
+      "res": 98,
+      "pre": 33,
+      "agi": 71
+     },
+     "role": "C",
+     "name": "Giocatore 186"
+    },
+    "ovr": 68,
+    "ovrX": "f:4050f147ae147ae1",
+    "pos": "D",
+    "rate": {
+     "H": 62,
+     "C": "f:404e51eb851eb852",
+     "D": "f:4050f147ae147ae1"
+    },
+    "tratto": "",
+    "dev": "f:3fe8a3d70a3d70a4",
+    "cap": 83
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 55,
+      "buc": 47,
+      "spa": 89,
+      "dif": 71,
+      "sal": 64,
+      "sca": 57,
+      "tuf": 77,
+      "vel": 30,
+      "vis": 45,
+      "res": 41,
+      "pre": 96,
+      "agi": 49
+     },
+     "role": "",
+     "name": "Giocatore 187"
+    },
+    "ovr": 60,
+    "ovrX": "f:404e3851eb851eb8",
+    "pos": "C",
+    "rate": {
+     "H": "f:404e066666666667",
+     "C": "f:404e3851eb851eb8",
+     "D": "f:404df9999999999a"
+    },
+    "tratto": "",
+    "dev": "f:3fe851eb851eb852",
+    "cap": 85
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 60,
+      "buc": 34,
+      "spa": 28,
+      "dif": 73,
+      "sal": 56,
+      "sca": 62,
+      "tuf": 97,
+      "vel": 55,
+      "vis": 75,
+      "res": 69,
+      "pre": 52,
+      "agi": 83
+     },
+     "role": "H",
+     "name": "Giocatore 188"
+    },
+    "ovr": 70,
+    "ovrX": "f:405185c28f5c28f6",
+    "pos": "D",
+    "rate": {
+     "H": "f:404d4a3d70a3d70a",
+     "C": "f:405010a3d70a3d71",
+     "D": "f:405185c28f5c28f6"
+    },
+    "tratto": "general",
+    "dev": "f:3fe8000000000000",
+    "cap": 88
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 68,
+      "buc": 46,
+      "spa": 33,
+      "dif": 70,
+      "sal": 36,
+      "sca": 53,
+      "tuf": 48,
+      "vel": 90,
+      "vis": 75,
+      "res": 66,
+      "pre": 70,
+      "agi": 64
+     },
+     "role": "C",
+     "name": "Giocatore 189"
+    },
+    "ovr": 64,
+    "ovrX": "f:404fce147ae147ae",
+    "pos": "C",
+    "rate": {
+     "H": "f:404e47ae147ae146",
+     "C": "f:404f999999999999",
+     "D": "f:404fce147ae147ae"
+    },
+    "tratto": "lock",
+    "dev": "f:3fe7ae147ae147ae",
+    "cap": 87
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 80,
+      "buc": 88,
+      "spa": 41,
+      "dif": 83,
+      "sal": 97,
+      "sca": 99,
+      "tuf": 96,
+      "vel": 67,
+      "vis": 95,
+      "res": 30,
+      "pre": 90,
+      "agi": 79
+     },
+     "role": "C",
+     "name": "Giocatore 190 Ferrè"
+    },
+    "ovr": 84,
+    "ovrX": "f:4054fa3d70a3d70a",
+    "pos": "C",
+    "rate": {
+     "H": "f:4053f3d70a3d70a3",
+     "C": "f:4054f33333333333",
+     "D": "f:4054fa3d70a3d70a"
+    },
+    "tratto": "sky",
+    "dev": "f:3ff6666666666666",
+    "cap": 88
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 70,
+      "buc": 87,
+      "spa": 70,
+      "dif": 49,
+      "sal": 83,
+      "sca": 83,
+      "tuf": 90,
+      "vel": 62,
+      "vis": 65,
+      "res": 66,
+      "pre": 29,
+      "agi": 53
+     },
+     "role": "",
+     "name": "Giocatore 191"
+    },
+    "ovr": 63,
+    "ovrX": "f:404fa28f5c28f5c2",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050b8f5c28f5c29",
+     "C": "f:404f828f5c28f5c4",
+     "D": "f:404fa28f5c28f5c2"
+    },
+    "tratto": "sky",
+    "dev": "f:3ff3851eb851eb85",
+    "cap": 94
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 98,
+      "buc": 95,
+      "spa": 53,
+      "dif": 84,
+      "sal": 96,
+      "sca": 59,
+      "tuf": 55,
+      "vel": 94,
+      "vis": 30,
+      "res": 47,
+      "pre": 92,
+      "agi": 62
+     },
+     "role": "H",
+     "name": "Giocatore 192"
+    },
+    "ovr": 77,
+    "ovrX": "f:4053228f5c28f5c3",
+    "pos": "H",
+    "rate": {
+     "H": "f:4053228f5c28f5c3",
+     "C": "f:405378f5c28f5c29",
+     "D": "f:4052bb851eb851ec"
+    },
+    "tratto": "break",
+    "dev": "f:3ff35c28f5c28f5c",
+    "cap": 94
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 64,
+      "buc": 57,
+      "spa": 68,
+      "dif": 58,
+      "sal": 29,
+      "sca": 78,
+      "tuf": 53,
+      "vel": 96,
+      "vis": 35,
+      "res": 72,
+      "pre": 74,
+      "agi": 37
+     },
+     "role": "C",
+     "name": "Giocatore 193"
+    },
+    "ovr": 61,
+    "ovrX": "f:404eb0a3d70a3d71",
+    "pos": "C",
+    "rate": {
+     "H": "f:404dbc28f5c28f5e",
+     "C": "f:404eb0a3d70a3d71",
+     "D": "f:404cd47ae147ae14"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff3333333333333",
+    "cap": 93
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 60,
+      "buc": 88,
+      "spa": 68,
+      "dif": 96,
+      "sal": 68,
+      "sca": 31,
+      "tuf": 65,
+      "vel": 49,
+      "vis": 49,
+      "res": 73,
+      "pre": 57,
+      "agi": 81
+     },
+     "role": "C",
+     "name": "Giocatore 194"
+    },
+    "ovr": 71,
+    "ovrX": "f:4051a9999999999a",
+    "pos": "D",
+    "rate": {
+     "H": "f:4050a47ae147ae15",
+     "C": "f:404f9d70a3d70a3e",
+     "D": "f:4051a9999999999a"
+    },
+    "tratto": "lock",
+    "dev": "f:3ff30a3d70a3d70a",
+    "cap": 94
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 33,
+      "buc": 71,
+      "spa": 55,
+      "dif": 79,
+      "sal": 73,
+      "sca": 58,
+      "tuf": 63,
+      "vel": 56,
+      "vis": 57,
+      "res": 78,
+      "pre": 28,
+      "agi": 50
+     },
+     "role": "",
+     "name": "Giocatore 195 Ferrè"
+    },
+    "ovr": 65,
+    "ovrX": "f:40503e147ae147af",
+    "pos": "D",
+    "rate": {
+     "H": "f:404b400000000000",
+     "C": "f:404c451eb851eb86",
+     "D": "f:40503e147ae147af"
+    },
+    "tratto": "lock",
+    "dev": "f:3fe851eb851eb852",
+    "cap": 93
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 63,
+      "buc": 41,
+      "spa": 49,
+      "dif": 82,
+      "sal": 28,
+      "sca": 35,
+      "tuf": 75,
+      "vel": 50,
+      "vis": 63,
+      "res": 49,
+      "pre": 90,
+      "agi": 93
+     },
+     "role": "H",
+     "name": "Giocatore 196"
+    },
+    "ovr": 65,
+    "ovrX": "f:4050528f5c28f5c2",
+    "pos": "D",
+    "rate": {
+     "H": "f:404e5ae147ae147b",
+     "C": "f:404f1eb851eb8520",
+     "D": "f:4050528f5c28f5c2"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff2b851eb851eb8",
+    "cap": 98
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 69,
+      "buc": 51,
+      "spa": 59,
+      "dif": 44,
+      "sal": 41,
+      "sca": 66,
+      "tuf": 28,
+      "vel": 93,
+      "vis": 40,
+      "res": 41,
+      "pre": 38,
+      "agi": 90
+     },
+     "role": "C",
+     "name": "Giocatore 197"
+    },
+    "ovr": 58,
+    "ovrX": "f:404d3d70a3d70a3e",
+    "pos": "C",
+    "rate": {
+     "H": "f:404ca51eb851eb84",
+     "C": "f:404d3d70a3d70a3e",
+     "D": "f:404bd5c28f5c28f7"
+    },
+    "tratto": "explosive",
+    "dev": "f:3ff28f5c28f5c28f",
+    "cap": 98
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 89,
+      "buc": 91,
+      "spa": 73,
+      "dif": 84,
+      "sal": 86,
+      "sca": 52,
+      "tuf": 98,
+      "vel": 35,
+      "vis": 72,
+      "res": 85,
+      "pre": 45,
+      "agi": 64
+     },
+     "role": "C",
+     "name": "Giocatore 198"
+    },
+    "ovr": 72,
+    "ovrX": "f:4051ee147ae147ae",
+    "pos": "D",
+    "rate": {
+     "H": "f:4052ec28f5c28f5b",
+     "C": "f:4050a0a3d70a3d71",
+     "D": "f:4051ee147ae147ae"
+    },
+    "tratto": "break",
+    "dev": "f:3ff2666666666666",
+    "cap": 99
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 87,
+      "buc": 46,
+      "spa": 75,
+      "dif": 78,
+      "sal": 53,
+      "sca": 48,
+      "tuf": 82,
+      "vel": 77,
+      "vis": 99,
+      "res": 61,
+      "pre": 42,
+      "agi": 29
+     },
+     "role": "",
+     "name": "Giocatore 199"
+    },
+    "ovr": 65,
+    "ovrX": "f:4050233333333334",
+    "pos": "D",
+    "rate": {
+     "H": "f:4051200000000000",
+     "C": "f:404e0f5c28f5c290",
+     "D": "f:4050233333333334"
+    },
+    "tratto": "general",
+    "dev": "f:3ff23d70a3d70a3d",
+    "cap": 96
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 93,
+      "buc": 96,
+      "spa": 47,
+      "dif": 84,
+      "sal": 85,
+      "sca": 76,
+      "tuf": 75,
+      "vel": 38,
+      "vis": 60,
+      "res": 80,
+      "pre": 75,
+      "agi": 65
+     },
+     "role": "H",
+     "name": "Giocatore 200 Ferrè"
+    },
+    "ovr": 76,
+    "ovrX": "f:40530f5c28f5c290",
+    "pos": "H",
+    "rate": {
+     "H": "f:40530f5c28f5c290",
+     "C": "f:4052200000000000",
+     "D": "f:405233d70a3d70a4"
+    },
+    "tratto": "break",
+    "dev": "f:3ff051eb851eb852",
+    "cap": 58
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 94,
+      "buc": 41,
+      "spa": 38,
+      "dif": 47,
+      "sal": 96,
+      "sca": 34,
+      "tuf": 75,
+      "vel": 62,
+      "vis": 57,
+      "res": 76,
+      "pre": 44,
+      "agi": 41
+     },
+     "role": "C",
+     "name": "Giocatore 201"
+    },
+    "ovr": 59,
+    "ovrX": "f:404d43d70a3d70a5",
+    "pos": "C",
+    "rate": {
+     "H": "f:404e1c28f5c28f5c",
+     "C": "f:404d43d70a3d70a5",
+     "D": "f:404c933333333332"
+    },
+    "tratto": "sky",
+    "dev": "f:3fe947ae147ae147",
+    "cap": 62
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 93,
+      "buc": 74,
+      "spa": 51,
+      "dif": 86,
+      "sal": 69,
+      "sca": 69,
+      "tuf": 31,
+      "vel": 47,
+      "vis": 36,
+      "res": 37,
+      "pre": 85,
+      "agi": 97
+     },
+     "role": "C",
+     "name": "Giocatore 202"
+    },
+    "ovr": 71,
+    "ovrX": "f:4051b851eb851eb8",
+    "pos": "C",
+    "rate": {
+     "H": "f:4051d70a3d70a3d8",
+     "C": "f:4051b851eb851eb8",
+     "D": "f:405158f5c28f5c29"
+    },
+    "tratto": "lock",
+    "dev": "f:3fe8f5c28f5c28f5",
+    "cap": 59
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 84,
+      "buc": 95,
+      "spa": 28,
+      "dif": 42,
+      "sal": 54,
+      "sca": 89,
+      "tuf": 45,
+      "vel": 98,
+      "vis": 50,
+      "res": 52,
+      "pre": 66,
+      "agi": 71
+     },
+     "role": "",
+     "name": "Giocatore 203"
+    },
+    "ovr": 69,
+    "ovrX": "f:40512147ae147ae2",
+    "pos": "C",
+    "rate": {
+     "H": "f:4050d47ae147ae14",
+     "C": "f:40512147ae147ae2",
+     "D": "f:404e63d70a3d70a4"
+    },
+    "tratto": "break",
+    "dev": "f:3fe8a3d70a3d70a4",
+    "cap": 66
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 95,
+      "buc": 93,
+      "spa": 61,
+      "dif": 45,
+      "sal": 92,
+      "sca": 40,
+      "tuf": 49,
+      "vel": 84,
+      "vis": 37,
+      "res": 95,
+      "pre": 53,
+      "agi": 68
+     },
+     "role": "H",
+     "name": "Giocatore 204"
+    },
+    "ovr": 70,
+    "ovrX": "f:4051966666666666",
+    "pos": "H",
+    "rate": {
+     "H": "f:4051966666666666",
+     "C": "f:40507a3d70a3d70a",
+     "D": "f:404e47ae147ae148"
+    },
+    "tratto": "iron",
+    "dev": "f:3fe851eb851eb852",
+    "cap": 61
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 78,
+      "buc": 67,
+      "spa": 98,
+      "dif": 87,
+      "sal": 85,
+      "sca": 52,
+      "tuf": 59,
+      "vel": 99,
+      "vis": 47,
+      "res": 63,
+      "pre": 92,
+      "agi": 53
+     },
+     "role": "C",
+     "name": "Giocatore 205 Ferrè"
+    },
+    "ovr": 75,
+    "ovrX": "f:4052df5c28f5c291",
+    "pos": "C",
+    "rate": {
+     "H": "f:4052a1eb851eb852",
+     "C": "f:4052df5c28f5c291",
+     "D": "f:4052beb851eb851f"
+    },
+    "tratto": "deep",
+    "dev": "f:3ff170a3d70a3d70",
+    "cap": 65
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 53,
+      "buc": 44,
+      "spa": 44,
+      "dif": 84,
+      "sal": 34,
+      "sca": 70,
+      "tuf": 40,
+      "vel": 57,
+      "vis": 28,
+      "res": 84,
+      "pre": 58,
+      "agi": 87
+     },
+     "role": "C",
+     "name": "Giocatore 206"
+    },
+    "ovr": 65,
+    "ovrX": "f:40505ccccccccccd",
+    "pos": "D",
+    "rate": {
+     "H": "f:404b947ae147ae16",
+     "C": "f:404e8a3d70a3d70a",
+     "D": "f:40505ccccccccccd"
+    },
+    "tratto": "lock",
+    "dev": "f:3fe7ae147ae147ae",
+    "cap": 65
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 36,
+      "buc": 50,
+      "spa": 95,
+      "dif": 45,
+      "sal": 89,
+      "sca": 87,
+      "tuf": 49,
+      "vel": 30,
+      "vis": 88,
+      "res": 78,
+      "pre": 40,
+      "agi": 86
+     },
+     "role": "",
+     "name": "Giocatore 207"
+    },
+    "ovr": 62,
+    "ovrX": "f:404f0a3d70a3d70b",
+    "pos": "C",
+    "rate": {
+     "H": "f:404e428f5c28f5c2",
+     "C": "f:404ed47ae147ae16",
+     "D": "f:404f0a3d70a3d70b"
+    },
+    "tratto": "sky",
+    "dev": "f:3fe75c28f5c28f5c",
+    "cap": 66
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 36,
+      "buc": 49,
+      "spa": 61,
+      "dif": 33,
+      "sal": 78,
+      "sca": 60,
+      "tuf": 83,
+      "vel": 53,
+      "vis": 79,
+      "res": 98,
+      "pre": 88,
+      "agi": 60
+     },
+     "role": "H",
+     "name": "Giocatore 208"
+    },
+    "ovr": 59,
+    "ovrX": "f:404d87ae147ae149",
+    "pos": "D",
+    "rate": {
+     "H": "f:404c851eb851eb86",
+     "C": "f:404fd33333333334",
+     "D": "f:404d87ae147ae149"
+    },
+    "tratto": "iron",
+    "dev": "f:3fe70a3d70a3d70a",
+    "cap": 65
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 69,
+      "buc": 78,
+      "spa": 91,
+      "dif": 84,
+      "sal": 35,
+      "sca": 46,
+      "tuf": 73,
+      "vel": 72,
+      "vis": 54,
+      "res": 50,
+      "pre": 90,
+      "agi": 64
+     },
+     "role": "C",
+     "name": "Giocatore 209"
+    },
+    "ovr": 66,
+    "ovrX": "f:40508b851eb851ec",
+    "pos": "C",
+    "rate": {
+     "H": "f:40518147ae147ae2",
+     "C": "f:4050570a3d70a3d6",
+     "D": "f:40508b851eb851ec"
+    },
+    "tratto": "hands",
+    "dev": "f:3fe6b851eb851eb8",
+    "cap": 67
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 59,
+      "buc": 45,
+      "spa": 85,
+      "dif": 52,
+      "sal": 60,
+      "sca": 72,
+      "tuf": 87,
+      "vel": 99,
+      "vis": 87,
+      "res": 70,
+      "pre": 84,
+      "agi": 81
+     },
+     "role": "C",
+     "name": "Giocatore 210 Ferrè"
+    },
+    "ovr": 74,
+    "ovrX": "f:405290a3d70a3d70",
+    "pos": "C",
+    "rate": {
+     "H": "f:405153d70a3d70a5",
+     "C": "f:405290a3d70a3d70",
+     "D": "f:4051d66666666666"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff547ae147ae148",
+    "cap": 69
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 46,
+      "buc": 65,
+      "spa": 68,
+      "dif": 75,
+      "sal": 62,
+      "sca": 50,
+      "tuf": 74,
+      "vel": 40,
+      "vis": 46,
+      "res": 47,
+      "pre": 51,
+      "agi": 67
+     },
+     "role": "",
+     "name": "Giocatore 211"
+    },
+    "ovr": 62,
+    "ovrX": "f:404ef9999999999a",
+    "pos": "D",
+    "rate": {
+     "H": "f:404c67ae147ae147",
+     "C": "f:404c47ae147ae148",
+     "D": "f:404ef9999999999a"
+    },
+    "tratto": "lock",
+    "dev": "f:3ff30a3d70a3d70a",
+    "cap": 73
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 86,
+      "buc": 55,
+      "spa": 92,
+      "dif": 61,
+      "sal": 68,
+      "sca": 47,
+      "tuf": 59,
+      "vel": 91,
+      "vis": 39,
+      "res": 43,
+      "pre": 86,
+      "agi": 41
+     },
+     "role": "H",
+     "name": "Giocatore 212"
+    },
+    "ovr": 67,
+    "ovrX": "f:4050dc28f5c28f5c",
+    "pos": "H",
+    "rate": {
+     "H": "f:4050dc28f5c28f5c",
+     "C": "f:4050551eb851eb85",
+     "D": "f:404e4147ae147ae2"
+    },
+    "tratto": "poser",
+    "dev": "f:3ff2e147ae147ae1",
+    "cap": 72
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 97,
+      "buc": 46,
+      "spa": 34,
+      "dif": 97,
+      "sal": 63,
+      "sca": 61,
+      "tuf": 97,
+      "vel": 68,
+      "vis": 47,
+      "res": 70,
+      "pre": 48,
+      "agi": 84
+     },
+     "role": "C",
+     "name": "Giocatore 213"
+    },
+    "ovr": 78,
+    "ovrX": "f:40539147ae147ae0",
+    "pos": "D",
+    "rate": {
+     "H": "f:405147ae147ae148",
+     "C": "f:4051beb851eb851f",
+     "D": "f:40539147ae147ae0"
+    },
+    "tratto": "lock",
+    "dev": "f:3ff2b851eb851eb8",
+    "cap": 75
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 83,
+      "buc": 84,
+      "spa": 53,
+      "dif": 51,
+      "sal": 85,
+      "sca": 81,
+      "tuf": 99,
+      "vel": 86,
+      "vis": 88,
+      "res": 75,
+      "pre": 80,
+      "agi": 68
+     },
+     "role": "C",
+     "name": "Giocatore 214"
+    },
+    "ovr": 78,
+    "ovrX": "f:40536eb851eb8520",
+    "pos": "C",
+    "rate": {
+     "H": "f:405321eb851eb851",
+     "C": "f:40536eb851eb8520",
+     "D": "f:405247ae147ae147"
+    },
+    "tratto": "deep",
+    "dev": "f:3ff28f5c28f5c28f",
+    "cap": 72
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 90,
+      "buc": 47,
+      "spa": 34,
+      "dif": 39,
+      "sal": 79,
+      "sca": 92,
+      "tuf": 74,
+      "vel": 62,
+      "vis": 52,
+      "res": 62,
+      "pre": 94,
+      "agi": 37
+     },
+     "role": "",
+     "name": "Giocatore 215 Ferrè"
+    },
+    "ovr": 68,
+    "ovrX": "f:40511a3d70a3d70a",
+    "pos": "C",
+    "rate": {
+     "H": "f:404fe147ae147ae2",
+     "C": "f:40511a3d70a3d70a",
+     "D": "f:404d75c28f5c28f5"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff6666666666666",
+    "cap": 75
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 77,
+      "buc": 44,
+      "spa": 37,
+      "dif": 73,
+      "sal": 78,
+      "sca": 40,
+      "tuf": 49,
+      "vel": 62,
+      "vis": 53,
+      "res": 45,
+      "pre": 88,
+      "agi": 42
+     },
+     "role": "H",
+     "name": "Giocatore 216"
+    },
+    "ovr": 61,
+    "ovrX": "f:404ea8f5c28f5c28",
+    "pos": "H",
+    "rate": {
+     "H": "f:404deb851eb851eb",
+     "C": "f:404f43d70a3d70a4",
+     "D": "f:404ea8f5c28f5c28"
+    },
+    "tratto": "",
+    "dev": "f:3ff23d70a3d70a3d",
+    "cap": 74
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 67,
+      "buc": 92,
+      "spa": 74,
+      "dif": 56,
+      "sal": 62,
+      "sca": 70,
+      "tuf": 73,
+      "vel": 40,
+      "vis": 85,
+      "res": 82,
+      "pre": 59,
+      "agi": 40
+     },
+     "role": "C",
+     "name": "Giocatore 217"
+    },
+    "ovr": 60,
+    "ovrX": "f:404ddeb851eb851f",
+    "pos": "C",
+    "rate": {
+     "H": "f:40510a3d70a3d70a",
+     "C": "f:404ddeb851eb851f",
+     "D": "f:404d28f5c28f5c29"
+    },
+    "tratto": "",
+    "dev": "f:3ff2147ae147ae14",
+    "cap": 77
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 29,
+      "buc": 69,
+      "spa": 59,
+      "dif": 54,
+      "sal": 67,
+      "sca": 93,
+      "tuf": 44,
+      "vel": 41,
+      "vis": 60,
+      "res": 90,
+      "pre": 96,
+      "agi": 79
+     },
+     "role": "C",
+     "name": "Giocatore 218"
+    },
+    "ovr": 68,
+    "ovrX": "f:4050eeb851eb851f",
+    "pos": "C",
+    "rate": {
+     "H": "f:404d9ae147ae147b",
+     "C": "f:4050eeb851eb851f",
+     "D": "f:404fe66666666666"
+    },
+    "tratto": "",
+    "dev": "f:3ff1eb851eb851eb",
+    "cap": 78
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 53,
+      "buc": 89,
+      "spa": 87,
+      "dif": 34,
+      "sal": 80,
+      "sca": 64,
+      "tuf": 92,
+      "vel": 72,
+      "vis": 74,
+      "res": 98,
+      "pre": 44,
+      "agi": 52
+     },
+     "role": "",
+     "name": "Giocatore 219"
+    },
+    "ovr": 62,
+    "ovrX": "f:404f333333333333",
+    "pos": "C",
+    "rate": {
+     "H": "f:40506ccccccccccd",
+     "C": "f:404f333333333333",
+     "D": "f:404e07ae147ae148"
+    },
+    "tratto": "",
+    "dev": "f:3ff1c28f5c28f5c2",
+    "cap": 79
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 33,
+      "buc": 38,
+      "spa": 39,
+      "dif": 33,
+      "sal": 90,
+      "sca": 58,
+      "tuf": 72,
+      "vel": 36,
+      "vis": 92,
+      "res": 58,
+      "pre": 87,
+      "agi": 37
+     },
+     "role": "H",
+     "name": "Giocatore 220 Ferrè"
+    },
+    "ovr": 53,
+    "ovrX": "f:404ab47ae147ae15",
+    "pos": "D",
+    "rate": {
+     "H": "f:40494a3d70a3d70a",
+     "C": "f:404cc7ae147ae148",
+     "D": "f:404ab47ae147ae15"
+    },
+    "tratto": "",
+    "dev": "f:3ff451eb851eb852",
+    "cap": 82
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 53,
+      "buc": 28,
+      "spa": 30,
+      "dif": 81,
+      "sal": 52,
+      "sca": 42,
+      "tuf": 95,
+      "vel": 90,
+      "vis": 59,
+      "res": 85,
+      "pre": 38,
+      "agi": 62
+     },
+     "role": "C",
+     "name": "Giocatore 221"
+    },
+    "ovr": 71,
+    "ovrX": "f:4051a28f5c28f5c3",
+    "pos": "D",
+    "rate": {
+     "H": "f:404b051eb851eb86",
+     "C": "f:404ebd70a3d70a3d",
+     "D": "f:4051a28f5c28f5c3"
+    },
+    "tratto": "",
+    "dev": "f:3fec28f5c28f5c28",
+    "cap": 80
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 73,
+      "buc": 80,
+      "spa": 87,
+      "dif": 70,
+      "sal": 35,
+      "sca": 42,
+      "tuf": 29,
+      "vel": 69,
+      "vis": 35,
+      "res": 57,
+      "pre": 36,
+      "agi": 47
+     },
+     "role": "C",
+     "name": "Giocatore 222"
+    },
+    "ovr": 52,
+    "ovrX": "f:404a1c28f5c28f5c",
+    "pos": "C",
+    "rate": {
+     "H": "f:404e7c28f5c28f5d",
+     "C": "f:4049628f5c28f5c3",
+     "D": "f:404a1c28f5c28f5c"
+    },
+    "tratto": "",
+    "dev": "f:3febd70a3d70a3d7",
+    "cap": 79
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 99,
+      "buc": 61,
+      "spa": 79,
+      "dif": 44,
+      "sal": 67,
+      "sca": 50,
+      "tuf": 56,
+      "vel": 45,
+      "vis": 73,
+      "res": 33,
+      "pre": 75,
+      "agi": 97
+     },
+     "role": "",
+     "name": "Giocatore 223"
+    },
+    "ovr": 64,
+    "ovrX": "f:40501d70a3d70a3e",
+    "pos": "C",
+    "rate": {
+     "H": "f:405200a3d70a3d71",
+     "C": "f:40501d70a3d70a3e",
+     "D": "f:404cf70a3d70a3d7"
+    },
+    "tratto": "",
+    "dev": "f:3feb851eb851eb85",
+    "cap": 86
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 70,
+      "buc": 77,
+      "spa": 57,
+      "dif": 64,
+      "sal": 42,
+      "sca": 34,
+      "tuf": 37,
+      "vel": 79,
+      "vis": 81,
+      "res": 83,
+      "pre": 31,
+      "agi": 97
+     },
+     "role": "H",
+     "name": "Giocatore 224"
+    },
+    "ovr": 65,
+    "ovrX": "f:40505f5c28f5c28f",
+    "pos": "H",
+    "rate": {
+     "H": "f:40505f5c28f5c28f",
+     "C": "f:404d9d70a3d70a3e",
+     "D": "f:404f0b851eb851eb"
+    },
+    "tratto": "",
+    "dev": "f:3feb333333333333",
+    "cap": 85
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 98,
+      "buc": 68,
+      "spa": 95,
+      "dif": 33,
+      "sal": 80,
+      "sca": 43,
+      "tuf": 45,
+      "vel": 36,
+      "vis": 58,
+      "res": 76,
+      "pre": 81,
+      "agi": 29
+     },
+     "role": "C",
+     "name": "Giocatore 225 Ferrè"
+    },
+    "ovr": 56,
+    "ovrX": "f:404c1d70a3d70a3e",
+    "pos": "C",
+    "rate": {
+     "H": "f:405101eb851eb851",
+     "C": "f:404c1d70a3d70a3e",
+     "D": "f:4046f5c28f5c28f5"
+    },
+    "tratto": "poser",
+    "dev": "f:3ff3333333333333",
+    "cap": 84
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 75,
+      "buc": 54,
+      "spa": 76,
+      "dif": 71,
+      "sal": 60,
+      "sca": 96,
+      "tuf": 92,
+      "vel": 34,
+      "vis": 50,
+      "res": 43,
+      "pre": 44,
+      "agi": 37
+     },
+     "role": "C",
+     "name": "Giocatore 226"
+    },
+    "ovr": 62,
+    "ovrX": "f:404eecccccccccce",
+    "pos": "D",
+    "rate": {
+     "H": "f:404f6e147ae147ae",
+     "C": "f:404d9d70a3d70a3d",
+     "D": "f:404eecccccccccce"
+    },
+    "tratto": "",
+    "dev": "f:3fea8f5c28f5c28f",
+    "cap": 85
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 92,
+      "buc": 52,
+      "spa": 93,
+      "dif": 87,
+      "sal": 64,
+      "sca": 82,
+      "tuf": 78,
+      "vel": 47,
+      "vis": 52,
+      "res": 95,
+      "pre": 50,
+      "agi": 61
+     },
+     "role": "",
+     "name": "Giocatore 227"
+    },
+    "ovr": 72,
+    "ovrX": "f:4051e70a3d70a3d7",
+    "pos": "D",
+    "rate": {
+     "H": "f:4052470a3d70a3d8",
+     "C": "f:4051028f5c28f5c3",
+     "D": "f:4051e70a3d70a3d7"
+    },
+    "tratto": "",
+    "dev": "f:3fea3d70a3d70a3d",
+    "cap": 85
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 29,
+      "buc": 58,
+      "spa": 86,
+      "dif": 59,
+      "sal": 32,
+      "sca": 66,
+      "tuf": 28,
+      "vel": 47,
+      "vis": 44,
+      "res": 70,
+      "pre": 36,
+      "agi": 98
+     },
+     "role": "H",
+     "name": "Giocatore 228"
+    },
+    "ovr": 56,
+    "ovrX": "f:404be66666666666",
+    "pos": "D",
+    "rate": {
+     "H": "f:404a3c28f5c28f5d",
+     "C": "f:404a5eb851eb851e",
+     "D": "f:404be66666666666"
+    },
+    "tratto": "",
+    "dev": "f:3fe9eb851eb851eb",
+    "cap": 87
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 54,
+      "buc": 33,
+      "spa": 39,
+      "dif": 65,
+      "sal": 82,
+      "sca": 51,
+      "tuf": 81,
+      "vel": 56,
+      "vis": 72,
+      "res": 54,
+      "pre": 32,
+      "agi": 47
+     },
+     "role": "C",
+     "name": "Giocatore 229"
+    },
+    "ovr": 62,
+    "ovrX": "f:404f35c28f5c28f5",
+    "pos": "D",
+    "rate": {
+     "H": "f:404a7d70a3d70a3d",
+     "C": "f:404c347ae147ae13",
+     "D": "f:404f35c28f5c28f5"
+    },
+    "tratto": "",
+    "dev": "f:3fe9999999999999",
+    "cap": 90
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 99,
+      "buc": 59,
+      "spa": 67,
+      "dif": 79,
+      "sal": 37,
+      "sca": 96,
+      "tuf": 86,
+      "vel": 64,
+      "vis": 84,
+      "res": 32,
+      "pre": 52,
+      "agi": 40
+     },
+     "role": "C",
+     "name": "Giocatore 230 Ferrè"
+    },
+    "ovr": 66,
+    "ovrX": "f:4050928f5c28f5c3",
+    "pos": "C",
+    "rate": {
+     "H": "f:4052299999999999",
+     "C": "f:405038f5c28f5c2a",
+     "D": "f:4050928f5c28f5c3"
+    },
+    "tratto": "",
+    "dev": "f:3ff2666666666666",
+    "cap": 87
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 93,
+      "buc": 73,
+      "spa": 66,
+      "dif": 43,
+      "sal": 84,
+      "sca": 90,
+      "tuf": 58,
+      "vel": 89,
+      "vis": 29,
+      "res": 53,
+      "pre": 73,
+      "agi": 60
+     },
+     "role": "",
+     "name": "Giocatore 231"
+    },
+    "ovr": 72,
+    "ovrX": "f:4051e51eb851eb84",
+    "pos": "C",
+    "rate": {
+     "H": "f:40516d70a3d70a3d",
+     "C": "f:4051e51eb851eb84",
+     "D": "f:404f8147ae147ae1"
+    },
+    "tratto": "",
+    "dev": "f:3ff47ae147ae147a",
+    "cap": 92
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 89,
+      "buc": 57,
+      "spa": 70,
+      "dif": 97,
+      "sal": 51,
+      "sca": 53,
+      "tuf": 66,
+      "vel": 45,
+      "vis": 40,
+      "res": 64,
+      "pre": 67,
+      "agi": 75
+     },
+     "role": "H",
+     "name": "Giocatore 232"
+    },
+    "ovr": 69,
+    "ovrX": "f:4051570a3d70a3d8",
+    "pos": "H",
+    "rate": {
+     "H": "f:40513c28f5c28f5c",
+     "C": "f:40503ae147ae147b",
+     "D": "f:4051570a3d70a3d8"
+    },
+    "tratto": "lock",
+    "dev": "f:3ff451eb851eb852",
+    "cap": 91
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 53,
+      "buc": 55,
+      "spa": 65,
+      "dif": 43,
+      "sal": 83,
+      "sca": 61,
+      "tuf": 78,
+      "vel": 86,
+      "vis": 28,
+      "res": 82,
+      "pre": 90,
+      "agi": 60
+     },
+     "role": "C",
+     "name": "Giocatore 233"
+    },
+    "ovr": 69,
+    "ovrX": "f:405127ae147ae147",
+    "pos": "C",
+    "rate": {
+     "H": "f:404da28f5c28f5c2",
+     "C": "f:405127ae147ae147",
+     "D": "f:404f9ae147ae147b"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff428f5c28f5c29",
+    "cap": 93
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 87,
+      "buc": 61,
+      "spa": 59,
+      "dif": 98,
+      "sal": 53,
+      "sca": 42,
+      "tuf": 89,
+      "vel": 90,
+      "vis": 59,
+      "res": 39,
+      "pre": 86,
+      "agi": 38
+     },
+     "role": "C",
+     "name": "Giocatore 234"
+    },
+    "ovr": 72,
+    "ovrX": "f:40520c28f5c28f5c",
+    "pos": "D",
+    "rate": {
+     "H": "f:4051900000000001",
+     "C": "f:40512b851eb851ed",
+     "D": "f:40520c28f5c28f5c"
+    },
+    "tratto": "lock",
+    "dev": "f:3ff4000000000000",
+    "cap": 92
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 70,
+      "buc": 87,
+      "spa": 59,
+      "dif": 73,
+      "sal": 75,
+      "sca": 78,
+      "tuf": 56,
+      "vel": 99,
+      "vis": 98,
+      "res": 52,
+      "pre": 38,
+      "agi": 39
+     },
+     "role": "",
+     "name": "Giocatore 235 Ferrè"
+    },
+    "ovr": 70,
+    "ovrX": "f:40517c28f5c28f5c",
+    "pos": "D",
+    "rate": {
+     "H": "f:4051b66666666668",
+     "C": "f:4050e33333333333",
+     "D": "f:40517c28f5c28f5c"
+    },
+    "tratto": "",
+    "dev": "f:3ff3851eb851eb85",
+    "cap": 98
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 46,
+      "buc": 84,
+      "spa": 38,
+      "dif": 74,
+      "sal": 50,
+      "sca": 45,
+      "tuf": 79,
+      "vel": 59,
+      "vis": 77,
+      "res": 89,
+      "pre": 87,
+      "agi": 80
+     },
+     "role": "H",
+     "name": "Giocatore 236"
+    },
+    "ovr": 69,
+    "ovrX": "f:40512b851eb851ec",
+    "pos": "D",
+    "rate": {
+     "H": "f:404ffd70a3d70a3e",
+     "C": "f:4050a33333333334",
+     "D": "f:40512b851eb851ec"
+    },
+    "tratto": "iron",
+    "dev": "f:3ff3ae147ae147ae",
+    "cap": 98
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 88,
+      "buc": 58,
+      "spa": 67,
+      "dif": 71,
+      "sal": 98,
+      "sca": 89,
+      "tuf": 92,
+      "vel": 76,
+      "vis": 41,
+      "res": 79,
+      "pre": 65,
+      "agi": 51
+     },
+     "role": "C",
+     "name": "Giocatore 237"
+    },
+    "ovr": 75,
+    "ovrX": "f:4052d47ae147ae14",
+    "pos": "C",
+    "rate": {
+     "H": "f:4051e0a3d70a3d71",
+     "C": "f:4052d47ae147ae14",
+     "D": "f:4052b1eb851eb852"
+    },
+    "tratto": "sky",
+    "dev": "f:3ff3851eb851eb85",
+    "cap": 94
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 91,
+      "buc": 81,
+      "spa": 34,
+      "dif": 90,
+      "sal": 34,
+      "sca": 76,
+      "tuf": 69,
+      "vel": 31,
+      "vis": 55,
+      "res": 35,
+      "pre": 40,
+      "agi": 99
+     },
+     "role": "C",
+     "name": "Giocatore 238"
+    },
+    "ovr": 68,
+    "ovrX": "f:4050e47ae147ae14",
+    "pos": "D",
+    "rate": {
+     "H": "f:4051133333333333",
+     "C": "f:404efeb851eb851f",
+     "D": "f:4050e47ae147ae14"
+    },
+    "tratto": "lock",
+    "dev": "f:3ff35c28f5c28f5c",
+    "cap": 98
+   },
+   {
+    "ingresso": {
+     "s": {
+      "lan": 72,
+      "buc": 50,
+      "spa": 31,
+      "dif": 81,
+      "sal": 48,
+      "sca": 57,
+      "tuf": 60,
+      "vel": 81,
+      "vis": 36,
+      "res": 67,
+      "pre": 92,
+      "agi": 55
+     },
+     "role": "",
+     "name": "Giocatore 239"
+    },
+    "ovr": 67,
+    "ovrX": "f:4050b66666666666",
+    "pos": "C",
+    "rate": {
+     "H": "f:404e4e147ae147ae",
+     "C": "f:4050b66666666666",
+     "D": "f:4050aae147ae147b"
+    },
+    "tratto": "hands",
+    "dev": "f:3ff3333333333333",
+    "cap": 98
+   }
+  ],
+  "rose": [
+   {
+    "potenza": 40,
+    "seme": "a",
+    "rosa": [
+     {
+      "n": "Fabio",
+      "r": "H",
+      "age": 20,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 43,
+       "buc": 46,
+       "spa": 42,
+       "dif": 28,
+       "sal": 34,
+       "sca": 33,
+       "tuf": 36,
+       "vel": 28,
+       "vis": 48,
+       "res": 30,
+       "pre": 33,
+       "agi": 31
+      }
+     },
+     {
+      "n": "Matteo",
+      "r": "H",
+      "age": 24,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 46,
+       "buc": 52,
+       "spa": 51,
+       "dif": 28,
+       "sal": 30,
+       "sca": 28,
+       "tuf": 30,
+       "vel": 36,
+       "vis": 48,
+       "res": 37,
+       "pre": 28,
+       "agi": 31
+      }
+     },
+     {
+      "n": "Leonardo",
+      "r": "H",
+      "age": 21,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 42,
+       "buc": 48,
+       "spa": 43,
+       "dif": 30,
+       "sal": 28,
+       "sca": 35,
+       "tuf": 28,
+       "vel": 34,
+       "vis": 41,
+       "res": 34,
+       "pre": 28,
+       "agi": 37
+      }
+     },
+     {
+      "n": "Cesare",
+      "r": "H",
+      "age": 24,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 44,
+       "buc": 43,
+       "spa": 52,
+       "dif": 28,
+       "sal": 34,
+       "sca": 33,
+       "tuf": 30,
+       "vel": 37,
+       "vis": 46,
+       "res": 28,
+       "pre": 29,
+       "agi": 34
+      }
+     },
+     {
+      "n": "Luca",
+      "r": "H",
+      "age": 24,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 47,
+       "buc": 52,
+       "spa": 42,
+       "dif": 36,
+       "sal": 30,
+       "sca": 28,
+       "tuf": 35,
+       "vel": 28,
+       "vis": 45,
+       "res": 36,
+       "pre": 29,
+       "agi": 28
+      }
+     },
+     {
+      "n": "Andrea",
+      "r": "H",
+      "age": 22,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 46,
+       "buc": 52,
+       "spa": 46,
+       "dif": 30,
+       "sal": 28,
+       "sca": 36,
+       "tuf": 37,
+       "vel": 37,
+       "vis": 46,
+       "res": 29,
+       "pre": 29,
+       "agi": 37
+      }
+     },
+     {
+      "n": "Riccardo",
+      "r": "C",
+      "age": 22,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 28,
+       "buc": 28,
+       "spa": 31,
+       "dif": 40,
+       "sal": 49,
+       "sca": 42,
+       "tuf": 42,
+       "vel": 40,
+       "vis": 40,
+       "res": 47,
+       "pre": 41,
+       "agi": 44
+      }
+     },
+     {
+      "n": "Alberto",
+      "r": "C",
+      "age": 23,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 28,
+       "buc": 28,
+       "spa": 28,
+       "dif": 49,
+       "sal": 44,
+       "sca": 49,
+       "tuf": 43,
+       "vel": 51,
+       "vis": 34,
+       "res": 45,
+       "pre": 42,
+       "agi": 43
+      }
+     },
+     {
+      "n": "Nicola",
+      "r": "C",
+      "age": 24,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 28,
+       "buc": 28,
+       "spa": 28,
+       "dif": 42,
+       "sal": 40,
+       "sca": 41,
+       "tuf": 51,
+       "vel": 49,
+       "vis": 34,
+       "res": 41,
+       "pre": 41,
+       "agi": 45
+      }
+     },
+     {
+      "n": "Paolo",
+      "r": "C",
+      "age": 28,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 28,
+       "buc": 28,
+       "spa": 35,
+       "dif": 50,
+       "sal": 51,
+       "sca": 51,
+       "tuf": 40,
+       "vel": 45,
+       "vis": 30,
+       "res": 51,
+       "pre": 45,
+       "agi": 40
+      }
+     },
+     {
+      "n": "Tommaso",
+      "r": "C",
+      "age": 29,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 28,
+       "buc": 32,
+       "spa": 33,
+       "dif": 51,
+       "sal": 47,
+       "sca": 48,
+       "tuf": 41,
+       "vel": 49,
+       "vis": 30,
+       "res": 50,
+       "pre": 47,
+       "agi": 49
+      }
+     },
+     {
+      "n": "Raffaele",
+      "r": "C",
+      "age": 18,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 28,
+       "buc": 28,
+       "spa": 28,
+       "dif": 40,
+       "sal": 41,
+       "sca": 44,
+       "tuf": 42,
+       "vel": 41,
+       "vis": 31,
+       "res": 37,
+       "pre": 36,
+       "agi": 38
+      }
+     },
+     {
+      "n": "Mattia",
+      "r": "C",
+      "age": 18,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 28,
+       "buc": 28,
+       "spa": 28,
+       "dif": 44,
+       "sal": 36,
+       "sca": 43,
+       "tuf": 39,
+       "vel": 43,
+       "vis": 28,
+       "res": 43,
+       "pre": 38,
+       "agi": 34
+      }
+     },
+     {
+      "n": "Edoardo",
+      "r": "C",
+      "age": 22,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 28,
+       "buc": 29,
+       "spa": 30,
+       "dif": 42,
+       "sal": 49,
+       "sca": 47,
+       "tuf": 46,
+       "vel": 41,
+       "vis": 41,
+       "res": 45,
+       "pre": 45,
+       "agi": 48
+      }
+     }
+    ],
+    "rosterPower": "f:4044f03126e978d6",
+    "rosterLevel": "f:4045c608c6f2d593",
+    "bestSeven": [
+     "Andrea",
+     "Matteo",
+     "Luca",
+     "Tommaso",
+     "Paolo",
+     "Alberto",
+     "Edoardo"
+    ]
+   },
+   {
+    "potenza": 55,
+    "seme": "Serie C|7",
+    "rosa": [
+     {
+      "n": "Giulio",
+      "r": "H",
+      "age": 23,
+      "tl": 70,
+      "tf": 72,
+      "tv": 70,
+      "s": {
+       "lan": 60,
+       "buc": 57,
+       "spa": 61,
+       "dif": 44,
+       "sal": 50,
+       "sca": 48,
+       "tuf": 41,
+       "vel": 41,
+       "vis": 56,
+       "res": 47,
+       "pre": 52,
+       "agi": 46
+      }
+     },
+     {
+      "n": "Elia",
+      "r": "H",
+      "age": 29,
+      "tl": 73,
+      "tf": 73,
+      "tv": 75,
+      "s": {
+       "lan": 60,
+       "buc": 64,
+       "spa": 61,
+       "dif": 42,
+       "sal": 48,
+       "sca": 41,
+       "tuf": 50,
+       "vel": 52,
+       "vis": 63,
+       "res": 42,
+       "pre": 50,
+       "agi": 50
+      }
+     },
+     {
+      "n": "Nicola",
+      "r": "H",
+      "age": 23,
+      "tl": 70,
+      "tf": 70,
+      "tv": 72,
+      "s": {
+       "lan": 60,
+       "buc": 63,
+       "spa": 65,
+       "dif": 50,
+       "sal": 48,
+       "sca": 50,
+       "tuf": 47,
+       "vel": 45,
+       "vis": 59,
+       "res": 52,
+       "pre": 43,
+       "agi": 41
+      }
+     },
+     {
+      "n": "Giovanni",
+      "r": "H",
+      "age": 23,
+      "tl": 72,
+      "tf": 71,
+      "tv": 70,
+      "s": {
+       "lan": 64,
+       "buc": 64,
+       "spa": 67,
+       "dif": 44,
+       "sal": 41,
+       "sca": 43,
+       "tuf": 48,
+       "vel": 48,
+       "vis": 59,
+       "res": 50,
+       "pre": 44,
+       "agi": 51
+      }
+     },
+     {
+      "n": "Jacopo",
+      "r": "H",
+      "age": 17,
+      "tl": 70,
+      "tf": 74,
+      "tv": 73,
+      "s": {
+       "lan": 48,
+       "buc": 54,
+       "spa": 54,
+       "dif": 37,
+       "sal": 40,
+       "sca": 41,
+       "tuf": 33,
+       "vel": 34,
+       "vis": 47,
+       "res": 32,
+       "pre": 35,
+       "agi": 35
+      }
+     },
+     {
+      "n": "Tommaso",
+      "r": "H",
+      "age": 26,
+      "tl": 70,
+      "tf": 70,
+      "tv": 73,
+      "s": {
+       "lan": 57,
+       "buc": 56,
+       "spa": 60,
+       "dif": 42,
+       "sal": 51,
+       "sca": 41,
+       "tuf": 45,
+       "vel": 43,
+       "vis": 63,
+       "res": 48,
+       "pre": 42,
+       "agi": 52
+      }
+     },
+     {
+      "n": "Filippo",
+      "r": "C",
+      "age": 28,
+      "tl": 70,
+      "tf": 70,
+      "tv": 73,
+      "s": {
+       "lan": 47,
+       "buc": 41,
+       "spa": 41,
+       "dif": 65,
+       "sal": 59,
+       "sca": 63,
+       "tuf": 61,
+       "vel": 60,
+       "vis": 47,
+       "res": 59,
+       "pre": 64,
+       "agi": 57
+      }
+     },
+     {
+      "n": "Paolo",
+      "r": "C",
+      "age": 17,
+      "tl": 72,
+      "tf": 72,
+      "tv": 70,
+      "s": {
+       "lan": 49,
+       "buc": 42,
+       "spa": 39,
+       "dif": 62,
+       "sal": 62,
+       "sca": 61,
+       "tuf": 62,
+       "vel": 60,
+       "vis": 56,
+       "res": 57,
+       "pre": 61,
+       "agi": 63
+      }
+     },
+     {
+      "n": "Mattia",
+      "r": "C",
+      "age": 21,
+      "tl": 73,
+      "tf": 70,
+      "tv": 72,
+      "s": {
+       "lan": 49,
+       "buc": 49,
+       "spa": 49,
+       "dif": 58,
+       "sal": 60,
+       "sca": 56,
+       "tuf": 60,
+       "vel": 59,
+       "vis": 49,
+       "res": 64,
+       "pre": 66,
+       "agi": 61
+      }
+     },
+     {
+      "n": "Davide",
+      "r": "C",
+      "age": 30,
+      "tl": 71,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 47,
+       "buc": 40,
+       "spa": 41,
+       "dif": 65,
+       "sal": 61,
+       "sca": 57,
+       "tuf": 63,
+       "vel": 61,
+       "vis": 48,
+       "res": 62,
+       "pre": 65,
+       "agi": 55
+      }
+     },
+     {
+      "n": "Emanuele",
+      "r": "C",
+      "age": 16,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 33,
+       "buc": 32,
+       "spa": 28,
+       "dif": 49,
+       "sal": 46,
+       "sca": 51,
+       "tuf": 46,
+       "vel": 44,
+       "vis": 41,
+       "res": 43,
+       "pre": 51,
+       "agi": 41
+      }
+     },
+     {
+      "n": "Raffaele",
+      "r": "C",
+      "age": 22,
+      "tl": 70,
+      "tf": 70,
+      "tv": 70,
+      "s": {
+       "lan": 48,
+       "buc": 49,
+       "spa": 45,
+       "dif": 65,
+       "sal": 56,
+       "sca": 58,
+       "tuf": 62,
+       "vel": 65,
+       "vis": 45,
+       "res": 64,
+       "pre": 56,
+       "agi": 60
+      }
+     },
+     {
+      "n": "Giacomo",
+      "r": "C",
+      "age": 24,
+      "tl": 70,
+      "tf": 72,
+      "tv": 71,
+      "s": {
+       "lan": 45,
+       "buc": 50,
+       "spa": 48,
+       "dif": 63,
+       "sal": 63,
+       "sca": 64,
+       "tuf": 59,
+       "vel": 55,
+       "vis": 46,
+       "res": 66,
+       "pre": 56,
+       "agi": 55
+      }
+     },
+     {
+      "n": "Stefano",
+      "r": "C",
+      "age": 25,
+      "tl": 70,
+      "tf": 70,
+      "tv": 71,
+      "s": {
+       "lan": 47,
+       "buc": 39,
+       "spa": 43,
+       "dif": 58,
+       "sal": 63,
+       "sca": 58,
+       "tuf": 63,
+       "vel": 62,
+       "vis": 54,
+       "res": 57,
+       "pre": 66,
+       "agi": 63
+      }
+     }
+    ],
+    "rosterPower": "f:404c0345ecb0b690",
+    "rosterLevel": "f:404d2bb3ee721a55",
+    "bestSeven": [
+     "Giovanni",
+     "Elia",
+     "Nicola",
+     "Paolo",
+     "Filippo",
+     "Raffaele",
+     "Davide"
+    ]
+   },
+   {
+    "potenza": 63,
+    "seme": "fps-a",
+    "rosa": [
+     {
+      "n": "Nicola",
+      "r": "H",
+      "age": 26,
+      "tl": 80,
+      "tf": 83,
+      "tv": 77,
+      "s": {
+       "lan": 65,
+       "buc": 75,
+       "spa": 67,
+       "dif": 53,
+       "sal": 51,
+       "sca": 58,
+       "tuf": 52,
+       "vel": 52,
+       "vis": 72,
+       "res": 58,
+       "pre": 49,
+       "agi": 60
+      }
+     },
+     {
+      "n": "Luca",
+      "r": "H",
+      "age": 20,
+      "tl": 76,
+      "tf": 80,
+      "tv": 82,
+      "s": {
+       "lan": 65,
+       "buc": 65,
+       "spa": 70,
+       "dif": 55,
+       "sal": 49,
+       "sca": 49,
+       "tuf": 48,
+       "vel": 57,
+       "vis": 70,
+       "res": 58,
+       "pre": 59,
+       "agi": 59
+      }
+     },
+     {
+      "n": "Mattia",
+      "r": "H",
+      "age": 22,
+      "tl": 83,
+      "tf": 82,
+      "tv": 75,
+      "s": {
+       "lan": 71,
+       "buc": 75,
+       "spa": 72,
+       "dif": 57,
+       "sal": 55,
+       "sca": 52,
+       "tuf": 57,
+       "vel": 57,
+       "vis": 67,
+       "res": 50,
+       "pre": 54,
+       "agi": 49
+      }
+     },
+     {
+      "n": "Paolo",
+      "r": "H",
+      "age": 18,
+      "tl": 75,
+      "tf": 75,
+      "tv": 77,
+      "s": {
+       "lan": 67,
+       "buc": 63,
+       "spa": 62,
+       "dif": 53,
+       "sal": 47,
+       "sca": 49,
+       "tuf": 53,
+       "vel": 53,
+       "vis": 59,
+       "res": 51,
+       "pre": 54,
+       "agi": 44
+      }
+     },
+     {
+      "n": "Tommaso",
+      "r": "H",
+      "age": 23,
+      "tl": 78,
+      "tf": 76,
+      "tv": 79,
+      "s": {
+       "lan": 67,
+       "buc": 69,
+       "spa": 68,
+       "dif": 55,
+       "sal": 54,
+       "sca": 52,
+       "tuf": 54,
+       "vel": 54,
+       "vis": 67,
+       "res": 60,
+       "pre": 58,
+       "agi": 56
+      }
+     },
+     {
+      "n": "Pietro",
+      "r": "H",
+      "age": 25,
+      "tl": 83,
+      "tf": 82,
+      "tv": 77,
+      "s": {
+       "lan": 75,
+       "buc": 68,
+       "spa": 67,
+       "dif": 56,
+       "sal": 52,
+       "sca": 52,
+       "tuf": 51,
+       "vel": 53,
+       "vis": 68,
+       "res": 57,
+       "pre": 52,
+       "agi": 52
+      }
+     },
+     {
+      "n": "Enrico",
+      "r": "C",
+      "age": 28,
+      "tl": 77,
+      "tf": 82,
+      "tv": 76,
+      "s": {
+       "lan": 53,
+       "buc": 47,
+       "spa": 48,
+       "dif": 73,
+       "sal": 71,
+       "sca": 70,
+       "tuf": 71,
+       "vel": 73,
+       "vis": 62,
+       "res": 74,
+       "pre": 68,
+       "agi": 67
+      }
+     },
+     {
+      "n": "Davide",
+      "r": "C",
+      "age": 17,
+      "tl": 77,
+      "tf": 80,
+      "tv": 79,
+      "s": {
+       "lan": 39,
+       "buc": 45,
+       "spa": 40,
+       "dif": 62,
+       "sal": 59,
+       "sca": 60,
+       "tuf": 63,
+       "vel": 55,
+       "vis": 47,
+       "res": 55,
+       "pre": 64,
+       "agi": 54
+      }
+     },
+     {
+      "n": "Edoardo",
+      "r": "C",
+      "age": 29,
+      "tl": 82,
+      "tf": 78,
+      "tv": 75,
+      "s": {
+       "lan": 56,
+       "buc": 51,
+       "spa": 47,
+       "dif": 72,
+       "sal": 74,
+       "sca": 64,
+       "tuf": 72,
+       "vel": 66,
+       "vis": 54,
+       "res": 72,
+       "pre": 68,
+       "agi": 74
+      }
+     },
+     {
+      "n": "Leonardo",
+      "r": "C",
+      "age": 22,
+      "tl": 79,
+      "tf": 83,
+      "tv": 75,
+      "s": {
+       "lan": 58,
+       "buc": 50,
+       "spa": 50,
+       "dif": 64,
+       "sal": 68,
+       "sca": 69,
+       "tuf": 64,
+       "vel": 66,
+       "vis": 59,
+       "res": 63,
+       "pre": 68,
+       "agi": 66
+      }
+     },
+     {
+      "n": "Riccardo",
+      "r": "C",
+      "age": 24,
+      "tl": 81,
+      "tf": 77,
+      "tv": 78,
+      "s": {
+       "lan": 54,
+       "buc": 54,
+       "spa": 53,
+       "dif": 63,
+       "sal": 64,
+       "sca": 74,
+       "tuf": 66,
+       "vel": 73,
+       "vis": 54,
+       "res": 73,
+       "pre": 74,
+       "agi": 65
+      }
+     },
+     {
+      "n": "Andrea",
+      "r": "C",
+      "age": 30,
+      "tl": 82,
+      "tf": 79,
+      "tv": 79,
+      "s": {
+       "lan": 47,
+       "buc": 57,
+       "spa": 53,
+       "dif": 63,
+       "sal": 74,
+       "sca": 65,
+       "tuf": 74,
+       "vel": 67,
+       "vis": 61,
+       "res": 71,
+       "pre": 67,
+       "agi": 74
+      }
+     },
+     {
+      "n": "Elia",
+      "r": "C",
+      "age": 28,
+      "tl": 82,
+      "tf": 79,
+      "tv": 82,
+      "s": {
+       "lan": 58,
+       "buc": 54,
+       "spa": 50,
+       "dif": 67,
+       "sal": 63,
+       "sca": 72,
+       "tuf": 63,
+       "vel": 67,
+       "vis": 55,
+       "res": 69,
+       "pre": 67,
+       "agi": 72
+      }
+     },
+     {
+      "n": "Giacomo",
+      "r": "C",
+      "age": 16,
+      "tl": 76,
+      "tf": 81,
+      "tv": 79,
+      "s": {
+       "lan": 33,
+       "buc": 39,
+       "spa": 40,
+       "dif": 56,
+       "sal": 52,
+       "sca": 60,
+       "tuf": 55,
+       "vel": 54,
+       "vis": 42,
+       "res": 57,
+       "pre": 57,
+       "agi": 50
+      }
+     }
+    ],
+    "rosterPower": "f:404fcce8e30911d9",
+    "rosterLevel": "f:40508eb851eb851f",
+    "bestSeven": [
+     "Mattia",
+     "Pietro",
+     "Nicola",
+     "Enrico",
+     "Edoardo",
+     "Andrea",
+     "Riccardo"
+    ]
+   },
+   {
+    "potenza": "f:404fc00000000000",
+    "seme": "prova|1.5",
+    "rosa": [
+     {
+      "n": "Giacomo",
+      "r": "H",
+      "age": 29,
+      "tl": 77,
+      "tf": 78,
+      "tv": 76,
+      "s": {
+       "lan": 64,
+       "buc": 65,
+       "spa": 71,
+       "dif": 57,
+       "sal": 54,
+       "sca": 50,
+       "tuf": 58,
+       "vel": 58,
+       "vis": 70,
+       "res": 54,
+       "pre": 60,
+       "agi": 57
+      }
+     },
+     {
+      "n": "Michele",
+      "r": "H",
+      "age": 29,
+      "tl": 83,
+      "tf": 79,
+      "tv": 79,
+      "s": {
+       "lan": 75,
+       "buc": 67,
+       "spa": 71,
+       "dif": 60,
+       "sal": 53,
+       "sca": 60,
+       "tuf": 59,
+       "vel": 56,
+       "vis": 66,
+       "res": 59,
+       "pre": 50,
+       "agi": 54
+      }
+     },
+     {
+      "n": "Matteo",
+      "r": "H",
+      "age": 24,
+      "tl": 75,
+      "tf": 82,
+      "tv": 80,
+      "s": {
+       "lan": 68,
+       "buc": 65,
+       "spa": 73,
+       "dif": 56,
+       "sal": 56,
+       "sca": 50,
+       "tuf": 60,
+       "vel": 49,
+       "vis": 65,
+       "res": 58,
+       "pre": 54,
+       "agi": 53
+      }
+     },
+     {
+      "n": "Cesare",
+      "r": "H",
+      "age": 17,
+      "tl": 79,
+      "tf": 81,
+      "tv": 76,
+      "s": {
+       "lan": 56,
+       "buc": 64,
+       "spa": 63,
+       "dif": 41,
+       "sal": 45,
+       "sca": 50,
+       "tuf": 47,
+       "vel": 50,
+       "vis": 60,
+       "res": 49,
+       "pre": 46,
+       "agi": 45
+      }
+     },
+     {
+      "n": "Riccardo",
+      "r": "H",
+      "age": 30,
+      "tl": 79,
+      "tf": 79,
+      "tv": 77,
+      "s": {
+       "lan": 64,
+       "buc": 69,
+       "spa": 75,
+       "dif": 59,
+       "sal": 56,
+       "sca": 53,
+       "tuf": 50,
+       "vel": 52,
+       "vis": 71,
+       "res": 53,
+       "pre": 55,
+       "agi": 53
+      }
+     },
+     {
+      "n": "Emanuele",
+      "r": "H",
+      "age": 20,
+      "tl": 83,
+      "tf": 80,
+      "tv": 81,
+      "s": {
+       "lan": 75,
+       "buc": 75,
+       "spa": 72,
+       "dif": 59,
+       "sal": 59,
+       "sca": 52,
+       "tuf": 53,
+       "vel": 57,
+       "vis": 67,
+       "res": 53,
+       "pre": 54,
+       "agi": 50
+      }
+     },
+     {
+      "n": "Valerio",
+      "r": "C",
+      "age": 23,
+      "tl": 75,
+      "tf": 77,
+      "tv": 78,
+      "s": {
+       "lan": 57,
+       "buc": 50,
+       "spa": 48,
+       "dif": 74,
+       "sal": 66,
+       "sca": 70,
+       "tuf": 72,
+       "vel": 66,
+       "vis": 57,
+       "res": 75,
+       "pre": 74,
+       "agi": 68
+      }
+     },
+     {
+      "n": "Lorenzo",
+      "r": "C",
+      "age": 29,
+      "tl": 78,
+      "tf": 78,
+      "tv": 78,
+      "s": {
+       "lan": 49,
+       "buc": 50,
+       "spa": 50,
+       "dif": 64,
+       "sal": 72,
+       "sca": 70,
+       "tuf": 70,
+       "vel": 66,
+       "vis": 58,
+       "res": 72,
+       "pre": 64,
+       "agi": 70
+      }
+     },
+     {
+      "n": "Fabio",
+      "r": "C",
+      "age": 30,
+      "tl": 78,
+      "tf": 82,
+      "tv": 75,
+      "s": {
+       "lan": 56,
+       "buc": 52,
+       "spa": 56,
+       "dif": 70,
+       "sal": 72,
+       "sca": 64,
+       "tuf": 68,
+       "vel": 73,
+       "vis": 56,
+       "res": 68,
+       "pre": 74,
+       "agi": 74
+      }
+     },
+     {
+      "n": "Niccolò",
+      "r": "C",
+      "age": 26,
+      "tl": 82,
+      "tf": 78,
+      "tv": 83,
+      "s": {
+       "lan": 57,
+       "buc": 52,
+       "spa": 47,
+       "dif": 74,
+       "sal": 70,
+       "sca": 67,
+       "tuf": 75,
+       "vel": 74,
+       "vis": 55,
+       "res": 73,
+       "pre": 64,
+       "agi": 67
+      }
+     },
+     {
+      "n": "Luca",
+      "r": "C",
+      "age": 25,
+      "tl": 80,
+      "tf": 82,
+      "tv": 81,
+      "s": {
+       "lan": 56,
+       "buc": 53,
+       "spa": 52,
+       "dif": 67,
+       "sal": 66,
+       "sca": 68,
+       "tuf": 69,
+       "vel": 68,
+       "vis": 61,
+       "res": 65,
+       "pre": 73,
+       "agi": 70
+      }
+     },
+     {
+      "n": "Davide",
+      "r": "C",
+      "age": 18,
+      "tl": 78,
+      "tf": 81,
+      "tv": 81,
+      "s": {
+       "lan": 48,
+       "buc": 50,
+       "spa": 46,
+       "dif": 65,
+       "sal": 61,
+       "sca": 62,
+       "tuf": 57,
+       "vel": 59,
+       "vis": 56,
+       "res": 61,
+       "pre": 58,
+       "agi": 64
+      }
+     },
+     {
+      "n": "Mattia",
+      "r": "C",
+      "age": 23,
+      "tl": 81,
+      "tf": 81,
+      "tv": 78,
+      "s": {
+       "lan": 56,
+       "buc": 58,
+       "spa": 57,
+       "dif": 70,
+       "sal": 67,
+       "sca": 69,
+       "tuf": 70,
+       "vel": 67,
+       "vis": 54,
+       "res": 65,
+       "pre": 70,
+       "agi": 73
+      }
+     },
+     {
+      "n": "Elia",
+      "r": "C",
+      "age": 17,
+      "tl": 75,
+      "tf": 83,
+      "tv": 82,
+      "s": {
+       "lan": 45,
+       "buc": 41,
+       "spa": 46,
+       "dif": 61,
+       "sal": 57,
+       "sca": 62,
+       "tuf": 57,
+       "vel": 57,
+       "vis": 50,
+       "res": 58,
+       "pre": 58,
+       "agi": 64
+      }
+     }
+    ],
+    "rosterPower": "f:40501c9374bc6a7e",
+    "rosterLevel": "f:4050c51eb851eb85",
+    "bestSeven": [
+     "Emanuele",
+     "Michele",
+     "Riccardo",
+     "Niccolò",
+     "Valerio",
+     "Fabio",
+     "Mattia"
+    ]
+   },
+   {
+    "potenza": 70,
+    "seme": "x",
+    "rosa": [
+     {
+      "n": "Riccardo",
+      "r": "H",
+      "age": 26,
+      "tl": 83,
+      "tf": 90,
+      "tv": 86,
+      "s": {
+       "lan": 71,
+       "buc": 75,
+       "spa": 81,
+       "dif": 66,
+       "sal": 62,
+       "sca": 59,
+       "tuf": 63,
+       "vel": 59,
+       "vis": 70,
+       "res": 66,
+       "pre": 66,
+       "agi": 57
+      }
+     },
+     {
+      "n": "Fabio",
+      "r": "H",
+      "age": 22,
+      "tl": 87,
+      "tf": 89,
+      "tv": 83,
+      "s": {
+       "lan": 74,
+       "buc": 74,
+       "spa": 77,
+       "dif": 62,
+       "sal": 62,
+       "sca": 61,
+       "tuf": 67,
+       "vel": 62,
+       "vis": 73,
+       "res": 59,
+       "pre": 64,
+       "agi": 65
+      }
+     },
+     {
+      "n": "Antonio",
+      "r": "H",
+      "age": 17,
+      "tl": 82,
+      "tf": 89,
+      "tv": 85,
+      "s": {
+       "lan": 66,
+       "buc": 67,
+       "spa": 65,
+       "dif": 52,
+       "sal": 53,
+       "sca": 50,
+       "tuf": 47,
+       "vel": 47,
+       "vis": 61,
+       "res": 57,
+       "pre": 56,
+       "agi": 54
+      }
+     },
+     {
+      "n": "Andrea",
+      "r": "H",
+      "age": 24,
+      "tl": 87,
+      "tf": 83,
+      "tv": 87,
+      "s": {
+       "lan": 77,
+       "buc": 77,
+       "spa": 78,
+       "dif": 63,
+       "sal": 56,
+       "sca": 60,
+       "tuf": 56,
+       "vel": 62,
+       "vis": 71,
+       "res": 64,
+       "pre": 58,
+       "agi": 61
+      }
+     },
+     {
+      "n": "Giacomo",
+      "r": "H",
+      "age": 30,
+      "tl": 88,
+      "tf": 83,
+      "tv": 84,
+      "s": {
+       "lan": 77,
+       "buc": 77,
+       "spa": 73,
+       "dif": 63,
+       "sal": 59,
+       "sca": 64,
+       "tuf": 63,
+       "vel": 67,
+       "vis": 79,
+       "res": 62,
+       "pre": 67,
+       "agi": 61
+      }
+     },
+     {
+      "n": "Gabriele",
+      "r": "H",
+      "age": 23,
+      "tl": 85,
+      "tf": 82,
+      "tv": 87,
+      "s": {
+       "lan": 74,
+       "buc": 81,
+       "spa": 72,
+       "dif": 59,
+       "sal": 56,
+       "sca": 60,
+       "tuf": 57,
+       "vel": 57,
+       "vis": 73,
+       "res": 67,
+       "pre": 60,
+       "agi": 62
+      }
+     },
+     {
+      "n": "Carlo",
+      "r": "C",
+      "age": 25,
+      "tl": 85,
+      "tf": 84,
+      "tv": 84,
+      "s": {
+       "lan": 55,
+       "buc": 58,
+       "spa": 55,
+       "dif": 74,
+       "sal": 79,
+       "sca": 72,
+       "tuf": 70,
+       "vel": 81,
+       "vis": 60,
+       "res": 78,
+       "pre": 73,
+       "agi": 75
+      }
+     },
+     {
+      "n": "Federico",
+      "r": "C",
+      "age": 16,
+      "tl": 87,
+      "tf": 89,
+      "tv": 82,
+      "s": {
+       "lan": 41,
+       "buc": 46,
+       "spa": 45,
+       "dif": 65,
+       "sal": 66,
+       "sca": 59,
+       "tuf": 65,
+       "vel": 59,
+       "vis": 53,
+       "res": 58,
+       "pre": 60,
+       "agi": 58
+      }
+     },
+     {
+      "n": "Cesare",
+      "r": "C",
+      "age": 26,
+      "tl": 84,
+      "tf": 87,
+      "tv": 82,
+      "s": {
+       "lan": 56,
+       "buc": 65,
+       "spa": 62,
+       "dif": 76,
+       "sal": 71,
+       "sca": 76,
+       "tuf": 81,
+       "vel": 75,
+       "vis": 70,
+       "res": 73,
+       "pre": 72,
+       "agi": 78
+      }
+     },
+     {
+      "n": "Nicola",
+      "r": "C",
+      "age": 25,
+      "tl": 87,
+      "tf": 84,
+      "tv": 86,
+      "s": {
+       "lan": 63,
+       "buc": 59,
+       "spa": 60,
+       "dif": 78,
+       "sal": 75,
+       "sca": 77,
+       "tuf": 75,
+       "vel": 71,
+       "vis": 63,
+       "res": 72,
+       "pre": 71,
+       "agi": 76
+      }
+     },
+     {
+      "n": "Diego",
+      "r": "C",
+      "age": 22,
+      "tl": 86,
+      "tf": 83,
+      "tv": 86,
+      "s": {
+       "lan": 59,
+       "buc": 59,
+       "spa": 64,
+       "dif": 79,
+       "sal": 71,
+       "sca": 77,
+       "tuf": 77,
+       "vel": 81,
+       "vis": 69,
+       "res": 78,
+       "pre": 77,
+       "agi": 81
+      }
+     },
+     {
+      "n": "Enrico",
+      "r": "C",
+      "age": 22,
+      "tl": 85,
+      "tf": 89,
+      "tv": 84,
+      "s": {
+       "lan": 56,
+       "buc": 55,
+       "spa": 58,
+       "dif": 81,
+       "sal": 77,
+       "sca": 79,
+       "tuf": 81,
+       "vel": 71,
+       "vis": 70,
+       "res": 72,
+       "pre": 77,
+       "agi": 72
+      }
+     },
+     {
+      "n": "Edoardo",
+      "r": "C",
+      "age": 21,
+      "tl": 89,
+      "tf": 86,
+      "tv": 81,
+      "s": {
+       "lan": 59,
+       "buc": 59,
+       "spa": 64,
+       "dif": 75,
+       "sal": 70,
+       "sca": 74,
+       "tuf": 79,
+       "vel": 79,
+       "vis": 71,
+       "res": 72,
+       "pre": 77,
+       "agi": 77
+      }
+     },
+     {
+      "n": "Stefano",
+      "r": "C",
+      "age": 27,
+      "tl": 89,
+      "tf": 85,
+      "tv": 89,
+      "s": {
+       "lan": 54,
+       "buc": 61,
+       "spa": 59,
+       "dif": 80,
+       "sal": 76,
+       "sca": 80,
+       "tuf": 73,
+       "vel": 77,
+       "vis": 62,
+       "res": 71,
+       "pre": 81,
+       "agi": 80
+      }
+     }
+    ],
+    "rosterPower": "f:4051d8f94556e4ca",
+    "rosterLevel": "f:4052675075075075",
+    "bestSeven": [
+     "Giacomo",
+     "Fabio",
+     "Andrea",
+     "Diego",
+     "Stefano",
+     "Enrico",
+     "Cesare"
+    ]
+   },
+   {
+    "potenza": 85,
+    "seme": "UT|2|3",
+    "rosa": [
+     {
+      "n": "Emanuele",
+      "r": "H",
+      "age": 24,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 93,
+       "buc": 88,
+       "spa": 93,
+       "dif": 81,
+       "sal": 71,
+       "sca": 80,
+       "tuf": 72,
+       "vel": 74,
+       "vis": 85,
+       "res": 80,
+       "pre": 75,
+       "agi": 75
+      }
+     },
+     {
+      "n": "Matteo",
+      "r": "H",
+      "age": 29,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 86,
+       "buc": 95,
+       "spa": 92,
+       "dif": 73,
+       "sal": 74,
+       "sca": 72,
+       "tuf": 80,
+       "vel": 77,
+       "vis": 89,
+       "res": 81,
+       "pre": 82,
+       "agi": 79
+      }
+     },
+     {
+      "n": "Alessandro",
+      "r": "H",
+      "age": 19,
+      "tl": 99,
+      "tf": 98,
+      "tv": 98,
+      "s": {
+       "lan": 89,
+       "buc": 88,
+       "spa": 86,
+       "dif": 76,
+       "sal": 76,
+       "sca": 68,
+       "tuf": 76,
+       "vel": 72,
+       "vis": 83,
+       "res": 78,
+       "pre": 75,
+       "agi": 74
+      }
+     },
+     {
+      "n": "Lorenzo",
+      "r": "H",
+      "age": 27,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 96,
+       "buc": 97,
+       "spa": 90,
+       "dif": 82,
+       "sal": 73,
+       "sca": 80,
+       "tuf": 81,
+       "vel": 75,
+       "vis": 90,
+       "res": 78,
+       "pre": 74,
+       "agi": 77
+      }
+     },
+     {
+      "n": "Giacomo",
+      "r": "H",
+      "age": 28,
+      "tl": 99,
+      "tf": 98,
+      "tv": 99,
+      "s": {
+       "lan": 95,
+       "buc": 96,
+       "spa": 96,
+       "dif": 82,
+       "sal": 81,
+       "sca": 79,
+       "tuf": 72,
+       "vel": 82,
+       "vis": 83,
+       "res": 79,
+       "pre": 78,
+       "agi": 75
+      }
+     },
+     {
+      "n": "Samuele",
+      "r": "H",
+      "age": 23,
+      "tl": 99,
+      "tf": 96,
+      "tv": 99,
+      "s": {
+       "lan": 94,
+       "buc": 89,
+       "spa": 94,
+       "dif": 75,
+       "sal": 78,
+       "sca": 78,
+       "tuf": 80,
+       "vel": 77,
+       "vis": 94,
+       "res": 72,
+       "pre": 80,
+       "agi": 72
+      }
+     },
+     {
+      "n": "Raffaele",
+      "r": "C",
+      "age": 25,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 79,
+       "buc": 78,
+       "spa": 77,
+       "dif": 87,
+       "sal": 85,
+       "sca": 85,
+       "tuf": 85,
+       "vel": 85,
+       "vis": 76,
+       "res": 90,
+       "pre": 94,
+       "agi": 86
+      }
+     },
+     {
+      "n": "Giovanni",
+      "r": "C",
+      "age": 20,
+      "tl": 99,
+      "tf": 96,
+      "tv": 98,
+      "s": {
+       "lan": 75,
+       "buc": 71,
+       "spa": 77,
+       "dif": 95,
+       "sal": 85,
+       "sca": 85,
+       "tuf": 87,
+       "vel": 88,
+       "vis": 84,
+       "res": 90,
+       "pre": 93,
+       "agi": 90
+      }
+     },
+     {
+      "n": "Nicola",
+      "r": "C",
+      "age": 30,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 74,
+       "buc": 71,
+       "spa": 77,
+       "dif": 87,
+       "sal": 86,
+       "sca": 87,
+       "tuf": 93,
+       "vel": 91,
+       "vis": 86,
+       "res": 88,
+       "pre": 93,
+       "agi": 96
+      }
+     },
+     {
+      "n": "Valerio",
+      "r": "C",
+      "age": 29,
+      "tl": 99,
+      "tf": 99,
+      "tv": 96,
+      "s": {
+       "lan": 80,
+       "buc": 74,
+       "spa": 80,
+       "dif": 85,
+       "sal": 85,
+       "sca": 86,
+       "tuf": 86,
+       "vel": 90,
+       "vis": 84,
+       "res": 87,
+       "pre": 86,
+       "agi": 90
+      }
+     },
+     {
+      "n": "Tommaso",
+      "r": "C",
+      "age": 25,
+      "tl": 99,
+      "tf": 98,
+      "tv": 98,
+      "s": {
+       "lan": 80,
+       "buc": 79,
+       "spa": 70,
+       "dif": 95,
+       "sal": 96,
+       "sca": 91,
+       "tuf": 86,
+       "vel": 95,
+       "vis": 82,
+       "res": 90,
+       "pre": 90,
+       "agi": 89
+      }
+     },
+     {
+      "n": "Andrea",
+      "r": "C",
+      "age": 21,
+      "tl": 99,
+      "tf": 98,
+      "tv": 99,
+      "s": {
+       "lan": 69,
+       "buc": 74,
+       "spa": 71,
+       "dif": 92,
+       "sal": 88,
+       "sca": 87,
+       "tuf": 94,
+       "vel": 85,
+       "vis": 75,
+       "res": 92,
+       "pre": 86,
+       "agi": 92
+      }
+     },
+     {
+      "n": "Paolo",
+      "r": "C",
+      "age": 25,
+      "tl": 99,
+      "tf": 99,
+      "tv": 97,
+      "s": {
+       "lan": 74,
+       "buc": 76,
+       "spa": 80,
+       "dif": 88,
+       "sal": 96,
+       "sca": 89,
+       "tuf": 93,
+       "vel": 94,
+       "vis": 78,
+       "res": 91,
+       "pre": 93,
+       "agi": 91
+      }
+     },
+     {
+      "n": "Daniele",
+      "r": "C",
+      "age": 20,
+      "tl": 99,
+      "tf": 99,
+      "tv": 96,
+      "s": {
+       "lan": 73,
+       "buc": 68,
+       "spa": 68,
+       "dif": 86,
+       "sal": 92,
+       "sca": 87,
+       "tuf": 87,
+       "vel": 84,
+       "vis": 77,
+       "res": 87,
+       "pre": 86,
+       "agi": 94
+      }
+     }
+    ],
+    "rosterPower": "f:4055b75075075074",
+    "rosterLevel": "f:4056249249249248",
+    "bestSeven": [
+     "Giacomo",
+     "Lorenzo",
+     "Samuele",
+     "Tommaso",
+     "Paolo",
+     "Giovanni",
+     "Nicola"
+    ]
+   },
+   {
+    "potenza": 99,
+    "seme": "z",
+    "rosa": [
+     {
+      "n": "Paolo",
+      "r": "H",
+      "age": 28,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 96,
+       "buc": 97,
+       "spa": 99,
+       "dif": 85,
+       "sal": 93,
+       "sca": 95,
+       "tuf": 86,
+       "vel": 85,
+       "vis": 96,
+       "res": 87,
+       "pre": 87,
+       "agi": 94
+      }
+     },
+     {
+      "n": "Cesare",
+      "r": "H",
+      "age": 27,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 99,
+       "buc": 99,
+       "spa": 98,
+       "dif": 85,
+       "sal": 87,
+       "sca": 90,
+       "tuf": 86,
+       "vel": 85,
+       "vis": 99,
+       "res": 92,
+       "pre": 91,
+       "agi": 96
+      }
+     },
+     {
+      "n": "Marco",
+      "r": "H",
+      "age": 28,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 97,
+       "buc": 98,
+       "spa": 99,
+       "dif": 90,
+       "sal": 88,
+       "sca": 90,
+       "tuf": 90,
+       "vel": 89,
+       "vis": 97,
+       "res": 94,
+       "pre": 91,
+       "agi": 86
+      }
+     },
+     {
+      "n": "Raffaele",
+      "r": "H",
+      "age": 23,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 96,
+       "buc": 97,
+       "spa": 99,
+       "dif": 95,
+       "sal": 86,
+       "sca": 96,
+       "tuf": 94,
+       "vel": 96,
+       "vis": 96,
+       "res": 95,
+       "pre": 87,
+       "agi": 88
+      }
+     },
+     {
+      "n": "Francesco",
+      "r": "H",
+      "age": 21,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 99,
+       "buc": 99,
+       "spa": 97,
+       "dif": 94,
+       "sal": 94,
+       "sca": 95,
+       "tuf": 90,
+       "vel": 94,
+       "vis": 99,
+       "res": 86,
+       "pre": 87,
+       "agi": 95
+      }
+     },
+     {
+      "n": "Andrea",
+      "r": "H",
+      "age": 22,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 99,
+       "buc": 99,
+       "spa": 97,
+       "dif": 86,
+       "sal": 96,
+       "sca": 92,
+       "tuf": 94,
+       "vel": 89,
+       "vis": 99,
+       "res": 95,
+       "pre": 92,
+       "agi": 91
+      }
+     },
+     {
+      "n": "Samuele",
+      "r": "C",
+      "age": 25,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 94,
+       "buc": 92,
+       "spa": 93,
+       "dif": 96,
+       "sal": 99,
+       "sca": 96,
+       "tuf": 99,
+       "vel": 98,
+       "vis": 96,
+       "res": 97,
+       "pre": 97,
+       "agi": 99
+      }
+     },
+     {
+      "n": "Tommaso",
+      "r": "C",
+      "age": 24,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 83,
+       "buc": 90,
+       "spa": 86,
+       "dif": 96,
+       "sal": 98,
+       "sca": 96,
+       "tuf": 98,
+       "vel": 99,
+       "vis": 95,
+       "res": 99,
+       "pre": 99,
+       "agi": 98
+      }
+     },
+     {
+      "n": "Daniele",
+      "r": "C",
+      "age": 27,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 84,
+       "buc": 84,
+       "spa": 92,
+       "dif": 96,
+       "sal": 99,
+       "sca": 96,
+       "tuf": 99,
+       "vel": 98,
+       "vis": 96,
+       "res": 97,
+       "pre": 97,
+       "agi": 99
+      }
+     },
+     {
+      "n": "Leonardo",
+      "r": "C",
+      "age": 26,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 91,
+       "buc": 92,
+       "spa": 94,
+       "dif": 99,
+       "sal": 99,
+       "sca": 99,
+       "tuf": 99,
+       "vel": 97,
+       "vis": 93,
+       "res": 96,
+       "pre": 96,
+       "agi": 99
+      }
+     },
+     {
+      "n": "Antonio",
+      "r": "C",
+      "age": 23,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 88,
+       "buc": 93,
+       "spa": 92,
+       "dif": 96,
+       "sal": 99,
+       "sca": 96,
+       "tuf": 99,
+       "vel": 98,
+       "vis": 94,
+       "res": 97,
+       "pre": 97,
+       "agi": 99
+      }
+     },
+     {
+      "n": "Emanuele",
+      "r": "C",
+      "age": 19,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 88,
+       "buc": 90,
+       "spa": 80,
+       "dif": 99,
+       "sal": 96,
+       "sca": 99,
+       "tuf": 96,
+       "vel": 99,
+       "vis": 90,
+       "res": 98,
+       "pre": 99,
+       "agi": 96
+      }
+     },
+     {
+      "n": "Riccardo",
+      "r": "C",
+      "age": 23,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 91,
+       "buc": 90,
+       "spa": 84,
+       "dif": 99,
+       "sal": 97,
+       "sca": 99,
+       "tuf": 97,
+       "vel": 99,
+       "vis": 97,
+       "res": 99,
+       "pre": 99,
+       "agi": 97
+      }
+     },
+     {
+      "n": "Federico",
+      "r": "C",
+      "age": 24,
+      "tl": 99,
+      "tf": 99,
+      "tv": 99,
+      "s": {
+       "lan": 83,
+       "buc": 93,
+       "spa": 84,
+       "dif": 99,
+       "sal": 97,
+       "sca": 99,
+       "tuf": 97,
+       "vel": 99,
+       "vis": 95,
+       "res": 99,
+       "pre": 99,
+       "agi": 97
+      }
+     }
+    ],
+    "rosterPower": "f:405805d674718488",
+    "rosterLevel": "f:405831767dce434a",
+    "bestSeven": [
+     "Francesco",
+     "Andrea",
+     "Raffaele",
+     "Leonardo",
+     "Riccardo",
+     "Federico",
+     "Emanuele"
+    ]
+   }
+  ],
+  "aspetti": [
+   {
+    "chiave": "Giulia Rossi",
+    "f": false,
+    "aspetto": {
+     "hair": "#7a4a21",
+     "skin": "#e6b995",
+     "style": 3,
+     "hs": "f:3ff0c086217e6666",
+     "bw": "f:3ff0d51e324a8f5c",
+     "hd": "f:3ff03ac2300f0a3d"
+    }
+   },
+   {
+    "chiave": "Giulia Rossi",
+    "f": true,
+    "aspetto": {
+     "hair": "#7a4a21",
+     "skin": "#e6b995",
+     "style": 3,
+     "hs": "f:3ff0c086217e6666",
+     "bw": "f:3ff0d51e324a8f5c",
+     "hd": "f:3ff03ac2300f0a3d"
+    }
+   },
+   {
+    "chiave": "Mario Bianchi",
+    "f": false,
+    "aspetto": {
+     "hair": "#b8452a",
+     "skin": "#f6d7ba",
+     "style": 4,
+     "hs": "f:3fef9b60bbb99999",
+     "bw": "f:3ff0566bcc7947ae",
+     "hd": "f:3ff00e792c0e6666"
+    }
+   },
+   {
+    "chiave": "Mario Bianchi",
+    "f": true,
+    "aspetto": {
+     "hair": "#b8452a",
+     "skin": "#f6d7ba",
+     "style": 3,
+     "hs": "f:3fef9b60bbb99999",
+     "bw": "f:3ff0566bcc7947ae",
+     "hd": "f:3ff00e792c0e6666"
+    }
+   },
+   {
+    "chiave": "Niccolò Ferrè",
+    "f": false,
+    "aspetto": {
+     "hair": "#3d2616",
+     "skin": "#c28a5e",
+     "style": 2,
+     "hs": "f:3ff0952fc27b3333",
+     "bw": "f:3fed3747b60e147b",
+     "hd": "f:3ff110a2495051eb"
+    }
+   },
+   {
+    "chiave": "Niccolò Ferrè",
+    "f": true,
+    "aspetto": {
+     "hair": "#3d2616",
+     "skin": "#c28a5e",
+     "style": 2,
+     "hs": "f:3ff0952fc27b3333",
+     "bw": "f:3fed3747b60e147b",
+     "hd": "f:3ff110a2495051eb"
+    }
+   },
+   {
+    "chiave": "Anna Verdi",
+    "f": false,
+    "aspetto": {
+     "hair": "#2b1b12",
+     "skin": "#c28a5e",
+     "style": 3,
+     "hs": "f:3feee12250199999",
+     "bw": "f:3ff0fb1c8820a3d7",
+     "hd": "f:3feed89098cd70a3"
+    }
+   },
+   {
+    "chiave": "Anna Verdi",
+    "f": true,
+    "aspetto": {
+     "hair": "#2b1b12",
+     "skin": "#c28a5e",
+     "style": 3,
+     "hs": "f:3feee12250199999",
+     "bw": "f:3ff0fb1c8820a3d7",
+     "hd": "f:3feed89098cd70a3"
+    }
+   },
+   {
+    "chiave": "De Marrée Daan",
+    "f": false,
+    "aspetto": {
+     "hs": 1,
+     "bw": 1,
+     "hd": 1,
+     "hair": "#5a3a1e",
+     "skin": "#f0c9a4",
+     "style": 0
+    }
+   },
+   {
+    "chiave": "De Marrée Daan",
+    "f": true,
+    "aspetto": {
+     "hs": 1,
+     "bw": 1,
+     "hd": 1,
+     "hair": "#5a3a1e",
+     "skin": "#f0c9a4",
+     "style": 0
+    }
+   },
+   {
+    "chiave": "Decraene Tobe",
+    "f": false,
+    "aspetto": {
+     "hs": 1,
+     "bw": 1,
+     "hd": 1,
+     "hair": "#5a3a1e",
+     "skin": "#f0c9a4",
+     "style": 0
+    }
+   },
+   {
+    "chiave": "Decraene Tobe",
+    "f": true,
+    "aspetto": {
+     "hs": 1,
+     "bw": 1,
+     "hd": 1,
+     "hair": "#5a3a1e",
+     "skin": "#f0c9a4",
+     "style": 0
+    }
+   },
+   {
+    "chiave": "Babbitt Jeff",
+    "f": false,
+    "aspetto": {
+     "hs": 1,
+     "bw": 1,
+     "hd": 1,
+     "hair": "#2b1b12",
+     "skin": "#f0c9a4",
+     "style": 0
+    }
+   },
+   {
+    "chiave": "Babbitt Jeff",
+    "f": true,
+    "aspetto": {
+     "hs": 1,
+     "bw": 1,
+     "hd": 1,
+     "hair": "#2b1b12",
+     "skin": "#f0c9a4",
+     "style": 0
+    }
+   },
+   {
+    "chiave": "Jagt Ben",
+    "f": false,
+    "aspetto": {
+     "hs": 1,
+     "bw": 1,
+     "hd": 1,
+     "hair": "#7a4a21",
+     "skin": "#f6d7ba",
+     "style": 4,
+     "beard": 1
+    }
+   },
+   {
+    "chiave": "Jagt Ben",
+    "f": true,
+    "aspetto": {
+     "hs": 1,
+     "bw": 1,
+     "hd": 1,
+     "hair": "#7a4a21",
+     "skin": "#f6d7ba",
+     "style": 4,
+     "beard": 1
+    }
+   },
+   {
+    "chiave": "Williams Jack",
+    "f": false,
+    "aspetto": {
+     "hs": 1,
+     "bw": 1,
+     "hd": 1,
+     "hair": "#5a3a1e",
+     "skin": "#f0c9a4",
+     "style": 0
+    }
+   },
+   {
+    "chiave": "Williams Jack",
+    "f": true,
+    "aspetto": {
+     "hs": 1,
+     "bw": 1,
+     "hd": 1,
+     "hair": "#5a3a1e",
+     "skin": "#f0c9a4",
+     "style": 0
+    }
+   },
+   {
+    "chiave": "Mickle Jimmy",
+    "f": false,
+    "aspetto": {
+     "hs": 1,
+     "bw": 1,
+     "hd": 1,
+     "hair": "#5a3a1e",
+     "skin": "#f0c9a4",
+     "style": 1,
+     "beard": 1
+    }
+   },
+   {
+    "chiave": "Mickle Jimmy",
+    "f": true,
+    "aspetto": {
+     "hs": 1,
+     "bw": 1,
+     "hd": 1,
+     "hair": "#5a3a1e",
+     "skin": "#f0c9a4",
+     "style": 1,
+     "beard": 1
+    }
+   }
+  ],
+  "power_of_vals": [
+   {
+    "vals": [],
+    "potenza": 0
+   },
+   {
+    "vals": [
+     50
+    ],
+    "potenza": "f:404557c57c57c57c"
+   },
+   {
+    "vals": [
+     60,
+     70,
+     80
+    ],
+    "potenza": "f:404c507507507507"
+   },
+   {
+    "vals": [
+     90,
+     30,
+     70,
+     70,
+     "f:404bc00000000000"
+    ],
+    "potenza": "f:4044aa0ea0ea0ea0"
+   },
+   {
+    "vals": [
+     40,
+     "f:4044d9999999999a",
+     "f:4045b33333333333",
+     "f:40468ccccccccccd",
+     "f:4047666666666666",
+     "f:4048400000000000",
+     "f:404919999999999a",
+     "f:4049f33333333333",
+     "f:404acccccccccccd",
+     "f:404ba66666666666",
+     57,
+     "f:404d59999999999a",
+     "f:404e333333333333",
+     "f:404f0ccccccccccc",
+     "f:404fe66666666666",
+     "f:4050600000000000",
+     "f:4050cccccccccccd",
+     "f:405139999999999a",
+     "f:4051a66666666666",
+     "f:4052133333333333",
+     74,
+     "f:4052eccccccccccc",
+     "f:405359999999999a",
+     "f:4053c66666666666",
+     "f:4054333333333333",
+     "f:4054a00000000000",
+     "f:40550ccccccccccc",
+     "f:405579999999999a",
+     "f:4055e66666666666",
+     "f:4056533333333333"
+    ],
+    "potenza": "f:4053b6147ae147ad"
+   },
+   {
+    "vals": [
+     20,
+     57,
+     34,
+     71,
+     48,
+     25,
+     62,
+     39,
+     76,
+     53,
+     30,
+     67,
+     44,
+     21,
+     58,
+     35,
+     72,
+     49,
+     26,
+     63,
+     40
+    ],
+    "potenza": "f:404d083a83a83a82"
+   }
+  ]
+ }
+}
