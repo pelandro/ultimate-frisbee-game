@@ -9,7 +9,7 @@ se il contesto di una sessione si perde, si riparte da qui e dalla matrice di pa
 | Tappa | Stato | Note |
 |---|---|---|
 | M0 Decisioni | in parte | D1 presa. D2 in corso (vedi sotto). D3-D8 aperte: servono dalla tappa M11 (D7 dalla M6) |
-| M1 Riorganizzazione | fatta nel ramo, **non ancora in `main`** | PWA in `legacy-pwa/`, workflow separati, strumenti e documenti alla radice. Provata in locale; i workflow non sono ancora stati eseguiti su GitHub (si proveranno con la prima pull request) |
+| M1 Riorganizzazione | fatta nel ramo, **non ancora in `main`** | PWA in `legacy-pwa/`, workflow separati, strumenti e documenti alla radice. Verificato in locale: 347 file spostati con contenuto identico (tranne `test-bilanci.js`, adattato), nessun file perso; verifica completa della PWA dalla nuova cartella superata; workflow validi per `actionlint` + `shellcheck`; logica dei lavori `cambi` e `verifica` provata con casi di esempio; ganci Git e di Claude Code provati. **Non verificato**: l'esecuzione dei workflow su GitHub (si prova con la prima pull request), la pubblicazione di Pages dopo la prima unione in `main` |
 | M2 Scheletro Godot | da fare | prima di cominciare: riverificare versione di Godot, SDK Android, Xcode, supporto di `firebase-tools` alla Workload Identity Federation (elenco in fondo al piano) |
 | M3-M12 | da fare | |
 

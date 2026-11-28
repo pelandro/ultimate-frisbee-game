@@ -70,7 +70,8 @@ jobs:
         if: steps.vai.outputs.vai == 'si'
         working-directory: legacy-pwa
         run: |
-          export UF_BUILD="$(TZ=Europe/Rome date +'%d/%m/%Y %H:%M') · ${SHA::7}"
+          UF_BUILD="$(TZ=Europe/Rome date +'%d/%m/%Y %H:%M') · ${SHA::7}"
+          export UF_BUILD
           UF_PAGES=1 npm run build
           mkdir -p ../_site && cp dist/ultimate-frisbee.html ../_site/index.html && cp dist/*.png dist/manifest.webmanifest dist/offline-worker.js ../_site/   # icona dell'app e manifest (scorciatoia sulla Home)
       - uses: actions/upload-pages-artifact@v3
