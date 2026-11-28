@@ -7,3 +7,16 @@ extends Control
 
 func _ready() -> void:
 	_versione.text = Build.descrizione()
+	# banco di prova delle prestazioni grafiche (cancello G1): con --banco parte subito, altrimenti un pulsante provvisorio
+	if OS.get_cmdline_user_args().has("--banco"):
+		_apri_banco.call_deferred()
+		return
+	var b: Button = Button.new()
+	b.text = "Prova prestazioni grafiche"
+	b.position = Vector2(12, 12)
+	b.pressed.connect(_apri_banco)
+	add_child(b)
+
+
+func _apri_banco() -> void:
+	get_tree().change_scene_to_file("res://app/diagnostica/banco_prestazioni.tscn")

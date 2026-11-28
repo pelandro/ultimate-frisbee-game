@@ -172,15 +172,11 @@ static func hypot(a: float, b: float) -> float:
 		return NAN
 	if m == 0.0:
 		return 0.0
-	var somma: float = 0.0
-	var comp: float = 0.0
-	for v in [aa, ab]:
-		var n: float = v / m
-		var addendo: float = n * n - comp
-		var prov: float = somma + addendo
-		comp = (prov - somma) - addendo
-		somma = prov
-	return sqrt(somma) * m
+	# somma di Kahan srotolata sui due valori (niente lista a ogni chiamata: e' la funzione piu' usata dal motore). Stesse operazioni, stesso ordine.
+	var n: float = aa / m
+	var somma: float = n * n                 # primo giro: somma=0, comp=0 -> addendo = n*n, comp = (n*n - 0) - n*n = 0
+	n = ab / m
+	return sqrt(somma + n * n) * m           # secondo giro: comp e' 0, quindi addendo = n*n e la somma e' quella
 
 
 ## Math.exp

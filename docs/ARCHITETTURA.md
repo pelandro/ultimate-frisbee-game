@@ -24,7 +24,7 @@ interfaccia/  →  app/  →  servizi/  →  dominio/  →  motore/  →  nucleo
 
 | Livello | Contenuto | Regola |
 |---|---|---|
-| `nucleo/` | `Rng` (mulberry32), `hash_str`, compatibilità JavaScript (`Js.round`, ordinamento stabile, `to_fixed`, accenti), `Orologio` (ora italiana) | nessuna dipendenza |
+| `nucleo/` | `Rng` (mulberry32), `Js` (aritmetica a 32 bit, `arrotonda`, `hash_str`, ordinamento stabile), **`MathJs` (matematica di V8 bit per bit: tutto il motore la usa)**; poi `Orologio` (ora italiana) | nessuna dipendenza |
 | `motore/` | simulazione della partita e formule di gioco (porting di `10-sim/`) | logica pura (`RefCounted`/classi statiche). **Vietati**: `Node`, `SceneTree`, `Input`, `OS`, `FileAccess`, `Time`, autoload. Parla fuori solo con `GanciPartita` |
 | `dominio/` | carriera, campionati, economia, mercato, staff, Ultimate Team (logica), torneo, allenamento | logica pura come `motore/`; riceve contesto, dati e `Rng` |
 | `dati/` | JSON generati e raccolti (`json/`, `lingue/`) e il loro caricamento (`Dati.gd`) | sola lettura; mai ritoccati a mano |
@@ -57,7 +57,7 @@ Dove sta ogni funzione della PWA: `docs/MAPPA-PORTING.md` (generata, dalla tappa
 
 ## Grafica
 
-Strati: campo, tribune, pubblico, cartelloni, bordocampo, giocatori (un nodo per giocatore), disco, mira, effetti, meteo, fascia, toast. Gli strati fermi si ridisegnano solo al cambio (inizio partita, meteo, lato del campo, LED);
+Le parti ferme (campo, tribune) si disegnano una volta in una texture (`SubViewport` aggiornata una volta: misurato il più veloce, docs/PIANO, tappa M3). Strati: campo, tribune, pubblico, cartelloni, bordocampo, giocatori (un nodo per giocatore), disco, mira, effetti, meteo, fascia, toast. Gli strati fermi si ridisegnano solo al cambio (inizio partita, meteo, lato del campo, LED);
 il pubblico a una sua cadenza; lo spostamento di un giocatore è solo una posizione. `SchermoPixel` calcola `VW`, `VH`, `PXS`, `BAR`, `UIZ`, `BZ` e ingrandisce a numeri interi con filtro *nearest*.
 `Pittore` ha le stesse primitive della PWA (rettangoli, sprite a righe, ellissi a pixel, testo a pixel, trasparenza, ritaglio). Le tele nascoste della PWA diventano `Image`/`SubViewport`.
 
