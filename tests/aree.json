@@ -39,7 +39,8 @@
         "tests/riferimenti/math_js.json"
       ],
       "collegate": [
-        "formule"
+        "formule",
+        "motore"
       ]
     },
     "formule": {
@@ -59,6 +60,19 @@
         "tests/riferimenti/rose_"
       ],
       "collegate": [
+        "formule"
+      ]
+    },
+    "motore": {
+      "percorsi": [
+        "motore/partita/",
+        "motore/sistemi/",
+        "tests/stato_motore.gd",
+        "tests/parita/test_motore_finestre.gd",
+        "tests/riferimenti/motore_finestre.json"
+      ],
+      "collegate": [
+        "nucleo",
         "formule"
       ]
     }

@@ -11,6 +11,15 @@ func _init(seme: int = 0) -> void:
 	_a = Js.int32(seme)
 
 
+## Stato interno (32 bit senza segno) e ripristino: servono ai test di parita' per ripartire dal punto in cui la PWA si trovava.
+func stato() -> int:
+	return Js.uint32(_a)
+
+
+func imposta_stato(valore: int) -> void:
+	_a = Js.int32(valore)
+
+
 ## Il numero successivo in [0, 1): come chiamare la funzione restituita da mulberry32(seme) (o Math.random nei test della PWA).
 func prossimo() -> float:
 	_a = Js.int32(_a + 0x6D2B79F5)
