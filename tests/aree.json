@@ -1,9 +1,53 @@
 {
   "_nota": "Dice a tools/test.js quali aree di test eseguire in base ai file cambiati. Un file del progetto Godot che non sta in nessuna area fa eseguire TUTTO (meglio un test in più che un errore non visto). `collegate` sono le dipendenze incrociate: toccare un'area esegue anche le sue collegate. `tutto` = percorsi che cambiano il modo in cui si provano le cose.",
   "aree": {
-    "progetto": {"percorsi": ["project.godot", "export_presets.cfg", ".godot-version", "assets/"], "collegate": ["app"]},
-    "app": {"percorsi": ["app/", "interfaccia/", "grafica/"], "collegate": []},
-    "collaudo": {"percorsi": ["tests/"], "collegate": ["progetto", "app"]}
+    "progetto": {
+      "percorsi": [
+        "project.godot",
+        "export_presets.cfg",
+        ".godot-version",
+        "assets/"
+      ],
+      "collegate": [
+        "app"
+      ]
+    },
+    "app": {
+      "percorsi": [
+        "app/",
+        "interfaccia/",
+        "grafica/"
+      ],
+      "collegate": []
+    },
+    "collaudo": {
+      "percorsi": [
+        "tests/"
+      ],
+      "collegate": [
+        "progetto",
+        "app"
+      ]
+    },
+    "nucleo": {
+      "percorsi": [
+        "nucleo/",
+        "tests/parita/test_nucleo.gd",
+        "tests/riferimenti/nucleo.json",
+        "tests/riferimenti.gd",
+        "tests/parita/test_math_js.gd",
+        "tests/riferimenti/math_js.json"
+      ],
+      "collegate": []
+    }
   },
-  "tutto": ["tests/esegui.gd", "tests/collaudo.gd", "tests/aree.json", "tools/test.js", "tools/godot-scarica.js", "tools/controlli.js"]
+  "tutto": [
+    "tests/esegui.gd",
+    "tests/collaudo.gd",
+    "tests/aree.json",
+    "tools/test.js",
+    "tools/godot-scarica.js",
+    "tools/controlli.js",
+    "tools/parita/"
+  ]
 }

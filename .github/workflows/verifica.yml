@@ -126,6 +126,9 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
           node tools/test-bilanci.js --se-serve FETCH_HEAD
+      - name: Riferimenti di parita' ancora uguali a cio' che la PWA produce
+        if: steps.gia.outputs.gia != 'si'
+        run: node tools/parita/genera.js --verifica
       - name: Costruzione del gioco
         if: steps.gia.outputs.gia != 'si'
         working-directory: legacy-pwa
@@ -163,7 +166,7 @@ jobs:
             echo "::notice::Godot: project.godot non esiste: nessun controllo da eseguire."
             echo "### Godot: progetto non presente" >> "$GITHUB_STEP_SUMMARY"; exit 0
           fi
-          node tools/test.js --solo=godot
+          node tools/test.js --solo=godot,parita
       - name: Rapporto dei test
         if: always() && hashFiles('test-results/godot.xml') != ''
         uses: actions/upload-artifact@v4

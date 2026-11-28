@@ -10,6 +10,9 @@ const DIRS_CODICE=['nucleo','motore','dominio','dati','servizi','grafica','inter
 const GRADO={nucleo:0,dati:0,motore:1,dominio:2,servizi:3,grafica:4,interfaccia:5,app:5};
 const PURI=['motore','dominio'];   // logica pura: niente pagina, niente I/O, niente caso globale
 const VIETATE=/\b(Node\w*|Control|CanvasItem|SceneTree|Input|OS|FileAccess|DirAccess|Time|DisplayServer|RenderingServer|AudioServer|RandomNumberGenerator|randf|randi|randf_range|randi_range|randomize|rand_from_seed)\b|\.(shuffle|pick_random)\s*\(/;
+// parita' con la PWA (docs/GUIDA-PORTING.md): nel motore la matematica passa da MathJs/Js, mai dalle funzioni di Godot, che danno risultati diversi da JavaScript
+const MATEMATICA=/(?<![\w.])(sin|cos|tan|asin|acos|atan|atan2|exp|log|pow|round|roundf|roundi|hypot)\s*\(|\*\*|\.(distance_to|distance_squared_to|angle|angle_to|angle_to_point|sort|sort_custom)\s*\(/;
+const DECIMALE_LUNGO=/(?<![\w.])\d+\.\d{12,}|\d\.?\d*[eE][+-]?\d{2,}/;   // Godot legge male alcune costanti decimali lunghe: si costruiscono dai bit (vedi MathJs._K)
 const out=[];
 const check=(nome,errori,avvisi=[])=>out.push({nome,errori,avvisi});
 const esiste=p=>fs.existsSync(path.join(ROOT,p));
@@ -50,6 +53,8 @@ const strato=p=>p.split('/')[0];
     const L=strato(p),g=GRADO[L],src=leggi(p),pul=pulito(src),righe=pul.split('\n');
     righe.forEach((riga,i)=>{
       if(PURI.includes(L)){const m=riga.match(VIETATE);if(m)e.push(`${p}:${i+1}: «${m[0].replace(/^\./,'')}» non si usa in ${L}/ (logica pura, senza pagina, I/O né caso globale: docs/ARCHITETTURA.md)`);}
+      if(PURI.includes(L)){const m=riga.match(MATEMATICA);if(m)e.push(`${p}:${i+1}: «${m[0].trim()}» nel motore: usa MathJs/Js (stessi risultati di JavaScript e di ogni piattaforma: docs/GUIDA-PORTING.md)`);}
+      if(PURI.includes(L)||L==='nucleo'){const src0=src.split('\n')[i]||'';if(!/^\s*#/.test(src0)&&DECIMALE_LUNGO.test(riga.replace(/0[xX][0-9a-fA-F_]+/g,'')))e.push(`${p}:${i+1}: decimale lungo nel codice: Godot puo' leggerlo con un bit diverso; costruiscilo dai bit esatti (docs/GUIDA-PORTING.md)`);}
       for(const [nome,liv] of Object.entries(classi))if(GRADO[liv]>g&&new RegExp('\\b'+nome+'\\b').test(riga))e.push(`${p}:${i+1}: ${L}/ non puo' usare «${nome}» (sta in ${liv}/, un livello piu' alto)`);
     });
     src.split('\n').forEach((riga,i)=>{

@@ -968,7 +968,7 @@ Sono le trappole che rompono la parità senza nessun errore visibile.
 9. **Lambda**: in GDScript le variabili locali catturate sono copiate; un contatore modificato dentro una lambda non cambia fuori.
 10. **Caso**: mai `randf()` globale; sempre `rng` passato. Stesso numero e stesso ordine di estrazioni del JS (anche le estrazioni
     «inutili» in un ramo vanno mantenute).
-11. **Funzioni matematiche**: `Math.hypot(a,b)` → `sqrt(a*a+b*b)` scritto uguale ovunque; `Math.max/min` a più argomenti → catene di `maxf/minf`.
+11. **Funzioni matematiche** (CORRETTA in M3 dopo le misure): `Math.hypot` **non** è `sqrt(a*a+b*b)` (diverso nel 37% dei casi): si usa `MathJs.hypot`; anche `sin cos atan2 exp log pow asin acos` di V8 differiscono da quelle di Godot, quindi il motore usa `MathJs`, identica a V8 bit per bit. `Math.max/min` a più argomenti → catene di `maxf/minf`. Dettagli e altre trappole misurate (costanti lunghe, numeri nei JSON): `docs/GUIDA-PORTING.md`.
 12. **Testi**: `toFixed(n)` → `Js.to_fixed()`; accenti tolti con `normalize('NFD')` → `Js.senza_accenti()` con tabella; espressioni
     regolari con la classe `RegEx` (verificare la sintassi); `localeCompare` → funzione dedicata dove usata.
 13. **Date**: `Date.now()` → millisecondi da `Time.get_unix_time_from_system()`; il mese in ora italiana (`utoSeason`) → `Orologio.mese_italia()`

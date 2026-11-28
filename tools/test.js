@@ -8,7 +8,7 @@
    Aree:  radice  sempre (tools/controlli-radice.js)
           strumenti  se cambiano tools/prepara-export.js, android-sdk.js o export_presets.cfg: tools/test-strumenti.js
           pwa     se cambia qualcosa in legacy-pwa/: la sua verifica (npm test; con --rapido npm run test:rapido)
-         --solo=godot,radice   esegue soltanto quelle aree (nomi: radice, strumenti, pwa, godot), senza guardare i file cambiati: lo usa la CI
+         --solo=godot,radice   esegue soltanto quelle aree (nomi: radice, strumenti, parita, pwa, godot), senza guardare i file cambiati: lo usa la CI
           godot   se cambia il progetto Godot: controlli statici (tools/controlli.js), importazione e test (tests/esegui.gd) con le sole aree toccate
                   (tests/aree.json). Il programma e' quello di tools/godot-scarica.js (o GODOT_BIN, o «godot» nel PATH se e' la versione di .godot-version) */
 const {spawnSync,execFileSync}=require('child_process'),fs=require('fs'),path=require('path');
@@ -55,19 +55,24 @@ if(!richiesta('strumenti'))salta('Strumenti',NON_RICHIESTA);
 else if(tocca(/^(tools\/(prepara-export|build-info|note-distribuzione|test-strumenti|android-sdk)\.js|export_presets\.cfg)$/))esegui('Strumenti',cambiati===null?motivoTutto||'tutto':'cambiati strumenti o preset',process.execPath,['tools/test-strumenti.js'],ROOT);
 else salta('Strumenti','nessuno strumento o preset e\' cambiato');
 
+// riferimenti di parita': i file salvati devono essere quelli che la PWA produce oggi (tools/parita/genera.js --verifica)
+if(!richiesta('parita'))salta('Parità',NON_RICHIESTA);
+else if(tocca(/^(legacy-pwa\/src\/|tools\/parita\/|tests\/riferimenti\/)/))esegui('Parità',cambiati===null?motivoTutto||'tutto':'cambiati PWA, generatore o riferimenti',process.execPath,['tools/parita/genera.js','--verifica'],ROOT);
+else salta('Parità','né la PWA né i riferimenti sono cambiati');
+
 // PWA
 if(!richiesta('pwa'))salta('PWA (legacy-pwa/)',NON_RICHIESTA);
 else if(tocca(/^legacy-pwa\//))esegui('PWA (legacy-pwa/)',cambiati===null?motivoTutto||'tutto':'cambiati file in legacy-pwa/',process.execPath,['tools/test.js'].concat(livello==='rapido'?['--rapido']:[]),path.join(ROOT,'legacy-pwa'));
 else salta('PWA (legacy-pwa/)','nessun file di legacy-pwa/ è cambiato');
 
 // Godot
-const SCOPO_GODOT=/^(project\.godot|export_presets\.cfg|\.godot-version|nucleo|motore|dominio|dati|servizi|grafica|interfaccia|app|assets|tests)(\/|$)|^tools\/(controlli|godot-scarica|prepara-export|test)\.js$/;
+const SCOPO_GODOT=/^(project\.godot|export_presets\.cfg|\.godot-version|nucleo|motore|dominio|dati|servizi|grafica|interfaccia|app|assets|tests)(\/|$)|^tools\/(controlli|godot-scarica|prepara-export|test)\.js$|^tools\/parita\//;
 // aree di test da eseguire: quelle che toccano i file cambiati, piu' le collegate (dipendenze incrociate). Un file non mappato fa eseguire tutto.
 function areeDaProvare(){
   if(cambiati===null)return {tutte:true,perche:motivoTutto};
   const A=JSON.parse(fs.readFileSync(path.join(ROOT,'tests/aree.json'),'utf8')),scelte=new Set(),toccati=cambiati.filter(f=>SCOPO_GODOT.test(f));
   for(const f of toccati){
-    if((A.tutto||[]).includes(f))return {tutte:true,perche:`${f} cambia il modo di provare: si esegue tutto`};
+    if((A.tutto||[]).some(t=>f===t||(t.endsWith('/')&&f.startsWith(t))))return {tutte:true,perche:`${f} cambia il modo di provare: si esegue tutto`};
     const hit=Object.entries(A.aree).filter(([,a])=>a.percorsi.some(pr=>f===pr||(pr.endsWith('/')&&f.startsWith(pr))));
     if(!hit.length)return {tutte:true,perche:`${f} non e' in nessuna area di tests/aree.json: si esegue tutto`};
     hit.forEach(([n])=>scelte.add(n));
