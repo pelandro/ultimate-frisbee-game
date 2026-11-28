@@ -41,7 +41,12 @@ se il contesto di una sessione si perde, si riparte da qui e dalla matrice di pa
 4. **Costi in GDScript da tenere presenti nella tappa M4**: `Rng.prossimo` 1,3 µs, `MathJs.hypot` 0,36 µs (dopo l'ottimizzazione che la mantiene identica), `sin`/`atan2` circa 2,3 µs, contro circa 0,06 µs delle funzioni di Godot. La PWA simula una partita in 567 ms con V8: anche 30-100 volte più lento, il motore resta nell'ordine di pochi millisecondi per fotogramma, ma va misurato non appena gira il primo punto.
 5. Le rose generate, i tratti e l'aspetto dipendono da `hashStr` sulle unità UTF-16 e da un ordinamento **stabile**: portati e verificati (`Js.hash_str`, `Js.ordina_stabile`).
 
-### Tappa M3: specifica del lavoro rimasto per il cancello G2 (rose dei club veri identiche)
+### Tappa M3: cancello G2 (rose dei club veri identiche) — Italia FATTO, altre leghe spostate in M9
+
+**Stato (28/11/2026)**: le rose dei **46 club italiani (818 giocatori) sono identiche alla PWA** (`tests/parita/test_rose_club.gd`, area `campionati`). I riferimenti di tutti i 12 campionati (6.400 giocatori) sono già generati (`tools/parita/genera-rose.js`) e aspettano il porting.
+**Decisione di riordino**: le rose di USA, leghe europee e Women dipendono da una catena grande (stelle, doppioni tra leghe, età di club, `usCard`, `starPlayer`, `ovrFix`, tabelle `LN_*`/`US_*`: circa 80 KB di codice e 400 KB di dati) che nella PWA vive nei moduli di campionato e che si collauda meglio insieme a calendari e classifiche. Non c'è nessuna dipendenza tra queste rose e il motore della partita: si portano con ogni campionato nella tappa **M9** (criterio di uscita invariato: tutte le rose identiche, ora in M9), e il motore (M4) parte subito. Il metodo qui sotto resta valido.
+
+#### Specifica (metodo, già applicata all'Italia)
 
 Obiettivo: per **ogni club di ogni campionato** (`LEAGUES` della PWA: Italia A/B/C, USA Open, USA Women, Belgio, Francia, Germania, Regno Unito, Women europei) la rosa costruita da Godot con lo stesso seme è identica a quella della PWA (`roster(n, 'preview|'+n)` di `LEAGUES`, più `aiRoster` con due semi di carriera). Metodo e strumenti già pronti: `tools/parita/` (riferimenti), `tools/dati/` (esportazione), `Dati`, `Js`, `Rng`, `MathJs`, `tests/parita/`.
 
