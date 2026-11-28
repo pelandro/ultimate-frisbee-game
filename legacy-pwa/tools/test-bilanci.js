@@ -8,13 +8,14 @@
          node tools/test-bilanci.js --se-serve <rif>   (solo se i file cambiati rispetto a <rif>, per esempio origin/main, toccano gli equilibri) */
 const fs=require('fs'),os=require('os'),path=require('path'),{execSync}=require('child_process'),{build}=require('./build');
 const PF=require('./bilanci/punti-fissi');
+const PWA=path.join(__dirname,'..');   // la PWA sta in legacy-pwa/: i file cambiati si leggono relativi a questa cartella, cosi' le regole di PF.files (ancorate a ^src/) valgono come prima
 if(process.argv.includes('--prova')){PF.economia.runs=PF.economia.runs.slice(0,2);PF.economia.seasons=1;PF.crescita.seeds=[1];PF.crescita.seasons=2;PF.leghe.lks=['UK'];PF.leghe.seeds=[1];PF.leghe.seasons=2;}   // solo per vedere che giri (le soglie qui non hanno senso)
 const args=process.argv.slice(2),only=args.find(a=>a==='economia'||a==='crescita');
 const si=args.indexOf('--se-serve');
 if(si>=0){
   const ref=args[si+1]||'origin/main';let ch=[];
-  try{ch=execSync(`git diff --name-only ${ref}...HEAD`,{encoding:'utf8'}).split('\n').filter(Boolean);}
-  catch(e){try{ch=execSync(`git diff --name-only ${ref} HEAD`,{encoding:'utf8'}).split('\n').filter(Boolean);}catch(_){console.log('Punti fissi: non riesco a confrontare con '+ref+', provo tutto.');ch=['tools/test-bilanci.js'];}}
+  try{ch=execSync(`git -C "${PWA}" diff --name-only --relative ${ref}...HEAD`,{encoding:'utf8'}).split('\n').filter(Boolean);}
+  catch(e){try{ch=execSync(`git -C "${PWA}" diff --name-only --relative ${ref} HEAD`,{encoding:'utf8'}).split('\n').filter(Boolean);}catch(_){console.log('Punti fissi: non riesco a confrontare con '+ref+', provo tutto.');ch=['tools/test-bilanci.js'];}}
   const hit=ch.filter(f=>PF.files.some(r=>r.test(f)));
   if(!hit.length){console.log('Punti fissi del bilanciamento: nessun file che li riguarda e\' cambiato, prova saltata.');process.exit(0);}
   console.log('Punti fissi del bilanciamento: cambiati '+hit.slice(0,6).join(', ')+(hit.length>6?' e altri '+(hit.length-6):'')+'.');

@@ -1,0 +1,83 @@
+# Architettura
+
+**Stato: progetto approvato, realizzato a partire dalla tappa M2.** Questo documento è la mappa a cui il codice deve somigliare; quando il codice nasce lo si aggiorna con i nomi veri.
+Il ragionamento dietro ogni scelta (alternative, compromessi) è in `docs/PIANO-MIGRAZIONE-GODOT.md`, sezioni 3-5. La mappa della PWA da cui si porta è in `legacy-pwa/docs/ARCHITETTURA.md`.
+
+## Scelte di base
+
+| Tema | Scelta |
+|---|---|
+| Motore | Godot 4.7.x stabile, versione esatta in `.godot-version` |
+| Linguaggio | GDScript con i tipi dichiarati; niente C#; GDExtension solo come riserva misurata |
+| Renderer | Compatibility (solo 2D), da confermare sui telefoni al cancello G1 |
+| Simulazione | passo fisso 1/60 s, generatore `mulberry32` identico alla PWA, nessuna variabile globale |
+| Grafica | tutto disegnato da codice come nella PWA, a strati trattenuti (un elemento si ridisegna solo quando cambia) |
+| Salvataggi | file JSON in `user://` con involucro versionato, impronta SHA-256, scrittura atomica, copie a rotazione |
+| Online | stesso Firebase Realtime Database della PWA, via REST (`HTTPRequest`) |
+
+## Livelli e regole di dipendenza
+
+```
+interfaccia/  →  app/  →  servizi/  →  dominio/  →  motore/  →  nucleo/
+     ↘ grafica/ (legge lo stato del motore, non lo modifica)      dati/ (sola lettura, passati a dominio e motore)
+```
+
+| Livello | Contenuto | Regola |
+|---|---|---|
+| `nucleo/` | `Rng` (mulberry32), `hash_str`, compatibilità JavaScript (`Js.round`, ordinamento stabile, `to_fixed`, accenti), `Orologio` (ora italiana) | nessuna dipendenza |
+| `motore/` | simulazione della partita e formule di gioco (porting di `10-sim/`) | logica pura (`RefCounted`/classi statiche). **Vietati**: `Node`, `SceneTree`, `Input`, `OS`, `FileAccess`, `Time`, autoload. Parla fuori solo con `GanciPartita` |
+| `dominio/` | carriera, campionati, economia, mercato, staff, Ultimate Team (logica), torneo, allenamento | logica pura come `motore/`; riceve contesto, dati e `Rng` |
+| `dati/` | JSON generati e raccolti (`json/`, `lingue/`) e il loro caricamento (`Dati.gd`) | sola lettura; mai ritoccati a mano |
+| `servizi/` | salvataggi, impostazioni, lingua e testi, audio, online, statistiche anonime, segnalazione, piattaforma | autoload con I/O; nessuna logica di gioco |
+| `grafica/` | pittore, schermo a pixel, campo, tribune, omini, scene laterali, esultanze, replay, effetti | legge lo stato del motore |
+| `interfaccia/` | tema, componenti, schermate, finestre, HUD | chiama `app/` e `dominio/` dai metodi pubblici |
+| `app/` | avvio, navigazione, layout, sessioni (carriera, partita veloce, UT), ciclo principale, input | unico punto che collega le parti |
+
+`tools/controlli.js` (tappa M2) verifica queste regole: nomi vietati per cartella, nessun riferimento verso l'alto.
+
+## Stato senza variabili globali
+
+| PWA | Godot |
+|---|---|
+| `G` | `StatoPartita` (classe tipizzata, campi con gli stessi nomi in `snake_case`), dentro `MatchSim` |
+| `T`, `SQ` | `sim.squadre`, giocatori `GiocatoreSim` tipizzati; la rosa della sessione in `sessione.rosa` |
+| `HOOKS` | `GanciPartita`: campi `Callable` (vuoti = spenti nei test) |
+| `SV` | `StatoCarriera`: campi principali tipizzati, sottostrutture come `Dictionary` con schema documentato; `a_dizionario()` / `da_dizionario()` |
+| `UT` | `StatoUT` |
+| `SETT` e chiavi sparse di `localStorage` | `Impostazioni` e `Progressi` (servizi) |
+| `Math.random` | `sim.rng` / `contesto.rng`; la grafica ha un `Rng` separato |
+
+## Il motore (`motore/`)
+
+`MatchSim` (stato, squadre, `rng`, ganci, opzioni) coordina i sistemi, ognuno con un riferimento a `MatchSim` (nessun riferimento circolare tra file):
+movimento, playbook e schemi, IA di attacco / coordinazione / difesa / lanciatore, lanci e gittata, intercetti, prese e duelli, tuffi, pull, flusso del punto (meta, intervallo, `update`, `advance_simulation`),
+vento e meteo, timeout, Poser, superpoteri, registro. Formule pure (Overall, tratti, progressione, specializzazioni, intesa, generazione delle rose, potenza, partite simulate, durata, pavimento) come classi statiche.
+`SuiteMotore` (porting di `14-test.js`) serve sia alla Diagnostica nel gioco sia ai test in CI.
+Dove sta ogni funzione della PWA: `docs/MAPPA-PORTING.md` (generata, dalla tappa M3).
+
+## Grafica
+
+Strati: campo, tribune, pubblico, cartelloni, bordocampo, giocatori (un nodo per giocatore), disco, mira, effetti, meteo, fascia, toast. Gli strati fermi si ridisegnano solo al cambio (inizio partita, meteo, lato del campo, LED);
+il pubblico a una sua cadenza; lo spostamento di un giocatore è solo una posizione. `SchermoPixel` calcola `VW`, `VH`, `PXS`, `BAR`, `UIZ`, `BZ` e ingrandisce a numeri interi con filtro *nearest*.
+`Pittore` ha le stesse primitive della PWA (rettangoli, sprite a righe, ellissi a pixel, testo a pixel, trasparenza, ritaglio). Le tele nascoste della PWA diventano `Image`/`SubViewport`.
+
+## Interfaccia
+
+Tema (`interfaccia/tema/pixel.tres`: colori e misure dal CSS della PWA, quattro font OFL), componenti (pulsante con stati, segmentato, interruttore, linguette, pannello, «i», conferma, fumetto, carta e riga del giocatore, ritratto, stemma, classifica),
+una cartella per schermata (scena `.tscn` + script). Tutto il testo passa da `Testi.prepara()` nello stesso ordine della PWA: forma femminile nei contesti Women → traduzione (frase intera o modello `{0}`) → moneta.
+`Layout` gestisce adattamento allo schermo, margini sicuri (notch, indicatore Home), colonna della carriera a destra o a sinistra. `Navigazione` tiene l'elenco delle schermate, il guscio della carriera, la pila delle finestre e il tasto Indietro.
+
+## Audio
+
+I suoni si generano **una volta** eseguendo il codice Web Audio originale (`tools/audio/rendi-audio.js`, Chromium + `OfflineAudioContext`) e si salvano come OGG in `assets/audio/` con un `manifest.json`;
+`servizi/audio/Audio` ha i bus Musica, Pubblico, Effetti e Master (compressore come nella PWA) e i livelli di tifo per impianto.
+
+## Salvataggi e online
+
+Vedi `docs/CONTRATTI.md` (regole) e, dalle tappe che li realizzano, `docs/SALVATAGGI.md` e `docs/FIREBASE-ONLINE.md`.
+
+## Convenzioni
+
+Cartelle e file in `snake_case` italiano; classi `PascalCase` (`class_name` solo per ciò che serve da fuori); funzioni e variabili `snake_case`; costanti di taratura con lo stesso nome della PWA (`K_DEF`, `PULL_EDGE`, `DBL_PEN`);
+un file per sistema, di norma sotto le 600 righe; in testa a ogni funzione portata `## PWA: nomeFunzione (file.js)`; commenti in italiano che spiegano il perché; i file `.uid` si salvano in Git, `.godot/` no.
+`legacy-pwa/`, `tools/` e `docs/` hanno un `.gdignore`: l'editor non li importa.

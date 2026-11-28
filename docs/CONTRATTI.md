@@ -1,0 +1,68 @@
+# Contratti del progetto
+
+I contratti sono i punti in cui due modifiche indipendenti possono rompersi a vicenda **senza alcun conflitto Git**.
+Prima di cambiare un'area leggi la sua sezione; quando integri (`/sincronizza`, `/integra`) rileggi quelle delle aree toccate da entrambi: `npm run confronto` (`tools/overlap.js`) le segnala.
+
+**Stato**: le regole sono quelle decise nel piano (`docs/PIANO-MIGRAZIONE-GODOT.md`); valgono dal giorno in cui nasce il codice che riguardano (tappa M2 e seguenti). I contratti della PWA, finché si porta da lì, sono in `legacy-pwa/docs/CONTRATTI.md`.
+
+Indice: [Repository e CI](#repository-e-ci) · [Motore e stato](#motore-e-stato) · [Parità](#parità) · [Dati](#dati) · [Salvataggi](#salvataggi) · [Online](#online) · [Interfaccia](#interfaccia) · [Build e segreti](#build-e-segreti)
+
+## Repository e CI
+
+- Il controllo obbligatorio di `main` si chiama **`verifica`** (lavoro in `.github/workflows/verifica.yml`, workflow «Verifica»). Nome e identificativo non si cambiano: li cercano il ruleset di GitHub, `aggiorna-rami.yml` e `tools/pr.js`. `tools/controlli-radice.js` lo controlla.
+- La pubblicazione della PWA è in `pwa-pages.yml` e parte da una «Verifica» verde su `main`. Il progetto Godot ha build e distribuzione indipendenti. I workflow non devono interferire tra loro.
+- I workflow stanno solo in `.github/workflows/` (GitHub non esegue quelli dentro `legacy-pwa/`).
+- `legacy-pwa/` è intera e autonoma: niente file cancellati o rinominati; `cd legacy-pwa && npm test` deve restare verde. Un file nuovo alla radice non deve dipendere da percorsi interni della PWA, salvo gli strumenti di parità e di esportazione dei dati.
+- `.gdignore` presente in `legacy-pwa/`, `tools/`, `docs/`.
+
+## Motore e stato
+
+- Il motore (`nucleo/`, `motore/`, `dominio/`) non usa `Node`, `SceneTree`, `Input`, `OS`, `FileAccess`, `Time`, autoload: così gira da riga di comando. Parla con l'esterno solo con `GanciPartita`.
+- Un campo nuovo di `StatoPartita` si azzera in ogni avvio partita (partita veloce, carriera, Ultimate Team, torneo, allenamento) oppure in `nuova_partita()` se vale per tutta la partita, o in `piazza_squadre()` se vale per un punto. Un campo che deve sopravvivere a una sospensione va anche in `istantanea_sospensione()` / `riprendi()`.
+- Un gancio nuovo va nell'elenco iniziale di `GanciPartita` (vuoto) e si spegne nei test.
+- `KEYS` (le 12 statistiche) e i pesi di `ROLE_W` (somma 1 per ruolo) sono contratti: li controllano i test del motore.
+- Una sola formula di potenza (`rosterPower` / `teamPow` / `matchPow`): non scriverne un'altra e non confrontare una potenza con un livello (vedi `legacy-pwa/docs/CONTRATTI.md`, «Forza, crescita e bilanciamento»).
+- Il caso: sempre un `Rng` passato, mai generatori globali nel motore; la grafica ha il suo.
+
+## Parità
+
+- Durante il porting non si cambia nulla di gameplay, grafica, difficoltà o bilanciamento. Un difetto della PWA si annota in `docs/DIFFERENZE-NOTE.md`.
+- I riferimenti di parità (`tests/riferimenti/`) vengono dalla PWA al commit `1bcaac7` (e dalle correzioni registrate in `docs/MATRICE-PARITA-FUNZIONALE.md`); si rigenerano solo con `tools/parita/genera.js` e con un motivo scritto.
+- Le costanti di taratura si rimisurano, non si sommano, quando due modifiche toccano la stessa meccanica.
+- Le trappole JavaScript → GDScript (divisione intera, arrotondamento, ordinamento stabile, ordine delle chiavi, estrazioni casuali) sono nell'Appendice A del piano e in `docs/GUIDA-PORTING.md`.
+
+## Dati
+
+- I dati generati o raccolti (`dati/json/`: roster, Overall, età, stemmi, ritratti, traduzioni) non si ritoccano a mano riga per riga: si rigenerano o si correggono nelle liste fatte apposta. Ogni rigenerazione aumenta `DATI_V` in `dati/json/manifest.json`.
+- Dei giocatori reali entrano solo nome, ruolo, età e Overall; mai date di nascita o altri dati personali.
+- Le rose generate da Godot con lo stesso seme devono essere identiche a quelle della PWA (parità P0).
+
+## Salvataggi
+
+- Un campo nuovo di un giocatore, della carriera o di Ultimate Team va in `a_dizionario()` / `da_dizionario()` con il valore predefinito per i salvataggi vecchi.
+- Un formato incompatibile aumenta `SALVATAGGIO_V` del suo tipo di file, con la migrazione (`migra_da_N_a_M`) **e** il file campione della versione precedente in `tests/salvataggi/fixture/v<N>/`.
+- Scrittura sempre atomica (file temporaneo, verifica, rinomina) con copie a rotazione; lettura con controllo dell'impronta e recupero dal backup. Mai cancellare un salvataggio in automatico.
+- I salvataggi della PWA non si importano (decisione di progetto). Nomi di file e chiavi di salvataggio non si riusano con un significato diverso.
+- Dopo la lettura JSON i campi interi si riportano a `int` (Godot legge tutti i numeri come `float`).
+
+## Online
+
+- Stesso progetto Firebase e **stessi percorsi e formati** della PWA (`ut/players`, `ut/teams`, `ut/seasons`, `ut/meta`, `ut/ctl`, `ut/admins`, `ut/gifts`, `ut/stats`, `uh/…`): PWA e app condividono la classifica.
+- Un campo nuovo delle squadre online va anche nelle regole (`legacy-pwa/docs/firebase-rules.json` finché non viene spostato in `docs/firebase/`), che chi possiede il progetto Firebase deve ripubblicare. Non si modificano le regole senza aver studiato tutti i sistemi che ne dipendono.
+- Richieste HTTPS asincrone con tempo massimo, nuovi tentativi, rinnovo del token, risposte malformate come errore pulito; senza rete il resto del gioco funziona e i risultati restano in coda.
+- Mai credenziali di servizio né la frase dell'amministratore nel codice. Indirizzo del database e chiave API web sono pubblici per natura.
+
+## Interfaccia
+
+- Una schermata nuova si registra nell'elenco delle schermate e nella prova di impaginazione (5 risoluzioni, tablet e notch compresi); gli identificativi dei nodi sono unici dove servono ai test.
+- Margini sicuri (notch, indicatore Home) solo da `Layout`; tocchi in pixel logici come nella PWA; niente zoom che nella PWA non c'è.
+- Le azioni importanti o irreversibili passano dalla finestra di conferma, mai da dialoghi di sistema.
+- Tutto il testo visibile passa da `Testi.prepara()`; una scritta nuova entra anche nei dizionari delle lingue; la moneta non si scrive a mano.
+- Tono e parole fisse dei testi: `legacy-pwa/docs/STILE-TESTI.md`. Guida, tutorial, Primi passi e `docs/CHANGELOG.md` si aggiornano con la modifica.
+- `project.godot` (autoload, mappa degli input) ed `export_presets.cfg` sono contratti: una modifica si annuncia e `npm run confronto` la segnala.
+
+## Build e segreti
+
+- Il repository è **pubblico**: mai keystore, certificati, profili di provisioning, chiavi di servizio, password, email, salvataggi personali. Stanno nei Secret di GitHub; `tools/controlli-radice.js` cerca i file di firma e le chiavi private.
+- Versioni separate: versione del gioco (`project.godot`), version code Android e build number iOS (calcolati in CI dal numero di commit di `main`), `SALVATAGGIO_V`, `DATI_V`. Ogni build porta versione, commit, ramo, data, piattaforma e tipo in `build_info.json`.
+- Una distribuzione ai tester è sempre esplicita (avvio manuale) e non finge un esito: se manca una credenziale il workflow dice quale.

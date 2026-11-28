@@ -1,0 +1,12 @@
+# a capo uguali su ogni sistema (vale anche per le scene e gli script di Godot)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ogg binary
+*.wav binary
+*.ttf binary
+*.otf binary
+*.woff2 binary
+# il registro delle modifiche si unisce da solo: le righe aggiunte da entrambi restano tutte
+docs/CHANGELOG.md merge=union
+# la PWA ha le sue regole in legacy-pwa/.gitattributes

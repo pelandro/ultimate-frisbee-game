@@ -1,0 +1,152 @@
+# Matrice di parità funzionale
+
+Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema Godot la realizza, come si verifica e a che punto è.
+**Una funzionalità non è «fatta» perché esiste una schermata: deve funzionare davvero** e la sua verifica deve essere passata.
+
+- **File PWA**: percorsi sotto `legacy-pwa/src/30-js/` (salvo dove scritto).
+- **Sistema Godot**: cartella o file di destinazione, come da `docs/ARCHITETTURA.md` (progetto: le cartelle nascono dalla tappa M2).
+- **Verifica**: livello di parità (P0 identico · P1 numerico · P2 traccia breve · P3 statistico · P4 visivo · P5 manuale sul dispositivo) o prova di interfaccia. Definizione in `docs/TEST.md`.
+- **Stato**: `Da analizzare` → `Da implementare` → `Implementato` → `Testato` → `Verificato con la versione originale`. `Non applicabile` (con il motivo) per ciò che è proprio del browser.
+  Tutte le righe partono da `Da implementare`: l'analisi per area è stata fatta nella fase di progetto; l'analisi riga per riga avviene al momento del porting e porta la riga a `Implementato`.
+- **Chi la cambia**: chi porta una funzionalità aggiorna la sua riga nella stessa pull request.
+
+## Motore della partita (area A)
+
+| ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
+|---|---|---|---|---|---|
+| MOT-01 | Campo 100×37 m, mete da 18 m, inversione dei lati, durata 7/11/15, intervallo, fine partita | `10-sim/01-nucleo`, `17-durata`, `10-punto-update` | `motore/campo.gd`, `durata.gd`, `flusso_punto.gd` | P2, P3 | Da implementare |
+| MOT-02 | 12 statistiche, Overall per ruolo (H/C/D), tratti | `10-sim/02-overall-tratti` | `motore/formule/overall.gd`, `tratti.gd` | P0 | Da implementare |
+| MOT-03 | Forma del giorno, condizione, fatica, infortuni, intesa, specializzazioni, pavimento del gioco di squadra | `10-sim/12-allenamenti-rose`, `11b`, `11c`, `28` | `motore/formule/` | P0 | Da implementare |
+| MOT-04 | Potenza di squadra e due linee (`rosterPower`, `DBL_PEN`, `COND_PEN`, `fatShare`, `autoLines`) | `10-sim/12-…`, `21-due-linee` | `motore/formule/potenza.gd`, `due_linee.gd` | P0 | Da implementare |
+| MOT-05 | Pull: qualità, vantaggio, brick, punto d'uscita, pull a tempo | `10-sim/09-ia-lanciatore-pull`, `20-ui/09-difesa-pull` | `motore/pull.gd`; barre in `interfaccia/hud/` | P1, P2, P5 | Da implementare |
+| MOT-06 | Possesso: stall, turnover, fuori campo, ripartenza, raccolta del disco | `10-sim/08-prese-duelli`, `10-punto-update` | `motore/prese_duelli.gd`, `flusso_punto.gd` | P2 | Da implementare |
+| MOT-07 | Lanci: tipi, traiettorie, gittata, precisione, marcatore, handblock, carica | `10-sim/07-lanci`, `07c`, `07d` | `motore/lanci.gd`, `gittata.gd` | P1, P2 | Da implementare |
+| MOT-08 | Intercetti lungo il volo, Callahan | `10-sim/07b-intercetti` | `motore/intercetti.gd` | P2 | Da implementare |
+| MOT-09 | Prese, duelli in aria (da fermo o in corsa), tuffi, meta in tuffo | `10-sim/08-prese-duelli` | `motore/prese_duelli.gd`, `tuffi.gd` | P2, P3 | Da implementare |
+| MOT-10 | IA in attacco: tagli in coppia, give-and-go, isolamenti, clear out, coordinazione, fiducia nella gittata | `10-sim/04`, `04b`, `07c` | `motore/ia_attacco.gd`, `ia_coordinazione.gd` | P2, P3 | Da implementare |
+| MOT-11 | IA di chi ha il disco (`aiPick`, `aiThrow`, `estimateThrow`) | `10-sim/09-ia-lanciatore-pull` | `motore/ia_lanciatore.gd` | P1, P3 | Da implementare |
+| MOT-12 | IA in difesa: marcature, marcatura sul pericolo, anticipi, aiuti, intercetti, zona, adattamento agli schemi (`SCH_FIT`, `G.rep`) | `10-sim/05-ia-difesa` | `motore/ia_difesa.gd` | P2, P3 | Da implementare |
+| MOT-13 | Schemi e playbook: verticale, orizzontale, weave, 1 in 3-4 con varianti, formazione dal centro | `10-sim/03`, `03b`, `03c` | `motore/playbook.gd`, `schemi/` | P2, P3 | Da implementare |
+| MOT-14 | Livelli di difficoltà e identità tattica (`DIFF_AI`, `DIFF_PLUS`, `oppBoost`) | `10-sim/09`, `10`, `12` | `motore/flusso_punto.gd`, `formule/generazione_rose.gd` | P0, P3 | Da implementare |
+| MOT-15 | Vento e meteo (pioggia, neve, sole) | `10-sim/15-vento` | `motore/vento_meteo.gd` | P1 | Da implementare |
+| MOT-16 | Timeout, match point e universe point, etichetta della situazione | `10-sim/18-timeout`, `20-ui/13-momenti` | `motore/timeout.gd`; `interfaccia/hud/` | P2 | Da implementare |
+| MOT-17 | Tratto Poser | `10-sim/24-poser` | `motore/poser.gd` | P2 | Da implementare |
+| MOT-18 | Superpoteri: 9 eroi, livelli, 13 combo, IA con gli eroi | `10-sim/27-superpoteri` | `motore/superpoteri.gd` | P2, P3 | Da implementare |
+| MOT-19 | Partite simulate e salto del possesso avversario | `10-sim/13-partite-simulate`, `10-punto-update` | `motore/partite_simulate.gd` | P3 | Da implementare |
+| MOT-20 | Cambi in partita (tocco su due giocatori, «Cambia tutti e 7»), sospensione e ripresa | `20-ui/08`, `50-schermate/07-sospendi` | `interfaccia/hud/cambi`; `servizi/salvataggi/` | P2, P5 | Da implementare |
+| MOT-21 | Registro per «Segnala un problema» (istantanee del motore) | `20-ui/29-segnala` | `motore/registro.gd` | P2 | Da implementare |
+| MOT-22 | Suite di prova del motore (Diagnostica) | `10-sim/14-test` | `motore/diagnostica/suite_motore.gd` | P3 | Da implementare |
+
+## Controlli (area B)
+
+| ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
+|---|---|---|---|---|---|
+| INP-01 | Lancio a trascinamento: direzione, distanza, sensibilità, dritto/rovescio, hammer/scoober, doppio tocco, lancio alto con le dita, multi-tocco | `20-ui/05-input-impostazioni`, `06-diagnostica-mira` | `app/input/mira.gd` | P5 | Da implementare |
+| INP-02 | Tagli e chiamate rapide, isolamenti, clear | `20-ui/05-input-impostazioni` | `app/input/` | P5 | Da implementare |
+| INP-03 | Difesa automatica / manuale / saltata, cambio del difensore, sprint, handblock e tuffi a tempo | `20-ui/05`, `09-difesa-pull` | `app/input/difesa.gd` | P5 | Da implementare |
+| INP-04 | Posizione e dimensione dei pulsanti (editor dei pulsanti) | `20-ui/05` | `interfaccia/schermate/posedit/` | P4, P5 | Da implementare |
+| INP-05 | Tastiera e controller | `20-ui/07-tastiera-controller` | `app/input/` | P5 | Da implementare |
+
+## Grafica e audio della partita (area B)
+
+| ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
+|---|---|---|---|---|---|
+| GRA-01 | Schermo a pixel e ingrandimento intero (`resize`, `UIZ`, `BZ`), margini sicuri | `20-ui/01-base-camera`, `05-rotazione` | `grafica/schermo/`, `app/layout.gd` | P4 | Da implementare |
+| GRA-02 | Pittore: primitive, sprite a righe, testo a pixel, motivi | `20-ui/02-pixel-art`, `22-campo-retro` | `grafica/pittore/` | P4 | Da implementare |
+| GRA-03 | Omini (corsa a 6 fotogrammi, viste, lancio, presa), disco, nomi, tracce, mira, effetti | `20-ui/02-pixel-art`, `02c` | `grafica/omini/`, `grafica/effetti/` | P4 | Da implementare |
+| GRA-04 | Campo retro per livello 0-5, prato e usura, meteo a terra, scritte dipinte, stemma, fondo campo | `20-ui/17`, `22`, `24b`, `25`, `25b` | `grafica/campo/` | P4 | Da implementare |
+| GRA-05 | Tribune, pubblico, cartelloni, bordocampo, sponsor, Stadio d'Oro | `20-ui/18`, `23`, `24`, `26`, `33` | `grafica/tribune/`, `cartelloni/`, `bordocampo/`, `stadio_oro/` | P4 | Da implementare |
+| GRA-06 | Scene laterali di salto e tuffo, rallentatore | `20-ui/03-stacchi`, `26` | `grafica/stacchi/` | P4 | Da implementare |
+| GRA-07 | Replay, fascia della meta, esultanze, festa del titolo, titolo con tuffo | `20-ui/12`, `27`, `28`, `50-schermate/32-alza-coppa` | `grafica/replay/`, `esultanze/`, `festa/`, `titolo/` | P4 | Da implementare |
+| GRA-08 | HUD a pixel, fumetti, avviso «Difesa adattata», vibrazione, scossa dello schermo | `20-ui/04-hud`, `21`, `90-avvio/01` | `interfaccia/hud/`, `servizi/piattaforma/` | P4 | Da implementare |
+| GRA-09 | Grafica dei Superpoteri (animali, clone, ghiaccio, tempo) | `20-ui/20-superpoteri` | `grafica/superpoteri/` | P4 | Da implementare |
+| GRA-10 | Ritratti 32×32 (848 giocatori) e stemmi dei club | `30-carriera/10b`, `10c`, `20-ui/02a`, `02b` | `grafica/ritratti.gd`, `stemmi.gd`, `dati/json/` | P0 (dati), P4 | Da implementare |
+| GRA-11 | Audio: musiche, effetti, tifo per livello d'impianto, canzoncina della festa | `90-avvio/00-tifo-stadi`, `02-audio-ciclo` | `servizi/audio/`, `assets/audio/` (generati dal codice originale) | P5 | Da implementare |
+
+## Modalità senza carriera (area C)
+
+| ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
+|---|---|---|---|---|---|
+| MOD-01 | Partita veloce: squadre da ogni campionato, maschile/femminile, difficoltà, durata, chi inizia | `30-carriera/10-partita-avvio`, `50-schermate/30-catalogo-squadre` | `dominio/partita_veloce/` | Interfaccia | Da implementare |
+| MOD-02 | Torneo personalizzato: creazione, gruppi, tabellone, eliminazione diretta, finale | `40-modalita/03-torneo` | `dominio/torneo/` | Interfaccia | Da implementare |
+| MOD-03 | Campo di allenamento: libero, sfide, esercitazioni | `40-modalita/02-campo-allenamento`, `10-sim/06` | `dominio/allenamento/` | P2, Interfaccia | Da implementare |
+| MOD-04 | Tutorial completo, Primi passi in partita, Guida a schede, fumetti e consigli | `50-schermate/14`, `20`, `21`, `09`; `20-html/07-guida.html` | `interfaccia/schermate/guida/`, `tutorial/`; `dati/json/testi/` | Interfaccia | Da implementare |
+| MOD-05 | Torneo a 16 (Nationals, EUCF) | `34-torneo16`, `36-europa` | `dominio/campionati/torneo16/`, `eucf/` | P0 | Da implementare |
+
+## Carriera (area C)
+
+| ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
+|---|---|---|---|---|---|
+| CAR-01 | Slot, scelta del campionato e della divisione, squadra del cuore, anteprima delle rose, allenatore e subentro | `50-schermate/08`, `12`, `16`; `30-carriera/24` | `dominio/carriera/`, `interfaccia/schermate/` | Interfaccia | Da implementare |
+| CAR-02 | Rosa, linee ATT/DIF, titolari e panchina, scheda del giocatore, soprannome, colloqui, morale, scuse | `30-carriera/04`, `21`, `34`; `50-schermate/01` | `dominio/carriera/rosa_linee.gd` | P0, Interfaccia | Da implementare |
+| CAR-03 | Allenamenti (intensità, programma automatico, fuori stagione), strutture e manutenzione | `30-carriera/11`, `15`, `28`; `50-schermate/02`, `04` | `dominio/carriera/allenamenti.gd`, `strutture.gd` | P0 | Da implementare |
+| CAR-04 | Crescita, potenziale, maturità, precocità, sorprese, ritiri | `10-sim/11`, `20`; `30-carriera/14`, `29`, `32` | `motore/formule/progressione.gd`; `dominio/carriera/potenziali.gd` | P0, P3 | Da implementare |
+| CAR-05 | Mercato (veri e generati, stranieri, svincolati, prezzi, motivazioni), cessioni, offerte, scambi, mercato tra le squadre del computer | `30-carriera/06`, `18`, `31`, `33`; `35-usa/05` | `dominio/carriera/mercato*.gd` | P0, P3 | Da implementare |
+| CAR-06 | Staff come persone, scouting, osservatori | `30-carriera/25`, `12`; `50-schermate/13` | `dominio/carriera/staff.gd` | P0 | Da implementare |
+| CAR-07 | Economia: incassi per partita, stadio, sponsor e obiettivi, stipendi, bilancio, conti in rosso, esonero | `30-carriera/05`, `16`, `26`, `27`; `50-schermate/22`, `23` | `dominio/carriera/economia*.gd` | P0, punti fissi | Da implementare |
+| CAR-08 | Stagione: calendario, classifiche, statistiche del girone, playoff, promozioni, fine stagione | `30-carriera/03`, `08`, `17`, `22`; `50-schermate/25` | `dominio/carriera/stagione.gd`, `playoff.gd` | P0 | Da implementare |
+| CAR-09 | Albo d'oro, Hall of Fame, traguardi, premi individuali, riconoscimenti del dispositivo | `30-carriera/07`, `23`; `50-schermate/11`, `34` | `dominio/carriera/`, `servizi/` | P0, Interfaccia | Da implementare |
+| CAR-10 | Rivalità, storie, tifosi e umore, notizie, Posta, imprevisti, conferenza stampa, presentazioni | `30-carriera/09b`, `13`, `19`, `20`; `50-schermate/06`, `10` | `dominio/carriera/` | P0, Interfaccia | Da implementare |
+| CAR-11 | Carriera dinamica: imprevisti, sfida della dirigenza, dominio | `30-carriera/11-carriera-dinamica` | `dominio/carriera/imprevisti.gd` | P0 | Da implementare |
+| CAR-12 | Festa del titolo e conclusione della stagione | `50-schermate/32-alza-coppa`, `31` | `grafica/festa/`, `interfaccia/` | P4 | Da implementare |
+| CAR-13 | Punti fissi di bilanciamento (carriere simulate di tutti i campionati) | `tools/bilanci/` (PWA) | `tests/statistici/punti_fissi` | P3 | Da implementare |
+
+## Campionati e dati (aree C e D)
+
+| ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
+|---|---|---|---|---|---|
+| CAM-01 | Italia Open (Serie A, B, C) con playoff | `30-carriera/02-roster-2026`, `22-playoff` | `dominio/campionati/italia/` | P0 | Da implementare |
+| CAM-02 | USA Men's Club: 48 club, 8 Conference, Play-in, Nationals, ranking | `35-usa/` | `dominio/campionati/usa/` | P0 | Da implementare |
+| CAM-03 | USA Women's Club | `35-usa/00-dati-women`, `02-roster-women` | `dominio/campionati/usa/` | P0 | Da implementare |
+| CAM-04 | Leghe europee nazionali (Belgio, Francia, Germania, Regno Unito) | `37-leghe/` | `dominio/campionati/europa/` | P0 | Da implementare |
+| CAM-05 | Campionati Women (Italia, Belgio, Francia, Germania, Regno Unito) e Champions femminile | `37-leghe/07-women`, `00-dati-women*` | `dominio/campionati/women/` | P0 | Da implementare |
+| CAM-06 | EUCF e Nationals | `36-europa/`, `34-torneo16` | `dominio/campionati/eucf/` | P0 | Da implementare |
+| CAM-07 | Lega incrociata: offerte di lavoro e scambi tra leghe | `35-usa/05-lega-incrociata` | `dominio/campionati/lega_incrociata/` | P0 | Da implementare |
+| CAM-08 | Dati: roster reali, Overall 2026, età verificate, eventi (OVR_ADJ), stemmi, ritratti, traduzioni | `30-carriera/00-*`, `35-usa/00-*`, `37-leghe/00-*` | `dati/json/` | P0 (rose identiche alla PWA) | Da implementare |
+| CAM-09 | Partite minime, formati e promozioni delle leghe | `37-leghe/01`, `06` | `dominio/campionati/europa/` | P0 | Da implementare |
+
+## Ultimate Team e online (aree C ed E)
+
+| ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
+|---|---|---|---|---|---|
+| UT-01 | Pacchetti: rarità, garanzie, paracadute | `10-sim/16-pacchetti`, `40-modalita/01` | `dominio/ultimate_team/pacchetti.gd` | P0 | Da implementare |
+| UT-02 | Collezione, titolari e riserve, potenziamenti e scarti, Negozio, gettoni | `40-modalita/01`, `05` | `dominio/ultimate_team/` | P0, Interfaccia | Da implementare |
+| UT-03 | Torneo contro il computer (sei turni) e ricompense | `40-modalita/01` | `dominio/ultimate_team/torneo.gd` | P0, P3 | Da implementare |
+| UT-04 | Carte di giocatori veri | `40-modalita/06` | `dominio/ultimate_team/carte_reali.gd` | P0 | Da implementare |
+| UT-05 | Equipaggiamento e accessori | `10-sim/25`, `40-modalita/07` | `dominio/ultimate_team/equipaggiamento.gd` | P0 | Da implementare |
+| UT-06 | Superpoteri: modalità, pacchetti eroi, livelli, portafoglio separato | `40-modalita/08` | `dominio/ultimate_team/superpoteri.gd` | P0, P3 | Da implementare |
+| UT-07 | Real player: profilo anonimo, squadra online, avversario per punti, Elo, classifica, divisioni | `40-modalita/04-ut-online`, `10-sim/19` | `servizi/online/`, `dominio/ultimate_team/online.gd` | P0 (regole), prova online | Da implementare |
+| UT-08 | Stagioni mensili e badge | `40-modalita/04` | `servizi/online/` | P0, prova online | Da implementare |
+| UT-09 | Amministratore e premi ai giocatori (Oro Nero, Sostenitore) | `40-modalita/04`, `50-schermate/35-premi` | `servizi/online/`, `interfaccia/` | prova online | Da implementare |
+| UT-10 | Obiettivi del giorno e della settimana, traguardi | `40-modalita/04` | `dominio/ultimate_team/obiettivi.gd` | P0 | Da implementare |
+| UT-11 | Statistiche anonime d'uso (con avviso e spegnimento) | `40-modalita/04` | `servizi/statistiche/` | prova online | Da implementare |
+| UT-12 | Coda dei risultati senza rete, ripresa al ritorno della connessione | `40-modalita/04` | `servizi/online/coda.gd` | prove senza rete | Da implementare |
+
+## Altro (area F e trasversali)
+
+| ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
+|---|---|---|---|---|---|
+| ALT-01 | Impostazioni a 4 schede, ingrandimento, colonna a destra/sinistra, riduci animazioni, suggerimenti | `20-ui/05`; `50-schermate/05` | `servizi/impostazioni/`, `interfaccia/schermate/impostazioni/` | Interfaccia | Da implementare |
+| ALT-02 | Lingue italiano, inglese, tedesco, francese; testi al femminile; moneta al posto di «crediti» | `20-ui/14`, `19`, `30`, `31`, `32` | `servizi/lingua/`, `dati/lingue/` | test su tutte le frasi | Da implementare |
+| ALT-03 | Diagnostica e test sul dispositivo (motore, carriere, USA, leghe) | `10-sim/14`, `20-ui/11`, `35-usa/06`, `37-leghe/05` | `dominio/diagnostica/`, `motore/diagnostica/` | P3 | Da implementare |
+| ALT-04 | Segnala un problema (istantanee, filmato, condivisione) | `20-ui/29-segnala` | `servizi/segnalazione/`, `servizi/piattaforma/` | P5 | Da implementare |
+| ALT-05 | Salvataggi: slot, backup, integrità, scrittura sicura, migrazioni (nuovo sistema, senza importare quelli della PWA) | `06-salvataggi`, `30-carriera/03` | `servizi/salvataggi/` | guasti simulati, file campione | Da implementare |
+| ALT-06 | Versione e identità della build mostrate sotto il titolo | `20-html`, `build.js` | `app/`, `build_info.json` | Interfaccia | Da implementare |
+
+## Funzioni proprie del browser
+
+| ID | Funzione | Stato |
+|---|---|---|
+| NA-01 | Service worker, installazione sulla Home, manifest | Non applicabile: l'app è nativa |
+| NA-02 | Rotazione automatica dei telefoni in verticale (`05-rotazione`) | Non applicabile: l'app è bloccata in orizzontale |
+| NA-03 | Schermo intero (`goFullscreen`) | Non applicabile: l'app è sempre a tutto schermo |
+| NA-04 | Correzione del testo di WebKit (`tszFix`), `text-size-adjust` | Non applicabile: non c'è un motore di pagina |
+| NA-05 | Conflitto tra schede del browser sui salvataggi | Non applicabile: una sola istanza dell'app |
+| NA-06 | Caricamento di Barlow Condensed da Google Fonts | Sostituito: il font è incluso nell'app (`assets/font/`) |
+
+## Differenze da riportare in Godot (correzioni alla PWA dopo il congelamento)
+
+Ogni correzione fatta in `legacy-pwa/` dopo il 28/11/2026 va scritta qui (data, commit, cosa cambia, riga della matrice, stato). Tabella vuota = nessuna.
+
+| Data | Commit PWA | Cosa cambia | Riga | Stato |
+|---|---|---|---|---|
