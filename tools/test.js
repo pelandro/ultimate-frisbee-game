@@ -7,7 +7,8 @@
          node tools/test.js --ref <rif>  confronta con un altro riferimento invece di origin/main
    Aree:  radice  sempre (tools/controlli-radice.js)
           pwa     se cambia qualcosa in legacy-pwa/: la sua verifica (npm test; con --rapido npm run test:rapido)
-          godot   progetto Godot (dalla tappa M2): tests/esegui.gd, con il binario in GODOT_BIN (o «godot» nel PATH) */
+          godot   se cambia il progetto Godot: controlli statici (tools/controlli.js), importazione e test (tests/esegui.gd) con le sole aree toccate
+                  (tests/aree.json). Il programma e' quello di tools/godot-scarica.js (o GODOT_BIN, o «godot» nel PATH se e' la versione di .godot-version) */
 const {spawnSync,execFileSync}=require('child_process'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const args=process.argv.slice(2),flag=f=>args.includes(f);
@@ -47,11 +48,39 @@ if(tocca(/^legacy-pwa\//))esegui('PWA (legacy-pwa/)',cambiati===null?motivoTutto
 else salta('PWA (legacy-pwa/)','nessun file di legacy-pwa/ è cambiato');
 
 // Godot
-if(!fs.existsSync(path.join(ROOT,'project.godot')))salta('Godot','il progetto Godot non esiste ancora (tappa M2 del piano)');
-else if(cambiati!==null&&!tocca(/^(project\.godot|export_presets\.cfg|\.godot-version|nucleo|motore|dominio|dati|servizi|grafica|interfaccia|app|assets|tests)(\/|$)/))salta('Godot','nessun file del progetto Godot è cambiato');
-else if(!fs.existsSync(path.join(ROOT,'tests/esegui.gd'))){
-  riepilogo.push(['Godot','NON eseguita: c\'è project.godot ma manca tests/esegui.gd']);fallito=true;
-}else esegui('Godot',cambiati===null?motivoTutto||'tutto':'cambiati file del progetto Godot',process.env.GODOT_BIN||'godot',['--headless','--path','.','--script','res://tests/esegui.gd','--',`--livello=${livello}`],ROOT);
+const SCOPO_GODOT=/^(project\.godot|export_presets\.cfg|\.godot-version|nucleo|motore|dominio|dati|servizi|grafica|interfaccia|app|assets|tests)(\/|$)|^tools\/(controlli|godot-scarica|prepara-export|test)\.js$/;
+// aree di test da eseguire: quelle che toccano i file cambiati, piu' le collegate (dipendenze incrociate). Un file non mappato fa eseguire tutto.
+function areeDaProvare(){
+  if(cambiati===null)return {tutte:true,perche:motivoTutto};
+  const A=JSON.parse(fs.readFileSync(path.join(ROOT,'tests/aree.json'),'utf8')),scelte=new Set(),toccati=cambiati.filter(f=>SCOPO_GODOT.test(f));
+  for(const f of toccati){
+    if((A.tutto||[]).includes(f))return {tutte:true,perche:`${f} cambia il modo di provare: si esegue tutto`};
+    const hit=Object.entries(A.aree).filter(([,a])=>a.percorsi.some(pr=>f===pr||(pr.endsWith('/')&&f.startsWith(pr))));
+    if(!hit.length)return {tutte:true,perche:`${f} non e' in nessuna area di tests/aree.json: si esegue tutto`};
+    hit.forEach(([n])=>scelte.add(n));
+  }
+  let cambio=true;while(cambio){cambio=false;for(const n of [...scelte])for(const c of A.aree[n].collegate||[])if(!scelte.has(c)){scelte.add(c);cambio=true;}}
+  return {tutte:false,aree:[...scelte],perche:`aree toccate: ${[...scelte].join(', ')}`};
+}
+if(!fs.existsSync(path.join(ROOT,'project.godot')))salta('Godot','il progetto Godot non esiste ancora');
+else if(cambiati!==null&&!cambiati.some(f=>SCOPO_GODOT.test(f)))salta('Godot','nessun file del progetto Godot e\' cambiato');
+else{
+  const sc=areeDaProvare();
+  if(esegui('Godot: controlli statici',sc.perche,process.execPath,['tools/controlli.js'],ROOT)){
+    const godot=require('./godot-scarica').trova();
+    if(!godot){riepilogo.push(['Godot: test','NON eseguita: Godot non trovato. Esegui «node tools/godot-scarica.js» (o imposta GODOT_BIN)']);fallito=true;}
+    else{
+      console.log(`\n### Godot: importazione  (${godot})`);
+      const imp=spawnSync(godot,['--headless','--path','.','--import'],{cwd:ROOT,encoding:'utf8'});   // l'uscita si mostra solo se fallisce: e' lunga e non serve
+      if(imp.status!==0){console.log((imp.stdout||'')+(imp.stderr||''));fallito=true;riepilogo.push(['Godot: importazione',`FALLITA (codice ${imp.status})`]);}
+      else{
+        riepilogo.push(['Godot: importazione','eseguita: superata']);
+        fs.mkdirSync(path.join(ROOT,'test-results'),{recursive:true});
+        esegui('Godot: test',sc.perche,godot,['--headless','--path','.','--script','res://tests/esegui.gd','--',`--livello=${livello}`,...(sc.tutte?[]:[`--area=${sc.aree.join(',')}`]),'--junit=test-results/godot.xml'],ROOT);
+      }
+    }
+  }
+}
 
 console.log('\n=== Riepilogo ===');
 for(const [a,s] of riepilogo)console.log(`  ${a}: ${s}`);

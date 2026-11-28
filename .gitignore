@@ -32,3 +32,6 @@ export_credentials.cfg
 service-account*.json
 google-services.json
 GoogleService-Info.plist
+
+# informazioni sulla build, scritte dalla pipeline (app/build.gd): mai nel repository
+/build_info.json
