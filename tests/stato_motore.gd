@@ -41,7 +41,8 @@ static func carica(rif: Dictionary) -> MatchSim:
 		var p: GiocatoreSim = GiocatoreSim.new()
 		reg["sq.%d" % i] = p
 		sim.sq.append(p)
-	sim.t = [[], []]
+	sim.t[0].clear()
+	sim.t[1].clear()   # i sistemi tengono un riferimento a sim.t: si svuota, non si sostituisce
 	for i in (rif["t1"] as Array).size():
 		var q: GiocatoreSim = GiocatoreSim.new()
 		reg["t1.%d" % i] = q
@@ -83,6 +84,27 @@ static func _riempi(obj: Object, d: Dictionary, reg: Dictionary, errori: Array[S
 		obj.set(nome, v)
 
 
+## La copia del clone (G.dec[squadra]): in JavaScript eredita dal giocatore vero (Object.create) e ha propri solo alcuni campi.
+const CLONE_PROPRI: Array[String] = ["fake", "o", "x", "y", "vx", "vy", "mark", "fl", "fl_d", "cmd", "dv", "cfx", "arm_t", "m", "st", "spr", "_brk", "cs", "tx", "ty", "r_t", "md", "fool", "ice", "shade", "wolf", "hero", "s"]
+
+
+static func _clone_da(d: Dictionary, errori: Array[String]) -> GiocatoreSim:
+	var c: GiocatoreSim = GiocatoreSim.new()
+	var vero: GiocatoreSim = d["o"]
+	for pr in vero.get_property_list():
+		if (int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0:
+			c.set(pr["name"], vero.get(pr["name"]))
+	for k in d:
+		if not (str(k) in c):
+			errori.append("campo del clone sconosciuto %s" % str(k))
+			continue
+		var v: Variant = d[k]
+		if typeof(c.get(str(k))) == TYPE_INT and (v is float or v is int):
+			v = int(v)
+		c.set(str(k), v)
+	return c
+
+
 static func _risolvi(v: Variant, reg: Dictionary, errori: Array[String], percorso: String) -> Variant:
 	if v is int or v is float:
 		return float(v)   # in JavaScript ogni numero e' un decimale: niente divisioni tra interi per sbaglio
@@ -97,10 +119,17 @@ static func _risolvi(v: Variant, reg: Dictionary, errori: Array[String], percors
 				errori.append("riferimento %s mancante (%s)" % [v["$"], percorso])
 				return null
 			return reg[v["$"]]
+		if v.size() == 1 and v.has("$map"):
+			var mappa: Dictionary = {}
+			for coppia in v["$map"]:
+				mappa[_risolvi(coppia[0], reg, errori, percorso)] = _risolvi(coppia[1], reg, errori, percorso + ".map")
+			return mappa
 		var o: Dictionary = {}
 		for k in v:
 			var chiave: Variant = int(k) if (k as String).is_valid_int() else snake(k)
 			o[chiave] = _risolvi(v[k], reg, errori, percorso + "." + str(k))
+		if o.get("fake") == true and o.get("o") is GiocatoreSim:
+			return _clone_da(o, errori)   # la copia del clone dei superpoteri: un giocatore che eredita dal vero
 		return o
 	return v
 
@@ -149,6 +178,15 @@ static func _valore(v: Variant, ctx: Dictionary, prof: int, radice: bool) -> Var
 		var id: int = (v as Object).get_instance_id()
 		if (ctx["nomi"] as Dictionary).has(id):
 			return {"$": ctx["nomi"][id]}
+		if v is GiocatoreSim and v.fake == true:
+			var cd: Dictionary = {}
+			for nome in CLONE_PROPRI:
+				if (nome == "wolf" or nome == "hero" or nome == "s") and v.wolf != true:
+					continue
+				var val: Variant = _valore(v.get(nome), ctx, 1, false)
+				if val != null:
+					cd[nome] = val
+			return cd
 		push_error("oggetto non previsto nello stato: %s" % str(v))
 		return null
 	if v is Array:
@@ -161,6 +199,11 @@ static func _valore(v: Variant, ctx: Dictionary, prof: int, radice: bool) -> Var
 			for i in (ctx["voci"] as Array).size():
 				if is_same(v, ctx["voci"][i]):
 					return {"$": "o.%d" % i}
+		if v.size() > 0 and (v.keys()[0] is Object):
+			var coppie: Array = []
+			for k in v:
+				coppie.append([_valore(k, ctx, prof + 1, false), _valore(v[k], ctx, prof + 1, false)])
+			return {"$map": coppie}
 		var o: Dictionary = {}
 		for k in v:
 			var x: Variant = _valore(v[k], ctx, prof + 1, false)
@@ -201,6 +244,12 @@ static func canonico(x: Variant) -> String:
 	if x is Dictionary:
 		if x.size() == 1 and x.has("$"):
 			return "@" + str(x["$"])
+		if x.size() == 1 and x.has("$map"):
+			var ms: Array = []
+			for c in x["$map"]:
+				ms.append(canonico(c[0]) + ">" + canonico(c[1]))
+			ms.sort()
+			return "M[" + ",".join(PackedStringArray(ms)) + "]"
 		var chiavi: Array = []
 		for k in x:
 			if x[k] != null:

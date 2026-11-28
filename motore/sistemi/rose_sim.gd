@@ -1,0 +1,101 @@
+class_name RoseSim
+extends SistemaSim
+## Rose in partita: i 7 in campo, la rosa avversaria (OPP), la forma del giorno, gli infortuni, le due linee. PWA: 12-allenamenti-rose.js (parte che serve in partita) e 21-due-linee.js.
+## Le voci della rosa avversaria (s.opp["list"]) sono Dictionary {n, full, f, r, age, tl, tf, tv, s, trait, st...}; le linee (s.opp["ln"]) {lo, ld, dbl}.
+
+const INJ_K: float = 0.045
+const COND_PEN: float = 0.04   # forza persa per ogni punto di condizione che manca (100 = in piena forma)
+const DBL_PEN: float = 7.0     # chi gioca in attacco e in difesa non riposa mai tra una meta e l'altra e rende questi punti in meno (in entrambe le linee)
+
+
+## PWA: ovrX(x). Overall (con decimali) nel ruolo migliore, per un giocatore in campo o per una voce di rosa.
+func ovr_x(x: Variant) -> float:
+	if x is GiocatoreSim:
+		return Overall.ovr_x({"s": x.s, "role": x.role})
+	return Overall.ovr_x(x)
+
+
+## PWA: mean9(o). La forza di un giocatore = Overall nel suo ruolo.
+func mean9(o: Variant) -> float:
+	return ovr_x(o)
+
+
+func _in(lista: Array, o: Variant) -> bool:
+	for x in lista:
+		if is_same(x, o):
+			return true
+	return false
+
+
+## PWA: loadOpp(p,o,sub). Mette in campo (al posto di p) la voce o della rosa avversaria; sub: entra a partita in corso (pavimento, energia).
+func load_opp(p: GiocatoreSim, o: Dictionary, sub: bool) -> void:
+	var full: String = o["full"] if (o.get("full") != null and o["full"] != "") else o["n"]
+	p.name = o["n"]
+	p.look = Aspetto.make_look(full, bool(o.get("f", false)))
+	p.age = o["age"]
+	p.role = o["r"]
+	p.tl = o["tl"]
+	p.tf = o["tf"]
+	p.tv = o["tv"]
+	p.tal = Js.arrotonda((o["tl"] + o["tf"] + o["tv"]) / 3.0)
+	p.ro = o
+	p.tratto = o["trait"] if o.has("trait") else Tratti.trait_for(full, o["s"], o["r"])
+	var dp: float = 0.0
+	var ln: Variant = s.opp.get("ln")
+	if sub and ln != null and _in(ln["dbl"], o):
+		dp = DBL_PEN   # in entrambe le linee (21-due-linee.js): non riposa mai
+	for k in Campo.KEYS:
+		if sub:
+			p.s[k] = Pavimento.flow_floor(k, clampf(o["s"][k] + g.opp_plus - dp, 1.0, 99.0))   # chi entra a partita in corso: anche lui con il pavimento (28-pavimento.js)
+		else:
+			p.s[k] = o["s"][k]
+	if sub:
+		p.b = p.s.duplicate()
+		p.st = o["st"] if o.get("st") != null else 100.0
+		p.run = 0.0
+		p.miss = 0.0
+		p.hot = false
+		p.cold = false
+
+
+## PWA: setLineup(ids). Formazione: 7 giocatori in campo (prima gli handler), gli altri in panchina.
+func set_lineup(ids: Array) -> void:
+	var l: Array = []
+	for id in ids:
+		l.append(s.sq[int(id)])
+	l = Js.ordina_stabile(l, func(a: GiocatoreSim, b: GiocatoreSim) -> float:
+		var df: float = (0.0 if a.role == "H" else 1.0) - (0.0 if b.role == "H" else 1.0)
+		return df if df != 0.0 else float(a.id - b.id))
+	t[0] = l
+	for i in l.size():
+		l[i].t = 0
+		l[i].i = i
+		l[i].slot = i
+
+
+## PWA: checkInjuries(). A fine meta chi e' in campo ed e' stanco (energia sotto 50) rischia; stop di 1-3 partite (ogni tanto 5-8, di piu' dopo i 32 anni).
+func check_injuries() -> Array:
+	var out: Array = []
+	for p in t[0]:
+		var cd: float = p.cond   # rischio: energia finita in partita (di piu' se la condizione e' bassa) e la fatica accumulata
+		var f: float = (clampf((50.0 - p.st) / 50.0, 0.0, 1.0) * (1.0 + clampf((60.0 - cd) / 60.0, 0.0, 1.0)) + 0.25 * clampf((40.0 - cd) / 40.0, 0.0, 1.0)) * g.inj_k
+		if f > 0.0 and s.rng.prossimo() < INJ_K * f:
+			if s.rng.prossimo() < 0.1 + (0.07 if p.age >= 32.0 else 0.0):
+				p.inj = 5.0 + floorf(s.rng.prossimo() * 4.0)
+			else:
+				p.inj = 1.0 + floorf(s.rng.prossimo() * 3.0)
+			p.inj_new = true
+			out.append(p)
+	g.injured = out
+	return out
+
+
+## PWA: oppLine(rec). A ogni meta entra la linea giusta: se ricevi tu, l'avversario difende.
+func opp_line(rec: int) -> void:
+	var ln: Variant = s.opp.get("ln")
+	if ln == null:
+		return
+	var want: Array = ln["ld"] if rec == 0 else ln["lo"]
+	for i in mini(7, want.size()):
+		if not is_same(t[1][i].ro, want[i]):
+			load_opp(t[1][i], want[i], true)

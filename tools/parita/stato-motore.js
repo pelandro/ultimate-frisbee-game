@@ -27,6 +27,7 @@ function albero(x,m,prof=0){
   if(typeof x==='function')throw new Error('funzione nello stato');
   if(m.has(x)&&prof>0)return {$:m.get(x)};
   if(x instanceof Set)return {$set:[...x].map(v=>albero(v,m,prof+1))};
+  if(x instanceof Map)return x.size===0?{}:{$map:[...x].map(([k,v])=>[albero(k,m,prof+1),albero(v,m,prof+1)])};   // mappa con i giocatori come chiavi (per esempio f.lnm)
   if(Array.isArray(x))return x.map(v=>albero(v,m,prof+1));
   const o={};
   for(const k of Object.keys(x)){const v=x[k];if(v===undefined)continue;o[k]=albero(v,m,prof+1);}
@@ -56,6 +57,7 @@ function canonico(x){
   if(Array.isArray(x))return '['+x.map(canonico).join(',')+']';
   if(x.$!==undefined&&Object.keys(x).length===1)return '@'+x.$;
   if(x.$set)return 'S['+x.$set.map(canonico).sort().join(',')+']';
+  if(x.$map)return 'M['+x.$map.map(([k,v])=>canonico(k)+'>'+canonico(v)).sort().join(',')+']';
   const ks=Object.keys(x).filter(k=>x[k]!==null&&x[k]!==undefined).map(k=>[nomeCampo(k),k]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
   return '{'+ks.map(([n,k])=>n+'='+canonico(x[k])).join(',')+'}';
 }

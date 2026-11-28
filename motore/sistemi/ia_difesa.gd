@@ -1,0 +1,430 @@
+class_name IaDifesa
+extends SistemaSim
+## IA della difesa (marcatura a uomo, zona, aiuti, adattamento allo schema), difesa giocabile, separazione dei giocatori e campo di allenamento.
+## PWA: 05-ia-difesa.js e 06-campo-allenamento.js.
+
+const FIELD_L: float = Campo.FIELD_L
+const FIELD_W: float = Campo.FIELD_W
+const EZ: float = Campo.EZ
+const MID: float = Campo.MID
+const MIN_DEF: float = 7.5
+# ADATTAMENTO ALLO SCHEMA: piu' possessi di fila una squadra attacca con lo stesso schema (g.rep), meglio la difesa avversaria lo legge e piu' e' difficile smarcarsi.
+const FIT_TIGHT: float = 0.5   # peso dei controgiochi (SCH_FIT) su marcatura, anticipo, intercetti e reazione
+const FIT_LEAD: float = 0.8
+const FIT_LANE: float = 1.5
+const FIT_REACT: float = 0.4
+const ADAPT_STEP: float = 1.0 / 3.0
+const ADAPT_MY: float = 0.7
+const ADAPT_TIGHT: float = 0.65
+const ADAPT_LEAD: float = 1.3
+const ADAPT_CUT: float = 0.6
+const ADAPT_REACT: float = 0.5
+const ADAPT_LANE: float = 2.2
+# contro il taglio lungo: da quale velocita' verso la meta (m/s) il difensore lo tratta come uno scatto in profondita', quanto si tiene dalla parte della meta (m) e quanto e' rapido il filtro
+const DEEP_RUN: float = 4.0
+const DEEP_CUSH: float = 1.6
+const DEEP_FILT: float = 9.0
+const HELP_GS: float = 1.0   # metri dalla parte della meta che tiene chi aiuta
+
+
+## PWA: zoneAssign(). Assegna a ogni difensore (tranne il marcatore) un posto della zona, a coppie in ordine di distanza.
+func zone_assign() -> void:
+	var pp: int = g.poss
+	var d_t: Array = t[1 - pp]
+	var d: float = dir_of(pp)
+	var pairs: Array = []
+	var k: int = 0
+	for sl in SchemiDati.ZSLOTS:
+		var sx: float = g.ref["x"] + d * sl[0]
+		var sy: float = g.ref["y"] + sl[1]
+		for q in d_t:
+			if q != g.marker:
+				pairs.append([MathJs.hypot(q.x - sx, q.y - sy), q, k])
+		k += 1
+	pairs = Js.ordina_stabile(pairs, func(u: Array, v: Array) -> float: return u[0] - v[0])
+	var uq: Dictionary = {}
+	var uk: Dictionary = {}
+	for e in pairs:
+		if uq.has(e[1]) or uk.has(e[2]):
+			continue
+		uq[e[1]] = true
+		uk[e[2]] = true
+		e[1].zs = float(e[2])
+
+
+## PWA: autoCtrl(). Sceglie il difensore che guidi (difesa manuale).
+func auto_ctrl() -> void:
+	if g.auto or g.poss != 1 or not s.defman():
+		g.ctrl = null
+		return
+	var f: Variant = g.flight
+	if f != null:
+		if g.sprint != null and g.sprint["p"].t == 0:
+			g.ctrl = g.sprint["p"]
+		else:
+			var l: Array = Js.ordina_stabile(t[0], func(a: GiocatoreSim, b: GiocatoreSim) -> float: return a._t - b._t)
+			g.ctrl = l[0]
+		return
+	var h: GiocatoreSim = g.holder
+	if h == null:
+		return
+	var b: GiocatoreSim = null
+	var bd: float = 1e9
+	for q in t[0]:
+		if q == g.marker:
+			continue
+		var dd: float = MathJs.hypot(q.x - h.x, q.y - h.y)
+		if dd < bd:
+			bd = dd
+			b = q
+	g.ctrl = b
+
+
+## PWA: cycleCtrl(). Passa al difensore successivo, dal piu' vicino al disco (o al punto d'arrivo) in poi.
+func cycle_ctrl() -> void:
+	if g.poss != 1 or g.auto or not s.defman():
+		return
+	var f: Variant = g.flight
+	var o: Variant = {"x": f["tx"], "y": f["ty"]} if f != null else (g.holder if g.holder != null else g.ref)
+	var lst: Array = Js.ordina_stabile(t[0], func(a: GiocatoreSim, b: GiocatoreSim) -> float: return MathJs.hypot(a.x - o.x, a.y - o.y) - MathJs.hypot(b.x - o.x, b.y - o.y))
+	g.ctrl = lst[(lst.find(g.ctrl) + 1) % lst.size()]
+	g.ctrl_by = true
+
+
+## PWA: adaptOf(P). Quanto la difesa che marca l'attacco della squadra P ha preso le misure dello schema (0..1).
+func adapt_of(pp: int) -> float:
+	if g.rep.size() <= pp:
+		return 0.0
+	var r: Dictionary = g.rep[pp]
+	if r["n"] < 2:
+		return 0.0
+	return minf(1.0, (r["n"] - 1.0) * ADAPT_STEP) * (s.punto.aik(1)["adapt"] if pp == 0 else ADAPT_MY)
+
+
+## PWA: schFit(P). Quanto la difesa che marca l'attacco della squadra P e' favorita dallo schema d'attacco contro il suo (SCH_FIT, da -1 a +1).
+func sch_fit(pp: int) -> float:
+	var a: String = g.sch["att"] if pp == 0 else g.opp["att"]
+	var d: String = g.opp["def"] if pp == 0 else g.sch["def"]
+	var r: Variant = SchemiDati.SCH_FIT.get(a)
+	if r == null:
+		return 0.0
+	return r.get(d, 0.0)
+
+
+## PWA: playRead(dTeam). A ogni ripresa, con probabilita' pari all'adattamento, i marcatori dei ricevitori previsti si mettono sulla fine del loro taglio:
+## ritorna la mappa attaccante -> punto da coprire, o null.
+func play_read(d_team: int) -> Variant:
+	var pp: int = 1 - d_team
+	var pb: Variant = g.pb[pp] if g.pb.size() > pp else null
+	if pb == null or not pb["active"]:
+		return null
+	var ak: float = adapt_of(pp)
+	if ak <= 0.0:
+		return null
+	if pb.get("read") == null:
+		pb["read"] = s.rng.prossimo() < ak
+	if not pb["read"]:
+		return null
+	var ph: Dictionary = SchemiDati.PLAYBOOK[pb["id"]]["phases"][int(pb["phase"])]
+	var m: Dictionary = {}
+	for r in ph.get("pass", []):
+		var a: Variant = pb["rp"].get(r)
+		var way: Variant = ph["go"].get(r)
+		if a == null or way == null:
+			continue
+		var w: Array = way[way.size() - 1]
+		m[a] = s.playbook.pb_pos_p(pb, pp, w)
+	return m if not m.is_empty() else null
+
+
+## PWA: markTgt(q,x,y,dt,fast). Filtro sul punto da raggiungere di un marcatore: un salto grande lo porta subito, i piccoli spostamenti lo fanno scorrere.
+func mark_tgt(q: GiocatoreSim, x: float, y: float, dt: float, fast: bool) -> Dictionary:
+	if q.mx == null or MathJs.hypot(q.mx - x, q.my - y) > 9.0 or q.mk_a != q.mark:
+		q.mx = x
+		q.my = y
+		q.mk_a = q.mark
+	else:
+		var k: float = 1.0 - MathJs.exp(-dt * (DEEP_FILT if fast else 2.6))
+		q.mx += (x - q.mx) * k
+		q.my += (y - q.my) * k
+	return {"x": q.mx, "y": q.my}
+
+
+## PWA: updateDefenders(dt). Muove i difensori: marcatore sul portatore, uomo (con anticipo, aiuti, lettura dello schema) o zona.
+func update_defenders(dt: float) -> void:
+	var pp: int = g.poss
+	var d_t: Array = t[1 - pp]
+	var a_t: Array = t[pp]
+	var d: float = dir_of(pp)
+	var hh: GiocatoreSim = g.holder
+	var sch: String = g.opp["def"] if pp == 0 else g.sch["def"]
+	if hh != null:
+		g.ref["x"] = hh.x
+		g.ref["y"] = hh.y
+	var ref: Dictionary = g.ref
+	var mk: GiocatoreSim = null
+	if hh != null:
+		if sch == "zone":
+			mk = s.mov.nearest_to(d_t, hh.x, hh.y)
+		else:
+			for q in d_t:
+				if q.mark == hh:
+					mk = q
+					break
+			if mk == null:
+				mk = s.mov.nearest_to(d_t, hh.x, hh.y)
+	g.marker = mk
+	if pp == 1 and not g.auto and s.defman():   # scelta automatica del difensore che guidi: cambia a ogni nuovo portatore e a ogni lancio
+		if g.flight != null:
+			if not is_same(g.ctrl_f, g.flight):
+				g.ctrl_f = g.flight
+				auto_ctrl()
+		elif hh != null and (g.ctrl_h != hh or g.ctrl == null or not d_t.has(g.ctrl)):
+			g.ctrl_h = hh
+			g.ctrl_by = false
+			auto_ctrl()
+	else:
+		g.ctrl = null
+		g.cdir = null
+	var hd: GiocatoreSim = hh   # i difensori (tranne il marcatore) restano a distanza dal portatore; verso il punto d'arrivo possono andare a contendere il disco
+	var cs: float = 1.0 if ref["y"] < MID else -1.0
+	if sch == "man_in":
+		cs = -cs
+	g.closed_side = cs
+	g.zone_t -= dt
+	if sch == "zone" and (g.zone_t <= 0.0 or g.zone_h != hh):
+		zone_assign()
+		g.zone_t = 1.2
+		g.zone_h = hh
+	var d_team: int = 1 - pp
+	var ai: bool = s.punto.ai_team(d_team)
+	var lv_d: Dictionary = s.punto.aik(d_team)
+	var idn: Dictionary = s.punto.id_of(d_team)
+	var ak: float = adapt_of(pp)   # ak: quanto la difesa ha preso le misure dello schema
+	var ft: float = sch_fit(pp)   # ft: quanto il suo schema contrasta quello d'attacco
+	# vicino alla propria meta non c'e' piu' profondo da proteggere: l'IA marca davanti all'uomo
+	var near_goal: bool = ((FIELD_L - EZ - hh.x if d > 0.0 else hh.x - EZ) < 16.0) if hh != null else false
+	var front: bool = g.dmode[d_team] == 1 or (ai and near_goal) or (ai and hh != null and lv_d["smart"] >= 0.6 and s.gittata.throw_max(hh) < 40.0)   # contro chi non ha il braccio per il lungo l'IA esperta marca davanti
+	# aiuti lontano dal disco: sempre con lo schema «uomo con aiuti», altrimenti quanto vuole l'identita' della squadra e il livello dell'IA
+	var pf: float = 1.0 if sch == "man_poach" else (0.45 * idn["poach"] * lv_d["poach"] if ai else 0.0)
+	var rd: Variant = play_read(d_team) if sch != "zone" else null
+	var th_r: float = s.gittata.throw_max(hh) if hh != null else 99.0   # chi non ha il braccio per arrivarci non e' una minaccia
+	var deep_a: GiocatoreSim = null
+	if hh != null:
+		var bf: float = -1e9
+		for a in a_t:
+			if a == hh:
+				continue
+			var fw: float = (a.x - hh.x) * d
+			if fw > bf:
+				bf = fw
+				deep_a = a
+	# CAMBI DI MARCATURA: se due difensori sono messi meglio scambiandosi l'uomo, se lo scambiano
+	g.sw_t = (0.0 if g.sw_t == null else g.sw_t) - dt
+	if sch != "zone" and g.sw_t <= 0.0 and hh != null:
+		g.sw_t = 0.45
+		for i in d_t.size():
+			for j in range(i + 1, d_t.size()):
+				var a: GiocatoreSim = d_t[i]
+				var b: GiocatoreSim = d_t[j]
+				if a == mk or b == mk or a.mark == null or b.mark == null or a.fl != null or b.fl != null or (a == g.ctrl and g.cdir != null) or (b == g.ctrl and g.cdir != null):
+					continue
+				var now: float = MathJs.hypot(a.x - a.mark.x, a.y - a.mark.y) + MathJs.hypot(b.x - b.mark.x, b.y - b.mark.y)
+				var sw: float = MathJs.hypot(a.x - b.mark.x, a.y - b.mark.y) + MathJs.hypot(b.x - a.mark.x, b.y - a.mark.y)
+				if sw + 3.0 < now and s.rng.prossimo() < lv_d["sw"]:
+					var tm: GiocatoreSim = a.mark
+					a.mark = b.mark
+					b.mark = tm
+	for q in d_t:
+		q.n_t -= dt
+		if q.n_t <= 0.0:
+			var am: float = clampf(1.0 + (0.6 - q.s.vis / 100.0) * 5.0, 0.2, 3.0) * s.punto.aik(q.t)["mark"] * (0.5 if q.tratto == "lock" else 1.0) * (1.0 - ADAPT_TIGHT * ak) * (1.0 - FIT_TIGHT * ft)
+			q.nx = s.rng.intervallo(-am, am)
+			q.ny = s.rng.intervallo(-am, am)
+			q.n_t = s.rng.intervallo(0.6, 1.4)
+		if q == g.ctrl and g.cdir != null:   # lo guidi tu
+			var sp: bool = s.mov.sprinting(q)
+			var x0: float = q.x
+			var y0: float = q.y
+			s.mov.move_to(q, clampf(x0 + g.cdir["x"] * 8.0, 0.5, FIELD_L - 0.5), clampf(y0 + g.cdir["y"] * 8.0, 0.5, FIELD_W - 0.5), dt, Movimento.SPRINT_AM if sp else 1.12, Movimento.SPRINT_VM if sp else 1.0)
+			if g.primi == "def":
+				g.primi_moved += MathJs.hypot(q.x - x0, q.y - y0)
+			q.fl_d = 0.0
+			continue
+		if q.fl != null:
+			if q.fl_d > 0.0:
+				q.fl_d -= dt
+			else:
+				var sp2: bool = s.mov.sprinting(q)
+				s.mov.move_to(q, q.fl["x"], q.fl["y"], dt, (1.15 if q.boost != 0.0 else 1.0) * (Movimento.SPRINT_AM if sp2 else 1.0), (1.08 if q.boost != 0.0 else 1.0) * (Movimento.SPRINT_VM if sp2 else 1.0))
+				continue
+		if hh != null and q == mk:
+			s.mov.move_to(q, clampf(hh.x + d * 0.55, 0.0, FIELD_L), clampf(hh.y + cs * 1.0, 0.0, FIELD_W), dt, 0.85 + s.atl.ath_stat(q, "dif") / 180.0)
+			continue
+		if sch == "zone":
+			var sl: Array = SchemiDati.ZSLOTS[int(q.zs)] if int(q.zs) < SchemiDati.ZSLOTS.size() else SchemiDati.ZSLOTS[0]
+			var sx: float = clampf(ref["x"] + d * sl[0], 1.0, FIELD_L - 1.0)
+			var sy: float = clampf(ref["y"] + sl[1], 3.0, FIELD_W - 3.0)
+			var near: GiocatoreSim = null
+			var nd: float = 22.0
+			for a in a_t:
+				if a == hh:
+					continue
+				var dd: float = MathJs.hypot(a.x - sx, a.y - sy)
+				if dd < nd:
+					nd = dd
+					near = a
+			if near != null:
+				sx = lerpf(sx, near.x + d * 0.8, 0.95)
+				sy = lerpf(sy, near.y, 0.95)
+			var z0: Dictionary = s.ia_att.spread_from(q, sx + q.nx, sy + q.ny, d_t, IaAttacco.SPREAD_DR, IaAttacco.SPREAD_DK)
+			var zt: Dictionary = s.ia_att.away_from(hd, z0["x"], z0["y"], MIN_DEF) if hd != null else z0
+			s.mov.move_to(q, zt["x"], zt["y"], dt, 1.7 if (hd != null and MathJs.hypot(q.x - hd.x, q.y - hd.y) < MIN_DEF) else 1.0)
+		else:
+			var a2: GiocatoreSim = s.eroi.hero_mark_of(q)   # superpoteri: chi marca il clone a volte segue la sua copia
+			if a2 == null:
+				continue
+			var react: float = clampf(0.42 - s.atl.ath_stat(q, "dif") * 0.0034 + 0.06 + (0.6 - q.s.vis / 100.0) * 0.4, 0.08, 0.55) * (0.7 if q.tratto == "lock" else 1.0) * (1.0 + ADAPT_LEAD * ak) * (1.0 + FIT_LEAD * ft)   # piu' anticipo sul taglio
+			var px: float = a2.x + a2.vx * react + d * 0.9 + q.nx
+			var py: float = a2.y + a2.vy * react + q.ny
+			if front and hd != null:
+				var ax: float = hd.x - a2.x
+				var ay: float = hd.y - a2.y
+				var al: float = MathJs.hypot(ax, ay)
+				if al > 6.0:
+					px = a2.x + a2.vx * react + ax / al * 1.25 + q.nx
+					py = a2.y + a2.vy * react + ay / al * 1.25 + q.ny   # anticipo: tra l'uomo e il disco
+			elif a2 == deep_a and hd != null and (a2.x - hd.x) * d < th_r + 3.0:
+				px += d * 1.6   # contenimento: chi marca l'attaccante piu' avanzato tiene un passo in piu' verso la meta (copre il profondo)
+			if pf > 0.0 and hd != null and a2.cs != "cut" and a2.cmd == null and a2.fl == null:   # AIUTO: se il suo uomo e' lontano dal disco e fermo, scala verso la linea di passaggio
+				var far: float = MathJs.hypot(a2.x - hd.x, a2.y - hd.y)
+				if far > 20.0:
+					var kk: float = minf(1.0, clampf((far - 20.0) / 18.0, 0.0, 1.0) * 0.42 * pf * (1.6 if far > th_r + 4.0 else 1.0))
+					px = lerpf(px, hd.x + (a2.x - hd.x) * 0.6, kk)
+					py = lerpf(py, hd.y + (a2.y - hd.y) * 0.6, kk)
+					if (a2.x - hd.x) * d < th_r + 4.0 and (a2.x - px) * d > -HELP_GS:
+						px = a2.x + d * HELP_GS   # se il lanciatore puo' servirlo lungo, l'aiuto si sposta di lato ma resta dalla parte della meta
+			var in_rd: bool = rd != null and rd.has(a2)
+			if ak > 0.0 and hd != null and a2.cs == "cut" and not in_rd:
+				px = lerpf(px, a2.tx, ADAPT_CUT * ak)
+				py = lerpf(py, a2.ty, ADAPT_CUT * ak)   # conosce lo schema: si sposta gia' verso dove l'attaccante sta tagliando
+			if in_rd and hd != null:
+				var e: Dictionary = rd[a2]
+				var w: float = 0.45 + 0.3 * ak
+				px = lerpf(px, e["x"], w)
+				py = lerpf(py, e["y"], w)   # ha riconosciuto lo schema: si mette sulla traiettoria del taglio previsto
+			var run: bool = hd != null and not front and a2.vx * d > DEEP_RUN and (a2.x - hd.x) * d > 4.0   # scatta verso la meta davanti al disco: il difensore gli resta dalla parte della meta
+			if run:
+				px += d * DEEP_CUSH * (0.6 + 0.4 * q.s.vis / 100.0)
+			var close: bool = MathJs.hypot(q.x - a2.x, q.y - a2.y) < 8.0
+			var mt0: Dictionary = s.ia_att.away_from(hd, px, py, MIN_DEF) if hd != null else {"x": px, "y": py}
+			var mt: Dictionary = mark_tgt(q, mt0["x"], mt0["y"], dt, run)   # il punto del marcatore scorre piano (filtro), cosi' non scatta a ogni cambio dell'attaccante
+			s.mov.move_to(q, mt["x"], mt["y"], dt, 1.7 if (hd != null and MathJs.hypot(q.x - hd.x, q.y - hd.y) < MIN_DEF) else (0.85 + s.atl.ath_stat(q, "dif") / 180.0 if close else 1.0))
+	drill_park(pp, d_t)
+
+
+# ---------------------------------------------------------------- campo di allenamento (tutorial, allenamento libero, sfide)
+
+## PWA: drillEvt(kind,team,p,x). Gli eventi dell'allenamento vanno all'interfaccia (HOOKS.drill).
+func drill_evt(kind: String, team: Variant, p: Variant, x: Variant) -> void:
+	var dr: Variant = g.drill
+	if dr != null and dr.get("live", false):
+		s.ganci.emetti("drill", [kind, team, p, x])
+
+
+## PWA: drillPark(P,dT). Senza difesa (o con il solo marcatore) gli altri difensori aspettano a bordo campo.
+func drill_park(pp: int, d_t: Array) -> void:
+	var dr: Variant = g.drill
+	if dr == null or pp != 0 or dr["def"] == "on":
+		return
+	var k: int = 0
+	for q in d_t:
+		if dr["def"] == "mark" and q == g.marker:
+			continue
+		q.x = FIELD_L / 2.0 + (k - 3) * 3.0
+		q.y = FIELD_W + 6.0
+		q.vx = 0.0
+		q.vy = 0.0
+		k += 1
+	if dr["def"] == "off":
+		g.marker = null
+
+
+## PWA: drillStart(). Comincia (o ricomincia) la lezione dell'allenamento.
+func drill_start() -> void:
+	var dr: Variant = g.drill
+	if dr == null:
+		return
+	g.dir = [1.0, -1.0]
+	dr["wait"] = 0.0
+	dr["live"] = true
+	dr["done"] = false
+	for p in s.sq + t[1]:
+		p.st = 100.0
+		p.hot = false
+		p.cold = false
+		p.run = 0.0
+		p.miss = 0.0
+	if dr.get("pull", false):
+		s.schier.place_teams(1)
+		g.ready_t = 3.0
+		return   # lezione sul pull: lo tiri tu
+	var team: int = 1 if dr["side"] == "def" else 0
+	var d: float = dir_of(team)
+	var own: float = EZ if d > 0.0 else FIELD_L - EZ
+	var hx: float = own + d * (dr["x0"] if dr.get("x0") != null else 12.0)
+	s.schier.place_teams(team)
+	var atk: Array = t[team]
+	var def: Array = t[1 - team]
+	var h: GiocatoreSim = atk[0]
+	for i in atk.size():
+		var p: GiocatoreSim = atk[i]
+		p.x = hx + (d * (3.0 + i * 2.2) if i != 0 else 0.0)
+		p.y = clampf(MID + (i - 3.5) * 5.2, 3.0, FIELD_W - 3.0) if i != 0 else MID
+	for i in def.size():
+		var q: GiocatoreSim = def[i]
+		q.x = hx + d * (4.0 + i * 2.2 if i != 0 else 1.7)
+		q.y = clampf(MID + (i - 3.5) * 5.2 + 0.8, 3.0, FIELD_W - 3.0) if i != 0 else MID + 0.4
+	g.mode = "play"
+	g.puller = null
+	g.pull = null
+	g.walk = null
+	g.brick = false
+	g.open = false
+	g.poss = team
+	g.holder = h
+	g.flight = null
+	g.marker = null
+	g.stall_t = 0.0
+	g.hold_t = 0.0
+	g.hb_att = null
+	g.hb_ok = null
+	g.zone_h = null
+	g.zone_t = 0.0
+	g.call = null
+	g.disc["x"] = h.x
+	g.disc["y"] = h.y
+	g.disc["z"] = 1.0
+	s.schier.assign_marks()
+	g.pb = [null, null]
+	s.playbook.start_play(team)
+	g.think = s.punto.think_for(team, 1.2, 2.0)
+
+
+## PWA: separate(). Nessuno si sovrappone: chi e' troppo vicino viene allontanato (meno vicino al portatore).
+func separate() -> void:
+	var all: Array = t[0] + t[1]
+	for i in all.size():
+		for j in range(i + 1, all.size()):
+			var a: GiocatoreSim = all[i]
+			var b: GiocatoreSim = all[j]
+			var dx: float = b.x - a.x
+			var dy: float = b.y - a.y
+			var d: float = MathJs.hypot(dx, dy)
+			var mn: float = 0.55 if (a == g.holder or b == g.holder) else 0.95
+			if d < mn and d > 0.001:
+				var k: float = (mn - d) * 0.5 / d
+				a.x -= dx * k
+				a.y -= dy * k
+				b.x += dx * k
+				b.y += dy * k

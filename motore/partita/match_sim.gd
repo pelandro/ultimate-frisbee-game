@@ -2,7 +2,7 @@ class_name MatchSim
 extends RefCounted
 ## Una partita in corso: lo stato (G), le due squadre in campo (T), la rosa della sessione (SQ), la rosa avversaria (OPP), il generatore del caso e i ganci.
 ## Tutto cio' che nella PWA era una variabile globale vive qui: niente stato condiviso tra partite. I sistemi (movimento, IA, lanci...) sono classi
-## con un riferimento a questa e nascono man mano che si porta il motore (docs/ARCHITETTURA.md).
+## con un riferimento a questa (docs/ARCHITETTURA.md); a fine partita `chiudi()` scioglie i riferimenti.
 
 var g: StatoPartita = StatoPartita.new()   # G
 var t: Array = [[], []]                    # T: t[0] la tua squadra (stessi oggetti di sq), t[1] l'avversaria
@@ -10,3 +10,57 @@ var sq: Array = []                         # SQ: la rosa della sessione (tutti i
 var opp: Dictionary = {"list": [], "ln": null}   # OPP: voci della rosa avversaria (list) e le sue due linee (ln)
 var rng: Rng = Rng.new(0)                  # il caso della simulazione: mai randf()
 var ganci: GanciPartita = GanciPartita.new()
+
+# i sistemi (nomi come i file della PWA: docs/MAPPA-PORTING.md)
+var mov: Movimento
+var playbook: Playbook
+var schier: Schieramento
+var ia_att: IaAttacco
+var ia_def: IaDifesa
+var gittata: Gittata
+var atl: SerieAtletica
+var intesa: Intesa
+var vento: Vento
+var durata: Durata
+var poser: Poser
+var pavimento: Pavimento
+var eroi: Superpoteri
+var lanci: Lanci
+var intercetti: Intercetti
+var prese: Prese
+var ia_lanc: IaLanciatore
+var punto: Punto
+var rose: RoseSim
+
+
+func _init() -> void:
+	mov = Movimento.new(self)
+	playbook = Playbook.new(self)
+	schier = Schieramento.new(self)
+	ia_att = IaAttacco.new(self)
+	ia_def = IaDifesa.new(self)
+	gittata = Gittata.new(self)
+	atl = SerieAtletica.new(self)
+	intesa = Intesa.new(self)
+	vento = Vento.new(self)
+	durata = Durata.new(self)
+	poser = Poser.new(self)
+	pavimento = Pavimento.new(self)
+	eroi = Superpoteri.new(self)
+	lanci = Lanci.new(self)
+	intercetti = Intercetti.new(self)
+	prese = Prese.new(self)
+	ia_lanc = IaLanciatore.new(self)
+	punto = Punto.new(self)
+	rose = RoseSim.new(self)
+
+
+## PWA: defMan(). La difesa e' manuale: opzione «difesa manuale» oppure allenamento (li' la difesa e' sempre manuale).
+func defman() -> bool:
+	return g.opt.get("def") == 1 or g.drill != null or g.primi_manual == true
+
+
+## Scioglie il ciclo di riferimenti tra la partita e i suoi sistemi (da chiamare quando la partita non serve piu').
+func chiudi() -> void:
+	for sistema in [mov, playbook, schier, ia_att, ia_def, gittata, atl, intesa, vento, durata, poser, pavimento, eroi, lanci, intercetti, prese, ia_lanc, punto, rose]:
+		sistema.chiudi()
