@@ -3,7 +3,7 @@
 Obiettivo: verificare davvero che il gioco funzioni e impedire che gli aggiornamenti di tre sviluppatori producano errori o incompatibilità, **senza** test duplicati o inutilmente pesanti.
 Regole: ogni test ha uno scopo concreto; si verifica il risultato reale (non l'esistenza di una funzione); niente test tolti per andare più veloci; **un controllo saltato si dice sempre, con il motivo**; seme fisso per tutto ciò che è casuale.
 
-**Stato**: oggi sono operativi l'orchestratore `tools/test.js`, i controlli di radice e la verifica completa della PWA (`legacy-pwa/`). L'esecutore di Godot (`tests/esegui.gd`), i test di parità e le suite statistiche nascono con le tappe M2-M4; questo documento si estende con loro.
+**Stato**: operativi l'orchestratore `tools/test.js`, i controlli di radice, i test degli strumenti, la verifica completa della PWA (`legacy-pwa/`) e l'area Godot (controlli statici, importazione, esecutore `tests/esegui.gd` con 40 controlli: build, scelte di `project.godot` verificate sull'effetto, avvio della scena, prova dell'attrezzatura di test). I test di parità e le suite statistiche nascono con le tappe M3-M4.
 
 ## Comandi
 
@@ -14,6 +14,8 @@ Regole: ogni test ha uno scopo concreto; si verifica il risultato reale (non l'e
 | `npm run test:completo` | tutte le aree, senza guardare i file cambiati |
 | `npm run controlli` | solo i controlli di radice (meno di un secondo) |
 | `node tools/test.js --ref <rif>` | confronta con un altro riferimento invece di `origin/main` |
+| `node tools/test.js --solo=godot` | solo le aree elencate (radice, strumenti, pwa, godot), senza guardare i file cambiati: lo usa la CI |
+| `node tools/controlli.js` | solo i controlli statici di Godot (meno di un secondo, senza avviare Godot) |
 | `cd legacy-pwa && npm test` / `npm run test:rapido` | solo la PWA |
 
 A fine corsa `npm test` stampa un riepilogo: per ogni area «eseguita: superata / FALLITA» oppure «saltata: motivo».
@@ -24,7 +26,8 @@ A fine corsa `npm test` stampa un riepilogo: per ogni area «eseguita: superata 
 |---|---|---|
 | Radice | sempre | struttura (PWA in `legacy-pwa/`, `.gdignore`), controllo `verifica` presente, nessun segno di conflitto, nessuna chiave privata né file di firma, a capo finale |
 | PWA | se cambia `legacy-pwa/` | `legacy-pwa/tools/test.js`: controlli statici, stemmi, salvataggi, motore (137 controlli, seme fisso), prova nel browser (43 percorsi), impaginazione (175 schermate su 7 risoluzioni), Overall, ritratti; su GitHub anche i punti fissi del bilanciamento quando servono |
-| Godot | se cambia il progetto (dalla tappa M2) | `tests/esegui.gd` con `GODOT_BIN` (o `godot` nel PATH) |
+| Strumenti | se cambiano `tools/prepara-export.js`, `build-info.js`, `note-distribuzione.js`, `android-sdk.js` o `export_presets.cfg` | `tools/test-strumenti.js` (29 controlli): inserimento di identificativi e numero di build nei preset, validazione dei valori, identità della build, note per i tester |
+| Godot | se cambia il progetto | `tools/controlli.js` (livelli del codice, API vietate nel motore, `.uid`, riferimenti rotti, JSON, `tests/aree.json`, preset senza segreti), importazione (`godot --headless --import`) e `tests/esegui.gd` con le sole aree toccate (`tests/aree.json`; un file non mappato fa eseguire tutto); rapporto JUnit in `test-results/godot.xml` |
 
 ## Livelli
 

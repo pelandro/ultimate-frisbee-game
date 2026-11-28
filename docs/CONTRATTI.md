@@ -59,10 +59,13 @@ Indice: [Repository e CI](#repository-e-ci) · [Motore e stato](#motore-e-stato)
 - Le azioni importanti o irreversibili passano dalla finestra di conferma, mai da dialoghi di sistema.
 - Tutto il testo visibile passa da `Testi.prepara()`; una scritta nuova entra anche nei dizionari delle lingue; la moneta non si scrive a mano.
 - Tono e parole fisse dei testi: `legacy-pwa/docs/STILE-TESTI.md`. Guida, tutorial, Primi passi e `docs/CHANGELOG.md` si aggiornano con la modifica.
-- `project.godot` (autoload, mappa degli input) ed `export_presets.cfg` sono contratti: una modifica si annuncia e `npm run confronto` la segnala.
+- `project.godot` (autoload, mappa degli input, finestra, renderer, orientamento: le prova `tests/unita/test_progetto.gd`) ed `export_presets.cfg` sono contratti: una modifica si annuncia e `npm run confronto` la segnala.
 
 ## Build e segreti
 
 - Il repository è **pubblico**: mai keystore, certificati, profili di provisioning, chiavi di servizio, password, email, salvataggi personali. Stanno nei Secret di GitHub; `tools/controlli-radice.js` cerca i file di firma e le chiavi private.
+- **Una sola versione di Godot**, in `.godot-version` (solo stabili): la usano strumenti e CI; cambiarla è una pull request a parte con la suite completa. `tools/godot-scarica.js` scarica sempre quella, verificando l'impronta.
+- `export_presets.cfg` contiene solo le opzioni scelte, **senza segreti né identificativi del proprietario**: li inserisce la CI in una copia (`tools/prepara-export.js`: `APP_ID_ANDROID`, `APP_BUNDLE_ID_IOS`, `APPLE_TEAM_ID`, `NUMERO_BUILD`). Un'opzione scritta male Godot la ignora in silenzio: i nomi vanno verificati contro il sorgente della versione fissata. `tools/controlli.js` cerca segreti e percorsi personali.
+- Le licenze dell'SDK Android e l'accettazione di accordi di terzi non si automatizzano: le accetta una persona.
 - Versioni separate: versione del gioco (`project.godot`), version code Android e build number iOS (calcolati in CI dal numero di commit di `main`), `SALVATAGGIO_V`, `DATI_V`. Ogni build porta versione, commit, ramo, data, piattaforma e tipo in `build_info.json`.
 - Una distribuzione ai tester è sempre esplicita (avvio manuale) e non finge un esito: se manca una credenziale il workflow dice quale.

@@ -1,6 +1,6 @@
 # Architettura
 
-**Stato: progetto approvato, realizzato a partire dalla tappa M2.** Questo documento è la mappa a cui il codice deve somigliare; quando il codice nasce lo si aggiorna con i nomi veri.
+**Stato: progetto approvato. La tappa M2 ha creato lo scheletro (`app/`, `assets/`, `tests/`, preset di esportazione); i livelli `nucleo/`, `motore/`, `dominio/`, `dati/`, `servizi/`, `grafica/`, `interfaccia/` nascono dalla tappa M3, quando serve il primo file.** Questo documento è la mappa a cui il codice deve somigliare; quando il codice nasce lo si aggiorna con i nomi veri.
 Il ragionamento dietro ogni scelta (alternative, compromessi) è in `docs/PIANO-MIGRAZIONE-GODOT.md`, sezioni 3-5. La mappa della PWA da cui si porta è in `legacy-pwa/docs/ARCHITETTURA.md`.
 
 ## Scelte di base
@@ -33,7 +33,7 @@ interfaccia/  →  app/  →  servizi/  →  dominio/  →  motore/  →  nucleo
 | `interfaccia/` | tema, componenti, schermate, finestre, HUD | chiama `app/` e `dominio/` dai metodi pubblici |
 | `app/` | avvio, navigazione, layout, sessioni (carriera, partita veloce, UT), ciclo principale, input | unico punto che collega le parti |
 
-`tools/controlli.js` (tappa M2) verifica queste regole: nomi vietati per cartella, nessun riferimento verso l'alto.
+`tools/controlli.js` verifica queste regole: nomi vietati per cartella, nessun riferimento verso l'alto.
 
 ## Stato senza variabili globali
 

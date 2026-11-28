@@ -23,7 +23,7 @@ const text=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
     if(!fs.existsSync(path.join(ROOT,p)))e.push(`manca ${p}: la PWA va conservata intera in legacy-pwa/`);
   for(const d of ['legacy-pwa','tools','docs'])
     if(!fs.existsSync(path.join(ROOT,d,'.gdignore')))e.push(`manca ${d}/.gdignore: Godot proverebbe a importare i file di ${d}/`);
-  for(const p of ['CLAUDE.md','README.md','docs/PIANO-MIGRAZIONE-GODOT.md'])
+  for(const p of ['CLAUDE.md','README.md','docs/PIANO-MIGRAZIONE-GODOT.md','docs/CONFIGURAZIONE-AMBIENTE.md','docs/BUILD-ANDROID.md','docs/BUILD-IOS.md','docs/FIREBASE-APP-DISTRIBUTION.md'])
     if(!fs.existsSync(path.join(ROOT,p)))e.push(`manca ${p}`);
   if(fs.existsSync(path.join(ROOT,'legacy-pwa/.github')))e.push('legacy-pwa/.github non deve esistere: GitHub legge i workflow solo da .github/workflows/ nella radice');
   check('Struttura del repository (PWA in legacy-pwa/, .gdignore, documenti principali)',e);
@@ -38,8 +38,8 @@ const text=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
     if(!/^  verifica:\s*$/m.test(t))e.push(`${f}: manca il lavoro «verifica», il controllo richiesto dalla protezione di main`);
     if(/^  verifica:\s*\n(?:    [^\n]*\n)*?    name:/m.test(t))e.push(`${f}: il lavoro «verifica» non deve avere un «name:» diverso dal suo identificativo`);
   }
-  if(!fs.existsSync(path.join(ROOT,'.github/workflows/pwa-pages.yml')))e.push('manca .github/workflows/pwa-pages.yml (pubblicazione della PWA)');
-  check('Controllo obbligatorio «verifica» e pubblicazione della PWA',e);
+  for(const w of ['pwa-pages','android','ios','distribuzione'])if(!fs.existsSync(path.join(ROOT,`.github/workflows/${w}.yml`)))e.push(`manca .github/workflows/${w}.yml`);
+  check('Controllo obbligatorio «verifica» e workflow di pubblicazione, build e distribuzione',e);
 }
 // 3) segni di conflitto Git rimasti nei file
 {

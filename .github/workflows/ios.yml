@@ -1,0 +1,189 @@
+name: Build iOS
+# Costruisce l'app iOS su un computer macOS di GitHub (iOS si compila solo con macOS e Xcode).
+#   senza firma (predefinito)  Godot esporta il progetto Xcode e xcodebuild lo compila SENZA firma: verifica che l'app compili. Non produce un IPA installabile.
+#                              Se mancano APP_BUNDLE_ID_IOS o APPLE_TEAM_ID usa valori SEGNAPOSTO (tools/prepara-export.js): vanno bene solo per questa verifica.
+#   con firma (firma: true)    importa certificato e profilo di provisioning AD HOC dai Secret, fa produrre a Godot l'IPA firmato e lo conserva come artefatto.
+#                              Se manca un valore il workflow si ferma e scrive ESATTAMENTE cosa manca: non finge mai di aver firmato.
+# Un IPA ad hoc si installa solo sui dispositivi i cui UDID sono nel profilo (docs/BUILD-IOS.md, «Aggiungere un tester»).
+# Sulle pull request parte solo se cambiano esportazione, progetto o strumenti di build.
+# STATO: scritto secondo la documentazione di Godot 4.7 e di Apple, ma NON ancora eseguito (serve un account Apple e il primo avvio su GitHub): vedi docs/BUILD-IOS.md.
+on:
+  workflow_dispatch:
+    inputs:
+      firma:
+        description: "Firma e produci l'IPA (servono certificato e profilo nei Secret). Spento: solo verifica di compilazione senza firma"
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      firma:
+        type: boolean
+        default: false
+    outputs:
+      artefatto:
+        description: Nome dell'artefatto con l'IPA
+        value: ${{ jobs.ios.outputs.artefatto }}
+      file:
+        description: Nome del file IPA
+        value: ${{ jobs.ios.outputs.file }}
+      build:
+        description: Numero di build
+        value: ${{ jobs.ios.outputs.build }}
+  pull_request:
+    paths:
+      - export_presets.cfg
+      - project.godot
+      - .godot-version
+      - tools/godot-scarica.js
+      - tools/prepara-export.js
+      - tools/build-info.js
+      - .github/workflows/ios.yml
+concurrency:
+  group: ios-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  ios:
+    name: iOS
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      FIRMA: ${{ inputs.firma && 'si' || 'no' }}
+    outputs:
+      artefatto: ${{ steps.esito.outputs.artefatto }}
+      file: ${{ steps.esito.outputs.file }}
+      build: ${{ steps.esito.outputs.build }}
+    steps:
+      - name: Credenziali e valori necessari per la firma
+        if: env.FIRMA == 'si'
+        env:
+          CERT: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          CERT_PASS: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          PROFILO: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          BUNDLE: ${{ vars.APP_BUNDLE_ID_IOS }}
+          TEAM: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          mancano=""
+          [ -z "$CERT" ] && mancano="$mancano IOS_CERTIFICATE_P12_BASE64 (secret)"
+          [ -z "$CERT_PASS" ] && mancano="$mancano IOS_CERTIFICATE_PASSWORD (secret)"
+          [ -z "$PROFILO" ] && mancano="$mancano IOS_PROVISIONING_PROFILE_BASE64 (secret)"
+          [ -z "$BUNDLE" ] && mancano="$mancano APP_BUNDLE_ID_IOS (variabile)"
+          [ -z "$TEAM" ] && mancano="$mancano APPLE_TEAM_ID (variabile)"
+          if [ -n "$mancano" ]; then
+            echo "::error::Firma iOS non eseguita. Mancano:$mancano. Come ottenerli: docs/BUILD-IOS.md"
+            { echo "### Build iOS firmata non eseguita"; echo; echo "Mancano:$mancano"; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # il numero di build e' il numero di commit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Godot e modelli di esportazione in cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pixel-ultimate
+            ~/Library/Application Support/Godot/export_templates
+          key: godot-ios-${{ runner.os }}-${{ hashFiles('.godot-version') }}
+      - name: Godot e modelli iOS (impronte SHA-512 verificate)
+        run: node tools/godot-scarica.js --modelli --solo ios
+      - name: Certificato e profilo di provisioning (solo con firma)
+        if: env.FIRMA == 'si'
+        env:
+          CERT: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          CERT_PASS: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          PROFILO: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IDENTITA: ${{ vars.IOS_IDENTITA_FIRMA }}
+        run: |
+          # il portachiavi e' temporaneo e si cancella a fine lavoro (passo «Pulizia»)
+          KEYCHAIN="$RUNNER_TEMP/build.keychain-db"; KPASS="$(uuidgen)"
+          echo "::add-mask::$KPASS"
+          echo "$CERT" | base64 --decode > "$RUNNER_TEMP/certificato.p12"
+          security create-keychain -p "$KPASS" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KPASS" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/certificato.p12" -P "$CERT_PASS" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KPASS" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
+          echo "KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+          echo "$PROFILO" | base64 --decode > "$RUNNER_TEMP/profilo.mobileprovision"
+          security cms -D -i "$RUNNER_TEMP/profilo.mobileprovision" > "$RUNNER_TEMP/profilo.plist"
+          UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" "$RUNNER_TEMP/profilo.plist")
+          NOME=$(/usr/libexec/PlistBuddy -c "Print Name" "$RUNNER_TEMP/profilo.plist")
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$RUNNER_TEMP/profilo.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
+          echo "IOS_PROFILO=$NOME" >> "$GITHUB_ENV"
+          echo "IOS_IDENTITA_FIRMA=${IDENTITA:-Apple Distribution}" >> "$GITHUB_ENV"
+          echo "Profilo: $NOME ($UUID)"
+          security find-identity -v -p codesigning "$KEYCHAIN"
+      - name: Preset di esportazione e identità della build
+        env:
+          APP_BUNDLE_ID_IOS: ${{ vars.APP_BUNDLE_ID_IOS }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          CI: "true"
+        run: |
+          NUMERO_BUILD=$(git rev-list --count HEAD)
+          echo "NUMERO_BUILD=$NUMERO_BUILD" >> "$GITHUB_ENV"
+          if [ "$FIRMA" = "si" ]; then
+            NUMERO_BUILD=$NUMERO_BUILD node tools/prepara-export.js --piattaforma ios --tipo release --firma
+            node tools/build-info.js --piattaforma iOS --tipo release
+          else
+            NUMERO_BUILD=$NUMERO_BUILD node tools/prepara-export.js --piattaforma ios --tipo release --solo-progetto
+            node tools/build-info.js --piattaforma iOS --tipo release
+          fi
+      - name: Importazione ed esportazione con Godot
+        run: |
+          GODOT=$(node tools/godot-scarica.js)
+          mkdir -p build/ios
+          "$GODOT" --headless --path . --import
+          "$GODOT" --headless --path . --export-release "iOS" build/ios/PixelUltimate.ipa
+      - name: Compilazione senza firma (verifica)
+        if: env.FIRMA == 'no'
+        run: |
+          test -d build/ios/PixelUltimate.xcodeproj || { echo "::error::Godot non ha esportato il progetto Xcode"; find build/ios | head -30; exit 1; }
+          xcodebuild -list -project build/ios/PixelUltimate.xcodeproj
+          xcodebuild -project build/ios/PixelUltimate.xcodeproj -scheme PixelUltimate -configuration Release \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build | tail -30
+          { echo "### iOS: il progetto Xcode compila senza firma"; echo; echo "Non e' un IPA installabile: per quello serve una build firmata (docs/BUILD-IOS.md)."; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Controllo dell'IPA (solo con firma)
+        if: env.FIRMA == 'si'
+        run: |
+          test -s build/ios/PixelUltimate.ipa || { echo "::error::Godot non ha prodotto l'IPA"; exit 1; }
+          unzip -p build/ios/PixelUltimate.ipa 'Payload/*.app/Info.plist' > "$RUNNER_TEMP/Info.plist"
+          plutil -p "$RUNNER_TEMP/Info.plist" | grep -E "CFBundleIdentifier|CFBundleVersion|CFBundleShortVersionString|UISupportedInterfaceOrientations"
+          VERSIONE=$(node -e "console.log(require('./tools/build-info').versioneProgetto())")
+          cp build/ios/PixelUltimate.ipa "build/PixelUltimate-$VERSIONE-$NUMERO_BUILD-ios.ipa"
+          echo "FILE_IPA=PixelUltimate-$VERSIONE-$NUMERO_BUILD-ios.ipa" >> "$GITHUB_ENV"
+      - name: Esito
+        id: esito
+        run: |
+          {
+            echo "artefatto=$([ "$FIRMA" = "si" ] && echo ipa || echo progetto-xcode)"
+            echo "file=${FILE_IPA:-}"
+            echo "build=$NUMERO_BUILD"
+          } >> "$GITHUB_OUTPUT"
+      - name: Artefatto IPA firmato
+        if: env.FIRMA == 'si'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: build/${{ env.FILE_IPA }}
+          retention-days: 30
+          if-no-files-found: error
+      - name: Artefatto progetto Xcode (verifica senza firma)
+        if: env.FIRMA == 'no'
+        uses: actions/upload-artifact@v4
+        with:
+          name: progetto-xcode
+          path: build/ios
+          retention-days: 7
+          if-no-files-found: error
+      - name: Pulizia del portachiavi e dei profili
+        if: always() && env.FIRMA == 'si'
+        run: |
+          security delete-keychain "$RUNNER_TEMP/build.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/certificato.p12" "$RUNNER_TEMP/profilo.mobileprovision" "$RUNNER_TEMP/profilo.plist"
+          rm -rf "$HOME/Library/MobileDevice/Provisioning Profiles"

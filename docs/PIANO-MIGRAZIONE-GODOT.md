@@ -10,7 +10,7 @@ se il contesto di una sessione si perde, si riparte da qui e dalla matrice di pa
 |---|---|---|
 | M0 Decisioni | in parte | D1 presa. D2 in corso (vedi sotto). D3-D8 aperte: servono dalla tappa M11 (D7 dalla M6) |
 | M1 Riorganizzazione | fatta nel ramo, **non ancora in `main`** | PWA in `legacy-pwa/`, workflow separati, strumenti e documenti alla radice. Verificato in locale: 347 file spostati con contenuto identico (tranne `test-bilanci.js`, adattato), nessun file perso; verifica completa della PWA dalla nuova cartella superata; workflow validi per `actionlint` + `shellcheck`; logica dei lavori `cambi` e `verifica` provata con casi di esempio; ganci Git e di Claude Code provati. **Non verificato**: l'esecuzione dei workflow su GitHub (si prova con la prima pull request), la pubblicazione di Pages dopo la prima unione in `main` |
-| M2 Scheletro Godot | da fare | prima di cominciare: riverificare versione di Godot, SDK Android, Xcode, supporto di `firebase-tools` alla Workload Identity Federation (elenco in fondo al piano) |
+| M2 Scheletro Godot | fatta nel ramo, **non ancora in `main`** | Progetto che si apre e parte (Godot 4.7.2), esecutore dei test, controlli statici, preset Android e iOS, workflow Android / iOS / distribuzione. Provato in locale con Godot 4.7.2: importazione, 40 test, esportazione del pacchetto dati con entrambi i preset. **Non provato**: costruzione dell'APK (SDK Android non installato: le licenze le deve accettare una persona), esecuzione di `android.yml`, `ios.yml`, `distribuzione.yml` su GitHub, qualunque cosa su macOS/Xcode. Dettagli nella sezione «Tappa M2» sotto |
 | M3-M12 | da fare | |
 
 ### Decisioni del proprietario
@@ -31,6 +31,30 @@ se il contesto di una sessione si perde, si riparte da qui e dalla matrice di pa
 5. **Un solo adattamento ai file della PWA**: `legacy-pwa/tools/test-bilanci.js` (opzione `--se-serve`) legge i file cambiati relativi a `legacy-pwa/`. Gli altri strumenti, i ganci e i comandi della PWA sono invariati e servono solo come archivio.
 6. **`overlap.js` della radice** legge già GDScript, scene, `project.godot` e i file-contratto (era previsto per la tappa M2). `tools/test.js` e `tools/controlli-radice.js` sono provvisori e crescono con la tappa M2.
 7. **Documenti**: di quelli elencati alla sezione 17 sono creati in M1 `PIANO`, `ARCHITETTURA`, `CONTRATTI`, `COLLABORAZIONE`, `TEST`, `CHANGELOG` e `MATRICE-PARITA-FUNZIONALE`. Gli altri (`BUILD-*`, `FIREBASE-*`, `SALVATAGGI`, `CONFIGURAZIONE-AMBIENTE`, `MAPPA-PORTING`, `GUIDA-PORTING`, `DIFFERENZE-NOTE`) nascono con la tappa che li rende veri.
+
+### Tappa M2: riverifiche, scostamenti e cosa resta aperto
+
+**Riverifiche fatte il 28/11/2026** (elenco che il piano chiedeva a inizio M2):
+- Godot: `4.7.2-stable` è l'ultima stabile (`4.7.3` e `4.8` non esistono ancora come release stabili); fissata in `.godot-version`.
+- Android (documentazione 4.7 e sorgente 4.7.2): JDK 17 o più recente, `platform-tools`, `build-tools;35.0.1`, `platforms;android-35`. NDK e CMake sono elencati dalla documentazione ma il codice dell'esportazione non li usa: servono solo alle build Gradle, quindi **non servono per l'APK con il modello precompilato**. Il target SDK predefinito è **36** (non 35) e Godot accetta qualsiasi build-tools tra la 28 e il target. Godot non legge variabili d'ambiente per i percorsi di JDK e SDK: vanno nelle impostazioni dell'editor (`tools/android-sdk.js`).
+- iOS: la documentazione richiede solo macOS con Xcode; non indica una versione minima di Xcode, quindi non è fissata (immagine `macos-15`). Team ID e bundle identifier sono obbligatori per l'esportazione.
+- `firebase-tools`: la documentazione di Firebase dice che con la Workload Identity Federation si usa un file di credenziali al posto della chiave del servizio (lo crea `google-github-actions/auth`); versione fissata `15.35.0`. **Mai eseguito.**
+- Le azioni di GitHub restano alle versioni major già usate dal repository; le più recenti non sono state verificate (l'ambiente non raggiungeva l'elenco delle release).
+
+**Scostamenti dal piano (e perché)**
+1. `tests/esegui.gd` non usa GUT né gdUnit4 (come previsto dal piano): `Collaudo` ha `ok`, `uguale` (stretto sul tipo, per vedere subito un intero che diventa decimale) e `vicino`.
+2. `tools/controlli.js` non ripete i controlli di `project.godot` già fatti sull'effetto da `tests/unita/test_progetto.gd`: niente test duplicati.
+3. Gli strumenti nuovi sono: `godot-scarica.js` (impronta SHA-512), `android-sdk.js`, `prepara-export.js`, `build-info.js`, `note-distribuzione.js`, `test-strumenti.js`. `android-sdk.js` **non accetta le licenze dell'SDK Android da solo**: serve `--accetta-licenze`, scelta di una persona. Questo ha impedito di costruire l'APK nella sessione di sviluppo.
+4. `export_presets.cfg` contiene solo le opzioni scelte (34 chiavi, tutte verificate contro il sorgente di Godot 4.7.2): all'avvio Godot completa da solo le mancanti. I campi segreti (`keystore/*`, profili iOS) Godot li salva comunque fuori dal file, in `.godot/export_credentials.cfg`.
+5. Un'opzione scritta male in un preset verrebbe ignorata in silenzio: per questo le chiavi sono state verificate programmaticamente contro il sorgente (ripetere se si aggiungono opzioni: la prima volta che qualcuno apre la finestra Esporta dell'editor, Godot riscrive il file con tutte le opzioni).
+6. L'identificativo dell'app e il numero di build non stanno nel repository: `prepara-export.js` li inserisce in CI (e rifiuta di scrivere fuori da CI). Le build di prova senza `APP_ID_ANDROID` usano il provvisorio `com.example.pixelultimate`; la build iOS senza firma usa segnaposto dichiarati, solo per verificare la compilazione.
+7. Il numero di build è `git rev-list --count HEAD`: crescente sul ramo, uguale per Android e iOS.
+
+**Aperto (serve il proprietario o un computer diverso)**
+- Accettare le licenze dell'SDK Android per costruire e provare un APK (da una persona: `docs/BUILD-ANDROID.md`).
+- D3-D5 (identificativi, account Apple, app Firebase, gruppo e accesso da GitHub): `docs/BUILD-ANDROID.md`, `docs/BUILD-IOS.md`, `docs/FIREBASE-APP-DISTRIBUTION.md`.
+- Prima esecuzione reale dei tre workflow (e della pubblicazione di Pages dopo la prima unione in `main`).
+- Il cancello G1 (prestazioni su telefoni veri) resta nella tappa M3.
 
 Indice: 0 Sintesi · 1 Stato attuale · 2 Inventario · 3 Architettura · 4 Cartelle · 5 Suddivisione del codice ·
 6 Migrazione delle meccaniche · 7 Conservazione della PWA · 8 Dati e roster · 9 Salvataggi · 10 Firebase online ·

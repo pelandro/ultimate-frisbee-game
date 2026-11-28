@@ -6,7 +6,7 @@ name: Verifica
 #    Le aree si scelgono dai file cambiati, ma ogni area saltata e' scritta nel riepilogo con il motivo: un controllo saltato non e' mai nascosto.
 #      radice  sempre             controlli veloci: struttura, segni di conflitto, chiavi private (tools/controlli-radice.js)
 #      pwa     se cambia legacy-pwa/    la verifica completa della PWA (npm test dentro legacy-pwa/)
-#      godot   se cambia il progetto    test del progetto Godot (dalla tappa M2; finche' project.godot non esiste il lavoro lo dice e basta)
+#      godot   se cambia il progetto    controlli statici, importazione e test di Godot (tests/esegui.gd, livello «pr»)
 # 3. main accetta solo pull request verdi E aggiornate all'ultima main (regola di protezione). Se un altro unisce per primo, il ramo rimasto indietro viene
 #    riallineato e riprovato da solo (aggiorna-rami.yml), poi entra da solo.
 # 4. Quando una pull request entra in main, l'area PWA controlla se l'albero dei file e' IDENTICO a quello gia' provato sulla pull request: se si', non rifa i test
@@ -146,15 +146,31 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Progetto Godot
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Godot in cache (la versione e' fissata in .godot-version)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pixel-ultimate
+          key: godot-${{ runner.os }}-${{ hashFiles('.godot-version') }}
+      - name: Scarica Godot (impronta SHA-512 verificata)
+        run: node tools/godot-scarica.js
+      - name: Controlli statici, importazione e test di Godot
+        # livello «pr»: tutte le aree del progetto Godot (docs/TEST.md). Se il progetto non c'e' ancora lo dice e basta.
         run: |
           if [ ! -f project.godot ]; then
-            echo "::notice::Godot: il progetto non esiste ancora (tappa M2 del piano): nessun controllo da eseguire."
-            echo "### Godot: progetto non ancora presente (tappa M2)" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            echo "::notice::Godot: project.godot non esiste: nessun controllo da eseguire."
+            echo "### Godot: progetto non presente" >> "$GITHUB_STEP_SUMMARY"; exit 0
           fi
-          echo "::error::project.godot esiste ma questo workflow non sa ancora eseguire i test di Godot: completa verifica.yml (tappa M2). Non si finge un esito verde."
-          exit 1
+          node tools/test.js --solo=godot
+      - name: Rapporto dei test
+        if: always() && hashFiles('test-results/godot.xml') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapporto-test-godot
+          path: test-results/godot.xml
+          retention-days: 14
 
   # Il controllo richiesto da main. Nome e identificativo NON si cambiano: il ruleset «Proteggi main» e tools/pr.js lo cercano cosi'.
   # Passa solo se ogni area e' «superata» oppure «saltata» perche' non toccata; un'area fallita o annullata lo fa fallire.

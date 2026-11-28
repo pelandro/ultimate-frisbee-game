@@ -7,7 +7,7 @@ tutorial e sfide online. È in corso la migrazione da PWA a **applicazione nativ
 
 | Cosa | Stato |
 |---|---|
-| **App Godot** (progetto principale) | In costruzione. La riorganizzazione del repository (tappa M1) è fatta; il progetto Godot parte dalla tappa M2. Il piano è in [`docs/PIANO-MIGRAZIONE-GODOT.md`](docs/PIANO-MIGRAZIONE-GODOT.md) |
+| **App Godot** (progetto principale) | In costruzione. Fatte le tappe M1 (riorganizzazione del repository) e M2 (scheletro: il progetto si apre e parte, test, preset Android e iOS, workflow di build e distribuzione); il gioco vero comincia con la tappa M3. Il piano è in [`docs/PIANO-MIGRAZIONE-GODOT.md`](docs/PIANO-MIGRAZIONE-GODOT.md) |
 | **PWA originale** | Conservata intera in [`legacy-pwa/`](legacy-pwa/) e ancora giocabile su <https://pelandro.github.io/ultimate-frisbee-game/> (si aggiorna da `legacy-pwa/`, sviluppo congelato: solo correzioni) |
 
 Lo sviluppo futuro avviene **solo** sul progetto Godot; la PWA resta come riferimento di parità e come archivio.
@@ -51,10 +51,25 @@ npm run test:completo  # tutte le aree (prima di un rilascio e dopo modifiche al
 
 Livelli e aree: [`docs/TEST.md`](docs/TEST.md).
 
-## Installare Godot, esportare Android e iOS, distribuire ai tester
+## Aprire il progetto Godot
 
-Arrivano con la tappa M2 e seguenti (`docs/CONFIGURAZIONE-AMBIENTE.md`, `docs/BUILD-ANDROID.md`, `docs/BUILD-IOS.md`, `docs/FIREBASE-APP-DISTRIBUTION.md`):
-questo file si aggiorna a ogni tappa. Fino ad allora non c'è nulla da installare oltre a Node.js 22 per gli strumenti.
+Serve Node.js 22 (per gli strumenti) e Godot nella versione fissata in `.godot-version` (oggi 4.7.2): lo scarica lo strumento del repository, verificando l'impronta.
+
+```bash
+GODOT=$(node tools/godot-scarica.js)    # la prima volta scarica Godot (circa 80 MB)
+"$GODOT" --path . --editor              # apre l'editor
+"$GODOT" --path .                       # avvia il gioco
+```
+
+Dettagli e variabili: [`docs/CONFIGURAZIONE-AMBIENTE.md`](docs/CONFIGURAZIONE-AMBIENTE.md).
+
+## Esportare Android e iOS, distribuire ai tester
+
+- Android: [`docs/BUILD-ANDROID.md`](docs/BUILD-ANDROID.md) (APK di prova e release, firma, CI).
+- iOS: [`docs/BUILD-IOS.md`](docs/BUILD-IOS.md) (si compila solo su macOS: la CI usa un computer macOS di GitHub; serve un account Apple Developer).
+- Distribuzione ai tester con Firebase App Distribution, sempre a mano da GitHub Actions: [`docs/FIREBASE-APP-DISTRIBUTION.md`](docs/FIREBASE-APP-DISTRIBUTION.md).
+
+Nessuna build è ancora stata distribuita: le credenziali e gli identificativi li deve fornire il proprietario (elenco nei documenti sopra).
 
 ## Copyright e licenza
 

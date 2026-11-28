@@ -9,6 +9,7 @@ done
 # controlli veloci (meno di un secondo ciascuno). La verifica completa la fa GitHub sulla pull request.
 if command -v node >/dev/null 2>&1; then
   node tools/controlli-radice.js || exit 1
+  if [ -f project.godot ]; then node tools/controlli.js || exit 1; fi
   if [ -f legacy-pwa/tools/check.js ]; then (cd legacy-pwa && node tools/check.js) || exit 1; fi
 fi
 exit 0

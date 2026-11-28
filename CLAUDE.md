@@ -7,7 +7,7 @@ Rispondi sempre in italiano, in modo semplice ma completo.
 ## Stato del progetto (leggi prima di cominciare)
 
 La migrazione segue `docs/PIANO-MIGRAZIONE-GODOT.md` (tappe M0-M12): **lì sta lo stato aggiornato di ogni tappa**. Oggi la radice contiene la nuova organizzazione
-del repository (tappa M1); il progetto Godot (`project.godot`, `nucleo/`, `motore/`...) nasce con la tappa M2. Le sezioni sotto descrivono le regole già decise: dove una cartella
+del repository (tappa M1) e lo scheletro del progetto Godot (tappa M2: `project.godot`, `app/`, `assets/`, `tests/`, preset di esportazione, workflow); le cartelle `nucleo/`, `motore/`, `dominio/`... nascono con la tappa M3 e seguenti. Le sezioni sotto descrivono le regole già decise: dove una cartella
 non esiste ancora, la regola vale dal giorno in cui nasce. **Non inventare decisioni**: se il piano non copre un caso, chiedi (e se è una decisione di architettura, vedi «Quando fermarsi»).
 
 ## Comandi
@@ -18,6 +18,9 @@ non esiste ancora, la regola vale dal giorno in cui nasce. **Non inventare decis
 | `npm run test:rapido` | Come sopra con i passi più corti (per i passi intermedi) |
 | `npm run test:completo` | Tutte le aree, senza guardare i file cambiati (prima di un rilascio, dopo modifiche a motore, IA, fisica, salvataggi, economia, online) |
 | `npm run controlli` | Solo i controlli veloci di radice: struttura, segni di conflitto, chiavi private, a capo finale |
+| `node tools/controlli.js` | Controlli statici di Godot (livelli del codice, API vietate nel motore, `.uid`, riferimenti rotti, preset senza segreti); li lancia anche `npm test` |
+| `node tools/godot-scarica.js` | Scarica la versione di Godot fissata in `.godot-version` (impronta SHA-512 verificata) e stampa il percorso; con `--modelli --solo android` anche i modelli di esportazione |
+| `node tools/test.js --solo=godot` | Solo l'area Godot (come la CI), senza guardare i file cambiati |
 | `npm run confronto` | Confronta il ramo con `origin/main`: chi ha cambiato cosa e dove le modifiche si toccano (GDScript, scene, `project.godot`, JavaScript della PWA) |
 | `node tools/pr.js apri\|elenco\|stato\|attendi\|unisci` | Pull request: funziona sul computer e nelle sessioni cloud (dove `gh pr ...` non è disponibile) |
 | `cd legacy-pwa && npm test` | Verifica della sola PWA (serve `npm install` dentro `legacy-pwa/`) |
@@ -25,7 +28,8 @@ non esiste ancora, la regola vale dal giorno in cui nasce. **Non inventare decis
 ## Com'è fatto il repository
 
 ```
-project.godot  nucleo/  motore/  dominio/  dati/  servizi/  grafica/  interfaccia/  app/  assets/  tests/     ← progetto Godot (dalla tappa M2)
+project.godot  export_presets.cfg  .godot-version  app/  assets/  tests/   ← progetto Godot (tappa M2: scheletro, già presenti)
+nucleo/  motore/  dominio/  dati/  servizi/  grafica/  interfaccia/                        ← i livelli del codice (dalla tappa M3: nascono quando serve il primo file)
 tools/   docs/   .github/   .claude/   .githooks/                                                              ← strumenti, documenti, CI, ganci (già presenti)
 legacy-pwa/                                                                                                    ← la PWA originale, intera e autonoma
 ```
