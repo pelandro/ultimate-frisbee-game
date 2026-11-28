@@ -5,6 +5,8 @@
       "Bash(npm run *)",
       "Bash(npm install*)",
       "Bash(node tools/*)",
+      "Bash(cd legacy-pwa && npm *)",
+      "Bash(cd legacy-pwa && node tools/*)",
       "Bash(git status*)",
       "Bash(git fetch*)",
       "Bash(git diff*)",
