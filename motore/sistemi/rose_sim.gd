@@ -39,7 +39,11 @@ func load_opp(p: GiocatoreSim, o: Dictionary, sub: bool) -> void:
 	p.tv = o["tv"]
 	p.tal = Js.arrotonda((o["tl"] + o["tf"] + o["tv"]) / 3.0)
 	p.ro = o
-	p.tratto = o["trait"] if o.has("trait") else Tratti.trait_for(full, o["s"], o["r"])
+	if o.has("trait"):
+		p.tratto = o["trait"]
+	else:
+		var tr: String = Tratti.trait_for(full, o["s"], o["r"])
+		p.tratto = tr if tr != "" else null   # niente tratto = null, come in JavaScript
 	var dp: float = 0.0
 	var ln: Variant = s.opp.get("ln")
 	if sub and ln != null and _in(ln["dbl"], o):

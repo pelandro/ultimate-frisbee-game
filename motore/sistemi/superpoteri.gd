@@ -299,8 +299,9 @@ func hero_assign(lista: Array, keys: Variant = null) -> void:
 	var pick: Callable = func(k: String, f: Callable) -> void:
 		if free.is_empty() or not ks.has(k):
 			return
-		free = Js.ordina_stabile(free, func(a: GiocatoreSim, b: GiocatoreSim) -> float: return f.call(b) - f.call(a))
-		var p: GiocatoreSim = free.pop_front()
+		var ord: Array = Js.ordina_stabile(free, func(a: GiocatoreSim, b: GiocatoreSim) -> float: return f.call(b) - f.call(a))   # (le lambda di GDScript non riassegnano le variabili catturate: si lavora sulla lista in place)
+		var p: GiocatoreSim = ord[0]
+		free.erase(p)
 		p.hero = k
 		if p.tratto == "poser":
 			p.tratto = null   # il Poser cambia p.s come il lupo: un eroe non lo ha

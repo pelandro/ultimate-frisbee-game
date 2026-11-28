@@ -119,3 +119,9 @@ var wolf: Variant = null  ## PWA: wolf
 var ice: Variant = null  ## PWA: ice
 var shade: Variant = null  ## PWA: shade
 var hlv: Variant = null  ## PWA: hlv (livello dell'eroe, solo Ultimate Team)
+# campi della carriera che setSquad copia dalla scheda (12-allenamenti-rose.js): nei test d'IA non esistono
+var star: Variant = null  ## PWA: star
+var nat: Variant = null  ## PWA: nat
+var ae: Variant = null  ## PWA: ae
+var spec: Variant = null  ## PWA: spec
+var goal: Variant = null  ## PWA: goal
