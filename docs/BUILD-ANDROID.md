@@ -1,7 +1,7 @@
 # Build Android
 
-**Stato (tappa M2)**: preset, strumenti e workflow sono scritti. Provati davvero: il caricamento del preset da parte di Godot 4.7.2, l'esportazione del pacchetto dati, i controlli dei valori inseriti in CI (`tools/test-strumenti.js`) e la validità dei workflow (`actionlint`).
-**Non ancora provati**: la costruzione dell'APK (serve l'SDK Android con licenza accettata, che nella sessione di sviluppo non era installato) e l'esecuzione di `android.yml` su GitHub. Il primo avvio del workflow è la prova; se qualcosa non va, il workflow si ferma e dice dove.
+**Stato (tappa M3)**: il 28/11/2026 il proprietario ha chiesto di accettare la licenza dell'SDK Android nella sessione di sviluppo; da lì è stato costruito e controllato un **APK di prova vero** (57,8 MB con il modello di debug, firma valida, version code e versione giusti, target SDK 36, solo i permessi INTERNET e VIBRATE, arm64-v8a e armeabi-v7a, orientamento orizzontale). Il primo APK ha trovato due errori che nessun test vedeva, entrambi corretti: mancava la compressione delle texture ETC2/ASTC (obbligatoria per Android e iOS, ora in `project.godot` e protetta da un test) e il controllo dell'orientamento del workflow si aspettava il formato sbagliato.
+**Non ancora provati**: l'APK su un telefono vero e l'esecuzione di `android.yml` su GitHub.
 
 ## Cosa è configurato
 

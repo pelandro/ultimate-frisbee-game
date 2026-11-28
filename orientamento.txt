@@ -1,0 +1,1 @@
+            A: http://schemas.android.com/apk/res/android:screenOrientation(0x0101001e)=11

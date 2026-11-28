@@ -32,6 +32,11 @@ func test_orizzontale_con_sensore() -> void:
 	uguale("orientamento", 4, ProjectSettings.get_setting("display/window/handheld/orientation"))
 
 
+func test_compressione_per_i_telefoni() -> void:
+	# senza ETC2/ASTC Godot rifiuta l'esportazione Android e iOS (scoperto con il primo APK vero, tappa M3)
+	ok("texture ETC2/ASTC importate (obbligatorie per Android e iOS)", ProjectSettings.get_setting("rendering/textures/vram_compression/import_etc2_astc") == true)
+
+
 func test_grafica_a_pixel() -> void:
 	uguale("filtro delle texture: più vicino (niente sfocatura)", 0, ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter"))
 	ok("posizioni agganciate al pixel", ProjectSettings.get_setting("rendering/2d/snap/snap_2d_transforms_to_pixel") == true and ProjectSettings.get_setting("rendering/2d/snap/snap_2d_vertices_to_pixel") == true)

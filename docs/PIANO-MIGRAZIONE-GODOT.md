@@ -51,7 +51,7 @@ se il contesto di una sessione si perde, si riparte da qui e dalla matrice di pa
 7. Il numero di build è `git rev-list --count HEAD`: crescente sul ramo, uguale per Android e iOS.
 
 **Aperto (serve il proprietario o un computer diverso)**
-- Accettare le licenze dell'SDK Android per costruire e provare un APK (da una persona: `docs/BUILD-ANDROID.md`).
+- ~~Accettare le licenze dell'SDK Android~~: fatto il 28/11/2026 su richiesta esplicita del proprietario; APK di prova costruito e controllato (vedi `docs/BUILD-ANDROID.md`).
 - D3-D5 (identificativi, account Apple, app Firebase, gruppo e accesso da GitHub): `docs/BUILD-ANDROID.md`, `docs/BUILD-IOS.md`, `docs/FIREBASE-APP-DISTRIBUTION.md`.
 - Prima esecuzione reale dei tre workflow (e della pubblicazione di Pages dopo la prima unione in `main`).
 - Il cancello G1 (prestazioni su telefoni veri) resta nella tappa M3.

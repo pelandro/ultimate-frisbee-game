@@ -171,9 +171,10 @@ jobs:
           grep -q "versionCode='$NUMERO_BUILD'" badging.txt || { echo "::error::version code diverso da $NUMERO_BUILD"; exit 1; }
           ATTESO="${APP_ID:-com.example.pixelultimate}"
           grep -q "package: name='$ATTESO'" badging.txt || { echo "::error::identificativo dell'app diverso da $ATTESO"; exit 1; }
-          # orientamento: deve essere orizzontale (0 landscape, 6 sensorLandscape, 8 reverseLandscape, 11 userLandscape)
+          # orientamento: deve essere orizzontale (0 landscape, 6 sensorLandscape, 8 reverseLandscape, 11 userLandscape: quello che Godot scrive per
+          # «Sensor Landscape»). aapt2 lo stampa in decimale («=11», visto sul primo APK vero); si accetta anche la forma esadecimale delle versioni vecchie
           "$BT/aapt2" dump xmltree --file AndroidManifest.xml "build/$FILE" | grep -i "screenOrientation" | tee orientamento.txt
-          grep -Eq "screenOrientation.*=\(type 0x[0-9a-f]+\)0x(0|6|8|b)$" orientamento.txt || { echo "::error::orientamento non orizzontale"; exit 1; }
+          grep -Eq "screenOrientation.*=((\(type 0x[0-9a-f]+\))?0x(0|6|8|b)|0|6|8|11)$" orientamento.txt || { echo "::error::orientamento non orizzontale"; exit 1; }
           { echo "### APK $FILE"; echo; echo '```'; grep -E "^package:|sdkVersion|targetSdkVersion" badging.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Esito
         id: esito
