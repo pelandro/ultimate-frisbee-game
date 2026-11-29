@@ -71,6 +71,56 @@ const CASI={
     SV.fac={};SV.cash=150;SV.news=[];SV.season=2;SV.round=3;const acquisti=[];
     for(const k of ['camp','camp','viv','stad','xxx','camp','camp','camp','camp']){const r=buyFac(k);acquisti.push({k,r,cash:SV.cash,fac:Object.assign({},SV.fac)});}
     return {rose,strutture,acquisti,news:JSON.parse(JSON.stringify(SV.news)),promo:['A','B','C','Z'].map(sr=>({sr,v:promoPrize(sr)}))};
+  })()`),
+  // forza delle squadre (30-carriera/04, 10-partita-avvio.js): potenza, livello, potenza di oggi, livello delle linee, forma
+  forza:async pwa=>pwa.ev(`(()=>{
+    Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null});
+    const R=mulberry32(33),prove=[],nomi=SERIES.A.slice(0,16);
+    const scheda=p=>({full:p.full,role:p.role,r:p.role,inj:p.inj|0,cond:p.cond,hang:p.hang,s:Object.assign({},p.s)});
+    const rost0=SV.rost,mod=SQ.slice();
+    for(let i=0;i<18;i++){
+      const n=9+i%16;while(SQ.length<n){const q=mod[SQ.length%mod.length];SQ.push(Object.assign({},q,{s:Object.assign({},q.s)}));}while(SQ.length>n)SQ.pop();
+      SQ.forEach((p,j)=>{p.id=j;p.full='F'+i+'-'+j;p.role=R()<0.4?'H':'C';p.inj=R()<0.15?2:0;p.cond=i%4===0?undefined:Math.round(R()*100);p.hang=R()<0.2?Math.round(R()*8)/100:undefined;for(const k of KEYS)p.s[k]=35+Math.floor(R()*60);});
+      const nm=SQ.map(p=>p.full),mix=()=>{const L=[];for(let j=0;j<7;j++)L.push(nm[Math.floor(R()*nm.length)]);return L;};
+      SV.lineO=mix();SV.lineD=mix();fixLines();
+      SV.rost={};const rosterTrim={};
+      nomi.forEach((t,q)=>{if(t!==SV.team&&q%3===0&&rost0[t]){SV.rost[t]=rost0[t];rosterTrim[t]=rost0[t].map(o=>({r:o.r,s:Object.assign({},o.s)}));}});
+      SV.chem=Math.round(R()*100);SV.mor=Math.round(R()*100);SV.diff=['easy','med','hard','xtr',undefined,'strano'][i%6];SV.len=[0,7,11,15,9][i%5];
+      const eq=SQ.map(scheda);
+      prove.push({rosa:eq,lineO:SV.lineO,lineD:SV.lineD,rost:rosterTrim,team:SV.team,chem:SV.chem,mor:SV.mor,diff:SV.diff,len:SV.len,
+        formB:teamFormB(),squadPower:squadPower(),squadLevel:squadLevel(),myPow:myPow(false),myPowCond:myPow(true),myLinesLevel:myLinesLevel(),
+        carDiff:{name:carDiff().name,n:carDiff().n,plus:carDiff().plus,ai:carDiff().ai},carLen:carLen(),
+        squadre:nomi.map(t=>({t,pow:teamPow(t),lvl:teamLevel(t),mpow:matchPow(t),mlvl:matchLevel(t)}))});
+    }
+    return {prove};
+  })()`),
+  // potenziali dei giovani e freno alla crescita (30-carriera/29-potenziali.js)
+  potenziali:async pwa=>pwa.ev(`(()=>{
+    Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null});
+    const R=mulberry32(55),prove=[],mod=SQ.slice(),rost0=SV.rost;
+    const scheda=p=>({full:p.full,role:p.role,r:p.role,inj:p.inj|0,cond:p.cond,hang:p.hang,s:Object.assign({},p.s),age:p.age,pvx:p.pvx,name:p.name,label:p.label,n:p.n,f:!!p.f});
+    for(let i=0;i<20;i++){
+      const n=10+i%14;while(SQ.length<n){const q=mod[SQ.length%mod.length];SQ.push(Object.assign({},q,{s:Object.assign({},q.s)}));}while(SQ.length>n)SQ.pop();
+      SQ.forEach((p,j)=>{p.id=j;p.full='P'+i+'-'+j;p.role=R()<0.4?'H':'C';p.inj=0;p.age=18+Math.floor(R()*18);p.pvx=R()<0.25?(R()<0.5?-1:1):undefined;for(const k of KEYS)p.s[k]=40+Math.floor(R()*55);});
+      const nm=SQ.map(p=>p.full),mix=()=>{const L=[];for(let j=0;j<7;j++)L.push(nm[Math.floor(R()*nm.length)]);return L;};
+      SV.lineO=mix();SV.lineD=mix();fixLines();
+      SV.rost={};const trim={};SERIES.A.forEach((t,q)=>{if(t!==SV.team&&q%3===0&&rost0[t]){SV.rost[t]=JSON.parse(JSON.stringify(rost0[t]));rost0[t].forEach((o,k)=>{if(k%5===0)SV.rost[t][k].pvx=1;});trim[t]=SV.rost[t].map(o=>({r:o.r,s:Object.assign({},o.s),pvx:o.pvx}));}});
+      SV.rep=Math.round(R()*1000)/10;SV.chem=Math.round(R()*100);SV.mor=Math.round(R()*100);SV.season=1+i%4;SV.played=i%5;
+      SV.sr=['A','A','B','C'][i%4];SV.mem=Object.assign({},SV.mem);if(!SV.mem[SV.sr].includes(SV.team))SV.mem[SV.sr]=SV.mem[SV.sr].concat([SV.team]);
+      const eq=SQ.map(scheda),mem=SV.mem;
+      const refs=['prov','mkt','viv','adult'].map(k=>({k,v:potRef(k)}));
+      const draws=[];for(const k of ['prov','mkt','viv']){const Rr=mulberry32(300+i);draws.push({k,seme:300+i,viv:i%4,r:[0,1,2,3,4,5].map(()=>{const d=potDraw(k,60+i,Rr,i%4);return [d.p,d.band];})});}
+      const ra=mulberry32(400+i),adulti=[19,22,25,28,31,34].map(a=>({a,v:adultPot(60+i,a,ra)}));
+      cgk={key:'',v:1};const g1=carGrowK();SQ[0].s.lan=99;const g2=carGrowK();SV.played=(SV.played|0)+1;const g3=carGrowK();
+      SV.alerts=[];SV.news=[];SV.alN=0;SV.round=0;
+      potNews();
+      prove.push({rosa:eq,lineO:SV.lineO,lineD:SV.lineD,rost:trim,team:SV.team,rep:SV.rep,chem:SV.chem,mor:SV.mor,season:SV.season,played:i%5,sr:SV.sr,mem:{[SV.sr]:mem[SV.sr]},
+        seriesPow:seriesPow(),refs,draws,adulti,potB:[60,89,90.5,95,99].map(x=>({x,v:potB(x)})),grow:[g1,g2,g3],
+        srGrow:['A','B','C','Z'].map(x=>({x,v:srGrowK(x)})),euTier:euTier(),euTop:euTop(),
+        dopoAlerts:JSON.parse(JSON.stringify(SV.alerts)),dopoNews:JSON.parse(JSON.stringify(SV.news)),dopoPvx:SQ.map(p=>p.pvx===undefined?0:p.pvx),dopoRostPvx:Object.keys(SV.rost).map(t=>SV.rost[t].filter(o=>o.pvx).length)});
+      SV.alerts=[];SV.news=[];SV.alN=0;
+    }
+    return {prove};
   })()`)
 };
 (async()=>{

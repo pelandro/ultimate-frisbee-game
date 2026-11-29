@@ -5,6 +5,7 @@ extends RefCounted
 
 var rng: Rng
 var salva: Callable   # PWA: persist()
+var cgk: Dictionary = {"key": "", "v": 1.0}   # PWA: cgk, la crescita calcolata una volta a giornata (carGrowK)
 
 
 func _init(seme: int = 0) -> void:
