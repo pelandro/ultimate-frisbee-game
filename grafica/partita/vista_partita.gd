@@ -10,6 +10,13 @@ var p: Pittore
 var campo: DisegnoCampo
 var omini: DisegnoOmini
 var effetti: Effetti = Effetti.new()
+var messaggi: MessaggiPartita
+var mira: MiraDisegno
+var comandi: ComandiGiocatore
+## Dall'app: il gesto di mira ({o, f, dir_ok, was, x, y, fc} nel buffer) o null, l'aggancio del compagno (aimSnap) e l'elastico della difesa manuale.
+var gesto_mira: Variant = null
+var aggancio: Variant = null
+var elastico_difesa: Variant = null
 var look: Dictionary = {}
 var _chiave_look: String = ""
 ## Dall'interfaccia: {mira, ang, kind, pow, tgt} (vedi DisegnoOmini.disegna_giocatori) e se la tua squadra difende.
@@ -22,12 +29,15 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
-func prepara(partita: MatchSim, camera: CameraPartita) -> void:
+func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) -> void:
 	sim = partita
 	cam = camera
+	comandi = cmd
 	p = Pittore.new(self)
 	campo = DisegnoCampo.new(p, cam)
 	omini = DisegnoOmini.new(p, cam, effetti)
+	messaggi = MessaggiPartita.new(p, cam, effetti)
+	mira = MiraDisegno.new(p, cam)
 
 
 ## PWA: la chiave di matchLook: si ricalcola solo quando cambiano squadre, stadio o tempo.
@@ -39,15 +49,33 @@ func _aggiorna_look() -> void:
 		look = Stadio.match_look(g)
 
 
+## PWA: render(dt), nello stesso ordine.
 func _draw() -> void:
 	if sim == null:
 		return
 	_aggiorna_look()
-	campo.disegna(sim.g, look)
-	omini.disegna_giocatori(sim, dt_disegno, look, ingresso, ingresso.get("difesa", false))
+	var g: StatoPartita = sim.g
+	var pal: Dictionary = look["pal"]
+	var dt: float = dt_disegno
+	campo.disegna(g, look)
+	mira.pal = pal
+	mira.draw_routes(sim)
+	ingresso["kind"] = mira.aim_kind
+	ingresso["tgt"] = mira.aim_tgt
+	omini.disegna_giocatori(sim, dt, look, ingresso, ingresso.get("difesa", false))
 	omini.disegna_disco(sim)
-	effetti.update_fx(dt_disegno)
-	effetti.draw_fx(p, cam, look["pal"])
+	effetti.update_fx(dt)
+	effetti.draw_fx(p, cam, pal)
+	mira.draw_aim(sim, gesto_mira, aggancio)
+	if elastico_difesa != null and comandi.in_defense():
+		mira.draw_sling(elastico_difesa[0], elastico_difesa[1], false)
+	mira.draw_sprint(g)
+	mira.draw_hb(sim)
+	mira.draw_dive_win(g)
+	mira.draw_pull(sim, comandi)
+	messaggi.disc_scr = omini.disc_scr
+	messaggi.draw_toasts(g, dt, pal)
+	messaggi.draw_banner(g, dt, pal, omini.last_fl)
 	_barra()
 
 

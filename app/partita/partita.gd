@@ -31,7 +31,7 @@ func _crea_partita() -> void:
 	sim.prep.prepara_test(GenerazioneRose.make_roster(64, "prova-A"), GenerazioneRose.make_roster(62, "prova-B"), {"rec": 0, "lvl": 1})
 	var g: StatoPartita = sim.g
 	g.auto = false
-	g.opt["cine"] = true
+	g.opt["cine"] = false   # «Salti, tuffi e replay»: spento finche' non e' portato il disegno delle scene laterali (03-stacchi.js); nella PWA e' acceso di serie
 	g.tick = 0.0
 	sim.schier.start_point(int(g.start_rec))
 	Stadio.venue_now(g)   # G.vn come al primo disegno della PWA
@@ -54,7 +54,10 @@ func _crea_vista() -> void:
 	contenitore.add_child(viewport_gioco)
 	vista = VistaPartita.new()
 	viewport_gioco.add_child(vista)
-	vista.prepara(sim, cam)
+	vista.prepara(sim, cam, sessione.comandi)
+	sessione.a_toast = func(t: Variant = null, b: Variant = null, ex: Variant = null) -> void: vista.messaggi.toast(sim.g, vista.look.get("pal", Stadio.PAL_BASE), "" if t == null else str(t), b, ex)
+	sim.ganci.band = func(txt: String, durata: float, colore: String) -> void: vista.messaggi.fascia(txt, durata, colore, vista.look.get("pal", Stadio.PAL_BASE))
+	sim.ganci.floater = func(txt: String, x: float, y: float, c: String, f: String) -> void: vista.messaggi.add_floater(txt, x, y, vista.look.get("pal", {}).get(c, c), f)
 
 
 ## PWA: resize(). Circa 224 pixel di gioco in altezza, ingrandimento intero. In Godot la finestra ha sempre un'altezza logica fissa (390,
@@ -68,6 +71,7 @@ func _ridimensiona() -> void:
 	contenitore.size = Vector2(dim["vw"], dim["vh"])
 	contenitore.scale = Vector2(_pxs, _pxs)
 	cam.dimensioni(dim["vw"], dim["vh"], ceili(BARRA_CSS / _pxs))
+	vista.mira.pxs = _pxs
 	gesti.altezza_logica = sz.y
 	gesti.scala_buffer = 1.0 / _pxs
 
@@ -81,8 +85,19 @@ func _process(delta: float) -> void:
 	if sessione.ultimo_replay == null:
 		cam.aggiorna(g, dt, gesti.mira_camera())
 	vista.dt_disegno = dt
-	vista.ingresso = {"mira": gesti.drag != null and gesti.drag["dir_ok"], "ang": gesti.drag["ang"] if gesti.drag != null else 0.0,
-		"pow": clampf((gesti.drag["d"] if gesti.drag != null else 0.0) / GestiPartita.CH_MAX, 0.0, 1.0), "difesa": sessione.comandi.in_defense()}
+	var dr: Variant = gesti.drag
+	var h: GiocatoreSim = g.holder
+	vista.gesto_mira = null
+	vista.aggancio = null
+	if dr != null and h != null and h.t == 0 and g.flight == null:
+		gesti.sync_aim_point()
+		vista.gesto_mira = {"o": dr["o"] * gesti.scala_buffer, "f": dr["f"] * gesti.scala_buffer, "dir_ok": dr["dir_ok"], "was": dr["was"], "x": dr["x"], "y": dr["y"], "fc": vista.omini._a(h)["fc"] if vista.omini._a(h)["fc"] != 0 else 1}
+		if dr["dir_ok"] and not g.xtr:   # aimAssist della PWA: l'aggancio del compagno si ricalcola a ogni disegno e scrive G.snapQ
+			var w: Vector2 = cam.to_world(dr["x"], dr["y"])
+			vista.aggancio = sim.lanci.aim_snap(h, w.x, w.y, Js.vero(g.high))
+	var dd: Variant = gesti.ddrag
+	vista.elastico_difesa = [dd["o"] * gesti.scala_buffer, dd["f"] * gesti.scala_buffer] if (dd != null and dd["mv"]) else null
+	vista.ingresso = {"mira": dr != null and dr["dir_ok"], "ang": dr["ang"] if dr != null else 0.0, "pow": vista.mira.aim_f, "difesa": sessione.comandi.in_defense()}
 	vista.queue_redraw()
 
 
@@ -107,6 +122,8 @@ func attesa_zoom() -> bool:
 func _input(evento: InputEvent) -> void:
 	if sessione == null or _fine != null:
 		return
+	if (evento is InputEventMouse) and evento.device == InputEvent.DEVICE_ID_EMULATION:
+		return   # il clic che Godot ricava da un tocco: il tocco e' gia' stato contato (altrimenti varrebbe come un secondo dito)
 	if evento is InputEventScreenTouch:
 		var t: InputEventScreenTouch = evento
 		if t.pressed:
