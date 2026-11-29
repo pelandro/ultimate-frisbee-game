@@ -85,7 +85,8 @@
         "tests/riferimenti/suite_motore.json",
         "motore/comandi/",
         "tests/parita/test_comandi.gd",
-        "tests/riferimenti/comandi.json"
+        "tests/riferimenti/comandi.json",
+        "grafica/camera/"
       ],
       "collegate": [
         "nucleo",
