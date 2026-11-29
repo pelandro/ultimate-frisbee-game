@@ -69,3 +69,19 @@ func test_ordinamento_stabile() -> void:
 	var ord: Array = Js.ordina_stabile(lista, func(a: Dictionary, b: Dictionary) -> float: return b["v"] - a["v"])
 	var ids: Array = ord.map(func(o: Dictionary) -> int: return o["id"])
 	uguale("a parita' di valore resta l'ordine di partenza (come Array.sort)", _ref()["ordina_stabile"]["ordinata"], ids)
+
+
+func test_to_fixed_e_stringa() -> void:
+	var r: Dictionary = Riferimenti.carica("nucleo")
+	var male: Array[String] = []
+	for c in r["to_fixed"]:
+		var got: String = Js.to_fixed(float(c["x"]), int(c["d"]))
+		if got != c["s"]:
+			male.append("(%s).toFixed(%d) = %s invece di %s" % [str(c["x"]), c["d"], got, c["s"]])
+	ok("toFixed identico a JavaScript su %d casi (anche le parita' come 0,125 e 2,5)" % r["to_fixed"].size(), male.is_empty(), "; ".join(male.slice(0, 4)))
+	male.clear()
+	for c in r["stringa"]:
+		var got2: String = Js.stringa(c["x"])
+		if got2 != c["s"]:
+			male.append("%s invece di %s" % [got2, c["s"]])
+	ok("numeri scritti come in JavaScript (String(x))", male.is_empty(), "; ".join(male))

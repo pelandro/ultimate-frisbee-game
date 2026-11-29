@@ -88,3 +88,73 @@ static func ordina_stabile(lista: Array, confronta: Callable) -> Array:
 		tmp = s
 		larghezza *= 2
 	return a
+
+
+static var _bf: PackedByteArray = PackedByteArray()
+
+
+## Number.prototype.toFixed(d) di JavaScript, esatto: l'intero n piu' vicino a x * 10^d sul valore binario vero di x, a parita' il piu' grande
+## (printf e String.num di Godot a parita' arrotondano in un altro modo). Per |x| >= 1e21 JavaScript scrive il numero intero: qui non serve.
+static func to_fixed(x: float, d: int) -> String:
+	if is_nan(x):
+		return "NaN"
+	var neg: bool = x < 0.0
+	var a: float = absf(x)
+	if _bf.size() != 8:
+		_bf.resize(8)
+	_bf.encode_double(0, a)
+	var bits: int = _bf.decode_s64(0)
+	var esp: int = (bits >> 52) & 0x7FF
+	var mant: int = bits & 0xFFFFFFFFFFFFF
+	var e: int
+	if esp == 0:
+		e = -1074
+	else:
+		mant = mant | (1 << 52)
+		e = esp - 1075
+	var p10: int = 1
+	for i in d:
+		p10 *= 10
+	var q: int
+	if e >= 0:
+		if e > 9:
+			return ("-" if neg else "") + String.num(a, d)   # oltre 2^62: non succede nei testi del gioco
+		q = (mant << e) * p10
+	else:
+		var k: int = -e
+		var num: int = mant * p10   # mant < 2^53 e p10 <= 10^3: sta in 64 bit
+		if k >= 64:
+			q = 0   # num / 2^k < 0,5
+		elif k == 63:
+			q = 1 if num >= 0x4000000000000000 else 0   # num / 2^63 >= 0,5
+		else:
+			q = num >> k
+			var resto: int = num - (q << k)
+			if resto >= (1 << (k - 1)):
+				q += 1   # a parita' il piu' grande, come JavaScript
+	var cifre: String = str(q)
+	if d > 0:
+		while cifre.length() <= d:
+			cifre = "0" + cifre
+		cifre = cifre.substr(0, cifre.length() - d) + "." + cifre.substr(cifre.length() - d)
+	if neg:
+		cifre = "-" + cifre   # (-0,001).toFixed(1) = "-0.0" in JavaScript; -0 non e' negativo
+	return cifre
+
+
+## Un numero scritto come lo scrive JavaScript quando lo unisce a un testo: gli interi senza decimali («6», non «6.0»).
+static func stringa(x: Variant) -> String:
+	if x is int:
+		return str(x)
+	var f: float = float(x)
+	if is_nan(f):
+		return "NaN"
+	if f == floorf(f) and absf(f) < 1e21:
+		return str(int(f))
+	var s: String = String.num(f, 17)
+	# il piu' corto che rilegge lo stesso numero (come Number.prototype.toString)
+	for cifre in range(1, 18):
+		var t: String = String.num(f, cifre)
+		if t.to_float() == f:
+			return t
+	return s
