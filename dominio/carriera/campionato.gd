@@ -168,3 +168,9 @@ static func derby_after(sv: StatoCarriera, opp: String, win: bool) -> String:
 	sv.mor = clampf(sv.mor - 3.0, 0.0, 100.0)
 	story(sv, "Derby perso contro %s: lo spogliatoio ci è rimasto male." % opp, true)
 	return " Derby perso: morale in calo."
+
+
+## PWA: myRank() (30-carriera/03-calendario-stagione.js). La tua posizione in classifica (1 = primo).
+static func my_rank(sv: StatoCarriera) -> int:
+	var mem: Dictionary = sv.d.get("mem", {})
+	return Calendario.ranking(sv.d["tab"], mem[sv.sr]).find(sv.team) + 1

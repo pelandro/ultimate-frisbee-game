@@ -599,6 +599,34 @@ const CASI={
     const gruppi=alGroups(al).map(g=>g.map(a=>a.id)),titoli=alGroups(al).map(g=>alGroupTitle(g));
     return {alerts:cp(al),offer:cp(SV.offer),rosa:SQ.map(p=>({full:p.full,ret:p.ret|0,mood:p.mood|0,label:p.label,name:p.name,n:p.n})),aperte,posta,now,corti,gruppi,titoli,riassunto:newsSummary(),unread:postaUnread(),
       vuota:(()=>{const s0=SV.alerts;SV.alerts=[];const r=[newsSummary(),postaUnread()];SV.alerts=s0;return r;})()};
+  })()`),
+  // piano tattico, bilancio previsionale e avviso dei conti (25-staff-persone.js, 16-bilancio.js)
+  bilancio:async pwa=>pwa.ev(`(()=>{${PRELUDIO}
+    const R=mulberry32(1357),prove=[];SV.sr='A';
+    const rosterNames=Object.keys(SV.rost);
+    for(let i=0;i<14;i++){
+      SV.season=2+i%4;SV.round=i%15;SV.sgp=Math.max(0,SV.round-(i%3));SV.played=SV.round;SV.event=i%11===10?'eu':'camp';SV.done=i%13===12;SV.po=null;SV.diff=['easy','med','hard','xtr'][i%4];SV.len=[0,7,11,15][i%4];
+      SV.cash=Math.round(R()*400)-(i%4===3?200:0);SV.fans=Math.round(R()*100);SV.rep=Math.round(R()*100);SV.chem=Math.round(R()*100);SV.mor=Math.round(R()*100);SV.fac={stad:i%6,camp:i%3,viv:i%2};SV.staff={fit:i%4,fis:(i>>1)%4,ana:i%4};SV.stp={};
+      for(const k of ['fit','fis','ana'])if(SV.staff[k]){const trs=stTrOf(k);SV.stp[k]={n:'P',a:40,tr:trs[i%trs.length],hiredIn:i%2?SV.season:SV.season-1};}
+      SV.sp={y:SV.season,off:null,k:'bal',name:'S',fix:2+i*2};SV.obj={tgt:3+i%5,exp:4,txt:'x',reward:30+i};SV.riv=SERIES.A.filter(n=>n!==SV.team&&SV.rost[n])[i%3];SV.res=[];
+      SV.news=[];SV.alerts=[];SV.alN=0;SV.staffMail=undefined;SV.wWarn=i%5===4?SV.season:undefined;SV.fired=undefined;cgk={key:'',v:1};ecoKC={key:'',v:1};
+      SQ.forEach((p,j)=>{p.inj=R()<0.1?2:0;p.cond=Math.round(R()*100);p.raise=0;p.hang=0;});
+      while(SQ.length>12&&i%5===0)SQ.pop();
+      SV.tab=freshTab(SV.mem.A);for(const n of SV.mem.A){SV.tab[n].pts=Math.floor(R()*30);SV.tab[n].w=Math.floor(SV.tab[n].pts/3);SV.tab[n].l=SV.round-SV.tab[n].w;SV.tab[n].pf=SV.tab[n].w*7+Math.floor(R()*20);SV.tab[n].pa=SV.tab[n].l*7+Math.floor(R()*20);}
+      const ent={season:SV.season,round:SV.round,sgp:SV.sgp,played:SV.played,event:SV.event,done:SV.done,diff:SV.diff,len:SV.len,cash:SV.cash,fans:SV.fans,rep:SV.rep,chem:SV.chem,mor:SV.mor,fac:cp(SV.fac),staff:cp(SV.staff),stp:cp(SV.stp),sp:cp(SV.sp),obj:cp(SV.obj),riv:SV.riv,wWarn:SV.wWarn===undefined?null:SV.wWarn,tab:cp(SV.tab),nsq:SQ.length,sq:SQ.map(p=>({inj:p.inj,cond:p.cond}))};
+      const piani=rosterNames.slice(0,6).map(n=>{const m={name:n,roster:SV.rost[n]};const t=tacticPlan(m);return {n,att:t.att.id,def:t.def.id,oppD:t.oppD,edge:t.edge,att_n:t.att.name,def_n:t.def.name};});
+      const senzaRosa=(()=>{const t=tacticPlan({name:'Sconosciuta'});return {att:t.att.id,def:t.def.id,oppD:t.oppD,edge:t.edge};})();
+      const lv=[0,1,2,3].map(l=>[careerSchemes(ATTS,l).map(o=>o.id),careerSchemes(DEFS,l).map(o=>o.id)]);
+      const use=[{att:'t1',def:'zone'},{att:'vert',def:'man_poach'},{att:'xx'},null,undefined].map(x=>useCareerSchemes(x));
+      const mail=[];for(let k=0;k<3;k++){const m={name:SV.riv,label:'Giornata '+(k%2),roster:SV.rost[SV.riv]};mail.push({r:staffScoutMail(m),mailLen:(SV.staffMail||[]).length});}
+      mail.push({r:staffScoutMail(null)});mail.push({r:staffScoutMail({name:'Altra',label:'x'})});
+      const alertsMail=cp(SV.alerts);
+      SV.alerts=[];SV.news=[];SV.alN=0;
+      const f=budgetForecast();SV.alerts=[];SV.alN=0;wageWarn();const warn={alerts:cp(SV.alerts),wWarn:SV.wWarn===undefined?null:SV.wWarn};
+      const r0=SV.round;SV.round=0;SV.wWarn=undefined;SV.alerts=[];SV.alN=0;const f0=budgetForecast();wageWarn();const warn0={f:cp(f0),alerts:cp(SV.alerts),wWarn:SV.wWarn===undefined?null:SV.wWarn};SV.round=r0;
+      prove.push({i,ent,piani,senzaRosa,lv,use,mail,alertsMail,f:cp(f),warn,warn0});
+    }
+    return {base,prove};
   })()`)
 };
 (async()=>{

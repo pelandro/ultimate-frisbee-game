@@ -17,6 +17,7 @@ Architettura: `docs/DECISIONE-STATO-CARRIERA.md` (opzione 1, confermata dal prop
 | `economia.gd`, `economia_partita.gd`, `sponsor.gd`, `obiettivi.gd` | prezzi, stipendi, strutture, conto della partita, conti in rosso, sponsor, obiettivi | 05, 26, 27, 07 |
 | `tifosi.gd`, `staff.gd`, `allenatore.gd` | tifosi e umore, staff (persone, candidati, stipendi), allenatore | 20, 18, 12, 25, 24 |
 | `allenamenti_carriera.gd`, `fuori_stagione.gd` | sedute, programma automatico, preparazione estiva | 15, 28, 11 |
+| `tattica.gd`, `bilancio.gd` | schemi della carriera, piano tattico, bilancio previsionale, avviso dei conti | 25, 16, 20-ui/08 |
 | `posta.gd` | Posta e notizie (decisioni aperte, titoli, gruppi, riepilogo) | 09b |
 | `mercato_ia.gd` | mercato d'estate tra le squadre del computer (il giocatore straniero delle inseguitrici dipende da M9) | 31 |
 | `campionato_ia.gd` | evoluzione delle squadre del computer, svincolati, invecchiamento | 08, 33, 03 |
