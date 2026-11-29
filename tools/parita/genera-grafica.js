@@ -31,7 +31,7 @@ const CODICE=`(function(){
   crestPx=(cx,cy,w,n,al)=>{R.push(['stemma',cx,cy,w,n,al===undefined?1:al]);};
   patFill=(p,x,y,w,h,sz)=>{R.push(['patfill',x,y,w,h,sz]);};tuftPattern=(lv,w)=>{R.push(['tuft',lv,w]);return null;};
   const hcv=c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let h=2166136261;for(let i=0;i<d.length;i++){h^=d[i];h=Math.imul(h,16777619)>>>0;}return h>>>0;};
-  ctx.drawImage=(c,x,y)=>{R.push(['img',c.width,c.height,hcv(c),x,y,ctx.globalAlpha]);};
+  ctx.drawImage=(c,x,y,w,h)=>{R.push(w===undefined?['img',c.width,c.height,hcv(c),x,y,ctx.globalAlpha]:['img',c.width,c.height,hcv(c),x,y,ctx.globalAlpha,w,h]);};
   ctx.rect=(x,y,w,h)=>{R.push(['clip',x,y,w,h]);};ctx.restore=()=>{R.push(['restore']);};ctx.save=()=>{};ctx.beginPath=()=>{};ctx.clip=()=>{};
   const rec=f=>{R.length=0;f();return R.filter(c=>!(c[0]==='px'&&(!(c[3]>0)||!(c[4]>0))));};   // un rettangolo senza superficie non disegna niente: non si registra
   out.facce=[];out.cartelloni=[];out.cine=[];
@@ -145,10 +145,40 @@ const CODICE=`(function(){
       camera(...cam);vP(extra.lv===undefined?2:extra.lv,extra);gioco({wx,tick:10});palette('#8ab66b','#a8cb8d','#f6f8f2');
       casoP({tipo:'centro',extra,wx},()=>drawCenterMark());
     }
+    // ---- omini delle scene laterali (20-ui/03-stacchi.js, athlete): per ogni posa si registrano l'ombra e l'immagine (somma dei suoi pixel); e le posizioni di mano e disco
+    out.atleti=[];out.mani=[];out.dettCel=out.dettCel||{};
+    {
+      cine={kits:UNI.map(k=>({...k}))};
+      const WH=[{t:0,look:{skin:'#f0c9a4',hair:'#3a2616',style:0}},{t:1,look:{skin:'#c68642',hair:'#e0b040',style:3,bw:1.1}},{t:0,look:{skin:'#8d5524',hair:'#161616',style:2}},{t:1,look:{skin:'#f0c9a4',hair:'#8a3a1a',style:4,bw:0.9}},{t:0,look:{skin:'#c68642',hair:'#3a2616',style:1}}];
+      const sintesiA=cs=>{const c=cs.filter(x=>x[0]!=='restore'&&!(x[0]==='px'&&(!(x[3]>0)||!(x[4]>0))));return [c.length,fnv(c.map(x=>canon(x).map(fmt).join(',')).join(';'))];};
+      const poseDe=d=>d.dm?diveMo(d.dm.v,d.dm.xs,d.dm.xc,40,d.dm.tt).pose:d.p;
+      const casi=[];
+      for(const hu of [37,40,43])for(const w of [0,1,2,3,4])for(const face of [1,-1]){
+        casi.push({w,face,hu,hip:0.9,rot:0,tt:1.3,d:{p:'ready'},ghost:false});
+        casi.push({w,face,hu,hip:1.3,rot:0.3,tt:0.4,d:{p:'up'},ghost:false});
+      }
+      for(const w of [0,1,3])for(const tt of [0,0.9,2.2,4.1])casi.push({w,face:1,hu:40,hip:0.9,rot:tt===0?0:0.12,tt,d:{p:'run'},ghost:false});
+      for(const w of [0,3])for(const v of [-1,0.04,0.1,0.18,0.3,0.4,0.45,0.6,0.9]){
+        const dm=diveMo(v,0,60,40,1.7);
+        casi.push({w,face:1,hu:42,hip:dm.hip,rot:dm.rot,tt:1.7,d:{dm:{v,xs:0,xc:60,tt:1.7}},ghost:false});
+      }
+      casi.push({w:2,face:1,hu:40,hip:0.9,rot:0,tt:0,d:{p:'dive'},ghost:false});
+      for(const w of [0,1])for(const d of [{p:'ready'},{p:'up'},{p:'run'}])casi.push({w,face:1,hu:40,hip:1.1,rot:0.2,tt:0.7,d,ghost:true,alpha:0.3});
+      for(const c of casi){
+        const who=WH[c.w],pose=poseDe(c.d);
+        R.length=0;athlete(300.4,150,c.hip,c.face,pose,c.rot,c.tt,c.hu,c.alpha,c.ghost,who);
+        out.dettCel['a'+out.atleti.length]=R.filter(x=>!(x[0]==='px'&&(!(x[3]>0)||!(x[4]>0)))).map(x=>canon(x).map(fmt).join(','));
+        out.atleti.push({...c,res:sintesiA(R)});
+      }
+      for(const [x,gy,hip,face,rot,hu,pose] of [[100,150,1.2,1,0.3,40,'up'],[100.6,151.2,0.9,-1,0,40,'ready'],[120,150,DV_HIP,1,DV_ROT,42,SK_FLY],[50,148,0.5,1,1.1,37,SK_FLYD],[200,150,0.27,1,1.53,43,SK_FLYD],[80,150,1,1,0.12,40,'run']]){
+        const h=handPos(x,gy,hip,face,rot,hu,pose),t=heldAt(x,gy,hip,face,rot,hu,pose);
+        out.mani.push({x,gy,hip,face,rot,hu,pose:typeof pose==='string'?pose:(pose===SK_FLY?'FLY':'FLYD'),h:[h.x,h.y],t:[t.x,t.y,t.hx,t.hy],at:diveAt(80,hu)});
+      }
+    }
     // ---- esultanze (20-ui/27-esultanze.js): fotogramma per fotogramma (ogni 0,05 s) si registrano la posa di chi esulta (posizione sullo schermo, verso, posa), le chiamate di disegno
     // degli omini (ombra e puppet o puppetDive, come drawPlayers), della scia del tuffo (celGround), del fumetto, della stellina e della maglia (celOverlay) e del disco (celDisc).
     // Math.random e' mulberry32(seme): il porting estrae dal suo generatore nello stesso ordine. Sono somme di controllo (una per categoria e fotogramma).
-    out.esultanze=[];out.dettCel={};
+    out.esultanze=[];out.dettCel=out.dettCel||{};
     {
       const scen=[];
       for(let seed=1;seed<=40;seed++)scen.push({seed,sc:[3,2],scorer:seed%7,wx:seed%3,lv:seed%6,pos:seed%4,lp:null});

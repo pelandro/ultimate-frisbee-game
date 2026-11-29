@@ -42,7 +42,7 @@ func _crea_partita() -> void:
 	sim.prep.prepara_test(GenerazioneRose.make_roster(64, "prova-A"), GenerazioneRose.make_roster(62, "prova-B"), {"rec": 0, "lvl": 1})
 	var g: StatoPartita = sim.g
 	g.auto = misura   # nella misura C3 gioca l'IA anche per te: nessun tocco serve
-	g.opt["cine"] = false   # «Salti, tuffi e replay»: spento finche' non e' portato il disegno delle scene laterali (03-stacchi.js); nella PWA e' acceso di serie
+	g.opt["cine"] = not misura   # «Salti, tuffi e replay»: acceso di serie come nella PWA; nella misura C3 resta spento (nessuno tocca la barra: le misure restano confrontabili)
 	g.tick = 0.0
 	sim.schier.start_point(int(g.start_rec))
 	if livello_stadio >= 0:
@@ -139,6 +139,7 @@ func _process(delta: float) -> void:
 		vista.replay_frame = null
 		cam.aggiorna(g, dt, gesti.mira_camera())
 	vista.dt_disegno = dt
+	vista.cine = sessione.stacco.cine
 	var dr: Variant = gesti.drag
 	var h: GiocatoreSim = g.holder
 	vista.gesto_mira = null

@@ -20,8 +20,20 @@ var tela: Object
 var trama_o: Vector2i = Vector2i.ZERO
 
 
+## ctx.globalAlpha della PWA: moltiplica l'opacita' di tutto cio' che si disegna (dissolvenze delle scene laterali). 1 = niente.
+var alfa_globale: float = 1.0
+
+
 func _init(su: Object) -> void:
 	tela = su
+
+
+## Il colore di un testo CSS con l'opacita' globale.
+func _col(css: String) -> Color:
+	var k: Color = colore(css)
+	if alfa_globale != 1.0:
+		k.a *= alfa_globale
+	return k
 
 
 ## Colore da testo CSS: #rgb, #rrggbb, rgb(r,g,b), rgba(r,g,b,a) (anche «.5» senza lo zero).
@@ -64,7 +76,7 @@ static func _ri(x: float) -> int:
 func px(x: float, y: float, w: float, h: float, c: String) -> void:
 	if w <= 0.0 or h <= 0.0:
 		return
-	tela.draw_rect(Rect2(_ri(x), _ri(y), w, h), colore(c))
+	tela.draw_rect(Rect2(_ri(x), _ri(y), w, h), _col(c))
 
 
 ## Rettangolo con un Color gia' pronto (per i cicli caldi).
@@ -79,7 +91,7 @@ func pline(x0f: float, y0f: float, x1f: float, y1f: float, c: String, t: int = 1
 	var x1: int = _ri(x1f)
 	var y1: int = _ri(y1f)
 	t = maxi(t, 1)
-	var col: Color = colore(c)
+	var col: Color = _col(c)
 	var dx: int = absi(x1 - x0)
 	var dy: int = absi(y1 - y0)
 	var sx: int = 1 if x0 < x1 else -1
@@ -107,7 +119,7 @@ func pring(cxf: float, cyf: float, rx: float, ry: float, c: String, t: int = 1, 
 	var cx: int = _ri(cxf)
 	var cy: int = _ri(cyf)
 	t = maxi(t, 1)
-	var col: Color = colore(c)
+	var col: Color = _col(c)
 	var n: int = maxi(16, ceili((rx + ry) * 3.4))
 	var o: int = t >> 1
 	var s: float = 0.0 if a0 == null else float(a0)
@@ -125,7 +137,7 @@ func pell(cxf: float, cyf: float, rxf: float, ryf: float, c: String) -> void:
 	var cy: int = _ri(cyf)
 	var rx: int = _ri(rxf)
 	var ry: int = _ri(ryf)
-	var col: Color = colore(c)
+	var col: Color = _col(c)
 	for y in range(-ry, ry + 1):
 		var w: int = _ri(rx * sqrt(maxf(0.0, 1.0 - float(y * y) / (ry * ry + 0.3))))
 		tela.draw_rect(Rect2(cx - w, cy + y, 2 * w + 1, 1), col)
@@ -162,12 +174,12 @@ func ptext(txt: String, x: float, y: float, o: Dictionary = {}) -> int:
 	var yi: int = _ri(y) + roundi(ff.get_ascent(dim))   # textBaseline 'top' della PWA: Godot scrive sulla linea di base
 	var contorno: Variant = o.get("o")
 	if o.get("sh"):
-		tela.draw_string(ff, Vector2(xi + int(o["sh"]), yi + int(o["sh"])), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, colore(OUT if contorno == null else str(contorno)))
+		tela.draw_string(ff, Vector2(xi + int(o["sh"]), yi + int(o["sh"])), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, _col(OUT if contorno == null else str(contorno)))
 	elif not (contorno is bool and contorno == false):
-		var cc: Color = colore(OUT if contorno == null else str(contorno))
+		var cc: Color = _col(OUT if contorno == null else str(contorno))
 		for d in OUT8:
 			tela.draw_string(ff, Vector2(xi + d.x, yi + d.y), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, cc)
-	tela.draw_string(ff, Vector2(xi, yi), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, colore(o.get("c", "#fff")))
+	tela.draw_string(ff, Vector2(xi, yi), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, _col(o.get("c", "#fff")))
 	return w
 
 

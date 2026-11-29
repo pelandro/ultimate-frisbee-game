@@ -34,6 +34,14 @@ var strato_fondi: StratoFondi
 var strato_replay: StratoReplay
 var replay_frame: Variant = null   # {p, d, h, kind} del replay in corso (ReplayMeta.interpola) o null
 var replay_etichetta: String = ""
+## Dall'app: la scena laterale a tempo in corso (Stacco.cine) o null. Con una scena si disegna solo quella (PWA: render() esce dopo drawCine).
+var cine: Variant = null
+var strato_stacco: StratoStacco
+var _stacco: DisegnoStacco
+var _scena_stacco: Scena
+var _paralleli: AtletiInParallelo = AtletiInParallelo.new()
+var _muto: PittoreMuto = PittoreMuto.new()
+var _cine_attivo: bool = false
 ## Quanto e' costato allo script l'ultimo disegno (microsecondi): per la misura C3.
 var ultimo_disegno_us: int = 0
 
@@ -93,6 +101,10 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 	sopra = Sopra.new()
 	sopra.vista = self
 	add_child(sopra)
+	strato_stacco = StratoStacco.new()   # la scena laterale: sopra a tutto, copre il campo (e gli altri strati si nascondono)
+	strato_stacco.vista = self
+	strato_stacco.visible = false
+	add_child(strato_stacco)
 	messaggi = MessaggiPartita.new(p, cam, effetti)
 	meteo = Meteo.new(p, cam)
 	mira = MiraDisegno.new(p, cam)
@@ -112,6 +124,9 @@ func _aggiorna_look() -> void:
 func aggiorna() -> void:
 	var t0: int = Time.get_ticks_usec()
 	_aggiorna_look()
+	if _aggiorna_cine():
+		ultimo_disegno_us = Time.get_ticks_usec() - t0
+		return
 	ingresso["kind"] = mira.aim_kind
 	ingresso["tgt"] = mira.aim_tgt
 	omini.disegna_giocatori(sim, dt_disegno, look, ingresso, ingresso.get("difesa", false))
@@ -134,6 +149,70 @@ func aggiorna() -> void:
 	ultimo_disegno_us = Time.get_ticks_usec() - t0
 	strato_tagli.queue_redraw()
 	sopra.queue_redraw()
+
+
+## La scena laterale a tempo (03-stacchi.js): mentre c'e' si disegna solo quella. Prima si elencano gli omini che servono (prova a vuoto), si calcolano in parallelo, poi lo strato
+## disegna. Restituisce true se la scena e' in corso (il resto del fotogramma non serve).
+func _aggiorna_cine() -> bool:
+	var g: StatoPartita = sim.g
+	var attiva: bool = cine != null and g.mode == "cine" and replay_frame == null
+	if attiva != _cine_attivo:
+		_cine_attivo = attiva
+		for n in get_children():
+			if n != strato_stacco:
+				(n as CanvasItem).visible = not attiva
+		strato_stacco.visible = attiva
+		if not attiva:
+			cam.snap = true
+	if not attiva:
+		return false
+	_prepara_stacco()
+	_stacco.p = _muto
+	_stacco.solo_richieste = true
+	_stacco.richieste.clear()
+	_stacco.disegna(cine)
+	_stacco.solo_richieste = false
+	_paralleli.prepara(_stacco.richieste, _stacco.kits)
+	strato_stacco.queue_redraw()
+	return true
+
+
+func _prepara_stacco() -> void:
+	var g: StatoPartita = sim.g
+	if _stacco == null:
+		_scena_stacco = Scena.new()
+		_scena_stacco.cam = cam
+		_scena_stacco.fx = effetti
+		var pub: Pubblico = Pubblico.new(_scena_stacco)
+		var trib: Tribune = Tribune.new(_scena_stacco, pub)
+		var cart: Cartelloni = Cartelloni.new(_scena_stacco)
+		_stacco = DisegnoStacco.new(p, _scena_stacco, TribuneStacco.new(_scena_stacco, pub, trib, cart), cam, effetti)
+		_stacco.fornitore = _paralleli
+	var s: Scena = _scena_stacco
+	s.g = g
+	s.pal = look["pal"]
+	s.uni = look["uni"]
+	s.v = Stadio.venue_now(g)
+	s.lv = Stadio.vn_lv(s.v)
+	s.wx = int(g.wx)
+	s.land = str(s.v.get("land", "IT"))
+	s.tick = float(g.tick)
+	_stacco.g = g
+	_stacco.pal = look["pal"]
+	_stacco.kits = [(look["uni"][0] as Dictionary).duplicate(), (look["uni"][1] as Dictionary).duplicate()]
+
+
+## Disegna la scena laterale sul suo strato (dentro _draw()).
+func disegna_stacco(nodo: CanvasItem) -> void:
+	if cine == null or _stacco == null:
+		return
+	var t0: int = Time.get_ticks_usec()
+	var pit: Pittore = pittore_strato(nodo)
+	_scena_stacco.p = pit
+	_stacco.p = pit
+	_stacco.solo_richieste = false
+	_stacco.disegna(cine)
+	ultimo_disegno_us += Time.get_ticks_usec() - t0
 
 
 ## PWA: render(dt), nello stesso ordine, diviso in strati (figli di questa vista, nell'ordine): campo trattenuto, linee dei tagli, giocatori
@@ -312,6 +391,15 @@ class StratoBandiere:
 
 
 ## I cerchi delle gocce nelle pozzanghere (pioggia): cambiano a ogni fotogramma, quindi stanno in un nodo a parte (le pozzanghere sono nel campo). PWA: drawPuddles.
+class StratoStacco:
+	extends Node2D
+	var vista: VistaPartita
+
+	func _draw() -> void:
+		if vista != null and vista.sim != null:
+			vista.disegna_stacco(self)
+
+
 class StratoScia:
 	extends Node2D
 	var vista: VistaPartita

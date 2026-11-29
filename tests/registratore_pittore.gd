@@ -29,6 +29,12 @@ func immagine(tex: Texture2D, x: float, y: float, alfa: float = 1.0) -> void:
 	chiamate.append(["img", im.get_width(), im.get_height(), fnv_byte(im.get_data()), x, y, alfa])
 
 
+## Una texture ridimensionata: come drawImage(canvas,x,y,w,h); si registrano anche la larghezza e l'altezza di destinazione.
+func immagine_scalata(tex: Texture2D, x: float, y: float, w: float, h: float, alfa: float = 1.0) -> void:
+	var im: Image = (tex as ImageTexture).get_image()
+	chiamate.append(["img", im.get_width(), im.get_height(), fnv_byte(im.get_data()), x, y, alfa, w, h])
+
+
 ## FNV-1a a 32 bit dei byte di un'immagine (RGBA): la stessa somma dei pixel di tools/parita/genera-grafica.js.
 static func fnv_byte(dati: PackedByteArray) -> int:
 	var h: int = 2166136261
