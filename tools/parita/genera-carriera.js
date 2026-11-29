@@ -8,7 +8,7 @@ const {versionePwa,codifica,ROOT}=require('./pwa');
 const {apri}=require('./pwa-browser');
 const PRELUDIO=`
     Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null});
-    const rost0=SV.rost,scheda=p=>({full:p.full,role:p.role,r:p.role,inj:p.inj|0,cond:p.cond,hang:p.hang,s:Object.assign({},p.s),age:p.age,name:p.name,label:p.label,n:p.n,ret:p.ret});
+    const rost0=SV.rost,scheda=p=>({full:p.full,role:p.role,r:p.role,inj:p.inj|0,cond:p.cond,hang:p.hang,s:Object.assign({},p.s),age:p.age,name:p.name,label:p.label,n:p.n,ret:p.ret,sur:p.sur,f:!!p.f,injNew:p.injNew,nick:p.nick});
     SQ.forEach((p,j)=>{p.id=j;p.inj=0;p.hang=undefined;});
     const rost={};for(const t of [].concat(SERIES.A,SERIES.B,SERIES.C))if(t!==SV.team&&rost0[t]&&Object.keys(rost).length<24)rost[t]=rost0[t].map(o=>({r:o.r,s:Object.assign({},o.s),age:o.age,label:o.label,n:o.n,full:o.full}));
     SV.rost={};for(const t in rost)SV.rost[t]=JSON.parse(JSON.stringify(rost[t]));
@@ -385,6 +385,31 @@ const CASI={
     const fin={before:all1,after:all2,live,live2,lsOn:SV.lsOn,rost:cp(SV.rost),score:SQ.slice(0,5).map(p=>seasonScore(p.car))};
     const car=SQ.map(p=>cp(carOf(p)));
     return {base,prove,fin,car,squadre};
+  })()`),
+  // azioni sul giocatore e scuse (30-carriera/21-azioni-giocatore.js, 34-scuse.js)
+  azioni:async pwa=>pwa.ev(`(()=>{${PRELUDIO}
+    const R=mulberry32(77),prove=[];
+    const snap=()=>SQ.map(p=>({inj:p.inj|0,abs:p.abs,cond:p.cond,mood:p.mood,idle:p.idle,tk:p.tk,prom:p.prom,hang:p.hang,raise:p.raise,injNew:p.injNew,nick:p.nick,name:p.name}));
+    SQ.forEach(p=>{p.f=false;p.sur=p.sur||'';});
+    for(let i=0;i<30;i++){
+      SV.season=2;SV.round=i%15;SV.event='camp';SV.done=false;SV.fired=undefined;SV.evt=null;SV.cash=Math.round(R()*30);SV.mor=Math.round(R()*100);SV.news=[];SV.alerts=[];SV.alN=0;SV.sr=['A','B','C'][i%3];
+      SQ.forEach((p,j)=>{p.inj=R()<0.2?1+Math.floor(R()*3):0;p.abs=R()<0.1?1:0;p.cond=Math.round(R()*100);p.mood=R()<0.3?Math.floor(R()*3):0;p.idle=Math.floor(R()*5);p.tk=R()<0.4?Math.round(R()*30)/10:undefined;p.prom=1;p.hang=R()<0.1?0.1:0;p.raise=R()<0.2?0.1:0;p.f=R()<0.1;p.age=16+Math.floor(R()*20);});
+      const ent={season:2,round:SV.round,cash:SV.cash,mor:SV.mor,sr:SV.sr,sq:snap().map((x,j)=>Object.assign(x,{f:SQ[j].f,age:SQ[j].age}))};
+      const azioni=[];
+      for(let k=0;k<4;k++){const id=(i+k*3)%SQ.length,sd=2000+i*10+k;Math.random=mulberry32(sd);
+        const op=['rest','talk','talk','rest'][k],msg=op==='rest'?restPlayer(SQ[id]):talkPlayer(SQ[id]);azioni.push({op,id,seed:sd,msg,cash:SV.cash,mor:SV.mor,p:snap()[id],lineO:SV.lineO,lineD:SV.lineD});}
+      talkCool();const tk=SQ.map(p=>p.tk===undefined?null:p.tk);
+      const nicks=['  Zorro ','Mario!?','Ünïcode','ABCDEFGHIJKLMNOP','',null,'a.b\\'c-d','x y'].map((t,k)=>{const p=SQ[k];setNick(p,t);return {t,nick:p.nick,name:p.name,clean:nickClean(t)};});
+      const medals=SQ.slice(0,4).map((p,k)=>{p.ti=k;p.aw=[{s:1,k:'MVP del campionato'},{s:2,k:'Capocannoniere'},{s:3,k:'MVP del campionato'}].slice(0,k);return medalsOf(p);});
+      const scuse={ch:scuseChance(),tier:scuseTierK(),mor:SV.mor};
+      const rolls=[];
+      for(let k=0;k<4;k++){SV.evt=null;SV.mor=[20,35,48,52][k]+(i%3);SQ.forEach(p=>{p.hang=0;});const sd=3000+i*10+k;Math.random=mulberry32(sd);const before=SQ.map(p=>p.raise||0);rollScusa(k===3);
+        rolls.push({mor:SV.mor,seed:sd,force:k===3,evt:cp(SV.evt),ch:scuseChance(),texts:SV.evt?[SCUSE[SV.evt.id.slice(3)].t(SV.evt.a)]:null,opts:SV.evt?SCUSE[SV.evt.id.slice(3)].o(SV.evt.a).map(x=>x[0]):null});}
+      const applic=[];
+      for(const id of ['rave','judo','basket','fumo','ferie']){for(let oi=0;oi<(id==='ferie'?2:1);oi++){const a={f:SQ[(i+oi)%SQ.length].full};SV.mor=50;const sd=0;const r=SCUSE[id].o(a)[oi][1]();const j=(i+oi)%SQ.length;applic.push({id,oi,a,r,p:snap()[j],mor:SV.mor,t:SCUSE[id].t(a)});}}
+      prove.push({i,ent,azioni,tk,nicks,medals,scuse,rolls,applic,lineO:SV.lineO,lineD:SV.lineD});
+    }
+    return {base,prove};
   })()`)
 };
 (async()=>{

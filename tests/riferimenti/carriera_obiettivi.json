@@ -30,7 +30,11 @@
      "age": 29,
      "name": "Tognetti",
      "label": "Luca Tognetti",
-     "ret": 0
+     "ret": 0,
+     "sur": "Tognetti",
+     "f": false,
+     "injNew": false,
+     "nick": ""
     },
     {
      "full": "Laffi Alberto",
@@ -55,7 +59,11 @@
      "age": 20,
      "name": "Laffi A.",
      "label": "Alberto Laffi",
-     "ret": 0
+     "ret": 0,
+     "sur": "Laffi",
+     "f": false,
+     "injNew": false,
+     "nick": ""
     },
     {
      "full": "Giuliani Martin",
@@ -80,7 +88,11 @@
      "age": 24,
      "name": "Giuliani",
      "label": "Martin Giuliani",
-     "ret": 0
+     "ret": 0,
+     "sur": "Giuliani",
+     "f": false,
+     "injNew": false,
+     "nick": ""
     },
     {
      "full": "Rosi Giacomo",
@@ -105,7 +117,11 @@
      "age": 23,
      "name": "Rosi",
      "label": "Giacomo Rosi",
-     "ret": 0
+     "ret": 0,
+     "sur": "Rosi",
+     "f": false,
+     "injNew": false,
+     "nick": ""
     },
     {
      "full": "Venturoli Riccardo",
@@ -130,7 +146,11 @@
      "age": 29,
      "name": "Venturoli",
      "label": "Riccardo Venturoli",
-     "ret": 0
+     "ret": 0,
+     "sur": "Venturoli",
+     "f": false,
+     "injNew": false,
+     "nick": ""
     },
     {
      "full": "Saracco Giovanni",
@@ -155,7 +175,11 @@
      "age": 22,
      "name": "Saracco",
      "label": "Giovanni Saracco",
-     "ret": 0
+     "ret": 0,
+     "sur": "Saracco",
+     "f": false,
+     "injNew": false,
+     "nick": ""
     },
     {
      "full": "Mastroianni Andrea",
@@ -180,7 +204,11 @@
      "age": 35,
      "name": "Mastroianni",
      "label": "Andrea Mastroianni",
-     "ret": 0
+     "ret": 0,
+     "sur": "Mastroianni",
+     "f": false,
+     "injNew": false,
+     "nick": ""
     },
     {
      "full": "Santucci Giovanni",
@@ -205,7 +233,11 @@
      "age": 34,
      "name": "Santucci",
      "label": "Giovanni Santucci",
-     "ret": 0
+     "ret": 0,
+     "sur": "Santucci",
+     "f": false,
+     "injNew": false,
+     "nick": ""
     },
     {
      "full": "Solmi Francesco",
@@ -230,7 +262,11 @@
      "age": 22,
      "name": "Solmi",
      "label": "Francesco Solmi",
-     "ret": 0
+     "ret": 0,
+     "sur": "Solmi",
+     "f": false,
+     "injNew": false,
+     "nick": ""
     },
     {
      "full": "Laffi Arturo",
@@ -255,7 +291,11 @@
      "age": 30,
      "name": "Laffi A.",
      "label": "Arturo Laffi",
-     "ret": 0
+     "ret": 0,
+     "sur": "Laffi",
+     "f": false,
+     "injNew": false,
+     "nick": ""
     },
     {
      "full": "Comirato Zeno Alberto",
@@ -280,7 +320,11 @@
      "age": 24,
      "name": "Comirato",
      "label": "Zeno Alberto Comirato",
-     "ret": 0
+     "ret": 0,
+     "sur": "Comirato",
+     "f": false,
+     "injNew": false,
+     "nick": ""
     },
     {
      "full": "Mathè Kaïs",
@@ -305,7 +349,11 @@
      "age": 23,
      "name": "Mathè",
      "label": "Kaïs Mathè",
-     "ret": 0
+     "ret": 0,
+     "sur": "Mathè",
+     "f": false,
+     "injNew": false,
+     "nick": ""
     },
     {
      "full": "Osri Tal",
@@ -330,7 +378,11 @@
      "age": 25,
      "name": "Osri",
      "label": "Tal Osri",
-     "ret": 0
+     "ret": 0,
+     "sur": "Osri",
+     "f": false,
+     "injNew": false,
+     "nick": ""
     },
     {
      "full": "Rossi Sebastian",
@@ -355,7 +407,11 @@
      "age": 25,
      "name": "Rossi",
      "label": "Sebastian Rossi",
-     "ret": 0
+     "ret": 0,
+     "sur": "Rossi",
+     "f": false,
+     "injNew": false,
+     "nick": ""
     }
    ],
    "lineO": [
