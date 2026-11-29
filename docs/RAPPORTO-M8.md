@@ -27,7 +27,11 @@ Salvataggio: `servizi/salvataggi/` (involucro, SHA-256, scrittura atomica, copie
 
 ## Da portare
 
-Mercato (06, 31, 33, motivazioni gia' fatte: dipende dai dati degli altri campionati), evoluzione del campionato del computer (08), la Posta (09b), Hall of Fame e premi di fine stagione, avvio della partita di carriera (10), **orchestrazione della stagione** (03: `beginSeason`, `endSeason`, `newSeason`, `recordResult`, `poBegin`, `poRecord`), premi di fine stagione (`seasonAwards`), bilancio previsionale, `startCareer`, carico e salvataggio della carriera con `a_dizionario`/`da_dizionario` e la migrazione, le schermate (50-schermate/), la festa del titolo (P4) e i punti fissi di bilanciamento (carriere simulate, P3).
+- **Mercato** (06, 31, 33): `buildMarket`, `signPlayer`, mercato tra le squadre del computer, svincolati veri. Dipende dall'elenco dei giocatori internazionali (`STARS`) e dai club stranieri (`mkAbroad`): si fa insieme ai dati degli altri campionati (M9) o con una versione solo italiana dichiarata.
+- **Evoluzione del campionato del computer** (08), **Posta e notizie** (09b), **avvio della partita di carriera** (10: `startMatch`, presentazione, collegamento con `Preparazione`/`MatchSim`).
+- **Orchestrazione della stagione** (03): `startCareer`, `beginSeason`, `endSeason`, `newSeason`, `recordResult`, `poBegin`, `poRecord`; premi di fine stagione (`seasonAwards`), albo d'oro, bilancio previsionale (`budgetForecast`), esonero con offerte.
+- Salvataggio e caricamento della carriera con `a_dizionario`/`da_dizionario` su `Salvataggi` e la migrazione; le schermate (50-schermate/); la festa del titolo (P4); le carriere simulate per i punti fissi di bilanciamento (P3).
+- Poi il controllo di architettura previsto dal piano dopo M8.
 
 ## Limiti noti (dichiarati nel codice)
 
