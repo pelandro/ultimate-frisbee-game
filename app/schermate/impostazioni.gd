@@ -1,0 +1,88 @@
+class_name SchermataImpostazioni
+extends Control
+## Le impostazioni (PWA: schermata «settings», 02-menu-impostazioni.html): per ora le scelte che gia' cambiano la partita, cioe' musica, effetti, scene laterali, meteo e difesa. Provvisoria:
+## la tappa M6 porta tutte le schede (Partita, Comandi, Schermo e audio, Avanzate) al tema e ai componenti definitivi.
+
+const DIFESA: Array = ["Automatica", "Manuale", "Saltata"]
+
+var _imp: Node
+
+
+func _ready() -> void:
+	_imp = get_node_or_null("/root/Impostazioni")
+	var sfondo: ColorRect = ColorRect.new()
+	sfondo.color = TemaPixel.BG
+	sfondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(sfondo)
+	var m: MarginContainer = MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for lato in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + lato, 14)
+	add_child(m)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	m.add_child(col)
+	var testa: HBoxContainer = HBoxContainer.new()
+	var indietro: Button = TemaPixel.pulsante("‹ Indietro", "sec")
+	indietro.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/main.tscn"))
+	testa.add_child(indietro)
+	var t: Label = TemaPixel.etichetta("Impostazioni", 30, TemaPixel.ACCENT)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	testa.add_child(t)
+	col.add_child(testa)
+	if _imp == null:
+		col.add_child(TemaPixel.etichetta("Le impostazioni non sono disponibili in questa esecuzione.", 20, TemaPixel.BAD))
+		return
+	col.add_child(TemaPixel.etichetta("Schermo e audio", 22, TemaPixel.MUTE))
+	_interruttore(col, "musica", "Musica", "La musica del menu e della partita.")
+	_interruttore(col, "effetti", "Effetti e pubblico", "I suoni del gioco, il pubblico che tifa e il tifo dello stadio.")
+	col.add_child(TemaPixel.etichetta("Partita", 22, TemaPixel.MUTE))
+	_interruttore(col, "stacchi", "Salti, tuffi e replay", "Le scene laterali a tempo nei duelli in aria e nei tuffi.")
+	_interruttore(col, "meteo", "Meteo", "Vento, pioggia e neve.")
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 6)
+	var e: Label = TemaPixel.etichetta("Difesa", 22, TemaPixel.INK)
+	e.custom_minimum_size = Vector2(230, 0)
+	r.add_child(e)
+	var bs: Array = []
+	for i in DIFESA.size():
+		var b: Button = TemaPixel.pulsante(DIFESA[i], "sec")
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func() -> void:
+			_imp.imposta("difesa", i)
+			_colora_difesa(bs))
+		r.add_child(b)
+		bs.append(b)
+	col.add_child(r)
+	_colora_difesa(bs)
+	var nota: Label = TemaPixel.etichetta("Le altre impostazioni (comandi, dimensione dei pulsanti, lingua, suggerimenti) arrivano con la tappa M6.", 16, TemaPixel.MUTE)
+	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(nota)
+
+
+func _colora_difesa(bs: Array) -> void:
+	for i in bs.size():
+		TemaPixel.stile_pulsante(bs[i], "acceso" if i == int(_imp.ottieni("difesa")) else "sec")
+
+
+## Un interruttore: una riga col titolo, la spiegazione e un pulsante «Acceso/Spento» (PWA: .swr con role=switch).
+func _interruttore(dove: VBoxContainer, chiave: String, titolo: String, spiegazione: String) -> void:
+	var r: HBoxContainer = HBoxContainer.new()
+	var v: VBoxContainer = VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(TemaPixel.etichetta(titolo, 22, TemaPixel.INK))
+	v.add_child(TemaPixel.etichetta(spiegazione, 15, TemaPixel.MUTE))
+	r.add_child(v)
+	var b: Button = TemaPixel.pulsante("", "sec")
+	b.custom_minimum_size = Vector2(120, 0)
+	var aggiorna: Callable = func() -> void:
+		var on: bool = bool(_imp.ottieni(chiave))
+		b.text = "Acceso" if on else "Spento"
+		TemaPixel.stile_pulsante(b, "acceso" if on else "sec")
+	b.pressed.connect(func() -> void:
+		_imp.imposta(chiave, not bool(_imp.ottieni(chiave)))
+		aggiorna.call())
+	aggiorna.call()
+	r.add_child(b)
+	dove.add_child(r)

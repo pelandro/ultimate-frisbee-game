@@ -42,13 +42,17 @@ func _crea_partita() -> void:
 	sim = MatchSim.new()
 	sim.rng = Rng.new(2026 if misura else (int(Time.get_unix_time_from_system()) & 0x7FFFFFFF))   # nella misura C3 il seme e' fisso: due misure sono confrontabili
 	var g: StatoPartita = sim.g
+	var imp: Node = null if misura else get_node_or_null("/root/Impostazioni")   # le scelte del giocatore: meteo e difesa valgono dall'inizio, le scene laterali dopo
+	if imp != null:
+		g.opt["wind"] = bool(imp.ottieni("meteo"))
+		g.opt["def"] = int(imp.ottieni("difesa"))
 	if not veloce.is_empty() and not misura:
 		sim.prep.avvia_veloce(veloce["a"], veloce["b"], veloce["rosa_a"], veloce["rosa_b"], int(veloce["d"]), int(veloce["len"]), int(veloce["s"]))
 		g.auto = false
 	else:
 		sim.prep.prepara_test(GenerazioneRose.make_roster(64, "prova-A"), GenerazioneRose.make_roster(62, "prova-B"), {"rec": 0, "lvl": 1})
 		g.auto = misura   # nella misura C3 gioca l'IA anche per te: nessun tocco serve
-	g.opt["cine"] = not misura   # «Salti, tuffi e replay»: acceso di serie come nella PWA; nella misura C3 resta spento (nessuno tocca la barra: le misure restano confrontabili)
+	g.opt["cine"] = not misura and (imp == null or bool(imp.ottieni("stacchi")))   # «Salti, tuffi e replay»: acceso di serie come nella PWA; nella misura C3 resta spento (nessuno tocca la barra: le misure restano confrontabili)
 	g.tick = 0.0
 	if veloce.is_empty() or misura:   # la partita veloce ha gia' fatto partire il punto (avvia_veloce)
 		sim.schier.start_point(int(g.start_rec))

@@ -42,6 +42,10 @@ var _tween_musica: Tween
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_caso.randomize()
+	var imp: Node = get_node_or_null("/root/Impostazioni")   # le scelte del giocatore (musica ed effetti accesi o spenti)
+	if imp != null:
+		musica_accesa = bool(imp.ottieni("musica"))
+		effetti_accesi = bool(imp.ottieni("effetti"))
 	_leggi_manifest()
 	_prepara_bus()
 	_musica = _nuovo_giocatore(BUS_MUSICA)

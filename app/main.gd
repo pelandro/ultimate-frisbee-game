@@ -41,6 +41,11 @@ func _ready() -> void:
 		PartitaApp.veloce = {}
 		get_tree().change_scene_to_file("res://app/schermate/partita_veloce.tscn"))
 	add_child(pv)
+	var im: Button = Button.new()
+	im.text = "Impostazioni"
+	im.position = Vector2(12, 324)
+	im.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/impostazioni.tscn"))
+	add_child(im)
 	var pa: Button = Button.new()
 	pa.text = "Partita di prova"
 	pa.position = Vector2(12, 116)
