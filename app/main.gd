@@ -1,70 +1,141 @@
 extends Control
-## Schermata di avvio provvisoria (tappa M2 del piano): mostra il titolo e l'identità della build.
-## Serve a provare che il progetto parte su ogni piattaforma; la vera schermata del titolo arriva con la tappa M6.
+## La schermata del titolo (PWA: #title, 02-menu-impostazioni.html): il nome del gioco col disco a pixel e le scelte. Provvisoria (tappa M6 le porta ai componenti definitivi):
+## funzionano «Partita veloce» (squadre italiane) e «Impostazioni»; Carriera, Ultimate Team e Torneo dicono «In arrivo». «Diagnostica» apre le prove di prestazioni e di costo
+## usate sul telefono. Con i parametri --banco, --banco-motore, --misura-stadio, --misura-partita e --partita si salta il menu (prove da riga di comando).
 
-@onready var _versione: Label = %Versione
+## Il disco del titolo: rettangoli [x, y, larghezza, altezza, colore] su una griglia di 240 x 120 (ttlDisc della PWA).
+const DISCO: Array = [
+	[48, 96, 144, 24, "#00000066"],
+	[48, 0, 144, 24, "#10131f"], [0, 24, 24, 24, "#10131f"], [24, 24, 24, 24, "#eef3fa"], [48, 24, 24, 24, "#ffffff"], [72, 24, 96, 24, "#5f93e6"], [168, 24, 48, 24, "#eef3fa"], [216, 24, 24, 24, "#10131f"],
+	[0, 48, 24, 24, "#10131f"], [24, 48, 24, 24, "#9cadc6"], [48, 48, 144, 24, "#cfdbeb"], [192, 48, 24, 24, "#9cadc6"], [216, 48, 24, 24, "#10131f"],
+	[24, 72, 192, 24, "#10131f"],
+]
+
+
+## L'insegna: PIXEL, ULTIMATE e il disco, disegnati con i font a pixel.
+class Insegna:
+	extends Control
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(330, 250)
+
+	func _ombra(testo: String, pos: Vector2, dim: int, colore: Color) -> void:
+		var f: FontFile = TemaPixel.font(TemaPixel.FONT_NUMERI)
+		draw_string(f, pos + Vector2(4, 4), testo, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, Color.BLACK)
+		draw_string(f, pos, testo, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, colore)
+
+	func _draw() -> void:
+		draw_rect(Rect2(0, 0, size.x, size.y), Color("#2f4463cc"))
+		draw_rect(Rect2(0, 0, size.x, size.y), Color("#8fb3ee"), false, 3.0)
+		draw_rect(Rect2(-3, -3, size.x + 6, size.y + 6), TemaPixel.ACCENT, false, 3.0)
+		_ombra("PIXEL", Vector2(22, 70), 48, Color.WHITE)
+		_ombra("ULTIMATE", Vector2(22, 128), 32, TemaPixel.ACCENT)
+		var k: float = 0.5
+		var o: Vector2 = Vector2((size.x - 240.0 * k) / 2.0, 150)
+		for r in DISCO:
+			draw_rect(Rect2(o.x + r[0] * k, o.y + r[1] * k, r[2] * k, r[3] * k), Color(str(r[4])))
+
+var _versione: Label
 
 
 func _ready() -> void:
-	_versione.text = Build.descrizione()
-	# banco di prova delle prestazioni grafiche (cancello G1): con --banco parte subito, altrimenti un pulsante provvisorio
-	if OS.get_cmdline_user_args().has("--banco"):
+	# prove da riga di comando: si salta il menu
+	var a: PackedStringArray = OS.get_cmdline_user_args()
+	if a.has("--banco"):
 		_apri_banco.call_deferred()
 		return
-	if OS.get_cmdline_user_args().has("--banco-motore"):
+	if a.has("--banco-motore"):
 		_apri_banco_motore.call_deferred()
 		return
-	if OS.get_cmdline_user_args().has("--misura-stadio"):
+	if a.has("--misura-stadio"):
 		PartitaApp.livello_stadio = 5
 		_apri_misura.call_deferred()
 		return
-	if OS.get_cmdline_user_args().has("--misura-partita"):
+	if a.has("--misura-partita"):
 		_apri_misura.call_deferred()
 		return
-	if OS.get_cmdline_user_args().has("--partita"):
+	if a.has("--partita"):
 		_apri_partita.call_deferred()
 		return
-	var b: Button = Button.new()
-	b.text = "Prova prestazioni grafiche"
-	b.position = Vector2(12, 12)
-	b.pressed.connect(_apri_banco)
-	add_child(b)
-	var m: Button = Button.new()
-	m.text = "Prova costo del motore"
-	m.position = Vector2(12, 64)
-	m.pressed.connect(_apri_banco_motore)
+	_costruisci()
+	var audio: Node = get_node_or_null("/root/Audio")
+	if audio != null:
+		audio.sincronizza("home")
+
+
+func _costruisci() -> void:
+	var sfondo: ColorRect = ColorRect.new()
+	sfondo.color = Color("#2e4361")
+	sfondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(sfondo)
+	var m: MarginContainer = MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for lato in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + lato, 22)
 	add_child(m)
-	var pv: Button = Button.new()
-	pv.text = "Partita veloce (squadre italiane)"
-	pv.position = Vector2(12, 272)
-	pv.pressed.connect(func() -> void:
-		PartitaApp.veloce = {}
-		get_tree().change_scene_to_file("res://app/schermate/partita_veloce.tscn"))
-	add_child(pv)
-	var im: Button = Button.new()
-	im.text = "Impostazioni"
-	im.position = Vector2(12, 324)
-	im.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/impostazioni.tscn"))
-	add_child(im)
-	var pa: Button = Button.new()
-	pa.text = "Partita di prova"
-	pa.position = Vector2(12, 116)
-	pa.pressed.connect(_apri_partita)
-	add_child(pa)
-	var ms: Button = Button.new()
-	ms.text = "Misura partita (stadio grande)"
-	ms.position = Vector2(12, 220)
-	ms.pressed.connect(func() -> void:
-		PartitaApp.livello_stadio = 5
-		_apri_misura())
-	add_child(ms)
-	var mi: Button = Button.new()
-	mi.text = "Misura partita (motore e grafica)"
-	mi.position = Vector2(12, 168)
-	mi.pressed.connect(func() -> void:
-		PartitaApp.livello_stadio = -1
-		_apri_misura())
-	add_child(mi)
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 28)
+	m.add_child(riga)
+	# a sinistra l'insegna, la versione e i crediti
+	var sx: VBoxContainer = VBoxContainer.new()
+	sx.alignment = BoxContainer.ALIGNMENT_CENTER
+	sx.add_theme_constant_override("separation", 8)
+	riga.add_child(sx)
+	sx.add_child(Insegna.new())
+	_versione = TemaPixel.etichetta("Versione " + Build.descrizione(), 14, TemaPixel.MUTE)
+	sx.add_child(_versione)
+	sx.add_child(TemaPixel.etichetta("Il gioco è nato da un’idea di Turci e Spirit", 14, TemaPixel.MUTE))
+	# a destra le scelte
+	var dx: VBoxContainer = VBoxContainer.new()
+	dx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dx.alignment = BoxContainer.ALIGNMENT_CENTER
+	dx.add_theme_constant_override("separation", 8)
+	riga.add_child(dx)
+	_voce(dx, "Carriera", "Scegli lo slot e la squadra", false, Callable())
+	_voce(dx, "Partita veloce", "Scegli le squadre e vai in campo", true, func() -> void: get_tree().change_scene_to_file("res://app/schermate/partita_veloce.tscn"))
+	_voce(dx, "Ultimate Team", "Apri pacchetti e vinci il torneo", false, Callable())
+	_voce(dx, "Torneo", "Crea il tuo torneo", false, Callable())
+	var basso: HBoxContainer = HBoxContainer.new()
+	basso.add_theme_constant_override("separation", 8)
+	var imp: Button = TemaPixel.pulsante("Impostazioni", "sec")
+	imp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	imp.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/impostazioni.tscn"))
+	basso.add_child(imp)
+	var diag: Button = TemaPixel.pulsante("Diagnostica", "sec")
+	diag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	diag.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/diagnostica.tscn"))
+	basso.add_child(diag)
+	dx.add_child(basso)
+
+
+## Una scelta del menu: titolo e riga di spiegazione; se non c'e' ancora, «In arrivo».
+func _voce(dove: VBoxContainer, titolo: String, sotto: String, attiva: bool, azione: Callable) -> void:
+	var b: Button = Button.new()
+	b.custom_minimum_size = Vector2(0, 58)
+	b.focus_mode = Control.FOCUS_NONE
+	b.disabled = not attiva
+	var fondo: Color = TemaPixel.CHIP if attiva else TemaPixel.PANEL
+	var bordo: Color = TemaPixel.LINE if attiva else TemaPixel.PANEL.lightened(0.1)
+	b.add_theme_stylebox_override("normal", TemaPixel.riquadro(fondo, bordo, 2, Vector2(14, 6)))
+	b.add_theme_stylebox_override("hover", TemaPixel.riquadro(fondo.lightened(0.08), TemaPixel.ACCENT, 2, Vector2(14, 6)))
+	b.add_theme_stylebox_override("pressed", TemaPixel.riquadro(fondo.darkened(0.12), TemaPixel.ACCENT, 2, Vector2(14, 6)))
+	b.add_theme_stylebox_override("disabled", TemaPixel.riquadro(fondo, bordo, 2, Vector2(14, 6)))
+	var v: VBoxContainer = VBoxContainer.new()
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 14
+	v.offset_right = -14
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var t: Label = TemaPixel.etichetta(titolo, 24, TemaPixel.INK if attiva else TemaPixel.MUTE.darkened(0.25))
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(t)
+	var s: Label = TemaPixel.etichetta(sotto if attiva else "In arrivo", 15, TemaPixel.MUTE if attiva else TemaPixel.MUTE.darkened(0.35))
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(s)
+	b.add_child(v)
+	if attiva:
+		b.pressed.connect(azione)
+	dove.add_child(b)
 
 
 func _apri_banco() -> void:
@@ -83,5 +154,6 @@ func _apri_partita() -> void:
 
 
 func _apri_misura() -> void:
+	PartitaApp.veloce = {}
 	PartitaApp.misura = true
 	get_tree().change_scene_to_file("res://app/partita/partita.tscn")
