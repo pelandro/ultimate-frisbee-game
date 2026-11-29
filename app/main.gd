@@ -11,12 +11,24 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--banco"):
 		_apri_banco.call_deferred()
 		return
+	if OS.get_cmdline_user_args().has("--banco-motore"):
+		_apri_banco_motore.call_deferred()
+		return
 	var b: Button = Button.new()
 	b.text = "Prova prestazioni grafiche"
 	b.position = Vector2(12, 12)
 	b.pressed.connect(_apri_banco)
 	add_child(b)
+	var m: Button = Button.new()
+	m.text = "Prova costo del motore"
+	m.position = Vector2(12, 64)
+	m.pressed.connect(_apri_banco_motore)
+	add_child(m)
 
 
 func _apri_banco() -> void:
 	get_tree().change_scene_to_file("res://app/diagnostica/banco_prestazioni.tscn")
+
+
+func _apri_banco_motore() -> void:
+	get_tree().change_scene_to_file("res://app/diagnostica/banco_motore.tscn")
