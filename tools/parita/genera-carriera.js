@@ -33,6 +33,24 @@ const CASI={
       prove.push({seme,prima,staff:SV.staff,fac:SV.fac,season:SV.season,round:SV.round,alN:i,esito:r,dopo:campi(p),alerts:JSON.parse(JSON.stringify(SV.alerts)),news:JSON.parse(JSON.stringify(SV.news))});
     }
     return {prove,veri:prove.filter(x=>x.esito).length};
+  })()`),
+  // rosa e linee (30-carriera/04-rosa-linee.js): linee consigliate, linee sistemate, linea di oggi con infortunati
+  linee:async pwa=>pwa.ev(`(()=>{
+    Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null});
+    const R=mulberry32(77),prove=[];
+    const scheda=p=>({full:p.full,role:p.role,inj:p.inj|0,cond:p.cond,s:Object.assign({},p.s)});
+    for(let i=0;i<60;i++){
+      const n=8+i%12;while(SQ.length>n)SQ.pop();
+      SQ.forEach((p,j)=>{p.id=j;p.role=R()<0.4?'H':'C';p.inj=R()<0.2?1+Math.floor(R()*3):0;p.cond=i%3===0?undefined:Math.round(R()*100);for(const k of KEYS)p.s[k]=30+Math.floor(R()*65);});
+      const nomi=SQ.map(p=>p.full),mix=()=>{const L=[];const q=3+Math.floor(R()*7);for(let j=0;j<q;j++)L.push(R()<0.15?'Sconosciuto '+j:nomi[Math.floor(R()*nomi.length)]);return L;};
+      SV.lineO=i%4===0?undefined:mix();SV.lineD=i%5===0?[]:mix();
+      const rosa=SQ.map(scheda),prima={lineO:SV.lineO,lineD:SV.lineD};
+      const sug=suggestedLines();
+      fixLines();const dopo={lineO:SV.lineO.slice(),lineD:SV.lineD.slice()};
+      const ml={lineO:matchLine('lineO'),lineD:matchLine('lineD')};
+      prove.push({rosa,prima,suggerite:sug,dopo,oggi:ml});
+    }
+    return {prove};
   })()`)
 };
 (async()=>{

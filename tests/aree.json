@@ -101,7 +101,8 @@
         "dominio/carriera/",
         "tests/parita/test_calendario.gd",
         "tests/riferimenti/carriera_",
-        "tests/parita/test_maturita.gd"
+        "tests/parita/test_maturita.gd",
+        "tests/parita/test_rosa_linee.gd"
       ],
       "collegate": [
         "formule",
