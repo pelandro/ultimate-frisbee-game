@@ -28,9 +28,11 @@ function prepara(ev,c){
   Math.random=mb(c.seme);const rng=Math.random;
   const ra=ev('makeRoster')(c.pa,'A'+(c.rosa||c.nome)),rb=ev('makeRoster')(c.pb,'B'+(c.rosa||c.nome));   // rosa: stesse rose per partite che devono essere confrontabili (stessa partita a fps diversi)
   const o=c.o;
-  ev('(function(ra,rb,o){setSquad(ra);applyRoster(rb);G.lines=null;G.formB=0;G.drill=null;G.injK=0;G.fix=null;newGame();G.auto=true;G.lvl=[o.lvl|0,o.lvl|0];G.oppPlus=0;G.idn=[null,null];G.xtr=false;G.hint=false;G.inMatch=true;G.schemeOpen=false;if(o.len)G.target=o.len;if(o.wind)setWind(o.wind[0],o.wind[1]);applyForm();'
+  if(o.cond)ra.forEach(x=>{x.cond=o.cond;});   // rosa che arriva stanca dalla settimana (carriera)
+  const rbx=o.corta?rb.slice(0,o.corta):rb;   // rosa avversaria corta: qualcuno gioca in entrambe le linee (OPP.ln.dbl)
+  ev('(function(ra,rb,o){setSquad(ra);applyRoster(rb);G.lines=null;G.formB=0;G.drill=null;G.injK=0;G.fix=null;newGame();G.auto=true;G.lvl=[o.lvl|0,o.lvl|0];G.oppPlus=0;G.idn=[null,null];G.xtr=false;G.hint=false;G.inMatch=true;G.schemeOpen=false;if(o.len)G.target=o.len;if(o.wind)setWind(o.wind[0],o.wind[1]);if(o.inj)G.injK=o.inj;if(o.lines){G.lines={o:[0,1,2,3,4,5,6],d:[7,8,9,10,11,12,13],auto:true};oppLinesSet();}applyForm();'
     +"if(o.hero!==undefined){G.heroOn=true;heroInit(heroRand(),heroRand());if(o.hero!==1)heroAssign(T[0],G.hk[0]);if(o.hero!==0)heroAssign(T[1],G.hk[1]);}"
-    +'G.startRec=o.rec|0;G.nextRec=G.startRec;startPoint(G.startRec);})')(ra,rb,o);
+    +'G.startRec=o.rec|0;G.nextRec=G.startRec;startPoint(G.startRec);})')(ra,rbx,o);
   return rng;
 }
 const passo=ev=>{ev('update')(1/60);if(ev('G').mode==='half')ev('startSecondHalf')();};
@@ -76,7 +78,9 @@ const PARTITE_INTERE=[
   {nome:'int_fps30',rosa:'int_fps',pa:66,pb:58,seme:15,o:{rec:0,lvl:2},fps:30},
   {nome:'int_fps60',rosa:'int_fps',pa:66,pb:58,seme:15,o:{rec:0,lvl:2},fps:60},
   {nome:'int_fps120',rosa:'int_fps',pa:66,pb:58,seme:15,o:{rec:0,lvl:2},fps:120},
-  {nome:'int_lunga',pa:58,pb:63,seme:16,o:{rec:1,len:11},fps:60}
+  {nome:'int_lunga',pa:58,pb:63,seme:16,o:{rec:1,len:11},fps:60},
+  {nome:'int_infortuni_linee',pa:61,pb:64,seme:17,o:{rec:0,lvl:2,inj:20,cond:30,lines:true},fps:60},   // carriera: infortuni (injK) e due linee con i cambi intelligenti, anche per l'avversario (OPP.ln)
+  {nome:'int_linee_eroi',pa:67,pb:60,seme:18,o:{rec:1,lvl:3,inj:2,lines:true,hero:1,corta:10},fps:60}
 ];
 function giocaPartita(c){
   const ev=caricaSim(),rng=prepara(ev,c),G=ev('G'),adv=ev('advanceSimulation'),MAXF=60*3600,tracce=[];

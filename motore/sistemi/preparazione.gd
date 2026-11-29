@@ -293,6 +293,11 @@ func new_game() -> void:
 
 ## Prepara una partita IA contro IA come fa testMatch (14-test.js) e mette la palla in gioco. ra, rb: rose (liste di voci); o: {rec, lvl, wind, hero, len, fix}.
 func prepara_test(ra: Array, rb: Array, o: Dictionary) -> void:
+	if o.has("cond"):
+		for x in ra:
+			x["cond"] = float(o["cond"])   # rosa che arriva stanca dalla settimana (carriera)
+	if o.has("corta"):
+		rb = rb.slice(0, int(o["corta"]))   # rosa avversaria corta: qualcuno gioca in entrambe le linee
 	init_avversari()
 	set_squad(ra)
 	apply_roster(rb)
@@ -306,6 +311,11 @@ func prepara_test(ra: Array, rb: Array, o: Dictionary) -> void:
 		g.target = float(o["len"])
 	if o.has("wind"):
 		s.vento.set_wind(o["wind"][0], o["wind"][1])
+	if o.get("inj"):
+		g.inj_k = float(o["inj"])   # infortuni come in carriera (testMatch li spegne)
+	if o.get("lines"):
+		g.lines = {"o": [0, 1, 2, 3, 4, 5, 6], "d": [7, 8, 9, 10, 11, 12, 13], "auto": true}   # due linee con i cambi intelligenti, anche per l'avversario
+		s.rose.opp_lines_set()
 	g.auto = true
 	var lv: float = float(int(o.get("lvl", 0)))
 	g.lvl = [lv, lv]

@@ -77,7 +77,8 @@
         "tests/parita/test_schemi_dati.gd",
         "tests/riferimenti/schemi_dati.json",
         "tests/parita/test_motore_partite.gd",
-        "tests/riferimenti/motore_partite.json"
+        "tests/riferimenti/motore_partite.json",
+        "tests/unita/test_ciclo_vita_motore.gd"
       ],
       "collegate": [
         "nucleo",

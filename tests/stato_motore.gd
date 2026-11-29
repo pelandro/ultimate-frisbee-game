@@ -63,6 +63,9 @@ static func carica(rif: Dictionary) -> MatchSim:
 			voci[i][k] = risolto[k]
 	for r in rif["t0"]:
 		sim.t[0].append(reg[r["$"]])
+	if rif.get("opp_ln") != null:
+		var l: Dictionary = rif["opp_ln"]
+		sim.opp["ln"] = {"lo": _risolvi(l["lo"], reg, errori, "opp_ln.lo"), "ld": _risolvi(l["ld"], reg, errori, "opp_ln.ld"), "dbl": _risolvi(l["dbl"]["$set"], reg, errori, "opp_ln.dbl")}
 	_riempi(sim.g, rif["g"], reg, errori)
 	sim.rng = Rng.new(0)
 	sim.rng.imposta_stato(int(rif["rng"]))
@@ -157,7 +160,11 @@ static func albero(sim: MatchSim) -> Dictionary:
 	var opp: Array = []
 	for o in voci:
 		opp.append(_valore(o, ctx, 1, true))
-	return {"rng": sim.rng.stato(), "g": _oggetto(sim.g, ctx), "sq": sq, "t0": t0, "t1": t1, "opp": opp, "opp_ln": null}
+	var ln: Variant = sim.opp.get("ln")
+	var opp_ln: Variant = null
+	if ln != null:   # le due linee dell'avversario (carriera): liste di voci della rosa; dbl e' un insieme (Set nella PWA)
+		opp_ln = {"lo": _valore(ln["lo"], ctx, 1, false), "ld": _valore(ln["ld"], ctx, 1, false), "dbl": {"$set": _valore(ln["dbl"], ctx, 1, false)}}
+	return {"rng": sim.rng.stato(), "g": _oggetto(sim.g, ctx), "sq": sq, "t0": t0, "t1": t1, "opp": opp, "opp_ln": opp_ln}
 
 
 static func _oggetto(obj: Object, ctx: Dictionary) -> Dictionary:
@@ -244,6 +251,12 @@ static func canonico(x: Variant) -> String:
 	if x is Dictionary:
 		if x.size() == 1 and x.has("$"):
 			return "@" + str(x["$"])
+		if x.size() == 1 and x.has("$set"):
+			var ss: Array = []
+			for c in x["$set"]:
+				ss.append(canonico(c))
+			ss.sort()
+			return "S[" + ",".join(PackedStringArray(ss)) + "]"
 		if x.size() == 1 and x.has("$map"):
 			var ms: Array = []
 			for c in x["$map"]:
