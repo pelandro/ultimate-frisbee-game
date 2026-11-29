@@ -136,3 +136,22 @@ static func match_line(sv: StatoCarriera, k: String) -> Array:
 		if not cand.is_empty():
 			out.append(cand[0])
 	return out
+
+
+## PWA: applySurnames(SQ) (10-sim/12-allenamenti-rose.js). Il nome mostrato in partita e' il cognome (con l'iniziale se due compagni lo condividono); il soprannome scelto vale al posto del cognome.
+static func apply_surnames(sv: StatoCarriera) -> void:
+	var cnt: Dictionary = {}
+	for p in sv.squad:
+		if p.get("sur"):
+			var ss: String = RoseVere.short_sur(p["sur"])
+			cnt[ss] = int(cnt.get(ss, 0)) + 1
+	for p in sv.squad:
+		if p.get("nick"):
+			p["name"] = p["nick"]
+			continue
+		if not p.get("sur"):
+			continue
+		var lb: String = str(p.get("label", ""))
+		var fn: String = (lb.left(lb.length() - p["sur"].length()) if lb.ends_with(p["sur"]) else lb).strip_edges().split(" ")[0]
+		var s2: String = RoseVere.short_sur(p["sur"])
+		p["name"] = (s2 + " " + fn[0] + ".") if (cnt[s2] > 1 and fn != "") else s2
