@@ -311,6 +311,7 @@ static func c_lum(a: String) -> float:
 
 ## PWA: ihash(a,b). Numero pseudo-casuale da due interi (posti in tribuna, ciuffi d'erba): non e' il caso della partita.
 static func ihash(a: int, b: int) -> int:
-	var h: int = Js.int32(Js.imul(Js.int32(a), 374761393) + Js.imul(Js.int32(b) + 7, 668265263))
-	h = Js.imul(h ^ Js.urshift(h, 13), 1274126177)
-	return Js.uint32(h ^ Js.urshift(h, 16))
+	# stessi bit dell'originale (imul e spostamenti a 32 bit), con le operazioni a 64 bit di Godot mascherate a 32: tre volte piu' veloce, e' chiamata migliaia di volte per disegno
+	var h: int = ((a & 0xFFFFFFFF) * 374761393 + ((b + 7) & 0xFFFFFFFF) * 668265263) & 0xFFFFFFFF
+	h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+	return h ^ (h >> 16)

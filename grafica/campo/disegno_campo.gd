@@ -19,7 +19,6 @@ var pal: Dictionary = {}
 var uni: Array = []
 var _trame: Dictionary = {}
 var _blocchi: Dictionary = {}
-var _rampe: Dictionary = {}
 
 
 func _init(pittore: Pittore, camera: CameraPartita) -> void:
@@ -448,36 +447,6 @@ func paint_yard_num(n: int, x: float) -> void:
 		paint_blocks([kd[1]], NUM_C, x - kd[0] * off, y1, 2, col, sh)
 
 
-## PWA: hueTo(h,t,d). Sposta la tinta h verso t di al massimo d gradi.
-static func hue_to(h: float, t: float, d: float) -> float:
-	var x: float = fmod(t - h + 540.0, 360.0) - 180.0
-	return h + signf(x) * minf(absf(x), d)
-
-
-## PWA: ramp16(c,dep). I quattro toni di un colore: [luce, base, ombra, contorno].
+## PWA: ramp16(c,dep). I quattro toni di un colore: [luce, base, ombra, contorno] (la logica sta in Ombre16, condivisa con le persone a bordo campo).
 func ramp16(c: String, dep: int) -> Array:
-	var key: String = "%s|%d" % [c, dep]
-	if _rampe.has(key):
-		return _rampe[key]
-	var hsl: Array = Stadio.rgb2hsl(Pittore.c_rgb(c))
-	var h: float = hsl[0]
-	var s: float = hsl[1]
-	var l: float = hsl[2]
-	if dep > 0:
-		l = maxf(0.04, l * 0.8 - 0.02)
-		h = hue_to(h, 235.0, 6.0)
-		s = minf(1.0, s * 1.05)
-	elif dep < 0:
-		l = minf(0.97, l + (1.0 - l) * 0.16)
-	var grey: bool = s < 0.12
-	var hs: float = 222.0 if grey else h
-	var ss: float = maxf(s, 0.16) if grey else s
-	var hi: String = Stadio.hsl2hex(hue_to(h, 52.0, 0.0 if grey else 6.0), s * 0.95, l + minf(0.14, (1.0 - l) * 0.3))
-	var warm: bool = not grey and h >= 8.0 and h <= 50.0 and s > 0.25
-	var lo: String = Stadio.hsl2hex(hue_to(h, 350.0, 10.0), s * 0.62, l * 0.78) if warm else Stadio.hsl2hex(hue_to(hs, 235.0, 9.0), minf(1.0, ss * 1.02 + 0.02), l * (0.84 if l > 0.8 else 0.76))
-	var out: String = Pittore.c_mix(Stadio.hsl2hex(hue_to(hs, 240.0, 22.0), minf(1.0, ss * 0.85 + 0.12), l * 0.3), Pittore.OUT, 0.5)
-	var r: Array = [hi, Stadio.hsl2hex(h, s, l), lo, out]
-	if _rampe.size() > 600:
-		_rampe.clear()
-	_rampe[key] = r
-	return r
+	return Ombre16.ramp16(c, dep)

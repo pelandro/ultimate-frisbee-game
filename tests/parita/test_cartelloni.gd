@@ -14,32 +14,13 @@ func livello() -> String:
 	return "pr"
 
 
-## Un Pittore che registra le chiamate invece di disegnare, nello stesso formato del riferimento.
-class Registratore:
-	extends Pittore
-	var chiamate: Array = []
-
-	func px(x: float, y: float, w: float, h: float, c: String) -> void:
-		if w <= 0.0 or h <= 0.0:
-			return
-		chiamate.append(["px", Pittore._ri(x), Pittore._ri(y), w, h, c])
-
-	func ptext(txt: String, x: float, y: float, o: Dictionary = {}) -> int:
-		var oc: Variant = o.get("o")
-		chiamate.append(["ptext", txt, x, y, o.get("f"), o.get("c"), o.get("a"), "no" if (oc is bool and oc == false) else str(oc)])
-		return 0
-
-	func stemma(cx: float, cy: float, w: float, nome: Variant, alpha: float = 1.0) -> void:
-		chiamate.append(["stemma", cx, cy, w, nome, alpha])
-
-
 func _ref() -> Dictionary:
 	if _r.is_empty():
 		_r = Riferimenti.carica("grafica_cartelloni")
 	return _r
 
 
-func _scena(stato: Dictionary, wx: int, tick: float, modo: String, team: Variant, cx: int, reg: Registratore) -> Scena:
+func _scena(stato: Dictionary, wx: int, tick: float, modo: String, team: Variant, cx: int, reg: RegistratorePittore) -> Scena:
 	var sc: Scena = Scena.new()
 	sc.cam = CameraPartita.new()
 	sc.cam.cx = cx
@@ -116,7 +97,7 @@ func test_sequenze() -> void:
 	var male: Array[String] = []
 	for i in _ref()["sequenze"].size():
 		var s: Dictionary = _ref()["sequenze"][i]
-		var sc: Scena = _scena(s["stato"], 0, 0.0, "ready", null, 0, Registratore.new(null))
+		var sc: Scena = _scena(s["stato"], 0, 0.0, "ready", null, 0, RegistratorePittore.new(null))
 		var cart: Cartelloni = Cartelloni.new(sc)
 		var seq: Array = cart.sequenza()
 		var atteso: Array = s["seq"]
@@ -129,7 +110,7 @@ func test_sequenze() -> void:
 				break
 	ok("sequenze dei cartelloni di %d stadi uguali alla PWA" % _ref()["sequenze"].size(), male.is_empty(), "; ".join(male.slice(0, 3)))
 	var peggio: Array[String] = []
-	var sc2: Scena = _scena({}, 0, 0.0, "ready", null, 0, Registratore.new(null))
+	var sc2: Scena = _scena({}, 0, 0.0, "ready", null, 0, RegistratorePittore.new(null))
 	var cart2: Cartelloni = Cartelloni.new(sc2)
 	for c in _ref()["casa"]:
 		if not Riferimenti.uguali(cart2.sponsor_di_casa(c["home"]), c["sp"]):
@@ -140,7 +121,7 @@ func test_sequenze() -> void:
 ## Le sequenze usate dai riferimenti delle facce e dei cartelloni: la 0 e la 1 di «sequenze».
 func _seq(i: int) -> Array:
 	var s: Dictionary = _ref()["sequenze"][i]
-	var sc: Scena = _scena(s["stato"], 0, 0.0, "ready", null, 0, Registratore.new(null))
+	var sc: Scena = _scena(s["stato"], 0, 0.0, "ready", null, 0, RegistratorePittore.new(null))
 	return Cartelloni.new(sc).sequenza()
 
 
@@ -148,7 +129,7 @@ func test_facce() -> void:
 	var male: Array[String] = []
 	var seqs: Array = [_seq(0), _seq(1)]
 	for f in _ref()["facce"]:
-		var reg: Registratore = Registratore.new(null)
+		var reg: RegistratorePittore = RegistratorePittore.new(null)
 		var s: Dictionary = _ref()["sequenze"][int(f["s"])]
 		var sc: Scena = _scena(s["stato"], 0, 0.0, "ready", null, 0, reg)
 		Cartelloni.new(sc).faccia(seqs[int(f["s"])][int(f["i"])], 100, f["w"], 40)
@@ -164,7 +145,7 @@ func test_cartelloni() -> void:
 	var stato: Dictionary = _ref()["sequenze"][0]["stato"]
 	var ritagli: int = 0
 	for c in _ref()["cartelloni"]:
-		var reg: Registratore = Registratore.new(null)
+		var reg: RegistratorePittore = RegistratorePittore.new(null)
 		var cx: int = 137 if int(c["wx"]) == 2 else 0
 		var sc: Scena = _scena(stato, int(c["wx"]), c["tick"], c["mode"], c["team"], cx, reg)
 		var cart: Cartelloni = Cartelloni.new(sc)
@@ -197,7 +178,7 @@ func test_cartelloni() -> void:
 		if not Riferimenti.uguali(atteso[0], reg.chiamate[0]):
 			male.append("%s: contorno %s invece di %s" % [nome, str(reg.chiamate[0]), str(atteso[0])])
 			continue
-		var reg2: Registratore = Registratore.new(null)
+		var reg2: RegistratorePittore = RegistratorePittore.new(null)
 		(sc.ritagli[0]["fn"] as Callable).call(reg2)
 		var dopo: Array = atteso.slice(i_clip + 1, i_rest) + atteso.slice(i_rest + 1, i_rest + 5)   # contenuto + 3 righe LED e il filo di luce
 		var d2: String = _diverse(dopo, reg2.chiamate)
@@ -210,7 +191,7 @@ func test_primo_piano() -> void:
 	var male: Array[String] = []
 	var seqs: Array = [_seq(0), _seq(1)]
 	for f in _ref()["cine"]:
-		var reg: Registratore = Registratore.new(null)
+		var reg: RegistratorePittore = RegistratorePittore.new(null)
 		var s: Dictionary = _ref()["sequenze"][int(f["s"])]
 		var sc: Scena = _scena(s["stato"], 0, 0.0, "ready", null, 0, reg)
 		Cartelloni.new(sc).cartellone_primo_piano(10, 10, f["w"], f["h"], seqs[int(f["s"])][int(f["i"])])

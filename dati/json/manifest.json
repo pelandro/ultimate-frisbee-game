@@ -1,5 +1,5 @@
 {
- "DATI_V": 5,
+ "DATI_V": 6,
  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
  "tabelle": {
   "generazione": {
@@ -33,6 +33,29 @@
     "marchi": 22,
     "locali": 8,
     "nomi": 14
+   }
+  },
+  "sprite": {
+   "voci": {
+    "crew_p": 12,
+    "cam_f": 15,
+    "cam_b": 12,
+    "photo": 8,
+    "man_f": 10,
+    "man_b": 10,
+    "coach_b": 10,
+    "cooler": 6,
+    "bag": 4,
+    "snowman": 12,
+    "umb": 6,
+    "dolly": 8,
+    "pack": 6,
+    "duffel": 7,
+    "bottle": 6,
+    "discs": 6,
+    "hoodie": 4,
+    "cooler2": 8,
+    "end_c": 6
    }
   },
   "grafica": {

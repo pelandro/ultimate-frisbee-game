@@ -17,20 +17,21 @@ const CODICE=`(function(){
   // ---- sequenze dei cartelloni
   const base={v:'H',home:'Pixel FC',tier:2,lv:5,n:0,cap:0,fill:0.9,my:0.12,big:false,ev:'',spon:'',comp:'',care:-1};
   const stati=[{},{home:'BFD La Fotta Defense',spon:'Pastificio Moretti'},{v:'N',home:null,ev:'Coppa Pixel',spon:'Energia Verde',tier:1},{comp:'Serie A',home:'Cotarica Runners',tier:0},{home:null,tier:2},{v:'A',home:'Discobolo',comp:'Coppa Italia',tier:1,spon:'Banca del Lago'}];
-  const salva=[G.vn,G.myName,G.oppName,G.inMatch,G.wx,G.mode,G.banner,G.tick];
+  const salva=[G.vn,G.myName,G.oppName,G.inMatch,G.wx,G.mode,G.banner,G.tick],salvaCam=[S,CX,OYi,VW,VH,BAR],salvaG=[G.dir,G.score,G.flight,G.holder,G.disc,G.drill];
   const itemJ=it=>({bg:it.bg,ink:it.ink,ac:it.ac===undefined?null:it.ac,ic:it.ic===undefined?null:it.ic,t:it.t,nm:it.nm===undefined?null:it.nm,s:it.s===undefined?null:it.s,crest:it.crest===undefined?null:it.crest});
   G.myName='Pixel FC';G.oppName='Ospiti';G.inMatch=true;G.mode='ready';G.banner=null;
   out.sequenze=stati.map(st=>{G.vn=Object.assign({},base,st);bsKey='';bsSeq=null;return {stato:G.vn,seq:boardSeq().map(itemJ)};});
   out.casa=[null,'','Pixel FC','Discobolo','ultimate','BFD La Fotta Defense','Cotarica Runners','a','b'].map(h=>({home:h,sp:homeSponsors(h)}));
   // ---- chiamate di disegno
   const R=[];
-  const o={ptext,crestPx,rect:ctx.rect,restore:ctx.restore,save:ctx.save,beginPath:ctx.beginPath,clip:ctx.clip,fillRect:ctx.fillRect};
+  const o={ptext,crestPx,patFill,tuftPattern,rect:ctx.rect,restore:ctx.restore,save:ctx.save,beginPath:ctx.beginPath,clip:ctx.clip,fillRect:ctx.fillRect};
   let ultimoColore='';Object.defineProperty(ctx,'fillStyle',{configurable:true,set(v){ultimoColore=v;},get(){return ultimoColore;}});   // px e' una costante: si registra il rettangolo gia' arrotondato e il colore come testo, prima della normalizzazione del canvas
   ctx.fillRect=(x,y,w,h)=>{R.push(['px',x,y,w,h,ultimoColore]);};
   ptext=(t,x,y,op)=>{R.push(['ptext',t,x,y,op.f,op.c,op.a,op.o===false?'no':String(op.o)]);return 0;};
   crestPx=(cx,cy,w,n,al)=>{R.push(['stemma',cx,cy,w,n,al===undefined?1:al]);};
+  patFill=(p,x,y,w,h,sz)=>{R.push(['patfill',x,y,w,h,sz]);};tuftPattern=(lv,w)=>{R.push(['tuft',lv,w]);return null;};
   ctx.rect=(x,y,w,h)=>{R.push(['clip',x,y,w,h]);};ctx.restore=()=>{R.push(['restore']);};ctx.save=()=>{};ctx.beginPath=()=>{};ctx.clip=()=>{};
-  const rec=f=>{R.length=0;f();return R.slice();};
+  const rec=f=>{R.length=0;f();return R.filter(c=>!(c[0]==='px'&&(!(c[3]>0)||!(c[4]>0))));};   // un rettangolo senza superficie non disegna niente: non si registra
   out.facce=[];out.cartelloni=[];out.cine=[];
   try{
     const seqA=out.sequenze[0].seq,seqB=out.sequenze[1].seq,seqC=out.sequenze[2].seq;
@@ -52,12 +53,65 @@ const CODICE=`(function(){
       out.cartelloni.push({s:0,st:2,k,off:0,wx:0,w,tick,mode:'banner',team,calls:rec(()=>drawBoard(100,100+w,40,k,2,sA,0))});
     }
     G.mode='ready';G.banner=null;
+    // ombre a 16 bit: i toni di vari colori e gli sprite del bordocampo con le loro mappe di colori
+    const cols=['#2f7bff','#ff4b4b','#f4f4f4','#161a2b','#a07a4c','#3fd183','#ffd23f','#7d8392','#c8343a','#6b4aa8','#000000','#ffffff','#8ab66b','#d9a21b','#e8473f','#1f2740'];
+    out.rampe=cols.flatMap(c=>[0,1,-1].map(dep=>({c,dep,r:ramp16(c,dep)})));
+    out.sprite=[];
+    const SPR={cam_f:SP_CAM_F,cam_b:SP_CAM_B,photo:SP_PHOTO,man_f:SP_MAN_F,man_b:SP_MAN_B,coach_b:SP_COACH_B,dolly:SP_DOLLY,cooler:SP_COOLER,bag:SP_BAG,umb:SP_UMB,snowman:SP_SNOWMAN,pack:SP_PACK,duffel:SP_DUFFEL,bottle:SP_BOTTLE,discs:SP_DISCS,hoodie:SP_HOODIE,cooler2:SP_COOLER2};
+    const mappe=nome=>{
+      if(['cam_f','cam_b','photo','man_f','man_b','coach_b','dolly'].includes(nome))return [[3,'#2a2f3d'],[77,'#d9a21b'],[1234567,'#c8343a'],[99,'#2f7bff']].map(([h,j])=>crewMap(h,j));
+      if(nome==='cooler')return [CREW_P];
+      if(nome==='bag')return ['#2f7bff','#ff4b4b'].map(c=>({o:PAL.out,b:c,B:cShade(c,0.3)}));
+      if(nome==='umb')return ['#1f2740','#2f7bff','#d93b3b'].map(c=>({o:PAL.out,u:c,U:cShade(c,0.35)}));
+      if(nome==='snowman')return [CREW_P,Object.assign({},CREW_P,{s:'#f0c9a4',h:'#2b1b12'})];
+      return [{b:'#2f7bff',B:cShade('#2f7bff',0.25),C:'#2f7bff',J:'#2f7bff',j:cShade('#2f7bff',-0.25)},{b:'#2b3142',B:'#4a5163'},{J:'#6b4aa8',j:'#4d3480'},{}].map(m=>Object.assign({},END_C,m));
+    };
+    for(const [nome,rows] of Object.entries(SPR))for(const m of mappe(nome))for(const fl of [false,true])out.sprite.push({nome,m,fl,x:60.4,y:80,calls:rec(()=>sprShade(60.4,80,rows,m,fl))});
+    // ---- bordocampo: telecamere, panchine, staff, fondi campo, neve, striscione e coriandoli
+    out.bordo=[];
+    const camera=(s,cx,oy)=>{S=s;CX=cx;OYi=oy;VW=422;VH=205;BAR=12;};
+    const venue=(lv,extra)=>{G.vn=Object.assign({},base,{lv,tier:lv>=4?2:(lv>=2?1:0),home:'Pixel FC',big:false},extra||{});};
+    const reset=()=>{for(const k of Object.keys(bcFol)){bcFol[k].x=FIELD_L/2;bcFol[k].t=-1;}};
+    const gioco=(o)=>{G.inMatch=o.inMatch!==false;G.drill=null;G.wx=o.wx||0;G.dir=[o.dir||1,-(o.dir||1)];G.score=o.score||[3,12];G.mode=o.mode||'ready';G.banner=o.team===undefined?null:{team:o.team,t:3};G.tick=o.tick||10;G.flight=null;G.holder=null;G.disc={x:o.disc===undefined?60:o.disc,y:18,z:1};};
+    // le chiamate del bordocampo sono migliaia: nel riferimento si salvano il numero, le prime e una somma di controllo ogni 25 (il test Godot dice in quale tratto sono diverse);
+    // il dettaglio completo di un caso si legge con: node tools/parita/genera-grafica.js --dettaglio=<indice in «bordo»>
+    const fmt=v=>v===undefined||v===null?'':(typeof v==='number'?(Number.isInteger(v)?String(v):v.toFixed(6)):String(v));
+    const fnv=t=>{let h=2166136261;for(const b of new TextEncoder().encode(t)){h^=b;h=Math.imul(h,16777619)>>>0;}return h>>>0;};
+    const norma=c=>{c=String(c);let r,g,b,a=255;if(c[0]==='#'){let h=c.slice(1);if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];r=parseInt(h.slice(0,2),16);g=parseInt(h.slice(2,4),16);b=parseInt(h.slice(4,6),16);}else{const m=c.match(/[\\d.]+/g).map(Number);[r,g,b]=m;if(m.length>3)a=Math.round(m[3]*255);}return r+'.'+g+'.'+b+'.'+a;};   // il colore come lo legge il pittore: r.g.b.a
+    const canon=x=>x[0]==='px'?['px',x[1],x[2],x[3],x[4],norma(x[5])]:x;
+    const somme=c=>{const o=[];for(let i=0;i<c.length;i+=25)o.push(fnv(c.slice(i,i+25).map(x=>canon(x).map(fmt).join(',')).join(';')));return o;};
+    out.dett=[];
+    const caso=(tipo,par,f)=>{const est={tick:G.tick,disc:G.disc.x,mode:G.mode,team:G.banner?G.banner.team:null,score:G.score.slice(),dir:G.dir[0],inMatch:G.inMatch,wx:G.wx,vn:Object.assign({},G.vn),cam:[S,CX,OYi]};const calls=rec(f);out.bordo.push({tipo,par,est,n:calls.length,primi:calls.slice(0,3),somme:somme(calls)});out.dett.push(calls.map(x=>canon(x).map(fmt).join(',')));};
+    for(const lv of [2,3,4,5])for(const wx of [0,1])for(const cam of [[4.6,100,40],[3.2,370,60]]){
+      camera(...cam);venue(lv);gioco({wx,tick:10,disc:30});reset();
+      caso('lontano',{lv,wx,cam,y0:90},()=>{farCrew(90);G.tick=10.05;R.length=0;farCrew(90);});
+    }
+    for(const lv of [0,1,2,3,4,5])for(const wx of [0,1,2])for(const dir of [1,-1]){
+      camera(4.6,100,40);venue(lv);gioco({wx,dir,tick:10,disc:30});reset();
+      caso('vicino',{lv,wx,dir,cam:[4.6,100,40],y1:150,mode:'ready',score:[3,12],inMatch:true},()=>{nearSide(150);G.tick=10.05;R.length=0;nearSide(150);});
+    }
+    for(const [lv,wx,mode,team,score,inMatch] of [[0,0,'banner',0,[0,0],true],[3,1,'banner',1,[5,10],true],[3,0,'banner',0,[5,10],true],[5,2,'banner',1,[11,9],true],[4,0,'ready',undefined,[2,3],false]]){
+      camera(3.2,370,60);venue(lv);gioco({wx,dir:1,mode,team,score,tick:12.35,inMatch});reset();
+      caso('vicino',{lv,wx,dir:1,cam:[3.2,370,60],y1:150,mode,team:team===undefined?null:team,score,inMatch},()=>{nearSide(150);G.tick=12.4;R.length=0;nearSide(150);});
+    }
+    for(const [lv,wx,cam] of [[0,0,[4.6,-30,40]],[0,1,[4.6,-30,40]],[0,2,[4.6,-30,40]],[0,0,[4.6,380,40]],[1,0,[4.6,-30,40]],[2,0,[4.6,-30,40]],[2,2,[4.6,380,40]],[3,0,[4.6,-30,40]],[3,1,[4.6,380,40]],[4,0,[4.6,-30,40]],[4,1,[4.6,380,40]],[5,0,[4.6,-30,40]],[5,2,[4.6,380,40]]]){
+      camera(...cam);venue(lv);gioco({wx,dir:1,tick:10});
+      caso('fondi',{lv,wx,cam},()=>drawEnds());
+    }
+    for(const lv of [0,2,4]){camera(4.6,-30,40);venue(lv);gioco({wx:0,dir:-1,tick:10});caso('fondi',{lv,wx:0,dir:-1,cam:[4.6,-30,40]},()=>drawEnds());}
+    for(const [cam,yb,hmin,hmax,seed] of [[[4.6,100,40],150,3,6,23],[[4.6,100,40],90,2,4,11],[[3.2,370,60],150,3,6,23]]){camera(...cam);venue(3);gioco({wx:2});caso('neveH',{cam,yb,hmin,hmax,seed},()=>snowBankH(yb,hmin,hmax,seed));}
+    for(const [cam,side] of [[[4.6,-30,40],0],[[4.6,380,40],1]]){camera(...cam);venue(3);gioco({wx:2});caso('neveV',{cam,side,xa:side?FIELD_L+3.4:-3.4,xb:side?FIELD_L+5.5:-5.5},()=>snowBankV(side?FIELD_L+3.4:-3.4,side?FIELD_L+5.5:-5.5,side));}
+    for(const [extra,top] of [[{big:true},40],[{big:true,ev:'Coppa Pixel'},35],[{big:true,home:null},45],[{big:true,home:'BFD La Fotta Defense',v:'A'},13]]){camera(4.6,100,40);venue(5,extra);gioco({wx:0});caso('striscione',{extra,top,cam:[4.6,100,40]},()=>drawStreamer(top));}
+    for(const tick of [0.5,7.3,7.65,19.99]){camera(4.6,100,40);venue(5,{big:true});gioco({wx:0,tick,mode:'banner',team:0});caso('coriandoli',{tick,top:70,cam:[4.6,100,40]},()=>drawConfetti(70));}
+    for(const [cam,wx] of [[[4.6,100,40],0],[[3.2,370,60],2]]){camera(...cam);venue(4);gioco({wx});caso('gazebo',{cam,wx,x:150.4,y:100,c:'#2f7bff'},()=>gazebo3q(150.4,100,'#2f7bff',wx));}
     for(const [si,lista] of [[0,sA],[1,sB]])lista.forEach((it,ii)=>{for(const [w,h] of [[80,20],[120,28],[60,14]])out.cine.push({s:si,i:ii,w,h,calls:rec(()=>cineBoard(10,10,w,h,it))});});
-  }finally{delete ctx.fillStyle;ctx.fillRect=o.fillRect;ptext=o.ptext;crestPx=o.crestPx;ctx.rect=o.rect;ctx.restore=o.restore;ctx.save=o.save;ctx.beginPath=o.beginPath;ctx.clip=o.clip;[G.vn,G.myName,G.oppName,G.inMatch,G.wx,G.mode,G.banner,G.tick]=salva;bsKey='';bsSeq=null;}
+  }finally{delete ctx.fillStyle;ctx.fillRect=o.fillRect;ptext=o.ptext;crestPx=o.crestPx;patFill=o.patFill;tuftPattern=o.tuftPattern;ctx.rect=o.rect;ctx.restore=o.restore;ctx.save=o.save;ctx.beginPath=o.beginPath;ctx.clip=o.clip;[G.vn,G.myName,G.oppName,G.inMatch,G.wx,G.mode,G.banner,G.tick]=salva;[S,CX,OYi,VW,VH,BAR]=salvaCam;[G.dir,G.score,G.flight,G.holder,G.disc,G.drill]=salvaG;bsKey='';bsSeq=null;}
   return out;
 })()`;
 (async()=>{
   const verifica=process.argv.includes('--verifica'),pwa=await apri(),d=await pwa.ev(CODICE);await pwa.chiudi();
+  const det=process.argv.find(a=>a.startsWith('--dettaglio='));if(det){const i=+det.split('=')[1];console.log(JSON.stringify(d.bordo[i].par)+'\n'+d.dett[i].join('\n'));process.exit(0);}
+  delete d.dett;
   if(pwa.errori.length){console.log('ERRORI della pagina:',pwa.errori.slice(0,3));process.exit(1);}
   const f=path.join(ROOT,'tests','riferimenti','grafica_cartelloni.json');
   const t=JSON.stringify({origine:{pwa_src:versionePwa(),generato_da:'tools/parita/genera-grafica.js',nota:'non modificare a mano: si rigenera'},dati:codifica(d)})+'\n';

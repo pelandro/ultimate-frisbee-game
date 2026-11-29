@@ -53,6 +53,10 @@ func cx() -> int:
 	return cam.cx
 
 
+func oyi() -> int:
+	return cam.oyi
+
+
 func px(x: float, y: float, w: float, h: float, c: String) -> void:
 	p.px(x, y, w, h, c)
 
