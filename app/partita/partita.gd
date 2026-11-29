@@ -35,7 +35,7 @@ func _ready() -> void:
 ## Una partita di prova: due rose generate, la tua squadra la guidi tu (come startMatch con G.auto = false).
 func _crea_partita() -> void:
 	sim = MatchSim.new()
-	sim.rng = Rng.new(int(Time.get_unix_time_from_system()) & 0x7FFFFFFF)
+	sim.rng = Rng.new(2026 if misura else (int(Time.get_unix_time_from_system()) & 0x7FFFFFFF))   # nella misura C3 il seme e' fisso: due misure sono confrontabili
 	sim.prep.prepara_test(GenerazioneRose.make_roster(64, "prova-A"), GenerazioneRose.make_roster(62, "prova-B"), {"rec": 0, "lvl": 1})
 	var g: StatoPartita = sim.g
 	g.auto = misura   # nella misura C3 gioca l'IA anche per te: nessun tocco serve

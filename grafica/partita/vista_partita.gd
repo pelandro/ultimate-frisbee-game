@@ -95,6 +95,9 @@ func _disegna_tagli(tela: CanvasItem) -> void:
 ## La seconda parte di render(): tutto cio' che sta sopra i giocatori. La disegna il nodo «sopra» (figlio dopo i giocatori).
 func disegna_sopra(tela: CanvasItem) -> void:
 	var t0: int = Time.get_ticks_usec()
+	if not _font_scaldati:
+		_font_scaldati = true
+		_scalda_font(tela)
 	var vero: Object = p.tela
 	p.tela = tela
 	var g: StatoPartita = sim.g
@@ -194,3 +197,14 @@ class StratoTagli:
 	func _draw() -> void:
 		if vista != null and vista.sim != null and not vista.look.is_empty():
 			vista._disegna_tagli(self)
+
+
+var _font_scaldati: bool = false
+
+
+## Disegna una volta, fuori dallo schermo, tutti i caratteri dei quattro font a pixel: la prima volta che un carattere compare Godot ne prepara
+## l'immagine, e farlo in mezzo alla partita causava i fotogrammi lenti dei primi secondi.
+func _scalda_font(tela: CanvasItem) -> void:
+	var testo: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzàèéìòùÀÈÉ0123456789 -–:.,!?+%/·'()▸"
+	for f in ["t", "p", "P", "B"]:
+		tela.draw_string(Pittore.font(f), Vector2(-5000, -5000), testo, HORIZONTAL_ALIGNMENT_LEFT, -1, Pittore.FONT_PX[f], Color.WHITE)

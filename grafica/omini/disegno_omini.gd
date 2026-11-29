@@ -26,6 +26,8 @@ var disc_scr: Vector2 = Vector2(-99, -99)
 var contenitore: Node2D
 var nodi: Dictionary = {}
 var _nomi: Array = []
+const MAX_REGISTRAZIONI: int = 3   # pose nuove (mai viste) disegnate al massimo per fotogramma
+var _registrate: int = 0
 var _look_corrente: Variant = null
 var a_ph_corrente: float = 0.0   # la fase della corsa del giocatore che si sta disegnando (puppet la legge)
 var verifica_errori: int = 0
@@ -519,6 +521,7 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 			(n as NodoOmino).pose.clear()
 			(n as NodoOmino).chiave = null
 	_tick = float(g.tick)
+	_registrate = 0
 	var tutti: Array = s.t[0] + s.t[1]
 	if g.dec != null:
 		for c in g.dec:
@@ -620,12 +623,17 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 		var nodo: NodoOmino = _nodo(q)
 		a_ph_corrente = a["ph"]
 		if chiave != nodo.chiave:
-			nodo.chiave = chiave
 			var in_cache: bool = not dva and nodo.mostra_posa(chiave)
-			if in_cache and VERIFICA_POSE:
-				_verifica(nodo, q, chiave, x, y, dvp, ddir, ghost, anello, energia, air, face, fp, pp, run, arm, ex, dva, in_difesa, g)
-			if not in_cache:
+			if in_cache:
+				nodo.chiave = chiave
+				if VERIFICA_POSE:
+					_verifica(nodo, q, chiave, x, y, dvp, ddir, ghost, anello, energia, air, face, fp, pp, run, arm, ex, dva, in_difesa, g)
+			elif dva or _registrate < MAX_REGISTRAZIONI or nodo.texture == null:
+				_registrate += 1
+				nodo.chiave = chiave
 				_registra(nodo, q, chiave if not dva else null, x, y, dvp, ddir, ghost, anello, energia, air, fp, pp, run, arm, ex, dva, g, in_difesa)
+			# altrimenti la posa nuova aspetta il fotogramma dopo: per non fare in uno solo il lavoro di tante pose (picchi), al massimo
+			# MAX_REGISTRAZIONI pose nuove a fotogramma; chi aspetta tiene la posa di un fotogramma prima per 1/60 di secondo
 		nodo.position = Vector2(x, y)
 		nodo.visible = true
 		visti[q] = true
