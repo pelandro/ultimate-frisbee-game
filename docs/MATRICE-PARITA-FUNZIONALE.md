@@ -69,9 +69,9 @@ Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema 
 
 | ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
 |---|---|---|---|---|---|
-| MOD-01 | Partita veloce: squadre da ogni campionato, maschile/femminile, difficoltà, durata, chi inizia | `30-carriera/10-partita-avvio`, `50-schermate/30-catalogo-squadre` | `dominio/partita_veloce/` | Interfaccia | Da implementare |
-| MOD-02 | Torneo personalizzato: creazione, gruppi, tabellone, eliminazione diretta, finale | `40-modalita/03-torneo` | `dominio/torneo/` | Interfaccia | Da implementare |
-| MOD-03 | Campo di allenamento: libero, sfide, esercitazioni | `40-modalita/02-campo-allenamento`, `10-sim/06` | `dominio/allenamento/` | P2, Interfaccia | Da implementare |
+| MOD-01 | Partita veloce: squadre da ogni campionato, maschile/femminile, difficoltà, durata, chi inizia | `30-carriera/10-partita-avvio`, `50-schermate/30-catalogo-squadre` | `dominio/partita_veloce/` | Interfaccia | Parziale: partita veloce con i club italiani (`motore/sistemi/preparazione.gd` `avvia_veloce`, `app/schermate/partita_veloce.gd`), provata nello stato dopo l'avvio; altri campionati e squadre femminili con M9 |
+| MOD-02 | Torneo personalizzato: creazione, gruppi, tabellone, eliminazione diretta, finale | `40-modalita/03-torneo` | `dominio/torneo/` | Interfaccia | Parziale: `app/modalita/torneo.gd` + `app/schermate/torneo.gd` (club italiani; sorteggio, turni, vittoria/eliminazione, salvataggio provati); altri campionati con M9 |
+| MOD-03 | Campo di allenamento: libero, sfide, esercitazioni | `40-modalita/02-campo-allenamento`, `10-sim/06` | `dominio/allenamento/` | P2, Interfaccia | Fatto (provvisorio): `app/modalita/allenamento.gd` + `app/schermate/allenamento.gd` (sette lezioni, libero, quattro sfide; logica provata); prova P5 sul telefono |
 | MOD-04 | Tutorial completo, Primi passi in partita, Guida a schede, fumetti e consigli | `50-schermate/14`, `20`, `21`, `09`; `20-html/07-guida.html` | `interfaccia/schermate/guida/`, `tutorial/`; `dati/json/testi/` | Interfaccia | Da implementare |
 | MOD-05 | Torneo a 16 (Nationals, EUCF) | `34-torneo16`, `36-europa` | `dominio/campionati/torneo16/`, `eucf/` | P0 | Da implementare |
 
@@ -128,7 +128,7 @@ Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema 
 
 | ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
 |---|---|---|---|---|---|
-| ALT-01 | Impostazioni a 4 schede, ingrandimento, colonna a destra/sinistra, riduci animazioni, suggerimenti | `20-ui/05`; `50-schermate/05` | `servizi/impostazioni/`, `interfaccia/schermate/impostazioni/` | Interfaccia | Da implementare |
+| ALT-01 | Impostazioni a 4 schede, ingrandimento, colonna a destra/sinistra, riduci animazioni, suggerimenti | `20-ui/05`; `50-schermate/05` | `servizi/impostazioni/`, `interfaccia/schermate/impostazioni/` | Interfaccia | Parziale: `servizi/impostazioni/` con musica, effetti, scene, meteo, difesa (provato); le altre schede con M6 |
 | ALT-02 | Lingue italiano, inglese, tedesco, francese; testi al femminile; moneta al posto di «crediti» | `20-ui/14`, `19`, `30`, `31`, `32` | `servizi/lingua/`, `dati/lingue/` | test su tutte le frasi | Da implementare |
 | ALT-03 | Diagnostica e test sul dispositivo (motore, carriere, USA, leghe) | `10-sim/14`, `20-ui/11`, `35-usa/06`, `37-leghe/05` | `dominio/diagnostica/`, `motore/diagnostica/` | P3 | Da implementare |
 | ALT-04 | Segnala un problema (istantanee, filmato, condivisione) | `20-ui/29-segnala` | `servizi/segnalazione/`, `servizi/piattaforma/` | P5 | Da implementare |
