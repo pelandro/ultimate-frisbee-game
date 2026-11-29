@@ -528,7 +528,7 @@ func oggetto_fondo(x: float, y: float, nome: String, m: Dictionary, fl: bool) ->
 	sc.pell(x, y + 1, maxi(2, str(sp[0]).length() >> 1), 1, "rgba(10,30,10,.22)")
 	var mm: Dictionary = (_sp()["end_c"] as Dictionary).duplicate()
 	mm.merge(m, true)
-	Ombre16.spr_shade(sc.p, x, y, sp, mm, fl)
+	_spr(nome, x, y, mm, fl)   # su una tela vera lo sprite colorato e' una texture (calcolata una volta); sui pittori di prova si disegna a rettangoli
 
 
 ## PWA: gazebo3q(x,y,c,wx). Gazebo pieghevole della squadra, di tre quarti: quattro gambe, tetto a piramide nel colore della squadra, balza bianca a festoni.
