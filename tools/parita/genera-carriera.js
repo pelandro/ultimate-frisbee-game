@@ -51,6 +51,26 @@ const CASI={
       prove.push({rosa,prima,suggerite:sug,dopo,oggi:ml});
     }
     return {prove};
+  })()`),
+  // economia (30-carriera/05-economia.js): prezzi, stipendi, cessioni, strutture
+  economia:async pwa=>pwa.ev(`(()=>{
+    Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null});
+    const R=mulberry32(91),K=['full','name','n','label','role','r','age','tl','tf','tv','tal','sk','spec','gen','dev','ret','inj','raise','f','pos','trait'];
+    const copia=p=>{const o={};for(const k of K)if(p[k]!==undefined)o[k]=p[k];o.s=Object.assign({},p.s);return o;};
+    const rose=[];
+    for(let t=0;t<14;t++){
+      const n=8+Math.floor(R()*21);while(SQ.length<n)SQ.push(Object.assign({},SQ[SQ.length%14]));while(SQ.length>n)SQ.pop();
+      SQ.forEach((p,j)=>{p.full='G'+t+'-'+j;p.role=R()<0.4?'H':'C';p.age=17+Math.floor(R()*22);p.sk=Math.floor(R()*4);p.gen=R()<0.4;p.dev=[1,1.25,0.9][Math.floor(R()*3)];p.ret=R()<0.15?1:0;p.inj=R()<0.2?2:0;p.raise=R()<0.3?Math.round(R()*30)/100:undefined;p.spec=R()<0.2?'huck':undefined;
+        p.tl=50+Math.floor(R()*49);p.tf=50+Math.floor(R()*49);p.tv=50+Math.floor(R()*49);for(const k of KEYS)p.s[k]=Math.min(capX(p,k),25+Math.floor(R()*70));});
+      SV.sellN=t%7;SV.rep=Math.round(R()*100*10)/10;
+      rose.push({squad:SQ.map(copia),sellN:SV.sellN,rep:SV.rep,prezzi:SQ.map(priceOf),vendite:SQ.map(sellValue),stipendi:SQ.map(wageOf),repCap:repCap(),wageSeason:wageSeason(SQ),wageBill:wageBill(),
+        quote:SQ.map(wagePart),riserve:SQ.map(wageRes)});
+    }
+    const strutture=[];
+    for(let lv=0;lv<=5;lv++){SV.fac={camp:lv,viv:lv,stad:lv};strutture.push({lv,costi:['camp','viv','stad','xxx'].map(facCost),rec:facRecovery(),inj:facInjuryK()});}
+    SV.fac={};SV.cash=150;SV.news=[];SV.season=2;SV.round=3;const acquisti=[];
+    for(const k of ['camp','camp','viv','stad','xxx','camp','camp','camp','camp']){const r=buyFac(k);acquisti.push({k,r,cash:SV.cash,fac:Object.assign({},SV.fac)});}
+    return {rose,strutture,acquisti,news:JSON.parse(JSON.stringify(SV.news)),promo:['A','B','C','Z'].map(sr=>({sr,v:promoPrize(sr)}))};
   })()`)
 };
 (async()=>{
