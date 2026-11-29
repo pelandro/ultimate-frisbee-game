@@ -60,7 +60,7 @@ if(!richiesta('parita'))salta('Parità',NON_RICHIESTA);
 else if(tocca(/^(legacy-pwa\/src\/|tools\/parita\/|tests\/riferimenti\/)/)){
   // generatori che girano solo con Node (la PWA nel contesto di Node, senza browser); quelli con il browser (genera-rose.js, tools/dati/esporta-dati-pwa.js) si lanciano a mano: servono Playwright e Chromium
   const motivoP=cambiati===null?motivoTutto||'tutto':'cambiati PWA, generatore o riferimenti';
-  for(const g of ['genera.js','genera-schemi-dati.js','genera-motore.js','genera-suite.js','genera-comandi.js'])esegui('Parità ('+g+')',motivoP,process.execPath,['tools/parita/'+g,'--verifica'],ROOT);
+  for(const g of ['genera.js','genera-schemi-dati.js','genera-motore.js','genera-suite.js','genera-comandi.js','genera-grafica.js'])esegui('Parità ('+g+')',motivoP,process.execPath,['tools/parita/'+g,'--verifica'],ROOT);
 }
 else salta('Parità','né la PWA né i riferimenti sono cambiati');
 

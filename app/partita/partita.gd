@@ -258,6 +258,7 @@ func _fine_misura() -> void:
 			oltre_30 += 1
 	testo += "\nOltre 20 ms: %d (%.1f%%) · oltre 30 ms: %d (%.1f%%)" % [oltre_20, oltre_20 * 100.0 / maxi(1, n), oltre_30, oltre_30 * 100.0 / maxi(1, n)]
 	testo += "\nCampo: %d ridisegni, %.2f ms l'uno" % [vista.strato_campo.redraw_n, vista.strato_campo.redraw_us / 1000.0 / maxf(1.0, vista.strato_campo.redraw_n)]
+	testo += "\nCartelloni: %d ridisegni, %.2f ms l'uno" % [vista.strato_cartelloni.redraw_n, vista.strato_cartelloni.redraw_us / 1000.0 / maxf(1.0, vista.strato_cartelloni.redraw_n)]
 	var cause: Dictionary = {}
 	for r in lenti:
 		var c: String = str(r).get_slice("-> ", 1)

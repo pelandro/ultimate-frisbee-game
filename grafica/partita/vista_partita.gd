@@ -26,6 +26,7 @@ var sopra: Sopra
 var strato_campo: StratoCampo
 var strato_tagli: StratoTagli
 var strato_scenario: StratoScenario
+var strato_cartelloni: StratoCartelloni
 var strato_replay: StratoReplay
 var replay_frame: Variant = null   # {p, d, h, kind} del replay in corso (ReplayMeta.interpola) o null
 var replay_etichetta: String = ""
@@ -56,6 +57,9 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 	var tifosi: PubblicoGpu = PubblicoGpu.new()   # il pubblico seduto, subito dopo la scenografia
 	add_child(tifosi)
 	strato_scenario.gpu = tifosi
+	strato_cartelloni = StratoCartelloni.new()   # i cartelloni stanno sopra il pubblico: ne coprono i piedi
+	strato_cartelloni.vista = self
+	add_child(strato_cartelloni)
 	strato_tagli = StratoTagli.new()
 	strato_tagli.vista = self
 	add_child(strato_tagli)
@@ -92,6 +96,7 @@ func aggiorna() -> void:
 	omini.disegna_giocatori(sim, dt_disegno, look, ingresso, ingresso.get("difesa", false))
 	strato_campo.aggiorna()
 	strato_scenario.aggiorna()
+	strato_cartelloni.aggiorna()
 	var in_replay: bool = replay_frame != null
 	omini.contenitore.visible = not in_replay
 	strato_tagli.visible = not in_replay

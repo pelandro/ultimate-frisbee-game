@@ -1,5 +1,5 @@
 {
- "DATI_V": 4,
+ "DATI_V": 5,
  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
  "tabelle": {
   "generazione": {
@@ -16,6 +16,23 @@
     "nomi_serie": 25,
     "team": 46,
     "real": 46
+   }
+  },
+  "stemmi": {
+   "voci": {
+    "art": 136,
+    "mark": 191,
+    "abbr": 319,
+    "mono": 20,
+    "norm": 537
+   }
+  },
+  "sponsor": {
+   "voci": {
+    "icone": 24,
+    "marchi": 22,
+    "locali": 8,
+    "nomi": 14
    }
   },
   "grafica": {

@@ -131,6 +131,11 @@ func pell(cxf: float, cyf: float, rxf: float, ryf: float, c: String) -> void:
 		tela.draw_rect(Rect2(cx - w, cy + y, 2 * w + 1, 1), col)
 
 
+## PWA: crestPx(cx,cy,w,name,alpha). Lo stemma di un club, largo w pixel con il centro in (cx, cy) (20-ui/02-pixel-art.js, 02b-identita-club.js).
+func stemma(cx: float, cy: float, w: float, nome: Variant, alpha: float = 1.0) -> void:
+	IdentitaClub.disegna(self, cx, cy, w, nome, alpha)
+
+
 ## PWA: ptw(txt,f). Larghezza del testo in pixel.
 static func ptw(txt: String, f: String = "t") -> int:
 	return ceili(font(f).get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX[f]).x)

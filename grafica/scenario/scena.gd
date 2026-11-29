@@ -19,6 +19,10 @@ var tick: float = 0.0
 var x_lo: float = 0.0
 var x_hi: float = 100.0
 var fx: Effetti
+## Il tuo sponsor (SV.sp.name della PWA: viene dalla carriera, tappa M9); vuoto fuori dalla carriera.
+var sponsor_mio: String = ""
+## Disegni da fare ritagliati a un rettangolo (il cambio di scritta dei LED): [{area, fn}], li esegue StratoCartelloni con il ritaglio acceso.
+var ritagli: Array = []
 
 
 func sxw(m: float) -> int:
