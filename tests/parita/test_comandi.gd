@@ -35,9 +35,11 @@ func _rigioca(p: Dictionary) -> Array[String]:
 	var errori: Array = sim.get_meta("errori_caricamento")
 	if not errori.is_empty():
 		male.append("%s: stato iniziale non caricato (%s)" % [nome, str(errori.slice(0, 3))])
+		sim.chiudi()
 		return male
 	if StatoMotore.impronta(StatoMotore.albero(sim)) != p["impronta_inizio"]:
 		male.append("%s: stato iniziale diverso" % nome)
+		sim.chiudi()
 		return male
 	var sessione: SessioneMotore = SessioneMotore.new(sim)
 	var rip: RiproduttoreIngressi = RiproduttoreIngressi.new(sessione)

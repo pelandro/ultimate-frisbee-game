@@ -25,3 +25,24 @@ func test_nessuna_perdita_dopo_chiudi() -> void:
 		_una_partita(1200)
 	var dopo: float = Performance.get_monitor(Performance.OBJECT_COUNT)
 	ok("tre partite giocate e chiuse non lasciano oggetti in memoria", dopo <= prima, "oggetti prima %d, dopo %d" % [prima, dopo])
+
+
+## Contratto C4: la partita giocata (SessioneMotore con comandi, scene a tempo e replay, rigiocata da una registrazione vera) dopo chiudi() non
+## lascia oggetti in memoria, nemmeno a meta' partita (chi esce dalla partita con la pausa).
+func _una_partita_giocata(p: Dictionary, fotogrammi: int) -> void:
+	var sessione: SessioneMotore = SessioneMotore.new(StatoMotore.carica(p["stato"]))
+	var rip: RiproduttoreIngressi = RiproduttoreIngressi.new(sessione)
+	var fr: Array = RiproduttoreIngressi.espandi(p["fotogrammi"])
+	for i in mini(fotogrammi, fr.size()):
+		rip.esegui(fr[i])
+	sessione.chiudi()
+
+
+func test_partita_giocata_chiusa() -> void:
+	var partite: Array = Riferimenti.carica("comandi")["partite"]
+	_una_partita_giocata(partite[0], 30)   # la prima volta si caricano gli script: non conta
+	var prima: float = Performance.get_monitor(Performance.OBJECT_COUNT)
+	for p in partite:
+		_una_partita_giocata(p, 2500)
+	var dopo: float = Performance.get_monitor(Performance.OBJECT_COUNT)
+	ok("%d partite giocate (comandi, scene, replay) chiuse con SessioneMotore.chiudi() non lasciano oggetti in memoria" % partite.size(), dopo <= prima, "oggetti prima %d, dopo %d" % [prima, dopo])

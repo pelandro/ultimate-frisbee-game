@@ -33,6 +33,7 @@ func test_ponte_stato() -> void:
 		var imp: String = StatoMotore.impronta(StatoMotore.albero(sim))
 		if imp != f["impronta_inizio"]:
 			male.append("%s@%d impronta diversa" % [f["nome"], f["fotogramma"]])
+		sim.chiudi()
 	ok("stato della PWA ricaricato e riscritto identico in %d finestre" % _ref()["finestre"].size(), male.is_empty(), "; ".join(male.slice(0, 4)))
 
 

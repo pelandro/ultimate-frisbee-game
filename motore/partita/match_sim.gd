@@ -68,3 +68,9 @@ func defman() -> bool:
 func chiudi() -> void:
 	for sistema in [mov, playbook, schier, ia_att, ia_def, gittata, atl, intesa, vento, durata, poser, pavimento, eroi, lanci, intercetti, prese, ia_lanc, punto, rose, prep, tmo]:
 		sistema.chiudi()
+	# anche i giocatori si tengono a vicenda (il difensore marca l'attaccante, mark; l'attaccante ricorda il suo marcatore, mk_a): in JavaScript ci
+	# pensa il garbage collector, in Godot (conteggio dei riferimenti) resterebbero in memoria. Questi campi il motore li azzera a ogni punto.
+	for p in sq + t[1]:
+		for pr in p.get_property_list():
+			if (int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and p.get(pr["name"]) is GiocatoreSim:
+				p.set(pr["name"], null)
