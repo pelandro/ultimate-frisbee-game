@@ -35,4 +35,4 @@ Le funzioni di `30-carriera/` (circa 3.500 righe) leggono e scrivono `SV` e `SQ`
 
 Opzione 1, con un `ContestoCarriera` (rng, ganci `notizia`/`avviso`/`salva`) e un elenco delle chiavi note in `docs/CONTRATTI.md` (sezione Salvataggi). Ordine di porting: foglie pure (calendario, potenziali, maturita', economia come formule con parametri espliciti), poi rosa e linee, poi stagione, mercato, staff, economia di partita, playoff, premi, imprevisti. Verifica: per ogni funzione, stato in ingresso preso dalla PWA a un seme fisso e stato in uscita confrontato campo per campo (stesso meccanismo di `tools/parita/genera-carriera.js`).
 
-**Da decidere prima di andare oltre le foglie pure**: confermare l'opzione 1 oppure imporre la 2.
+**Stato**: il proprietario ha detto «vai procedi» alla proposta (opzione 1) il 29/11/2026, senza una revisione di un altro modello. Realizzata in `dominio/carriera/stato_carriera.gd`, `contesto_carriera.gd`, `notizie.gd`. La revisione prevista dopo M8 resta valida: se chiede l'opzione 2, le proprieta' tipizzate gia' scritte restano e si aggiungono quelle mancanti.

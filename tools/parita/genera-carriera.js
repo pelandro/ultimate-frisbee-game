@@ -18,7 +18,22 @@ const CASI={
         return {seme:${seme},n:${n},partite:part,tab:t,classifica:ranking(t,nomi)};})()`));
     }
     return {giornate,tabelle};
-  }
+  },
+  // maturita' (30-carriera/14-maturita.js) e avvisi/notizie (04-rosa-linee.js, 09-vita-giocatori.js): 240 prove, seme per ogni prova
+  maturita:async pwa=>pwa.ev(`(()=>{
+    Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null});SV.staff={fit:2};SV.fac={camp:1};SV.season=3;SV.round=4;
+    const campi=p=>({full:p.full,label:p.label,name:p.name,n:p.n,f:!!p.f,age:p.age,tl:p.tl,tf:p.tf,tv:p.tv,tal:p.tal,ext:p.ext,dev:p.dev,inj:p.inj,spec:p.spec,s:Object.assign({},p.s)});
+    const prove=[];
+    for(let i=0;i<240;i++){
+      const p=SQ[i%SQ.length];p.age=[20,21,24,28,31,32][i%6];p.ext=i%3;p.inj=i%7===0?2:0;p.dev=[1,1.25,0.9][i%3];p.spec=i%4===0?'huck':undefined;p.tal=p.tal||70;
+      p.tl=60+i%30;p.tf=58+i%25;p.tv=62+i%20;
+      KEYS.forEach((k,j)=>{p.s[k]=(i%5===4&&j>3)?40:Math.max(25,capX(p,k)-((i+j)%3===0&&i%2?2:0)-(i%11===0?5:0));});
+      SV.alerts=[];SV.news=[];SV.alN=i;
+      const prima=campi(p),seme=1000+i;Math.random=mulberry32(seme);const r=talentGrow(p);
+      prove.push({seme,prima,staff:SV.staff,fac:SV.fac,season:SV.season,round:SV.round,alN:i,esito:r,dopo:campi(p),alerts:JSON.parse(JSON.stringify(SV.alerts)),news:JSON.parse(JSON.stringify(SV.news))});
+    }
+    return {prove,veri:prove.filter(x=>x.esito).length};
+  })()`)
 };
 (async()=>{
   const verifica=process.argv.includes('--verifica'),pwa=await apri(),ver=versionePwa();let diversi=0;

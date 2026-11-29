@@ -100,7 +100,8 @@
       "percorsi": [
         "dominio/carriera/",
         "tests/parita/test_calendario.gd",
-        "tests/riferimenti/carriera_"
+        "tests/riferimenti/carriera_",
+        "tests/parita/test_maturita.gd"
       ],
       "collegate": [
         "formule",
