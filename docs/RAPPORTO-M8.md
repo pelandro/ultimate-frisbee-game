@@ -17,6 +17,7 @@ Architettura: `docs/DECISIONE-STATO-CARRIERA.md` (opzione 1, confermata dal prop
 | `economia.gd`, `economia_partita.gd`, `sponsor.gd`, `obiettivi.gd` | prezzi, stipendi, strutture, conto della partita, conti in rosso, sponsor, obiettivi | 05, 26, 27, 07 |
 | `tifosi.gd`, `staff.gd`, `allenatore.gd` | tifosi e umore, staff (persone, candidati, stipendi), allenatore | 20, 18, 12, 25, 24 |
 | `allenamenti_carriera.gd`, `fuori_stagione.gd` | sedute, programma automatico, preparazione estiva | 15, 28, 11 |
+| `giocatori_generati.gd`, `dinamica.gd` | giocatori inventati, giovani, premi di mantenimento, sfida, dominio, imprevisti | 04, 11 |
 | `progressione_club.gd` | intesa tra coppie, obiettivi personali, bersaglio dei confronti | 12 |
 | `vita_giocatori.gd` | ritiri, permanenza, infortuni seri, minutaggio e umore, offerte, estate, Hall of Fame, cessioni | 09, 06 |
 | `azioni_giocatore.gd`, `scuse.gd`, `traguardi.gd` | riposo, colloquio, soprannome, medaglie, scuse, traguardi | 21, 34, 23 |
@@ -26,7 +27,7 @@ Salvataggio: `servizi/salvataggi/` (involucro, SHA-256, scrittura atomica, copie
 
 ## Da portare
 
-Mercato (06, 31, 33, motivazioni gia' fatte: dipende dai dati degli altri campionati), evoluzione del campionato del computer (08), la Posta (09b), imprevisti e sfida della dirigenza (11), Hall of Fame e premi di fine stagione, avvio della partita di carriera (10), **orchestrazione della stagione** (03: `beginSeason`, `endSeason`, `newSeason`, `recordResult`, `poBegin`, `poRecord`), premi di fine stagione (`seasonAwards`), bilancio previsionale, `startCareer`, carico e salvataggio della carriera con `a_dizionario`/`da_dizionario` e la migrazione, le schermate (50-schermate/), la festa del titolo (P4) e i punti fissi di bilanciamento (carriere simulate, P3).
+Mercato (06, 31, 33, motivazioni gia' fatte: dipende dai dati degli altri campionati), evoluzione del campionato del computer (08), la Posta (09b), Hall of Fame e premi di fine stagione, avvio della partita di carriera (10), **orchestrazione della stagione** (03: `beginSeason`, `endSeason`, `newSeason`, `recordResult`, `poBegin`, `poRecord`), premi di fine stagione (`seasonAwards`), bilancio previsionale, `startCareer`, carico e salvataggio della carriera con `a_dizionario`/`da_dizionario` e la migrazione, le schermate (50-schermate/), la festa del titolo (P4) e i punti fissi di bilanciamento (carriere simulate, P3).
 
 ## Limiti noti (dichiarati nel codice)
 
