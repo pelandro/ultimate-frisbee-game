@@ -201,6 +201,48 @@ const CASI={
       prove.push({i,ent,out,apply,seedAuto:5000+i,auto:{txt:txt===null?null:txt,after:snap(),chem:SV.chem,mor:SV.mor,tTeam:!!SV.tTeam,prog:SV.prog?Object.assign({},SV.prog):null,alerts:JSON.parse(JSON.stringify(SV.alerts)),news:JSON.parse(JSON.stringify(SV.news)),lineO:SV.lineO,lineD:SV.lineD}});
     }
     return {base,prove};
+  })()`),
+  // allenatore (30-carriera/24-allenatore.js)
+  allenatore:async pwa=>pwa.ev(`(()=>{
+    Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null});
+    const testi=['Mario','  Ma  rio ','Zoë-Anne','O’Neil','Müller 2','','   ',null,undefined,123,'x'.repeat(30),"L'Aquila.",'ÀÈÌ ñ ß','a\\tb\\nc','名前','日本 語','Giulia Maria Pia Cristina','--..  ..--'];
+    const clean=testi.map(t=>({t:t===undefined?'__undef__':t,n:coachClean(t,COACH_N),s:coachClean(t,COACH_S)}));
+    const random=[1,2,3,42,2026,99999].map(seme=>({seme,v:coachRandom(mulberry32(seme))}));
+    const lkOk={hair:'#112233',skin:'#aabbcc',style:3};
+    const cs=[null,{n:'Mario',s:'Rossi',lk:lkOk},{n:'',s:'',lk:null},{n:'  ',s:'Bianchi',lk:{hair:'#000000'}},{n:'Zoë',s:'D\\'Angelo',lk:Object.assign({beard:1},lkOk)},{n:'x'.repeat(40),s:'y'.repeat(40),lk:{hair:'#1',skin:'#2'}}];
+    const norm=[];cs.forEach((c,i)=>[7,8,9].forEach(seme=>norm.push({c,seme,v:coachNorm(c,mulberry32(seme))})));
+    const nomi=[],teams=SERIES.A.slice(0,6);
+    teams.forEach((t,i)=>{SV.team=t;SV.seed=[0,1,689774910,2147483647,5.5e8,123456][i];delete SV.coach;delete SV.start;coachInit();nomi.push({t,seed:SV.seed,coach:JSON.parse(JSON.stringify(SV.coach)),start:SV.start,name:coachName(),title:coachTitle(),face:coachFace(SV.coach.lk)});});
+    const faccia=[-1,0,5,11].map(i=>({i,v:i<0?coachFace({hair:'x'}):coachFace(COACH_FACES[i])}));
+    return {clean,random,norm,nomi,faccia,facce:COACH_FACES};
+  })()`),
+  // preparazione estiva (30-carriera/28-allenamenti-fuori-stagione.js)
+  fuori_stagione:async pwa=>pwa.ev(`(()=>{
+    Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null});
+    const R=mulberry32(19),prove=[],rost0=SV.rost;
+    const scheda=p=>({full:p.full,role:p.role,r:p.role,inj:p.inj|0,cond:p.cond,hang:p.hang,s:Object.assign({},p.s),age:p.age,spec:p.spec,tl:p.tl,tf:p.tf,tv:p.tv,sk:p.sk,gen:p.gen,dev:p.dev,name:p.name,label:p.label,n:p.n,f:!!p.f});
+    SQ.forEach((p,j)=>{p.id=j;p.inj=0;p.hang=undefined;});
+    const rost={};SERIES.A.forEach((t,q)=>{if(t!==SV.team&&q%3===0&&rost0[t])rost[t]=rost0[t].map(o=>({r:o.r,s:Object.assign({},o.s),inj:o.inj,cond:o.cond,raise:o.raise}));});
+    SV.rost={};for(const t in rost)SV.rost[t]=JSON.parse(JSON.stringify(rost[t]));
+    const base={rosa:SQ.map(scheda),lineO:SV.lineO,lineD:SV.lineD,rost,team:SV.team,chem:SV.chem,mor:SV.mor,mem:SV.mem,seed:SV.seed};
+    const sess=[];for(const d of ['easy','med','hard','xtr'])for(const m of [-3,0,1,2,5,11,14,20,33]){SV.diff=d;sess.push({d,m,v:sessFor(m)});}
+    for(let i=0;i<10;i++){
+      SV.season=2+i%3;SV.diff=['easy','med','hard','xtr'][i%4];SV.tInt=i%3;SV.fac={camp:i%6};SV.staff={fit:i%4};SV.stp={};if(SV.staff.fit){const trs=stTrOf('fit');SV.stp.fit={n:'P',a:40,tr:trs[i%trs.length]};}
+      SV.news=[];SV.alerts=[];SV.alN=0;SV.played=i;cgk={key:'',v:1};
+      SQ.forEach(p=>{p.cond=Math.round(R()*100);p.inj=R()<0.3?2:0;p.abs=R()<0.1?1:0;p.hang=R()<0.2?0.03:0;p.raise=R()<0.2?0.1:0;p.tr=R()<0.5;p.injNew=R()<0.1;p.injBig=R()<0.1?1:0;});
+      for(const t in SV.rost)for(const o of SV.rost[t]){o.inj=R()<0.3?1:0;o.cond=Math.round(R()*100);if(R()<0.3)o.raise=0.2;}
+      SV.tTeam=true;
+      const ent={season:SV.season,diff:SV.diff,tInt:SV.tInt,fac:Object.assign({},SV.fac),staff:Object.assign({},SV.staff),stp:JSON.parse(JSON.stringify(SV.stp)),played:i,chem:SV.chem,
+        pre:SQ.map(p=>({cond:p.cond,inj:p.inj,abs:p.abs,hang:p.hang,raise:p.raise,tr:p.tr,injNew:p.injNew,injBig:p.injBig})),rost:JSON.parse(JSON.stringify(SV.rost))};
+      seasonReady();
+      const ready={sq:SQ.map(p=>({cond:p.cond,inj:p.inj,abs:p.abs,hang:p.hang,raise:p.raise,tr:p.tr,injNew:p.injNew,injBig:p.injBig})),rost:JSON.parse(JSON.stringify(SV.rost)),tTeam:SV.tTeam};
+      const before=[];const bmap=new Map(SQ.map(p=>[p.full,ovrX(p)]));SQ.forEach(p=>before.push([p.full,ovrX(p)]));
+      const sessions=i%4;offTrain(sessions);
+      const after={s:SQ.map(p=>Object.assign({},p.s)),chem:SV.chem};
+      offTrainMail(bmap,sessions);
+      prove.push({i,ent,ready,before,sessions,after,alerts:JSON.parse(JSON.stringify(SV.alerts)),news:JSON.parse(JSON.stringify(SV.news))});
+    }
+    return {base,sess,prove};
   })()`)
 };
 (async()=>{

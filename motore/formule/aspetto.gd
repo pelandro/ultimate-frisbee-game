@@ -3,6 +3,10 @@ extends RefCounted
 ## Aspetto degli omini (capelli, pelle, taglio, proporzioni). PWA: makeLook (10-sim/12-allenamenti-rose.js), aspetti dei giocatori veri in LOOKS.
 
 
+## PWA: DEF_LOOK (30-carriera/10c-avatar-retro.js). L'aspetto di chi non ne ha uno.
+const DEF_LOOK: Dictionary = {"hair": "#3a2616", "skin": "#f0c9a4", "style": 0, "hs": 1, "bw": 1, "hd": 1}
+
+
 ## PWA: makeLook(key, f). Deterministico dal nome: stesso nome = stesso aspetto.
 static func make_look(chiave: String, f: bool) -> Dictionary:
 	var r: Rng = Rng.da_testo("look|" + chiave)

@@ -1,0 +1,826 @@
+{
+ "origine": {
+  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
+  "generato_da": "tools/parita/genera-carriera.js",
+  "nota": "non modificare a mano: si rigenera"
+ },
+ "dati": {
+  "clean": [
+   {
+    "t": "Mario",
+    "n": "Mario",
+    "s": "Mario"
+   },
+   {
+    "t": "  Ma  rio ",
+    "n": "Ma rio",
+    "s": "Ma rio"
+   },
+   {
+    "t": "Zoë-Anne",
+    "n": "Zoë-Anne",
+    "s": "Zoë-Anne"
+   },
+   {
+    "t": "O’Neil",
+    "n": "ONeil",
+    "s": "ONeil"
+   },
+   {
+    "t": "Müller 2",
+    "n": "Müller",
+    "s": "Müller"
+   },
+   {
+    "t": "",
+    "n": "",
+    "s": ""
+   },
+   {
+    "t": "   ",
+    "n": "",
+    "s": ""
+   },
+   {
+    "t": null,
+    "n": "",
+    "s": ""
+   },
+   {
+    "t": "__undef__",
+    "n": "",
+    "s": ""
+   },
+   {
+    "t": 123,
+    "n": "",
+    "s": ""
+   },
+   {
+    "t": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "n": "xxxxxxxxxxxxxx",
+    "s": "xxxxxxxxxxxxxxxx"
+   },
+   {
+    "t": "L'Aquila.",
+    "n": "L'Aquila.",
+    "s": "L'Aquila."
+   },
+   {
+    "t": "ÀÈÌ ñ ß",
+    "n": "ÀÈÌ ñ ß",
+    "s": "ÀÈÌ ñ ß"
+   },
+   {
+    "t": "a\tb\nc",
+    "n": "abc",
+    "s": "abc"
+   },
+   {
+    "t": "名前",
+    "n": "名前",
+    "s": "名前"
+   },
+   {
+    "t": "日本 語",
+    "n": "日本 語",
+    "s": "日本 語"
+   },
+   {
+    "t": "Giulia Maria Pia Cristina",
+    "n": "Giulia Maria P",
+    "s": "Giulia Maria Pia"
+   },
+   {
+    "t": "--..  ..--",
+    "n": "--.. ..--",
+    "s": "--.. ..--"
+   }
+  ],
+  "random": [
+   {
+    "seme": 1,
+    "v": {
+     "n": "Filippo",
+     "s": "Rossi",
+     "lk": {
+      "hair": "#101010",
+      "skin": "#8a5a3a",
+      "style": 1,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "seme": 2,
+    "v": {
+     "n": "Giacomo",
+     "s": "Greco",
+     "lk": {
+      "hair": "#1c1410",
+      "skin": "#d9a47a",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "seme": 3,
+    "v": {
+     "n": "Alberto",
+     "s": "Bianchi",
+     "lk": {
+      "hair": "#101010",
+      "skin": "#a56e45",
+      "style": 0,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "seme": 42,
+    "v": {
+     "n": "Francesco",
+     "s": "Moretti",
+     "lk": {
+      "hair": "#7a4a21",
+      "skin": "#d9a47a",
+      "style": 1,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "seme": 2026,
+    "v": {
+     "n": "Riccardo",
+     "s": "Greco",
+     "lk": {
+      "hair": "#c9964a",
+      "skin": "#f0c9a4",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "seme": 99999,
+    "v": {
+     "n": "Valerio",
+     "s": "Mancini",
+     "lk": {
+      "hair": "#c9964a",
+      "skin": "#f0c9a4",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   }
+  ],
+  "norm": [
+   {
+    "c": null,
+    "seme": 7,
+    "v": {
+     "n": "Alessandro",
+     "s": "Ferrari",
+     "lk": {
+      "hair": "#b8452a",
+      "skin": "#a56e45",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "c": null,
+    "seme": 8,
+    "v": {
+     "n": "Edoardo",
+     "s": "Santoro",
+     "lk": {
+      "hair": "#1c1410",
+      "skin": "#d9a47a",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "c": null,
+    "seme": 9,
+    "v": {
+     "n": "Federico",
+     "s": "Caruso",
+     "lk": {
+      "hair": "#5a3a1e",
+      "skin": "#f6d7ba",
+      "style": 1,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "c": {
+     "n": "Mario",
+     "s": "Rossi",
+     "lk": {
+      "hair": "#112233",
+      "skin": "#aabbcc",
+      "style": 3
+     }
+    },
+    "seme": 7,
+    "v": {
+     "n": "Mario",
+     "s": "Rossi",
+     "lk": {
+      "hair": "#112233",
+      "skin": "#aabbcc",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "c": {
+     "n": "Mario",
+     "s": "Rossi",
+     "lk": {
+      "hair": "#112233",
+      "skin": "#aabbcc",
+      "style": 3
+     }
+    },
+    "seme": 8,
+    "v": {
+     "n": "Mario",
+     "s": "Rossi",
+     "lk": {
+      "hair": "#112233",
+      "skin": "#aabbcc",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "c": {
+     "n": "Mario",
+     "s": "Rossi",
+     "lk": {
+      "hair": "#112233",
+      "skin": "#aabbcc",
+      "style": 3
+     }
+    },
+    "seme": 9,
+    "v": {
+     "n": "Mario",
+     "s": "Rossi",
+     "lk": {
+      "hair": "#112233",
+      "skin": "#aabbcc",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "c": {
+     "n": "",
+     "s": "",
+     "lk": null
+    },
+    "seme": 7,
+    "v": {
+     "n": "Alessandro",
+     "s": "Ferrari",
+     "lk": {
+      "hair": "#b8452a",
+      "skin": "#a56e45",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "c": {
+     "n": "",
+     "s": "",
+     "lk": null
+    },
+    "seme": 8,
+    "v": {
+     "n": "Edoardo",
+     "s": "Santoro",
+     "lk": {
+      "hair": "#1c1410",
+      "skin": "#d9a47a",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "c": {
+     "n": "",
+     "s": "",
+     "lk": null
+    },
+    "seme": 9,
+    "v": {
+     "n": "Federico",
+     "s": "Caruso",
+     "lk": {
+      "hair": "#5a3a1e",
+      "skin": "#f6d7ba",
+      "style": 1,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "c": {
+     "n": "  ",
+     "s": "Bianchi",
+     "lk": {
+      "hair": "#000000"
+     }
+    },
+    "seme": 7,
+    "v": {
+     "n": "Alessandro",
+     "s": "Bianchi",
+     "lk": {
+      "hair": "#b8452a",
+      "skin": "#a56e45",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "c": {
+     "n": "  ",
+     "s": "Bianchi",
+     "lk": {
+      "hair": "#000000"
+     }
+    },
+    "seme": 8,
+    "v": {
+     "n": "Edoardo",
+     "s": "Bianchi",
+     "lk": {
+      "hair": "#1c1410",
+      "skin": "#d9a47a",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "c": {
+     "n": "  ",
+     "s": "Bianchi",
+     "lk": {
+      "hair": "#000000"
+     }
+    },
+    "seme": 9,
+    "v": {
+     "n": "Federico",
+     "s": "Bianchi",
+     "lk": {
+      "hair": "#5a3a1e",
+      "skin": "#f6d7ba",
+      "style": 1,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "c": {
+     "n": "Zoë",
+     "s": "D'Angelo",
+     "lk": {
+      "beard": 1,
+      "hair": "#112233",
+      "skin": "#aabbcc",
+      "style": 3
+     }
+    },
+    "seme": 7,
+    "v": {
+     "n": "Zoë",
+     "s": "D'Angelo",
+     "lk": {
+      "hair": "#112233",
+      "skin": "#aabbcc",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1,
+      "beard": 1
+     }
+    }
+   },
+   {
+    "c": {
+     "n": "Zoë",
+     "s": "D'Angelo",
+     "lk": {
+      "beard": 1,
+      "hair": "#112233",
+      "skin": "#aabbcc",
+      "style": 3
+     }
+    },
+    "seme": 8,
+    "v": {
+     "n": "Zoë",
+     "s": "D'Angelo",
+     "lk": {
+      "hair": "#112233",
+      "skin": "#aabbcc",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1,
+      "beard": 1
+     }
+    }
+   },
+   {
+    "c": {
+     "n": "Zoë",
+     "s": "D'Angelo",
+     "lk": {
+      "beard": 1,
+      "hair": "#112233",
+      "skin": "#aabbcc",
+      "style": 3
+     }
+    },
+    "seme": 9,
+    "v": {
+     "n": "Zoë",
+     "s": "D'Angelo",
+     "lk": {
+      "hair": "#112233",
+      "skin": "#aabbcc",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1,
+      "beard": 1
+     }
+    }
+   },
+   {
+    "c": {
+     "n": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "s": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+     "lk": {
+      "hair": "#1",
+      "skin": "#2"
+     }
+    },
+    "seme": 7,
+    "v": {
+     "n": "xxxxxxxxxxxxxx",
+     "s": "yyyyyyyyyyyyyyyy",
+     "lk": {
+      "hair": "#1",
+      "skin": "#2",
+      "style": 0,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "c": {
+     "n": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "s": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+     "lk": {
+      "hair": "#1",
+      "skin": "#2"
+     }
+    },
+    "seme": 8,
+    "v": {
+     "n": "xxxxxxxxxxxxxx",
+     "s": "yyyyyyyyyyyyyyyy",
+     "lk": {
+      "hair": "#1",
+      "skin": "#2",
+      "style": 0,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   },
+   {
+    "c": {
+     "n": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "s": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+     "lk": {
+      "hair": "#1",
+      "skin": "#2"
+     }
+    },
+    "seme": 9,
+    "v": {
+     "n": "xxxxxxxxxxxxxx",
+     "s": "yyyyyyyyyyyyyyyy",
+     "lk": {
+      "hair": "#1",
+      "skin": "#2",
+      "style": 0,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    }
+   }
+  ],
+  "nomi": [
+   {
+    "t": "BFD La Fotta Offence",
+    "seed": 0,
+    "coach": {
+     "n": "Stefano",
+     "s": "Bianchi",
+     "lk": {
+      "hair": "#b8452a",
+      "skin": "#a56e45",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    },
+    "start": "cuore",
+    "name": "Stefano Bianchi",
+    "title": "Coach Bianchi",
+    "face": 11
+   },
+   {
+    "t": "BFD La Fotta Defense",
+    "seed": 1,
+    "coach": {
+     "n": "Giulio",
+     "s": "Leone",
+     "lk": {
+      "hair": "#3d2616",
+      "skin": "#f0c9a4",
+      "style": 0,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    },
+    "start": "cuore",
+    "name": "Giulio Leone",
+    "title": "Coach Leone",
+    "face": 0
+   },
+   {
+    "t": "DiscoBolo",
+    "seed": 689774910,
+    "coach": {
+     "n": "Matteo",
+     "s": "Colombo",
+     "lk": {
+      "hair": "#101010",
+      "skin": "#8a5a3a",
+      "style": 1,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    },
+    "start": "cuore",
+    "name": "Matteo Colombo",
+    "title": "Coach Colombo",
+    "face": 6
+   },
+   {
+    "t": "Cotarica Runners",
+    "seed": 2147483647,
+    "coach": {
+     "n": "Paolo",
+     "s": "Mariani",
+     "lk": {
+      "hair": "#1c1410",
+      "skin": "#d9a47a",
+      "style": 3,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    },
+    "start": "cuore",
+    "name": "Paolo Mariani",
+    "title": "Coach Mariani",
+    "face": 3
+   },
+   {
+    "t": "One Tribe",
+    "seed": 550000000,
+    "coach": {
+     "n": "Alessandro",
+     "s": "Grasso",
+     "lk": {
+      "hair": "#101010",
+      "skin": "#8a5a3a",
+      "style": 1,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    },
+    "start": "cuore",
+    "name": "Alessandro Grasso",
+    "title": "Coach Grasso",
+    "face": 6
+   },
+   {
+    "t": "Cotarica Grandes",
+    "seed": 123456,
+    "coach": {
+     "n": "Daniele",
+     "s": "Romano",
+     "lk": {
+      "hair": "#7a4a21",
+      "skin": "#d9a47a",
+      "style": 1,
+      "hs": 1,
+      "bw": 1,
+      "hd": 1
+     }
+    },
+    "start": "cuore",
+    "name": "Daniele Romano",
+    "title": "Coach Romano",
+    "face": 10
+   }
+  ],
+  "faccia": [
+   {
+    "i": -1,
+    "v": -1
+   },
+   {
+    "i": 0,
+    "v": 0
+   },
+   {
+    "i": 5,
+    "v": 5
+   },
+   {
+    "i": 11,
+    "v": 11
+   }
+  ],
+  "facce": [
+   {
+    "hair": "#3d2616",
+    "skin": "#f0c9a4",
+    "style": 0,
+    "hs": 1,
+    "bw": 1,
+    "hd": 1
+   },
+   {
+    "hair": "#5a3a1e",
+    "skin": "#f6d7ba",
+    "style": 1,
+    "hs": 1,
+    "bw": 1,
+    "hd": 1
+   },
+   {
+    "hair": "#8a2f1c",
+    "skin": "#e6b995",
+    "style": 2,
+    "hs": 1,
+    "bw": 1,
+    "hd": 1
+   },
+   {
+    "hair": "#1c1410",
+    "skin": "#d9a47a",
+    "style": 3,
+    "hs": 1,
+    "bw": 1,
+    "hd": 1
+   },
+   {
+    "hair": "#2b1b12",
+    "skin": "#c28a5e",
+    "style": 4,
+    "hs": 1,
+    "bw": 1,
+    "hd": 1
+   },
+   {
+    "hair": "#101010",
+    "skin": "#a56e45",
+    "style": 0,
+    "hs": 1,
+    "bw": 1,
+    "hd": 1
+   },
+   {
+    "hair": "#101010",
+    "skin": "#8a5a3a",
+    "style": 1,
+    "hs": 1,
+    "bw": 1,
+    "hd": 1
+   },
+   {
+    "hair": "#c9964a",
+    "skin": "#f0c9a4",
+    "style": 3,
+    "hs": 1,
+    "bw": 1,
+    "hd": 1
+   },
+   {
+    "hair": "#d9b873",
+    "skin": "#f6d7ba",
+    "style": 4,
+    "hs": 1,
+    "bw": 1,
+    "hd": 1
+   },
+   {
+    "hair": "#a9a9b0",
+    "skin": "#e6b995",
+    "style": 2,
+    "hs": 1,
+    "bw": 1,
+    "hd": 1
+   },
+   {
+    "hair": "#7a4a21",
+    "skin": "#d9a47a",
+    "style": 1,
+    "hs": 1,
+    "bw": 1,
+    "hd": 1
+   },
+   {
+    "hair": "#b8452a",
+    "skin": "#a56e45",
+    "style": 3,
+    "hs": 1,
+    "bw": 1,
+    "hd": 1
+   }
+  ]
+ }
+}

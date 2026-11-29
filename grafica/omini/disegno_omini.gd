@@ -6,7 +6,7 @@ extends RefCounted
 ## Mancano ancora (tappe successive di M5): esultanze (celFrame), superpoteri (testa degli animali, clone trasparente, ghiaccio), scie di chi e' in
 ## serie (drawAthStreak, drawThrowStreak), maglie a motivi di Ultimate Team e divisa Oro.
 
-const DEF_LOOK: Dictionary = {"hair": "#3a2616", "skin": "#f0c9a4", "style": 0, "hs": 1, "bw": 1, "hd": 1}
+const DEF_LOOK: Dictionary = Aspetto.DEF_LOOK
 ## Corsa a 6 fotogrammi (mezzo ciclo = 3): [piede d'appoggio, piede in volo, alzata del piede in volo, molleggio del corpo].
 const RUN_F: Array = [[2, -3, 1, 1], [0, 0, 3, 0], [-3, 3, 2, -1]]
 const PH: int = 20   # altezza dello sprite in pixel: la pixel-art non si scala
