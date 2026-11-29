@@ -584,6 +584,21 @@ const CASI={
       prove.push({i,ent,sdE,sdM,rid:cp(rid),riep:riep(),fa:SV.fa.map(o=>[o.full,o.age,o.faS,o.faC]),news:cp(SV.news),alerts:cp(SV.alerts),abroad:cp(SV.abroad||[])});
     }
     return {base:dati,prove};
+  })()`),
+  // Posta e notizie (30-carriera/09b-posta-notizie.js)
+  posta:async pwa=>pwa.ev(`(()=>{${PRELUDIO}
+    SV.season=3;SV.round=4;SV.sr='A';
+    const testi=['Luca Tognetti (36 anni, Overall 80) ha annunciato che questa sarà la sua ultima stagione.','Mercato d’estate: 7 operazioni tra le altre squadre (5 acquisti, 2 svincolati). I colpi più grandi:','Mercato d’estate: un’operazione tra le altre squadre.',
+      'Stagione 2 conclusa al 3° posto: premio di 40 crediti.','x'.repeat(100),'Una frase molto lunga senza punti ne due punti che continua e continua ancora fino a superare i settantadue caratteri di limite totale',
+      'Infortunio: stop di 3 partite (serio)  con   spazi.','Traguardo raggiunto: Squadra rodata. Premio 20 crediti.','',' Solo spazi   '];
+    const kinds=['ret','mkt','mkt','club','ach','mood','inj','ach','up','dec','bye','tired','dir','ok','goal','staff','evt','off'];
+    SV.alerts=[];SV.offer={full:SQ[1].full,team:'X',price:5,round:3};SQ[0].ret=1;SQ[2].mood=2;SQ[3].ret=0;SQ[3].mood=0;
+    for(let i=0;i<40;i++){const k=kinds[i%kinds.length],f=i%3===0?SQ[i%SQ.length].full:'';SV.alerts.push({id:i,s:3+(i%5===0?-1:0),r:i%4===0?5:(i%7===0?3:5),k,txt:testi[i%testi.length],full:f,act:i%9===0?['stay','offer','unhappy','job','trade','xx'][i%6]:'',data:null,seen:i%5===1?1:0,done:i%11===0?1:0,imp:i%13===0?1:undefined});}
+    const al=SV.alerts;
+    const aperte=al.map(a=>alOpen(a)),posta=al.map(a=>alPosta(a)),now=al.map(a=>alNow(a)),corti=al.map(alShort);
+    const gruppi=alGroups(al).map(g=>g.map(a=>a.id)),titoli=alGroups(al).map(g=>alGroupTitle(g));
+    return {alerts:cp(al),offer:cp(SV.offer),rosa:SQ.map(p=>({full:p.full,ret:p.ret|0,mood:p.mood|0,label:p.label,name:p.name,n:p.n})),aperte,posta,now,corti,gruppi,titoli,riassunto:newsSummary(),unread:postaUnread(),
+      vuota:(()=>{const s0=SV.alerts;SV.alerts=[];const r=[newsSummary(),postaUnread()];SV.alerts=s0;return r;})()};
   })()`)
 };
 (async()=>{

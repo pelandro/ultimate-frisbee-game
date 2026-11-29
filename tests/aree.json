@@ -121,7 +121,8 @@
         "tests/parita/test_progressione_club.gd",
         "tests/parita/test_dinamica.gd",
         "tests/parita/test_evoluzione_campionato.gd",
-        "tests/parita/test_mercato_ia.gd"
+        "tests/parita/test_mercato_ia.gd",
+        "tests/parita/test_posta.gd"
       ],
       "collegate": [
         "formule",
