@@ -62,7 +62,7 @@ Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema 
 | GRA-08 | HUD a pixel, fumetti, avviso «Difesa adattata», vibrazione, scossa dello schermo | `20-ui/04-hud`, `21`, `90-avvio/01` | `interfaccia/partita/hud_partita.gd`, `pannelli_partita.gd`, `interfaccia/tema/tema_pixel.gd` | P4 | Implementato in parte: pulsanti di gioco, pausa, intervallo, timeout, schemi, cambi, fine partita (aspetto provvisorio); mancano fumetti, avviso «Difesa adattata», tutorial, vibrazione, scossa, Segnala un problema |
 | GRA-09 | Grafica dei Superpoteri (animali, clone, ghiaccio, tempo) | `20-ui/20-superpoteri` | `grafica/superpoteri/` | P4 | Da implementare |
 | GRA-10 | Ritratti 32×32 (848 giocatori) e stemmi dei club | `30-carriera/10b`, `10c`, `20-ui/02a`, `02b` | `grafica/ritratti.gd`, `stemmi.gd`, `dati/json/` | P0 (dati), P4 | Da implementare |
-| GRA-11 | Audio: musiche, effetti, tifo per livello d'impianto, canzoncina della festa | `90-avvio/00-tifo-stadi`, `02-audio-ciclo` | `servizi/audio/`, `assets/audio/` (generati dal codice originale) | P5 | Da implementare |
+| GRA-11 | Audio: musiche, effetti, tifo per livello d'impianto, canzoncina della festa | `90-avvio/00-tifo-stadi`, `02-audio-ciclo` | `servizi/audio/` (`ServizioAudio`, `ScelteAudio`), `assets/audio/` (generati dal codice originale con `tools/audio/rendi-audio.js`) | P5 | Fatto per musiche (menu, partita), effetti, pubblico e tifo dei livelli 2-5; da fare: canzoncina della festa (con la festa, M11) e prova d'ascolto sul telefono (P5) |
 
 ## Modalità senza carriera (area C)
 

@@ -24,6 +24,7 @@ var hud: HudPartita
 var pannelli: PannelliPartita
 var _mis: Dictionary = {}
 var _hud_us: int = 0
+var audio: ServizioAudio = null
 
 
 func _ready() -> void:
@@ -55,6 +56,11 @@ func _crea_partita() -> void:
 		g.vn["fill"] = 0.85
 	sessione = SessioneMotore.new(sim)
 	gesti = GestiPartita.new(sessione, cam)
+	audio = null if misura else get_node_or_null("/root/Audio") as ServizioAudio   # la misura C3 non suona (i tempi restano confrontabili con le precedenti); senza l'autoload (prove da riga di comando) neppure
+	if audio != null:
+		sim.ganci.sfx = audio.sfx
+		var venue: Dictionary = Stadio.venue_now(g)
+		audio.sincronizza("match", Stadio.vn_lv(venue) if g.drill == null else 0, float(venue.get("fill", 1.0)) if g.drill == null else 1.0)
 	sim.ganci.menu = func() -> void: cam.snap = true
 	sim.ganci.snap = func() -> void: cam.snap = true
 	sim.ganci.azzera_input = gesti.azzera
@@ -294,6 +300,8 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	if audio != null:
+		audio.ferma()
 	if sessione != null:
 		sessione.chiudi()   # contratto C4: la partita non resta in memoria
 		sessione = null

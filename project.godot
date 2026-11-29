@@ -16,6 +16,7 @@ config/icon="res://assets/immagini/icona.png"
 [autoload]
 
 Build="*res://app/build.gd"
+Audio="*res://servizi/audio/audio.gd"
 
 [debug]
 
