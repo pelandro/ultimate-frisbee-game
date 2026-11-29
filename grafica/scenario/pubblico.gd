@@ -12,6 +12,8 @@ const HAIR_C: Array = ["#2b1b12", "#7a4a21", "#101010", "#c9964a", "#8a2f1c"]
 var sc: Scena
 ## Se non e' null le file di crowd_row non si disegnano ma si raccolgono qui, [{yb, row, o}], per il pubblico alla GPU (PubblicoGpu).
 var raccolta: Variant = null
+## Per le prove di parita': i tifosi si disegnano direttamente (rettangolo per rettangolo, come nella PWA) invece che con le texture.
+var diretto: bool = false
 
 
 func _init(scena: Scena) -> void:
@@ -155,6 +157,11 @@ func chiave_fan(h: int, t: int, stand: bool, back: bool, far: bool, arms: bool, 
 ## che sventola, resta disegnata a parte.
 func fan_figure(x: int, y: int, h: int, t: int, stand: bool, o: Dictionary = {}) -> void:
 	_controlla_aspetto()
+	if diretto:   # prove di parita': il tifoso come nella PWA, rettangolo per rettangolo, senza la texture
+		_controlla_aspetto()
+		_corpo(x, y, h, t, stand, o)
+		_bandiera(x, y, h, t, stand)
+		return
 	var dk: float = float(o.get("dark", 0.0))
 	fan_figure_k(sc.p.tela, x, y, h, t, stand, chiave_fan(h, t, stand, o.get("back", false), o.get("far", false), o.get("arms", false), dk), o)
 
@@ -177,7 +184,12 @@ func fan_figure_k(tela: CanvasItem, x: int, y: int, h: int, t: int, stand: bool,
 			_cache.clear()
 	if e["tex"] != null:
 		tela.draw_texture(e["tex"], Vector2(x + e["ox"], y + e["oy"]))
-	if sc.v.get("big") == true and t >= 0 and h % 9 == 0 and not _ombrello(h):   # bandiera che sventola: del club o del paese
+	_bandiera(x, y, h, t, stand)
+
+
+## La bandiera che sventola sopra il tifoso: del club o del paese (solo negli stadi grandi).
+func _bandiera(x: int, y: int, h: int, t: int, stand: bool) -> void:
+	if sc.v.get("big") == true and t >= 0 and h % 9 == 0 and not _ombrello(h):
 		var top: int = y - 11 if stand else y - 8
 		var w: int = 1 if (sin(sc.tick * 5.0 + h) > 0.0 and not PubblicoGpu.fermi) else 0
 		sc.px(x + 2, top - 7, 1, 8, Pittore.OUT)

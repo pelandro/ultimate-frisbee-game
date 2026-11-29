@@ -175,6 +175,38 @@ const CODICE=`(function(){
         out.mani.push({x,gy,hip,face,rot,hu,pose:typeof pose==='string'?pose:(pose===SK_FLY?'FLY':'FLYD'),h:[h.x,h.y],t:[t.x,t.y,t.hx,t.hy],at:diveAt(80,hu)});
       }
     }
+    // ---- scene laterali intere (drawCine): sfondo con tribune e cartelloni, prato, omini, disco, impatto, barra e testi. Somme di controllo ogni 25 chiamate.
+    out.scene=[];out.dettCel=out.dettCel||{};
+    {
+      const LK=n=>({skin:['#f0c9a4','#c68642','#8d5524'][n%3],hair:['#3a2616','#e0b040','#161616','#8a3a1a'][n%4],style:n%5});
+      const salvaM=[G.mode,G.wx,G.vn,G.inMatch,G.drill,benefitNow,Math.random];
+      const nomi=['Cesare','Davide','Elio','Fabio'];
+      for(const t of [0,1])T[t].forEach((p,i)=>{p.t=t;p.i=i;p.look=LK(i+t*3);p.name=nomi[(i+t)%4];});
+      const sa=T[0][1],sd=T[1][2];
+      const casi=[];
+      const add=(o)=>casi.push(Object.assign({lv:4,wx:0,kind:'jump',phase:'aim',t:1.2,rt:0,locked:false,out:null,runA:false,runD:false,chase:false,att:true,bonus:0,benefit:false},o));
+      for(const lv of [0,1,2,3,4,5]){
+        add({lv,kind:'jump',phase:'aim',t:1.2});add({lv,kind:'jump',phase:'aim',t:2.0,locked:true,bonus:1,runD:true});
+        add({lv,kind:'jump',phase:'res',t:2.8,rt:0.2,out:'att',runA:true,runD:true});add({lv,kind:'jump',phase:'res',t:2.8,rt:0.5,out:'def',runD:true,benefit:true});
+        add({lv,kind:'dive2',phase:'aim',t:1.6});add({lv,kind:'dive2',phase:'res',t:2.6,rt:0.3,out:'att'});add({lv,kind:'dive2',phase:'res',t:2.6,rt:0.9,out:'def',benefit:true});add({lv,kind:'dive2',phase:'res',t:2.6,rt:0.7,out:'none'});
+        add({lv,kind:'dive',phase:'aim',t:2.0,locked:true,bonus:0.6});add({lv,kind:'dive',phase:'res',t:2.6,rt:0.3,out:true,chase:true});add({lv,kind:'dive',phase:'res',t:2.6,rt:0.8,out:false,att:false,benefit:true});
+      }
+      for(const rt of [0.05,0.25,0.4,0.55,1.1,1.3,1.5])add({lv:3,kind:'jump',phase:'res',t:3,rt,out:'att',runA:true,runD:true,benefit:true});
+      for(const rt of [0.1,0.3,0.45,0.6,1.0,1.3])add({lv:5,kind:'dive',phase:'res',t:3,rt,out:true,att:true,chase:true,benefit:true,wx:2});
+      for(const rt of [0.1,0.3,0.45,0.6,1.0,1.3])add({lv:2,kind:'dive2',phase:'res',t:3,rt,out:'att',benefit:true,wx:1});
+      casi.forEach((c,ci)=>{
+        G.wx=c.wx;G.mode='cine';G.inMatch=true;G.drill=null;G.vn=Object.assign({},base,{lv:c.lv,tier:c.lv>=4?2:(c.lv>=2?1:0),home:'Pixel FC',big:c.lv>=4});bsKey='';bsSeq=null;
+        const spec={kind:c.kind,a:sa,d:sd,diver:sa,att:c.att,runA:c.runA,runD:c.runD,chase:c.chase,timing:true};
+        const dk=1;cine={yw:0.09*dk,spec,kits:UNI.map(k=>({...k})),t:c.t,rt:c.rt,phase:c.phase,timing:true,locked:c.locked,pos:0.37,bonus:c.bonus,quality:c.locked?(c.bonus>=1?'Perfetto!':'Buono'):'',out:c.out==='none'?null:c.out,aimEnd:2.4,hw:0.06,sp:1.5,lockT:c.locked?c.t-0.2:undefined,resT0:c.phase==='res'?c.t:undefined};
+        if(c.kind!=='jump')cine.spec.kind=c.kind;
+        benefitNow=c.benefit;Math.random=mulberry32(900+ci);
+        R.length=0;drawCine();
+        const calls=R.filter(x=>x[0]!=='restore'&&!(x[0]==='px'&&(!(x[3]>0)||!(x[4]>0))));
+        out.scene.push({...c,pal:Object.assign({},PAL),vn:Object.assign({},G.vn),land:vnLand(G.vn),n:calls.length,somme:somme(calls)});
+        out.dettCel['s'+ci]=calls.map(x=>canon(x).map(fmt).join(','));
+      });
+      cine=null;[G.mode,G.wx,G.vn,G.inMatch,G.drill,benefitNow,Math.random]=salvaM;
+    }
     // ---- esultanze (20-ui/27-esultanze.js): fotogramma per fotogramma (ogni 0,05 s) si registrano la posa di chi esulta (posizione sullo schermo, verso, posa), le chiamate di disegno
     // degli omini (ombra e puppet o puppetDive, come drawPlayers), della scia del tuffo (celGround), del fumetto, della stellina e della maglia (celOverlay) e del disco (celDisc).
     // Math.random e' mulberry32(seme): il porting estrae dal suo generatore nello stesso ordine. Sono somme di controllo (una per categoria e fotogramma).

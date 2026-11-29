@@ -45,7 +45,7 @@ static func fnv_byte(dati: PackedByteArray) -> int:
 
 func ptext(txt: String, x: float, y: float, o: Dictionary = {}) -> int:
 	var oc: Variant = o.get("o")
-	chiamate.append(["ptext", txt, x, y, o.get("f"), o.get("c"), o.get("a"), "no" if (oc is bool and oc == false) else str(oc)])
+	chiamate.append(["ptext", txt, x, y, o.get("f"), o.get("c"), o.get("a"), "no" if (oc is bool and oc == false) else ("undefined" if oc == null else str(oc))])
 	return 0
 
 

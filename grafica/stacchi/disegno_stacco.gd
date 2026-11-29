@@ -204,7 +204,7 @@ func disegna(c: Dictionary) -> void:
 	var plates: Array = []
 	var impact: Variant = null
 	if jump:
-		var win_a: bool = c["out"] == "att"
+		var win_a: bool = c["out"] is String and c["out"] == "att"
 		var A: GiocatoreSim = sp["a"]
 		var Dd: GiocatoreSim = sp["d"]
 		var ax: int = _ri(cx - 0.8 * u)
@@ -292,7 +292,7 @@ func disegna(c: Dictionary) -> void:
 	elif sp["kind"] == "dive2":
 		var Aa: GiocatoreSim = sp["a"]
 		var Dd2: GiocatoreSim = sp["d"]
-		var out: Variant = c["out"]
+		var out: Variant = c["out"] if c["out"] is String else ""
 		var win: Variant = Aa if out == "att" else (Dd2 if out == "def" else null)
 		var Tt: Vector2 = Vector2(cx + 0.9 * u, gy - 0.88 * u)
 		var P0b: Vector2 = Vector2(cx - W * 0.42, gy - 3.6 * u)
@@ -364,7 +364,7 @@ func disegna(c: Dictionary) -> void:
 			result = "Presa in tuffo!" if out == "att" else ("Blocco in tuffo!" if out == "def" else "Tuffi mancati")
 	else:
 		var dv: GiocatoreSim = sp["diver"]
-		var ok: bool = c["out"] == true
+		var ok: bool = c["out"] is bool and c["out"]
 		var xs2: float = cx - 2.6 * u
 		var Tt2: Vector2 = Vector2(cx + 0.9 * u, gy - 0.88 * u)
 		var E: Vector2 = Tt2 if ok else Vector2(Tt2.x + 1.5 * u, Tt2.y + 0.25 * u)

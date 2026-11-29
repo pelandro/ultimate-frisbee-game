@@ -160,7 +160,9 @@ func stemma(cx: float, cy: float, w: float, nome: Variant, alpha: float = 1.0) -
 
 ## PWA: ptw(txt,f). Larghezza del testo in pixel.
 static func ptw(txt: String, f: String = "t") -> int:
-	return ceili(font(f).get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX[f]).x)
+	var w: int = ceili(font(f).get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX[f]).x)
+	# Chromium misura il carattere del font grande a 16,00003 px (e a 32,00006 px il grandissimo): ceil() da' sempre un pixel in piu' (PWA: ptw e ptext centrato)
+	return w + 1 if (w > 0 and (f == "P" or f == "B")) else w
 
 
 ## PWA: ptext(txt,x,y,o). o: {f, c (colore), a («l», «c», «r»), o (colore del contorno; false = senza), sh (ombra in pixel)}. (x, y) e' l'alto del testo.
