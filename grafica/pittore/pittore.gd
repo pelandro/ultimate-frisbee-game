@@ -233,6 +233,21 @@ func pat_fill(trama: Texture2D, x: float, y: float, w: float, h: float, sz: int)
 
 ## PWA: shade(hex,k) (01-base-camera.js). Piu' scuro (k < 0) o piu' chiaro; restituisce «rgb(r,g,b)» con i valori troncati come r|0.
 static func shade(hex: String, k: float) -> String:
+	var chiave: String = hex + "|" + str(k)
+	var m: Variant = _shade.get(chiave)
+	if m != null:
+		return m
+	var r: String = _shade_calc(hex, k)
+	if _shade.size() > 4000:
+		_shade.clear()
+	_shade[chiave] = r
+	return r
+
+
+static var _shade: Dictionary = {}
+
+
+static func _shade_calc(hex: String, k: float) -> String:
 	var c: Color = colore(hex)
 	var r: float = c.r8
 	var g: float = c.g8

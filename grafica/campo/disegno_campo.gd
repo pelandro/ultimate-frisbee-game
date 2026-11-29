@@ -335,30 +335,15 @@ func _righe(w: Array, i: int, k: int, acc: Array, stato: Dictionary) -> void:
 
 ## PWA: paintBlocks(ls,c,cx,cy,rot,col,sh). Righe di testo a blocchi centrate in (cx, cy) metri; rot: 0 dritto, 1 lungo +y, -1 lungo -y, 2 capovolto.
 func paint_blocks(ls: Array, c: float, cx: float, cy: float, rot: int, col: String, sh: Variant) -> void:
-	var font_b: Dictionary = Dati.tabella("grafica")["club_font"]
-	var lh: int = 10
-	var tw: int = _lw(ls)
-	var th: int = ls.size() * lh - 3
-	var runs: Array = []   # [u0, u1, v] in blocchi, con l'origine al centro del testo
-	for li in ls.size():
-		var l: String = ls[li]
-		var x0: int = int(Js.arrotonda((tw - (l.length() * 6 - 1)) / 2.0))
-		for ci in l.length():
-			var gl: Variant = font_b.get(l[ci])
-			if gl == null:
-				continue
-			for gy in 7:
-				var row: String = gl[gy]
-				var gx: int = 0
-				while gx < 5:
-					if row[gx] != "1":
-						gx += 1
-						continue
-					var e: int = gx
-					while e < 5 and row[e] == "1":
-						e += 1
-					runs.append([x0 + ci * 6 + gx - tw / 2.0, x0 + ci * 6 + e - tw / 2.0, li * lh + gy - th / 2.0])
-					gx = e
+	var ck: String = "|".join(ls)
+	var runs: Array
+	if _runs.has(ck):
+		runs = _runs[ck]
+	else:
+		runs = _calcola_runs(ls)
+		if _runs.size() > 100:
+			_runs.clear()
+		_runs[ck] = runs
 	if sh != null:
 		var cs: Color = Pittore.colore(sh)
 		for r in runs:
@@ -403,6 +388,38 @@ func _blocco(r: Array, c: float, cx: float, cy: float, rot: int, dx: int, dy: in
 	var e: int = cam.syw(yb)
 	if b > a and e > d:
 		p.rett(a + dx, d + dy, b - a, e - d, col)
+
+
+var _runs: Dictionary = {}
+
+
+## I tratti di blocchi di un testo (u0, u1, v in blocchi, origine al centro del testo): non dipendono dalla camera, si calcolano una volta.
+func _calcola_runs(ls: Array) -> Array:
+	var font_b: Dictionary = Dati.tabella("grafica")["club_font"]
+	var lh: int = 10
+	var tw: int = _lw(ls)
+	var th: int = ls.size() * lh - 3
+	var runs: Array = []
+	for li in ls.size():
+		var l: String = ls[li]
+		var x0: int = int(Js.arrotonda((tw - (l.length() * 6 - 1)) / 2.0))
+		for ci in l.length():
+			var gl: Variant = font_b.get(l[ci])
+			if gl == null:
+				continue
+			for gy in 7:
+				var row: String = gl[gy]
+				var gx: int = 0
+				while gx < 5:
+					if row[gx] != "1":
+						gx += 1
+						continue
+					var e: int = gx
+					while e < 5 and row[e] == "1":
+						e += 1
+					runs.append([x0 + ci * 6 + gx - tw / 2.0, x0 + ci * 6 + e - tw / 2.0, li * lh + gy - th / 2.0])
+					gx = e
+	return runs
 
 
 ## PWA: ezPaintName(nm,zx,side,zc,fw). Il nome della squadra nella sua meta (il tetto delle lettere verso la linea di fondo).

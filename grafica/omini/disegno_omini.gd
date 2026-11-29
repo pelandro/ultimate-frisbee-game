@@ -26,6 +26,10 @@ var disc_scr: Vector2 = Vector2(-99, -99)
 var contenitore: Node2D
 var nodi: Dictionary = {}
 var _nomi: Array = []
+var _look_corrente: Variant = null
+var a_ph_corrente: float = 0.0   # la fase della corsa del giocatore che si sta disegnando (puppet la legge)
+var verifica_errori: int = 0
+var verifica_controlli: int = 0
 var _tick: float = 0.0
 
 
@@ -68,7 +72,7 @@ func _nodo(q: GiocatoreSim) -> NodoOmino:
 
 ## Le grandezze discrete che puppet ricava dai suoi argomenti (fotogramma della corsa, salto, fasi del lancio, forza della mira, tempi della presa,
 ## respiro, oscillazioni): se sono uguali, puppet disegna gli stessi pixel attorno a (x, y).
-func _chiave_puppet(x: int, f: int, pose: String, ph: float, run: float, arm: float, ex: Dictionary) -> Array:
+func _chiave_puppet(x: int, f: int, pose: String, ph: float, run: float, arm: float, ex: Dictionary, lk_style: int) -> Array:
 	var moving: bool = run > 0.18
 	var fast: bool = run > 0.45
 	var cheer: bool = pose == "cheer"
@@ -91,9 +95,69 @@ func _chiave_puppet(x: int, f: int, pose: String, ph: float, run: float, arm: fl
 		if cka > 0.08:
 			cb += 10
 	var breathe: bool = not moving and not cheer and pose != "jump" and sin(_tick * 2.4 + x * 0.37) > 0.55
+	if moving:
+		breathe = false
 	var mark_w: bool = pose == "mark" and sin(_tick * 9.0 + x) > 0.0
 	return [f, pose, moving, fast, int(ex.get("view", 0)), fr, hop, tub, pwk, cb, ex.get("brk", false) and moving, ex.get("kind", "") if (pose == "aim" or pose == "throw") else "",
-		ex.get("long", false) and pose == "throw", ex.get("land", false), breathe, mark_w, fast and sin(ph) > 0.0]
+		ex.get("long", false) and pose == "throw", ex.get("land", false), breathe, mark_w, fast and sin(ph) > 0.0 and lk_style == 3 and int(ex.get("view", 0)) == 0]
+
+
+var VERIFICA_POSE: bool = OS.has_environment("VERIFICA_POSE")   # prova: a ogni posa riusata ridisegna e confronta (cerca componenti mancanti nella chiave)
+
+
+## Disegna una posa dei piedi in (x, y) in un registro e la salva come texture del nodo (le coordinate registrate sono quelle dello schermo).
+func _registra(nodo: NodoOmino, q: GiocatoreSim, k: Variant, x: int, y: int, dvp: float, ddir: int, ghost: bool, anello: Array, energia: Array, air: float, fp: int, pp: String, run: float, arm: float, ex: Dictionary, dva: bool, g: StatoPartita, in_difesa: bool) -> void:
+	var reg: RegistroDisegno = _disegna_posa(q, x, y, dvp, ddir, ghost, anello, energia, air, fp, pp, run, arm, ex, dva, g, nodo)
+	nodo.salva_posa(k, reg, x, y, nodo.mano)
+
+
+func _disegna_posa(q: GiocatoreSim, x: int, y: int, dvp: float, ddir: int, ghost: bool, anello: Array, energia: Array, air: float, fp: int, pp: String, run: float, arm: float, ex: Dictionary, dva: bool, g: StatoPartita, nodo: NodoOmino) -> RegistroDisegno:
+	var reg: RegistroDisegno = RegistroDisegno.new()
+	var vero: Pittore = p
+	p = Pittore.new(reg)
+	p.pell(x + (ddir * 5 * dvp if dva else 0.0) + 1, y, 5 + _ri(5 * dvp), 1, "rgba(10,30,10,.12)" if ghost else "rgba(10,30,10,.28)")   # ombra
+	if q == g.holder or q == g.puller:
+		var pu: int = anello[1]
+		p.pring(x, y, 9 + pu, 3, Pittore.OUT, 3)
+		p.pring(x, y, 9 + pu, 3, pal["gold"], 1)
+	elif q == g.marker and g.holder != null:
+		p.pring(x, y, 9, 3, "#ff8a5c" if int(g.dmode[q.t]) == 1 else "#ffffff", 1, 2)   # arancione: marca in anticipo
+	if anello.size() >= 2 and anello[anello.size() - 2] == "c":   # il difensore che stai guidando
+		var pc: int = anello[anello.size() - 1]
+		p.pring(x, y, 10 + pc, 4, Pittore.OUT, 3)
+		p.pring(x, y, 10 + pc, 4, pal["sky"], 1)
+		p.parrow(x, y - PH - 16 - pc, 1, Pittore.OUT, 5)
+		p.parrow(x, y - PH - 15 - pc, 1, pal["sky"], 4)
+	var un: Dictionary = uni[q.t]
+	if dvp > 0.45:
+		puppet_dive(x + ddir * 6 * dvp, y, un, look_of(q), ddir, 2.0 + 7.0 * air)
+		nodo.mano = Vector2i.ZERO
+	else:
+		nodo.mano = puppet(x, y, un, look_of(q), fp, pp, a_ph_corrente, run, arm, ex) - Vector2i(x, y)
+	if energia.size() == 2:   # barretta sotto i tuoi quando calano; goccia di sudore sugli avversari sfiniti
+		p.px(x - 5, y + 3, 11, 3, Pittore.OUT)
+		p.px(x - 4, y + 4, energia[0], 1, [pal["red"], "#ff9a3a", pal["gold"]][energia[1]])
+	elif energia.size() == 1:
+		p.px(x + 4, y - PH + 1, 1, 1, pal["sky"])
+		p.px(x + 4, y - PH + 2, 2, 2, pal["sky"])
+	p = vero
+	return reg
+
+
+## Prova: la posa riusata e' uguale a quella che si disegnerebbe adesso?
+func _verifica(nodo: NodoOmino, q: GiocatoreSim, k: Array, x: int, y: int, dvp: float, ddir: int, ghost: bool, anello: Array, energia: Array, air: float, face: int, fp: int, pp: String, run: float, arm: float, ex: Dictionary, dva: bool, in_difesa: bool, g: StatoPartita) -> void:
+	var m0: Vector2i = nodo.mano
+	var reg: RegistroDisegno = _disegna_posa(q, x, y, dvp, ddir, ghost, anello, energia, air, fp, pp, run, arm, ex, dva, g, nodo)
+	var tmp: NodoOmino = NodoOmino.new()
+	tmp.salva_posa(null, reg, x, y, nodo.mano)
+	var a: Image = nodo.texture.get_image() if nodo.texture != null else null
+	var b: Image = tmp.texture.get_image() if tmp.texture != null else null
+	var uguali: bool = (a == null and b == null) or (a != null and b != null and a.get_size() == b.get_size() and a.get_data() == b.get_data() and nodo.offset == tmp.offset and m0 == tmp.mano)
+	if not uguali:
+		verifica_errori += 1
+		printerr("POSA DIVERSA ", k)
+	verifica_controlli += 1
+	tmp.free()
 
 
 # ---------------------------------------------------------------- tuffo
@@ -449,6 +513,11 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 	var g: StatoPartita = s.g
 	pal = look["pal"]
 	uni = look["uni"]
+	if not is_same(look, _look_corrente):   # divise o tavolozza cambiate: le pose gia' disegnate non valgono piu'
+		_look_corrente = look
+		for n in nodi.values():
+			(n as NodoOmino).pose.clear()
+			(n as NodoOmino).chiave = null
 	_tick = float(g.tick)
 	var tutti: Array = s.t[0] + s.t[1]
 	if g.dec != null:
@@ -547,43 +616,17 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 				energia = [maxf(1.0, Js.arrotonda(9.0 * q.st / 100.0)), 0 if q.st < 30.0 else (1 if q.st < 46.0 else 2)]
 			elif q.t == 1 and q.st < 38.0 and sin(_tick * 5.0 + q.i) > 0.0:
 				energia = ["s"]
-		var chiave: Array = [ghost, dva, _tick if dva else 0.0, anello, energia, q.t, _chiave_puppet(x, fp, pp, a["ph"], run, arm, ex)]
+		var chiave: Array = [ghost, dva, _tick if dva else 0.0, anello, energia, q.t, _chiave_puppet(x, fp, pp, a["ph"], run, arm, ex, int(look_of(q).get("style", 0)))]
 		var nodo: NodoOmino = _nodo(q)
+		a_ph_corrente = a["ph"]
 		if chiave != nodo.chiave:
 			nodo.chiave = chiave
-			nodo.ancora = Vector2i(x, y)
-			nodo.registro.svuota()
-			var vero: Pittore = p
-			p = Pittore.new(nodo.registro)
-			p.pell(x + (ddir * 5 * dvp if dva else 0.0) + 1, y, 5 + _ri(5 * dvp), 1, "rgba(10,30,10,.12)" if ghost else "rgba(10,30,10,.28)")   # ombra
-			if q == g.holder or q == g.puller:
-				var pu: int = anello[1]
-				p.pring(x, y, 9 + pu, 3, Pittore.OUT, 3)
-				p.pring(x, y, 9 + pu, 3, pal["gold"], 1)
-			elif q == g.marker and g.holder != null:
-				p.pring(x, y, 9, 3, "#ff8a5c" if int(g.dmode[q.t]) == 1 else "#ffffff", 1, 2)   # arancione: marca in anticipo
-			if q == g.ctrl and in_difesa:   # il difensore che stai guidando
-				var pc: int = anello[anello.size() - 1]
-				p.pring(x, y, 10 + pc, 4, Pittore.OUT, 3)
-				p.pring(x, y, 10 + pc, 4, pal["sky"], 1)
-				p.parrow(x, y - PH - 16 - pc, 1, Pittore.OUT, 5)
-				p.parrow(x, y - PH - 15 - pc, 1, pal["sky"], 4)
-			var un: Dictionary = uni[q.t]
-			if dvp > 0.45:
-				puppet_dive(x + ddir * 6 * dvp, y, un, look_of(q), ddir, 2.0 + 7.0 * air)
-				nodo.mano = Vector2i.ZERO
-			else:
-				nodo.mano = puppet(x, y, un, look_of(q), fp, pp, a["ph"], run, arm, ex) - Vector2i(x, y)
-			# energia: barretta sotto i tuoi quando calano; goccia di sudore sugli avversari sfiniti
-			if energia.size() == 2:
-				p.px(x - 5, y + 3, 11, 3, Pittore.OUT)
-				p.px(x - 4, y + 4, energia[0], 1, [pal["red"], "#ff9a3a", pal["gold"]][energia[1]])
-			elif energia.size() == 1:
-				p.px(x + 4, y - PH + 1, 1, 1, pal["sky"])
-				p.px(x + 4, y - PH + 2, 2, 2, pal["sky"])
-			p = vero
-			nodo.queue_redraw()
-		nodo.position = Vector2(x - nodo.ancora.x, y - nodo.ancora.y)
+			var in_cache: bool = not dva and nodo.mostra_posa(chiave)
+			if in_cache and VERIFICA_POSE:
+				_verifica(nodo, q, chiave, x, y, dvp, ddir, ghost, anello, energia, air, face, fp, pp, run, arm, ex, dva, in_difesa, g)
+			if not in_cache:
+				_registra(nodo, q, chiave if not dva else null, x, y, dvp, ddir, ghost, anello, energia, air, fp, pp, run, arm, ex, dva, g, in_difesa)
+		nodo.position = Vector2(x, y)
 		nodo.visible = true
 		visti[q] = true
 		contenitore.move_child(nodo, -1)   # ordine di disegno: dall'alto in basso dello schermo, come nella PWA
