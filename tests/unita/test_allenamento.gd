@@ -8,7 +8,7 @@ func area() -> String:
 
 func _nuova(genere: String, lezione: int = 0) -> Allenamento:
 	Allenamento.percorso = "user://prova_allenamento.json"
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(Allenamento.percorso))
+	Salvataggi.elimina(Allenamento.percorso)
 	Allenamento.carica()
 	var sim: MatchSim = MatchSim.new()
 	sim.rng = Rng.new(99)
@@ -50,7 +50,7 @@ func test_lezioni_e_progressi() -> void:
 	p.called_t = float(a.sim.g.tick) - 1.0
 	_presa(a, 10.0)
 	uguale("con la chiamata fresca si", 1, a.cnt)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(Allenamento.percorso))
+	Salvataggi.elimina(Allenamento.percorso)
 
 
 func test_sfida_precisione_fino_alla_medaglia() -> void:
@@ -64,7 +64,7 @@ func test_sfida_precisione_fino_alla_medaglia() -> void:
 	uguale("il record e' salvato", 150, int(Allenamento.progressi["best"]["prec"]))
 	a.riprova()
 	ok("riprova azzera i punti e riapre il campo", a.score == 0 and a.tries == 0 and a.fine == null and a.sim.g.drill["live"] == true)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(Allenamento.percorso))
+	Salvataggi.elimina(Allenamento.percorso)
 
 
 func test_sfida_difesa_e_huck() -> void:
@@ -79,4 +79,4 @@ func test_sfida_difesa_e_huck() -> void:
 	uguale("il recupero del difensore guidato vale 30", 30, d.score)
 	d.gancio("to", 0, d.sim.t[0][3], null)
 	uguale("quello di un compagno vale 10", 40, d.score)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(Allenamento.percorso))
+	Salvataggi.elimina(Allenamento.percorso)

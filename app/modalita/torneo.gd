@@ -1,10 +1,11 @@
 class_name Torneo
 extends RefCounted
 ## Il torneo personalizzato: eliminazione diretta a 4, 8 o 16 squadre vere scelte da te. PWA: 40-modalita/03-torneo.js. Le tue partite le giochi (o le simuli), le altre si simulano con
-## PartiteSimulate. Il tabellone si salva in user://torneo.json. Per ora i club sono quelli italiani (Serie A, B e C): gli altri campionati arrivano con la tappa M9.
+## PartiteSimulate. Il tabellone si salva con il servizio Salvataggi in user://salvataggi/torneo.json. Per ora i club sono quelli italiani (Serie A, B e C): gli altri campionati arrivano con la tappa M9.
 ## Il caso del sorteggio e delle partite simulate e' quello dell'interfaccia (un Rng a parte), non quello della simulazione di gioco.
 
-const PERCORSO: String = "user://torneo.json"
+const PERCORSO: String = "user://salvataggi/torneo.json"
+const SALVATAGGIO_V: int = 1
 const DIMENSIONI: Array = [4, 8, 16]
 
 ## Il torneo in corso: {team, size, d, len, rounds: [[club...]], res: [[[a, b]...]], st: play, won o out, champ}; vuoto = nessuno.
@@ -140,22 +141,18 @@ static func simula_la_tua(rng: Rng) -> Dictionary:
 
 static func salva() -> void:
 	if attuale.is_empty():
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(percorso))
+		Salvataggi.elimina(percorso)   # «nuovo torneo»: lo decide il giocatore
 		return
-	var f: FileAccess = FileAccess.open(percorso, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(attuale, "\t") + "\n")
+	Salvataggi.scrivi("torneo", percorso, attuale, SALVATAGGIO_V)
 
 
 ## Rilegge il torneo; un file con club che non esistono piu' si scarta (come tnOk).
 static func carica() -> void:
 	attuale = {}
-	if not FileAccess.file_exists(percorso):
+	var letto: Dictionary = Salvataggi.leggi("torneo", percorso, SALVATAGGIO_V)
+	if not letto["ok"] or not (letto["contenuto"] is Dictionary):
 		return
-	var json: JSON = JSON.new()
-	if json.parse(FileAccess.get_file_as_string(percorso)) != OK or not (json.data is Dictionary):
-		return
-	var d: Dictionary = json.data
+	var d: Dictionary = Salvataggi.interi(letto["contenuto"])
 	var noti: Array = club()
 	if not (d.get("rounds") is Array) or not noti.has(str(d.get("team", ""))):
 		return

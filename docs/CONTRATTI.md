@@ -50,6 +50,9 @@ Indice: [Repository e CI](#repository-e-ci) · [Motore e stato](#motore-e-stato)
 - Scrittura sempre atomica (file temporaneo, verifica, rinomina) con copie a rotazione; lettura con controllo dell'impronta e recupero dal backup. Mai cancellare un salvataggio in automatico.
 - I salvataggi della PWA non si importano (decisione di progetto). Nomi di file e chiavi di salvataggio non si riusano con un significato diverso.
 - Dopo la lettura JSON i campi interi si riportano a `int` (Godot legge tutti i numeri come `float`).
+- Tutto passa da `Salvataggi` (`servizi/salvataggi/salvataggi.gd`): `scrivi(tipo, percorso, contenuto, versione)` e `leggi(tipo, percorso, versione_corrente, migrazioni)`. Un tipo nuovo dichiara il suo `SALVATAGGIO_V` e non scrive mai file per conto proprio. L'impronta si calcola sul contenuto con i numeri normalizzati (`interi()`), quindi un contenuto con decimali veri che hanno valore intero (5.0) si tratta come intero: se serve distinguerli, si salvano come testo o con i bit.
+- Un file principale illeggibile non entra nella rotazione (non cancella una copia buona): si tiene come `.rotto`. Una versione futura si rifiuta senza toccare il file e senza ripiegare su una copia.
+- File finora: `user://salvataggi/torneo.json` (tipo `torneo`), `user://salvataggi/progressi.json` (tipo `progressi`, l'allenamento), `user://impostazioni.json` (tipo `impostazioni`); campioni v1 in `tests/salvataggi/fixture/v1/`. I file senza involucro scritti dalle prove precedenti non si leggono (nessun giocatore li ha).
 
 ## Online
 

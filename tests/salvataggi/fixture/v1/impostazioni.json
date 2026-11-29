@@ -1,0 +1,15 @@
+{
+	"app": "campione",
+	"contenuto": {
+		"difesa": 1,
+		"effetti": true,
+		"meteo": true,
+		"musica": false,
+		"stacchi": true
+	},
+	"formato": "pixel-ultimate",
+	"salvato": 1795984948238,
+	"sha256": "704ee83e4dee47db2ecd82b5593453284485c00afeb8cc4893b0328a23d45bc8",
+	"tipo": "impostazioni",
+	"v": 1
+}

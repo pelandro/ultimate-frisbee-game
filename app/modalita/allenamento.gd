@@ -2,9 +2,10 @@ class_name Allenamento
 extends RefCounted
 ## Il campo di allenamento: sette lezioni sul campo, allenamento libero e quattro sfide di abilita'. PWA: 40-modalita/02-campo-allenamento.js. Gira sul motore vero (g.drill): il motore
 ## sa solo ricominciare l'azione e avvisare di prese, mete e turnover (ganci.drill); qui si decide che cosa vale una lezione o una sfida e quando finisce. I progressi (lezioni superate,
-## record delle sfide) si salvano in user://allenamento.json. La carriera non si tocca.
+## record delle sfide) si salvano con il servizio Salvataggi in user://salvataggi/progressi.json. La carriera non si tocca.
 
-const PERCORSO: String = "user://allenamento.json"
+const PERCORSO: String = "user://salvataggi/progressi.json"
+const SALVATAGGIO_V: int = 1
 const LEZIONI: Array = [
 	{"id": "thr", "def": "off", "x0": 14, "n": 3, "t": "1 · Il lancio", "x": "Tocca lo schermo, trascina il dito ALL’INDIETRO come una fionda e rilascia: il disco parte nella direzione opposta. Più trascini, più va lontano.", "g": "Completa 3 passaggi"},
 	{"id": "call", "def": "off", "x0": 14, "n": 2, "t": "2 · Chiama il taglio", "x": "Tocca un compagno: gli chiedi di smarcarsi (VIENI o LUNGO). Lancia verso dove sta correndo, non dove si trova.", "g": "Completa 2 passaggi a un compagno che hai chiamato"},
@@ -45,12 +46,10 @@ var fine: Variant = null
 
 static func carica() -> void:
 	progressi = {"tut": false, "lv": 0, "best": {}}
-	if not FileAccess.file_exists(percorso):
+	var letto: Dictionary = Salvataggi.leggi("progressi", percorso, SALVATAGGIO_V)
+	if not letto["ok"] or not (letto["contenuto"] is Dictionary):
 		return
-	var json: JSON = JSON.new()
-	if json.parse(FileAccess.get_file_as_string(percorso)) != OK or not (json.data is Dictionary):
-		return
-	var d: Dictionary = json.data
+	var d: Dictionary = letto["contenuto"]
 	progressi["tut"] = bool(d.get("tut", false))
 	progressi["lv"] = int(d.get("lv", 0))
 	if d.get("best") is Dictionary:
@@ -59,9 +58,7 @@ static func carica() -> void:
 
 
 static func salva() -> void:
-	var f: FileAccess = FileAccess.open(percorso, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(progressi, "\t") + "\n")
+	Salvataggi.scrivi("progressi", percorso, progressi, SALVATAGGIO_V)
 
 
 static func medaglia(c: Dictionary, v: int) -> int:

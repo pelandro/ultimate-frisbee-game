@@ -1,0 +1,155 @@
+class_name Salvataggi
+extends RefCounted
+## Il sistema di salvataggio nativo (piano, sezione 9): un file JSON con un involucro versionato e l'impronta SHA-256 del contenuto, scrittura atomica con copie a rotazione e lettura che
+## recupera da una copia se il file principale e' rotto. Non importa i salvataggi della PWA. Tutti i metodi sono statici: i percorsi li decide chi chiama (di solito in user://salvataggi/).
+##
+## Involucro: {formato: «pixel-ultimate», tipo, v (versione dei dati di quel tipo), app, salvato (ms), sha256, contenuto}.
+## Scrittura: contenuto -> nome.tmp (riletto e confrontato) -> il vecchio file diventa .bak1 (e .bak1 -> .bak2 -> .bak3) -> .tmp prende il posto del file. Un principale illeggibile non entra nella rotazione: si tiene
+## da parte come .rotto, cosi' le copie buone non si perdono. Dopo la lettura JSON i campi interi tornano `int` con `interi()` (Godot legge tutti i numeri come decimali).
+
+const FORMATO: String = "pixel-ultimate"
+const COPIE: int = 3
+const CARTELLA: String = "user://salvataggi/"
+
+
+## L'impronta di un contenuto: SHA-256 del JSON con le chiavi in ordine (uguale per lo stesso contenuto, qualunque sia l'ordine di inserimento).
+## I numeri interi si normalizzano prima: dopo la lettura JSON sono decimali (7.0) e senza questo passo l'impronta cambierebbe.
+static func impronta(contenuto: Variant) -> String:
+	return JSON.stringify(interi(contenuto), "", true).sha256_text()
+
+
+static func _percorso_copia(percorso: String, n: int) -> String:
+	return "%s.bak%d" % [percorso, n]
+
+
+static func _assoluto(percorso: String) -> String:
+	return ProjectSettings.globalize_path(percorso)
+
+
+## Scrive un salvataggio in modo atomico. versione = SALVATAGGIO_V del tipo. Ritorna OK o l'errore.
+static func scrivi(tipo: String, percorso: String, contenuto: Variant, versione: int, app: String = "") -> Error:
+	DirAccess.make_dir_recursive_absolute(_assoluto(percorso).get_base_dir())
+	var involucro: Dictionary = {"formato": FORMATO, "tipo": tipo, "v": versione, "app": app, "salvato": int(Time.get_unix_time_from_system() * 1000.0), "sha256": impronta(contenuto), "contenuto": contenuto}
+	var testo: String = JSON.stringify(involucro, "\t", true) + "\n"
+	var tmp: String = percorso + ".tmp"
+	var f: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return FileAccess.get_open_error()
+	f.store_string(testo)
+	f.close()
+	# verifica: il file scritto si rilegge e ha la stessa impronta
+	var letto: Dictionary = _leggi_file(tmp, tipo)
+	if not letto["ok"] or letto["sha256"] != involucro["sha256"]:
+		DirAccess.remove_absolute(_assoluto(tmp))
+		return ERR_FILE_CORRUPT
+	if FileAccess.file_exists(percorso) and not _leggi_file(percorso, tipo)["ok"]:
+		# il principale e' rotto: non deve prendere il posto di una copia buona. Si tiene da parte come .rotto (l'ultimo soltanto) per poterlo guardare.
+		if FileAccess.file_exists(percorso + ".rotto"):
+			DirAccess.remove_absolute(_assoluto(percorso + ".rotto"))
+		DirAccess.rename_absolute(_assoluto(percorso), _assoluto(percorso + ".rotto"))
+	if FileAccess.file_exists(percorso):
+		# rotazione: .bak2 -> .bak3, .bak1 -> .bak2, file -> .bak1 (la copia piu' vecchia si perde: se ne tengono COPIE)
+		for n in range(COPIE, 1, -1):
+			var da: String = _percorso_copia(percorso, n - 1)
+			if FileAccess.file_exists(da):
+				if FileAccess.file_exists(_percorso_copia(percorso, n)):
+					DirAccess.remove_absolute(_assoluto(_percorso_copia(percorso, n)))
+				DirAccess.rename_absolute(_assoluto(da), _assoluto(_percorso_copia(percorso, n)))
+		if FileAccess.file_exists(_percorso_copia(percorso, 1)):
+			DirAccess.remove_absolute(_assoluto(_percorso_copia(percorso, 1)))
+		DirAccess.rename_absolute(_assoluto(percorso), _assoluto(_percorso_copia(percorso, 1)))
+	return DirAccess.rename_absolute(_assoluto(tmp), _assoluto(percorso))
+
+
+## Legge e controlla un file: {ok, errore, v, sha256, contenuto, futuro}. «futuro» = creato da una versione piu' recente (non si tocca).
+static func _leggi_file(percorso: String, tipo: String) -> Dictionary:
+	var r: Dictionary = {"ok": false, "errore": "", "v": 0, "sha256": "", "contenuto": null, "futuro": false}
+	if not FileAccess.file_exists(percorso):
+		r["errore"] = "non c'è"
+		return r
+	var json: JSON = JSON.new()
+	if json.parse(FileAccess.get_file_as_string(percorso)) != OK or not (json.data is Dictionary):
+		r["errore"] = "il file è rovinato o incompleto"
+		return r
+	var d: Dictionary = json.data
+	if d.get("formato") != FORMATO or d.get("tipo") != tipo or not d.has("contenuto") or not d.has("sha256"):
+		r["errore"] = "non è un salvataggio di questo tipo"
+		return r
+	if str(d["sha256"]) != impronta(d["contenuto"]):
+		r["errore"] = "l'impronta non torna: il file è stato modificato o danneggiato"
+		return r
+	r["ok"] = true
+	r["v"] = int(d.get("v", 0))
+	r["sha256"] = d["sha256"]
+	r["contenuto"] = d["contenuto"]
+	return r
+
+
+## Legge un salvataggio: prova il file e poi le copie .bak1, .bak2, .bak3. migrazioni: {versione: Callable(contenuto) -> contenuto} (migra_da_N_a_N+1, pura).
+## Ritorna {ok, contenuto, origine («principale» o «bak1»...), avviso, errore, futuro}. Un file di una versione futura non si usa e non si sostituisce con una copia.
+static func leggi(tipo: String, percorso: String, versione_corrente: int, migrazioni: Dictionary = {}) -> Dictionary:
+	var esito: Dictionary = {"ok": false, "contenuto": null, "origine": "", "avviso": "", "errore": "", "futuro": false}
+	var candidati: Array = [[percorso, "principale"]]
+	for n in range(1, COPIE + 1):
+		candidati.append([_percorso_copia(percorso, n), "bak%d" % n])
+	var primo_errore: String = ""
+	for c in candidati:
+		var r: Dictionary = _leggi_file(c[0], tipo)
+		if not r["ok"]:
+			if primo_errore == "" and r["errore"] != "non c'è":
+				primo_errore = "%s: %s" % [c[1], r["errore"]]
+			continue
+		if int(r["v"]) > versione_corrente:
+			esito["futuro"] = true
+			esito["errore"] = "Questo salvataggio è stato creato da una versione più recente del gioco (formato %d, questa conosce il %d): non viene aperto né modificato." % [int(r["v"]), versione_corrente]
+			return esito
+		var contenuto: Variant = r["contenuto"]
+		var v: int = int(r["v"])
+		while v < versione_corrente:
+			if not migrazioni.has(v):
+				esito["errore"] = "Manca la conversione del formato %d al %d." % [v, v + 1]
+				return esito
+			contenuto = (migrazioni[v] as Callable).call(contenuto)
+			v += 1
+		esito["ok"] = true
+		esito["contenuto"] = contenuto
+		esito["origine"] = c[1]
+		if c[1] != "principale":
+			esito["avviso"] = "Il salvataggio principale non si poteva leggere (%s): è stata recuperata una copia precedente (%s)." % [primo_errore, c[1]]
+		return esito
+	esito["errore"] = primo_errore if primo_errore != "" else "non c'è nessun salvataggio"
+	return esito
+
+
+static func esiste(percorso: String) -> bool:
+	if FileAccess.file_exists(percorso):
+		return true
+	for n in range(1, COPIE + 1):
+		if FileAccess.file_exists(_percorso_copia(percorso, n)):
+			return true
+	return false
+
+
+## Cancella il salvataggio e le sue copie (solo su richiesta esplicita del giocatore).
+static func elimina(percorso: String) -> void:
+	for p in [percorso, percorso + ".tmp", percorso + ".rotto"] + range(1, COPIE + 1).map(func(n: int) -> String: return _percorso_copia(percorso, n)):
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(_assoluto(p))
+
+
+## Dopo la lettura JSON i numeri sono tutti decimali: i valori con parte intera esatta tornano `int` (campi come punteggi, contatori, identificativi).
+## Da usare sui contenuti fatti di interi; un decimale vero con valore intero (5.0) diventa 5: in quei casi si converte il campo a mano.
+static func interi(v: Variant) -> Variant:
+	if v is Dictionary:
+		var d: Dictionary = {}
+		for k in v:
+			d[k] = interi(v[k])
+		return d
+	if v is Array:
+		var a: Array = []
+		for x in v:
+			a.append(interi(x))
+		return a
+	if v is float and is_finite(v) and v == floorf(v) and absf(v) < 9007199254740992.0:
+		return int(v)
+	return v

@@ -1,11 +1,12 @@
 class_name ServizioImpostazioni
 extends Node
-## Le impostazioni del giocatore (autoload «Impostazioni»), salvate in user://impostazioni.json. PWA: le chiavi di localStorage ultimate-audio, ultimate-effetti, ultimate-stacchi,
+## Le impostazioni del giocatore (autoload «Impostazioni»), salvate con il servizio Salvataggi in user://impostazioni.json. PWA: le chiavi di localStorage ultimate-audio, ultimate-effetti, ultimate-stacchi,
 ## ultimate-vento, ultimate-difesa (90-avvio/02-audio-ciclo.js, 20-ui/09-difesa-pull.js, 10-vento.js). Le chiavi e i nomi dei file della PWA non si riusano (regola dei salvataggi):
 ## qui un file solo, con un valore predefinito per ogni campo (un campo nuovo non rompe un file vecchio). Le altre impostazioni della PWA (comandi, dimensione dei pulsanti,
 ## lingua, suggerimenti...) arrivano con la tappa M6.
 
 const PERCORSO: String = "user://impostazioni.json"
+const SALVATAGGIO_V: int = 1
 const PREDEFINITE: Dictionary = {
 	"musica": true,       # la musica (menu e partita)
 	"effetti": true,      # effetti e pubblico
@@ -27,22 +28,17 @@ func _ready() -> void:
 ## Legge il file: i campi che mancano restano al valore predefinito, quelli che non conosciamo si ignorano.
 func carica() -> void:
 	valori = PREDEFINITE.duplicate()
-	if not FileAccess.file_exists(percorso):
+	var letto: Dictionary = Salvataggi.leggi("impostazioni", percorso, SALVATAGGIO_V)
+	if not letto["ok"] or not (letto["contenuto"] is Dictionary):
 		return
-	var json: JSON = JSON.new()
-	if json.parse(FileAccess.get_file_as_string(percorso)) != OK or not (json.data is Dictionary):
-		return
+	var dati: Dictionary = Salvataggi.interi(letto["contenuto"])   # JSON legge i numeri come decimali
 	for k in PREDEFINITE:
-		if (json.data as Dictionary).has(k) and typeof((json.data as Dictionary)[k]) == typeof(PREDEFINITE[k]):
-			valori[k] = (json.data as Dictionary)[k]
-		elif (json.data as Dictionary).has(k) and PREDEFINITE[k] is int and (json.data as Dictionary)[k] is float:
-			valori[k] = int((json.data as Dictionary)[k])   # JSON legge i numeri come decimali
+		if dati.has(k) and typeof(dati[k]) == typeof(PREDEFINITE[k]):
+			valori[k] = dati[k]
 
 
 func salva() -> void:
-	var f: FileAccess = FileAccess.open(percorso, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(valori, "\t") + "\n")
+	Salvataggi.scrivi("impostazioni", percorso, valori, SALVATAGGIO_V)
 
 
 func ottieni(nome: String) -> Variant:

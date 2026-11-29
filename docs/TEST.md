@@ -62,6 +62,7 @@ Il ponte con la PWA sta in `tools/parita/stato-motore.js` (esporta G, giocatori 
 I riferimenti (`tests/riferimenti/`) si generano dal motore e dal dominio della PWA con `tools/parita/genera.js` (tappa M3).
    Scene a tempo (`test_stacchi.gd`): 97 omini a pixel confrontati pixel per pixel (somma dei byte dell'immagine), le posizioni di mano e disco, e 85 scene intere (salto, tuffo a due, tuffo, 6 livelli di stadio, fasi di mira e di risultato, rallentatore) chiamata per chiamata con le somme di controllo ogni 25. I tifosi dello sfondo si disegnano rettangolo per rettangolo (`Pubblico.diretto`) come nella PWA. Per cercare una differenza: `node tools/parita/genera-grafica.js --cel=s<indice>` (PWA) e `SCENA_DETTAGLIO=<indice>` (Godot).
 5. **Audio** (`tests/unita/test_audio.gd`): tutti i file del manifest esistono e sono importati, le musiche a ciclo durano esattamente 8 battute, ogni scelta del servizio (`ScelteAudio`) porta a un file che esiste. L'ascolto vero si prova sul telefono (P5): le prove da riga di comando non hanno una scheda audio.
+6. **Salvataggi** (`tests/unita/test_salvataggi.gd`): scrittura e rilettura, impronta indipendente dall'ordine delle chiavi, tre copie a rotazione, file troncato o modificato a mano (si recupera la copia e lo si dice), un principale rotto che non cancella una copia buona, `.tmp` lasciato a meta', versione futura rifiutata, catena di migrazioni, e i file campione v1 (`tests/salvataggi/fixture/v1/`) letti dal codice di oggi.
 
 ## Regressioni e conflitti logici
 
