@@ -40,3 +40,7 @@ Qui si annotano i punti in cui Godot **non** fa esattamente come la PWA, con il 
 | `Prese` (duello in salto vinto) | il segno sul volo si chiamava `duel` invece di `_duel`: gioco uguale, stato diverso | prova densa C2 (M5) |
 | `Preparazione.restore_form` | a fine partita `p.b` diventava `{}` invece di `null`: gioco uguale, stato diverso | prova C2 (M5) |
 | `IaAttacco` (chiamata di un compagno) | errore nel percorso di chi gioca | `SuiteMotore` (M4) |
+
+## Mescolamenti con comparatore casuale (`sort(()=>Math.random()-0.5)`)
+
+La PWA mescola alcune liste (statistiche che calano dopo un infortunio serio, statistiche dei giovani che «esplodono») con `sort(()=>Math.random()-0.5)`. Il risultato di un ordinamento con comparatore casuale **dipende dal motore JavaScript**: Chromium 158 e Node 22 (V8 12.4) danno mescolamenti diversi con lo stesso seme. Non esiste quindi un «comportamento della PWA» unico da riprodurre. Godot usa `Js.ordina_v8`, che rifa l'algoritmo di V8 12.4 (riconoscimento della prima sequenza e inserzione binaria, per le liste sotto i 64 elementi); i riferimenti di parita' (`tools/parita/genera-carriera.js`) installano nella pagina lo stesso algoritmo, cosi' non cambiano con la versione del browser. Per il giocatore l'effetto e' lo stesso (un mescolamento equo).

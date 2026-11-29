@@ -90,6 +90,58 @@ static func ordina_stabile(lista: Array, confronta: Callable) -> Array:
 	return a
 
 
+## Array.prototype.sort di V8 per le liste corte (meno di 64 elementi: ordinamento a inserzione binaria dopo il riconoscimento della prima sequenza). Serve quando il comparatore
+## e' CASUALE (`sort(()=>Math.random()-0.5)`): il risultato dipende da QUALI confronti si fanno e in che ordine, quindi un ordinamento diverso (come ordina_stabile) darebbe un altro mescolamento.
+## Con un comparatore normale i due danno lo stesso risultato. `confronta(a, b)` ritorna un numero come in JavaScript.
+static func ordina_v8(lista: Array, confronta: Callable) -> Array:
+	var a: Array = lista.duplicate()
+	var n: int = a.size()
+	if n < 2:
+		return a
+	# CountAndMakeRun(0, n)
+	var run: int = 2
+	var scendente: bool = float(confronta.call(a[1], a[0])) < 0.0
+	var prec: Variant = a[1]
+	var idx: int = 2
+	while idx < n:
+		var cur: Variant = a[idx]
+		var ord: float = float(confronta.call(cur, prec))
+		if scendente:
+			if ord >= 0.0:
+				break
+		elif ord < 0.0:
+			break
+		prec = cur
+		run += 1
+		idx += 1
+	if scendente:
+		var i: int = 0
+		var j: int = run - 1
+		while i < j:
+			var t: Variant = a[i]
+			a[i] = a[j]
+			a[j] = t
+			i += 1
+			j -= 1
+	# BinaryInsertionSort(0, run, n)
+	for start in range(run, n):
+		var left: int = 0
+		var right: int = start
+		var pivot: Variant = a[start]
+		while left < right:
+			var mid: int = left + ((right - left) >> 1)
+			if float(confronta.call(pivot, a[mid])) < 0.0:
+				right = mid
+			else:
+				left = mid + 1
+		var p: int = start
+		while p > left:
+			a[p] = a[p - 1]
+			p -= 1
+		a[left] = pivot
+	return a
+
+
 static var _bf: PackedByteArray = PackedByteArray()
 
 

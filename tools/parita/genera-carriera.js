@@ -7,6 +7,19 @@ const fs=require('fs'),path=require('path');
 const {versionePwa,codifica,ROOT}=require('./pwa');
 const {apri}=require('./pwa-browser');
 const PRELUDIO=`
+    if(!Array.prototype.sort.__v8_124){   /* Il sort con comparatore CASUALE (sort(()=>Math.random()-0.5)) dipende dal motore JavaScript: Chromium e Node non danno lo stesso mescolamento. Per avere un riferimento che non cambia con la versione del browser, qui si usa l'algoritmo di V8 12.4 (run + inserzione binaria, liste sotto i 64 elementi), lo stesso di Js.ordina_v8 in Godot. */
+      const nativo=Array.prototype.sort;
+      const v8=function(cmp){
+        const a=this,n=a.length;
+        if(typeof cmp!=='function'||n>=64||a.some(x=>x===undefined))return nativo.call(a,cmp);
+        if(n<2)return a;
+        let run=2;const desc=cmp(a[1],a[0])<0;let prec=a[1];
+        for(let i=2;i<n;i++){const cur=a[i],o=cmp(cur,prec);if(desc){if(o>=0)break;}else if(o<0)break;prec=cur;run++;}
+        if(desc){for(let i=0,j=run-1;i<j;i++,j--){const t=a[i];a[i]=a[j];a[j]=t;}}
+        for(let start=run;start<n;start++){let l=0,r=start;const pv=a[start];while(l<r){const m=l+((r-l)>>1);if(cmp(pv,a[m])<0)r=m;else l=m+1;}for(let p=start;p>l;p--)a[p]=a[p-1];a[l]=pv;}
+        return a;};
+      v8.__v8_124=true;Array.prototype.sort=v8;
+    }
     Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null});
     const rost0=SV.rost,scheda=p=>({full:p.full,role:p.role,r:p.role,inj:p.inj|0,cond:p.cond,hang:p.hang,s:Object.assign({},p.s),age:p.age,name:p.name,label:p.label,n:p.n,ret:p.ret,sur:p.sur,f:!!p.f,injNew:p.injNew,nick:p.nick});
     SQ.forEach((p,j)=>{p.id=j;p.inj=0;p.hang=undefined;});
@@ -429,6 +442,40 @@ const CASI={
       const silent=i%4===3;achCheck(silent);
       prove.push({i,ent,list,states:cp(states),pct,after:{ach:cp(SV.ach),cash:SV.cash,alerts:cp(SV.alerts),news:cp(SV.news)},silent,tot:[clubTot('g'),clubTot('a'),clubTot('b'),winsTot()]});
       SV.news=[];
+    }
+    return {base,prove};
+  })()`),
+  // vita dei giocatori: ritiri, rientri, minutaggio e umore, offerte, estate (30-carriera/09-vita-giocatori.js, 06-mercato-internazionali.js)
+  vita:async pwa=>pwa.ev(`(()=>{${PRELUDIO}
+    const prove=[],R=mulberry32(515);
+    const campi=(p,ws)=>{const o={full:p.full,age:p.age,inj:p.inj|0,abs:p.abs|0,cond:p.cond,ret:p.ret|0,retHold:p.retHold|0,mood:p.mood|0,idle:p.idle|0,prom:p.prom|0,rw:p.rw|0,hang:+p.hang||0,raise:+p.raise||0,injBig:p.injBig|0,injC:p.injC|0,ra:p.ra,boom:p.boom|0,nick:p.nick||'',ext:p.ext|0,tl:p.tl,tf:p.tf,tv:p.tv,name:p.name};if(ws)o.s=Object.assign({},p.s);return o;};
+    const stato=ws=>({sq:SQ.map(p=>campi(p,ws)),news:cp(SV.news),alerts:cp(SV.alerts),former:cp(SV.former),hof:cp(SV.hof),offer:cp(SV.offer),cash:SV.cash,mor:SV.mor,chem:SV.chem,rep:SV.rep,lineO:SV.lineO,lineD:SV.lineD,rost:Object.fromEntries(Object.keys(SV.rost).map(t=>[t,SV.rost[t].length]))});
+    SV.sr='A';SV.news=[];SV.alerts=[];SV.former=[];SV.hof=[];
+    for(let i=0;i<14;i++){
+      SV.season=2+i%4;SV.round=i%15;SV.event='camp';SV.done=false;SV.cash=Math.round(R()*200);SV.mor=Math.round(R()*100);SV.chem=Math.round(R()*100);SV.rep=Math.round(R()*100);SV.news=[];SV.alerts=[];SV.alN=0;SV.offer=null;
+      SQ.forEach((p,j)=>{p.age=19+Math.floor(R()*20);p.ret=R()<0.15?1:0;p.retHold=R()<0.1?SV.season:0;p.injC=Math.floor(R()*4);p.injBig=R()<0.2?1:0;p.inj=R()<0.15?1+Math.floor(R()*3):0;p.cond=Math.round(R()*100);p.mood=R()<0.2?1+Math.floor(R()*2):0;p.idle=Math.floor(R()*16);p.prom=R()<0.2?1:0;p.rw=0;p.ra=undefined;p.trait=R()<0.2?'iron':p.trait;
+        p.car={mp:Math.floor(R()*90),g:Math.floor(R()*100),a:Math.floor(R()*70),b:Math.floor(R()*40),yrs:Math.floor(R()*8),ss:{mp:Math.floor(R()*10),g:Math.floor(R()*20),a:Math.floor(R()*20),b:Math.floor(R()*10)},ls:R()<0.8?{mp:Math.floor(R()*15),g:Math.floor(R()*30),a:Math.floor(R()*25),b:Math.floor(R()*12)}:undefined};
+        p.aw=R()<0.2?[{s:1,k:'MVP del campionato'},{s:1,k:'Capocannoniere'}]:[];p.ti=Math.floor(R()*4);p.m={pts:R()<0.6?1:0};p.f=false;p.sur=p.sur||'';});
+      const ent={season:SV.season,round:SV.round,cash:SV.cash,mor:SV.mor,chem:SV.chem,rep:SV.rep,sq:SQ.map(p=>Object.assign(campi(p,true),{trait:p.trait||null,car:cp(p.car),aw:cp(p.aw),ti:p.ti,m:cp(p.m),dev:p.dev})),news:0};
+      const sc=SQ.map(p=>retScore(p)),ai=SQ.slice(0,6).map(p=>aiRetScore(p,70,true)),aiN=SQ.slice(0,6).map(p=>aiRetScore(p,70,false));
+      const out={sc,ai,aiN,ra:SQ.map(p=>p.ra)};
+      const ops=[];
+      let sd=1000+i*20;
+      Math.random=mulberry32(++sd);retireCheck(i%2?'start':'mid');ops.push({op:'retireCheck',when:i%2?'start':'mid',seed:sd,st:stato()});
+      for(const k of [0,1,2]){SV.cash=[5,100,300][k];Math.random=mulberry32(++sd);const p=SQ[(i+k)%SQ.length],r=retPersuade(p);ops.push({op:'persuade',id:(i+k)%SQ.length,cash0:[5,100,300][k],seed:sd,r:cp(r),st:stato()});}
+      SV.cash=Math.round(R()*200);
+      Math.random=mulberry32(++sd);leagueRetAnnounce();ops.push({op:'leagueRet',cash:SV.cash,seed:sd,news:cp(SV.news),n:Object.entries(SV.rost).map(([t,ro])=>[t,ro.filter(o=>o.ret).length])});
+      for(const k of [0,1]){const p=SQ[(i*2+k)%SQ.length];p.injBig=1;p.s.vel=60;p.s.sca=60;p.s.agi=60;p.s.sal=60;Math.random=mulberry32(++sd);healed(p);ops.push({op:'healed',id:(i*2+k)%SQ.length,seed:sd,st:stato(true)});}
+      SQ.forEach(p=>{p.m={pts:R()<0.6?1:0};});const mEnt=SQ.map(p=>p.m.pts);
+      if(i%3===0)SV.offer={full:SQ[0].full,team:SERIES.A[2],price:50,round:SV.round-1};
+      const offerIn=cp(SV.offer);Math.random=mulberry32(++sd);lifeAfterMatch();ops.push({op:'life',seed:sd,m:mEnt,offerIn,st:stato()});
+      if(SV.offer){const yes=i%2===0;Math.random=mulberry32(++sd);const r=offerAnswer(yes);ops.push({op:'offerAnswer',yes,seed:sd,r,st:stato()});}
+      const was={};SQ.forEach(p=>{was[p.full]=ovr(p);});const wm=new Map(SQ.map(p=>[p.full,ovr(p)]));
+      Math.random=mulberry32(++sd);summerChanges(wm);ops.push({op:'summer',seed:sd,was,st:stato(true)});
+      Math.random=mulberry32(++sd);retireOwn();ops.push({op:'retireOwn',seed:sd,st:stato()});
+      const p9=SQ[1];const u=unhappyAnswer(p9,i%2===0);ops.push({op:'unhappy',sell:i%2===0,full:p9.full,r:u,st:stato()});
+      const sell=sellPlayer(2);ops.push({op:'sell',r:sell,st:stato()});
+      prove.push({i,ent,out,ops});
     }
     return {base,prove};
   })()`)

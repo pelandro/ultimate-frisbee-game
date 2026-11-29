@@ -3,6 +3,9 @@ extends RefCounted
 ## La rosa e le linee d'attacco e di difesa. PWA: byFull, idsOf, namesOf, suggestedLines, autoLines, fixLines, matchLine (30-carriera/04-rosa-linee.js).
 ## La rosa e' `sv.squad` (schede-giocatore); l'`id` di un giocatore e' la sua posizione nella lista. Le linee (`lineO`, `lineD`) sono liste di 7 nomi completi (`full`).
 
+const SQ_MIN: int = 12   # rosa minima e massima (PWA: SQ_MIN, SQ_MAX in 04-rosa-linee.js)
+const SQ_MAX: int = 28
+
 
 static func _inj(p: Dictionary) -> bool:
 	return int(p.get("inj", 0)) != 0
@@ -155,3 +158,18 @@ static func apply_surnames(sv: StatoCarriera) -> void:
 		var fn: String = (lb.left(lb.length() - p["sur"].length()) if lb.ends_with(p["sur"]) else lb).strip_edges().split(" ")[0]
 		var s2: String = RoseVere.short_sur(p["sur"])
 		p["name"] = (s2 + " " + fn[0] + ".") if (cnt[s2] > 1 and fn != "") else s2
+
+
+## L'effetto di squadData() seguito da setSquad() (04-rosa-linee.js, 12-allenamenti-rose.js) sui giocatori che restano: la condizione si arrotonda, i campi numerici mancanti diventano 0,
+## il soprannome vuoto resta vuoto, l'infortunio appena avvenuto (injNew) e le statistiche dell'ultima partita (m) ripartono. Si usa dopo ogni cessione o ritiro.
+static func normalizza_scheda(p: Dictionary) -> void:
+	p["cond"] = int(Js.arrotonda(float(p["cond"]))) if p.get("cond") != null else 100
+	for k in ["inj", "abs", "ret", "retHold", "injC", "injBig", "idle", "mood", "prom", "rw", "sad", "ext", "ti"]:
+		p[k] = int(p.get(k, 0)) if p.get(k) != null else 0
+	for k in ["hang", "raise", "tk"]:
+		p[k] = float(p[k]) if p.get(k) else 0.0
+	p["tr"] = bool(p.get("tr", false))
+	p["pri"] = 1 if p.get("pri") else 0
+	p["nick"] = str(p["nick"]) if p.get("nick") else ""
+	p["injNew"] = false
+	p.erase("m")

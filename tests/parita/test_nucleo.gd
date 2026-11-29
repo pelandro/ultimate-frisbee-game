@@ -71,6 +71,17 @@ func test_ordinamento_stabile() -> void:
 	uguale("a parita' di valore resta l'ordine di partenza (come Array.sort)", _ref()["ordina_stabile"]["ordinata"], ids)
 
 
+func test_ordinamento_v8_con_comparatore_casuale() -> void:
+	var male: Array[String] = []
+	for c in _ref()["ordina_casuale"]:
+		var rng: Rng = Rng.new(int(c["seme"]))
+		var lista: Array = range(int(c["n"]))
+		var ord: Array = Js.ordina_v8(lista, func(_x: int, _y: int) -> float: return rng.prossimo() - 0.5)
+		if ord != c["ordinata"]:
+			male.append("n=%d seme %d" % [c["n"], c["seme"]])
+	ok("sort con comparatore casuale identico a V8 (liste da 2 a 40 elementi)", male.is_empty(), "; ".join(male.slice(0, 4)))
+
+
 func test_to_fixed_e_stringa() -> void:
 	var r: Dictionary = Riferimenti.carica("nucleo")
 	var male: Array[String] = []

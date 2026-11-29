@@ -20,6 +20,7 @@ const CASI={
     intervallo_scegli:conSeme(11,()=>Array.from({length:20},(_,i)=>i%2?ev('rnd(-3,6)'):ev("pick(['a','b','c','d','e'])"))),
     to_fixed:[0.125,2.5,1.005,-1.5,-0.001,0.045,1234.5678,0.5,1.45,2.675,99.995,0,7,0.1,1e-7,123456789.125,1/3,2/3,-2/3,0.95,10.05,0.0625,-2.5,1e-300,5e-324,0.15,0.35,1.25,62.5,0.9999].flatMap(x=>[0,1,2,3].map(d=>({x,d,s:x.toFixed(d)}))),
     stringa:[6,6.5,0.1,1/3,100,-0.25,123.456,0.30000000000000004,1.5e10,-7].map(x=>({x,s:String(x)})),
+    ordina_casuale:[2,3,4,5,8,12,13,20,31,40].flatMap(n=>[1,2,3].map(k=>conSeme(n*10+k,()=>{const l=Array.from({length:n},(_,i)=>i);return {n,seme:n*10+k,ordinata:l.slice().sort(()=>Math.random()-0.5)};}))),
     ordina_stabile:(()=>{const l=Array.from({length:60},(_,i)=>({id:i,v:(i*7)%5}));return {lista:l,ordinata:l.slice().sort((a,b)=>b.v-a.v).map(o=>o.id)};})()
   }),
   // MathJs (nucleo/math_js.gd): per ogni funzione, gli ingressi si rigenerano in Godot con lo stesso Rng (ricetta: seme e intervalli), qui si salvano le uscite.

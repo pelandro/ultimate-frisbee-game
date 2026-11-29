@@ -13,6 +13,8 @@ const ROLE_W: Dictionary = {
 	"C": {"pre": 0.14, "vel": 0.13, "sca": 0.13, "agi": 0.12, "sal": 0.13, "res": 0.04, "vis": 0.04, "lan": 0.07, "tuf": 0.05, "dif": 0.12, "buc": 0.02, "spa": 0.01},
 	"D": {"dif": 0.30, "vel": 0.12, "agi": 0.13, "sal": 0.13, "tuf": 0.09, "sca": 0.10, "res": 0.04, "vis": 0.05, "pre": 0.04},
 }
+## PWA: LBL (20-ui/01-base-camera.js). I nomi delle dodici statistiche.
+const LBL: Dictionary = {"lan": "Lancio", "buc": "Buco", "spa": "Sparo", "pre": "Presa", "dif": "Difesa", "sal": "Salto", "sca": "Scatto", "agi": "Agilità", "tuf": "Tuffo", "vel": "Velocità", "res": "Resistenza", "vis": "Visione"}
 const POS_NAME: Dictionary = {"H": "Handler", "C": "Cutter", "D": "Defender"}
 
 
