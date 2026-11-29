@@ -410,6 +410,27 @@ const CASI={
       prove.push({i,ent,azioni,tk,nicks,medals,scuse,rolls,applic,lineO:SV.lineO,lineD:SV.lineD});
     }
     return {base,prove};
+  })()`),
+  // traguardi (30-carriera/23-traguardi.js)
+  traguardi:async pwa=>pwa.ev(`(()=>{${PRELUDIO}
+    const prove=[],R=mulberry32(4242);
+    SV.sr='A';SV.news=[];
+    for(let i=0;i<24;i++){
+      const n=Math.floor(R()*14);SV.hist=Array.from({length:n},()=>({w:Math.floor(R()*12)}));SV.tab=freshTab(SV.mem.A);SV.tab[SV.team].w=Math.floor(R()*8);SV.done=R()<0.3;SV.w0=R()<0.2?Math.floor(R()*5):undefined;
+      SV.former=Array.from({length:Math.floor(R()*5)},()=>({g:Math.floor(R()*25),a:Math.floor(R()*25),b:Math.floor(R()*25)}));
+      SQ.forEach(p=>{p.car=R()<0.8?{mp:5,g:Math.floor(R()*12),a:Math.floor(R()*12),b:Math.floor(R()*12),ss:{mp:1,g:0,a:0,b:0},yrs:1}:undefined;});
+      SV.troph=i%4===0?{}:{A:Math.floor(R()*4),B:Math.floor(R()*3),C:Math.floor(R()*2),promo:Math.floor(R()*4),aw:Math.floor(R()*5),eu:Math.floor(R()*2)};
+      SV.fans=R()<0.1?undefined:Math.round(R()*100*10)/10;SV.fac={camp:Math.floor(R()*6),viv:Math.floor(R()*6),stad:Math.floor(R()*6)};SV.staff={fit:Math.floor(R()*4),fis:Math.floor(R()*4),ana:Math.floor(R()*4)};
+      SV.rivRec=i%5===0?undefined:{w:Math.floor(R()*8),l:1};SV.hof=Array.from({length:Math.floor(R()*3)},()=>({}));SV.ach=i%3===0?undefined:(i%3===1?{w10:1,pro:2}:{});SV.cash=100;SV.alerts=[];SV.alN=0;SV.season=2+i%5;
+      const ent={hist:cp(SV.hist),tabw:SV.tab[SV.team].w,done:SV.done,w0:SV.w0===undefined?null:SV.w0,former:cp(SV.former),car:SQ.map(p=>cp(p.car)),troph:cp(SV.troph),fans:SV.fans===undefined?null:SV.fans,fac:cp(SV.fac),staff:cp(SV.staff),rivRec:cp(SV.rivRec),hof:SV.hof.length,ach:cp(SV.ach),season:SV.season};
+      const list=achList().map(a=>a.slice(0,5));
+      if(!SV.ach)SV.ach={};
+      const states=achList().map(a=>achState(a)),pct=achPct();
+      const silent=i%4===3;achCheck(silent);
+      prove.push({i,ent,list,states:cp(states),pct,after:{ach:cp(SV.ach),cash:SV.cash,alerts:cp(SV.alerts),news:cp(SV.news)},silent,tot:[clubTot('g'),clubTot('a'),clubTot('b'),winsTot()]});
+      SV.news=[];
+    }
+    return {base,prove};
   })()`)
 };
 (async()=>{

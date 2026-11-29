@@ -115,7 +115,8 @@
         "tests/parita/test_economia_partita.gd",
         "tests/parita/test_obiettivi.gd",
         "tests/parita/test_statistiche.gd",
-        "tests/parita/test_azioni_giocatore.gd"
+        "tests/parita/test_azioni_giocatore.gd",
+        "tests/parita/test_traguardi.gd"
       ],
       "collegate": [
         "formule",
