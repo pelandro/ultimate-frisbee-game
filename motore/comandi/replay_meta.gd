@@ -123,3 +123,28 @@ func fine(salta: bool) -> void:
 ## Un tocco durante il replay lo salta (rpEnd(true) del pointerdown della PWA).
 func salta() -> void:
 	fine(true)
+
+
+## PWA: la parte finale di rpApply. Il fotogramma da disegnare tra a e b: i giocatori con x e y interpolate, il disco interpolato, chi ha il disco e il tipo di lancio di a.
+## `a` e `b` sono i fotogrammi registrati (il contenuto lo ha preparato la grafica con `cattura`). Senza b si disegna a com'e'.
+func interpola(r: Dictionary) -> Dictionary:
+	var a: Dictionary = r["a"]
+	var b: Variant = r["b"]
+	var da: Dictionary = a["dati"]
+	if b == null:
+		return da
+	var f: float = r["f"]
+	var db: Dictionary = b["dati"]
+	var giocatori: Array = []
+	var pa: Array = da["p"]
+	var pb: Array = db["p"]
+	for j in pa.size():
+		var q: Dictionary = (pa[j] as Dictionary).duplicate()
+		if j < pb.size():
+			q["x"] = lerpf(q["x"], pb[j]["x"], f)
+			q["y"] = lerpf(q["y"], pb[j]["y"], f)
+		giocatori.append(q)
+	var d: Array = []
+	for j in 3:
+		d.append(lerpf(da["d"][j], db["d"][j], f))
+	return {"p": giocatori, "d": d, "h": da["h"], "kind": da["kind"]}

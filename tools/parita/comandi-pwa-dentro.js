@@ -175,7 +175,7 @@ function __gioca(cfg,maxF,traccia,esporta){
     if(G.mode==='banner'&&Math.max(...G.score)>=G.target)__fine();
     if(!G.primi)rpCheck();
     const rf=rpApply(dt);
-    if(!rf)__zoom(dt);   // durante il replay la camera non si aggiorna (renderReplay)
+    __zoom(dt);   // anche durante il replay la camera si aggiorna (renderReplay chiama updateCamera)
     if(avvio){   // lo stato dell'interfaccia (pull a tempo, scena, replay) non e' in G: riparte vuoto, come in Godot
       avvio=false;pm=null;cine=null;toSch0=null;RP.buf.length=0;RP.on=null;RP.pt=-1;RP.clock=RP.next=0;esporta();continue;}
     out.push(fr);f++;

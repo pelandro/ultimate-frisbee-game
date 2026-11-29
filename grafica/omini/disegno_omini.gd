@@ -189,6 +189,49 @@ func _verifica(nodo: NodoOmino, q: GiocatoreSim, k: int, x: int, y: int, dvp: fl
 	tmp.free()
 
 
+# ---------------------------------------------------------------- replay
+
+## PWA: la parte di rpRecord che prepara un fotogramma (posizione, aspetto, posa, tuffo di tutti e 14 i giocatori e il disco). Lo chiama ReplayMeta.registra.
+func cattura(s: MatchSim) -> Dictionary:
+	var g: StatoPartita = s.g
+	var tutti: Array = s.t[0] + s.t[1]
+	var lista: Array = []
+	var holder: int = -1
+	for i in tutti.size():
+		var q: GiocatoreSim = tutti[i]
+		if q == g.holder:
+			holder = i
+		var a: Dictionary = _a(q)
+		lista.append({"team": q.t, "look": look_of(q), "x": q.x, "y": q.y, "face": a["fc"] if a["fc"] != 0 else int(g.dir[q.t]), "speed": Vector2(q.vx, q.vy).length(),
+			"phase": a["ph"], "pose": pose_of(g, q, {}), "dive": dive_prog(g, q), "dir": int(q.dv["dir"]) if q.dv != null else 1, "air": dive_air(g, q) if q.dv != null else 0.0})
+	var d: Dictionary = g.disc
+	return {"p": lista, "d": [d["x"], d["y"], d["z"]], "h": holder, "kind": g.flight["kind"] if g.flight != null else null}
+
+
+## PWA: renderReplay(frame,dt), la parte degli omini e del disco (il campo e la camera sono quelli di sempre). Immediato: dura pochi secondi.
+func disegna_replay(frame: Dictionary, look: Dictionary) -> void:
+	pal = look["pal"]
+	uni = look["uni"]
+	var lista: Array = frame["p"]
+	var ordine: Array = range(lista.size())
+	ordine = Js.ordina_stabile(ordine, func(a: int, b: int) -> float: return lista[a]["y"] - lista[b]["y"])
+	for idx in ordine:
+		var q: Dictionary = lista[idx]
+		var x: int = cam.sxw(q["x"])
+		var y: int = cam.syw(q["y"])
+		p.pell(x + 1, y, 5, 1, "rgba(10,30,10,.28)")
+		if idx == int(frame["h"]):
+			p.pring(x, y, 9, 3, pal["gold"], 1)
+		if q["dive"] > 0.45:
+			puppet_dive(x + q["dir"] * 6 * q["dive"], y, uni[q["team"]], q["look"], q["dir"], 2.0 + 7.0 * q["air"])
+		else:
+			puppet(x, y, uni[q["team"]], q["look"], q["face"], q["pose"], q["phase"], minf(1.0, q["speed"] / 6.0), 0.0, {})
+	var d: Array = frame["d"]
+	var lift: float = d[2] * cam.s * 0.5
+	p.pell(cam.sxw(d[0]), cam.syw(d[1]), 3, 1, "rgba(10,30,10,.28)")
+	pdisc_sprite(cam.sxw(d[0]), cam.syw(d[1]) - lift - 2, _tick * 22.0, 2 if lift > 10.0 else 1, 0, frame["kind"] == "hammer")
+
+
 # ---------------------------------------------------------------- tuffo
 
 ## PWA: diveProg(p). Avanzamento del tuffo (0 in piedi, 1 disteso). Finito il tuffo la PWA azzerava p.dv: qui si considera finito.

@@ -25,6 +25,9 @@ var dt_disegno: float = 0.0
 var sopra: Sopra
 var strato_campo: StratoCampo
 var strato_tagli: StratoTagli
+var strato_replay: StratoReplay
+var replay_frame: Variant = null   # {p, d, h, kind} del replay in corso (ReplayMeta.interpola) o null
+var replay_etichetta: String = ""
 ## Quanto e' costato allo script l'ultimo disegno (microsecondi): per la misura C3.
 var ultimo_disegno_us: int = 0
 
@@ -47,6 +50,9 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 	strato_tagli.vista = self
 	add_child(strato_tagli)
 	omini = DisegnoOmini.new(p, cam, effetti)
+	strato_replay = StratoReplay.new()
+	strato_replay.vista = self
+	add_child(strato_replay)
 	var cont: Node2D = Node2D.new()   # i giocatori sopra il campo; sopra di loro la vista «sopra» (disco, effetti, mira, messaggi)
 	add_child(cont)
 	omini.contenitore = cont
@@ -75,6 +81,12 @@ func aggiorna() -> void:
 	ingresso["tgt"] = mira.aim_tgt
 	omini.disegna_giocatori(sim, dt_disegno, look, ingresso, ingresso.get("difesa", false))
 	strato_campo.aggiorna()
+	var in_replay: bool = replay_frame != null
+	omini.contenitore.visible = not in_replay
+	strato_tagli.visible = not in_replay
+	strato_replay.visible = in_replay
+	if in_replay:
+		strato_replay.queue_redraw()
 	if omini.VERIFICA_POSE:
 		_conta_v += 1
 		if _conta_v % 600 == 0:
@@ -107,8 +119,11 @@ func disegna_sopra(tela: CanvasItem) -> void:
 	var g: StatoPartita = sim.g
 	var pal: Dictionary = look["pal"]
 	var dt: float = dt_disegno
-	omini.disegna_nomi(sim, ingresso)
-	omini.disegna_disco(sim)
+	if replay_frame != null:
+		_etichetta_replay()
+	else:
+		omini.disegna_nomi(sim, ingresso)
+		omini.disegna_disco(sim)
 	effetti.update_fx(dt)
 	effetti.draw_fx(p, cam, pal)
 	mira.draw_aim(sim, gesto_mira, aggancio)
@@ -124,6 +139,18 @@ func disegna_sopra(tela: CanvasItem) -> void:
 	_barra()
 	p.tela = vero
 	ultimo_disegno_us += Time.get_ticks_usec() - t0
+
+
+## PWA: drawReplay(). Fascia nera con REPLAY lampeggiante, la didascalia dell'azione e l'invito a saltare.
+func _etichetta_replay() -> void:
+	var blink: bool = (int(float(sim.g.tick) * 3.0) & 1) == 1
+	var y: int = cam.bar + 4
+	p.px(0, y, cam.vw, 18, "rgba(0,0,0,.72)")
+	if blink:
+		p.pring(10, y + 9, 3, 3, "#ff6b70", 3)
+	p.ptext("REPLAY", 18, y + 5, {"f": "p", "a": "l", "c": "#ffffff", "o": false})
+	p.ptext(replay_etichetta, cam.vw / 2.0, y + 5, {"f": "p", "c": "#ffd23f", "o": false})
+	p.ptext("tocca per saltare", cam.vw - 6, y + 6, {"f": "t", "a": "r", "c": "#c2cbe6", "o": false})
 
 
 ## La barra nera in alto (01-campo-hud.html, 03-tema-retro.css): a sinistra la meta, al centro nomi e punteggio. Il pulsante di pausa e' dell'HUD (Control).
@@ -213,3 +240,17 @@ func _scalda_font(tela: CanvasItem) -> void:
 	var testo: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzàèéìòùÀÈÉ0123456789 -–:.,!?+%/·'()▸"
 	for f in ["t", "p", "P", "B"]:
 		tela.draw_string(Pittore.font(f), Vector2(-5000, -5000), testo, HORIZONTAL_ALIGNMENT_LEFT, -1, Pittore.FONT_PX[f], Color.WHITE)
+
+
+## Il replay: gli omini e il disco registrati, disegnati al posto di quelli vivi (renderReplay della PWA).
+class StratoReplay:
+	extends Node2D
+	var vista: VistaPartita
+
+	func _draw() -> void:
+		if vista == null or vista.replay_frame == null or vista.look.is_empty():
+			return
+		var vero: Object = vista.p.tela
+		vista.p.tela = self
+		vista.omini.disegna_replay(vista.replay_frame, vista.look)
+		vista.p.tela = vero

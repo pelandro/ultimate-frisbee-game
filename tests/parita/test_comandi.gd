@@ -25,8 +25,7 @@ class FonteConCamera:
 
 	func esegui(f: Dictionary) -> void:
 		super(f)
-		if sessione.ultimo_replay == null:   # durante il replay la camera non si aggiorna (renderReplay della PWA)
-			cam.aggiorna(sessione.sim.g, float(f["dt"]))
+		cam.aggiorna(sessione.sim.g, float(f["dt"]))   # anche durante il replay la camera si aggiorna (renderReplay della PWA)
 		n += 1
 
 	func attesa_zoom() -> bool:

@@ -79,6 +79,7 @@ func _crea_vista() -> void:
 	vista = VistaPartita.new()
 	viewport_gioco.add_child(vista)
 	vista.prepara(sim, cam, sessione.comandi)
+	sessione.replay.cattura = func() -> Dictionary: return vista.omini.cattura(sim)
 	_crea_interfaccia()
 	sessione.a_toast = func(t: Variant = null, b: Variant = null, ex: Variant = null) -> void: vista.messaggi.toast(sim.g, vista.look.get("pal", Stadio.PAL_BASE), "" if t == null else str(t), b, ex)
 	sim.ganci.band = func(txt: String, durata: float, colore: String) -> void: vista.messaggi.fascia(txt, durata, colore, vista.look.get("pal", Stadio.PAL_BASE))
@@ -110,7 +111,14 @@ func _process(delta: float) -> void:
 	if misura:
 		_misura(delta, Time.get_ticks_usec() - t0)
 	var g: StatoPartita = sim.g
-	if sessione.ultimo_replay == null:
+	var rp: Variant = sessione.ultimo_replay
+	if rp != null:   # renderReplay: la camera segue il disco registrato
+		var fr: Dictionary = sessione.replay.interpola(rp)
+		vista.replay_frame = fr
+		vista.replay_etichetta = str(sessione.replay.on["lab"]) if sessione.replay.on != null else ""
+		cam.aggiorna(g, dt, null, [fr["d"][0], fr["d"][1]])
+	else:
+		vista.replay_frame = null
 		cam.aggiorna(g, dt, gesti.mira_camera())
 	vista.dt_disegno = dt
 	var dr: Variant = gesti.drag

@@ -58,7 +58,7 @@ func _ready() -> void:
 		_scatto_giu = false
 		ses.comando("tieni", [false]))
 	_salta = TemaPixel.pulsante("Salta")
-	ancora(_salta, 0.5, 0.0, -60, 34, 120, 28)
+	ancora(_salta, 1.0, 0.0, -150, 62, 140, 28)
 	_salta.pressed.connect(_salta_scena)
 	add_child(_salta)
 	_hint = TemaPixel.etichetta("", 24)
