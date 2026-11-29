@@ -6,6 +6,15 @@
 const fs=require('fs'),path=require('path');
 const {versionePwa,codifica,ROOT}=require('./pwa');
 const {apri}=require('./pwa-browser');
+const PRELUDIO=`
+    Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null});
+    const rost0=SV.rost,scheda=p=>({full:p.full,role:p.role,r:p.role,inj:p.inj|0,cond:p.cond,hang:p.hang,s:Object.assign({},p.s),age:p.age,name:p.name,label:p.label,n:p.n,ret:p.ret});
+    SQ.forEach((p,j)=>{p.id=j;p.inj=0;p.hang=undefined;});
+    const rost={};for(const t of [].concat(SERIES.A,SERIES.B,SERIES.C))if(t!==SV.team&&rost0[t]&&Object.keys(rost).length<24)rost[t]=rost0[t].map(o=>({r:o.r,s:Object.assign({},o.s),age:o.age,label:o.label,n:o.n,full:o.full}));
+    SV.rost={};for(const t in rost)SV.rost[t]=JSON.parse(JSON.stringify(rost[t]));
+    const base={rosa:SQ.map(scheda),lineO:SV.lineO,lineD:SV.lineD,rost,team:SV.team,chem:SV.chem,mor:SV.mor,mem:SV.mem,sched:SV.sched,seed:SV.seed};
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x));
+`;
 const CASI={
   // calendario e classifica (30-carriera/03-calendario-stagione.js): roundRobin, freshTab, addRes, ranking senza scontri diretti
   calendario:async pwa=>{
@@ -300,6 +309,82 @@ const CASI={
     }
     SV.po={kind:'tit',round:1};const lab=[poLabel()];SV.po={kind:'pro',round:2};lab.push(poLabel());
     return {base,ops,po,lab};
+  })()`),
+  // economia di una partita (30-carriera/26-economia-partita.js)
+  economia_partita:async pwa=>pwa.ev(`(()=>{${PRELUDIO}
+    const R=mulberry32(404),prove=[];
+    const oppNames=SERIES.A.filter(n=>n!==SV.team&&SV.rost[n]);
+    for(let i=0;i<24;i++){
+      SV.season=1+i%4;SV.round=i%15;SV.played=i%9;SV.sgp=i%16;SV.event=i%11===10?'eu':'camp';SV.done=false;SV.po=i%7===6?{on:true,round:i%3,kind:i%2?'tit':'pro'}:null;
+      SV.riv=oppNames[i%3];SV.res=Array.from({length:i%5},()=>({opp:'x',su:Math.floor(R()*8),so:Math.floor(R()*8)}));SV.fans=Math.round(R()*100);SV.rep=Math.round(R()*100);
+      SV.fac={stad:i%6,camp:i%3,viv:i%2};SV.staff={fit:i%4,fis:(i>>1)%4,ana:i%2};SV.stp={};SV.sp={y:SV.season,off:null,k:'bal',name:'Spons',fix:5+i};SV.diff=['easy','med','hard','xtr'][i%4];
+      SV.eu=i%11===10?{postSeason:i%2===0}:undefined;SV.cash=Math.round(R()*200);SV.mor=Math.round(R()*100);SV.chem=Math.round(R()*100);SV.fin=[];SV.news=[];SV.alerts=[];SV.alN=0;SV.story=[];
+      ecoKC={key:'',v:1};
+      const ent={season:SV.season,round:SV.round,played:SV.played,sgp:SV.sgp,event:SV.event,po:SV.po,riv:SV.riv,res:SV.res,fans:SV.fans,rep:SV.rep,fac:Object.assign({},SV.fac),staff:Object.assign({},SV.staff),sp:Object.assign({},SV.sp),diff:SV.diff,eu:cp(SV.eu),cash:SV.cash,mor:SV.mor,chem:SV.chem};
+      const opp=oppNames[(i*5)%oppNames.length],m={name:opp,roster:SV.rost[opp]};
+      const out={ecoK:ecoK(),venueOf:venueOf(),phaseImp:phaseImp(),stadCap:stadCap(),stadRentYear:stadRentYear(),rent:[0,1,5,14,15,16].map(g=>stadiumRent(g,15)),tix:tixPrice(),venueAlt:[0,1,2,3,10].map(r=>venueAlt(r)),
+        oppPow:oppPowOf(opp),interest:interestOf(m),att:attendance(m,'H'),dem:demandExp(opp),demNull:demandExp(''),wb:['H','A','N'].map(v=>winBonus(m,v)),trv:travelCost(),
+        money:[matchMoney(true,m),matchMoney(false,m)],regGames:regularGames(),stakes:matchStakes(m)};
+      const mm=matchMoney(i%2===0,m);ledgerAdd(mm);const fin=cp(SV.fin);
+      const reds=[];SV.red=i%5===0?undefined:{n:i%4,w:i%3};const redFire0=redFire;redFire=()=>{SV.fired={team:SV.team,s:SV.season,r:SV.round|0,offers:[]};alertAdd('dir',SV.team+' ti ha esonerato: i conti sono rimasti in rosso troppo a lungo. Dovrai ripartire da un altro club, più modesto.');};
+      for(const [cash,net] of [[-5,-3],[-3,2],[-1,5],[4,3],[-8,-9],[-9,-4],[-10,-3],[-12,-8],[-20,-5]]){SV.cash=cash;redUpdate(net);reds.push({cash,net,red:cp(SV.red),fired:cp(SV.fired),pen:redPen(),alerts:SV.alerts.length});}
+      redFire=redFire0;const redA=cp(SV.alerts),redN=cp(SV.news);
+      SV.cash=100;SV.fired=undefined;SV.evt=null;SV.done=false;SV.event='camp';SV.bonusGap=i%8;SQ.forEach((p,j)=>{p.lm=R()<0.4?{g:Math.floor(R()*10),a:Math.floor(R()*8),b:Math.floor(R()*6)}:null;});
+      SV.len=[0,7,11,15][i%4];const sd=700+i;Math.random=mulberry32(sd);bonusRoll();
+      const bonus={lms:cp(SQ.map(p=>p.lm)),evt:cp(SV.evt),gap:SV.bonusGap,evtGap:SV.evtGap===undefined?null:SV.evtGap,lm:SQ.map(p=>p.lm?perfScore(p):0),seed:sd};
+      SV.evt=null;SV.red={n:0,w:0};SV.cash=20;SV.fin=[];SV.news=[];SV.alerts=[];SV.bonusGap=0;SV.lastMoney=undefined;SV.played=i%9;const sd2=900+i;Math.random=mulberry32(sd2);econAfterMatch(mm);
+      const after={lastMoney:cp(SV.lastMoney),fin:cp(SV.fin),red:cp(SV.red),evt:cp(SV.evt),seed:sd2};
+      prove.push({i,ent,opp,out:cp(out),mm:cp(mm),fin,reds,redA,redN,bonus,after});
+    }
+    return {base,prove,oppNames};
+  })()`),
+  // obiettivi dello sponsor e contratti (30-carriera/07, 27-obiettivi-sponsor.js, 26-economia-partita.js)
+  obiettivi:async pwa=>pwa.ev(`(()=>{${PRELUDIO}
+    const prove=[],R=mulberry32(808);
+    for(let i=0;i<18;i++){
+      const sr=['A','B','C'][i%3];SV.sr=sr;SV.team=SERIES[sr][3+i%4];SV.season=1+(i>>1)%5;SV.rep=Math.round(R()*100);SV.cash=100;SV.news=[];SV.alerts=[];SV.alN=0;SV.sp=undefined;SV.obj=undefined;
+      SV.sched=roundRobin(SV.mem[sr].length);SV.tab=freshTab(SV.mem[sr]);SV.round=0;SV.done=false;SV.fac={stad:i%4};SV.diff='easy';SV.eu=i%4===0?{state:'on',nat:{},stage:2}:undefined;SV.euUnlocked=i%4===0?true:undefined;
+      SV.lastRk=i%2?{s:SV.season-1,t:SV.team,lk:undefined,sr,rank:1+i%7,n:SV.mem[sr].length}:undefined;SV.fans=50;
+      ecoKC={key:'',v:1};
+      const names=SV.mem[sr],ent={sr,team:SV.team,season:SV.season,rep:SV.rep,fac:Object.assign({},SV.fac),lastRk:cp(SV.lastRk),eu:cp(SV.eu),euUnlocked:SV.euUnlocked===undefined?null:SV.euUnlocked,tab:null};
+      const c=objCtx(),n=c.n;
+      const exp=objExp(c.names,c.cat,c.pow),targets=[1,2,3,5,8,12,n].map(e=>({e:Math.min(e,n),t:objTargets(Math.min(e,n),n,c.safe)}));
+      const ctx={n,up:c.up,safe:c.safe,title:c.title,upTxt:c.upTxt,eu:c.eu,low:[1,n-2,n-1,n].map(t=>c.low(t))};
+      const fors=[];for(const k of ['sic','bal','amb'])for(const e of [1,3,6,n-2])fors.push({k,e,o:objFor(k,e)});
+      const last=[1,4,9,n].map(e=>({e,v:objLast(e,n)}));
+      setObjective();const obj=cp(SV.obj),sp=cp(SV.sp);
+      const mets=[];for(const rank of [1,2,3,5,n]){for(const x of [undefined,{tit:true},{tit:false},{promoted:true},{promoted:false}])mets.push({rank,x:x===undefined?null:x,v:objMet(rank,x)});}
+      const txt={bonus:SV.sp.off.map(d=>spBonusTxt(d.obj)),rank:[[1,16],[15,16],[14,16],[7,16]].map(([t,m])=>spRankTxt(t,m)),lc:['Primo posto','Éclat','']  .map(x=>lc1(x))};
+      const pay=[[true,false],[true,true],[false,true],[false,false]].map(([ok,tit])=>spPayout(ok,tit));
+      const idx=i%3;const choose=spChoose(idx);const after={choose,sp:cp(SV.sp),obj:cp(SV.obj),news:cp(SV.news)};
+      const pay2=[[true,false],[true,true],[false,true],[false,false]].map(([ok,tit])=>spPayout(ok,tit));
+      const sptx=spTxt();
+      SV.sp=undefined;spDefault();const def=cp(SV.sp);const sptx2=spTxt();
+      SV.obj=Object.assign({},SV.obj,{rel:1,tgt:n-2,exp:n-3});SV.sp=undefined;spOffer();const rel=cp(SV.sp);
+      prove.push({i,ent,exp,targets,ctx,fors,last,obj,sp,mets,txt,pay,pay2,after,sptx,def,sptx2,rel,spBase:spBase(),ecoK:ecoK()});
+    }
+    return {base,prove};
+  })()`),
+  // statistiche individuali (07-obiettivi-statistiche-premi.js, 17-statistiche-campionato.js)
+  statistiche:async pwa=>pwa.ev(`(()=>{${PRELUDIO}
+    const prove=[],R=mulberry32(606);
+    const stat=t=>({sq:SQ.map(p=>({car:cp(p.car),lm:cp(p.lm)})),rost:t?cp(SV.rost[t]):null});
+    SV.season=2;SV.round=3;SV.diff='easy';SV.news=[];SV.alerts=[];
+    const squadre=SERIES.A.filter(n=>n!==SV.team&&SV.rost[n]);
+    for(let i=0;i<30;i++){
+      SV.len=[0,7,11,15][i%4];
+      const sd=1100+i;Math.random=mulberry32(sd);
+      const op=i%3===0?'sim':(i%3===1?'ls':'mix');
+      const out={i,op,seed:sd,len:SV.len};
+      if(op==='sim'||op==='mix'){out.goals=3+i%9;SQ.forEach(p=>{p.lm=null;});simMatchStats(out.goals);}
+      if(op==='ls'||op==='mix'){out.team=squadre[i%squadre.length];out.g2=2+i%8;lsMatch(out.team,out.g2);}
+      out.dopo=stat(out.team);prove.push(out);
+    }
+    const sc=[{g:2,a:3,b:1,mp:2}];
+    const all1=cp(lsAll('A'));lsSeasonStart();const all2=cp(lsAll('A'));const live=lsLive();SV.season=3;const live2=lsLive();
+    const fin={before:all1,after:all2,live,live2,lsOn:SV.lsOn,rost:cp(SV.rost),score:SQ.slice(0,5).map(p=>seasonScore(p.car))};
+    const car=SQ.map(p=>cp(carOf(p)));
+    return {base,prove,fin,car,squadre};
   })()`)
 };
 (async()=>{

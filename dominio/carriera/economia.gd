@@ -12,6 +12,7 @@ const FAC: Dictionary = {
 	"viv": ["Vivaio e osservatori", "Trova più giovani e spendi meno per osservarli"],
 	"stad": ["Tribune", "Migliora il campo, ospita più tifosi e incassa dagli affitti"],
 }
+const FAC_BASE_VALUES: Array[int] = [40, 55, 75, 100, 125]   # il valore storico delle strutture: serve agli affitti dello stadio
 const FAC_PRICES: Array[int] = [45, 60, 80, 105, 140]
 const FAC_RECOVERY: Array[int] = [0, 0, 1, 1, 2, 3]
 
@@ -87,6 +88,19 @@ static func wage_part(sv: StatoCarriera, idx: int) -> float:
 ## PWA: wageRes(p). Riserva: oltre i 14 stipendi piu' alti.
 static func wage_res(sv: StatoCarriera, idx: int) -> bool:
 	return wage_part(sv, idx) < 1.0
+
+
+## PWA: facTotalCost(lv). Quanto sono costati i primi `lv` livelli.
+static func fac_total_cost(lv: int) -> int:
+	var t: int = 0
+	for i in mini(lv, FAC_BASE_VALUES.size()):
+		t += FAC_BASE_VALUES[i]
+	return t
+
+
+## PWA: facUpkeep(next) (30-carriera/11-carriera-dinamica.js). La manutenzione a partita di centro sportivo e vivaio (`next`: la struttura che si sta per migliorare).
+static func fac_upkeep(sv: StatoCarriera, next: String = "") -> int:
+	return int(Js.arrotonda(float(sv.fac_lv("camp") + sv.fac_lv("viv") + (1 if next == "camp" or next == "viv" else 0)) * 0.2))
 
 
 ## PWA: facCost(k). Prezzo del prossimo livello della struttura (0 se non esiste o e' al massimo).

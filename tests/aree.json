@@ -111,7 +111,10 @@
         "tests/parita/test_allenamenti_carriera.gd",
         "tests/parita/test_allenatore.gd",
         "tests/parita/test_fuori_stagione.gd",
-        "tests/parita/test_campionato.gd"
+        "tests/parita/test_campionato.gd",
+        "tests/parita/test_economia_partita.gd",
+        "tests/parita/test_obiettivi.gd",
+        "tests/parita/test_statistiche.gd"
       ],
       "collegate": [
         "formule",
