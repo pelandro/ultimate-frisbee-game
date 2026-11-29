@@ -67,6 +67,13 @@ Indice: [Repository e CI](#repository-e-ci) · [Motore e stato](#motore-e-stato)
 - Tono e parole fisse dei testi: `legacy-pwa/docs/STILE-TESTI.md`. Guida, tutorial, Primi passi e `docs/CHANGELOG.md` si aggiornano con la modifica.
 - `project.godot` (autoload, mappa degli input, finestra, renderer, orientamento: le prova `tests/unita/test_progetto.gd`) ed `export_presets.cfg` sono contratti: una modifica si annuncia e `npm run confronto` la segnala.
 
+## Grafica e audio
+
+- Il disegno di una funzione della PWA si porta con la prova delle **chiamate di disegno** (`tools/parita/genera-grafica.js` + un test in `tests/parita/`): numero e somme di controllo ogni 25 chiamate uguali a quelle della PWA completa. Un difetto della PWA trovato cosi' si riproduce uguale e si annota in `docs/DIFFERENZE-NOTE.md`.
+- La grafica ha il suo generatore del caso (`Effetti.rng`): mai quello della simulazione. La grafica non scrive nello stato del motore; l'unica eccezione e' la durata della fascia dell'universe point, che passa da `ComandiGiocatore.allunga_banner`.
+- I suoni non si sintetizzano a runtime: si rendono con `node tools/audio/rendi-audio.js` e si committano in `assets/audio/`; un file nuovo va nel manifest (lo fa il generatore) e nelle scelte di `ScelteAudio`, e il test `tests/unita/test_audio.gd` deve restare verde.
+- Le impostazioni del giocatore stanno in `user://impostazioni.json` (servizio `Impostazioni`): un campo nuovo ha il suo valore predefinito in `PREDEFINITE`; le chiavi di `localStorage` della PWA non si riusano.
+
 ## Build e segreti
 
 - Il repository è **pubblico**: mai keystore, certificati, profili di provisioning, chiavi di servizio, password, email, salvataggi personali. Stanno nei Secret di GitHub; `tools/controlli-radice.js` cerca i file di firma e le chiavi private.

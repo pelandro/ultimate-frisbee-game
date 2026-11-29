@@ -64,6 +64,19 @@ Strati ridisegnati solo quando cambiano (misurato su un Galaxy A7 2018: 58 FPS c
 il pubblico a una sua cadenza; lo spostamento di un giocatore è solo una posizione. `SchermoPixel` calcola `VW`, `VH`, `PXS`, `BAR`, `UIZ`, `BZ` e ingrandisce a numeri interi con filtro *nearest*.
 `Pittore` ha le stesse primitive della PWA (rettangoli, sprite a righe, ellissi a pixel, testo a pixel, trasparenza, ritaglio). Le tele nascoste della PWA diventano `Image`/`SubViewport`.
 
+## Cartelle della grafica (stato della tappa M5)
+
+| Cartella | Contenuto |
+|---|---|
+| `grafica/pittore/` | `Pittore` (primitive della PWA, opacita' globale), `RegistroDisegno`, `Ombre16`, `PittoreMuto` (per provare un disegno a vuoto) |
+| `grafica/campo/`, `grafica/scenario/`, `grafica/partita/` | campo e prato, tribune, pubblico (alla GPU), cartelloni, bordocampo, fondi, tribuna vicina, meteo, messaggi, vista della partita con gli strati |
+| `grafica/omini/` | `DisegnoOmini` (puppet, puppetDive, disco), pose come texture (`NodoOmino`) |
+| `grafica/esultanze/` | `Esultanze` (stato, scia, fumetto, disco) e `PoseEsultanze` (le sette esultanze): solo disegno, il motore non ne sa nulla |
+| `grafica/stacchi/` | scene a tempo di salto e tuffo: `Atleta` (omini a pixel e scheletro delle pose), `TribuneStacco`, `DisegnoStacco`, `AtletiInParallelo` (calcolo su piu' processori) |
+| `servizi/audio/`, `servizi/impostazioni/` | `Audio` (musica, effetti, pubblico, tifo: file OGG resi dalla PWA) e `Impostazioni` (file `user://impostazioni.json`) |
+
+Regola per gli strati ancorati al mondo (bordo campo, scenografia): durante lo zoom si ingrandiscono in modo uniforme e si riancorano al bordo del campo (`StratoMondo`); i ridisegni dovuti allo zoom hanno un budget per fotogramma (`VistaPartita.posto_per_ridisegno`).
+
 ## Interfaccia
 
 Tema (`interfaccia/tema/pixel.tres`: colori e misure dal CSS della PWA, quattro font OFL), componenti (pulsante con stati, segmentato, interruttore, linguette, pannello, «i», conferma, fumetto, carta e riga del giocatore, ritratto, stemma, classifica),
