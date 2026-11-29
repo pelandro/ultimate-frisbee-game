@@ -262,3 +262,27 @@ static func spec_bonus(p: Variant, keys: Array) -> float:
 		if (SPECS[sp]["keys"] as Array).has(k):
 			return SPEC_B * spec_room(p)
 	return 0.0
+
+
+## PWA: agePlayer(o,R) (10-sim/12-allenamenti-rose.js). Un anno in piu': fino a 25 anni le statistiche crescono un po', da 26 a 29 restano uguali, da 30 in su calano (i lanci no). Mai oltre il talento.
+## Il caso `R` si estrae in questo ordine: per ogni statistica prima il «rallentamento» (solo se ha il tratto Ironman o cresce in fretta), poi la variazione.
+static func age_player(rng: Rng, o: Dictionary) -> void:
+	var a: int = o["age"]
+	for k in Overall.KEYS:
+		var lan: bool = k == "lan" or k == "buc" or k == "spa"
+		var tal: float = o["tl"] if lan else (o["tv"] if k == "vis" else o["tf"])
+		var cap: float = cap_val(_nome(o), k, float(tal))
+		var d: int = 0
+		var dev: float = float(o["dev"]) if o.get("dev") else 1.0
+		var slow: bool = (o.get("trait") == "iron" or dev >= 1.25) and rng.prossimo() < 0.5
+		if a < 20:
+			d = int(floorf(rng.prossimo() * 2.0))
+		elif a < 23:
+			d = 1 if rng.prossimo() < 0.35 else 0
+		elif a >= 30 and not lan and k != "vis" and k != "pre":
+			d = 0 if slow else -(1 + int(floorf(rng.prossimo() * 2.0)))
+		elif a >= 36 and rng.prossimo() < 0.3:
+			d = -1
+		o["s"][k] = int(clampf(float(o["s"][k] + d), 25.0, cap))
+	o["age"] += 1
+	pot_surprise(o)

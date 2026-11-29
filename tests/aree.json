@@ -119,7 +119,8 @@
         "tests/parita/test_traguardi.gd",
         "tests/parita/test_vita_giocatori.gd",
         "tests/parita/test_progressione_club.gd",
-        "tests/parita/test_dinamica.gd"
+        "tests/parita/test_dinamica.gd",
+        "tests/parita/test_evoluzione_campionato.gd"
       ],
       "collegate": [
         "formule",

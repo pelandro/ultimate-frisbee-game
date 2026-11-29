@@ -545,6 +545,25 @@ const CASI={
       prove.push({i,ent,ops});
     }
     return {base,gen,prove};
+  })()`),
+  // evoluzione del campionato del computer e svincolati (30-carriera/08-evoluzione-campionato.js, 33-mercato-veri.js, agePlayers di 03)
+  evoluzione:async pwa=>pwa.ev(`(()=>{${PRELUDIO}
+    SV.rost=JSON.parse(JSON.stringify(rost0));SV.sr='A';SV.news=[];SV.alerts=[];SV.cash=100;SV.rep=50;SV.dom=0;
+    const dati={rosa:SQ.map(p=>Object.assign(scheda(p),{tl:p.tl,tf:p.tf,tv:p.tv,dev:p.dev,trait:p.trait||'',spec:p.spec,sk:p.sk,gen:p.gen})),lineO:SV.lineO,lineD:SV.lineD,rost:cp(SV.rost),team:SV.team,chem:SV.chem,mor:SV.mor,mem:SV.mem,sched:SV.sched,seed:SV.seed,anc:cp(SV.anc),cyc:cp(SV.cyc),fa:cp(SV.fa),season:SV.season};
+    const riep=()=>{const o={};for(const n in SV.rost){const ro=SV.rost[n];let st=0,ag=0,ta=0,ret=0;for(const p of ro){for(const k of KEYS)st+=p.s[k];ag+=p.age;ta+=p.tl+p.tf+p.tv;ret+=p.ret?1:0;}o[n]=[ro.length,st,ag,ta,ret,ro.map(p=>p.full).join('|')];}return o;};
+    const blas=()=>{const o={};for(const n in SV.anc)o[n]=SV.hist[n]===undefined?null:SV.hist[n];return o;};
+    const prove=[];let sd=8000;
+    for(let i=0;i<3;i++){
+      SV.season=2+i;SV.news=[];SV.alerts=[];SV.alN=0;SV.dom=i;cgk={key:'',v:1};
+      const ops=[];
+      Math.random=mulberry32(++sd);agePlayers();ops.push({op:'age',seed:sd,riep:riep(),sq:SQ.map(p=>Object.assign({},p.s)),ages:SQ.map(p=>p.age)});
+      Math.random=mulberry32(++sd);faYear();ops.push({op:'faYear',seed:sd,fa:SV.fa.map(o=>[o.full,o.age,o.faS,o.faC])});
+      const dato=Object.keys(SV.rost).slice(0,3);
+      Math.random=mulberry32(++sd);evolveLeague();
+      ops.push({op:'evolve',seed:sd,riep:riep(),anc:cp(SV.anc),cyc:cp(SV.cyc),blas:blas(),fa:SV.fa.map(o=>[o.full,o.age,o.faS,o.faC]),news:cp(SV.news),squadre:Object.fromEntries(dato.map(n=>[n,cp(SV.rost[n])]))});
+      prove.push({i,season:SV.season,dom:SV.dom,ops});
+    }
+    return {base:dati,prove};
   })()`)
 };
 (async()=>{

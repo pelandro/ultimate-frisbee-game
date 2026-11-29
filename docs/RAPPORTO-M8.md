@@ -17,6 +17,7 @@ Architettura: `docs/DECISIONE-STATO-CARRIERA.md` (opzione 1, confermata dal prop
 | `economia.gd`, `economia_partita.gd`, `sponsor.gd`, `obiettivi.gd` | prezzi, stipendi, strutture, conto della partita, conti in rosso, sponsor, obiettivi | 05, 26, 27, 07 |
 | `tifosi.gd`, `staff.gd`, `allenatore.gd` | tifosi e umore, staff (persone, candidati, stipendi), allenatore | 20, 18, 12, 25, 24 |
 | `allenamenti_carriera.gd`, `fuori_stagione.gd` | sedute, programma automatico, preparazione estiva | 15, 28, 11 |
+| `campionato_ia.gd` | evoluzione delle squadre del computer, svincolati, invecchiamento | 08, 33, 03 |
 | `giocatori_generati.gd`, `dinamica.gd` | giocatori inventati, giovani, premi di mantenimento, sfida, dominio, imprevisti | 04, 11 |
 | `progressione_club.gd` | intesa tra coppie, obiettivi personali, bersaglio dei confronti | 12 |
 | `vita_giocatori.gd` | ritiri, permanenza, infortuni seri, minutaggio e umore, offerte, estate, Hall of Fame, cessioni | 09, 06 |
@@ -28,7 +29,7 @@ Salvataggio: `servizi/salvataggi/` (involucro, SHA-256, scrittura atomica, copie
 ## Da portare
 
 - **Mercato** (06, 31, 33): `buildMarket`, `signPlayer`, mercato tra le squadre del computer, svincolati veri. Dipende dall'elenco dei giocatori internazionali (`STARS`) e dai club stranieri (`mkAbroad`): si fa insieme ai dati degli altri campionati (M9) o con una versione solo italiana dichiarata.
-- **Evoluzione del campionato del computer** (08), **Posta e notizie** (09b), **avvio della partita di carriera** (10: `startMatch`, presentazione, collegamento con `Preparazione`/`MatchSim`).
+- **Posta e notizie** (09b), mercato tra le squadre del computer (`aiMarket`, 31), **avvio della partita di carriera** (10: `startMatch`, presentazione, collegamento con `Preparazione`/`MatchSim`).
 - **Orchestrazione della stagione** (03): `startCareer`, `beginSeason`, `endSeason`, `newSeason`, `recordResult`, `poBegin`, `poRecord`; premi di fine stagione (`seasonAwards`), albo d'oro, bilancio previsionale (`budgetForecast`), esonero con offerte.
 - Salvataggio e caricamento della carriera con `a_dizionario`/`da_dizionario` su `Salvataggi` e la migrazione; le schermate (50-schermate/); la festa del titolo (P4); le carriere simulate per i punti fissi di bilanciamento (P3).
 - Poi il controllo di architettura previsto dal piano dopo M8.
