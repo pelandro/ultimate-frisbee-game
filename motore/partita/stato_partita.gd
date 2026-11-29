@@ -128,3 +128,5 @@ var tkp: Variant = null  ## PWA: tkp (null)
 var paused: Variant = null  ## PWA: paused (boolean): pausa, timeout, finestre che fermano il campo
 var zoom_hold: Variant = null  ## PWA: zoomHold (boolean): con il disco in mano l'azione aspetta che lo zoom della camera finisca
 var recorded: Variant = null  ## PWA: recorded (boolean): il risultato della partita e' gia' stato registrato
+var my_name: Variant = null  ## PWA: myName (string): il nome della tua squadra (lo scrive l'avvio della partita)
+var opp_name: Variant = null  ## PWA: oppName (string): il nome della squadra avversaria

@@ -14,6 +14,9 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--banco-motore"):
 		_apri_banco_motore.call_deferred()
 		return
+	if OS.get_cmdline_user_args().has("--partita"):
+		_apri_partita.call_deferred()
+		return
 	var b: Button = Button.new()
 	b.text = "Prova prestazioni grafiche"
 	b.position = Vector2(12, 12)
@@ -24,6 +27,11 @@ func _ready() -> void:
 	m.position = Vector2(12, 64)
 	m.pressed.connect(_apri_banco_motore)
 	add_child(m)
+	var pa: Button = Button.new()
+	pa.text = "Partita di prova"
+	pa.position = Vector2(12, 116)
+	pa.pressed.connect(_apri_partita)
+	add_child(pa)
 
 
 func _apri_banco() -> void:
@@ -32,3 +40,7 @@ func _apri_banco() -> void:
 
 func _apri_banco_motore() -> void:
 	get_tree().change_scene_to_file("res://app/diagnostica/banco_motore.tscn")
+
+
+func _apri_partita() -> void:
+	get_tree().change_scene_to_file("res://app/partita/partita.tscn")

@@ -11,9 +11,10 @@ const {apri}=require('../parita/pwa-browser');
 // tabelle: nome del file -> espressione valutata DENTRO la PWA (deve restituire solo dati)
 const TABELLE={
   generazione:`({nomi:NAME_POOL,capelli:HAIR_COLORS,pelle:SKIN_TONES,aspetti:LOOKS})`,   // aspetti: giocatori veri (12-allenamenti-rose.js + 23-aspetti-veri.js)
-  italia:`({serie:SERIES,nomi_serie:SERIES_NAME,team:TEAM,real:REAL})`                    // REAL e' gia' unito alla revisione Overall 2026 (ovrMergeIT): si esporta il risultato
+  italia:`({serie:SERIES,nomi_serie:SERIES_NAME,team:TEAM,real:REAL})`,                   // REAL e' gia' unito alla revisione Overall 2026 (ovrMergeIT): si esporta il risultato
+  grafica:`({club_font:CLUB_FONT,venues:VENUES,syn:SYN,kits:KITS,kit_away:KIT_AWAY,dig35:DIG35})`   // tabelle del disegno della partita (20-ui/): lettere a blocchi, prati, divise, cifre
 };
-const DATI_V=2;
+const DATI_V=3;
 (async()=>{
   const verifica=process.argv.includes('--verifica');
   const ver=versionePwa(),pwa=await apri();let diversi=0;const manifesto={DATI_V,pwa_src:ver,tabelle:{}};

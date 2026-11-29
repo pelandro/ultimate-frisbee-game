@@ -1,40 +1,69 @@
 class_name Pittore
 extends RefCounted
-## Primitive di disegno a pixel con la stessa forma di quelle della PWA (px, fillRect, sprite a righe), su un CanvasItem dentro il suo _draw().
-## PWA: px(), ri=Math.round (20-ui/02-pixel-art.js), sprDraw (22-campo-retro.js). Si completa con la tappa M5.
-## I colori della PWA sono testi CSS («#3d5779», «rgba(22,26,43,.55)»): si convertono una volta sola e restano in memoria.
+## Le primitive di disegno a pixel della PWA (20-ui/02-pixel-art.js, 22-campo-retro.js) su un CanvasItem, dentro il suo _draw():
+## tutto a coordinate intere, niente curve morbide. Stessi nomi in snake_case, stessi parametri. I colori della PWA sono testi CSS
+## («#3d5779», «rgba(22,26,43,.55)»): si convertono una volta e restano in memoria.
+## Le trame (patFill) sono agganciate al mondo: `trama_o` e' dove cade, sulla tela, l'origine delle trame (in uno strato che si muove con la
+## camera e' (0, 0); su una tela grande come lo schermo e' (-CX, OYi), come nella PWA).
+
+const OUT: String = "#161a2b"   # PAL.out: il contorno quasi nero
+const OUT8: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]
+## Font a pixel della PWA (PFONT): t = Tiny5 8 px (etichette), p = Press Start 2P 8 px (testo), P = 16 px (titoli), B = 32 px (titoloni).
+const FONT_FILE: Dictionary = {"t": "res://assets/fonti/tiny5.woff2", "p": "res://assets/fonti/press_start_2p.woff2", "P": "res://assets/fonti/press_start_2p.woff2", "B": "res://assets/fonti/press_start_2p.woff2"}
+const FONT_PX: Dictionary = {"t": 8, "p": 8, "P": 16, "B": 32}
 
 static var _colori: Dictionary = {}
+static var _font: Dictionary = {}
 
 var tela: CanvasItem
+var trama_o: Vector2i = Vector2i.ZERO
 
 
 func _init(su: CanvasItem) -> void:
 	tela = su
 
 
-## Colore da testo CSS: #rgb, #rrggbb, rgb(r,g,b), rgba(r,g,b,a).
+## Colore da testo CSS: #rgb, #rrggbb, rgb(r,g,b), rgba(r,g,b,a) (anche «.5» senza lo zero).
 static func colore(css: String) -> Color:
-	if _colori.has(css):
-		return _colori[css]
-	var c: Color
+	var c: Variant = _colori.get(css)
+	if c != null:
+		return c
+	var col: Color
 	if css.begins_with("#"):
 		var h: String = css.substr(1)
 		if h.length() == 3:
 			h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]
-		c = Color.html(h)
+		col = Color.html(h.substr(0, 6))
 	elif css.begins_with("rgb"):
 		var v: PackedStringArray = css.substr(css.find("(") + 1).trim_suffix(")").split(",")
-		c = Color8(int(v[0]), int(v[1]), int(v[2]), int(round(float(v[3]) * 255.0)) if v.size() > 3 else 255)
+		col = Color8(int(v[0]), int(v[1]), int(v[2]), int(round(float(v[3].strip_edges()) * 255.0)) if v.size() > 3 else 255)
 	else:
-		c = Color.from_string(css, Color.MAGENTA)
-	_colori[css] = c
-	return c
+		col = Color.from_string(css, Color.MAGENTA)
+	_colori[css] = col
+	return col
 
 
-## PWA: px(x,y,w,h,c) -> fillRect(ri(x), ri(y), w, h)
+## Il font a pixel di una sigla di PFONT, senza antialiasing.
+static func font(f: String) -> FontFile:
+	if not _font.has(f):
+		var ff: FontFile = load(FONT_FILE[f])
+		ff.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+		ff.hinting = TextServer.HINTING_NONE
+		ff.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+		ff.generate_mipmaps = false
+		_font[f] = ff
+	return _font[f]
+
+
+static func _ri(x: float) -> int:
+	return int(Js.arrotonda(x))
+
+
+## PWA: px(x,y,w,h,c) -> fillRect(ri(x), ri(y), w, h).
 func px(x: float, y: float, w: float, h: float, c: String) -> void:
-	tela.draw_rect(Rect2(Js.arrotonda(x), Js.arrotonda(y), w, h), colore(c))
+	if w <= 0.0 or h <= 0.0:
+		return
+	tela.draw_rect(Rect2(_ri(x), _ri(y), w, h), colore(c))
 
 
 ## Rettangolo con un Color gia' pronto (per i cicli caldi).
@@ -42,21 +71,225 @@ func rett(x: float, y: float, w: float, h: float, c: Color) -> void:
 	tela.draw_rect(Rect2(x, y, w, h), c)
 
 
-## PWA: sprDraw(x, y, righe, mappa, specchiato). Ogni riga e' un testo, ogni carattere un colore della mappa («.» = vuoto);
-## i pixel uguali consecutivi diventano un solo rettangolo, come nella PWA.
-func sprite(x: int, y: int, righe: Array, mappa: Dictionary, specchiato: bool = false) -> void:
-	for r in righe.size():
-		var riga: String = righe[r]
-		var w: int = riga.length()
+## PWA: pline(x0,y0,x1,y1,c,t,dash). Linea a pixel (Bresenham), spessore t, tratteggio facoltativo.
+func pline(x0f: float, y0f: float, x1f: float, y1f: float, c: String, t: int = 1, dash: int = 0) -> void:
+	var x0: int = _ri(x0f)
+	var y0: int = _ri(y0f)
+	var x1: int = _ri(x1f)
+	var y1: int = _ri(y1f)
+	t = maxi(t, 1)
+	var col: Color = colore(c)
+	var dx: int = absi(x1 - x0)
+	var dy: int = absi(y1 - y0)
+	var sx: int = 1 if x0 < x1 else -1
+	var sy: int = 1 if y0 < y1 else -1
+	var o: int = t >> 1
+	var e: int = dx - dy
+	var n: int = 0
+	while n < 3000:
+		if dash == 0 or ((n / dash) & 1) == 0:
+			tela.draw_rect(Rect2(x0 - o, y0 - o, t, t), col)
+		if x0 == x1 and y0 == y1:
+			break
+		var e2: int = 2 * e
+		if e2 > -dy:
+			e -= dy
+			x0 += sx
+		if e2 < dx:
+			e += dx
+			y0 += sy
+		n += 1
+
+
+## PWA: pring(cx,cy,rx,ry,c,t,dash,a0,a1). Contorno di un'ellisse a pixel (o un arco tra a0 e a1).
+func pring(cxf: float, cyf: float, rx: float, ry: float, c: String, t: int = 1, dash: int = 0, a0: Variant = null, a1: Variant = null) -> void:
+	var cx: int = _ri(cxf)
+	var cy: int = _ri(cyf)
+	t = maxi(t, 1)
+	var col: Color = colore(c)
+	var n: int = maxi(16, ceili((rx + ry) * 3.4))
+	var o: int = t >> 1
+	var s: float = 0.0 if a0 == null else float(a0)
+	var e: float = 6.2832 if a1 == null else float(a1)
+	for i in n + 1:
+		if dash != 0 and ((i / dash) & 1) != 0:
+			continue
+		var a: float = s + (e - s) * i / n
+		tela.draw_rect(Rect2(cx + _ri(cos(a) * rx) - o, cy + _ri(sin(a) * ry) - o, t, t), col)
+
+
+## PWA: pell(cx,cy,rx,ry,c). Ellisse piena a pixel.
+func pell(cxf: float, cyf: float, rxf: float, ryf: float, c: String) -> void:
+	var cx: int = _ri(cxf)
+	var cy: int = _ri(cyf)
+	var rx: int = _ri(rxf)
+	var ry: int = _ri(ryf)
+	var col: Color = colore(c)
+	for y in range(-ry, ry + 1):
+		var w: int = _ri(rx * sqrt(maxf(0.0, 1.0 - float(y * y) / (ry * ry + 0.3))))
+		tela.draw_rect(Rect2(cx - w, cy + y, 2 * w + 1, 1), col)
+
+
+## PWA: ptw(txt,f). Larghezza del testo in pixel.
+static func ptw(txt: String, f: String = "t") -> int:
+	return ceili(font(f).get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX[f]).x)
+
+
+## PWA: ptext(txt,x,y,o). o: {f, c (colore), a («l», «c», «r»), o (colore del contorno; false = senza), sh (ombra in pixel)}. (x, y) e' l'alto del testo.
+func ptext(txt: String, x: float, y: float, o: Dictionary = {}) -> int:
+	var f: String = o.get("f", "t")
+	var ff: FontFile = font(f)
+	var dim: int = FONT_PX[f]
+	var w: int = ptw(txt, f)
+	var al: String = o.get("a", "c")
+	var xi: int = _ri(x - w / 2.0 if al == "c" else (x - w if al == "r" else x))
+	var yi: int = _ri(y) + roundi(ff.get_ascent(dim))   # textBaseline 'top' della PWA: Godot scrive sulla linea di base
+	var contorno: Variant = o.get("o")
+	if o.get("sh"):
+		tela.draw_string(ff, Vector2(xi + int(o["sh"]), yi + int(o["sh"])), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, colore(OUT if contorno == null else str(contorno)))
+	elif not (contorno is bool and contorno == false):
+		var cc: Color = colore(OUT if contorno == null else str(contorno))
+		for d in OUT8:
+			tela.draw_string(ff, Vector2(xi + d.x, yi + d.y), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, cc)
+	tela.draw_string(ff, Vector2(xi, yi), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, colore(o.get("c", "#fff")))
+	return w
+
+
+## PWA: pbox(x,y,w,h,bg,bd). Riquadro con gli angoli smussati di un pixel.
+func pbox(xf: float, yf: float, w: float, h: float, bg: String, bd: String = "") -> void:
+	var x: int = _ri(xf)
+	var y: int = _ri(yf)
+	px(x + 1, y, w - 2, h, bg)
+	px(x, y + 1, w, h - 2, bg)
+	if bd != "":
+		px(x + 1, y, w - 2, 1, bd)
+		px(x + 1, y + h - 1, w - 2, 1, bd)
+		px(x, y + 1, 1, h - 2, bd)
+		px(x + w - 1, y + 1, 1, h - 2, bd)
+
+
+## PWA: parrow(x,y,dir,c,s). Punta di freccia piena: dir 0 destra, 1 giu', 2 sinistra, 3 su.
+func parrow(xf: float, yf: float, dir: int, c: String, s: int = 3) -> void:
+	var x: int = _ri(xf)
+	var y: int = _ri(yf)
+	var col: Color = colore(c)
+	for i in s:
+		var l: int = 2 * (s - i) - 1
+		if dir == 1:
+			tela.draw_rect(Rect2(x - (s - i - 1), y + i, l, 1), col)
+		elif dir == 3:
+			tela.draw_rect(Rect2(x - (s - i - 1), y - i, l, 1), col)
+		elif dir == 0:
+			tela.draw_rect(Rect2(x + i, y - (s - i - 1), 1, l), col)
+		else:
+			tela.draw_rect(Rect2(x - i, y - (s - i - 1), 1, l), col)
+
+
+## PWA: spanGrow(rows,g,c). Sagoma fatta di righe [x0, y, w] allargata di g pixel con gli angoli smussati (g=1 contorno, g=2 alone).
+func span_grow(rows: Array, g: int, c: String) -> void:
+	var col: Color = colore(c)
+	for r in rows:
+		tela.draw_rect(Rect2(r[0] - g, r[1], r[2] + 2 * g, 1), col)
+	var t: Array = rows[0]
+	var b: Array = rows[rows.size() - 1]
+	for k in range(1, g + 1):
+		tela.draw_rect(Rect2(t[0] - (g - k), t[1] - k, t[2] + 2 * (g - k), 1), col)
+		tela.draw_rect(Rect2(b[0] - (g - k), b[1] + k, b[2] + 2 * (g - k), 1), col)
+
+
+## PWA: sprDraw(x,y,rows,m,fl). Righe di caratteri, «.» trasparente; m = colore per carattere; (x, y) = piedi (al centro, in basso); fl = specchiato.
+func spr_draw(x: float, y: float, rows: Array, m: Dictionary, fl: bool = false) -> void:
+	var h: int = rows.size()
+	var w: int = (rows[0] as String).length()
+	var ox: int = _ri(x) - (w >> 1)
+	var oy: int = _ri(y) - h + 1
+	for r in h:
+		var row: String = rows[r]
 		var c: int = 0
 		while c < w:
-			var ch: String = riga[c]
+			var ch: String = row[w - 1 - c] if fl else row[c]
 			var e: int = c + 1
-			while e < w and riga[e] == ch:
+			while e < w and (row[w - 1 - e] if fl else row[e]) == ch:
 				e += 1
 			if ch != ".":
-				var col: Variant = mappa.get(ch)
-				if col != null:
-					var x0: int = (x + w - e) if specchiato else (x + c)
-					tela.draw_rect(Rect2(x0, y + r, e - c, 1), colore(col))
+				var col: Variant = m.get(ch)
+				if col != null and str(col) != "":
+					tela.draw_rect(Rect2(ox + c, oy + r, e - c, 1), colore(col))
 			c = e
+
+
+## PWA: patFill(p,x,y,w,h,sz). Riempie un rettangolo con una trama (texture di lato sz che si ripete) agganciata al mondo.
+## La tela deve avere texture_repeat = TEXTURE_REPEAT_ENABLED.
+func pat_fill(trama: Texture2D, x: float, y: float, w: float, h: float, sz: int) -> void:
+	if trama == null or w <= 0.0 or h <= 0.0:
+		return
+	var ox: int = posmod(int(x) - trama_o.x, sz)
+	var oy: int = posmod(int(y) - trama_o.y, sz)
+	tela.draw_texture_rect_region(trama, Rect2(x, y, w, h), Rect2(ox, oy, w, h))
+
+
+# ---------------------------------------------------------------- colori (22-campo-retro.js)
+
+## PWA: shade(hex,k) (01-base-camera.js). Piu' scuro (k < 0) o piu' chiaro; restituisce «rgb(r,g,b)» con i valori troncati come r|0.
+static func shade(hex: String, k: float) -> String:
+	var c: Color = colore(hex)
+	var r: float = c.r8
+	var g: float = c.g8
+	var b: float = c.b8
+	if k < 0.0:
+		r *= 1.0 + k
+		g *= 1.0 + k
+		b *= 1.0 + k
+	else:
+		r += (255.0 - r) * k
+		g += (255.0 - g) * k
+		b += (255.0 - b) * k
+	return "rgb(%d,%d,%d)" % [int(r), int(g), int(b)]
+
+static var _mix: Dictionary = {}
+
+
+## PWA: cRgb(h). Da testo CSS a [r, g, b].
+static func c_rgb(h: String) -> Array:
+	var c: Color = colore(h)
+	return [c.r8, c.g8, c.b8]
+
+
+## PWA: cHex(a).
+static func c_hex(a: Array) -> String:
+	var s: String = "#"
+	for v in a:
+		s += "%02x" % clampi(int(Js.arrotonda(v)), 0, 255)
+	return s
+
+
+## PWA: cMix(a,b,k). Miscela di due colori (con memoria, come nella PWA).
+static func c_mix(a: String, b: String, k: float) -> String:
+	var key: String = a + b + str(k)
+	var r: Variant = _mix.get(key)
+	if r == null:
+		var aa: Array = c_rgb(a)
+		var bb: Array = c_rgb(b)
+		r = c_hex([aa[0] + (bb[0] - aa[0]) * k, aa[1] + (bb[1] - aa[1]) * k, aa[2] + (bb[2] - aa[2]) * k])
+		if _mix.size() > 4000:
+			_mix.clear()
+		_mix[key] = r
+	return r
+
+
+## PWA: cShade(a,k). Piu' scuro (k < 0) o piu' chiaro (k > 0).
+static func c_shade(a: String, k: float) -> String:
+	return c_mix(a, "#000000" if k < 0.0 else "#ffffff", absf(k))
+
+
+## PWA: cLum(a). Luminosita' 0..1.
+static func c_lum(a: String) -> float:
+	var c: Array = c_rgb(a)
+	return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255.0
+
+
+## PWA: ihash(a,b). Numero pseudo-casuale da due interi (posti in tribuna, ciuffi d'erba): non e' il caso della partita.
+static func ihash(a: int, b: int) -> int:
+	var h: int = Js.int32(Js.imul(Js.int32(a), 374761393) + Js.imul(Js.int32(b) + 7, 668265263))
+	h = Js.imul(h ^ Js.urshift(h, 13), 1274126177)
+	return Js.uint32(h ^ Js.urshift(h, 16))

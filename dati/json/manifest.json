@@ -1,5 +1,5 @@
 {
- "DATI_V": 2,
+ "DATI_V": 3,
  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
  "tabelle": {
   "generazione": {
@@ -16,6 +16,16 @@
     "nomi_serie": 25,
     "team": 46,
     "real": 46
+   }
+  },
+  "grafica": {
+   "voci": {
+    "club_font": 37,
+    "venues": 4,
+    "syn": 7,
+    "kits": 2,
+    "kit_away": 3,
+    "dig35": 10
    }
   }
  }

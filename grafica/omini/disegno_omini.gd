@@ -1,0 +1,653 @@
+class_name DisegnoOmini
+extends RefCounted
+## Gli omini a pixel e il disco. PWA: puppet, puppetDive, diveProg, diveAir, poseOf, drawPlayers, drawDisc, pdiscSprite (20-ui/02-pixel-art.js).
+## Nella PWA il disegno scrive nei giocatori i suoi dati di animazione (p.ph, p.fc, p.armT, p.turnT, p.landT, p._hx...); qui stanno in `an`, una tabella
+## per giocatore che vive nella grafica: lo stato del motore non cambia (docs/DIFFERENZE-NOTE.md, D-02).
+## Mancano ancora (tappe successive di M5): esultanze (celFrame), superpoteri (testa degli animali, clone trasparente, ghiaccio), scie di chi e' in
+## serie (drawAthStreak, drawThrowStreak), maglie a motivi di Ultimate Team e divisa Oro.
+
+const DEF_LOOK: Dictionary = {"hair": "#3a2616", "skin": "#f0c9a4", "style": 0, "hs": 1, "bw": 1, "hd": 1}
+## Corsa a 6 fotogrammi (mezzo ciclo = 3): [piede d'appoggio, piede in volo, alzata del piede in volo, molleggio del corpo].
+const RUN_F: Array = [[2, -3, 1, 1], [0, 0, 3, 0], [-3, 3, 2, -1]]
+const PH: int = 20   # altezza dello sprite in pixel: la pixel-art non si scala
+
+var p: Pittore
+var cam: CameraPartita
+var effetti: Effetti
+var pal: Dictionary = {}
+var uni: Array = []
+## Dati di animazione per giocatore (chiave: GiocatoreSim).
+var an: Dictionary = {}
+var trail: Array = []
+var last_fl: Variant = null
+var last_pull: Variant = null
+var disc_scr: Vector2 = Vector2(-99, -99)
+var _tick: float = 0.0
+
+
+func _init(pittore: Pittore, camera: CameraPartita, fx: Effetti) -> void:
+	p = pittore
+	cam = camera
+	effetti = fx
+
+
+static func _ri(x: float) -> int:
+	return int(Js.arrotonda(x))
+
+
+func _a(q: GiocatoreSim) -> Dictionary:
+	var d: Variant = an.get(q)
+	if d == null:
+		d = {"ph": 0.0, "fc": 0, "arm_t": 0.0, "arm_t0": 0.0, "was_brk": false, "pv": 0.0, "lf": null, "turn_t": 0.0, "air": false, "land_t": 0.0, "hx": 0, "hy": 0, "ht": -1.0, "bd": 0}
+		an[q] = d
+	return d
+
+
+## Il punto di inizio partita (placeTeams azzera p.ph nel motore): la fase della corsa riparte da zero.
+func nuovo_punto() -> void:
+	for d in an.values():
+		d["ph"] = 0.0
+
+
+static func look_of(q: GiocatoreSim) -> Dictionary:
+	return q.look if (q != null and not q.look.is_empty()) else DEF_LOOK
+
+
+# ---------------------------------------------------------------- tuffo
+
+## PWA: diveProg(p). Avanzamento del tuffo (0 in piedi, 1 disteso). Finito il tuffo la PWA azzerava p.dv: qui si considera finito.
+func dive_prog(g: StatoPartita, q: GiocatoreSim) -> float:
+	var dv: Variant = q.dv
+	if dv == null:
+		return 0.0
+	var tk: float = float(g.tick)
+	if dv.get("end") != null:
+		var r: float = (tk - float(dv["end"]) - 0.45) / 0.6
+		if r >= 1.0:
+			return 0.0
+		return _ease(clampf(1.0 - maxf(0.0, r), 0.0, 1.0))
+	return _ease(clampf((tk - float(dv["t0"])) / 0.3, 0.0, 1.0))
+
+
+static func _ease(u: float) -> float:
+	return u * u * (3.0 - 2.0 * u)
+
+
+## Il tuffo e' ancora in corso (nella PWA: p.dv non ancora azzerato dal disegno).
+func dv_attivo(g: StatoPartita, q: GiocatoreSim) -> bool:
+	var dv: Variant = q.dv
+	if dv == null:
+		return false
+	return dv.get("end") == null or (float(g.tick) - float(dv["end"]) - 0.45) / 0.6 < 1.0
+
+
+## PWA: diveAir(p). Altezza del tuffo; all'atterraggio un po' di polvere (con il caso della grafica).
+func dive_air(g: StatoPartita, q: GiocatoreSim) -> float:
+	var dv: Variant = q.dv
+	if dv == null:
+		return 0.0
+	var u: float = clampf((float(g.tick) - float(dv["t0"])) / 0.55, 0.0, 1.0)
+	var a: Dictionary = _a(q)
+	if u >= 1.0 and a.get("atterrato") != dv:
+		a["atterrato"] = dv
+		if not dv.get("landed_fx", false):
+			for k in 7:
+				effetti.add_fx({"t": "dust", "x": q.x, "y": q.y, "vx": (effetti.rng.prossimo() - 0.5) * 3.0 + float(dv["dir"]) * 2.0, "vy": (effetti.rng.prossimo() - 0.5) * 1.6, "z": 0.1, "vz": 0.5, "life": 0.7, "max": 0.7, "r": 0.2})
+	return sin(PI * u)
+
+
+## PWA: poseOf(p). ing: {mira: bool} dall'interfaccia (si sta mirando con il disco in mano).
+func pose_of(g: StatoPartita, q: GiocatoreSim, ing: Dictionary) -> String:
+	if g.mode == "banner" and g.banner != null:
+		return "cheer" if q.t == int(g.banner["team"]) else "sad"
+	if q.cfx != null and float(g.tick) < float(q.cfx["until"]):
+		var k: String = q.cfx["k"]
+		return "jump" if k == "salto" else ("one" if k == "mano" else ("clap" if k == "semplice" else ("runcatch" if k == "corsa" else "reach")))
+	if _a(q)["arm_t"] > 0.0:
+		return "throw"
+	if q == g.holder and q.t == 0 and ing.get("mira", false) and g.flight == null:
+		return "aim"   # stai mirando: il braccio si carica
+	if q == g.holder or q == g.puller:
+		return "hold"
+	if q == g.marker and g.holder != null and Vector2(q.x - g.holder.x, q.y - g.holder.y).length() < 4.0:
+		return "mark"
+	var f: Variant = g.flight if g.flight != null else (g.pull if (g.pull != null and not g.pull["landed"]) else null)
+	if f != null and q.fl != null and f["T"] - f["t"] < 0.4 and Vector2(q.x - q.fl["x"], q.y - q.fl["y"]).length() < 3.2:
+		return "reach"
+	return "run"
+
+
+# ---------------------------------------------------------------- omino
+
+## PWA: puppet(x,y,un,lk,f,pose,ph,run,arm,ex). Restituisce la posizione della mano vicina (il disco la segue).
+func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: String, ph: float, run: float, arm: float, ex: Dictionary) -> Vector2i:
+	var x: int = _ri(xf)
+	var y: int = _ri(yf)
+	var ops: Array = []
+	var rr: Callable = func(a: int, b: int, w: int, h: int, c: String) -> void: ops.append([a, b, w, h, c])
+	var lm: Callable = func(ax: int, ay: int, bx: int, by2: int, c: String, c2: String, cut: float) -> void:
+		var n: int = maxi(absi(bx - ax), absi(by2 - ay))
+		if n == 0:
+			n = 1
+		for i in n + 1:
+			var u: float = float(i) / n
+			ops.append([_ri(ax + (bx - ax) * u), _ri(ay + (by2 - ay) * u), 2, 2, c2 if (c2 != "" and u >= cut) else c])
+	var skin: String = lk["skin"]
+	var skin2: String = Pittore.shade(skin, -0.16)
+	var hair: String = lk["hair"]
+	var shirt: String = un["shirt"]
+	var shirt2: String = Pittore.shade(shirt, -0.22)
+	var sock2: String = Pittore.shade(un["socks"], -0.22)
+	var shoe2: String = Pittore.shade(un["shoe"], 0.12)
+	var moving: bool = run > 0.18
+	var fast: bool = run > 0.45
+	var view: int = int(ex.get("view", 0)) if moving else (2 if ex.get("view") == 2 else 0)
+	var cheer: bool = pose == "cheer"
+	var mark: bool = pose == "mark"
+	var fr: int = posmod(int(floor(ph / (PI * 2.0) * 6.0)) % 6 + 6, 6) if moving else 0
+	var half: int = 1 if fr >= 3 else 0
+	var rf: Array = RUN_F[fr % 3]
+	var k: float = 1.0 if fast else 0.6
+	var hop: int = 0
+	if cheer:
+		hop = 3 if sin(_tick * 12.0 + x * 0.7) > 0.0 else 0
+	elif pose == "jump":
+		hop = _ri(10.0 * sin(PI * clampf(arm, 0.0, 1.0)))
+	var tu: float = 1.0 - clampf(arm, 0.0, 1.0) if pose == "throw" else 0.0
+	var lg: bool = ex.get("long", false)
+	var pw: float = clampf(float(ex.get("pow", 0.0)), 0.0, 1.0) if pose == "aim" else 0.0
+	var cka: float = float(ex["ca"]) if float(ex.get("ca", -1.0)) >= 0.0 else -1.0
+	var kind: String = ex.get("kind", "backhand")
+	var crouch: int = (2 if ex.get("land", false) else 0) + ((2 if pw > 0.7 else (1 if pw > 0.35 else 0)) if pose == "aim" else 0) + (((2 if lg else 1)) if (pose == "throw" and tu < 0.25) else 0) \
+		+ (1 if (pose == "throw" and (kind == "hammer" or kind == "scoober") and tu >= 0.25 and tu < 0.6) else 0) + (2 if (pose == "one" and cka < 0.2) else 0) + (1 if (pose == "clap" and cka >= 0.1 and cka < 0.24) else 0)
+	var breathe: int = 1 if (not moving and not cheer and pose != "jump" and sin(_tick * 2.4 + x * 0.37) > 0.55) else 0
+	var dyb: int = (_ri(rf[3] * k) if moving else (1 if mark else 0)) + crouch
+	var gy: int = y - hop
+	var by: int = gy + dyb
+	var sy: int = by - 14 + breathe
+	var t_top: int = by - 20 + breathe + (1 if pose == "sad" else 0)
+	var caught: bool = cka >= 0.0 and cka < 0.3
+	var recoil: int = -f if (caught and cka > 0.08 and cka < 0.22) else 0
+	var lean: int = f if fast else 0
+	if ex.get("brk", false) and moving:
+		lean = -f
+	if pose == "aim":
+		lean = -f
+	if (pose == "throw" and tu < 0.6) or pose == "one" or pose == "runcatch":
+		lean = f
+	lean += recoil
+	# GAMBE: quella lontana (dietro) e' piu' scura
+	for i in [-1, 1]:
+		var far: bool = i < 0
+		var hx: int = x - 1 + (1 if i > 0 else -1)
+		var sk: String = skin2 if far else skin
+		var so: String = sock2 if far else un["socks"]
+		var sh: String = shoe2 if far else un["shoe"]
+		var dx: int = 0
+		var lift: int = 0
+		if moving and view == 0:
+			var planted: bool = (i < 0) == (half == 0)
+			dx = _ri((rf[0] if planted else rf[1]) * k) * f
+			lift = 0 if planted else _ri(rf[2] * (1.0 if fast else 0.67))
+		elif moving:
+			var planted2: bool = (i < 0) == (half == 0)
+			lift = 0 if planted2 else (3 if fr % 3 == 1 else 1)
+		elif pose == "throw":
+			dx = ((5 + (1 if lg else 0) if tu < 0.25 else (4 if tu < 0.6 else 2)) if i > 0 else -(4 + (1 if lg else 0) if tu < 0.25 else (3 if tu < 0.6 else 1))) * f
+		elif pose == "aim":
+			dx = (2 + _ri(3 * pw) if i > 0 else -(2 + _ri(2 * pw))) * f
+		elif pose == "one":
+			dx = ((5 if cka < 0.2 else 3) if i > 0 else -(4 if cka < 0.2 else 2)) * f
+		elif pose == "jump":
+			dx = f if i > 0 else -f
+			lift = 3
+		elif mark:
+			dx = i * 2
+		else:
+			dx = 2 if i > 0 else -1
+		var fx: int = hx + dx
+		var fy: int = gy - 2 - lift
+		if lift >= 2:   # ginocchio piegato
+			var kx: int = hx + _ri(dx / 2.0) + f * (1 if view == 0 else 0)
+			var ky: int = by - 3 - (1 if lift > 2 else 0)
+			lm.call(hx, by - 6, kx, ky, sk, "", 1.0)
+			lm.call(kx, ky, fx, fy, sk, so, 0.25)
+		else:
+			lm.call(hx, by - 6, fx, fy, sk, so, 0.62)
+		var sx0: int = fx if view != 0 else (fx if f > 0 else fx - 1)
+		var sw: int = 2 if view != 0 else 3
+		rr.call(sx0, fy, sw, 2, sh)
+		rr.call(sx0 if view != 0 else (sx0 if f > 0 else sx0 + 1), fy, sw - 1, 1, Pittore.shade(sh, 0.2) if sh.begins_with("#") else sh)
+	var shx: int = x - 1 + lean
+	var hand: Callable = func(i: int) -> Vector2i:
+		return _mano(i, pose, kind, view, half, rf, k, fast, moving, mark, cheer, shx, sy, x, f, pw, tu, lg, ex)
+	var h: Vector2i = hand.call(-1)
+	lm.call(shx, sy + 1, h.x, h.y, Pittore.shade(un["man"], -0.28) if Js.vero(un.get("man")) else shirt2, skin2, 0.45)
+	# pantaloncini e busto
+	rr.call(x - 3, by - 8, 6, 2, un["shorts"])
+	if Js.vero(un.get("trim")):
+		rr.call(x - 3, by - 8, 1, 2, un["trim"])
+		rr.call(x + 2, by - 8, 1, 2, un["trim"])
+	rr.call(x - 3 + lean, sy, 6, 6, shirt)
+	if view == 0:
+		rr.call(x - 3 + lean if f > 0 else x + 2 + lean, sy, 1, 6, shirt2)
+	else:
+		rr.call(x - 3 + lean, sy, 1, 6, shirt2)
+	rr.call(x - 3 + lean, sy + 5, 6, 1, shirt2)
+	# TESTA: di lato (capelli dietro, occhio davanti), di schiena (solo capelli) o di fronte (due occhi)
+	var hx0: int = x - 3 + lean + (f if view == 0 else 0)
+	var bk: int = hx0 if f > 0 else hx0 + 4
+	var style: int = int(lk.get("style", 0))
+	var bald: bool = style == 4
+	rr.call(hx0 + 1, t_top, 4, 1, skin)
+	rr.call(hx0, t_top + 1, 6, 4, skin)
+	rr.call(hx0 + 1, t_top + 5, 4, 1, skin)
+	if view == 1:
+		if bald:
+			rr.call(hx0 + 1, t_top, 4, 1, skin2)
+			rr.call(hx0, t_top + 1, 6, 3, skin2)
+		else:
+			rr.call(hx0 + 1, t_top, 4, 1, hair)
+			rr.call(hx0, t_top + 1, 6, 4, hair)
+			if style == 2:
+				rr.call(hx0, t_top + 5, 6, 1, hair)
+			if style == 3:
+				rr.call(hx0 + 2, t_top + 5, 2, 3, hair)
+		if Js.vero(lk.get("band")):
+			rr.call(hx0, t_top + 2, 6, 1, lk["band"])
+	else:
+		if bald:
+			rr.call(hx0 + 1, t_top, 4, 1, skin2)
+			if view == 0:
+				rr.call(bk, t_top + 1, 2, 1, skin2)
+		else:
+			rr.call(hx0 + 1, t_top, 4, 1, hair)
+			rr.call(hx0, t_top + 1, 6, 1, hair)
+			if view == 0:
+				rr.call(bk, t_top + 2, 2, 1 if style == 0 else (3 if style == 1 else (6 if style == 2 else 2)), hair)
+				if style == 3:
+					rr.call(hx0 - 2 if f > 0 else hx0 + 6, t_top + 2 + (1 if (fast and sin(ph) > 0.0) else 0), 2, 3, hair)
+			elif style >= 1:
+				rr.call(hx0, t_top + 2, 1, 4 if style == 2 else 2, hair)
+				rr.call(hx0 + 5, t_top + 2, 1, 4 if style == 2 else 2, hair)
+		if Js.vero(lk.get("band")):
+			rr.call(hx0, t_top + 1, 6, 1, lk["band"])
+		if Js.vero(lk.get("beard")):
+			var bc: String = Pittore.shade(hair, -0.15)
+			rr.call(hx0 + 1, t_top + 5, 4, 1, bc)
+			rr.call((hx0 + 3 if f > 0 else hx0) if view == 0 else hx0 + 1, t_top + 4, 3 if view == 0 else 4, 1, bc)
+		if view == 0:
+			rr.call(hx0 + 4 if f > 0 else hx0 + 1, t_top + 3, 1, 1, Pittore.OUT)
+		else:
+			rr.call(hx0 + 1, t_top + 3, 1, 1, Pittore.OUT)
+			rr.call(hx0 + 4, t_top + 3, 1, 1, Pittore.OUT)
+	# braccio vicino (davanti al busto): dove passa sulla maglia ha una linea scura dietro e un tono piu' scuro davanti
+	h = hand.call(1)
+	var tx0: int = x - 3 + lean
+	var tx1: int = x + 2 + lean
+	var ax: int = shx
+	var ay: int = sy + 1
+	var nn: int = maxi(absi(h.x - ax), absi(h.y - ay))
+	if nn == 0:
+		nn = 1
+	for i in nn + 1:
+		var u: float = float(i) / nn
+		if u < 0.45:
+			continue
+		var qx: int = _ri(ax + (h.x - ax) * u)
+		var qy: int = _ri(ay + (h.y - ay) * u)
+		for ec in [[qx - 1 if f > 0 else qx + 2, Pittore.OUT], [qx + 2 if f > 0 else qx - 1, shirt2]]:
+			for ey in [qy, qy + 1]:
+				if ec[0] >= tx0 and ec[0] <= tx1 and ey >= sy and ey <= sy + 5:
+					rr.call(ec[0], ey, 1, 1, ec[1])
+	lm.call(shx, sy + 1, h.x, h.y, un["man"] if Js.vero(un.get("man")) else Pittore.shade(shirt, 0.14), skin, 0.45)   # manica un tono piu' chiara della maglia
+	# contorno scuro attorno a tutta la sagoma, poi i colori
+	var out: Color = Pittore.colore(Pittore.OUT)
+	for o in ops:
+		p.rett(o[0] - 1, o[1] - 1, o[2] + 2, o[3] + 2, out)
+	for o in ops:
+		p.rett(o[0], o[1], o[2], o[3], Pittore.colore(o[4]))
+	return h
+
+
+## Le mani di puppet (hand e runHand della PWA): i = 1 braccio vicino, -1 braccio lontano.
+func _mano(i: int, pose: String, kind: String, view: int, half: int, rf: Array, k: float, fast: bool, moving: bool, mark: bool, cheer: bool, shx: int, sy: int, x: int, f: int, pw: float, tu: float, lg: bool, ex: Dictionary) -> Vector2i:
+	if pose == "aim":   # caricamento: il braccio va indietro, piu' indietro quanto piu' forte tiri
+		var bk: int = _ri(4 * pw)
+		var tr: int = 1 if (pw > 0.9 and sin(_tick * 40.0) > 0.0) else 0
+		if kind == "hammer" or kind == "scoober":
+			return Vector2i(shx - f * (1 + _ri(2 * pw)), sy - 7 - _ri(2 * pw) - tr) if i > 0 else Vector2i(shx + f * (3 + _ri(2 * pw)), sy + 4)
+		if kind == "forehand":
+			return Vector2i(shx - f * (4 + bk) - tr * f, sy + 7) if i > 0 else Vector2i(shx + f * (3 + _ri(2 * pw)), sy + 4)
+		return Vector2i(shx - f * (5 + bk) - tr * f, sy + 3 - _ri(pw)) if i > 0 else Vector2i(shx + f * (3 + _ri(2 * pw)), sy + 4)
+	if pose == "throw":
+		var l: int = 1 if lg else 0
+		if tu < 0.25:   # rilascio: braccio teso verso il bersaglio, l'altro indietro
+			if kind == "hammer" or kind == "scoober":
+				return Vector2i(shx + f * (4 + l), sy - 9) if i > 0 else Vector2i(shx - f * 4, sy + 4)
+			if kind == "forehand":
+				return Vector2i(shx + f * (8 + l), sy + 5) if i > 0 else Vector2i(shx - f * 4, sy + 4)
+			return Vector2i(shx + f * (8 + l), sy + 2) if i > 0 else Vector2i(shx - f * 5, sy + 3)
+		if tu < 0.6:   # accompagnamento ampio
+			if kind == "hammer" or kind == "scoober":
+				return Vector2i(shx + f * 6, sy + 9) if i > 0 else Vector2i(shx - f * 3, sy + 4)
+			if kind == "forehand":
+				return Vector2i(shx - f * 3, sy + 7) if i > 0 else Vector2i(shx - f * 4, sy + 2)
+			return Vector2i(shx + f * 5, sy - 8) if i > 0 else Vector2i(shx - f * 4, sy + 5)
+		return Vector2i(shx + f * 3, sy + 6) if i > 0 else Vector2i(shx - f * 1, sy + 6)   # recupero
+	if pose == "hold":
+		return Vector2i(shx + f * 4, sy + 5) if i > 0 else Vector2i(shx - f * 1, sy + 6)
+	if mark:
+		var w: int = 1 if sin(_tick * 9.0 + x) > 0.0 else 0
+		return Vector2i(shx + f * 5, sy - 2 - w) if i > 0 else Vector2i(shx + f * 4, sy + 6 + w)
+	var ca: float = float(ex.get("ca", -1.0))
+	var cpo: bool = pose == "reach" or pose == "jump" or pose == "one" or pose == "clap" or pose == "runcatch"
+	var soglia: float = 0.3 if pose == "jump" else (0.2 if pose == "one" else (0.24 if pose == "clap" else 0.14))
+	if cpo and ca >= soglia:
+		return Vector2i(shx + f * 3, sy + 3) if i > 0 else Vector2i(shx + f * 2, sy + 4)
+	if pose == "clap":
+		if ca < 0.1:
+			return Vector2i(shx + f * 6, sy - 2) if i > 0 else Vector2i(shx + f * 6, sy + 9)
+		return Vector2i(shx + f * 5, sy + 3) if i > 0 else Vector2i(shx + f * 5, sy + 4)
+	if pose == "runcatch":
+		return Vector2i(shx + f * 8, sy + 1) if i > 0 else Vector2i(shx + f * 7, sy + 4)
+	if pose == "jump":
+		return Vector2i(shx + f * 2, sy - 10) if i > 0 else Vector2i(shx, sy - 10)
+	if pose == "one":
+		return Vector2i(shx + f * 8, sy - 6) if i > 0 else Vector2i(shx - f * 5, sy + 2)
+	if pose == "reach":
+		return Vector2i(shx + f * 3, sy - 6) if i > 0 else Vector2i(shx + f * 1, sy - 5)
+	if cheer:
+		return Vector2i(shx + 3, sy - 6) if i > 0 else Vector2i(shx - 3, sy - 6)
+	if pose == "sad":
+		return Vector2i(shx + f, sy + 7) if i > 0 else Vector2i(shx - f, sy + 7)
+	if moving:   # runHand: di corsa le braccia vanno in opposizione alle gambe
+		if view != 0:
+			var up: int = 1 if ((i < 0) == (half == 0)) else 0
+			return Vector2i(x - 1 + i * 4, sy + 5 - up)
+		var planted: bool = (i < 0) == (half == 0)
+		var ldx: int = _ri((rf[0] if planted else rf[1]) * k)
+		return Vector2i(shx + _ri(-ldx * 0.8) * f + (f if (fast and i > 0) else 0), sy + 5 - (1 if (fast and absi(ldx) > 1) else 0))
+	return Vector2i(shx + (f if i > 0 else -f), sy + 6)
+
+
+## PWA: puppetDive(x,y,un,lk,d,lift). Omino in tuffo: disteso in orizzontale, braccia tese in avanti.
+func puppet_dive(xf: float, yf: float, un: Dictionary, lk: Dictionary, d: int, lift: float) -> void:
+	var x: int = _ri(xf)
+	var y: int = _ri(yf) - _ri(lift)
+	var ops: Array = []
+	var rr: Callable = func(a: int, w: int, b: int, h: int, c: String) -> void: ops.append([x + a if d > 0 else x - a - w, y + b, w, h, c])
+	var skin: String = lk["skin"]
+	rr.call(-11, 5, -4, 2, skin)
+	rr.call(-13, 3, -4, 2, un["shoe"])
+	rr.call(-10, 4, -2, 2, skin)
+	rr.call(-12, 3, -2, 2, un["shoe"])
+	rr.call(-6, 4, -6, 4, un["shorts"])
+	rr.call(-2, 7, -6, 4, un["shirt"])
+	rr.call(-2, 7, -3, 1, Pittore.shade(un["shirt"], -0.22))
+	rr.call(5, 5, -7, 5, skin)
+	rr.call(5, 5, -8, 2, Pittore.shade(skin, -0.16) if int(lk.get("style", 0)) == 4 else lk["hair"])
+	rr.call(9, 1, -5, 1, Pittore.OUT)
+	if Js.vero(un.get("man")):
+		rr.call(8, 1, -8, 4, un["man"])
+	rr.call(7, 6, -3, 2, skin)
+	rr.call(8, 5, -5, 2, skin)
+	var out: Color = Pittore.colore(Pittore.OUT)
+	for o in ops:
+		p.rett(o[0] - 1, o[1] - 1, o[2] + 2, o[3] + 2, out)
+	for o in ops:
+		p.rett(o[0], o[1], o[2], o[3], Pittore.colore(o[4]))
+
+
+# ---------------------------------------------------------------- giocatori in campo
+
+## PWA: drawPlayers(dt). ing: {mira: bool, ang: float, kind: String, pow: float, tgt: GiocatoreSim o null} dall'interfaccia.
+func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary, in_difesa: bool) -> void:
+	var g: StatoPartita = s.g
+	pal = look["pal"]
+	uni = look["uni"]
+	_tick = float(g.tick)
+	var tutti: Array = s.t[0] + s.t[1]
+	if g.dec != null:
+		for c in g.dec:
+			if c != null:
+				tutti.append(c)
+	tutti = Js.ordina_stabile(tutti, func(a: GiocatoreSim, b: GiocatoreSim) -> float: return a.y - b.y)
+	if g.flight != null and not is_same(g.flight, last_fl):   # lancio in tre tempi
+		last_fl = g.flight
+		var at: Dictionary = _a(g.flight["thrower"])
+		at["arm_t"] = 0.42
+		at["arm_t0"] = 0.42
+	if g.pull != null and not is_same(g.pull, last_pull):
+		last_pull = g.pull
+		if g.pull.get("thrower") != null:
+			var ap: Dictionary = _a(g.pull["thrower"])
+			ap["arm_t"] = 0.5
+			ap["arm_t0"] = 0.5
+	var nomi: Array = []
+	for q in tutti:
+		var a: Dictionary = _a(q)
+		var x: int = cam.sxw(q.x)
+		var y: int = cam.syw(q.y)
+		if x < -30 or x > cam.vw + 30:
+			continue
+		var ghost: bool = q.fake == true and q.t == 0
+		var sp: float = Vector2(q.vx, q.vy).length()
+		a["ph"] += sp * dt * 1.9
+		if absf(q.vx) > 0.6:
+			a["fc"] = 1 if q.vx > 0.0 else -1
+		a["arm_t"] = maxf(0.0, a["arm_t"] - dt)
+		var brk: bool = Js.vero(q._brk)
+		if g.mode == "play" and sp > 6.2 and effetti.rng.prossimo() < dt * 7.0:
+			effetti.add_fx({"t": "dust", "x": q.x - (a["fc"] if a["fc"] != 0 else 1) * 0.4, "y": q.y, "vx": 0.0, "vy": 0.0, "z": 0.1, "vz": 0.5, "life": 0.4, "max": 0.4, "r": 0.16})
+		if g.mode == "play":   # frenata secca: polvere davanti ai piedi; ripartenza: sbuffo dietro
+			if brk and sp > 3.0 and effetti.rng.prossimo() < dt * 26.0:
+				effetti.add_fx({"t": "dust", "x": q.x + q.vx / sp * 0.55, "y": q.y + q.vy / sp * 0.3, "vx": q.vx * 0.25, "vy": q.vy * 0.25, "z": 0.08, "vz": 0.35, "life": 0.28, "max": 0.28, "r": 0.15})
+			if (a["was_brk"] and not brk) or (a["pv"] < 1.0 and sp >= 1.0 and sp < 4.0):
+				var dd: float = 1.0 / sp if sp > 0.2 else 0.0
+				for kk in 2:
+					effetti.add_fx({"t": "dust", "x": q.x - q.vx * dd * 0.5, "y": q.y - q.vy * dd * 0.3 + (0.2 if kk else -0.2), "vx": -q.vx * dd * 1.3, "vy": -q.vy * dd * 1.3, "z": 0.1, "vz": 0.7, "life": 0.34, "max": 0.34, "r": 0.18})
+		a["was_brk"] = brk
+		a["pv"] = sp
+		var dva: bool = dv_attivo(g, q)
+		var face: int = a["fc"] if a["fc"] != 0 else int(g.dir[q.t])
+		var pose: String = pose_of(g, q, ing)
+		if pose == "run" and sp < 0.6 and not dva:   # fermo: guarda il disco
+			var dx: float = (g.disc["x"] if g.flight != null else (g.holder.x if g.holder != null else g.disc["x"])) - q.x
+			if absf(dx) > 0.8:
+				face = 1 if dx > 0.0 else -1
+			a["fc"] = face
+		if a["lf"] != null and face != a["lf"] and not dva:
+			a["turn_t"] = 0.09   # girata: un attimo di fronte
+		a["lf"] = face
+		a["turn_t"] = maxf(0.0, a["turn_t"] - dt)
+		if a["air"] and pose != "jump":
+			a["land_t"] = 0.12   # atterraggio: piega le gambe
+		a["air"] = pose == "jump"
+		a["land_t"] = maxf(0.0, a["land_t"] - dt)
+		if pose == "mark" or pose == "hold":
+			if pose == "mark":
+				face = 1 if g.holder.x >= q.x else -1
+			elif ing.get("mira", false) and q == g.holder:
+				face = 1 if cos(float(ing.get("ang", 0.0))) >= 0.0 else -1
+			elif sp < 0.6:
+				face = int(g.dir[q.t])
+			a["fc"] = face
+		var dvp: float = dive_prog(g, q)
+		var air: float = dive_air(g, q) if dva else 0.0
+		var ddir: int = int(q.dv["dir"]) if q.dv != null else 1
+		p.pell(x + (ddir * 5 * dvp if dva else 0.0) + 1, y, 5 + _ri(5 * dvp), 1, "rgba(10,30,10,.12)" if ghost else "rgba(10,30,10,.28)")   # ombra
+		if q == g.holder or q == g.puller:
+			var pu: int = 1 if sin(_tick * 6.0) > 0.0 else 0
+			p.pring(x, y, 9 + pu, 3, Pittore.OUT, 3)
+			p.pring(x, y, 9 + pu, 3, pal["gold"], 1)
+		elif q == g.marker and g.holder != null:
+			p.pring(x, y, 9, 3, "#ff8a5c" if int(g.dmode[q.t]) == 1 else "#ffffff", 1, 2)   # arancione: marca in anticipo
+		if q == g.ctrl and in_difesa:   # il difensore che stai guidando
+			var pc: int = 1 if sin(_tick * 8.0) > 0.0 else 0
+			p.pring(x, y, 10 + pc, 4, Pittore.OUT, 3)
+			p.pring(x, y, 10 + pc, 4, pal["sky"], 1)
+			p.parrow(x, y - PH - 16 - pc, 1, Pittore.OUT, 5)
+			p.parrow(x, y - PH - 15 - pc, 1, pal["sky"], 4)
+		var un: Dictionary = uni[q.t]
+		if dvp > 0.45:
+			puppet_dive(x + ddir * 6 * dvp, y, un, look_of(q), ddir, 2.0 + 7.0 * air)
+		else:
+			var view: int = 0
+			if sp > 1.2 and absf(q.vy) > absf(q.vx) * 1.3:
+				view = 1 if q.vy < 0.0 else 2
+			elif a["turn_t"] > 0.0 and (pose == "run" or pose == "mark"):
+				view = 2
+			var kind: String = ing.get("kind", "backhand") if pose == "aim" else (last_fl["kind"] if (last_fl != null and last_fl["thrower"] == q) else "backhand")
+			var ca: float = _tick - (float(q.cfx["until"]) - 0.42) if q.cfx != null else -1.0
+			var arm: float = 1.0 - (float(q.cfx["until"]) - _tick) / 0.42 if pose == "jump" else clampf(a["arm_t"] / (a["arm_t0"] if a["arm_t0"] > 0.0 else 0.42), 0.0, 1.0)
+			var lungo: bool = last_fl != null and last_fl["thrower"] == q and Vector2(last_fl["tx"] - last_fl["sx"], last_fl["ty"] - last_fl["sy"]).length() > 28.0
+			var hp: Vector2i = puppet(x, y, un, look_of(q), ddir if dvp > 0.0 else face, "reach" if dvp > 0.0 else pose, a["ph"], minf(1.0, sp / 6.0), arm,
+				{"brk": brk, "view": view, "kind": kind, "ca": ca, "long": lungo, "pow": ing.get("pow", 0.0), "land": a["land_t"] > 0.0})
+			a["hx"] = hp.x
+			a["hy"] = hp.y
+			a["ht"] = _tick   # il disco in mano segue la mano (drawDisc)
+		# energia: barretta sotto i tuoi quando calano; goccia di sudore sugli avversari sfiniti
+		if g.mode == "play" and g.in_match and not dva and not ghost:
+			if q.t == 0 and q.st < 62.0:
+				p.px(x - 5, y + 3, 11, 3, Pittore.OUT)
+				p.px(x - 4, y + 4, maxf(1.0, Js.arrotonda(9.0 * q.st / 100.0)), 1, pal["red"] if q.st < 30.0 else ("#ff9a3a" if q.st < 46.0 else pal["gold"]))
+			elif q.t == 1 and q.st < 38.0 and sin(_tick * 5.0 + q.i) > 0.0:
+				p.px(x + 4, y - PH + 1, 1, 1, pal["sky"])
+				p.px(x + 4, y - PH + 2, 2, 2, pal["sky"])
+		if brk and a["bd"] == 0 and g.mode == "play":   # frenata netta: due sbuffi di polvere ai piedi
+			a["bd"] = 1
+			for kk in 2:
+				effetti.add_fx({"t": "dust", "x": q.x, "y": q.y, "vx": -q.vx * 0.12 + effetti.rnd(-0.6, 0.6), "vy": -q.vy * 0.08 + effetti.rnd(-0.3, 0.3), "z": 0.2, "vz": effetti.rnd(0.3, 0.9), "life": 0.45, "max": 0.45, "r": effetti.rnd(0.2, 0.4)})
+		elif not brk:
+			a["bd"] = 0
+		if _name_key(g, q, ing):
+			nomi.append(q)
+	# i giocatori simbolo (stelle e chi ha vinto premi) hanno il nome dorato
+	for q in nomi:
+		var oro: bool = Js.vero(q.star) or (q.aw is Array and not (q.aw as Array).is_empty()) or (q.ro is Dictionary and Js.vero(q.ro.get("star")))
+		p.ptext(q.name, cam.sxw(q.x), cam.syw(q.y) - PH - 10 - (4 if dv_attivo(g, q) else 0), {"f": "t", "c": pal["gold"] if oro else ("#ffffff" if q.t == 0 else "#ffd9d9")})
+	# etichetta della situazione sopra chi ha il disco (stall da 6 e ultimo lancio)
+	var hh: GiocatoreSim = g.holder
+	if hh != null and g.flight == null and g.mode == "play":
+		var n: float = 0.0
+		if g.marker != null and Vector2(g.marker.x - hh.x, g.marker.y - hh.y).length() < 3.8:
+			n = minf(10.0, floorf(g.stall_t) + 1.0)
+		var lb: Variant = s.tmo.situation_label(hh, n)
+		if lb != null and (not lb["hot"] or sin(_tick * 18.0) > -0.4):
+			var tw: int = Pittore.ptw(lb["txt"], "p") + 8
+			var bx: int = clampi(cam.sxw(hh.x) - _ri(tw / 2.0), 2, cam.vw - tw - 2)
+			var by: int = cam.syw(hh.y) - PH - 34
+			p.pbox(bx, by, tw, 12, "#000000", pal["red"] if lb["hot"] else "#ffffff")
+			p.ptext(lb["txt"], bx + 4, by + 2, {"f": "p", "a": "l", "c": pal["red"] if lb["hot"] else "#ffffff", "o": false})
+
+
+## PWA: nameKey(p). Nomi solo per chi conta in quel momento.
+func _name_key(g: StatoPartita, q: GiocatoreSim, ing: Dictionary) -> bool:
+	if q == g.holder or q == g.puller or q == g.ctrl or q == ing.get("tgt"):
+		return true
+	if g.call != null and g.call["q"] == q:
+		return true
+	var f: Variant = g.flight
+	if f != null and f["intended"] == q and int(f["team"]) == 0:
+		return true
+	return q.cfx != null and _tick < float(q.cfx["until"]) + 0.6
+
+
+# ---------------------------------------------------------------- disco
+
+## PWA: pdiscSprite(x,y,spin,sz,tl,inv). Disco a pixel: sz 0 in mano, 1 in volo basso, 2 in volo alto; tl inclinazione; inv capovolto (hammer).
+func pdisc_sprite(xf: float, yf: float, spin: float, sz: int, tl: int, inv: bool) -> void:
+	var x: int = _ri(xf)
+	var y: int = _ri(yf)
+	var w: int = 11 if sz == 2 else (9 if sz == 1 else 7)
+	var h: int = 4 if sz == 2 else 3
+	var h0: int = -(h >> 1)
+	var rows: Array = []
+	for r in h:
+		var sh: int = (tl if r < 2 else -tl) if h == 4 else (tl if r == 0 else (-tl if r == h - 1 else 0))
+		rows.append([x - (w >> 1) + sh, y + h0 + r, w])
+	if sz != 0:
+		p.span_grow(rows, 2, "rgba(22,26,43,.42)")
+	p.span_grow(rows, 1, Pittore.OUT)
+	var top: String = "#b9c6d8" if inv else "#ffffff"
+	var bot: String = "#ffffff" if inv else "#b9c6d8"
+	for i in rows.size():
+		var rw: Array = rows[i]
+		p.px(rw[0], rw[1], rw[2], 1, bot if i == h - 1 else "#f6f8f4")
+	p.px(rows[0][0] + 1, rows[0][1], w - 2, 1, top)
+	var m: Array = rows[h >> 1]
+	p.px(m[0] + posmod(int(spin) % (w - 2) + (w - 2), w - 2), m[1], 2, 1, "#7f9bd0")
+
+
+## PWA: drawDisc(). Disco in mano (segue la mano), in volo (traiettoria, punto d'arrivo, scia, ombra e altezza) o a terra.
+func disegna_disco(s: MatchSim) -> void:
+	var g: StatoPartita = s.g
+	var d: Dictionary = g.disc
+	var f: Variant = g.flight if g.flight != null else (g.pull if (g.pull != null and not g.pull["landed"]) else null)
+	if f != null:
+		var hi_f: bool = Js.vero(f.get("high")) or is_same(f, g.pull)
+		var tx: int = cam.sxw(f["tx"])
+		var ty: int = cam.syw(f["ty"])
+		var c: String = pal["gold"] if hi_f else "#ffffff"
+		var pu: int = 1 if sin(_tick * 10.0) > 0.0 else 0
+		if f.get("cx") != null:   # la traiettoria segue la curva del lancio
+			for i in range(1, 24, 2):
+				var pp: Dictionary = s.lanci.flight_at(f, i / 24.0)
+				p.px(cam.sxw(pp["x"]), cam.syw(pp["y"]), 2, 1, "rgba(255,255,255,.55)")
+		else:
+			p.pline(cam.sxw(f["sx"]), cam.syw(f["sy"]), tx, ty, "rgba(255,255,255,.55)", 1, 3)
+		p.pring(tx, ty, 7 + pu, 4, Pittore.OUT, 3)
+		p.pring(tx, ty, 7 + pu, 4, c, 1)
+		p.px(tx - 1, ty, 3, 1, c)
+		p.px(tx, ty - 1, 1, 3, c)
+		trail.append({"x": d["x"], "y": d["y"], "z": d["z"] * (1.7 if hi_f else 1.0)})
+		if trail.size() > 12:
+			trail.pop_front()
+	elif not trail.is_empty():
+		trail.clear()
+	var sc: float = cam.s
+	for i in trail.size() - 1:   # scia a nastro che si assottiglia verso la coda
+		var a: Dictionary = trail[i]
+		var b: Dictionary = trail[i + 1]
+		var k: float = float(i + 1) / trail.size()
+		p.pline(cam.sxw(a["x"]), cam.syw(a["y"]) - a["z"] * sc * 0.5, cam.sxw(b["x"]), cam.syw(b["y"]) - b["z"] * sc * 0.5, "#ffffff" if k > 0.66 else ("#e6f0dc" if k > 0.33 else "#c6dcb2"), 2 if k > 0.66 else 1)
+	var car: GiocatoreSim = g.holder if g.holder != null else (g.puller if g.mode == "ready" else null)
+	var x: float = cam.sxw(d["x"])
+	var y: float = cam.syw(d["y"])
+	var z: float = float(d["z"]) if f != null else 0.0
+	if f == null and car != null:
+		var ac: Dictionary = _a(car)
+		var fc: int = ac["fc"] if ac["fc"] != 0 else int(g.dir[car.t])
+		var dva: bool = dv_attivo(g, car)
+		var dvp: float = dive_prog(g, car) if dva else 0.0
+		x = cam.sxw(car.x) + fc * 6
+		y = cam.syw(car.y) - 8
+		if ac["ht"] == _tick and not dva:   # nella mano vera: si sposta col caricamento del lancio
+			x = ac["hx"] + 1 + fc * 2
+			y = ac["hy"] + 1
+		if dvp > 0.45:
+			x = cam.sxw(car.x) + float(car.dv["dir"]) * (6.0 * dvp + 14.0)
+			y = cam.syw(car.y) - 5 - _ri(2.0 + 7.0 * dive_air(g, car))
+		if g.walk != null and not Js.vero(g.walk.get("stage")):
+			x = cam.sxw(d["x"])
+			y = cam.syw(d["y"])
+		disc_scr = Vector2(x, y)
+		pdisc_sprite(x, y, _tick * 3.0, 0, 0, false)
+		return
+	var gy: int = cam.syw(d["y"])
+	var lift: int = _ri(z * (1.7 if (f != null and (Js.vero(f.get("high")) or is_same(f, g.pull))) else 1.0) * sc * 0.5)
+	disc_scr = Vector2(x, gy - 2 - lift)
+	# l'ombra resta a terra e si stringe e schiarisce man mano che il disco sale; sopra i 3 metri una fila di puntini la collega al disco
+	var hk: float = clampf(lift / 40.0, 0.0, 1.0)
+	p.pell(x, gy + 1, _ri(lerpf(4.0, 2.0, hk)), 1, "rgba(10,30,10,%s)" % Js.to_fixed(0.42 - 0.2 * hk, 2))
+	if lift > 12:
+		var yy: int = gy - 3
+		while yy > gy - lift:
+			p.px(x, yy, 1, 1, "rgba(255,255,255,.38)")
+			yy -= 4
+	var sz: int = 0 if f == null else (2 if lift >= 10 else 1)
+	var tl: int = 0
+	if f != null and not is_same(f, g.pull) and f.get("cx") != null and absf(float(f["cx"])) > 0.4:
+		tl = int(signf(float(f["cx"])))
+	pdisc_sprite(x, gy - 2 - lift, _tick * 22.0, sz, 0 if (f != null and f.get("kind") == "scoober") else tl, f != null and (f.get("kind") == "hammer" or f.get("kind") == "scoober"))
