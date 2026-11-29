@@ -75,6 +75,10 @@ func aggiorna() -> void:
 	ingresso["tgt"] = mira.aim_tgt
 	omini.disegna_giocatori(sim, dt_disegno, look, ingresso, ingresso.get("difesa", false))
 	strato_campo.aggiorna()
+	if omini.VERIFICA_POSE:
+		_conta_v += 1
+		if _conta_v % 600 == 0:
+			printerr("VERIFICA_POSE controlli %d errori %d" % [omini.verifica_controlli, omini.verifica_errori])
 	ultimo_disegno_us = Time.get_ticks_usec() - t0
 	strato_tagli.queue_redraw()
 	sopra.queue_redraw()
@@ -200,6 +204,7 @@ class StratoTagli:
 
 
 var _font_scaldati: bool = false
+var _conta_v: int = 0
 
 
 ## Disegna una volta, fuori dallo schermo, tutti i caratteri dei quattro font a pixel: la prima volta che un carattere compare Godot ne prepara
