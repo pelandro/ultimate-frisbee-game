@@ -29,6 +29,18 @@ Come si porta il codice della PWA (`legacy-pwa/src/`) in Godot **senza cambiare 
 | 14 | lambda che modificano variabili esterne | usa un array o un oggetto | GDScript copia le variabili locali catturate |
 | 15 | `toFixed`, `localeCompare`, date in ora italiana | funzioni dedicate (dalla tappa in cui servono) | regole diverse da Godot |
 
+### Trappole incontrate nel porting del motore (tappa M4)
+
+- **Le lambda di GDScript catturano le variabili locali per valore**: riassegnare una variabile catturata dentro la lambda non la cambia fuori. Si lavora in place (`lista.clear(); lista.append_array(...)`). Esempio: `heroAssign`, dove `free.sort(...)` di JavaScript riordina la lista stessa e i pareggi dei pick successivi dipendono da quell'ordine.
+- **`Array.sort(() => Math.random() - 0.5)` di V8 non e' un rimescolamento qualsiasi**: la sequenza di estrazioni dipende dall'algoritmo (ordinamento per inserzione binaria sotto le 22 voci, con la corsa iniziale). `Superpoteri.hero_rand` lo riproduce.
+- **`undefined` e `null` sono la stessa cosa in Godot**: un campo creato a meta' partita nella PWA (`G.ezUsed`, `p.sx`...) e' `Variant = null` nella classe di stato; i campi sempre presenti sono tipizzati. Il confronto dello stato omette i `null`.
+- **`||` e `&&` di JavaScript restituiscono un valore, quelli di GDScript un booleano**; `[]` e `{}` sono veri in JavaScript e falsi in GDScript (`if lista:`). Si scrivono i controlli per esteso (`is_empty()`, `!= null`).
+- **Dizionari con giocatori come chiavi** (`Map` della PWA: `f.lnm`, `c.fool`, le mappe di `playRead`): `Dictionary` con chiavi oggetto (identita'). I dizionari con chiavi di testo numeriche (`pb.follow[p.id]`) usano chiavi intere. Le voci della rosa avversaria (Dictionary) si confrontano per identita' con `is_same`, mai con `==` (che confronta il contenuto).
+- **Le chiavi dei dizionari di stato sono in `snake_case`** come i campi (`stageT` → `stage_t`, `readyR` resta com'e' nelle tabelle generate degli schemi); `trait` si chiama `tratto` (parola riservata).
+- **Indici**: un numero letto da un file o da uno stato esportato e' sempre un decimale; si usa `int(x)` negli indici e nei contatori che servono a scegliere un elemento.
+- **Il clone dei superpoteri** eredita dal giocatore vero (`Object.create`): in Godot e' un `GiocatoreSim` che ne copia i campi e si riallinea a ogni fotogramma (`frz`, `hx`); nello stato esportato ha solo i campi propri.
+- **Sistemi e riferimenti**: ogni sistema (`motore/sistemi/`) tiene un riferimento a `MatchSim` che a sua volta li possiede; a fine partita `MatchSim.chiudi()` rompe il ciclo. `MatchSim.t` non si sostituisce mai (i sistemi ne tengono un alias): si svuota e si riempie.
+
 ## Cosa controlla `tools/controlli.js` nel motore (`motore/`, `dominio/`)
 
 - niente `sin cos tan asin acos atan atan2 exp log pow round hypot`, `**`, `.distance_to`, `.angle`, `.sort`, `.sort_custom` di Godot;

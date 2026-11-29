@@ -8,6 +8,8 @@ const UT_OFF: Dictionary = {
 	"D": {"lan": -8, "buc": -9, "spa": -9, "vis": 1, "dif": 13, "sal": 6, "sca": 5, "tuf": 8, "vel": 6, "res": 5, "pre": -3, "agi": 6},
 	"H": {"lan": 8, "buc": 8, "spa": 8, "vis": 5, "dif": -7, "sal": -7, "sca": -7, "tuf": -7, "vel": -7, "res": -7, "pre": -2, "agi": -5},
 	"C": {"lan": -9, "buc": -9, "spa": -9, "vis": -3, "dif": 7, "sal": 7, "sca": 7, "tuf": 7, "vel": 7, "res": 7, "pre": 6, "agi": 7},
+	# profilo «bilanciato» (26-ruolo-bilanciato.js): a meta' tra handler e cutter, round((H + C) / 2). Lo usano le giocatrici Women con mete e assist simili
+	"B": {"lan": 0, "buc": 0, "spa": 0, "vis": 1, "dif": 0, "sal": 0, "sca": 0, "tuf": 0, "vel": 0, "res": 0, "pre": 2, "agi": 1},
 }
 
 

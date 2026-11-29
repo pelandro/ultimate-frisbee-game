@@ -91,6 +91,8 @@ module.exports={mb,prepara,passo,PARTITE,partiteDense,PARTITE_INTERE};
 if(require.main===module){
   const a=process.argv;
   if(a.includes('--stato')){const i=a.indexOf('--stato');console.log(JSON.stringify(codifica(statoA(a[i+1],+a[i+2]))));process.exit(0);}
+  if(a.includes('--denso-partite')){const i=a.indexOf('--denso-partite'),n=+(a[i+2]||30),cfg=partiteDense(n).map((c,k)=>Object.assign(c,{nome:'pi'+k,fps:[60,30,120][k%3]}));
+    const d={ogni:300,partite:cfg.map(c=>Object.assign({config:c},giocaPartita(c)))};require('fs').writeFileSync(a[i+1],JSON.stringify({origine:{denso:true},dati:codifica(d)}));console.log(`scritto ${a[i+1]}: ${d.partite.length} partite`);process.exit(0);}
   if(a.includes('--denso')){const i=a.indexOf('--denso'),n=+(a[i+2]||12);const d=genera(partiteDense(n),[],480,true);
     require('fs').writeFileSync(a[i+1],JSON.stringify({origine:{denso:true},dati:codifica(d)}));console.log(`scritto ${a[i+1]}: ${d.finestre.length} finestre`);process.exit(0);}
   const verifica=a.includes('--verifica'),ver=versionePwa();

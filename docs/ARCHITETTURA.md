@@ -1,6 +1,6 @@
 # Architettura
 
-**Stato: progetto approvato. La tappa M2 ha creato lo scheletro (`app/`, `assets/`, `tests/`, preset di esportazione); i livelli `nucleo/`, `motore/`, `dominio/`, `dati/`, `servizi/`, `grafica/`, `interfaccia/` nascono dalla tappa M3, quando serve il primo file.** Questo documento è la mappa a cui il codice deve somigliare; quando il codice nasce lo si aggiorna con i nomi veri.
+**Stato: progetto approvato. La tappa M4 ha portato il motore della partita (`motore/partita/`, `motore/sistemi/`). La tappa M2 ha creato lo scheletro (`app/`, `assets/`, `tests/`, preset di esportazione); i livelli `nucleo/`, `motore/`, `dominio/`, `dati/`, `servizi/`, `grafica/`, `interfaccia/` nascono dalla tappa M3, quando serve il primo file.** Questo documento è la mappa a cui il codice deve somigliare; quando il codice nasce lo si aggiorna con i nomi veri.
 Il ragionamento dietro ogni scelta (alternative, compromessi) è in `docs/PIANO-MIGRAZIONE-GODOT.md`, sezioni 3-5. La mappa della PWA da cui si porta è in `legacy-pwa/docs/ARCHITETTURA.md`.
 
 ## Scelte di base
@@ -49,11 +49,13 @@ interfaccia/  →  app/  →  servizi/  →  dominio/  →  motore/  →  nucleo
 
 ## Il motore (`motore/`)
 
-`MatchSim` (stato, squadre, `rng`, ganci, opzioni) coordina i sistemi, ognuno con un riferimento a `MatchSim` (nessun riferimento circolare tra file):
-movimento, playbook e schemi, IA di attacco / coordinazione / difesa / lanciatore, lanci e gittata, intercetti, prese e duelli, tuffi, pull, flusso del punto (meta, intervallo, `update`, `advance_simulation`),
-vento e meteo, timeout, Poser, superpoteri, registro. Formule pure (Overall, tratti, progressione, specializzazioni, intesa, generazione delle rose, potenza, partite simulate, durata, pavimento) come classi statiche.
-`SuiteMotore` (porting di `14-test.js`) serve sia alla Diagnostica nel gioco sia ai test in CI.
-Dove sta ogni funzione della PWA: `docs/MAPPA-PORTING.md` (generata, dalla tappa M3).
+Dalla tappa M4 il motore esiste e va **bit per bit come quello della PWA** (docs/TEST.md). Com'è fatto:
+
+- `motore/partita/`: lo stato. `StatoPartita` (G della PWA, campi tipizzati con gli stessi nomi in `snake_case`; i campi che la PWA crea a metà partita sono `Variant = null`), `GiocatoreSim` (un giocatore in campo), `MatchSim` (una partita: `g`, `t`, `sq`, `opp`, `rng`, `ganci` e i sistemi), `GanciPartita` (HOOKS: `Callable` spenti nei test), `Campo` (misure e costanti di base), `SistemaSim` (base dei sistemi).
+- `motore/sistemi/`: un sistema per file della PWA, ognuno con un riferimento a `MatchSim` e nessuno stato proprio: `Movimento` (03), `Playbook`, `Schieramento` (03, 03b, 03c), `IaAttacco` (04, 04b), `IaDifesa` (05, 06), `Lanci` (07), `Intercetti` (07b), `Gittata` (07c), `SerieAtletica` (07d), `Prese` (08), `IaLanciatore` (09: IA di chi ha il disco e pull), `Punto` (10: flusso del punto, `update`), `Intesa` (11c), `Vento` (15), `Durata` (17), `Timeout` (18), `RoseSim` (parte di 12 e 21), `Preparazione` (01 e 12: giocatori, `newGame`, `setSquad`, forma del giorno), `Poser` (24), `Superpoteri` (27), `Pavimento` (28); `SchemiDati` è generato dalla PWA (`tools/parita/genera-schemi-dati.js`).
+- `motore/formule/`: formule pure come classi statiche (Overall, tratti, progressione, aspetto, potenza, generazione e rose vere, `PartiteSimulate` per le partite simulate).
+- I sistemi si chiamano tra loro dai campi di `MatchSim` (`s.mov.move_to(...)`, `s.lanci.do_throw(...)`); non c'è nessuna variabile globale. `MatchSim.t` (le due squadre in campo) non si sostituisce mai: i sistemi ne tengono un alias.
+- Dove sta ogni funzione della PWA: `docs/MAPPA-PORTING.md` (generata da `node tools/mappa-porting.js` dai commenti `## PWA: nome`). `SuiteMotore` (porting di `14-test.js`, per la Diagnostica nel gioco) e il registro per «Segnala un problema» non sono ancora portati.
 
 ## Grafica
 

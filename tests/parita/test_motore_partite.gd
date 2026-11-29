@@ -19,7 +19,13 @@ func livello() -> String:
 
 func _ref() -> Dictionary:
 	if _r.is_empty():
-		_r = Riferimenti.carica("motore_partite")
+		var alt: String = OS.get_environment("MOTORE_PARTITE")   # prova densa fuori dal repository (tools/parita/genera-motore.js --denso-partite)
+		if alt != "":
+			var json: JSON = JSON.new()
+			json.parse(FileAccess.get_file_as_string(alt))
+			_r = Dati.decodifica((json.data as Dictionary)["dati"])
+		else:
+			_r = Riferimenti.carica("motore_partite")
 	return _r
 
 

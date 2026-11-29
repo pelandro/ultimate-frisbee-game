@@ -57,7 +57,11 @@ else salta('Strumenti','nessuno strumento o preset e\' cambiato');
 
 // riferimenti di parita': i file salvati devono essere quelli che la PWA produce oggi (tools/parita/genera.js --verifica)
 if(!richiesta('parita'))salta('Parità',NON_RICHIESTA);
-else if(tocca(/^(legacy-pwa\/src\/|tools\/parita\/|tests\/riferimenti\/)/))esegui('Parità',cambiati===null?motivoTutto||'tutto':'cambiati PWA, generatore o riferimenti',process.execPath,['tools/parita/genera.js','--verifica'],ROOT);
+else if(tocca(/^(legacy-pwa\/src\/|tools\/parita\/|tests\/riferimenti\/)/)){
+  // generatori che girano solo con Node (la PWA nel contesto di Node, senza browser); quelli con il browser (genera-rose.js, tools/dati/esporta-dati-pwa.js) si lanciano a mano: servono Playwright e Chromium
+  const motivoP=cambiati===null?motivoTutto||'tutto':'cambiati PWA, generatore o riferimenti';
+  for(const g of ['genera.js','genera-schemi-dati.js','genera-motore.js'])esegui('Parità ('+g+')',motivoP,process.execPath,['tools/parita/'+g,'--verifica'],ROOT);
+}
 else salta('Parità','né la PWA né i riferimenti sono cambiati');
 
 // PWA

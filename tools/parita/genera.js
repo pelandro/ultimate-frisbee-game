@@ -60,6 +60,26 @@ const CASI={
     return {formule,rose,aspetti,power_of_vals:vals.map(v=>({vals:v,potenza:ev('powerOfVals')(v)}))};
   }
 };
+CASI.partite_simulate=()=>{
+  const R=ev('mulberry32'),diffs=[-20,-13,-12,-7.5,-3,-1,0,0.5,3,6.25,12,15,25];
+  const sim=[[60,60,0],[70,55,1],[55,70,2],[64.5,61.25,3],[80,50,0]].map(([a,b,d],i)=>{const seme=900+i;Math.random=R(seme);const r=ev(`simMatch(${a},${b},${d})`);return {a,b,d,seme,esito:r};});
+  const lista=[{inj:0,cond:100,age:25},{inj:0,cond:40,age:33},{inj:2,cond:20,age:22},{inj:0,cond:10,age:35},{inj:0,cond:30,age:20},{inj:0,cond:5,age:34},{inj:0,cond:50,age:24}];
+  Math.random=R(77);const copia=JSON.parse(JSON.stringify(lista));const out=ev('simInjuries')(copia,1);
+  return {punto:diffs.map(d=>({d,p:ev('simPointP')(d)})),partite:sim,vincere:[0.2,0.5,0.55,0.7].flatMap(p=>[7,11,15].map(n=>({p,n,v:ev('matchWinP')(p,n)}))),
+    infortuni:{lista,seme:77,esito:copia,fuori:out.length},probInf:[[100,1],[55,1],[40,0.5],[25,1],[10,2]].map(([c,i])=>({c,i,p:ev('simInjP')(c,i)}))};
+};
+CASI.progressione=()=>{
+  const R=ev('mulberry32'),rosa=ev('makeRoster')(62,'prog'),conSk=rosa.map((o,i)=>Object.assign({},o,{sk:i%4,spec:['reg','huck','sal','vel','gua','let',undefined][i%7],gen:i%2===0,age:17+i%8,s:Object.assign({},o.s)}));
+  const campi=conSk.map(o=>({n:o.n,r:o.r,age:o.age,sk:o.sk,spec:o.spec||null,potX:ev('potX')(o),potRange:ev('potRange')(o),cap:ev('KEYS').map(k=>ev('capX')(o,k)),
+    specRoom:o.spec?ev('specRoom')(o):0,specBonus:ev('specBonus')(o,['lan','sca','pre'])}));
+  const m={lan:[5,2],spa:[2,1],buc:[3,1],dif:4,sal:3,tuf:1,sca:6,vel:2,vis:3,res:40,pre:5,agi:2,mk:3,cut:4,rst:2,dec:3,g:1,a:2,pts:1};
+  const parti=ev('xpParts')(m),tot=ev('xpTotal')(m);
+  const crescite=conSk.slice(0,8).map((o,i)=>{Math.random=R(300+i);const x=JSON.parse(JSON.stringify(o));const cambi=ev('growBy')(x,ev('xpParts')(m),i%3===0?1:0.8);return {i,seme:300+i,cambi,dopo:x.s};});
+  const simp=conSk.slice(0,6).map((o,i)=>{Math.random=R(500+i);return {i,seme:500+i,parti:ev('simParts')(o,i%2?undefined:0.5)};});
+  const sorprese=Array.from({length:60},(_,i)=>{const o={gen:true,age:18+i%5,full:'Giovane '+i,name:'G'+i,tl:70+i%9,tf:68+i%7,tv:66+i%5,tal:68,s:{lan:60,buc:58,spa:55,dif:60,sal:62,sca:64,tuf:58,vel:63,vis:61,res:60,pre:57,agi:59}};ev('potSurprise')(o);return {i,age:18+i%5,full:'Giovane '+i,tl:70+i%9,tf:68+i%7,tv:66+i%5,dopo:{tl:o.tl,tf:o.tf,tv:o.tv,tal:o.tal,pvx:o.pvx===undefined?null:o.pvx}};});
+  return {rosa:conSk.map(o=>({n:o.n,r:o.r,age:o.age,sk:o.sk,spec:o.spec||null,gen:o.gen,tl:o.tl,tf:o.tf,tv:o.tv,s:o.s,dev:o.dev||1})),campi,m,parti,tot,crescite,simp,sorprese,
+    scale:[17,19,20,22,23,25,26,29,30,32,33,36].map(a=>({a,gl:ev('growLeft')(a),am:ev('ageMul')(a)})),lvlf:[50,69,70,79,80,87,88,93,94,99].map(v=>({v,f:ev('lvlF')(v)}))};
+};
 const verifica=process.argv.includes('--verifica');
 const ver=versionePwa();let diversi=0;
 for(const [nome,f] of Object.entries(CASI)){

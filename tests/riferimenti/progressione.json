@@ -1,0 +1,2136 @@
+{
+ "origine": {
+  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
+  "generato_da": "tools/parita/genera.js",
+  "nota": "non modificare a mano: si rigenera"
+ },
+ "dati": {
+  "rosa": [
+   {
+    "n": "Valerio",
+    "r": "H",
+    "age": 17,
+    "sk": 0,
+    "spec": "reg",
+    "gen": true,
+    "tl": 82,
+    "tf": 77,
+    "tv": 82,
+    "s": {
+     "lan": 69,
+     "buc": 66,
+     "spa": 71,
+     "dif": 51,
+     "sal": 53,
+     "sca": 59,
+     "tuf": 50,
+     "vel": 54,
+     "vis": 64,
+     "res": 56,
+     "pre": 49,
+     "agi": 54
+    },
+    "dev": 1
+   },
+   {
+    "n": "Elia",
+    "r": "H",
+    "age": 18,
+    "sk": 1,
+    "spec": "huck",
+    "gen": false,
+    "tl": 78,
+    "tf": 80,
+    "tv": 77,
+    "s": {
+     "lan": 69,
+     "buc": 65,
+     "spa": 71,
+     "dif": 54,
+     "sal": 47,
+     "sca": 52,
+     "tuf": 55,
+     "vel": 47,
+     "vis": 62,
+     "res": 45,
+     "pre": 48,
+     "agi": 56
+    },
+    "dev": 1
+   },
+   {
+    "n": "Giulio",
+    "r": "H",
+    "age": 19,
+    "sk": 2,
+    "spec": "sal",
+    "gen": true,
+    "tl": 79,
+    "tf": 77,
+    "tv": 74,
+    "s": {
+     "lan": 69,
+     "buc": 70,
+     "spa": 74,
+     "dif": 59,
+     "sal": 51,
+     "sca": 54,
+     "tuf": 59,
+     "vel": 58,
+     "vis": 67,
+     "res": 52,
+     "pre": 58,
+     "agi": 52
+    },
+    "dev": 1
+   },
+   {
+    "n": "Daniele",
+    "r": "H",
+    "age": 20,
+    "sk": 3,
+    "spec": "vel",
+    "gen": false,
+    "tl": 81,
+    "tf": 75,
+    "tv": 81,
+    "s": {
+     "lan": 69,
+     "buc": 71,
+     "spa": 69,
+     "dif": 48,
+     "sal": 54,
+     "sca": 50,
+     "tuf": 58,
+     "vel": 54,
+     "vis": 67,
+     "res": 55,
+     "pre": 58,
+     "agi": 58
+    },
+    "dev": 1
+   },
+   {
+    "n": "Simone",
+    "r": "H",
+    "age": 21,
+    "sk": 0,
+    "spec": "gua",
+    "gen": true,
+    "tl": 78,
+    "tf": 73,
+    "tv": 76,
+    "s": {
+     "lan": 58,
+     "buc": 63,
+     "spa": 66,
+     "dif": 50,
+     "sal": 53,
+     "sca": 46,
+     "tuf": 51,
+     "vel": 44,
+     "vis": 64,
+     "res": 50,
+     "pre": 48,
+     "agi": 43
+    },
+    "dev": 1
+   },
+   {
+    "n": "Diego",
+    "r": "H",
+    "age": 22,
+    "sk": 1,
+    "spec": "let",
+    "gen": false,
+    "tl": 80,
+    "tf": 78,
+    "tv": 75,
+    "s": {
+     "lan": 74,
+     "buc": 66,
+     "spa": 72,
+     "dif": 53,
+     "sal": 52,
+     "sca": 56,
+     "tuf": 51,
+     "vel": 55,
+     "vis": 70,
+     "res": 58,
+     "pre": 56,
+     "agi": 54
+    },
+    "dev": 1
+   },
+   {
+    "n": "Alberto",
+    "r": "C",
+    "age": 23,
+    "sk": 2,
+    "spec": null,
+    "gen": true,
+    "tl": 74,
+    "tf": 76,
+    "tv": 78,
+    "s": {
+     "lan": 48,
+     "buc": 54,
+     "spa": 56,
+     "dif": 66,
+     "sal": 68,
+     "sca": 67,
+     "tuf": 62,
+     "vel": 65,
+     "vis": 53,
+     "res": 67,
+     "pre": 71,
+     "agi": 73
+    },
+    "dev": 1
+   },
+   {
+    "n": "Michele",
+    "r": "C",
+    "age": 24,
+    "sk": 3,
+    "spec": "reg",
+    "gen": false,
+    "tl": 77,
+    "tf": 80,
+    "tv": 78,
+    "s": {
+     "lan": 57,
+     "buc": 55,
+     "spa": 50,
+     "dif": 65,
+     "sal": 73,
+     "sca": 64,
+     "tuf": 69,
+     "vel": 73,
+     "vis": 59,
+     "res": 68,
+     "pre": 67,
+     "agi": 73
+    },
+    "dev": 1
+   },
+   {
+    "n": "Leonardo",
+    "r": "C",
+    "age": 17,
+    "sk": 0,
+    "spec": "huck",
+    "gen": true,
+    "tl": 79,
+    "tf": 82,
+    "tv": 76,
+    "s": {
+     "lan": 54,
+     "buc": 48,
+     "spa": 52,
+     "dif": 73,
+     "sal": 67,
+     "sca": 70,
+     "tuf": 62,
+     "vel": 70,
+     "vis": 52,
+     "res": 67,
+     "pre": 73,
+     "agi": 62
+    },
+    "dev": 1
+   },
+   {
+    "n": "Paolo",
+    "r": "C",
+    "age": 18,
+    "sk": 1,
+    "spec": "sal",
+    "gen": false,
+    "tl": 75,
+    "tf": 82,
+    "tv": 77,
+    "s": {
+     "lan": 41,
+     "buc": 47,
+     "spa": 49,
+     "dif": 56,
+     "sal": 58,
+     "sca": 60,
+     "tuf": 60,
+     "vel": 67,
+     "vis": 55,
+     "res": 64,
+     "pre": 61,
+     "agi": 59
+    },
+    "dev": 1
+   },
+   {
+    "n": "Giacomo",
+    "r": "C",
+    "age": 19,
+    "sk": 2,
+    "spec": "vel",
+    "gen": true,
+    "tl": 77,
+    "tf": 77,
+    "tv": 80,
+    "s": {
+     "lan": 51,
+     "buc": 49,
+     "spa": 47,
+     "dif": 71,
+     "sal": 68,
+     "sca": 63,
+     "tuf": 71,
+     "vel": 70,
+     "vis": 57,
+     "res": 72,
+     "pre": 73,
+     "agi": 62
+    },
+    "dev": 1
+   },
+   {
+    "n": "Antonio",
+    "r": "C",
+    "age": 20,
+    "sk": 3,
+    "spec": "gua",
+    "gen": false,
+    "tl": 76,
+    "tf": 73,
+    "tv": 74,
+    "s": {
+     "lan": 47,
+     "buc": 55,
+     "spa": 48,
+     "dif": 63,
+     "sal": 68,
+     "sca": 69,
+     "tuf": 62,
+     "vel": 71,
+     "vis": 56,
+     "res": 71,
+     "pre": 71,
+     "agi": 64
+    },
+    "dev": 1
+   },
+   {
+    "n": "Tommaso",
+    "r": "C",
+    "age": 21,
+    "sk": 0,
+    "spec": "let",
+    "gen": true,
+    "tl": 78,
+    "tf": 80,
+    "tv": 81,
+    "s": {
+     "lan": 56,
+     "buc": 46,
+     "spa": 47,
+     "dif": 62,
+     "sal": 66,
+     "sca": 66,
+     "tuf": 64,
+     "vel": 71,
+     "vis": 62,
+     "res": 72,
+     "pre": 65,
+     "agi": 69
+    },
+    "dev": 1
+   },
+   {
+    "n": "Jacopo",
+    "r": "C",
+    "age": 22,
+    "sk": 1,
+    "spec": null,
+    "gen": false,
+    "tl": 79,
+    "tf": 77,
+    "tv": 76,
+    "s": {
+     "lan": 52,
+     "buc": 51,
+     "spa": 48,
+     "dif": 71,
+     "sal": 70,
+     "sca": 68,
+     "tuf": 65,
+     "vel": 64,
+     "vis": 61,
+     "res": 67,
+     "pre": 64,
+     "agi": 70
+    },
+    "dev": 1
+   }
+  ],
+  "campi": [
+   {
+    "n": "Valerio",
+    "r": "H",
+    "age": 17,
+    "sk": 0,
+    "spec": "reg",
+    "potX": "f:4054447ae147ae15",
+    "potRange": [
+     70,
+     88
+    ],
+    "cap": [
+     84,
+     85,
+     81,
+     79,
+     77,
+     79,
+     77,
+     74,
+     84,
+     80,
+     80,
+     77
+    ],
+    "specRoom": 1,
+    "specBonus": "f:3fd3333333333333"
+   },
+   {
+    "n": "Elia",
+    "r": "H",
+    "age": 18,
+    "sk": 1,
+    "spec": "huck",
+    "potX": "f:4053fae147ae147a",
+    "potRange": [
+     75,
+     85
+    ],
+    "cap": [
+     76,
+     77,
+     80,
+     78,
+     83,
+     78,
+     83,
+     80,
+     75,
+     79,
+     79,
+     83
+    ],
+    "specRoom": "f:3fe1f92c5f92c5fa",
+    "specBonus": "f:3fc5916872b020c5"
+   },
+   {
+    "n": "Giulio",
+    "r": "H",
+    "age": 19,
+    "sk": 2,
+    "spec": "sal",
+    "potX": 77,
+    "potRange": [
+     73,
+     79
+    ],
+    "cap": [
+     78,
+     79,
+     82,
+     76,
+     74,
+     76,
+     74,
+     78,
+     73,
+     77,
+     77,
+     74
+    ],
+    "specRoom": 1,
+    "specBonus": "f:3fd3333333333333"
+   },
+   {
+    "n": "Daniele",
+    "r": "H",
+    "age": 20,
+    "sk": 3,
+    "spec": "vel",
+    "potX": "f:40532d70a3d70a3d",
+    "potRange": [
+     77,
+     77
+    ],
+    "cap": [
+     78,
+     79,
+     82,
+     72,
+     77,
+     72,
+     77,
+     74,
+     78,
+     73,
+     73,
+     77
+    ],
+    "specRoom": 1,
+    "specBonus": "f:3fd3333333333333"
+   },
+   {
+    "n": "Simone",
+    "r": "H",
+    "age": 21,
+    "sk": 0,
+    "spec": "gua",
+    "potX": "f:4051f1374bc6a7ef",
+    "potRange": [
+     67,
+     85
+    ],
+    "cap": [
+     75,
+     81,
+     78,
+     70,
+     72,
+     70,
+     72,
+     75,
+     73,
+     76,
+     76,
+     72
+    ],
+    "specRoom": "f:3feb333333333333",
+    "specBonus": 0
+   },
+   {
+    "n": "Diego",
+    "r": "H",
+    "age": 22,
+    "sk": 1,
+    "spec": "let",
+    "potX": "f:4053666e978d4fdf",
+    "potRange": [
+     75,
+     85
+    ],
+    "cap": [
+     83,
+     82,
+     79,
+     81,
+     76,
+     81,
+     76,
+     79,
+     78,
+     80,
+     80,
+     76
+    ],
+    "specRoom": "f:3fe420c49ba5e354",
+    "specBonus": "f:3fc827525460aa65"
+   },
+   {
+    "n": "Alberto",
+    "r": "C",
+    "age": 23,
+    "sk": 2,
+    "spec": null,
+    "potX": "f:405280d4fdf3b647",
+    "potRange": [
+     72,
+     78
+    ],
+    "cap": [
+     71,
+     77,
+     74,
+     73,
+     75,
+     73,
+     75,
+     78,
+     75,
+     79,
+     79,
+     75
+    ],
+    "specRoom": 0,
+    "specBonus": 0
+   },
+   {
+    "n": "Michele",
+    "r": "C",
+    "age": 24,
+    "sk": 3,
+    "spec": "reg",
+    "potX": "f:40532645a1cac083",
+    "potRange": [
+     77,
+     77
+    ],
+    "cap": [
+     80,
+     74,
+     77,
+     83,
+     81,
+     83,
+     81,
+     78,
+     81,
+     77,
+     77,
+     81
+    ],
+    "specRoom": "f:3fe4cccccccccccd",
+    "specBonus": "f:3fc8f5c28f5c28f6"
+   },
+   {
+    "n": "Leonardo",
+    "r": "C",
+    "age": 17,
+    "sk": 0,
+    "spec": "huck",
+    "potX": "f:4054bae147ae147b",
+    "potRange": [
+     71,
+     89
+    ],
+    "cap": [
+     82,
+     76,
+     79,
+     85,
+     83,
+     85,
+     83,
+     80,
+     79,
+     79,
+     79,
+     83
+    ],
+    "specRoom": 1,
+    "specBonus": "f:3fd3333333333333"
+   },
+   {
+    "n": "Paolo",
+    "r": "C",
+    "age": 18,
+    "sk": 1,
+    "spec": "sal",
+    "potX": "f:4054347ae147ae16",
+    "potRange": [
+     74,
+     84
+    ],
+    "cap": [
+     72,
+     73,
+     76,
+     79,
+     84,
+     79,
+     84,
+     81,
+     74,
+     80,
+     80,
+     84
+    ],
+    "specRoom": 1,
+    "specBonus": "f:3fd3333333333333"
+   },
+   {
+    "n": "Giacomo",
+    "r": "C",
+    "age": 19,
+    "sk": 2,
+    "spec": "vel",
+    "potX": "f:405347ae147ae148",
+    "potRange": [
+     75,
+     81
+    ],
+    "cap": [
+     79,
+     78,
+     75,
+     79,
+     74,
+     79,
+     74,
+     77,
+     82,
+     78,
+     78,
+     74
+    ],
+    "specRoom": "f:3fe9d0369d0369d0",
+    "specBonus": "f:3fcef9db22d0e560"
+   },
+   {
+    "n": "Antonio",
+    "r": "C",
+    "age": 20,
+    "sk": 3,
+    "spec": "gua",
+    "potX": "f:405215c28f5c28f6",
+    "potRange": [
+     72,
+     72
+    ],
+    "cap": [
+     73,
+     74,
+     77,
+     70,
+     75,
+     70,
+     75,
+     72,
+     71,
+     71,
+     71,
+     75
+    ],
+    "specRoom": "f:3fe0e38e38e38e39",
+    "specBonus": 0
+   },
+   {
+    "n": "Tommaso",
+    "r": "C",
+    "age": 21,
+    "sk": 0,
+    "spec": "let",
+    "potX": "f:405350dd2f1a9fbe",
+    "potRange": [
+     66,
+     80
+    ],
+    "cap": [
+     75,
+     81,
+     78,
+     77,
+     79,
+     77,
+     79,
+     82,
+     78,
+     83,
+     83,
+     79
+    ],
+    "specRoom": "f:3feb333333333333",
+    "specBonus": "f:3fd051eb851eb852"
+   },
+   {
+    "n": "Jacopo",
+    "r": "C",
+    "age": 22,
+    "sk": 1,
+    "spec": null,
+    "potX": "f:4052f374bc6a7efa",
+    "potRange": [
+     70,
+     80
+    ],
+    "cap": [
+     81,
+     80,
+     77,
+     79,
+     74,
+     79,
+     74,
+     77,
+     78,
+     78,
+     78,
+     74
+    ],
+    "specRoom": 0,
+    "specBonus": 0
+   }
+  ],
+  "m": {
+   "lan": [
+    5,
+    2
+   ],
+   "spa": [
+    2,
+    1
+   ],
+   "buc": [
+    3,
+    1
+   ],
+   "dif": 4,
+   "sal": 3,
+   "tuf": 1,
+   "sca": 6,
+   "vel": 2,
+   "vis": 3,
+   "res": 40,
+   "pre": 5,
+   "agi": 2,
+   "mk": 3,
+   "cut": 4,
+   "rst": 2,
+   "dec": 3,
+   "g": 1,
+   "a": 2,
+   "pts": 1
+  },
+  "parti": {
+   "lan": "f:4016cccccccccccd",
+   "spa": "f:4012cccccccccccd",
+   "buc": "f:401399999999999a",
+   "dif": "f:4024cccccccccccd",
+   "sal": "f:400599999999999a",
+   "tuf": "f:400199999999999a",
+   "sca": "f:400599999999999a",
+   "vel": "f:3ffccccccccccccd",
+   "vis": "f:400f333333333334",
+   "pre": 6,
+   "mk": "f:4010cccccccccccc",
+   "cut": "f:400999999999999a",
+   "rst": "f:400999999999999a",
+   "res": 2
+  },
+  "tot": "f:404cccccccccccce",
+  "crescite": [
+   {
+    "i": 0,
+    "seme": 300,
+    "cambi": [
+     {
+      "k": "lan",
+      "from": 69,
+      "to": 70
+     },
+     {
+      "k": "sca",
+      "from": 59,
+      "to": 60
+     }
+    ],
+    "dopo": {
+     "lan": 70,
+     "buc": 66,
+     "spa": 71,
+     "dif": 51,
+     "sal": 53,
+     "sca": 60,
+     "tuf": 50,
+     "vel": 54,
+     "vis": 64,
+     "res": 56,
+     "pre": 49,
+     "agi": 54
+    }
+   },
+   {
+    "i": 1,
+    "seme": 301,
+    "cambi": [
+     {
+      "k": "dif",
+      "from": 54,
+      "to": 55
+     },
+     {
+      "k": "res",
+      "from": 45,
+      "to": 46
+     }
+    ],
+    "dopo": {
+     "lan": 69,
+     "buc": 65,
+     "spa": 71,
+     "dif": 55,
+     "sal": 47,
+     "sca": 52,
+     "tuf": 55,
+     "vel": 47,
+     "vis": 62,
+     "res": 46,
+     "pre": 48,
+     "agi": 56
+    }
+   },
+   {
+    "i": 2,
+    "seme": 302,
+    "cambi": [
+     {
+      "k": "res",
+      "from": 52,
+      "to": 53
+     }
+    ],
+    "dopo": {
+     "lan": 69,
+     "buc": 70,
+     "spa": 74,
+     "dif": 59,
+     "sal": 51,
+     "sca": 54,
+     "tuf": 59,
+     "vel": 58,
+     "vis": 67,
+     "res": 53,
+     "pre": 58,
+     "agi": 52
+    }
+   },
+   {
+    "i": 3,
+    "seme": 303,
+    "cambi": [
+     {
+      "k": "vis",
+      "from": 67,
+      "to": 68
+     }
+    ],
+    "dopo": {
+     "lan": 69,
+     "buc": 71,
+     "spa": 69,
+     "dif": 48,
+     "sal": 54,
+     "sca": 50,
+     "tuf": 58,
+     "vel": 54,
+     "vis": 68,
+     "res": 55,
+     "pre": 58,
+     "agi": 58
+    }
+   },
+   {
+    "i": 4,
+    "seme": 304,
+    "cambi": [
+     {
+      "k": "dif",
+      "from": 50,
+      "to": 51
+     }
+    ],
+    "dopo": {
+     "lan": 58,
+     "buc": 63,
+     "spa": 66,
+     "dif": 51,
+     "sal": 53,
+     "sca": 46,
+     "tuf": 51,
+     "vel": 44,
+     "vis": 64,
+     "res": 50,
+     "pre": 48,
+     "agi": 43
+    }
+   },
+   {
+    "i": 5,
+    "seme": 305,
+    "cambi": [
+     {
+      "k": "dif",
+      "from": 53,
+      "to": 54
+     }
+    ],
+    "dopo": {
+     "lan": 74,
+     "buc": 66,
+     "spa": 72,
+     "dif": 54,
+     "sal": 52,
+     "sca": 56,
+     "tuf": 51,
+     "vel": 55,
+     "vis": 70,
+     "res": 58,
+     "pre": 56,
+     "agi": 54
+    }
+   },
+   {
+    "i": 6,
+    "seme": 306,
+    "cambi": [
+     {
+      "k": "lan",
+      "from": 48,
+      "to": 49
+     },
+     {
+      "k": "spa",
+      "from": 56,
+      "to": 57
+     }
+    ],
+    "dopo": {
+     "lan": 49,
+     "buc": 54,
+     "spa": 57,
+     "dif": 66,
+     "sal": 68,
+     "sca": 67,
+     "tuf": 62,
+     "vel": 65,
+     "vis": 53,
+     "res": 67,
+     "pre": 71,
+     "agi": 73
+    }
+   },
+   {
+    "i": 7,
+    "seme": 307,
+    "cambi": [
+     {
+      "k": "pre",
+      "from": 67,
+      "to": 68
+     },
+     {
+      "k": "dif",
+      "from": 65,
+      "to": 66
+     }
+    ],
+    "dopo": {
+     "lan": 57,
+     "buc": 55,
+     "spa": 50,
+     "dif": 66,
+     "sal": 73,
+     "sca": 64,
+     "tuf": 69,
+     "vel": 73,
+     "vis": 59,
+     "res": 68,
+     "pre": 68,
+     "agi": 73
+    }
+   }
+  ],
+  "simp": [
+   {
+    "i": 0,
+    "seme": 500,
+    "parti": {
+     "lan": "f:40141bade2a2e6af",
+     "buc": "f:3fe9bd07887e97eb",
+     "spa": "f:3ff01624b54f1ef3",
+     "vis": "f:3ff128afb0546547",
+     "rst": "f:3fe9bd07887e97eb",
+     "sca": "f:3fe9bd07887e97eb",
+     "mk": "f:3fe572db9c697e99",
+     "cut": "f:3fe572db9c697e99",
+     "res": "f:3ff572db9c697e99"
+    }
+   },
+   {
+    "i": 1,
+    "seme": 501,
+    "parti": {
+     "lan": "f:402ff2cb17380004",
+     "buc": "f:4004726d7f800002",
+     "spa": "f:40098f08df600003",
+     "vis": "f:400b433caa000004",
+     "rst": "f:4004726d7f800002",
+     "sca": "f:4004726d7f800002",
+     "mk": "f:40010a05ea400002",
+     "cut": "f:40010a05ea400002",
+     "res": "f:40110a05ea400002"
+    }
+   },
+   {
+    "i": 2,
+    "seme": 502,
+    "parti": {
+     "lan": "f:40160068ef22b9ad",
+     "buc": "f:3fec297c135fa5fb",
+     "spa": "f:3ff199ed8c1bc7bd",
+     "vis": "f:3ff2c652b7951953",
+     "rst": "f:3fec297c135fa5fb",
+     "sca": "f:3fec297c135fa5fb",
+     "mk": "f:3fe777e7657a5fa7",
+     "cut": "f:3fe777e7657a5fa7",
+     "res": "f:3ff777e7657a5fa7"
+    }
+   },
+   {
+    "i": 3,
+    "seme": 503,
+    "parti": {
+     "lan": "f:4023988277b89d8b",
+     "buc": "f:3ff91521e0ec4ec6",
+     "spa": "f:3fff5a6a59276278",
+     "vis": "f:4000b8c1409d89da",
+     "rst": "f:3ff91521e0ec4ec6",
+     "sca": "f:3ff91521e0ec4ec6",
+     "mk": "f:3ff4e6f190c4ec50",
+     "cut": "f:3ff4e6f190c4ec50",
+     "res": "f:4004e6f190c4ec50"
+    }
+   },
+   {
+    "i": 4,
+    "seme": 504,
+    "parti": {
+     "lan": "f:4020e6b1002313b2",
+     "buc": "f:3ff5a22a3d9d89da",
+     "spa": "f:3ffb0ab4cd04ec50",
+     "vis": "f:3ffcd83852276278",
+     "rst": "f:3ff5a22a3d9d89da",
+     "sca": "f:3ff5a22a3d9d89da",
+     "mk": "f:3ff2072333589d8b",
+     "cut": "f:3ff2072333589d8b",
+     "res": "f:4002072333589d8b"
+    }
+   },
+   {
+    "i": 5,
+    "seme": 505,
+    "parti": {
+     "lan": "f:401f4f35385ab9ae",
+     "buc": "f:3ff409bba92fd2fe",
+     "spa": "f:3ff90c2a937bc7be",
+     "vis": "f:3ffab7a4e1951954",
+     "rst": "f:3ff409bba92fd2fe",
+     "sca": "f:3ff409bba92fd2fe",
+     "mk": "f:3ff0b2c70cfd2fd4",
+     "cut": "f:3ff0b2c70cfd2fd4",
+     "res": "f:4000b2c70cfd2fd4"
+    }
+   }
+  ],
+  "sorprese": [
+   {
+    "i": 0,
+    "age": 18,
+    "full": "Giovane 0",
+    "tl": 70,
+    "tf": 68,
+    "tv": 66,
+    "dopo": {
+     "tl": 65,
+     "tf": 67,
+     "tv": 64,
+     "tal": 65,
+     "pvx": -5
+    }
+   },
+   {
+    "i": 1,
+    "age": 19,
+    "full": "Giovane 1",
+    "tl": 71,
+    "tf": 69,
+    "tv": 67,
+    "dopo": {
+     "tl": 71,
+     "tf": 69,
+     "tv": 67,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 2,
+    "age": 20,
+    "full": "Giovane 2",
+    "tl": 72,
+    "tf": 70,
+    "tv": 68,
+    "dopo": {
+     "tl": 72,
+     "tf": 70,
+     "tv": 68,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 3,
+    "age": 21,
+    "full": "Giovane 3",
+    "tl": 73,
+    "tf": 71,
+    "tv": 69,
+    "dopo": {
+     "tl": 73,
+     "tf": 71,
+     "tv": 69,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 4,
+    "age": 22,
+    "full": "Giovane 4",
+    "tl": 74,
+    "tf": 72,
+    "tv": 70,
+    "dopo": {
+     "tl": 74,
+     "tf": 72,
+     "tv": 70,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 5,
+    "age": 18,
+    "full": "Giovane 5",
+    "tl": 75,
+    "tf": 73,
+    "tv": 66,
+    "dopo": {
+     "tl": 70,
+     "tf": 68,
+     "tv": 64,
+     "tal": 67,
+     "pvx": -5
+    }
+   },
+   {
+    "i": 6,
+    "age": 19,
+    "full": "Giovane 6",
+    "tl": 76,
+    "tf": 74,
+    "tv": 67,
+    "dopo": {
+     "tl": 76,
+     "tf": 74,
+     "tv": 67,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 7,
+    "age": 20,
+    "full": "Giovane 7",
+    "tl": 77,
+    "tf": 68,
+    "tv": 68,
+    "dopo": {
+     "tl": 77,
+     "tf": 68,
+     "tv": 68,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 8,
+    "age": 21,
+    "full": "Giovane 8",
+    "tl": 78,
+    "tf": 69,
+    "tv": 69,
+    "dopo": {
+     "tl": 78,
+     "tf": 69,
+     "tv": 69,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 9,
+    "age": 22,
+    "full": "Giovane 9",
+    "tl": 70,
+    "tf": 70,
+    "tv": 70,
+    "dopo": {
+     "tl": 70,
+     "tf": 70,
+     "tv": 70,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 10,
+    "age": 18,
+    "full": "Giovane 10",
+    "tl": 71,
+    "tf": 71,
+    "tv": 66,
+    "dopo": {
+     "tl": 71,
+     "tf": 71,
+     "tv": 66,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 11,
+    "age": 19,
+    "full": "Giovane 11",
+    "tl": 72,
+    "tf": 72,
+    "tv": 67,
+    "dopo": {
+     "tl": 72,
+     "tf": 72,
+     "tv": 67,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 12,
+    "age": 20,
+    "full": "Giovane 12",
+    "tl": 73,
+    "tf": 73,
+    "tv": 68,
+    "dopo": {
+     "tl": 73,
+     "tf": 73,
+     "tv": 68,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 13,
+    "age": 21,
+    "full": "Giovane 13",
+    "tl": 74,
+    "tf": 74,
+    "tv": 69,
+    "dopo": {
+     "tl": 74,
+     "tf": 74,
+     "tv": 69,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 14,
+    "age": 22,
+    "full": "Giovane 14",
+    "tl": 75,
+    "tf": 68,
+    "tv": 70,
+    "dopo": {
+     "tl": 75,
+     "tf": 68,
+     "tv": 70,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 15,
+    "age": 18,
+    "full": "Giovane 15",
+    "tl": 76,
+    "tf": 69,
+    "tv": 66,
+    "dopo": {
+     "tl": 76,
+     "tf": 69,
+     "tv": 66,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 16,
+    "age": 19,
+    "full": "Giovane 16",
+    "tl": 77,
+    "tf": 70,
+    "tv": 67,
+    "dopo": {
+     "tl": 77,
+     "tf": 70,
+     "tv": 67,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 17,
+    "age": 20,
+    "full": "Giovane 17",
+    "tl": 78,
+    "tf": 71,
+    "tv": 68,
+    "dopo": {
+     "tl": 78,
+     "tf": 71,
+     "tv": 68,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 18,
+    "age": 21,
+    "full": "Giovane 18",
+    "tl": 70,
+    "tf": 72,
+    "tv": 69,
+    "dopo": {
+     "tl": 70,
+     "tf": 72,
+     "tv": 69,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 19,
+    "age": 22,
+    "full": "Giovane 19",
+    "tl": 71,
+    "tf": 73,
+    "tv": 70,
+    "dopo": {
+     "tl": 71,
+     "tf": 73,
+     "tv": 70,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 20,
+    "age": 18,
+    "full": "Giovane 20",
+    "tl": 72,
+    "tf": 74,
+    "tv": 66,
+    "dopo": {
+     "tl": 72,
+     "tf": 74,
+     "tv": 66,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 21,
+    "age": 19,
+    "full": "Giovane 21",
+    "tl": 73,
+    "tf": 68,
+    "tv": 67,
+    "dopo": {
+     "tl": 73,
+     "tf": 68,
+     "tv": 67,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 22,
+    "age": 20,
+    "full": "Giovane 22",
+    "tl": 74,
+    "tf": 69,
+    "tv": 68,
+    "dopo": {
+     "tl": 74,
+     "tf": 69,
+     "tv": 68,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 23,
+    "age": 21,
+    "full": "Giovane 23",
+    "tl": 75,
+    "tf": 70,
+    "tv": 69,
+    "dopo": {
+     "tl": 75,
+     "tf": 70,
+     "tv": 69,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 24,
+    "age": 22,
+    "full": "Giovane 24",
+    "tl": 76,
+    "tf": 71,
+    "tv": 70,
+    "dopo": {
+     "tl": 76,
+     "tf": 71,
+     "tv": 70,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 25,
+    "age": 18,
+    "full": "Giovane 25",
+    "tl": 77,
+    "tf": 72,
+    "tv": 66,
+    "dopo": {
+     "tl": 77,
+     "tf": 72,
+     "tv": 66,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 26,
+    "age": 19,
+    "full": "Giovane 26",
+    "tl": 78,
+    "tf": 73,
+    "tv": 67,
+    "dopo": {
+     "tl": 78,
+     "tf": 73,
+     "tv": 67,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 27,
+    "age": 20,
+    "full": "Giovane 27",
+    "tl": 70,
+    "tf": 74,
+    "tv": 68,
+    "dopo": {
+     "tl": 70,
+     "tf": 74,
+     "tv": 68,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 28,
+    "age": 21,
+    "full": "Giovane 28",
+    "tl": 71,
+    "tf": 68,
+    "tv": 69,
+    "dopo": {
+     "tl": 71,
+     "tf": 68,
+     "tv": 69,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 29,
+    "age": 22,
+    "full": "Giovane 29",
+    "tl": 72,
+    "tf": 69,
+    "tv": 70,
+    "dopo": {
+     "tl": 72,
+     "tf": 69,
+     "tv": 70,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 30,
+    "age": 18,
+    "full": "Giovane 30",
+    "tl": 73,
+    "tf": 70,
+    "tv": 66,
+    "dopo": {
+     "tl": 73,
+     "tf": 70,
+     "tv": 66,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 31,
+    "age": 19,
+    "full": "Giovane 31",
+    "tl": 74,
+    "tf": 71,
+    "tv": 67,
+    "dopo": {
+     "tl": 74,
+     "tf": 71,
+     "tv": 67,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 32,
+    "age": 20,
+    "full": "Giovane 32",
+    "tl": 75,
+    "tf": 72,
+    "tv": 68,
+    "dopo": {
+     "tl": 75,
+     "tf": 72,
+     "tv": 68,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 33,
+    "age": 21,
+    "full": "Giovane 33",
+    "tl": 76,
+    "tf": 73,
+    "tv": 69,
+    "dopo": {
+     "tl": 76,
+     "tf": 73,
+     "tv": 69,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 34,
+    "age": 22,
+    "full": "Giovane 34",
+    "tl": 77,
+    "tf": 74,
+    "tv": 70,
+    "dopo": {
+     "tl": 77,
+     "tf": 74,
+     "tv": 70,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 35,
+    "age": 18,
+    "full": "Giovane 35",
+    "tl": 78,
+    "tf": 68,
+    "tv": 66,
+    "dopo": {
+     "tl": 78,
+     "tf": 68,
+     "tv": 66,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 36,
+    "age": 19,
+    "full": "Giovane 36",
+    "tl": 70,
+    "tf": 69,
+    "tv": 67,
+    "dopo": {
+     "tl": 70,
+     "tf": 69,
+     "tv": 67,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 37,
+    "age": 20,
+    "full": "Giovane 37",
+    "tl": 71,
+    "tf": 70,
+    "tv": 68,
+    "dopo": {
+     "tl": 71,
+     "tf": 70,
+     "tv": 68,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 38,
+    "age": 21,
+    "full": "Giovane 38",
+    "tl": 72,
+    "tf": 71,
+    "tv": 69,
+    "dopo": {
+     "tl": 72,
+     "tf": 71,
+     "tv": 69,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 39,
+    "age": 22,
+    "full": "Giovane 39",
+    "tl": 73,
+    "tf": 72,
+    "tv": 70,
+    "dopo": {
+     "tl": 73,
+     "tf": 72,
+     "tv": 70,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 40,
+    "age": 18,
+    "full": "Giovane 40",
+    "tl": 74,
+    "tf": 73,
+    "tv": 66,
+    "dopo": {
+     "tl": 74,
+     "tf": 73,
+     "tv": 66,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 41,
+    "age": 19,
+    "full": "Giovane 41",
+    "tl": 75,
+    "tf": 74,
+    "tv": 67,
+    "dopo": {
+     "tl": 75,
+     "tf": 74,
+     "tv": 67,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 42,
+    "age": 20,
+    "full": "Giovane 42",
+    "tl": 76,
+    "tf": 68,
+    "tv": 68,
+    "dopo": {
+     "tl": 76,
+     "tf": 68,
+     "tv": 68,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 43,
+    "age": 21,
+    "full": "Giovane 43",
+    "tl": 77,
+    "tf": 69,
+    "tv": 69,
+    "dopo": {
+     "tl": 77,
+     "tf": 69,
+     "tv": 69,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 44,
+    "age": 22,
+    "full": "Giovane 44",
+    "tl": 78,
+    "tf": 70,
+    "tv": 70,
+    "dopo": {
+     "tl": 78,
+     "tf": 70,
+     "tv": 70,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 45,
+    "age": 18,
+    "full": "Giovane 45",
+    "tl": 70,
+    "tf": 71,
+    "tv": 66,
+    "dopo": {
+     "tl": 70,
+     "tf": 71,
+     "tv": 66,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 46,
+    "age": 19,
+    "full": "Giovane 46",
+    "tl": 71,
+    "tf": 72,
+    "tv": 67,
+    "dopo": {
+     "tl": 71,
+     "tf": 72,
+     "tv": 67,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 47,
+    "age": 20,
+    "full": "Giovane 47",
+    "tl": 72,
+    "tf": 73,
+    "tv": 68,
+    "dopo": {
+     "tl": 72,
+     "tf": 73,
+     "tv": 68,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 48,
+    "age": 21,
+    "full": "Giovane 48",
+    "tl": 73,
+    "tf": 74,
+    "tv": 69,
+    "dopo": {
+     "tl": 73,
+     "tf": 74,
+     "tv": 69,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 49,
+    "age": 22,
+    "full": "Giovane 49",
+    "tl": 74,
+    "tf": 68,
+    "tv": 70,
+    "dopo": {
+     "tl": 74,
+     "tf": 68,
+     "tv": 70,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 50,
+    "age": 18,
+    "full": "Giovane 50",
+    "tl": 75,
+    "tf": 69,
+    "tv": 66,
+    "dopo": {
+     "tl": 75,
+     "tf": 69,
+     "tv": 66,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 51,
+    "age": 19,
+    "full": "Giovane 51",
+    "tl": 76,
+    "tf": 70,
+    "tv": 67,
+    "dopo": {
+     "tl": 76,
+     "tf": 70,
+     "tv": 67,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 52,
+    "age": 20,
+    "full": "Giovane 52",
+    "tl": 77,
+    "tf": 71,
+    "tv": 68,
+    "dopo": {
+     "tl": 77,
+     "tf": 71,
+     "tv": 68,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 53,
+    "age": 21,
+    "full": "Giovane 53",
+    "tl": 78,
+    "tf": 72,
+    "tv": 69,
+    "dopo": {
+     "tl": 78,
+     "tf": 72,
+     "tv": 69,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 54,
+    "age": 22,
+    "full": "Giovane 54",
+    "tl": 70,
+    "tf": 73,
+    "tv": 70,
+    "dopo": {
+     "tl": 70,
+     "tf": 73,
+     "tv": 70,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 55,
+    "age": 18,
+    "full": "Giovane 55",
+    "tl": 71,
+    "tf": 74,
+    "tv": 66,
+    "dopo": {
+     "tl": 71,
+     "tf": 74,
+     "tv": 66,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 56,
+    "age": 19,
+    "full": "Giovane 56",
+    "tl": 72,
+    "tf": 68,
+    "tv": 67,
+    "dopo": {
+     "tl": 72,
+     "tf": 68,
+     "tv": 67,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 57,
+    "age": 20,
+    "full": "Giovane 57",
+    "tl": 73,
+    "tf": 69,
+    "tv": 68,
+    "dopo": {
+     "tl": 73,
+     "tf": 69,
+     "tv": 68,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 58,
+    "age": 21,
+    "full": "Giovane 58",
+    "tl": 74,
+    "tf": 70,
+    "tv": 69,
+    "dopo": {
+     "tl": 74,
+     "tf": 70,
+     "tv": 69,
+     "tal": 68,
+     "pvx": null
+    }
+   },
+   {
+    "i": 59,
+    "age": 22,
+    "full": "Giovane 59",
+    "tl": 75,
+    "tf": 71,
+    "tv": 70,
+    "dopo": {
+     "tl": 75,
+     "tf": 71,
+     "tv": 70,
+     "tal": 68,
+     "pvx": null
+    }
+   }
+  ],
+  "scale": [
+   {
+    "a": 17,
+    "gl": 1,
+    "am": "f:3ff8000000000000"
+   },
+   {
+    "a": 19,
+    "gl": 1,
+    "am": "f:3ff8000000000000"
+   },
+   {
+    "a": 20,
+    "gl": 1,
+    "am": "f:3ff4000000000000"
+   },
+   {
+    "a": 22,
+    "gl": "f:3feb333333333333",
+    "am": "f:3ff4000000000000"
+   },
+   {
+    "a": 23,
+    "gl": "f:3feb333333333333",
+    "am": "f:3ff4000000000000"
+   },
+   {
+    "a": 25,
+    "gl": "f:3fe4cccccccccccd",
+    "am": 1
+   },
+   {
+    "a": 26,
+    "gl": "f:3fe4cccccccccccd",
+    "am": 1
+   },
+   {
+    "a": 29,
+    "gl": "f:3fd999999999999a",
+    "am": "f:3fe4cccccccccccd"
+   },
+   {
+    "a": 30,
+    "gl": "f:3fc999999999999a",
+    "am": "f:3fe4cccccccccccd"
+   },
+   {
+    "a": 32,
+    "gl": "f:3fc999999999999a",
+    "am": "f:3fd999999999999a"
+   },
+   {
+    "a": 33,
+    "gl": "f:3fb1eb851eb851ec",
+    "am": "f:3fd999999999999a"
+   },
+   {
+    "a": 36,
+    "gl": "f:3fb1eb851eb851ec",
+    "am": "f:3fcc28f5c28f5c29"
+   }
+  ],
+  "lvlf": [
+   {
+    "v": 50,
+    "f": 1
+   },
+   {
+    "v": 69,
+    "f": 1
+   },
+   {
+    "v": 70,
+    "f": "f:3fe70a3d70a3d70a"
+   },
+   {
+    "v": 79,
+    "f": "f:3fe70a3d70a3d70a"
+   },
+   {
+    "v": 80,
+    "f": "f:3fe0000000000000"
+   },
+   {
+    "v": 87,
+    "f": "f:3fe0000000000000"
+   },
+   {
+    "v": 88,
+    "f": "f:3fd3333333333333"
+   },
+   {
+    "v": 93,
+    "f": "f:3fd3333333333333"
+   },
+   {
+    "v": 94,
+    "f": "f:3fc999999999999a"
+   },
+   {
+    "v": 99,
+    "f": "f:3fc999999999999a"
+   }
+  ]
+ }
+}

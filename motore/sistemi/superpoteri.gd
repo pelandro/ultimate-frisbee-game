@@ -300,8 +300,9 @@ func hero_assign(lista: Array, keys: Variant = null) -> void:
 		if free.is_empty() or not ks.has(k):
 			return
 		var ord: Array = Js.ordina_stabile(free, func(a: GiocatoreSim, b: GiocatoreSim) -> float: return f.call(b) - f.call(a))   # (le lambda di GDScript non riassegnano le variabili catturate: si lavora sulla lista in place)
-		var p: GiocatoreSim = ord[0]
-		free.erase(p)
+		free.clear()
+		free.append_array(ord)   # come sort() di JavaScript, che riordina la lista stessa: i pareggi dei pick successivi partono da questo ordine
+		var p: GiocatoreSim = free.pop_front()
 		p.hero = k
 		if p.tratto == "poser":
 			p.tratto = null   # il Poser cambia p.s come il lupo: un eroe non lo ha

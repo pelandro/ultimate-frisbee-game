@@ -103,3 +103,27 @@ func opp_line(rec: int) -> void:
 	for i in mini(7, want.size()):
 		if not is_same(t[1][i].ro, want[i]):
 			load_opp(t[1][i], want[i], true)
+
+
+## PWA: twoLines(list). Le due linee di una rosa: i 7 migliori in attacco, i 7 migliori dei rimasti in difesa; chi manca viene preso dai migliori in difesa e gioca in entrambe (dbl).
+func two_lines(lista: Array) -> Dictionary:
+	var lo: Array = Potenza.best_seven(lista)
+	var rest: Array = []
+	for o in lista:
+		if not _in(lo, o):
+			rest.append(o)
+	var ld: Array = Potenza.best_seven(rest)
+	var dbl: Array = []
+	if ld.size() < 7:
+		var ord: Array = Js.ordina_stabile(lo, func(a: Dictionary, b: Dictionary) -> float: return Overall.rate(b["s"], "D") - Overall.rate(a["s"], "D"))
+		for o in ord:
+			if ld.size() >= 7:
+				break
+			ld.append(o)
+			dbl.append(o)
+	return {"lo": lo, "ld": ld, "dbl": dbl}
+
+
+## PWA: oppLinesSet(). Partita giocata: le linee dell'avversario per questa partita (le chiama l'avvio della partita di carriera, dopo applyRoster).
+func opp_lines_set() -> void:
+	s.opp["ln"] = two_lines(s.opp["list"]) if not (s.opp["list"] as Array).is_empty() else null

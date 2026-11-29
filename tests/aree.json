@@ -49,7 +49,11 @@
         "dati/",
         "tests/parita/test_formule.gd",
         "tests/riferimenti/formule.json",
-        "dati/json/italia.json"
+        "dati/json/italia.json",
+        "tests/parita/test_partite_simulate.gd",
+        "tests/riferimenti/partite_simulate.json",
+        "tests/parita/test_progressione.gd",
+        "tests/riferimenti/progressione.json"
       ],
       "collegate": []
     },
@@ -69,7 +73,11 @@
         "motore/sistemi/",
         "tests/stato_motore.gd",
         "tests/parita/test_motore_finestre.gd",
-        "tests/riferimenti/motore_finestre.json"
+        "tests/riferimenti/motore_finestre.json",
+        "tests/parita/test_schemi_dati.gd",
+        "tests/riferimenti/schemi_dati.json",
+        "tests/parita/test_motore_partite.gd",
+        "tests/riferimenti/motore_partite.json"
       ],
       "collegate": [
         "nucleo",

@@ -14,25 +14,25 @@ Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema 
 
 | ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
 |---|---|---|---|---|---|
-| MOT-01 | Campo 100×37 m, mete da 18 m, inversione dei lati, durata 7/11/15, intervallo, fine partita | `10-sim/01-nucleo`, `17-durata`, `10-punto-update` | `motore/campo.gd`, `durata.gd`, `flusso_punto.gd` | P2, P3 | Da implementare |
-| MOT-02 | 12 statistiche, Overall per ruolo (H/C/D), tratti | `10-sim/02-overall-tratti` | `motore/formule/overall.gd`, `tratti.gd` | P0 | Da implementare |
+| MOT-01 | Campo 100×37 m, mete da 18 m, inversione dei lati, durata 7/11/15, intervallo, fine partita | `10-sim/01-nucleo`, `17-durata`, `10-punto-update` | `motore/partita/campo.gd`, `motore/sistemi/durata.gd`, `punto.gd` | P2, P3 | Verificato con la versione originale |
+| MOT-02 | 12 statistiche, Overall per ruolo (H/C/D), tratti | `10-sim/02-overall-tratti` | `motore/formule/overall.gd`, `tratti.gd` | P0 | Verificato con la versione originale |
 | MOT-03 | Forma del giorno, condizione, fatica, infortuni, intesa, specializzazioni, pavimento del gioco di squadra | `10-sim/12-allenamenti-rose`, `11b`, `11c`, `28` | `motore/formule/` | P0 | Da implementare |
-| MOT-04 | Potenza di squadra e due linee (`rosterPower`, `DBL_PEN`, `COND_PEN`, `fatShare`, `autoLines`) | `10-sim/12-…`, `21-due-linee` | `motore/formule/potenza.gd`, `due_linee.gd` | P0 | Da implementare |
-| MOT-05 | Pull: qualità, vantaggio, brick, punto d'uscita, pull a tempo | `10-sim/09-ia-lanciatore-pull`, `20-ui/09-difesa-pull` | `motore/pull.gd`; barre in `interfaccia/hud/` | P1, P2, P5 | Da implementare |
-| MOT-06 | Possesso: stall, turnover, fuori campo, ripartenza, raccolta del disco | `10-sim/08-prese-duelli`, `10-punto-update` | `motore/prese_duelli.gd`, `flusso_punto.gd` | P2 | Da implementare |
-| MOT-07 | Lanci: tipi, traiettorie, gittata, precisione, marcatore, handblock, carica | `10-sim/07-lanci`, `07c`, `07d` | `motore/lanci.gd`, `gittata.gd` | P1, P2 | Da implementare |
-| MOT-08 | Intercetti lungo il volo, Callahan | `10-sim/07b-intercetti` | `motore/intercetti.gd` | P2 | Da implementare |
-| MOT-09 | Prese, duelli in aria (da fermo o in corsa), tuffi, meta in tuffo | `10-sim/08-prese-duelli` | `motore/prese_duelli.gd`, `tuffi.gd` | P2, P3 | Da implementare |
-| MOT-10 | IA in attacco: tagli in coppia, give-and-go, isolamenti, clear out, coordinazione, fiducia nella gittata | `10-sim/04`, `04b`, `07c` | `motore/ia_attacco.gd`, `ia_coordinazione.gd` | P2, P3 | Da implementare |
-| MOT-11 | IA di chi ha il disco (`aiPick`, `aiThrow`, `estimateThrow`) | `10-sim/09-ia-lanciatore-pull` | `motore/ia_lanciatore.gd` | P1, P3 | Da implementare |
-| MOT-12 | IA in difesa: marcature, marcatura sul pericolo, anticipi, aiuti, intercetti, zona, adattamento agli schemi (`SCH_FIT`, `G.rep`) | `10-sim/05-ia-difesa` | `motore/ia_difesa.gd` | P2, P3 | Da implementare |
-| MOT-13 | Schemi e playbook: verticale, orizzontale, weave, 1 in 3-4 con varianti, formazione dal centro | `10-sim/03`, `03b`, `03c` | `motore/playbook.gd`, `schemi/` | P2, P3 | Da implementare |
-| MOT-14 | Livelli di difficoltà e identità tattica (`DIFF_AI`, `DIFF_PLUS`, `oppBoost`) | `10-sim/09`, `10`, `12` | `motore/flusso_punto.gd`, `formule/generazione_rose.gd` | P0, P3 | Da implementare |
-| MOT-15 | Vento e meteo (pioggia, neve, sole) | `10-sim/15-vento` | `motore/vento_meteo.gd` | P1 | Da implementare |
-| MOT-16 | Timeout, match point e universe point, etichetta della situazione | `10-sim/18-timeout`, `20-ui/13-momenti` | `motore/timeout.gd`; `interfaccia/hud/` | P2 | Da implementare |
-| MOT-17 | Tratto Poser | `10-sim/24-poser` | `motore/poser.gd` | P2 | Da implementare |
-| MOT-18 | Superpoteri: 9 eroi, livelli, 13 combo, IA con gli eroi | `10-sim/27-superpoteri` | `motore/superpoteri.gd` | P2, P3 | Da implementare |
-| MOT-19 | Partite simulate e salto del possesso avversario | `10-sim/13-partite-simulate`, `10-punto-update` | `motore/partite_simulate.gd` | P3 | Da implementare |
+| MOT-04 | Potenza di squadra e due linee (`rosterPower`, `DBL_PEN`, `COND_PEN`, `fatShare`, `autoLines`) | `10-sim/12-…`, `21-due-linee` | `motore/formule/potenza.gd`, `motore/sistemi/rose_sim.gd` (`two_lines`) | P0 | Implementato |
+| MOT-05 | Pull: qualità, vantaggio, brick, punto d'uscita, pull a tempo | `10-sim/09-ia-lanciatore-pull`, `20-ui/09-difesa-pull` | `motore/sistemi/ia_lanciatore.gd` (`do_pull`, `ai_pull`); barre in `interfaccia/hud/` | P1, P2, P5 | Verificato con la versione originale (motore); barre da fare |
+| MOT-06 | Possesso: stall, turnover, fuori campo, ripartenza, raccolta del disco | `10-sim/08-prese-duelli`, `10-punto-update` | `motore/sistemi/prese.gd`, `punto.gd` | P2 | Verificato con la versione originale |
+| MOT-07 | Lanci: tipi, traiettorie, gittata, precisione, marcatore, handblock, carica | `10-sim/07-lanci`, `07c`, `07d` | `motore/sistemi/lanci.gd`, `gittata.gd`, `serie_atletica.gd` | P1, P2 | Verificato con la versione originale |
+| MOT-08 | Intercetti lungo il volo, Callahan | `10-sim/07b-intercetti` | `motore/sistemi/intercetti.gd` | P2 | Verificato con la versione originale |
+| MOT-09 | Prese, duelli in aria (da fermo o in corsa), tuffi, meta in tuffo | `10-sim/08-prese-duelli` | `motore/sistemi/prese.gd` (duelli, tuffi), `punto.gd` (tuffo a tempo) | P2, P3 | Verificato con la versione originale (la scena a tempo passa dal gancio `cine`: M5) |
+| MOT-10 | IA in attacco: tagli in coppia, give-and-go, isolamenti, clear out, coordinazione, fiducia nella gittata | `10-sim/04`, `04b`, `07c` | `motore/sistemi/ia_attacco.gd` | P2, P3 | Verificato con la versione originale |
+| MOT-11 | IA di chi ha il disco (`aiPick`, `aiThrow`, `estimateThrow`) | `10-sim/09-ia-lanciatore-pull` | `motore/sistemi/ia_lanciatore.gd` | P1, P3 | Verificato con la versione originale |
+| MOT-12 | IA in difesa: marcature, marcatura sul pericolo, anticipi, aiuti, intercetti, zona, adattamento agli schemi (`SCH_FIT`, `G.rep`) | `10-sim/05-ia-difesa` | `motore/sistemi/ia_difesa.gd` | P2, P3 | Verificato con la versione originale |
+| MOT-13 | Schemi e playbook: verticale, orizzontale, weave, 1 in 3-4 con varianti, formazione dal centro | `10-sim/03`, `03b`, `03c` | `motore/sistemi/playbook.gd`, `schieramento.gd`, `schemi_dati.gd` (generato) | P2, P3 | Verificato con la versione originale |
+| MOT-14 | Livelli di difficoltà e identità tattica (`DIFF_AI`, `DIFF_PLUS`, `oppBoost`) | `10-sim/09`, `10`, `12` | `motore/sistemi/punto.gd` (`DIFF_AI`, `team_identity`), `preparazione.gd` (`opp_boost`) | P0, P3 | Verificato con la versione originale |
+| MOT-15 | Vento e meteo (pioggia, neve, sole) | `10-sim/15-vento` | `motore/sistemi/vento.gd` | P1 | Verificato con la versione originale |
+| MOT-16 | Timeout, match point e universe point, etichetta della situazione | `10-sim/18-timeout`, `20-ui/13-momenti` | `motore/sistemi/timeout.gd` | P2 | Implementato |
+| MOT-17 | Tratto Poser | `10-sim/24-poser` | `motore/sistemi/poser.gd` | P2 | Verificato con la versione originale (lo stato `pz` e `pzb` e' nel confronto dello stato finale) |
+| MOT-18 | Superpoteri: 9 eroi, livelli, 13 combo, IA con gli eroi | `10-sim/27-superpoteri` | `motore/sistemi/superpoteri.gd` | P2, P3 | Verificato con la versione originale |
+| MOT-19 | Partite simulate e salto del possesso avversario | `10-sim/13-partite-simulate`, `10-punto-update` | `motore/formule/partite_simulate.gd` | P3 | Verificato con la versione originale (P0; le bande P3 con la suite: M4 resto) |
 | MOT-20 | Cambi in partita (tocco su due giocatori, «Cambia tutti e 7»), sospensione e ripresa | `20-ui/08`, `50-schermate/07-sospendi` | `interfaccia/hud/cambi`; `servizi/salvataggi/` | P2, P5 | Da implementare |
 | MOT-21 | Registro per «Segnala un problema» (istantanee del motore) | `20-ui/29-segnala` | `motore/registro.gd` | P2 | Da implementare |
 | MOT-22 | Suite di prova del motore (Diagnostica) | `10-sim/14-test` | `motore/diagnostica/suite_motore.gd` | P3 | Da implementare |

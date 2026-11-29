@@ -125,3 +125,5 @@ var nat: Variant = null  ## PWA: nat
 var ae: Variant = null  ## PWA: ae
 var spec: Variant = null  ## PWA: spec
 var goal: Variant = null  ## PWA: goal
+var xp_last: Variant = null  ## PWA: xpLast (esperienza dell'ultima partita)
+var pvx: Variant = null  ## PWA: pvx (sorpresa di crescita)

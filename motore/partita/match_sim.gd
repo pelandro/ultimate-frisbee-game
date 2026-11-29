@@ -32,6 +32,7 @@ var ia_lanc: IaLanciatore
 var punto: Punto
 var rose: RoseSim
 var prep: Preparazione
+var tmo: Timeout
 
 
 func _init() -> void:
@@ -55,6 +56,7 @@ func _init() -> void:
 	punto = Punto.new(self)
 	rose = RoseSim.new(self)
 	prep = Preparazione.new(self)
+	tmo = Timeout.new(self)
 
 
 ## PWA: defMan(). La difesa e' manuale: opzione «difesa manuale» oppure allenamento (li' la difesa e' sempre manuale).
@@ -64,5 +66,5 @@ func defman() -> bool:
 
 ## Scioglie il ciclo di riferimenti tra la partita e i suoi sistemi (da chiamare quando la partita non serve piu').
 func chiudi() -> void:
-	for sistema in [mov, playbook, schier, ia_att, ia_def, gittata, atl, intesa, vento, durata, poser, pavimento, eroi, lanci, intercetti, prese, ia_lanc, punto, rose, prep]:
+	for sistema in [mov, playbook, schier, ia_att, ia_def, gittata, atl, intesa, vento, durata, poser, pavimento, eroi, lanci, intercetti, prese, ia_lanc, punto, rose, prep, tmo]:
 		sistema.chiudi()
