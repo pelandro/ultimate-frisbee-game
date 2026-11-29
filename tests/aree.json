@@ -124,7 +124,8 @@
         "tests/parita/test_mercato_ia.gd",
         "tests/parita/test_posta.gd",
         "tests/parita/test_bilancio.gd",
-        "tests/parita/test_premi_stagione.gd"
+        "tests/parita/test_premi_stagione.gd",
+        "tests/parita/test_stagione.gd"
       ],
       "collegate": [
         "formule",

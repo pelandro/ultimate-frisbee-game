@@ -649,6 +649,36 @@ const CASI={
       prove.push({i,ent,rank,stats,hist:cp(SV.hist),rec:cp(SV.rec),troph:cp(SV.troph),news:cp(SV.news),rep:SV.rep,cash:SV.cash,sq:SQ.map(p=>({aw:cp(p.aw),ti:p.ti|0}))});
     }
     return {base,prove};
+  })()`),
+  // una stagione intera giocata partita per partita (recordResult, playoff, endSeason), poi la stagione nuova (newSeason) e qualche altra partita. Mercato, EUCF, giocatori internazionali e salvataggio sono spenti.
+  stagione:async pwa=>pwa.ev(`(()=>{${PRELUDIO}
+    SV.rost=JSON.parse(JSON.stringify(rost0));SV.sr='A';
+    buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
+    SV.market=[];SV.news=[];SV.alerts=[];SV.alN=0;SV.diff='med';SV.len=7;
+    SQ.forEach(p=>{p.m={pts:0};});
+    const dump=JSON.parse(JSON.stringify(Object.assign({},SV,{squad:squadData()})));delete dump.players;
+    const summ=()=>{const t=SV.tab[SV.team];const o={season:SV.season,round:SV.round,event:SV.event,done:!!SV.done,cash:SV.cash,mor:SV.mor,chem:SV.chem,rep:SV.rep,fans:SV.fans,played:SV.played|0,sgp:SV.sgp|0,
+      tab:Object.fromEntries(Object.keys(SV.tab).map(n=>[n,[SV.tab[n].pts,SV.tab[n].pf,SV.tab[n].pa]])),res:SV.res.length,po:SV.po?{on:!!SV.po.on,round:SV.po.round,opp:SV.po.opp,kind:SV.po.kind}:null,
+      news:SV.news.slice(0,3).map(x=>x.txt),nAlerts:SV.alerts.length,alerts:SV.alerts.slice(0,2).map(a=>a.txt),sq:SQ.map(p=>[p.inj|0,Math.round(p.cond),p.age,p.mood|0,p.idle|0]),
+      next:SV.next?{rank:SV.next.rank,short:SV.next.short,tit:!!SV.next.tit,qual:!!SV.next.qual,prize:SV.next.prize,objOk:!!SV.next.objOk,sr:SV.next.sr,promoP:SV.next.promoP||0}:null,hist0:SV.hist&&SV.hist[0]?{season:SV.hist[0].season,rank:SV.hist[0].rank,mvp:SV.hist[0].mvp}:null,
+      evt:SV.evt?SV.evt.id:null,sp:SV.sp?{k:SV.sp.k,fix:SV.sp.fix}:null,obj:SV.obj?{tgt:SV.obj.tgt,reward:SV.obj.reward,txt:SV.obj.txt}:null,riv:SV.riv||null,staff:cp(SV.staff),fired:!!SV.fired};return o;};
+    const riep=()=>{const o={};for(const n in SV.rost){const ro=SV.rost[n];let st=0,ag=0;for(const p of ro){for(const k of KEYS)st+=p.s[k];ag+=p.age;}o[n]=[ro.length,st,ag];}return o;};
+    const R=mulberry32(31337),passi=[];let sd=20000,n=0;
+    const gioca=()=>{
+      n++;const win=R()<0.58,su=win?7:Math.floor(R()*7),so=win?Math.floor(R()*7):7;
+      SQ.forEach(p=>{p.m={pts:R()<0.7?1+Math.floor(R()*7):0};p.injNew=false;if(!p.inj&&R()<0.07){p.inj=1+Math.floor(R()*7);p.injNew=true;}});
+      const pre={win,su,so,m:SQ.map(p=>p.m.pts),injNew:SQ.map(p=>!!p.injNew),inj:SQ.map(p=>p.inj|0)};
+      const m=nextMatch();const prima=m?m.name:null;
+      Math.random=mulberry32(++sd);const msg=recordResult(win,su,so);
+      passi.push({op:'risultato',n,seed:sd,pre,prima,msg,s:summ()});
+    };
+    let guardia=0;while(!SV.done&&guardia++<40)gioca();
+    passi.push({op:'fine',carPre:SQ.map(p=>cp(p.car)),riep:riep(),alb:cp(SV.alb),hist0:cp(SV.hist[0]),troph:cp(SV.troph),mem:cp(SV.next.mem),lg:Object.fromEntries(Object.keys(SV.lg).map(k=>[k,SV.lg[k].round]))});
+    Math.random=mulberry32(++sd);const ok=newSeason();const sdNew=sd;
+    passi.push({op:'nuova',seed:sdNew,ok,s:summ(),riep:riep(),mem:cp(SV.mem),anc:cp(SV.anc),fa:SV.fa.length,former:SV.former.length,chal:cp(SV.chal),goalsS:SV.goalsS,
+      sq:SQ.map(p=>({full:p.full,age:p.age,s:Object.assign({},p.s),tl:p.tl,sk:p.sk,goal:cp(p.goal),car:cp(p.car)}))});
+    for(let k=0;k<6;k++)gioca();
+    return {dump,passi};
   })()`)
 };
 (async()=>{
