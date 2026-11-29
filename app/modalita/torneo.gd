@@ -1,0 +1,181 @@
+class_name Torneo
+extends RefCounted
+## Il torneo personalizzato: eliminazione diretta a 4, 8 o 16 squadre vere scelte da te. PWA: 40-modalita/03-torneo.js. Le tue partite le giochi (o le simuli), le altre si simulano con
+## PartiteSimulate. Il tabellone si salva in user://torneo.json. Per ora i club sono quelli italiani (Serie A, B e C): gli altri campionati arrivano con la tappa M9.
+## Il caso del sorteggio e delle partite simulate e' quello dell'interfaccia (un Rng a parte), non quello della simulazione di gioco.
+
+const PERCORSO: String = "user://torneo.json"
+const DIMENSIONI: Array = [4, 8, 16]
+
+## Il torneo in corso: {team, size, d, len, rounds: [[club...]], res: [[[a, b]...]], st: play, won o out, champ}; vuoto = nessuno.
+static var attuale: Dictionary = {}
+static var percorso: String = PERCORSO
+static var _forze: Dictionary = {}
+## Il messaggio dell'ultima partita registrata (lo mostra il tabellone).
+static var messaggio: String = ""
+
+
+static func nome_turno(n: int) -> String:
+	return "Ottavi di finale" if n >= 16 else ("Quarti di finale" if n >= 8 else ("Semifinale" if n >= 4 else "Finale"))
+
+
+## Tutti i club (per ora quelli italiani) e la serie di ognuno.
+static func club() -> Array:
+	var it: Dictionary = Dati.italia()
+	return it["serie"]["A"] + it["serie"]["B"] + it["serie"]["C"]
+
+
+static func serie_di(nome: String) -> String:
+	return str(Dati.italia()["team"][nome]["series"])
+
+
+## PWA: qPower(n). La forza di un club, come la vede la partita veloce.
+static func forza(nome: String) -> float:
+	if not _forze.has(nome):
+		_forze[nome] = Potenza.roster_power(SchermataPartitaVeloce.rosa(nome, 7))
+	return _forze[nome]
+
+
+## PWA: tnPools(team, kind). Da dove arrivano le avversarie, in ordine: [[club, etichetta], ...]. kind: «lg» il campionato, «grp» la serie, «all» tutti.
+static func gruppi(team: String, tipo: String) -> Array:
+	var tutti: Array = club().filter(func(n: String) -> bool: return n != team)
+	var serie: Array = tutti.filter(func(n: String) -> bool: return serie_di(n) == serie_di(team))
+	if tipo == "all":
+		return [[tutti, "di tutti i campionati"]]
+	if tipo == "lg":
+		return [[tutti, "del campionato"]]
+	return [[serie, "della serie"], [tutti.filter(func(n: String) -> bool: return not serie.has(n)), "di altre serie"]]
+
+
+static func _mescola(rng: Rng, a: Array) -> Array:
+	var v: Array = a.duplicate()
+	for i in range(v.size() - 1, 0, -1):
+		var j: int = int(rng.prossimo() * (i + 1))
+		var t: Variant = v[i]
+		v[i] = v[j]
+		v[j] = t
+	return v
+
+
+## PWA: tnCreate().
+static func crea(rng: Rng, team: String, dimensione: int, tipo: String, d: int, lunghezza: int) -> void:
+	var pool: Array = []
+	for g in gruppi(team, tipo):
+		pool.append_array(_mescola(rng, g[0]))
+	var primo: Array = [team] + pool.slice(0, dimensione - 1)
+	attuale = {"team": team, "size": dimensione, "d": d, "len": lunghezza if [7, 11, 15].has(lunghezza) else Campo.MATCH_TARGET, "rounds": [_mescola(rng, primo)], "res": [], "st": "play", "champ": ""}
+	salva()
+
+
+static func turno_corrente() -> Array:
+	return attuale["rounds"][attuale["rounds"].size() - 1]
+
+
+## PWA: tnOpp(). L'avversario del tuo prossimo turno.
+static func avversario() -> String:
+	var t: Array = turno_corrente()
+	var i: int = t.find(attuale["team"])
+	return "" if i < 0 else str(t[i ^ 1])
+
+
+## PWA: tnSimRound(t, su, so). Il risultato di un turno: la tua partita e' quella giocata (su/so < 0: simulata), le altre si simulano. Ritorna chi passa.
+static func _simula_turno(rng: Rng, t: Array, su: int = -1, so: int = -1) -> Array:
+	var res: Array = []
+	var prossimi: Array = []
+	for i in range(0, t.size(), 2):
+		var a: String = t[i]
+		var b: String = t[i + 1]
+		var sa: int
+		var sb: int
+		if su >= 0 and a == attuale["team"]:
+			sa = su
+			sb = so
+		elif su >= 0 and b == attuale["team"]:
+			sa = so
+			sb = su
+		else:
+			var r: Dictionary = PartiteSimulate.sim_match(rng, forza(a), forza(b), 0, int(attuale["len"]))
+			sa = r["a"]
+			sb = r["b"]
+		res.append([sa, sb])
+		prossimi.append(a if sa > sb else b)
+	attuale["res"].append(res)
+	return prossimi
+
+
+## PWA: tnRecord(win, su, so). Registra la tua partita (giocata o simulata) e fa avanzare il torneo; ritorna il messaggio.
+static func registra(rng: Rng, vinta: bool, su: int, so: int) -> String:
+	var t: Array = turno_corrente()
+	var prossimi: Array = _simula_turno(rng, t, su, so)
+	var msg: String
+	if not vinta:
+		attuale["st"] = "out"
+		msg = "Eliminati: %s persa." % nome_turno(t.size()).to_lower()
+		while prossimi.size() > 1:
+			attuale["rounds"].append(prossimi)
+			prossimi = _simula_turno(rng, prossimi)
+		attuale["champ"] = prossimi[0]
+		msg += " Il torneo va a %s." % attuale["champ"]
+	elif prossimi.size() == 1:
+		attuale["st"] = "won"
+		attuale["champ"] = attuale["team"]
+		msg = "Avete vinto il torneo!"
+	else:
+		attuale["rounds"].append(prossimi)
+		msg = "Si avanza: %s contro %s." % [nome_turno(prossimi.size()).to_lower(), avversario()]
+	messaggio = msg
+	salva()
+	return msg
+
+
+## PWA: startTourn(true). Simula la tua partita invece di giocarla; ritorna {vinta, su, so, messaggio}.
+static func simula_la_tua(rng: Rng) -> Dictionary:
+	var a: String = attuale["team"]
+	var b: String = avversario()
+	var d: int = clampi(int(attuale["d"]), 0, 3)
+	var r: Dictionary = PartiteSimulate.sim_match(rng, forza(a), forza(b) + float(Punto.DIFF_PLUS[d]), d, int(attuale["len"]))
+	var vinta: bool = r["a"] > r["b"]
+	return {"vinta": vinta, "su": r["a"], "so": r["b"], "messaggio": registra(rng, vinta, r["a"], r["b"]), "contro": b}
+
+
+static func salva() -> void:
+	if attuale.is_empty():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(percorso))
+		return
+	var f: FileAccess = FileAccess.open(percorso, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(attuale, "\t") + "\n")
+
+
+## Rilegge il torneo; un file con club che non esistono piu' si scarta (come tnOk).
+static func carica() -> void:
+	attuale = {}
+	if not FileAccess.file_exists(percorso):
+		return
+	var json: JSON = JSON.new()
+	if json.parse(FileAccess.get_file_as_string(percorso)) != OK or not (json.data is Dictionary):
+		return
+	var d: Dictionary = json.data
+	var noti: Array = club()
+	if not (d.get("rounds") is Array) or not noti.has(str(d.get("team", ""))):
+		return
+	for r in d["rounds"]:
+		for n in r:
+			if not noti.has(str(n)):
+				return
+	d["size"] = int(d.get("size", 8))
+	d["d"] = int(d.get("d", 0))
+	d["len"] = int(d.get("len", 7))
+	var res: Array = []
+	for r in d.get("res", []):
+		var rr: Array = []
+		for x in r:
+			rr.append([int(x[0]), int(x[1])])
+		res.append(rr)
+	d["res"] = res
+	attuale = d
+
+
+static func nuovo() -> void:
+	attuale = {}
+	salva()

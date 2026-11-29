@@ -15,6 +15,8 @@ static var livello_stadio: int = -1
 static var veloce: Dictionary = {}
 ## Il campo di allenamento (schermata «Allenamento»): {genere: «tut», «free» o la chiave di una sfida, lezione}; vuoto = niente allenamento.
 static var allenamento_cfg: Dictionary = {}
+## Il tuo prossimo incontro del torneo (schermata «Torneo»): vale una volta sola. Il risultato si registra nel torneo a fine partita.
+static var torneo_attivo: bool = false
 
 var sim: MatchSim
 var sessione: SessioneMotore
@@ -30,6 +32,8 @@ var _mis: Dictionary = {}
 var _hud_us: int = 0
 var audio: ServizioAudio = null
 var alle: Allenamento = null
+var torneo: bool = false
+var _torneo_registrato: bool = false
 var _coach: PanelContainer
 var _coach_testi: Array[Label] = []
 var _fine_velo: Control
@@ -60,6 +64,13 @@ func _crea_partita() -> void:
 		allenamento_cfg = {}   # vale una volta sola: la prossima partita non e' piu' un allenamento
 		sim.ganci.drill = alle.gancio
 		g.auto = false
+	elif torneo_attivo and not misura and not Torneo.attuale.is_empty():
+		torneo = true
+		torneo_attivo = false
+		var a: String = Torneo.attuale["team"]
+		var b: String = Torneo.avversario()
+		sim.prep.avvia_veloce(a, b, SchermataPartitaVeloce.rosa(a, 9), SchermataPartitaVeloce.rosa(b, 7), int(Torneo.attuale["d"]), int(Torneo.attuale["len"]), 1)
+		g.auto = false
 	elif not veloce.is_empty() and not misura:
 		sim.prep.avvia_veloce(veloce["a"], veloce["b"], veloce["rosa_a"], veloce["rosa_b"], int(veloce["d"]), int(veloce["len"]), int(veloce["s"]))
 		g.auto = false
@@ -68,7 +79,7 @@ func _crea_partita() -> void:
 		g.auto = misura   # nella misura C3 gioca l'IA anche per te: nessun tocco serve
 	g.opt["cine"] = not misura and (imp == null or bool(imp.ottieni("stacchi")))   # «Salti, tuffi e replay»: acceso di serie come nella PWA; nella misura C3 resta spento (nessuno tocca la barra: le misure restano confrontabili)
 	g.tick = 0.0
-	if (veloce.is_empty() and alle == null) or misura:   # la partita veloce e l'allenamento hanno gia' fatto partire il punto
+	if (veloce.is_empty() and alle == null and not torneo) or misura:   # la partita veloce e l'allenamento hanno gia' fatto partire il punto
 		sim.schier.start_point(int(g.start_rec))
 	if livello_stadio >= 0:
 		g.my_name = "Pixel FC"
@@ -105,7 +116,14 @@ func _crea_interfaccia() -> void:
 	hud.timeout_chiesto.connect(pannelli.apri_timeout)
 	pannelli.esci_dalla_partita.connect(_esci)
 	sim.ganci.half = pannelli.apri_intervallo
-	sessione.a_over = pannelli.apri_fine
+	sessione.a_over = func() -> void:
+		if torneo and not _torneo_registrato:   # PWA: recordFinishedMatch -> tnRecord: il risultato entra nel torneo appena la partita finisce
+			_torneo_registrato = true
+			var g: StatoPartita = sim.g
+			var msg: String = Torneo.registra(Rng.new(int(Time.get_unix_time_from_system()) & 0x7FFFFFFF), g.score[0] > g.score[1], int(g.score[0]), int(g.score[1]))
+			g.finish = (g.finish as Dictionary) if g.finish is Dictionary else {}
+			g.finish["msg"] = msg
+		pannelli.apri_fine()
 	sessione.a_injury = func(lista: Array) -> void: pannelli.apri_cambi(true, lista)
 
 
@@ -388,7 +406,7 @@ func _fine_misura() -> void:
 # ---------------------------------------------------------------- uscita
 
 func _esci() -> void:
-	get_tree().change_scene_to_file("res://app/schermate/allenamento.tscn" if alle != null else "res://app/main.tscn")
+	get_tree().change_scene_to_file("res://app/schermate/allenamento.tscn" if alle != null else ("res://app/schermate/torneo.tscn" if torneo else "res://app/main.tscn"))
 
 
 func _notification(what: int) -> void:
