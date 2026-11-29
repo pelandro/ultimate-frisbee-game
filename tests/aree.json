@@ -95,6 +95,17 @@
         "nucleo",
         "formule"
       ]
+    },
+    "carriera": {
+      "percorsi": [
+        "dominio/carriera/",
+        "tests/parita/test_calendario.gd",
+        "tests/riferimenti/carriera_"
+      ],
+      "collegate": [
+        "formule",
+        "campionati"
+      ]
     }
   },
   "tutto": [
