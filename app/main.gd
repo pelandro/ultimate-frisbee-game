@@ -34,6 +34,13 @@ func _ready() -> void:
 	m.position = Vector2(12, 64)
 	m.pressed.connect(_apri_banco_motore)
 	add_child(m)
+	var pv: Button = Button.new()
+	pv.text = "Partita veloce (squadre italiane)"
+	pv.position = Vector2(12, 272)
+	pv.pressed.connect(func() -> void:
+		PartitaApp.veloce = {}
+		get_tree().change_scene_to_file("res://app/schermate/partita_veloce.tscn"))
+	add_child(pv)
 	var pa: Button = Button.new()
 	pa.text = "Partita di prova"
 	pa.position = Vector2(12, 116)
@@ -64,6 +71,7 @@ func _apri_banco_motore() -> void:
 
 
 func _apri_partita() -> void:
+	PartitaApp.veloce = {}
 	PartitaApp.misura = false
 	PartitaApp.livello_stadio = -1
 	get_tree().change_scene_to_file("res://app/partita/partita.tscn")

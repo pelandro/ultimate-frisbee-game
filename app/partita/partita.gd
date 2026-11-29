@@ -11,6 +11,8 @@ const MISURA_FOTOGRAMMI: int = 3600   # misura C3: un minuto a 60 Hz
 static var misura: bool = false
 ## Livello dello stadio per le prove (0-5); -1 = quello che viene dai nomi. Serve a misurare il caso peggiore (stadio grande).
 static var livello_stadio: int = -1
+## Partita veloce con le squadre vere (schermata di scelta): {a, b, rosa_a, rosa_b, d, len, s}; vuoto = la partita di prova con rose generate.
+static var veloce: Dictionary = {}
 
 var sim: MatchSim
 var sessione: SessioneMotore
@@ -39,12 +41,17 @@ func _ready() -> void:
 func _crea_partita() -> void:
 	sim = MatchSim.new()
 	sim.rng = Rng.new(2026 if misura else (int(Time.get_unix_time_from_system()) & 0x7FFFFFFF))   # nella misura C3 il seme e' fisso: due misure sono confrontabili
-	sim.prep.prepara_test(GenerazioneRose.make_roster(64, "prova-A"), GenerazioneRose.make_roster(62, "prova-B"), {"rec": 0, "lvl": 1})
 	var g: StatoPartita = sim.g
-	g.auto = misura   # nella misura C3 gioca l'IA anche per te: nessun tocco serve
+	if not veloce.is_empty() and not misura:
+		sim.prep.avvia_veloce(veloce["a"], veloce["b"], veloce["rosa_a"], veloce["rosa_b"], int(veloce["d"]), int(veloce["len"]), int(veloce["s"]))
+		g.auto = false
+	else:
+		sim.prep.prepara_test(GenerazioneRose.make_roster(64, "prova-A"), GenerazioneRose.make_roster(62, "prova-B"), {"rec": 0, "lvl": 1})
+		g.auto = misura   # nella misura C3 gioca l'IA anche per te: nessun tocco serve
 	g.opt["cine"] = not misura   # «Salti, tuffi e replay»: acceso di serie come nella PWA; nella misura C3 resta spento (nessuno tocca la barra: le misure restano confrontabili)
 	g.tick = 0.0
-	sim.schier.start_point(int(g.start_rec))
+	if veloce.is_empty() or misura:   # la partita veloce ha gia' fatto partire il punto (avvia_veloce)
+		sim.schier.start_point(int(g.start_rec))
 	if livello_stadio >= 0:
 		g.my_name = "Pixel FC"
 		g.opp_name = "Ospiti"

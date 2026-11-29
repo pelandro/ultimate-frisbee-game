@@ -319,6 +319,40 @@ func new_game() -> void:
 	reset_stats()
 
 
+## PWA: startQuick() (30-carriera/10-partita-avvio.js), la parte che cambia lo stato di gioco: due rose, difficolta' d (0 Facile ... 3 Estrema), durata in mete e chi inizia in attacco
+## (0 la tua squadra, 1 l'avversaria). Le rose le prepara chi chiama (qRoster); il nome della squadra di casa (la tua) decide lo stadio.
+func avvia_veloce(nome_a: String, nome_b: String, rosa_a: Array, rosa_b: Array, d: int, lunghezza: int, inizia: int) -> void:
+	var dd: int = clampi(d, 0, 3)
+	init_avversari()
+	set_squad(rosa_a)
+	apply_roster(rosa_b)
+	opp_boost(float(Punto.DIFF_PLUS[dd]))
+	for p in s.sq:
+		p.inj_new = false
+		p.inj = 0.0
+		p.cond = 100.0
+	g.form_b = 0.0
+	g.lines = null
+	g.inj_k = 1.0
+	apply_form()
+	g.opp_name = nome_b
+	g.my_name = nome_a
+	new_game()
+	g.target = float(lunghezza if [7, 11, 15].has(lunghezza) else Campo.MATCH_TARGET)
+	s.vento.roll_wind()
+	g.lvl = [0.0, float(dd)]
+	g.opp_plus = float(Punto.DIFF_PLUS[dd])
+	g.idn = [null, Punto.team_identity(nome_b, t[1])]
+	g.xtr = dd == 3
+	g.hint = dd == 0
+	g.routes = dd <= 1
+	g.in_match = true
+	g.recorded = false
+	g.next_rec = 0.0 if inizia == 0 else 1.0
+	g.start_rec = g.next_rec
+	s.schier.start_point(int(g.start_rec))
+
+
 ## Prepara una partita IA contro IA come fa testMatch (14-test.js) e mette la palla in gioco. ra, rb: rose (liste di voci); o: {rec, lvl, wind, hero, len, fix}.
 func prepara_test(ra: Array, rb: Array, o: Dictionary) -> void:
 	if o.has("cond"):
