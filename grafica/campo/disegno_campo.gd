@@ -4,8 +4,8 @@ extends RefCounted
 ## nelle mete, linee ogni 8 m e tacche ogni 2 m, numeri delle distanze, perimetro, linee di meta, brick, coni e bandierine. PWA: drawField
 ## (20-ui/02-pixel-art.js), drawMow, cornerFlag (17-stadi-pubblico.js), tuftPattern, dirtPattern, patFill (22-campo-retro.js), blockFit,
 ## paintBlocks, ezPaintName, paintYardNum, ezMow (25b-scritte-dipinte.js), ramp16 (02c-ombre-16bit.js).
-## Ancora da portare (si vedono nella PWA, qui mancano): usura del prato e pozzanghere (25-prato-dettagli.js), ombra della tribuna, stemma di
-## centrocampo (stemmi dei club), tribune, bordocampo e fondo campo (23, 24, 24b, 15), Stadio d'Oro (33).
+## I dettagli del prato (usura, erbacce, pozzanghere, ombra della tribuna, stemma di centrocampo) sono in PratoDettagli; tribune, bordocampo e fondo campo
+## (23, 24, 24b, 15) nella scenografia (grafica/scenario/). Ancora da portare: lo Stadio d'Oro (33).
 
 const FIELD_L: float = Campo.FIELD_L
 const FIELD_W: float = Campo.FIELD_W
@@ -17,6 +17,7 @@ var p: Pittore
 var cam: CameraPartita
 var pal: Dictionary = {}
 var uni: Array = []
+var prato: PratoDettagli
 var _trame: Dictionary = {}
 var _blocchi: Dictionary = {}
 
@@ -24,6 +25,7 @@ var _blocchi: Dictionary = {}
 func _init(pittore: Pittore, camera: CameraPartita) -> void:
 	p = pittore
 	cam = camera
+	prato = PratoDettagli.new(pittore, camera)
 
 
 ## PWA: drawField(). look = Stadio.match_look(g) (si ricalcola solo quando cambiano squadre, stadio o tempo).
@@ -60,6 +62,12 @@ func disegna(g: StatoPartita, look: Dictionary) -> void:
 		p.pat_fill(dirt_pattern(Stadio.turf_cover(v)), x0, y0, x1 - x0, h, 40)   # terra battuta: granelli, sassolini, qualche filo d'erba
 	elif Stadio.mow_kind(g, v) != 3:
 		p.pat_fill(tuft_pattern(lv, 0.0 if wx == 2 else fw), gl, y0, gr - gl, h, 24)
+	prato.p = p   # erba consumata (fango con la pioggia), ombra della tribuna con il sole, stemma a centrocampo (25-prato-dettagli.js, 22-campo-retro.js, 17-stadi-pubblico.js)
+	prato.cam = cam
+	prato.pal = pal
+	prato.usura(g, v)
+	prato.ombra_tribuna(g, v, y0)
+	prato.centro_campo(g, v)
 	# il nome della squadra che segna in quella meta, dipinto a blocchi lungo la meta
 	var nm_b: String = str(g.my_name) if (g.in_match and Js.vero(g.my_name)) else "BLU"
 	var nm_r: String = str(g.opp_name) if (g.in_match and Js.vero(g.opp_name)) else "ROSSI"
@@ -109,6 +117,8 @@ func disegna(g: StatoPartita, look: Dictionary) -> void:
 		for i in range(-2, 3):
 			p.px(bxs + i, bys + i, 1, 1, pal["line"])
 			p.px(bxs + i, bys - i, 1, 1, pal["line"])
+	if wx == 1:
+		prato.pozzanghere(g, v, 1)   # l'acqua copre anche le linee (i cerchi delle gocce li disegna StratoGocce a ogni fotogramma)
 	var fl: bool = g.in_match and g.drill == null and (lv >= 4 or v.get("big") == true)   # cornerFlags: bandierine negli stadi e nelle partite importanti
 	for c in [[0.0, 0.0], [0.0, FIELD_W], [FIELD_L, 0.0], [FIELD_L, FIELD_W], [EZ, 0.0], [EZ, FIELD_W], [FIELD_L - EZ, 0.0], [FIELD_L - EZ, FIELD_W]]:
 		if fl and (c[0] == 0.0 or c[0] == FIELD_L):

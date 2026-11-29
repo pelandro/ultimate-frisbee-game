@@ -362,7 +362,7 @@ const _NPIO2_HW: Array[int] = [
 	0x404858EB, 0x404921FB]
 
 
-## __ieee754_rem_pio2: riduce x a [-pi/4, pi/4]. Restituisce [n, y0, y1]. Solo la riduzione «media» (|x| <= 2^19*pi/2).
+## __ieee754_rem_pio2: riduce x a [-pi/4, pi/4]. Restituisce [n, y0, y1]: la riduzione «media» fino a 2^19*pi/2 e, oltre, quella a 24 bit per volta (__kernel_rem_pio2).
 static func _rem_pio2(x: float) -> Array:
 	var INVPIO2: float = _K[35]
 	var PIO2_1: float = _K[36]
@@ -427,7 +427,21 @@ static func _rem_pio2(x: float) -> Array:
 		if hx < 0:
 			return [-n, -y0, -y1]
 		return [n, y0, y1]
-	return [] # argomento troppo grande per la riduzione media: lo gestisce chi chiama
+	# argomento grande (|x| > 2^19*pi/2): riduzione con il prodotto per 2/pi a 24 bit per volta, come __ieee754_rem_pio2 -> __kernel_rem_pio2
+	var e0: int = (ix >> 20) - 1046   # ilogb(|x|) - 23
+	var zz: float = _parole(ix - (e0 << 20), _bassa(x))
+	var tx: Array = [0.0, 0.0, 0.0]
+	for k in 2:
+		tx[k] = float(int(zz))
+		zz = (zz - tx[k]) * 16777216.0
+	tx[2] = zz
+	var nx: int = 3
+	while tx[nx - 1] == 0.0:
+		nx -= 1
+	var rr: Array = MathJsRiduzione.kernel_rem_pio2(tx, e0, nx)
+	if hx < 0:
+		return [-int(rr[0]), -float(rr[1]), -float(rr[2])]
+	return rr
 
 
 ## Math.sin
@@ -438,9 +452,6 @@ static func sin(x: float) -> float:
 	if ix >= 0x7FF00000:
 		return x - x
 	var r: Array = _rem_pio2(x)
-	if r.is_empty():
-		push_warning("MathJs.sin: argomento oltre 823550, risultato non identico a JavaScript")
-		return Vector2.from_angle(x).y   # la sin di Godot (fuori dall'intervallo esatto, vedi sopra)
 	match (r[0] as int) & 3:
 		0:
 			return _kernel_sin(r[1], r[2], 1)
@@ -460,9 +471,6 @@ static func cos(x: float) -> float:
 	if ix >= 0x7FF00000:
 		return x - x
 	var r: Array = _rem_pio2(x)
-	if r.is_empty():
-		push_warning("MathJs.cos: argomento oltre 823550, risultato non identico a JavaScript")
-		return Vector2.from_angle(x).x
 	match (r[0] as int) & 3:
 		0:
 			return _kernel_cos(r[1], r[2])

@@ -131,6 +131,16 @@ func pell(cxf: float, cyf: float, rxf: float, ryf: float, c: String) -> void:
 		tela.draw_rect(Rect2(cx - w, cy + y, 2 * w + 1, 1), col)
 
 
+## PWA: drawImage(canvas,x,y) con globalAlpha. Disegna una texture (uno sprite fatto una volta) con l'angolo alto a sinistra in (x, y).
+func immagine(tex: Texture2D, x: float, y: float, alfa: float = 1.0) -> void:
+	(tela as CanvasItem).draw_texture(tex, Vector2(x, y), Color(1, 1, 1, alfa))
+
+
+## Una texture ridimensionata (a pixel vicini) in un rettangolo: lo stemma di centrocampo durante uno zoom, finche' non si ferma e si rifa' esatto.
+func immagine_scalata(tex: Texture2D, x: float, y: float, w: float, h: float, alfa: float = 1.0) -> void:
+	(tela as CanvasItem).draw_texture_rect(tex, Rect2(x, y, w, h), false, Color(1, 1, 1, alfa))
+
+
 ## PWA: crestPx(cx,cy,w,name,alpha). Lo stemma di un club, largo w pixel con il centro in (cx, cy) (20-ui/02-pixel-art.js, 02b-identita-club.js).
 func stemma(cx: float, cy: float, w: float, nome: Variant, alpha: float = 1.0) -> void:
 	IdentitaClub.disegna(self, cx, cy, w, nome, alpha)

@@ -54,6 +54,9 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 	var bandiere: StratoBandiere = StratoBandiere.new()   # sopra il campo, sotto tutto il resto
 	bandiere.vista = self
 	add_child(bandiere)
+	var gocce: StratoGocce = StratoGocce.new()
+	gocce.vista = self
+	add_child(gocce)
 	strato_scenario = StratoScenario.new()
 	strato_scenario.vista = self
 	add_child(strato_scenario)
@@ -246,6 +249,7 @@ class StratoCampo:
 			_chiave = k
 			ridisegna = true
 		if ridisegna:
+			vista.campo.prato.zoom_in_corso = in_zoom
 			_attesa = 0
 			_s_disegnata = cam.s
 			c.s = cam.s
@@ -295,6 +299,30 @@ class StratoBandiere:
 		for xw in [0.0, Campo.FIELD_L]:
 			for yw in [0.0, Campo.FIELD_W]:
 				vista.campo.corner_flag(g, v, cam.sxw(xw), cam.syw(yw), pit)
+
+
+## I cerchi delle gocce nelle pozzanghere (pioggia): cambiano a ogni fotogramma, quindi stanno in un nodo a parte (le pozzanghere sono nel campo). PWA: drawPuddles.
+class StratoGocce:
+	extends Node2D
+	var vista: VistaPartita
+	var prato: PratoDettagli
+
+	func _process(_dt: float) -> void:
+		if vista != null and vista.sim != null:
+			queue_redraw()
+
+	func _draw() -> void:
+		if vista == null or vista.sim == null or vista.look.is_empty():
+			return
+		var g: StatoPartita = vista.sim.g
+		if int(g.wx) != 1:
+			return
+		if prato == null:
+			prato = PratoDettagli.new(vista.pittore_strato(self), vista.cam)
+		prato.p = vista.pittore_strato(self)
+		prato.cam = vista.cam
+		prato.pal = vista.look["pal"]
+		prato.pozzanghere(g, Stadio.venue_now(g), 2)
 
 
 ## Le linee dei tagli: sopra il campo, sotto i giocatori.

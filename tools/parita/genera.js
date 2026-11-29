@@ -26,8 +26,8 @@ const CASI={
   math_js:()=>{
     const R=ev('mulberry32'),ric={
       hypot:{seme:101,int:[[-100,100],[-1,1],[-1e-3,1e-3]],argomenti:2},
-      sin:{seme:102,int:[[-10,10],[-1000,1000],[-0.8,0.8]],argomenti:1},
-      cos:{seme:103,int:[[-10,10],[-1000,1000],[-0.8,0.8]],argomenti:1},
+      sin:{seme:102,int:[[-10,10],[-1000,1000],[-0.8,0.8],[1.5e6,1e8],[1e9,4.3e9],[-4.3e9,-1e7]],argomenti:1},
+      cos:{seme:103,int:[[-10,10],[-1000,1000],[-0.8,0.8],[1.5e6,1e8],[1e9,4.3e9],[-4.3e9,-1e7]],argomenti:1},
       atan2:{seme:104,int:[[-50,50],[-1,1]],argomenti:2},
       exp:{seme:105,int:[[-20,20],[-1,1],[-700,700]],argomenti:1},
       log:{seme:106,int:[[1e-6,1],[0,1000],[0,1e9]],argomenti:1},
@@ -41,7 +41,7 @@ const CASI={
       for(const [lo,hi] of c.int)for(let i=0;i<N;i++){const a=lo+r()*(hi-lo);u.push(c.argomenti===2?f[nome](a,lo+r()*(hi-lo)):f[nome](a));}
       out.uscite[nome]=u;
     }
-    const pi=Math.PI,sp={hypot:[[0,0],[3,4],[-3,-4],[1e-300,1e-300],[5,0],[0,-7]],sin:[0,pi/4,pi/2,pi,3*pi/2,2*pi,-pi/2,0.7853981633974483,1e-9,-1e-9,823549],cos:[0,pi/4,pi/2,pi,2*pi,-pi,1e-9,100*pi],
+    const pi=Math.PI,sp={hypot:[[0,0],[3,4],[-3,-4],[1e-300,1e-300],[5,0],[0,-7]],sin:[0,pi/4,pi/2,pi,3*pi/2,2*pi,-pi/2,0.7853981633974483,1e-9,-1e-9,823549,823551,1e6,2.5e6,4294967295,2147483648.7,1e15,3.7e18,-1.2e10],cos:[0,pi/4,pi/2,pi,2*pi,-pi,1e-9,100*pi,823551,2.5e6,4294967295,1e15,-1.2e10],
       atan2:[[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,-1],[1e-300,1],[1,1e-300],[0,0]],exp:[0,1,-1,0.5,-0.5,1e-10,709,-745,0.34657359027997264],log:[1,2,0.5,Math.E,1e-300,1e300,1.0000001,0.9999999],
       pow:[[2,10],[2,0.5],[-2,3],[-2,2],[0,0],[0,2],[10,-2],[1.5,2.5],[0.5,-0.5],[7,1],[7,-1],[-8,1/3],[1,1e10]],asin:[0,1,-1,0.5,-0.5,1e-9,0.9999],acos:[0,1,-1,0.5,-0.5,1e-9,0.9999]};
     for(const [nome,l] of Object.entries(sp))out.speciali[nome]=l.map(a=>({ingresso:a,uscita:Array.isArray(a)?f[nome](a[0],a[1]):f[nome](a)}));

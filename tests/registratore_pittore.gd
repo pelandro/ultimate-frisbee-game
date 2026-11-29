@@ -24,6 +24,19 @@ func rett(x: float, y: float, w: float, h: float, c: Color) -> void:
 	chiamate.append(["px", x, y, w, h, c])
 
 
+func immagine(tex: Texture2D, x: float, y: float, alfa: float = 1.0) -> void:
+	var im: Image = (tex as ImageTexture).get_image()
+	chiamate.append(["img", im.get_width(), im.get_height(), fnv_byte(im.get_data()), x, y, alfa])
+
+
+## FNV-1a a 32 bit dei byte di un'immagine (RGBA): la stessa somma dei pixel di tools/parita/genera-grafica.js.
+static func fnv_byte(dati: PackedByteArray) -> int:
+	var h: int = 2166136261
+	for b in dati:
+		h = ((h ^ b) * 16777619) & 0xFFFFFFFF
+	return h
+
+
 func ptext(txt: String, x: float, y: float, o: Dictionary = {}) -> int:
 	var oc: Variant = o.get("o")
 	chiamate.append(["ptext", txt, x, y, o.get("f"), o.get("c"), o.get("a"), "no" if (oc is bool and oc == false) else str(oc)])

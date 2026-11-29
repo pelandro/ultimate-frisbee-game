@@ -24,12 +24,14 @@ const CODICE=`(function(){
   out.casa=[null,'','Pixel FC','Discobolo','ultimate','BFD La Fotta Defense','Cotarica Runners','a','b'].map(h=>({home:h,sp:homeSponsors(h)}));
   // ---- chiamate di disegno
   const R=[];
-  const o={ptext,crestPx,patFill,tuftPattern,rect:ctx.rect,restore:ctx.restore,save:ctx.save,beginPath:ctx.beginPath,clip:ctx.clip,fillRect:ctx.fillRect};
+  const o={ptext,crestPx,patFill,tuftPattern,rect:ctx.rect,restore:ctx.restore,save:ctx.save,beginPath:ctx.beginPath,clip:ctx.clip,fillRect:ctx.fillRect,drawImage:ctx.drawImage};
   let ultimoColore='';Object.defineProperty(ctx,'fillStyle',{configurable:true,set(v){ultimoColore=v;},get(){return ultimoColore;}});   // px e' una costante: si registra il rettangolo gia' arrotondato e il colore come testo, prima della normalizzazione del canvas
   ctx.fillRect=(x,y,w,h)=>{R.push(['px',x,y,w,h,ultimoColore]);};
   ptext=(t,x,y,op)=>{R.push(['ptext',t,x,y,op.f,op.c,op.a,op.o===false?'no':String(op.o)]);return 0;};
   crestPx=(cx,cy,w,n,al)=>{R.push(['stemma',cx,cy,w,n,al===undefined?1:al]);};
   patFill=(p,x,y,w,h,sz)=>{R.push(['patfill',x,y,w,h,sz]);};tuftPattern=(lv,w)=>{R.push(['tuft',lv,w]);return null;};
+  const hcv=c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let h=2166136261;for(let i=0;i<d.length;i++){h^=d[i];h=Math.imul(h,16777619)>>>0;}return h>>>0;};
+  ctx.drawImage=(c,x,y)=>{R.push(['img',c.width,c.height,hcv(c),x,y,ctx.globalAlpha]);};
   ctx.rect=(x,y,w,h)=>{R.push(['clip',x,y,w,h]);};ctx.restore=()=>{R.push(['restore']);};ctx.save=()=>{};ctx.beginPath=()=>{};ctx.clip=()=>{};
   const rec=f=>{R.length=0;f();return R.filter(c=>!(c[0]==='px'&&(!(c[3]>0)||!(c[4]>0))));};   // un rettangolo senza superficie non disegna niente: non si registra
   out.facce=[];out.cartelloni=[];out.cine=[];
@@ -104,8 +106,41 @@ const CODICE=`(function(){
     for(const [extra,top] of [[{big:true},40],[{big:true,ev:'Coppa Pixel'},35],[{big:true,home:null},45],[{big:true,home:'BFD La Fotta Defense',v:'A'},13]]){camera(4.6,100,40);venue(5,extra);gioco({wx:0});caso('striscione',{extra,top,cam:[4.6,100,40]},()=>drawStreamer(top));}
     for(const tick of [0.5,7.3,7.65,19.99]){camera(4.6,100,40);venue(5,{big:true});gioco({wx:0,tick,mode:'banner',team:0});caso('coriandoli',{tick,top:70,cam:[4.6,100,40]},()=>drawConfetti(70));}
     for(const [cam,wx] of [[[4.6,100,40],0],[[3.2,370,60],2]]){camera(...cam);venue(4);gioco({wx});caso('gazebo',{cam,wx,x:150.4,y:100,c:'#2f7bff'},()=>gazebo3q(150.4,100,'#2f7bff',wx));}
+    // ---- dettagli del prato: sprite (somma dei pixel), liste delle chiazze, chiamate di disegno (con gli sprite identificati dalla somma dei pixel)
+    out.prato={sprite:[],chiazze:[],chiamate:[]};
+    const palette=(g,d,l)=>{PAL.grass=g;PAL.dot=d;PAL.line=l;};
+    const dimsp=[[14,8],[30,14],[64,24],[26,40],[5,4]],seeds=[12345,987654321,2900000000];
+    const hsp=(f)=>{const r=f();return [r.TW,r.TH,hcv(r.c)];};
+    for(const [g,d,l] of [['#8ab66b','#a8cb8d','#f6f8f2'],['#6f9c58','#8fb97a','#e6eef2']]){
+      palette(g,d,l);
+      for(const [W,H] of dimsp)for(const sd of seeds){
+        const base={grass:g,dot:d,W,H,seed:sd};
+        for(const o of [{},{studs:1,dry:1},{mud:1},{snow:1},{studs:1,mud:1,rough:1.4}])out.prato.sprite.push({...base,tipo:'soil',o,r:hsp(()=>soilSprite(W,H,sd,o))});
+        out.prato.sprite.push({...base,tipo:'dry',r:hsp(()=>drySprite(W,H,sd))});
+        for(const mud of [false,true])out.prato.sprite.push({...base,tipo:'scuff',mud,r:hsp(()=>scuffSprite(W,H,sd,mud))});
+        for(const muddy of [false,true])out.prato.sprite.push({...base,tipo:'pud',muddy,r:hsp(()=>puddleSprite(W,H,sd,muddy))});
+      }
+    }
+    palette('#8ab66b','#a8cb8d','#f6f8f2');
+    for(const [home,ev,w] of [['Pixel FC','',0.9],['BFD La Fotta Defense','',0.5],['','Coppa Pixel',0.3],['Discobolo','',1],['',' ',0.19],['Cotarica Runners','',0.65]]){
+      const V={home:home||null,ev,lv:1};out.prato.chiazze.push({home:home||null,ev,w,usura:wearSpots(V,w),terra:dirtSpots(V,0.5)});
+    }
+    const casoP=(par,f)=>{const est={tick:G.tick,inMatch:G.inMatch,wx:G.wx,dir:G.dir[0],vn:Object.assign({},G.vn),cam:[S,CX,OYi],grass:PAL.grass,dot:PAL.dot,line:PAL.line};
+      pradoSpr.clear();wearKey='';pudKey='';   // la memoria degli sprite della PWA non distingue «fangoso» (difetto P-02): si azzera, cosi' il riferimento e' quello giusto
+      R.length=0;const a=ctx.globalAlpha;f();ctx.globalAlpha=a;out.prato.chiamate.push({par,est,calls:R.filter(c=>c[0]!=='restore'&&!(c[0]==='px'&&(!(c[3]>0)||!(c[4]>0)))).map(x=>x[0]==='px'?['px',x[1],x[2],x[3],x[4],norma(x[5])]:x)});};
+    const vP=(lv,extra)=>{G.vn=Object.assign({},base,{lv,tier:lv>=4?2:(lv>=2?1:0),home:'Pixel FC',big:false,care:-1},extra||{});};
+    for(const [lv,wx,extra,cam] of [[0,0,{},[4.6,100,40]],[0,1,{},[4.6,100,40]],[0,2,{},[4.6,100,40]],[1,0,{home:'Cotarica Runners'},[3.2,370,60]],[2,0,{},[4.6,100,40]],[2,1,{home:'BFD La Fotta Defense'},[4.6,100,40]],[3,0,{home:'Discobolo'},[4.6,100,40]],[0,0,{home:null,ev:'Coppa Pixel'},[4.6,100,40]]]){
+      camera(...cam);vP(lv,extra);gioco({wx,tick:10});palette('#8ab66b','#a8cb8d','#f6f8f2');
+      casoP({tipo:'usura',lv,wx,extra},()=>drawWear());
+    }
+    for(const [lv,wx,cam] of [[0,0,[4.6,100,40]],[2,0,[3.2,370,60]],[5,0,[4.6,100,40]]]){camera(...cam);vP(lv);gioco({wx:1,tick:10.3});casoP({tipo:'pozze',lv,cam},()=>drawPuddles());}
+    for(const [lv,wx] of [[3,0],[4,0],[5,0],[5,1],[2,0]]){camera(4.6,100,40);vP(lv);gioco({wx});casoP({tipo:'ombra',lv,wx,y0:60},()=>standShadow(60));}
+    for(const [extra,wx,cam] of [[{home:'Pixel FC'},0,[4.6,100,40]],[{home:'BFD La Fotta Defense',lv:2},0,[4.6,100,40]],[{home:'Discobolo'},2,[3.2,370,60]],[{home:'Cotarica Runners',lv:0},0,[4.6,100,40]],[{home:null,ev:'Coppa Pixel'},0,[4.6,100,40]],[{home:'One Tribe',lv:3},0,[4.6,100,40]],[{home:'Zzz Sconosciuto',lv:5},0,[4.6,100,40]]]){
+      camera(...cam);vP(extra.lv===undefined?2:extra.lv,extra);gioco({wx,tick:10});palette('#8ab66b','#a8cb8d','#f6f8f2');
+      casoP({tipo:'centro',extra,wx},()=>drawCenterMark());
+    }
     for(const [si,lista] of [[0,sA],[1,sB]])lista.forEach((it,ii)=>{for(const [w,h] of [[80,20],[120,28],[60,14]])out.cine.push({s:si,i:ii,w,h,calls:rec(()=>cineBoard(10,10,w,h,it))});});
-  }finally{delete ctx.fillStyle;ctx.fillRect=o.fillRect;ptext=o.ptext;crestPx=o.crestPx;patFill=o.patFill;tuftPattern=o.tuftPattern;ctx.rect=o.rect;ctx.restore=o.restore;ctx.save=o.save;ctx.beginPath=o.beginPath;ctx.clip=o.clip;[G.vn,G.myName,G.oppName,G.inMatch,G.wx,G.mode,G.banner,G.tick]=salva;[S,CX,OYi,VW,VH,BAR]=salvaCam;[G.dir,G.score,G.flight,G.holder,G.disc,G.drill]=salvaG;bsKey='';bsSeq=null;}
+  }finally{delete ctx.fillStyle;ctx.fillRect=o.fillRect;ctx.drawImage=o.drawImage;ptext=o.ptext;crestPx=o.crestPx;patFill=o.patFill;tuftPattern=o.tuftPattern;ctx.rect=o.rect;ctx.restore=o.restore;ctx.save=o.save;ctx.beginPath=o.beginPath;ctx.clip=o.clip;[G.vn,G.myName,G.oppName,G.inMatch,G.wx,G.mode,G.banner,G.tick]=salva;[S,CX,OYi,VW,VH,BAR]=salvaCam;[G.dir,G.score,G.flight,G.holder,G.disc,G.drill]=salvaG;bsKey='';bsSeq=null;}
   return out;
 })()`;
 (async()=>{
