@@ -244,3 +244,62 @@ static func interi(v: Variant) -> Variant:
 	if v is float and is_finite(v) and v == floorf(v) and absf(v) < 9007199254740992.0:
 		return int(v)
 	return v
+
+
+## String.prototype.localeCompare (ordinamento «da dizionario» di ICU) per i nomi di persone: prima conta la lettera senza accento e senza maiuscole, poi gli accenti, poi la minuscola prima della maiuscola.
+## Spazio e punteggiatura vengono prima delle cifre e queste prima delle lettere; tra i segni, il trattino viene prima dell'apostrofo (come in ICU, non come nei codici dei caratteri).
+## Non e' l'intero algoritmo di ICU: copre nomi e cognomi (lettere, spazi, apostrofi, trattini, punti); per altri testi il risultato puo' differire.
+static func confronta_locale(a: String, b: String) -> int:
+	var pa: String = _chiave_primaria(a)
+	var pb: String = _chiave_primaria(b)
+	if pa != pb:
+		return -1 if pa < pb else 1
+	var sa: String = a.to_lower()
+	var sb: String = b.to_lower()
+	if sa != sb:
+		return -1 if sa < sb else 1   # accenti (secondo livello)
+	if a != b:
+		return -1 if a > b else 1   # terzo livello: la minuscola viene prima della maiuscola
+	return 0
+
+
+const _BASI: Dictionary = {"àáâãäåāăą": "a", "çćĉċč": "c", "ďđ": "d", "èéêëēĕėęě": "e", "ĝğġģ": "g", "ĥħ": "h", "ìíîïĩīĭįı": "i", "ĵ": "j", "ķ": "k", "ĺļľŀł": "l", "ñńņňŉ": "n",
+	"òóôõöøōŏő": "o", "ŕŗř": "r", "śŝşšș": "s", "ţťŧț": "t", "ùúûüũūŭůűų": "u", "ŵ": "w", "ýÿŷ": "y", "źżž": "z"}
+
+
+## Toglie gli accenti dalle lettere latine piu' comuni (nomi europei): «Ünïcode» -> «Unicode», «ß» -> «ss».
+static func senza_accenti(s: String) -> String:
+	var out: String = ""
+	for c in s:
+		var lc: String = c.to_lower()
+		var base: String = lc
+		if lc == "ß":
+			base = "ss"
+		elif lc == "æ":
+			base = "ae"
+		elif lc == "œ":
+			base = "oe"
+		else:
+			for chiavi in _BASI:
+				if (chiavi as String).contains(lc):
+					base = _BASI[chiavi]
+					break
+		out += base if c == lc else base.to_upper()
+	return out
+
+
+static func _chiave_primaria(s: String) -> String:
+	var out: String = ""
+	for c in senza_accenti(s).to_lower():
+		match c:
+			" ":
+				out += "\u0001"
+			"-":
+				out += "\u0002"
+			"'", "’":
+				out += "\u0003"
+			".":
+				out += "\u0004"
+			_:
+				out += c
+	return out

@@ -627,6 +627,28 @@ const CASI={
       prove.push({i,ent,piani,senzaRosa,lv,use,mail,alertsMail,f:cp(f),warn,warn0});
     }
     return {base,prove};
+  })()`),
+  // premi di fine stagione e statistiche del campionato (07-obiettivi-statistiche-premi.js)
+  premi:async pwa=>pwa.ev(`(()=>{${PRELUDIO}
+    ricGive=()=>{};
+    const R=mulberry32(2468),prove=[];SV.sr='A';
+    const nomiRosa=Object.keys(SV.rost);
+    for(let i=0;i<10;i++){
+      SV.season=2+i%4;SV.round=15;SV.done=true;SV.diff='easy';SV.len=[0,7,11,15][i%4];SV.news=[];SV.alerts=[];SV.alN=0;SV.rep=50;SV.cash=100;SV.rec=i%3===0?{}:{g:{v:3,name:'Vecchio',season:1,lab:'mete'}};SV.troph=i%2?{A:1}:{};SV.hist=i%2?[{season:1}]:[];
+      SV.tab=freshTab(SV.mem.A);for(const n of SV.mem.A){const t=SV.tab[n];t.w=Math.floor(R()*13);t.l=15-t.w;t.pts=t.w*3;t.pf=t.w*7+Math.floor(R()*30);t.pa=t.l*7+Math.floor(R()*30);}
+      SV.expOrd=i%3===0?SV.mem.A.slice().reverse():(i%3===1?undefined:SV.mem.A.slice(0,5));
+      SV.lsOn=i%2?SV.season:undefined;
+      SQ.forEach((p,j)=>{p.age=17+Math.floor(R()*20);p.aw=[];p.ti=0;p.car=R()<0.9?{mp:30,g:5,a:5,b:5,yrs:3,ss:{mp:Math.floor(R()*14),g:Math.floor(R()*16),a:Math.floor(R()*16),b:Math.floor(R()*12)}}:undefined;p.role=R()<0.4?'H':'C';});
+      for(const n of nomiRosa)for(const o of SV.rost[n]){delete o.ss;if(i%2&&R()<0.8)o.ss={mp:1+Math.floor(R()*14),g:Math.floor(R()*14),a:Math.floor(R()*14),b:Math.floor(R()*10)};}
+      SV.next={tit:i%3===0,sr:['A','B','C','A'][i%4],short:'Prova '+i,objOk:i%2===0,champs:i%4===0?{A:SV.mem.A[2]}:undefined,po:i%3===0?{kind:'tit',fin:['a','b',5,3,'a'],win:'a'}:undefined};SV.obj=i%5===4?undefined:{tgt:3,reward:10};
+      const order={A:SV.mem.A.slice(),B:SV.mem.B.slice(),C:SV.mem.C.slice()};
+      const ent={season:SV.season,len:SV.len,rec:cp(SV.rec),troph:cp(SV.troph),hist:cp(SV.hist),tab:cp(SV.tab),expOrd:cp(SV.expOrd),lsOn:SV.lsOn===undefined?null:SV.lsOn,next:cp(SV.next),obj:cp(SV.obj),
+        sq:SQ.map(p=>({age:p.age,car:cp(p.car),role:p.role})),rostSs:Object.fromEntries(nomiRosa.map(n=>[n,SV.rost[n].map(o=>o.ss?cp(o.ss):null)]))};
+      const rank=1+i%5;const stats=cp(seriesStats('A'));
+      seasonAwards(rank,i%2?order:null);
+      prove.push({i,ent,rank,stats,hist:cp(SV.hist),rec:cp(SV.rec),troph:cp(SV.troph),news:cp(SV.news),rep:SV.rep,cash:SV.cash,sq:SQ.map(p=>({aw:cp(p.aw),ti:p.ti|0}))});
+    }
+    return {base,prove};
   })()`)
 };
 (async()=>{
