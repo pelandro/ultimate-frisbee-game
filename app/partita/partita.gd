@@ -13,6 +13,8 @@ static var misura: bool = false
 static var livello_stadio: int = -1
 ## Partita veloce con le squadre vere (schermata di scelta): {a, b, rosa_a, rosa_b, d, len, s}; vuoto = la partita di prova con rose generate.
 static var veloce: Dictionary = {}
+## Il campo di allenamento (schermata «Allenamento»): {genere: «tut», «free» o la chiave di una sfida, lezione}; vuoto = niente allenamento.
+static var allenamento_cfg: Dictionary = {}
 
 var sim: MatchSim
 var sessione: SessioneMotore
@@ -27,6 +29,12 @@ var pannelli: PannelliPartita
 var _mis: Dictionary = {}
 var _hud_us: int = 0
 var audio: ServizioAudio = null
+var alle: Allenamento = null
+var _coach: PanelContainer
+var _coach_testi: Array[Label] = []
+var _fine_velo: Control
+var _fine_testi: Array[Label] = []
+var _fine_riprova: Button
 
 
 func _ready() -> void:
@@ -46,7 +54,13 @@ func _crea_partita() -> void:
 	if imp != null:
 		g.opt["wind"] = bool(imp.ottieni("meteo"))
 		g.opt["def"] = int(imp.ottieni("difesa"))
-	if not veloce.is_empty() and not misura:
+	if not allenamento_cfg.is_empty() and not misura:
+		alle = Allenamento.new()
+		alle.avvia(sim, str(allenamento_cfg["genere"]), int(allenamento_cfg.get("lezione", 0)))
+		allenamento_cfg = {}   # vale una volta sola: la prossima partita non e' piu' un allenamento
+		sim.ganci.drill = alle.gancio
+		g.auto = false
+	elif not veloce.is_empty() and not misura:
 		sim.prep.avvia_veloce(veloce["a"], veloce["b"], veloce["rosa_a"], veloce["rosa_b"], int(veloce["d"]), int(veloce["len"]), int(veloce["s"]))
 		g.auto = false
 	else:
@@ -54,7 +68,7 @@ func _crea_partita() -> void:
 		g.auto = misura   # nella misura C3 gioca l'IA anche per te: nessun tocco serve
 	g.opt["cine"] = not misura and (imp == null or bool(imp.ottieni("stacchi")))   # «Salti, tuffi e replay»: acceso di serie come nella PWA; nella misura C3 resta spento (nessuno tocca la barra: le misure restano confrontabili)
 	g.tick = 0.0
-	if veloce.is_empty() or misura:   # la partita veloce ha gia' fatto partire il punto (avvia_veloce)
+	if (veloce.is_empty() and alle == null) or misura:   # la partita veloce e l'allenamento hanno gia' fatto partire il punto
 		sim.schier.start_point(int(g.start_rec))
 	if livello_stadio >= 0:
 		g.my_name = "Pixel FC"
@@ -95,6 +109,74 @@ func _crea_interfaccia() -> void:
 	sessione.a_injury = func(lista: Array) -> void: pannelli.apri_cambi(true, lista)
 
 
+## Il riquadro dell'allenatore, i testi della barra e il riquadro finale dell'allenamento (PWA: #coach, drHud, #drEnd).
+func _crea_allenamento_ui() -> void:
+	_coach = TemaPixel.pannello()
+	_coach.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_coach.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_coach.custom_minimum_size = Vector2(560, 0)
+	_coach.position = Vector2(-280, 36)
+	var v: VBoxContainer = VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_coach.add_child(v)
+	for i in 3:
+		var l: Label = TemaPixel.etichetta("", [20, 15, 17][i], [TemaPixel.ACCENT, TemaPixel.INK, TemaPixel.GOOD][i])
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(l)
+		_coach_testi.append(l)
+	_coach.visible = false
+	add_child(_coach)
+	_fine_velo = Control.new()
+	_fine_velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fine_velo.add_child(TemaPixel.velo())
+	var pan: PanelContainer = TemaPixel.pannello()
+	pan.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	pan.custom_minimum_size = Vector2(480, 0)
+	pan.position = Vector2(-240, -90)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	pan.add_child(col)
+	for i in 3:
+		var l2: Label = TemaPixel.etichetta("", [28, 20, 17][i], [TemaPixel.ACCENT, TemaPixel.INK, TemaPixel.MUTE][i])
+		l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(l2)
+		_fine_testi.append(l2)
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.alignment = BoxContainer.ALIGNMENT_CENTER
+	riga.add_theme_constant_override("separation", 10)
+	_fine_riprova = TemaPixel.pulsante("Riprova", "go")
+	_fine_riprova.pressed.connect(func() -> void: alle.riprova())
+	riga.add_child(_fine_riprova)
+	var ok: Button = TemaPixel.pulsante("OK", "go")
+	ok.pressed.connect(_esci)
+	riga.add_child(ok)
+	col.add_child(riga)
+	_fine_velo.add_child(pan)
+	_fine_velo.visible = false
+	add_child(_fine_velo)
+
+
+func _aggiorna_allenamento() -> void:
+	var q: Dictionary = alle.riquadro()
+	_coach.visible = not q.is_empty() and alle.fine == null
+	if _coach.visible:
+		_coach_testi[0].text = str(q["titolo"])
+		_coach_testi[1].text = str(q["testo"])
+		_coach_testi[1].visible = str(q["testo"]) != ""
+		_coach_testi[2].text = str(q["nota"])
+		_coach_testi[2].visible = str(q["nota"]) != ""
+	vista.testi_barra = alle.barra()
+	var f: Variant = alle.fine
+	_fine_velo.visible = f != null
+	if f != null:
+		_fine_testi[0].text = str(f["titolo"])
+		_fine_testi[1].text = str(f["sotto"])
+		_fine_testi[2].text = str(f["messaggio"])
+		_fine_riprova.visible = bool(f["ripeti"])
+
+
 func _crea_vista() -> void:
 	contenitore = SubViewportContainer.new()
 	contenitore.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -108,6 +190,8 @@ func _crea_vista() -> void:
 	vista.prepara(sim, cam, sessione.comandi)
 	sessione.replay.cattura = func() -> Dictionary: return vista.omini.cattura(sim)
 	_crea_interfaccia()
+	if alle != null:
+		_crea_allenamento_ui()
 	sessione.a_toast = func(t: Variant = null, b: Variant = null, ex: Variant = null) -> void: vista.messaggi.toast(sim.g, vista.look.get("pal", Stadio.PAL_BASE), "" if t == null else str(t), b, ex)
 	sim.ganci.band = func(txt: String, durata: float, colore: String) -> void: vista.messaggi.fascia(txt, durata, colore, vista.look.get("pal", Stadio.PAL_BASE))
 	sim.ganci.floater = func(txt: String, x: float, y: float, c: String, f: String) -> void: vista.messaggi.add_floater(txt, x, y, vista.look.get("pal", {}).get(c, c), f)
@@ -151,6 +235,9 @@ func _process(delta: float) -> void:
 		cam.aggiorna(g, dt, gesti.mira_camera())
 	vista.dt_disegno = dt
 	vista.cine = sessione.stacco.cine
+	if alle != null:
+		alle.fotogramma()
+		_aggiorna_allenamento()
 	var dr: Variant = gesti.drag
 	var h: GiocatoreSim = g.holder
 	vista.gesto_mira = null
@@ -301,7 +388,7 @@ func _fine_misura() -> void:
 # ---------------------------------------------------------------- uscita
 
 func _esci() -> void:
-	get_tree().change_scene_to_file("res://app/main.tscn")
+	get_tree().change_scene_to_file("res://app/schermate/allenamento.tscn" if alle != null else "res://app/main.tscn")
 
 
 func _notification(what: int) -> void:

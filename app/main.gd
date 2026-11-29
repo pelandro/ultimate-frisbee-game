@@ -101,6 +101,10 @@ func _costruisci() -> void:
 	imp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	imp.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/impostazioni.tscn"))
 	basso.add_child(imp)
+	var alle: Button = TemaPixel.pulsante("Allenamento", "sec")
+	alle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	alle.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/allenamento.tscn"))
+	basso.add_child(alle)
 	var diag: Button = TemaPixel.pulsante("Diagnostica", "sec")
 	diag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	diag.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/diagnostica.tscn"))

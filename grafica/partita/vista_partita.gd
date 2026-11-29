@@ -36,6 +36,8 @@ var replay_frame: Variant = null   # {p, d, h, kind} del replay in corso (Replay
 var replay_etichetta: String = ""
 ## Dall'app: la scena laterale a tempo in corso (Stacco.cine) o null. Con una scena si disegna solo quella (PWA: render() esce dopo drawCine).
 var cine: Variant = null
+## Dall'allenamento: i testi della barra in alto ([sinistra, centro]); vuoto = il punteggio e il numero della meta.
+var testi_barra: Array = []
 var strato_stacco: StratoStacco
 var _stacco: DisegnoStacco
 var _scena_stacco: Scena
@@ -295,6 +297,10 @@ func _etichetta_replay() -> void:
 func _barra() -> void:
 	var g: StatoPartita = sim.g
 	p.px(0, 0, cam.vw, cam.bar, "#000000")
+	if not testi_barra.is_empty():
+		p.ptext(str(testi_barra[0]), 6, 2, {"f": "t", "a": "l", "c": "#dde6f1", "o": false})
+		p.ptext(str(testi_barra[1]), cam.vw / 2.0, 2, {"f": "t", "c": "#ffffff", "o": false})
+		return
 	var nb: String = str(g.my_name) if Js.vero(g.my_name) else "Blu"
 	var nr: String = str(g.opp_name) if Js.vero(g.opp_name) else "Rossi"
 	p.ptext("%s %d - %d %s" % [nb, int(g.score[0]), int(g.score[1]), nr], cam.vw / 2.0, 2, {"f": "t", "c": "#ffffff", "o": false})
