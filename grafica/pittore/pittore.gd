@@ -15,11 +15,12 @@ const FONT_PX: Dictionary = {"t": 8, "p": 8, "P": 16, "B": 32}
 static var _colori: Dictionary = {}
 static var _font: Dictionary = {}
 
-var tela: CanvasItem
+## Dove si disegna: un CanvasItem dentro il suo _draw(), oppure un RegistroDisegno che conserva i rettangoli per ridisegnarli dopo (strati trattenuti).
+var tela: Object
 var trama_o: Vector2i = Vector2i.ZERO
 
 
-func _init(su: CanvasItem) -> void:
+func _init(su: Object) -> void:
 	tela = su
 
 

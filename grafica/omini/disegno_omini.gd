@@ -22,6 +22,10 @@ var trail: Array = []
 var last_fl: Variant = null
 var last_pull: Variant = null
 var disc_scr: Vector2 = Vector2(-99, -99)
+## Dove stanno i nodi dei giocatori (strati trattenuti): un NodoOmino per giocatore, nell'ordine di disegno.
+var contenitore: Node2D
+var nodi: Dictionary = {}
+var _nomi: Array = []
 var _tick: float = 0.0
 
 
@@ -51,6 +55,45 @@ func nuovo_punto() -> void:
 
 static func look_of(q: GiocatoreSim) -> Dictionary:
 	return q.look if (q != null and not q.look.is_empty()) else DEF_LOOK
+
+
+func _nodo(q: GiocatoreSim) -> NodoOmino:
+	var n: Variant = nodi.get(q)
+	if n == null:
+		n = NodoOmino.new()
+		contenitore.add_child(n)
+		nodi[q] = n
+	return n
+
+
+## Le grandezze discrete che puppet ricava dai suoi argomenti (fotogramma della corsa, salto, fasi del lancio, forza della mira, tempi della presa,
+## respiro, oscillazioni): se sono uguali, puppet disegna gli stessi pixel attorno a (x, y).
+func _chiave_puppet(x: int, f: int, pose: String, ph: float, run: float, arm: float, ex: Dictionary) -> Array:
+	var moving: bool = run > 0.18
+	var fast: bool = run > 0.45
+	var cheer: bool = pose == "cheer"
+	var fr: int = posmod(int(floor(ph / (PI * 2.0) * 6.0)) % 6 + 6, 6) if moving else 0
+	var hop: int = 0
+	if cheer:
+		hop = 3 if sin(_tick * 12.0 + x * 0.7) > 0.0 else 0
+	elif pose == "jump":
+		hop = _ri(10.0 * sin(PI * clampf(arm, 0.0, 1.0)))
+	var tu: float = 1.0 - clampf(arm, 0.0, 1.0) if pose == "throw" else 0.0
+	var tub: int = (0 if tu < 0.25 else (1 if tu < 0.6 else 2)) if pose == "throw" else -1
+	var pw: float = clampf(float(ex.get("pow", 0.0)), 0.0, 1.0) if pose == "aim" else 0.0
+	var pwk: Array = [_ri(4 * pw), _ri(3 * pw), _ri(2 * pw), _ri(pw), pw > 0.35, pw > 0.7, pw > 0.9 and sin(_tick * 40.0) > 0.0] if pose == "aim" else []
+	var cka: float = float(ex.get("ca", -1.0))
+	var cb: int = 0
+	if cka >= 0.0:
+		for soglia in [0.0, 0.08, 0.1, 0.14, 0.2, 0.22, 0.24, 0.3]:
+			if cka >= soglia:
+				cb += 1
+		if cka > 0.08:
+			cb += 10
+	var breathe: bool = not moving and not cheer and pose != "jump" and sin(_tick * 2.4 + x * 0.37) > 0.55
+	var mark_w: bool = pose == "mark" and sin(_tick * 9.0 + x) > 0.0
+	return [f, pose, moving, fast, int(ex.get("view", 0)), fr, hop, tub, pwk, cb, ex.get("brk", false) and moving, ex.get("kind", "") if (pose == "aim" or pose == "throw") else "",
+		ex.get("long", false) and pose == "throw", ex.get("land", false), breathe, mark_w, fast and sin(ph) > 0.0]
 
 
 # ---------------------------------------------------------------- tuffo
@@ -425,6 +468,7 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 			ap["arm_t"] = 0.5
 			ap["arm_t0"] = 0.5
 	var nomi: Array = []
+	var visti: Dictionary = {}
 	for q in tutti:
 		var a: Dictionary = _a(q)
 		var x: int = cam.sxw(q.x)
@@ -476,45 +520,77 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 		var dvp: float = dive_prog(g, q)
 		var air: float = dive_air(g, q) if dva else 0.0
 		var ddir: int = int(q.dv["dir"]) if q.dv != null else 1
-		p.pell(x + (ddir * 5 * dvp if dva else 0.0) + 1, y, 5 + _ri(5 * dvp), 1, "rgba(10,30,10,.12)" if ghost else "rgba(10,30,10,.28)")   # ombra
+		var view: int = 0
+		if sp > 1.2 and absf(q.vy) > absf(q.vx) * 1.3:
+			view = 1 if q.vy < 0.0 else 2
+		elif a["turn_t"] > 0.0 and (pose == "run" or pose == "mark"):
+			view = 2
+		var kind: String = ing.get("kind", "backhand") if pose == "aim" else (last_fl["kind"] if (last_fl != null and last_fl["thrower"] == q) else "backhand")
+		var ca: float = _tick - (float(q.cfx["until"]) - 0.42) if q.cfx != null else -1.0
+		var arm: float = 1.0 - (float(q.cfx["until"]) - _tick) / 0.42 if pose == "jump" else clampf(a["arm_t"] / (a["arm_t0"] if a["arm_t0"] > 0.0 else 0.42), 0.0, 1.0)
+		var lungo: bool = last_fl != null and last_fl["thrower"] == q and Vector2(last_fl["tx"] - last_fl["sx"], last_fl["ty"] - last_fl["sy"]).length() > 28.0
+		var ex: Dictionary = {"brk": brk, "view": view, "kind": kind, "ca": ca, "long": lungo, "pow": ing.get("pow", 0.0), "land": a["land_t"] > 0.0}
+		var fp: int = ddir if dvp > 0.0 else face
+		var pp: String = "reach" if dvp > 0.0 else pose
+		var run: float = minf(1.0, sp / 6.0)
+		# la chiave di tutto cio' che cambia i pixel di questo giocatore (tranne lo spostamento): se non cambia, il nodo non si ridisegna
+		var anello: Array = []
 		if q == g.holder or q == g.puller:
-			var pu: int = 1 if sin(_tick * 6.0) > 0.0 else 0
-			p.pring(x, y, 9 + pu, 3, Pittore.OUT, 3)
-			p.pring(x, y, 9 + pu, 3, pal["gold"], 1)
+			anello = ["h", 1 if sin(_tick * 6.0) > 0.0 else 0]
 		elif q == g.marker and g.holder != null:
-			p.pring(x, y, 9, 3, "#ff8a5c" if int(g.dmode[q.t]) == 1 else "#ffffff", 1, 2)   # arancione: marca in anticipo
-		if q == g.ctrl and in_difesa:   # il difensore che stai guidando
-			var pc: int = 1 if sin(_tick * 8.0) > 0.0 else 0
-			p.pring(x, y, 10 + pc, 4, Pittore.OUT, 3)
-			p.pring(x, y, 10 + pc, 4, pal["sky"], 1)
-			p.parrow(x, y - PH - 16 - pc, 1, Pittore.OUT, 5)
-			p.parrow(x, y - PH - 15 - pc, 1, pal["sky"], 4)
-		var un: Dictionary = uni[q.t]
-		if dvp > 0.45:
-			puppet_dive(x + ddir * 6 * dvp, y, un, look_of(q), ddir, 2.0 + 7.0 * air)
-		else:
-			var view: int = 0
-			if sp > 1.2 and absf(q.vy) > absf(q.vx) * 1.3:
-				view = 1 if q.vy < 0.0 else 2
-			elif a["turn_t"] > 0.0 and (pose == "run" or pose == "mark"):
-				view = 2
-			var kind: String = ing.get("kind", "backhand") if pose == "aim" else (last_fl["kind"] if (last_fl != null and last_fl["thrower"] == q) else "backhand")
-			var ca: float = _tick - (float(q.cfx["until"]) - 0.42) if q.cfx != null else -1.0
-			var arm: float = 1.0 - (float(q.cfx["until"]) - _tick) / 0.42 if pose == "jump" else clampf(a["arm_t"] / (a["arm_t0"] if a["arm_t0"] > 0.0 else 0.42), 0.0, 1.0)
-			var lungo: bool = last_fl != null and last_fl["thrower"] == q and Vector2(last_fl["tx"] - last_fl["sx"], last_fl["ty"] - last_fl["sy"]).length() > 28.0
-			var hp: Vector2i = puppet(x, y, un, look_of(q), ddir if dvp > 0.0 else face, "reach" if dvp > 0.0 else pose, a["ph"], minf(1.0, sp / 6.0), arm,
-				{"brk": brk, "view": view, "kind": kind, "ca": ca, "long": lungo, "pow": ing.get("pow", 0.0), "land": a["land_t"] > 0.0})
-			a["hx"] = hp.x
-			a["hy"] = hp.y
-			a["ht"] = _tick   # il disco in mano segue la mano (drawDisc)
-		# energia: barretta sotto i tuoi quando calano; goccia di sudore sugli avversari sfiniti
+			anello = ["m", int(g.dmode[q.t])]
+		if q == g.ctrl and in_difesa:
+			anello.append_array(["c", 1 if sin(_tick * 8.0) > 0.0 else 0])
+		var energia: Array = []
 		if g.mode == "play" and g.in_match and not dva and not ghost:
 			if q.t == 0 and q.st < 62.0:
-				p.px(x - 5, y + 3, 11, 3, Pittore.OUT)
-				p.px(x - 4, y + 4, maxf(1.0, Js.arrotonda(9.0 * q.st / 100.0)), 1, pal["red"] if q.st < 30.0 else ("#ff9a3a" if q.st < 46.0 else pal["gold"]))
+				energia = [maxf(1.0, Js.arrotonda(9.0 * q.st / 100.0)), 0 if q.st < 30.0 else (1 if q.st < 46.0 else 2)]
 			elif q.t == 1 and q.st < 38.0 and sin(_tick * 5.0 + q.i) > 0.0:
+				energia = ["s"]
+		var chiave: Array = [ghost, dva, _tick if dva else 0.0, anello, energia, q.t, _chiave_puppet(x, fp, pp, a["ph"], run, arm, ex)]
+		var nodo: NodoOmino = _nodo(q)
+		if chiave != nodo.chiave:
+			nodo.chiave = chiave
+			nodo.ancora = Vector2i(x, y)
+			nodo.registro.svuota()
+			var vero: Pittore = p
+			p = Pittore.new(nodo.registro)
+			p.pell(x + (ddir * 5 * dvp if dva else 0.0) + 1, y, 5 + _ri(5 * dvp), 1, "rgba(10,30,10,.12)" if ghost else "rgba(10,30,10,.28)")   # ombra
+			if q == g.holder or q == g.puller:
+				var pu: int = anello[1]
+				p.pring(x, y, 9 + pu, 3, Pittore.OUT, 3)
+				p.pring(x, y, 9 + pu, 3, pal["gold"], 1)
+			elif q == g.marker and g.holder != null:
+				p.pring(x, y, 9, 3, "#ff8a5c" if int(g.dmode[q.t]) == 1 else "#ffffff", 1, 2)   # arancione: marca in anticipo
+			if q == g.ctrl and in_difesa:   # il difensore che stai guidando
+				var pc: int = anello[anello.size() - 1]
+				p.pring(x, y, 10 + pc, 4, Pittore.OUT, 3)
+				p.pring(x, y, 10 + pc, 4, pal["sky"], 1)
+				p.parrow(x, y - PH - 16 - pc, 1, Pittore.OUT, 5)
+				p.parrow(x, y - PH - 15 - pc, 1, pal["sky"], 4)
+			var un: Dictionary = uni[q.t]
+			if dvp > 0.45:
+				puppet_dive(x + ddir * 6 * dvp, y, un, look_of(q), ddir, 2.0 + 7.0 * air)
+				nodo.mano = Vector2i.ZERO
+			else:
+				nodo.mano = puppet(x, y, un, look_of(q), fp, pp, a["ph"], run, arm, ex) - Vector2i(x, y)
+			# energia: barretta sotto i tuoi quando calano; goccia di sudore sugli avversari sfiniti
+			if energia.size() == 2:
+				p.px(x - 5, y + 3, 11, 3, Pittore.OUT)
+				p.px(x - 4, y + 4, energia[0], 1, [pal["red"], "#ff9a3a", pal["gold"]][energia[1]])
+			elif energia.size() == 1:
 				p.px(x + 4, y - PH + 1, 1, 1, pal["sky"])
 				p.px(x + 4, y - PH + 2, 2, 2, pal["sky"])
+			p = vero
+			nodo.queue_redraw()
+		nodo.position = Vector2(x - nodo.ancora.x, y - nodo.ancora.y)
+		nodo.visible = true
+		visti[q] = true
+		contenitore.move_child(nodo, -1)   # ordine di disegno: dall'alto in basso dello schermo, come nella PWA
+		if dvp <= 0.45:
+			a["hx"] = nodo.mano.x + x
+			a["hy"] = nodo.mano.y + y
+			a["ht"] = _tick   # il disco in mano segue la mano (drawDisc)
 		if brk and a["bd"] == 0 and g.mode == "play":   # frenata netta: due sbuffi di polvere ai piedi
 			a["bd"] = 1
 			for kk in 2:
@@ -523,6 +599,16 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 			a["bd"] = 0
 		if _name_key(g, q, ing):
 			nomi.append(q)
+	for q in nodi:
+		if not visti.has(q):
+			(nodi[q] as NodoOmino).visible = false
+	_nomi = nomi
+
+
+## La fine di drawPlayers: i nomi di chi conta e l'etichetta dello stall sopra chi ha il disco (sopra tutti i giocatori).
+func disegna_nomi(s: MatchSim, _ing: Dictionary) -> void:
+	var g: StatoPartita = s.g
+	var nomi: Array = _nomi
 	# i giocatori simbolo (stelle e chi ha vinto premi) hanno il nome dorato
 	for q in nomi:
 		var oro: bool = Js.vero(q.star) or (q.aw is Array and not (q.aw as Array).is_empty()) or (q.ro is Dictionary and Js.vero(q.ro.get("star")))

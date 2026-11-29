@@ -107,7 +107,7 @@ func _process(delta: float) -> void:
 	var dd: Variant = gesti.ddrag
 	vista.elastico_difesa = [dd["o"] * gesti.scala_buffer, dd["f"] * gesti.scala_buffer] if (dd != null and dd["mv"]) else null
 	vista.ingresso = {"mira": dr != null and dr["dir_ok"], "ang": dr["ang"] if dr != null else 0.0, "pow": vista.mira.aim_f, "difesa": sessione.comandi.in_defense()}
-	vista.queue_redraw()
+	vista.aggiorna()
 
 
 # ---------------------------------------------------------------- la fonte del fotogramma (SessioneMotore.fotogramma)

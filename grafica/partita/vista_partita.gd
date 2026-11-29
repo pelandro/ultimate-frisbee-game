@@ -22,6 +22,9 @@ var _chiave_look: String = ""
 ## Dall'interfaccia: {mira, ang, kind, pow, tgt} (vedi DisegnoOmini.disegna_giocatori) e se la tua squadra difende.
 var ingresso: Dictionary = {}
 var dt_disegno: float = 0.0
+var sopra: Sopra
+var strato_campo: StratoCampo
+var strato_tagli: StratoTagli
 ## Quanto e' costato allo script l'ultimo disegno (microsecondi): per la misura C3.
 var ultimo_disegno_us: int = 0
 
@@ -36,8 +39,20 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 	cam = camera
 	comandi = cmd
 	p = Pittore.new(self)
-	campo = DisegnoCampo.new(p, cam)
+	strato_campo = StratoCampo.new()
+	strato_campo.vista = self
+	add_child(strato_campo)
+	campo = DisegnoCampo.new(Pittore.new(strato_campo), strato_campo.cam_strato)
+	strato_tagli = StratoTagli.new()
+	strato_tagli.vista = self
+	add_child(strato_tagli)
 	omini = DisegnoOmini.new(p, cam, effetti)
+	var cont: Node2D = Node2D.new()   # i giocatori sopra il campo; sopra di loro la vista «sopra» (disco, effetti, mira, messaggi)
+	add_child(cont)
+	omini.contenitore = cont
+	sopra = Sopra.new()
+	sopra.vista = self
+	add_child(sopra)
 	messaggi = MessaggiPartita.new(p, cam, effetti)
 	mira = MiraDisegno.new(p, cam)
 
@@ -51,26 +66,41 @@ func _aggiorna_look() -> void:
 		look = Stadio.match_look(g)
 
 
-## PWA: render(dt), nello stesso ordine.
-func _draw() -> void:
-	if sim == null:
-		return
+## Dal ciclo dell'app, prima del disegno: i giocatori (animazione e nodi trattenuti) si aggiornano qui, cosi' il disco trova la mano di questo
+## fotogramma. aim_kind e aim_tgt sono quelli del disegno della mira del fotogramma prima, come nella PWA (drawAim viene dopo drawPlayers).
+func aggiorna() -> void:
 	var t0: int = Time.get_ticks_usec()
-	_disegna_tutto()
-	ultimo_disegno_us = Time.get_ticks_usec() - t0
-
-
-func _disegna_tutto() -> void:
 	_aggiorna_look()
+	ingresso["kind"] = mira.aim_kind
+	ingresso["tgt"] = mira.aim_tgt
+	omini.disegna_giocatori(sim, dt_disegno, look, ingresso, ingresso.get("difesa", false))
+	strato_campo.aggiorna()
+	ultimo_disegno_us = Time.get_ticks_usec() - t0
+	strato_tagli.queue_redraw()
+	sopra.queue_redraw()
+
+
+## PWA: render(dt), nello stesso ordine, diviso in strati (figli di questa vista, nell'ordine): campo trattenuto, linee dei tagli, giocatori
+## trattenuti, «sopra» (disco, effetti, mira, messaggi, barra). La vista non disegna niente di suo.
+func _disegna_tagli(tela: CanvasItem) -> void:
+	var t0: int = Time.get_ticks_usec()
+	var vero: Object = p.tela
+	p.tela = tela
+	mira.pal = look["pal"]
+	mira.draw_routes(sim)
+	p.tela = vero
+	ultimo_disegno_us += Time.get_ticks_usec() - t0
+
+
+## La seconda parte di render(): tutto cio' che sta sopra i giocatori. La disegna il nodo «sopra» (figlio dopo i giocatori).
+func disegna_sopra(tela: CanvasItem) -> void:
+	var t0: int = Time.get_ticks_usec()
+	var vero: Object = p.tela
+	p.tela = tela
 	var g: StatoPartita = sim.g
 	var pal: Dictionary = look["pal"]
 	var dt: float = dt_disegno
-	campo.disegna(g, look)
-	mira.pal = pal
-	mira.draw_routes(sim)
-	ingresso["kind"] = mira.aim_kind
-	ingresso["tgt"] = mira.aim_tgt
-	omini.disegna_giocatori(sim, dt, look, ingresso, ingresso.get("difesa", false))
+	omini.disegna_nomi(sim, ingresso)
 	omini.disegna_disco(sim)
 	effetti.update_fx(dt)
 	effetti.draw_fx(p, cam, pal)
@@ -85,6 +115,8 @@ func _disegna_tutto() -> void:
 	messaggi.draw_toasts(g, dt, pal)
 	messaggi.draw_banner(g, dt, pal, omini.last_fl)
 	_barra()
+	p.tela = vero
+	ultimo_disegno_us += Time.get_ticks_usec() - t0
 
 
 ## La barra nera in alto con il punteggio (provvisoria: l'HUD della PWA, 04-hud.js, e' fatto di elementi HTML sopra il campo e arriva con la tappa M5.4).
@@ -94,3 +126,67 @@ func _barra() -> void:
 	var nb: String = str(g.my_name) if Js.vero(g.my_name) else "Blu"
 	var nr: String = str(g.opp_name) if Js.vero(g.opp_name) else "Rossi"
 	p.ptext("%s %d - %d %s" % [nb, int(g.score[0]), int(g.score[1]), nr], cam.vw / 2.0, 2, {"f": "t", "c": "#ffffff", "o": false})
+
+
+## Il nodo che disegna sopra i giocatori (disco, effetti, mira, messaggi): figlio della vista dopo il contenitore dei giocatori.
+class Sopra:
+	extends Node2D
+	var vista: VistaPartita
+
+	func _draw() -> void:
+		if vista != null and vista.sim != null and not vista.look.is_empty():
+			vista.disegna_sopra(self)
+
+
+## Il campo come strato trattenuto (piano, sezione 3.5): disegnato in coordinate del mondo con una camera tutta sua (stessa scala, origine fissa)
+## e spostato con la camera di gioco. Si ridisegna solo quando cambiano la scala (zoom), lo stadio, il lato delle mete o le bandierine che sventolano.
+## Le coordinate sono le stesse della PWA (round(x*S) - CX): spostare lo strato di un numero intero di pixel da' gli stessi pixel.
+class StratoCampo:
+	extends Node2D
+	const MARGINE_X: float = 30.0   # metri disegnati oltre le mete e oltre le linee laterali: la camera non va mai piu' in la'
+	const MARGINE_Y: float = 20.0
+	var vista: VistaPartita
+	var cam_strato: CameraPartita = CameraPartita.new()
+	var _chiave: Array = []
+
+	func _ready() -> void:
+		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED   # le trame del prato si ripetono (patFill)
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+	func aggiorna() -> void:
+		var cam: CameraPartita = vista.cam
+		var g: StatoPartita = vista.sim.g
+		var c: CameraPartita = cam_strato
+		c.s = cam.s
+		c.bar = cam.bar
+		c.cx = int(Js.arrotonda(-MARGINE_X * cam.s))
+		c.oyi = int(Js.arrotonda(MARGINE_Y * cam.s))
+		c.vw = int(ceil((Campo.FIELD_L + 2.0 * MARGINE_X) * cam.s))
+		c.vh = int(ceil((Campo.FIELD_W + 2.0 * MARGINE_Y) * cam.s))
+		var bandiere: Array = []
+		var v: Dictionary = Stadio.venue_now(g)
+		if g.in_match and g.drill == null and (Stadio.vn_lv(v) >= 4 or v.get("big") == true):
+			for xw in [0.0, Campo.FIELD_L]:
+				bandiere.append(sin(float(g.tick) * 4.0 + c.sxw(xw) * 0.1) > 0.0)
+		var k: Array = [c.s, vista._chiave_look, g.dir[0], bandiere, g.my_name, g.opp_name, g.in_match]
+		if k != _chiave:
+			_chiave = k
+			queue_redraw()
+		position = Vector2(c.cx - cam.cx, cam.oyi - c.oyi)
+
+	func _draw() -> void:
+		if vista == null or vista.sim == null or vista.look.is_empty():
+			return
+		var t0: int = Time.get_ticks_usec()
+		vista.campo.disegna(vista.sim.g, vista.look)
+		vista.ultimo_disegno_us += Time.get_ticks_usec() - t0
+
+
+## Le linee dei tagli: sopra il campo, sotto i giocatori.
+class StratoTagli:
+	extends Node2D
+	var vista: VistaPartita
+
+	func _draw() -> void:
+		if vista != null and vista.sim != null and not vista.look.is_empty():
+			vista._disegna_tagli(self)
