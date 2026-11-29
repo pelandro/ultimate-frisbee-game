@@ -174,3 +174,21 @@ static func vero(x: Variant) -> bool:
 		TYPE_STRING, TYPE_STRING_NAME:
 			return not String(x).is_empty()
 	return true
+
+
+## Dopo la lettura JSON i numeri sono tutti decimali: i valori con parte intera esatta tornano `int` (campi come punteggi, contatori, identificativi).
+## Da usare sui contenuti fatti di interi; un decimale vero con valore intero (5.0) diventa 5: in quei casi si converte il campo a mano.
+static func interi(v: Variant) -> Variant:
+	if v is Dictionary:
+		var d: Dictionary = {}
+		for k in v:
+			d[k] = interi(v[k])
+		return d
+	if v is Array:
+		var a: Array = []
+		for x in v:
+			a.append(interi(x))
+		return a
+	if v is float and is_finite(v) and v == floorf(v) and absf(v) < 9007199254740992.0:
+		return int(v)
+	return v

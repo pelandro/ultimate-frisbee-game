@@ -69,5 +69,5 @@ func a_dizionario() -> Dictionary:
 
 static func da_dizionario(dati: Dictionary) -> StatoCarriera:
 	var s: StatoCarriera = StatoCarriera.new()
-	s.d = (Salvataggi.interi(dati) as Dictionary).duplicate(true)
+	s.d = (Js.interi(dati) as Dictionary).duplicate(true)
 	return s
