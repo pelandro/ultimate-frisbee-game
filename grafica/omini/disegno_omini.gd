@@ -33,12 +33,14 @@ var a_ph_corrente: float = 0.0   # la fase della corsa del giocatore che si sta 
 var verifica_errori: int = 0
 var verifica_controlli: int = 0
 var _tick: float = 0.0
+var esultanze: Esultanze
 
 
 func _init(pittore: Pittore, camera: CameraPartita, fx: Effetti) -> void:
 	p = pittore
 	cam = camera
 	effetti = fx
+	esultanze = Esultanze.new(self, camera, fx)
 
 
 static func _ri(x: float) -> int:
@@ -125,6 +127,32 @@ func _chiave_puppet(x: int, f: int, pose: String, ph: float, run: float, arm: fl
 const CA_SOGLIE: Array = [0.0, 0.08, 0.1, 0.14, 0.2, 0.22, 0.24, 0.3]
 
 
+## Gli argomenti di puppet per chi esulta (la posa viene da esultanze.gd): verso, posa, corsa, vista, fase e opzioni (ex.cel porta tutta la posa).
+static func argomenti_cel(C: Dictionary) -> Dictionary:
+	var view: int = int(C.get("view", 0))
+	return {"fp": int(C["f"]), "pp": String(C.get("pose", "")), "run": float(C.get("run", 0.0)), "view": view, "ph": float(C.get("ph", 0.0)), "ex": {"cp": C.get("cp"), "view": view, "ca": -1.0, "cel": C}}
+
+
+## La chiave della posa di chi esulta (esultanze.gd): corsa e festa semplice come le pose normali; le pose «cel» e il tuffo di festa in una stringa con i valori
+## gia' arrotondati come li usa puppet (le posizioni in virgola mobile non si ripetono mai uguali).
+func _chiave_cel(C: Dictionary, x: int, an: int, lk_style: int) -> Variant:
+	if C.has("dive"):
+		return "d%d|%d|%d" % [int(C["dive"]["dir"]), _ri(float(C["dive"]["lift"])), an]
+	var pose: String = C["pose"]
+	var cp: Variant = C.get("cp")
+	if pose != "cel":
+		return _chiave_puppet(x, int(C["f"]), pose, float(C.get("ph", 0.0)), float(C.get("run", 0.0)), 0.0, int(C.get("view", 0)), false, "backhand", -1.0, false, 0.0, false, lk_style) | (an << 45)
+	var ab: bool = Js.vero(cp.get("ab"))
+	var t: String = "c%d|%d|%d|%d|%d|%d|%d|%d" % [int(C["f"]), int(cp.get("view", 0)), int(ab), _ri(float(cp.get("hop", 0))), _ri(float(cp.get("crouch", 0))), _ri(float(cp.get("lean", 0))), int(Js.vero(C.get("bare"))), an]
+	if cp.has("h"):
+		for q in cp["h"]:
+			t += "|h%d,%d" % [_ri(float(q[0])), _ri(float(q[1]))]
+	if cp.has("lg"):
+		for q in cp["lg"]:
+			t += "|l%d,%d" % [_ri(float(q[0])), _ri(float(q[1]))]
+	return t
+
+
 ## Il dizionario di opzioni che puppet si aspetta (si costruisce solo quando una posa va davvero disegnata).
 static func _ex(brk: bool, view: int, kind: String, ca: float, lungo: bool, pow_v: float, land: bool) -> Dictionary:
 	return {"brk": brk, "view": view, "kind": kind, "ca": ca, "long": lungo, "pow": pow_v, "land": land}
@@ -143,7 +171,11 @@ func _disegna_posa(q: GiocatoreSim, x: int, y: int, dvp: float, ddir: int, ghost
 	var reg: RegistroDisegno = RegistroDisegno.new()
 	var vero: Pittore = p
 	p = Pittore.new(reg)
-	p.pell(x + (ddir * 5 * dvp if dva else 0.0) + 1, y, 5 + _ri(5 * dvp), 1, "rgba(10,30,10,.12)" if ghost else "rgba(10,30,10,.28)")   # ombra
+	var cel: Variant = ex.get("cel")   # chi esulta (esultanze.gd): ombra e omino dalla posa data da fuori
+	if cel != null and cel.has("dive"):
+		p.pell(x + int(cel["dive"]["dir"]) * 5 + 1, y, 10, 1, "rgba(10,30,10,.28)")
+	else:
+		p.pell(x + (ddir * 5 * dvp if dva else 0.0) + 1, y, 5 + _ri(5 * dvp), 1, "rgba(10,30,10,.12)" if ghost else "rgba(10,30,10,.28)")   # ombra
 	var tipo_anello: int = an & 7
 	if tipo_anello == 1 or tipo_anello == 2:
 		var pu: int = tipo_anello - 1
@@ -158,7 +190,15 @@ func _disegna_posa(q: GiocatoreSim, x: int, y: int, dvp: float, ddir: int, ghost
 		p.parrow(x, y - PH - 16 - pc, 1, Pittore.OUT, 5)
 		p.parrow(x, y - PH - 15 - pc, 1, pal["sky"], 4)
 	var un: Dictionary = uni[q.t]
-	if dvp > 0.45:
+	if cel != null and Js.vero(cel.get("bare")):   # senza maglia (esultanza dell'universe)
+		un = un.duplicate()
+		un["shirt"] = look_of(q)["skin"]
+		un["shirtB"] = ""
+		un["pat"] = ""
+	if cel != null and cel.has("dive"):
+		puppet_dive(x, y, un, look_of(q), int(cel["dive"]["dir"]), float(cel["dive"]["lift"]))
+		nodo.mano = Vector2i.ZERO
+	elif dvp > 0.45:
 		puppet_dive(x + ddir * 6 * dvp, y, un, look_of(q), ddir, 2.0 + 7.0 * air)
 		nodo.mano = Vector2i.ZERO
 	else:
@@ -174,7 +214,7 @@ func _disegna_posa(q: GiocatoreSim, x: int, y: int, dvp: float, ddir: int, ghost
 
 
 ## Prova: la posa riusata e' uguale a quella che si disegnerebbe adesso?
-func _verifica(nodo: NodoOmino, q: GiocatoreSim, k: int, x: int, y: int, dvp: float, ddir: int, ghost: bool, an: int, en: int, air: float, fp: int, pp: String, run: float, arm: float, ex: Dictionary, dva: bool, g: StatoPartita) -> void:
+func _verifica(nodo: NodoOmino, q: GiocatoreSim, k: Variant, x: int, y: int, dvp: float, ddir: int, ghost: bool, an: int, en: int, air: float, fp: int, pp: String, run: float, arm: float, ex: Dictionary, dva: bool, g: StatoPartita) -> void:
 	var m0: Vector2i = nodo.mano
 	var reg: RegistroDisegno = _disegna_posa(q, x, y, dvp, ddir, ghost, an, en, air, fp, pp, run, arm, ex, dva, g, nodo)
 	var tmp: NodoOmino = NodoOmino.new()
@@ -318,9 +358,10 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 	var shirt2: String = Pittore.shade(shirt, -0.22)
 	var sock2: String = Pittore.shade(un["socks"], -0.22)
 	var shoe2: String = Pittore.shade(un["shoe"], 0.12)
-	var moving: bool = run > 0.18
+	var cp: Variant = (ex.get("cp") if ex.get("cp") != null else {}) if pose == "cel" else null   # posa delle esultanze (esultanze.gd): mani, gambe, salto, accovacciata e vista date da fuori
+	var moving: bool = cp == null and run > 0.18
 	var fast: bool = run > 0.45
-	var view: int = int(ex.get("view", 0)) if moving else (2 if ex.get("view") == 2 else 0)
+	var view: int = int(ex.get("view", 0)) if moving else (int(cp.get("view", 0)) if cp != null else (2 if ex.get("view") == 2 else 0))
 	var cheer: bool = pose == "cheer"
 	var mark: bool = pose == "mark"
 	var fr: int = posmod(int(floor(ph / (PI * 2.0) * 6.0)) % 6 + 6, 6) if moving else 0
@@ -332,6 +373,8 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 		hop = 3 if sin(_tick * 12.0 + x * 0.7) > 0.0 else 0
 	elif pose == "jump":
 		hop = _ri(10.0 * sin(PI * clampf(arm, 0.0, 1.0)))
+	elif cp != null:
+		hop = _ri(float(cp.get("hop", 0)))
 	var tu: float = 1.0 - clampf(arm, 0.0, 1.0) if pose == "throw" else 0.0
 	var lg: bool = ex.get("long", false)
 	var pw: float = clampf(float(ex.get("pow", 0.0)), 0.0, 1.0) if pose == "aim" else 0.0
@@ -339,8 +382,8 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 	var kind: String = ex.get("kind", "backhand")
 	var crouch: int = (2 if ex.get("land", false) else 0) + ((2 if pw > 0.7 else (1 if pw > 0.35 else 0)) if pose == "aim" else 0) + (((2 if lg else 1)) if (pose == "throw" and tu < 0.25) else 0) \
 		+ (1 if (pose == "throw" and (kind == "hammer" or kind == "scoober") and tu >= 0.25 and tu < 0.6) else 0) + (2 if (pose == "one" and cka < 0.2) else 0) + (1 if (pose == "clap" and cka >= 0.1 and cka < 0.24) else 0)
-	var breathe: int = 1 if (not moving and not cheer and pose != "jump" and sin(_tick * 2.4 + x * 0.37) > 0.55) else 0
-	var dyb: int = (_ri(rf[3] * k) if moving else (1 if mark else 0)) + crouch
+	var breathe: int = 1 if (not moving and not cheer and cp == null and pose != "jump" and sin(_tick * 2.4 + x * 0.37) > 0.55) else 0
+	var dyb: int = (_ri(rf[3] * k) if moving else (1 if mark else (_ri(float(cp.get("crouch", 0))) if cp != null else 0))) + (0 if cp != null else crouch)
 	var gy: int = y - hop
 	var by: int = gy + dyb
 	var sy: int = by - 14 + breathe
@@ -354,6 +397,8 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 		lean = -f
 	if (pose == "throw" and tu < 0.6) or pose == "one" or pose == "runcatch":
 		lean = f
+	if cp != null:
+		lean = _ri(float(cp.get("lean", 0))) * f
 	lean += recoil
 	# GAMBE: quella lontana (dietro) e' piu' scura
 	for i in [-1, 1]:
@@ -364,7 +409,11 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 		var sh: String = shoe2 if far else un["shoe"]
 		var dx: int = 0
 		var lift: int = 0
-		if moving and view == 0:
+		if cp != null and cp.has("lg"):   # cp.ab: x sullo schermo (vista di fronte), altrimenti in avanti
+			var gam: Array = cp["lg"][0 if i < 0 else 1]
+			dx = _ri(float(gam[0])) * (1 if Js.vero(cp.get("ab")) else f)
+			lift = _ri(float(gam[1]))
+		elif moving and view == 0:
 			var planted: bool = (i < 0) == (half == 0)
 			dx = _ri((rf[0] if planted else rf[1]) * k) * f
 			lift = 0 if planted else _ri(rf[2] * (1.0 if fast else 0.67))
@@ -399,6 +448,9 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 		rr.call(sx0 if view != 0 else (sx0 if f > 0 else sx0 + 1), fy, sw - 1, 1, Pittore.shade(sh, 0.2) if sh.begins_with("#") else sh)
 	var shx: int = x - 1 + lean
 	var hand: Callable = func(i: int) -> Vector2i:
+		if cp != null and cp.has("h"):
+			var q: Array = cp["h"][0 if i > 0 else 1]
+			return Vector2i(shx + _ri(float(q[0])) * (1 if Js.vero(cp.get("ab")) else f), sy + _ri(float(q[1])))
 		return _mano(i, pose, kind, view, half, rf, k, fast, moving, mark, cheer, shx, sy, x, f, pw, tu, lg, ex)
 	var h: Vector2i = hand.call(-1)
 	lm.call(shx, sy + 1, h.x, h.y, Pittore.shade(un["man"], -0.28) if Js.vero(un.get("man")) else shirt2, skin2, 0.45)
@@ -597,7 +649,8 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 		for c in g.dec:
 			if c != null:
 				tutti.append(c)
-	tutti = Js.ordina_stabile(tutti, func(a: GiocatoreSim, b: GiocatoreSim) -> float: return a.y - b.y)
+	var cel: Variant = esultanze.fotogramma(s)   # esultanze dopo la meta (esultanze.gd): posizione e posa disegnate
+	tutti = Js.ordina_stabile(tutti, func(a: GiocatoreSim, b: GiocatoreSim) -> float: return (cel[a]["wy"] if (cel != null and cel.has(a)) else a.y) - (cel[b]["wy"] if (cel != null and cel.has(b)) else b.y))
 	if g.flight != null and not is_same(g.flight, last_fl):   # lancio in tre tempi
 		last_fl = g.flight
 		var at: Dictionary = _a(g.flight["thrower"])
@@ -613,8 +666,9 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 	var visti: Dictionary = {}
 	for q in tutti:
 		var a: Dictionary = _a(q)
-		var x: int = cam.sxw(q.x)
-		var y: int = cam.syw(q.y)
+		var C: Variant = cel[q] if (cel != null and cel.has(q)) else null
+		var x: int = int(C["x"]) if C != null else cam.sxw(q.x)
+		var y: int = int(C["y"]) if C != null else cam.syw(q.y)
 		if x < -30 or x > cam.vw + 30:
 			continue
 		var ghost: bool = q.fake == true and q.t == 0
@@ -637,8 +691,8 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 		a["pv"] = sp
 		var dva: bool = dv_attivo(g, q)
 		var face: int = a["fc"] if a["fc"] != 0 else int(g.dir[q.t])
-		var pose: String = pose_of(g, q, ing)
-		if pose == "run" and sp < 0.6 and not dva:   # fermo: guarda il disco
+		var pose: String = String(C.get("pose", "")) if C != null else pose_of(g, q, ing)
+		if C == null and pose == "run" and sp < 0.6 and not dva:   # fermo: guarda il disco
 			var dx: float = (g.disc["x"] if g.flight != null else (g.holder.x if g.holder != null else g.disc["x"])) - q.x
 			if absf(dx) > 0.8:
 				face = 1 if dx > 0.0 else -1
@@ -690,28 +744,43 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 				en = 1 | (int(maxf(1.0, Js.arrotonda(9.0 * q.st / 100.0))) << 2) | ((0 if q.st < 30.0 else (1 if q.st < 46.0 else 2)) << 6)
 			elif q.t == 1 and q.st < 38.0 and sin(_tick * 5.0 + q.i) > 0.0:
 				en = 2
-		var chiave: int = -1
-		if not dva:
+		var chiave: Variant = -1
+		var exv: Dictionary = {}
+		if C != null:   # chi esulta: niente cerchio del possesso o del marcatore (resta quello del difensore guidato)
+			an &= ~7
+			var ac: Dictionary = argomenti_cel(C)
+			fp = ac["fp"]
+			pp = ac["pp"]
+			run = ac["run"]
+			arm = 0.0
+			view = ac["view"]
+			dva = false
+			dvp = 0.0
+			a_ph_corrente = ac["ph"]
+			exv = ac["ex"]
+			chiave = _chiave_cel(C, x, an, int(look_of(q).get("style", 0)))
+		elif not dva:
 			chiave = _chiave_puppet(x, fp, pp, a["ph"], run, arm, view, brk, kind, ca, lungo, pow_v, land, int(look_of(q).get("style", 0))) | (int(ghost) << 43) | (q.t << 44) | (an << 45) | (en << 50)
 		var nodo: NodoOmino = _nodo(q)
-		a_ph_corrente = a["ph"]
+		if C == null:
+			a_ph_corrente = a["ph"]
 		if dva or chiave != nodo.chiave:
 			var in_cache: bool = not dva and nodo.mostra_posa(chiave)
 			if in_cache:
 				nodo.chiave = chiave
 				if VERIFICA_POSE:
-					_verifica(nodo, q, chiave, x, y, dvp, ddir, ghost, an, en, air, fp, pp, run, arm, _ex(brk, view, kind, ca, lungo, pow_v, land), dva, g)
+					_verifica(nodo, q, chiave, x, y, dvp, ddir, ghost, an, en, air, fp, pp, run, arm, (exv if C != null else _ex(brk, view, kind, ca, lungo, pow_v, land)), dva, g)
 			elif dva or _registrate < MAX_REGISTRAZIONI or nodo.texture == null:
 				_registrate += 1
 				nodo.chiave = chiave
-				_registra(nodo, q, chiave if not dva else null, x, y, dvp, ddir, ghost, an, en, air, fp, pp, run, arm, _ex(brk, view, kind, ca, lungo, pow_v, land), dva, g)
+				_registra(nodo, q, chiave if not dva else null, x, y, dvp, ddir, ghost, an, en, air, fp, pp, run, arm, (exv if C != null else _ex(brk, view, kind, ca, lungo, pow_v, land)), dva, g)
 			# altrimenti la posa nuova aspetta il fotogramma dopo: per non fare in uno solo il lavoro di tante pose (picchi), al massimo
 			# MAX_REGISTRAZIONI pose nuove a fotogramma; chi aspetta tiene la posa di un fotogramma prima per 1/60 di secondo
 		nodo.position = Vector2(x, y)
 		nodo.visible = true
 		visti[q] = true
 		contenitore.move_child(nodo, -1)   # ordine di disegno: dall'alto in basso dello schermo, come nella PWA
-		if dvp <= 0.45:
+		if dvp <= 0.45 and not (C != null and C.has("dive")):
 			a["hx"] = nodo.mano.x + x
 			a["hy"] = nodo.mano.y + y
 			a["ht"] = _tick   # il disco in mano segue la mano (drawDisc)
@@ -721,7 +790,7 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 				effetti.add_fx({"t": "dust", "x": q.x, "y": q.y, "vx": -q.vx * 0.12 + effetti.rnd(-0.6, 0.6), "vy": -q.vy * 0.08 + effetti.rnd(-0.3, 0.3), "z": 0.2, "vz": effetti.rnd(0.3, 0.9), "life": 0.45, "max": 0.45, "r": effetti.rnd(0.2, 0.4)})
 		elif not brk:
 			a["bd"] = 0
-		if _name_key(g, q, ing):
+		if C == null and _name_key(g, q, ing):
 			nomi.append(q)
 	for q in nodi:
 		if not visti.has(q):
@@ -792,6 +861,8 @@ func pdisc_sprite(xf: float, yf: float, spin: float, sz: int, tl: int, inv: bool
 
 ## PWA: drawDisc(). Disco in mano (segue la mano), in volo (traiettoria, punto d'arrivo, scia, ombra e altezza) o a terra.
 func disegna_disco(s: MatchSim) -> void:
+	if esultanze.disco(s):   # durante un'esultanza il disco lo disegna esultanze.gd (in mano, schiacciato a terra, lanciato in alto)
+		return
 	var g: StatoPartita = s.g
 	var d: Dictionary = g.disc
 	var f: Variant = g.flight if g.flight != null else (g.pull if (g.pull != null and not g.pull["landed"]) else null)

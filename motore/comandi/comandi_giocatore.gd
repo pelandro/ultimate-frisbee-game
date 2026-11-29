@@ -475,3 +475,9 @@ func simula_meta() -> bool:
 		g.banner["sim"] = 1   # meta simulata: niente esultanza (27-esultanze.js)
 		gc.emetti("sfx", ["goal", g.banner["team"]])
 	return true
+
+
+## PWA: celStart, b.t += CEL_UNI_X. La fascia della meta vinta all'universe dura di piu' (l'esultanza della maglia): la chiede la grafica a inizio esultanza.
+func allunga_banner(secondi: float) -> void:
+	if g.mode == "banner" and g.banner != null:
+		g.banner["t"] += secondi

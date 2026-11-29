@@ -83,6 +83,10 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 	strato_replay = StratoReplay.new()
 	strato_replay.vista = self
 	add_child(strato_replay)
+	var scia: StratoScia = StratoScia.new()   # la scia del tuffo di festa: sotto i giocatori
+	scia.vista = self
+	add_child(scia)
+	omini.esultanze.allunga_banner = comandi.allunga_banner
 	var cont: Node2D = Node2D.new()   # i giocatori sopra il campo; sopra di loro la vista «sopra» (disco, effetti, mira, messaggi)
 	add_child(cont)
 	omini.contenitore = cont
@@ -158,6 +162,7 @@ func disegna_sopra(tela: CanvasItem) -> void:
 	if replay_frame != null:
 		_etichetta_replay()
 	else:
+		omini.esultanze.sopra(p, g)   # stelline, maglia che gira e fumetto del grido (celOverlay: prima dei nomi)
 		omini.disegna_nomi(sim, ingresso)
 		omini.disegna_disco(sim)
 	effetti.update_fx(dt)
@@ -307,6 +312,25 @@ class StratoBandiere:
 
 
 ## I cerchi delle gocce nelle pozzanghere (pioggia): cambiano a ogni fotogramma, quindi stanno in un nodo a parte (le pozzanghere sono nel campo). PWA: drawPuddles.
+class StratoScia:
+	extends Node2D
+	var vista: VistaPartita
+	var _attiva: bool = false
+
+	func _process(_dt: float) -> void:
+		if vista == null or vista.sim == null:
+			return
+		var ora: bool = vista.omini.esultanze.st != null
+		if ora or _attiva:   # un ultimo disegno a fine esultanza, per cancellare la scia
+			queue_redraw()
+		_attiva = ora
+
+	func _draw() -> void:
+		if vista == null or vista.sim == null or vista.omini.esultanze.st == null:
+			return
+		vista.omini.esultanze.terreno(vista.pittore_strato(self), vista.sim.g)
+
+
 class StratoGocce:
 	extends Node2D
 	var vista: VistaPartita

@@ -145,6 +145,55 @@ const CODICE=`(function(){
       camera(...cam);vP(extra.lv===undefined?2:extra.lv,extra);gioco({wx,tick:10});palette('#8ab66b','#a8cb8d','#f6f8f2');
       casoP({tipo:'centro',extra,wx},()=>drawCenterMark());
     }
+    // ---- esultanze (20-ui/27-esultanze.js): fotogramma per fotogramma (ogni 0,05 s) si registrano la posa di chi esulta (posizione sullo schermo, verso, posa), le chiamate di disegno
+    // degli omini (ombra e puppet o puppetDive, come drawPlayers), della scia del tuffo (celGround), del fumetto, della stellina e della maglia (celOverlay) e del disco (celDisc).
+    // Math.random e' mulberry32(seme): il porting estrae dal suo generatore nello stesso ordine. Sono somme di controllo (una per categoria e fotogramma).
+    out.esultanze=[];
+    {
+      const scen=[];
+      for(let seed=1;seed<=40;seed++)scen.push({seed,sc:[3,2],scorer:seed%7,wx:seed%3,lv:seed%6,pos:seed%4,lp:null});
+      for(const seed of [31,32,33])scen.push({seed,sc:[7,3],scorer:seed%7,wx:0,lv:3,pos:seed%4,lp:null});   // meta che vince: il mucchio
+      for(const seed of [41,42,43,44])scen.push({seed,sc:[7,6],scorer:seed%7,wx:seed%3,lv:2,pos:seed%4,lp:null});   // vinta all'universe: la maglia
+      for(const [seed,ck,gain] of [[51,'tuffo',10],[52,'salto',10],[53,'',40],[54,'tuffo',40],[55,'salto',40]])scen.push({seed,sc:[3,2],scorer:seed%7,wx:0,lv:2,pos:1,lp:{pt:3,team:0,ck,gain}});
+      const inizio=[G.mode,G.banner,G.inMatch,G.drill,G.score,G.target,G.heroOn,G.lastPlay,G.wx,G.vn,G.pointNo,G.tick,G.dir,RP.on,HOOKS.shake,HOOKS.sfx,Math.random];
+      HOOKS.shake=()=>{};HOOKS.sfx=()=>{};
+      camera(4.6,100,40);
+      const LOOKS=i=>({skin:['#f0c9a4','#c68642','#8d5524'][i%3],hair:['#3a2616','#e0b040','#161616','#8a3a1a'][i%4],style:i%5,band:i===2?'#ffd23f':undefined,beard:i===4?1:0});
+      const sintesi=cs=>{const c=cs.filter(x=>!(x[0]==='px'&&(!(x[3]>0)||!(x[4]>0))));return [c.length,fnv(c.map(x=>canon(x).map(fmt).join(',')).join(';'))];};
+      for(const sn of scen){
+        // squadre: posizioni e aspetto fissi; il verso dell'esultanza dipende dalla meta in cui si trova chi ha segnato
+        for(const t of [0,1])T[t].forEach((p,i)=>{p.t=t;p.i=i;p.x=40+((i*5+sn.pos*3+t*20)%18)+(sn.pos%2&&t===0?25:0);p.y=12+((i*7+sn.pos*2+t*3)%14);p.vx=0;p.vy=0;p.look=LOOKS(i+t*3);p.hero=null;p.frz=0;p.dv=null;});
+        G.mode='banner';G.inMatch=true;G.drill=null;G.score=sn.sc.slice();G.target=7;G.heroOn=false;G.lastPlay=sn.lp;G.wx=sn.wx;G.pointNo=3;G.dir=[1,-1];RP.on=null;
+        G.vn=Object.assign({},base,{lv:sn.lv,tier:sn.lv>=4?2:(sn.lv>=2?1:0),home:'Pixel FC',big:false});
+        const sc=T[0][sn.scorer];G.banner={t:2.4,team:0,scorer:sc,kind:'normal'};
+        celSt=null;celLast='';Math.random=mulberry32(sn.seed);
+        const fr=[];let kind='',len=2.4;
+        for(let fi=0;fi<100;fi++){
+          const a=fi*0.05;if(a>=len-1e-9)break;
+          G.tick=1000+fi*3;G.banner.t=len-a;
+          const M=celFrame();
+          if(!M){fr.push(null);continue;}
+          const st=celSt;kind=st.kind;len=st.len||2.4;
+          if(fi===0)G.banner.t=len-a;
+          const stato=[];for(const [p,C] of M)stato.push([p.t*10+p.i,C.x,C.y,C.f,C.pose||'',C.dive?C.dive.dir:0].join(','));
+          R.length=0;celGround();const gr=sintesi(R);
+          const pl=[];
+          for(const [p,C] of M){
+            R.length=0;const x=C.x,y=C.y,lk=heroLook(p);
+            if(C.dive)pell(x+C.dive.dir*5+1,y,10,1,'rgba(10,30,10,.28)');else pell(x+1,y,5,1,'rgba(10,30,10,.28)');
+            if(C.dive)puppetDive(x,y,UNI[p.t],lk,C.dive.dir,C.dive.lift);
+            else{const un=C.bare?Object.assign({},UNI[p.t],{shirt:lk.skin,shirtB:'',pat:''}):UNI[p.t];
+              const hp=puppet(x,y,un,lk,C.f,C.pose,C.ph||0,C.run||0,0,{view:C.view|0,cp:C.cp,ca:-1,hero:null,sc:1});p._hx=hp[0];p._hy=hp[1];p._ht=G.tick;}
+            pl.push(sintesi(R).concat(p._ht===G.tick?[p._hx,p._hy]:[]));
+          }
+          R.length=0;celOverlay();const ov=sintesi(R);
+          R.length=0;const usato=celDisc();const di=sintesi(R);
+          fr.push([fnv(stato.join(';')),gr,pl,ov,[usato?1:0].concat(di)]);
+        }
+        out.esultanze.push({seed:sn.seed,sc:sn.sc,scorer:sn.scorer,wx:sn.wx,lv:sn.lv,pos:sn.pos,lp:sn.lp,kind,len,fr});
+      }
+      [G.mode,G.banner,G.inMatch,G.drill,G.score,G.target,G.heroOn,G.lastPlay,G.wx,G.vn,G.pointNo,G.tick,G.dir,RP.on,HOOKS.shake,HOOKS.sfx,Math.random]=inizio;
+    }
     for(const [si,lista] of [[0,sA],[1,sB]])lista.forEach((it,ii)=>{for(const [w,h] of [[80,20],[120,28],[60,14]])out.cine.push({s:si,i:ii,w,h,calls:rec(()=>cineBoard(10,10,w,h,it))});});
   }finally{delete ctx.fillStyle;ctx.fillRect=o.fillRect;ctx.drawImage=o.drawImage;ptext=o.ptext;crestPx=o.crestPx;patFill=o.patFill;tuftPattern=o.tuftPattern;ctx.rect=o.rect;ctx.restore=o.restore;ctx.save=o.save;ctx.beginPath=o.beginPath;ctx.clip=o.clip;[G.vn,G.myName,G.oppName,G.inMatch,G.wx,G.mode,G.banner,G.tick]=salva;[S,CX,OYi,VW,VH,BAR]=salvaCam;[G.dir,G.score,G.flight,G.holder,G.disc,G.drill]=salvaG;bsKey='';bsSeq=null;}
   return out;

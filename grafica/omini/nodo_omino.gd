@@ -17,7 +17,7 @@ func _init() -> void:
 
 
 ## Mostra una posa gia' disegnata. Restituisce false se non c'e'.
-func mostra_posa(k: int) -> bool:
+func mostra_posa(k: Variant) -> bool:
 	var e: Variant = pose.get(k)
 	if e == null:
 		return false

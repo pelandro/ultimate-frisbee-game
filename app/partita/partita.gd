@@ -122,6 +122,8 @@ func _process(delta: float) -> void:
 		_misura(delta, Time.get_ticks_usec() - t0)
 	var g: StatoPartita = sim.g
 	var rp: Variant = sessione.ultimo_replay
+	vista.omini.esultanze.replay_on = sessione.replay.on != null
+	vista.omini.esultanze.riduci_animazioni = sessione.replay.riduci_animazioni
 	if rp != null:   # renderReplay: la camera segue il disco registrato
 		var fr: Dictionary = sessione.replay.interpola(rp)
 		vista.replay_frame = fr
