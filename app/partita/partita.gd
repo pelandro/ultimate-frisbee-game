@@ -21,6 +21,7 @@ var _pxs: int = 2
 var hud: HudPartita
 var pannelli: PannelliPartita
 var _mis: Dictionary = {}
+var _hud_us: int = 0
 
 
 func _ready() -> void:
@@ -125,7 +126,9 @@ func _process(delta: float) -> void:
 	var dd: Variant = gesti.ddrag
 	vista.elastico_difesa = [dd["o"] * gesti.scala_buffer, dd["f"] * gesti.scala_buffer] if (dd != null and dd["mv"]) else null
 	vista.ingresso = {"mira": dr != null and dr["dir_ok"], "ang": dr["ang"] if dr != null else 0.0, "pow": vista.mira.aim_f, "difesa": sessione.comandi.in_defense()}
+	var th: int = Time.get_ticks_usec()
 	hud.aggiorna()
+	_hud_us = Time.get_ticks_usec() - th
 	vista.aggiorna()
 
 
@@ -182,7 +185,7 @@ func _input(evento: InputEvent) -> void:
 ## Un fotogramma misurato: durata vera (delta), costo del motore in questo fotogramma, costo dello script del disegno del fotogramma prima.
 func _misura(delta: float, motore_us: int) -> void:
 	if _mis.is_empty():
-		_mis = {"n": 0, "dur": PackedFloat64Array(), "mot": PackedFloat64Array(), "gra": PackedFloat64Array(), "lenti": [], "t0": Time.get_ticks_msec(), "etichetta": Label.new()}
+		_mis = {"n": 0, "dur": PackedFloat64Array(), "mot": PackedFloat64Array(), "gra": PackedFloat64Array(), "hud": PackedFloat64Array(), "lenti": [], "t0": Time.get_ticks_msec(), "etichetta": Label.new()}
 		var l: Label = _mis["etichetta"]
 		l.position = Vector2(8, 34)
 		l.add_theme_color_override("font_color", Color.WHITE)
@@ -197,9 +200,11 @@ func _misura(delta: float, motore_us: int) -> void:
 		_mis["dur"].append(dur)
 		_mis["mot"].append(mot)
 		_mis["gra"].append(gra)
+		_mis["hud"].append(_hud_us / 1000.0)
 		if dur > 16.7:
-			var causa: String = "motore" if mot > 8.0 else ("disegno" if gra > 8.0 else ("motore e disegno" if mot + gra > 10.0 else "GPU o sistema"))
-			_mis["lenti"].append("%d: %.1f ms (motore %.1f, disegno %.1f, modo %s) -> %s" % [n, dur, mot, gra, sim.g.mode, causa])
+			var hu: float = _hud_us / 1000.0
+			var causa: String = "motore" if mot > 8.0 else ("disegno" if gra > 8.0 else ("interfaccia" if hu > 4.0 else ("motore e disegno" if mot + gra + hu > 10.0 else "GPU o sistema")))
+			_mis["lenti"].append("%d: %.1f ms (motore %.1f, disegno %.1f, interfaccia %.1f, modo %s) -> %s" % [n, dur, mot, gra, hu, sim.g.mode, causa])
 	_mis["n"] = n + 1
 	(_mis["etichetta"] as Label).text = "Misura C3 · fotogramma %d di %d" % [n, MISURA_FOTOGRAMMI]
 	if n >= MISURA_FOTOGRAMMI or sim.g.mode == "over":
@@ -219,11 +224,12 @@ func _fine_misura() -> void:
 	var d: Dictionary = _stat(_mis["dur"])
 	var m: Dictionary = _stat(_mis["mot"])
 	var gr: Dictionary = _stat(_mis["gra"])
+	var hd: Dictionary = _stat(_mis["hud"])
 	var n: int = (_mis["dur"] as PackedFloat64Array).size()
 	var lenti: Array = _mis["lenti"]
 	var secondi: float = (Time.get_ticks_msec() - int(_mis["t0"])) / 1000.0
-	var testo: String = "Misura C3 · motore e grafica insieme · %s · %s · buffer %dx%d (x%d)\n%d fotogrammi in %.1f s (%.1f FPS)\nFotogramma: media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nMotore: media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nDisegno (script): media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nFotogrammi oltre 16,7 ms: %d (%.1f%%)" % [
-		OS.get_name(), RenderingServer.get_video_adapter_name(), cam.vw, cam.vh, _pxs, n, secondi, n / maxf(secondi, 0.001), d["media"], d["p95"], d["max"], m["media"], m["p95"], m["max"], gr["media"], gr["p95"], gr["max"], lenti.size(), lenti.size() * 100.0 / maxi(1, n)]
+	var testo: String = "Misura C3 · motore e grafica insieme · %s · %s · buffer %dx%d (x%d)\n%d fotogrammi in %.1f s (%.1f FPS)\nFotogramma: media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nMotore: media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nDisegno (script): media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nInterfaccia (script): media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nFotogrammi oltre 16,7 ms: %d (%.1f%%)" % [
+		OS.get_name(), RenderingServer.get_video_adapter_name(), cam.vw, cam.vh, _pxs, n, secondi, n / maxf(secondi, 0.001), d["media"], d["p95"], d["max"], m["media"], m["p95"], m["max"], gr["media"], gr["p95"], gr["max"], hd["media"], hd["p95"], hd["max"], lenti.size(), lenti.size() * 100.0 / maxi(1, n)]
 	var cause: Dictionary = {}
 	for r in lenti:
 		var c: String = str(r).get_slice("-> ", 1)

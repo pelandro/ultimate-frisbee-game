@@ -26,6 +26,7 @@ var _salta: Button
 var _hint: Label
 var _fase: Label
 var _scatto_giu: bool = false
+var _stili: Dictionary = {}   # l'ultimo stile dato a ogni pulsante: lo stile si rifa' solo quando cambia (rifarlo a ogni fotogramma costava molto)
 
 
 func _ready() -> void:
@@ -99,6 +100,18 @@ func _gioco(testo: String, pos: Vector2, azione: Callable) -> Button:
 	return b
 
 
+## Cambia lo stile di un pulsante solo se e' diverso da quello che ha gia'.
+func _stile(b: Button, tipo: String) -> void:
+	if _stili.get(b) != tipo:
+		_stili[b] = tipo
+		TemaPixel.stile_pulsante(b, tipo)
+
+
+func _testo(b: Button, t: String) -> void:
+	if b.text != t:
+		b.text = t
+
+
 func _salta_scena() -> void:
 	if ses.replay.on != null:
 		ses.comando("salta_replay")
@@ -127,7 +140,7 @@ func aggiorna() -> void:
 	var in_scena: bool = g.mode == "cine" or ses.replay.on != null
 	_salta.visible = in_scena and g.primi != "catchDive"
 	if in_scena:
-		_salta.text = "Salta il replay" if ses.replay.on != null else "Salta"
+		_testo(_salta, "Salta il replay" if ses.replay.on != null else "Salta")
 	var ready_ok: bool = g.mode == "ready" and g.drill == null and not Js.vero(g.primi)
 	_ctrl.visible = visibile
 	_schemi.visible = ready_ok
@@ -140,16 +153,16 @@ func aggiorna() -> void:
 	_timeout.visible = visibile and s.tmo.can_timeout(0) and not chiuso and not g.auto and g.freeze <= 0.0 and g.zoom_hold != true
 	_salta_dif.visible = visibile and cmd.can_skip_def()
 	_marcatura.visible = visibile and difesa
-	_marcatura.text = "Marcatura: anticipo" if int(g.dmode[0]) == 1 else "Marcatura: contenimento"
-	TemaPixel.stile_pulsante(_marcatura, "acceso" if int(g.dmode[0]) == 1 else "hud")
+	_testo(_marcatura, "Marcatura: anticipo" if int(g.dmode[0]) == 1 else "Marcatura: contenimento")
+	_stile(_marcatura, "acceso" if int(g.dmode[0]) == 1 else "hud")
 	_tuffo.visible = visibile and difesa and (man or tuffo_pronto)
 	_blocca.visible = visibile and difesa and man
-	TemaPixel.stile_pulsante(_tuffo, "acceso" if tuffo_pronto else "hud")
-	TemaPixel.stile_pulsante(_blocca, "acceso" if hb_pronto else "hud")
+	_stile(_tuffo, "acceso" if tuffo_pronto else "hud")
+	_stile(_blocca, "acceso" if hb_pronto else "hud")
 	var spr: bool = g.mode == "play" and g.flight != null and Js.vero(g.flight.get("sparo")) and g.sprint != null and g.pull == null   # scatto: solo sui lanci lunghi
 	_scatto.visible = visibile and spr
 	if spr:
-		TemaPixel.stile_pulsante(_scatto, "acceso" if (g.hold and g.sprint["p"].st > 3.0) else "hud")
+		_stile(_scatto, "acceso" if (g.hold and g.sprint["p"].st > 3.0) else "hud")
 	elif _scatto_giu:
 		_scatto_giu = false
 	# messaggi di stato: solo il conto alla rovescia e il disco da raccogliere
