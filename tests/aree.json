@@ -107,7 +107,8 @@
         "tests/parita/test_forza.gd",
         "tests/parita/test_potenziali.gd",
         "tests/parita/test_tifosi.gd",
-        "tests/parita/test_staff.gd"
+        "tests/parita/test_staff.gd",
+        "tests/parita/test_allenamenti_carriera.gd"
       ],
       "collegate": [
         "formule",
