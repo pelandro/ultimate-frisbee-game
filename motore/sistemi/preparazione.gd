@@ -267,9 +267,9 @@ func restore_form() -> void:
 	s.poser.poser_reset()
 	s.eroi.hero_reset()
 	for p in s.sq + t[1]:
-		if not p.b.is_empty():
+		if p.b != null:
 			p.s = p.b
-			p.b = {}
+			p.b = null
 
 
 ## PWA: newGame(). Azzera lo stato di una partita nuova (punteggio, statistiche, vento, superpoteri spenti).

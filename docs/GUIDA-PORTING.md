@@ -41,6 +41,14 @@ Come si porta il codice della PWA (`legacy-pwa/src/`) in Godot **senza cambiare 
 - **Il clone dei superpoteri** eredita dal giocatore vero (`Object.create`): in Godot e' un `GiocatoreSim` che ne copia i campi e si riallinea a ogni fotogramma (`frz`, `hx`); nello stato esportato ha solo i campi propri.
 - **Sistemi e riferimenti**: ogni sistema (`motore/sistemi/`) tiene un riferimento a `MatchSim` che a sua volta li possiede; a fine partita `MatchSim.chiudi()` rompe il ciclo. `MatchSim.t` non si sostituisce mai (i sistemi ne tengono un alias): si svuota e si riempie.
 
+## Trappole viste nella tappa M5 (partita giocata)
+
+- **L'interfaccia della PWA scrive nello stato**: gestori dei tocchi, `HOOKS.toast` (chi prende in tuffo resta a terra: `p.dv`), il replay (allunga `G.banner.t`), l'indicatore del pull (`pm`, fuori da G). In Godot queste parti stanno in `motore/comandi/`, mai nella grafica. Prima di portare un file di `20-ui/` si cercano le scritture `G.x=` e `p.x=`.
+- **Caso della grafica**: nella PWA polvere, scintille e `diveAir` consumano `Math.random`, che è il generatore della partita. In Godot no (`docs/DIFFERENZE-NOTE.md`, D-01). I riferimenti della partita giocata si generano quindi con il disegno spento (`tools/parita/comandi-pwa.js`).
+- **Nomi con il trattino basso**: `f._duel` resta `_duel` (lo stato si confronta anche nei nomi); `null` e `{}` non sono la stessa cosa nello stato (`p.b` dopo `restoreForm` è `null`).
+- **`G.high`** vale `false`, `0`, `1` o `true` (pulsanti, dita, doppio tocco): in Godot è un `Variant`, non un `bool`; `planThrow` lo legge come vero o falso.
+- **Campi creati dall'interfaccia** (`G.paused`, `G.zoomHold`, `G.recorded`): nascono `null` in `StatoPartita`, come `undefined` nella PWA, altrimenti lo stato delle partite simulate cambierebbe.
+
 ## Cosa controlla `tools/controlli.js` nel motore (`motore/`, `dominio/`)
 
 - niente `sin cos tan asin acos atan atan2 exp log pow round hypot`, `**`, `.distance_to`, `.angle`, `.sort`, `.sort_custom` di Godot;

@@ -82,7 +82,10 @@
         "tests/unita/test_ciclo_vita_motore.gd",
         "motore/diagnostica/",
         "tests/parita/test_suite_motore.gd",
-        "tests/riferimenti/suite_motore.json"
+        "tests/riferimenti/suite_motore.json",
+        "motore/comandi/",
+        "tests/parita/test_comandi.gd",
+        "tests/riferimenti/comandi.json"
       ],
       "collegate": [
         "nucleo",

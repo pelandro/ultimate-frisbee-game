@@ -18,7 +18,7 @@ Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema 
 | MOT-02 | 12 statistiche, Overall per ruolo (H/C/D), tratti | `10-sim/02-overall-tratti` | `motore/formule/overall.gd`, `tratti.gd` | P0 | Verificato con la versione originale |
 | MOT-03 | Forma del giorno, condizione, fatica, infortuni, intesa, specializzazioni, pavimento del gioco di squadra | `10-sim/12-allenamenti-rose`, `11b`, `11c`, `28` | `motore/formule/` | P0 | Da implementare |
 | MOT-04 | Potenza di squadra e due linee (`rosterPower`, `DBL_PEN`, `COND_PEN`, `fatShare`, `autoLines`) | `10-sim/12-…`, `21-due-linee` | `motore/formule/potenza.gd`, `motore/sistemi/rose_sim.gd` (`two_lines`) | P0 | Implementato |
-| MOT-05 | Pull: qualità, vantaggio, brick, punto d'uscita, pull a tempo | `10-sim/09-ia-lanciatore-pull`, `20-ui/09-difesa-pull` | `motore/sistemi/ia_lanciatore.gd` (`do_pull`, `ai_pull`); barre in `interfaccia/hud/` | P1, P2, P5 | Verificato con la versione originale (motore); barre da fare |
+| MOT-05 | Pull: qualità, vantaggio, brick, punto d'uscita, pull a tempo | `10-sim/09-ia-lanciatore-pull`, `20-ui/09-difesa-pull` | `motore/sistemi/ia_lanciatore.gd` (`do_pull`, `ai_pull`); barre in `interfaccia/hud/` | P1, P2, P5 | Verificato con la versione originale (motore e pull a tempo di chi gioca: `ComandiGiocatore`, prova C2); barre da disegnare |
 | MOT-06 | Possesso: stall, turnover, fuori campo, ripartenza, raccolta del disco | `10-sim/08-prese-duelli`, `10-punto-update` | `motore/sistemi/prese.gd`, `punto.gd` | P2 | Verificato con la versione originale |
 | MOT-07 | Lanci: tipi, traiettorie, gittata, precisione, marcatore, handblock, carica | `10-sim/07-lanci`, `07c`, `07d` | `motore/sistemi/lanci.gd`, `gittata.gd`, `serie_atletica.gd` | P1, P2 | Verificato con la versione originale |
 | MOT-08 | Intercetti lungo il volo, Callahan | `10-sim/07b-intercetti` | `motore/sistemi/intercetti.gd` | P2 | Verificato con la versione originale |
@@ -29,21 +29,22 @@ Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema 
 | MOT-13 | Schemi e playbook: verticale, orizzontale, weave, 1 in 3-4 con varianti, formazione dal centro | `10-sim/03`, `03b`, `03c` | `motore/sistemi/playbook.gd`, `schieramento.gd`, `schemi_dati.gd` (generato) | P2, P3 | Verificato con la versione originale |
 | MOT-14 | Livelli di difficoltà e identità tattica (`DIFF_AI`, `DIFF_PLUS`, `oppBoost`) | `10-sim/09`, `10`, `12` | `motore/sistemi/punto.gd` (`DIFF_AI`, `team_identity`), `preparazione.gd` (`opp_boost`) | P0, P3 | Verificato con la versione originale |
 | MOT-15 | Vento e meteo (pioggia, neve, sole) | `10-sim/15-vento` | `motore/sistemi/vento.gd` | P1 | Verificato con la versione originale |
-| MOT-16 | Timeout, match point e universe point, etichetta della situazione | `10-sim/18-timeout`, `20-ui/13-momenti` | `motore/sistemi/timeout.gd` | P2 | Implementato |
+| MOT-16 | Timeout, match point e universe point, etichetta della situazione | `10-sim/18-timeout`, `20-ui/13-momenti` | `motore/sistemi/timeout.gd`, `motore/comandi/comandi_giocatore.gd` (`moment_tick`, `timeout`) | P2 | Verificato con la versione originale (timeout e momenti nella prova C2) |
 | MOT-17 | Tratto Poser | `10-sim/24-poser` | `motore/sistemi/poser.gd` | P2 | Verificato con la versione originale (lo stato `pz` e `pzb` e' nel confronto dello stato finale) |
 | MOT-18 | Superpoteri: 9 eroi, livelli, 13 combo, IA con gli eroi | `10-sim/27-superpoteri` | `motore/sistemi/superpoteri.gd` | P2, P3 | Verificato con la versione originale |
 | MOT-19 | Partite simulate e salto del possesso avversario | `10-sim/13-partite-simulate`, `10-punto-update` | `motore/formule/partite_simulate.gd` | P3 | Verificato con la versione originale (P0; le bande P3 con la suite: M4 resto) |
 | MOT-20 | Cambi in partita (tocco su due giocatori, «Cambia tutti e 7»), sospensione e ripresa | `20-ui/08`, `50-schermate/07-sospendi` | `interfaccia/hud/cambi`; `servizi/salvataggi/` | P2, P5 | Da implementare |
 | MOT-21 | Registro per «Segnala un problema» (istantanee del motore) | `20-ui/29-segnala` | `motore/registro.gd` | P2 | Da implementare |
 | MOT-22 | Suite di prova del motore (Diagnostica) | `10-sim/14-test` | `motore/diagnostica/suite_motore.gd` | P0 (stesse righe della PWA) | Verificato con la versione originale (25 passi; i 4 di Ultimate Team e una riga dei superpoteri arrivano con M10) |
+| MOT-23 | Partita giocata: comandi di chi gioca, fotogramma della partita, registrazione degli input, pausa, timeout, meta simulata, fine partita | `90-avvio/02-audio-ciclo` (`frame`), `20-ui/01`, `05`, `06`, `09`, `12`, `13`, `03`, `50-schermate/05` | `motore/comandi/` (`SessioneMotore`, `ComandiGiocatore`, `Stacco`, `ReplayMeta`, `RiproduttoreIngressi`) | P2 (partite giocate bit per bit, `tests/parita/test_comandi.gd`) | Verificato con la versione originale |
 
 ## Controlli (area B)
 
 | ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
 |---|---|---|---|---|---|
-| INP-01 | Lancio a trascinamento: direzione, distanza, sensibilità, dritto/rovescio, hammer/scoober, doppio tocco, lancio alto con le dita, multi-tocco | `20-ui/05-input-impostazioni`, `06-diagnostica-mira` | `app/input/mira.gd` | P5 | Da implementare |
-| INP-02 | Tagli e chiamate rapide, isolamenti, clear | `20-ui/05-input-impostazioni` | `app/input/` | P5 | Da implementare |
-| INP-03 | Difesa automatica / manuale / saltata, cambio del difensore, sprint, handblock e tuffi a tempo | `20-ui/05`, `09-difesa-pull` | `app/input/difesa.gd` | P5 | Da implementare |
+| INP-01 | Lancio a trascinamento: direzione, distanza, sensibilità, dritto/rovescio, hammer/scoober, doppio tocco, lancio alto con le dita, multi-tocco | `20-ui/05-input-impostazioni`, `06-diagnostica-mira` | `motore/comandi/` (`rilascia`, `alto`, `sync_call`); gesti in `app/input/mira.gd` | P5 | Verificato con la versione originale per la parte del motore (prova C2); gesti da fare |
+| INP-02 | Tagli e chiamate rapide, isolamenti, clear | `20-ui/05-input-impostazioni` | `motore/comandi/comandi_giocatore.gd` (`quick_call`); gesti in `app/input/` | P5 | Verificato con la versione originale per la parte del motore (prova C2); gesti da fare |
+| INP-03 | Difesa automatica / manuale / saltata, cambio del difensore, sprint, handblock e tuffi a tempo | `20-ui/05`, `09-difesa-pull` | `motore/comandi/comandi_giocatore.gd` (difesa, `salta_difesa`, `tuffo_tocco`, `tieni`); gesti in `app/input/difesa.gd` | P5 | Verificato con la versione originale per la parte del motore (prova C2); gesti da fare |
 | INP-04 | Posizione e dimensione dei pulsanti (editor dei pulsanti) | `20-ui/05` | `interfaccia/schermate/posedit/` | P4, P5 | Da implementare |
 | INP-05 | Tastiera e controller | `20-ui/07-tastiera-controller` | `app/input/` | P5 | Da implementare |
 
@@ -56,8 +57,8 @@ Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema 
 | GRA-03 | Omini (corsa a 6 fotogrammi, viste, lancio, presa), disco, nomi, tracce, mira, effetti | `20-ui/02-pixel-art`, `02c` | `grafica/omini/`, `grafica/effetti/` | P4 | Da implementare |
 | GRA-04 | Campo retro per livello 0-5, prato e usura, meteo a terra, scritte dipinte, stemma, fondo campo | `20-ui/17`, `22`, `24b`, `25`, `25b` | `grafica/campo/` | P4 | Da implementare |
 | GRA-05 | Tribune, pubblico, cartelloni, bordocampo, sponsor, Stadio d'Oro | `20-ui/18`, `23`, `24`, `26`, `33` | `grafica/tribune/`, `cartelloni/`, `bordocampo/`, `stadio_oro/` | P4 | Da implementare |
-| GRA-06 | Scene laterali di salto e tuffo, rallentatore | `20-ui/03-stacchi`, `26` | `grafica/stacchi/` | P4 | Da implementare |
-| GRA-07 | Replay, fascia della meta, esultanze, festa del titolo, titolo con tuffo | `20-ui/12`, `27`, `28`, `50-schermate/32-alza-coppa` | `grafica/replay/`, `esultanze/`, `festa/`, `titolo/` | P4 | Da implementare |
+| GRA-06 | Scene laterali di salto e tuffo, rallentatore | `20-ui/03-stacchi`, `26` | regole in `motore/comandi/stacco.gd`; disegno in `grafica/stacchi/` | P4 | Verificato con la versione originale per le regole (prova C2); disegno da fare |
+| GRA-07 | Replay, fascia della meta, esultanze, festa del titolo, titolo con tuffo | `20-ui/12`, `27`, `28`, `50-schermate/32-alza-coppa` | regole del replay in `motore/comandi/replay_meta.gd`; disegno in `grafica/replay/`, `esultanze/`, `festa/`, `titolo/` | P4 | Regole del replay verificate con la versione originale (prova C2); disegno da fare |
 | GRA-08 | HUD a pixel, fumetti, avviso «Difesa adattata», vibrazione, scossa dello schermo | `20-ui/04-hud`, `21`, `90-avvio/01` | `interfaccia/hud/`, `servizi/piattaforma/` | P4 | Da implementare |
 | GRA-09 | Grafica dei Superpoteri (animali, clone, ghiaccio, tempo) | `20-ui/20-superpoteri` | `grafica/superpoteri/` | P4 | Da implementare |
 | GRA-10 | Ritratti 32×32 (848 giocatori) e stemmi dei club | `30-carriera/10b`, `10c`, `20-ui/02a`, `02b` | `grafica/ritratti.gd`, `stemmi.gd`, `dati/json/` | P0 (dati), P4 | Da implementare |

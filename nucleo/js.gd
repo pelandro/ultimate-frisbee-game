@@ -158,3 +158,19 @@ static func stringa(x: Variant) -> String:
 		if t.to_float() == f:
 			return t
 	return s
+
+
+## Verita' alla JavaScript (if(x), !!x): falsi null, false, 0, NaN e il testo vuoto; tutto il resto (anche liste e oggetti vuoti) e' vero.
+static func vero(x: Variant) -> bool:
+	match typeof(x):
+		TYPE_NIL:
+			return false
+		TYPE_BOOL:
+			return x
+		TYPE_INT:
+			return x != 0
+		TYPE_FLOAT:
+			return x != 0.0 and not is_nan(x)
+		TYPE_STRING, TYPE_STRING_NAME:
+			return not String(x).is_empty()
+	return true

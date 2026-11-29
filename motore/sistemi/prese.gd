@@ -215,7 +215,7 @@ func catch_by(f: Dictionary, p: GiocatoreSim, msg: String, ck: String = "") -> v
 	if mk0 != null and nd < 2.0:
 		mk0.m["mk"] += 0.3   # il marcatore era comunque addosso
 	s.ia_def.drill_evt("catch", f["team"], p, f)
-	g.last_play = {"gain": (p.x - f["sx"]) * dir_of(f["team"]), "duel": f.get("duel") == true, "ck": catch_kind, "team": f["team"], "pt": g.point_no}   # per il replay dell'interfaccia
+	g.last_play = {"gain": (p.x - f["sx"]) * dir_of(f["team"]), "duel": f.get("_duel") == true, "ck": catch_kind, "team": f["team"], "pt": g.point_no}   # per il replay dell'interfaccia
 	if Campo.in_ez(p, dir_of(f["team"])):
 		p.m["vis"] += 1
 		f["thrower"].m["vis"] += 1
@@ -448,7 +448,7 @@ func duel(f: Dictionary, a: Dictionary, d: Dictionary, reach: Callable) -> void:
 			g.st["jump"][w.t] += 1
 			w.m["sal"] += 1
 		if out == "att":
-			f["duel"] = true
+			f["_duel"] = true   # f._duel della PWA (anche il nome nello stato)
 			catch_by(f, a["p"], "Presa in salto!" if hi else "Presa contesa!")
 		else:
 			finish_turn(f, d["p"], "Bloccato in salto!" if hi else "Intercetto!", {"x": f["tx"], "y": f["ty"]})

@@ -18,7 +18,7 @@ static func flow_floor(k: String, v: float) -> float:
 ## PWA: flowAll(). Per le modalita' che non passano da applyForm (Ultimate Team): stessa cosa su una copia.
 func flow_all() -> void:
 	for p in s.sq + t[1]:
-		if p.b.is_empty():
+		if p.b == null:
 			p.b = p.s.duplicate()
 			p.s = p.s.duplicate()
 		for k in FLOW_KEYS:

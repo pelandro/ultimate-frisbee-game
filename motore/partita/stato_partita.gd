@@ -25,7 +25,7 @@ var pz: Array = []  ## PWA: pz (array)
 var edge: Variant = null  ## PWA: edge (null|object)
 var freeze: float = 0.0  ## PWA: freeze (number)
 var think: float = 1.0  ## PWA: think (number)
-var high: bool = false  ## PWA: high (boolean)
+var high: Variant = false  ## PWA: high (boolean, poi 0/1 quando si mira: false, 0, 1 o true restano distinti come in JavaScript)
 var sch: Dictionary = {"att": "vert", "def": "man_out"}  ## PWA: sch (object)
 var opp: Dictionary = {"att": "vert", "def": "man_out"}  ## PWA: opp (object)
 var opt: Dictionary = {"cine": true, "def": 0, "wind": true}  ## PWA: opt (object)
@@ -124,3 +124,7 @@ var dive_cool: Variant = null  ## PWA: diveCool (number)
 var test_dive: Variant = null  ## PWA: testDive (null)
 var dive_focus: Variant = null  ## PWA: diveFocus (null)
 var tkp: Variant = null  ## PWA: tkp (null)
+# Campi che nella PWA scrive solo l'interfaccia della partita giocata (non esistono nelle partite simulate): nascono null come in JavaScript.
+var paused: Variant = null  ## PWA: paused (boolean): pausa, timeout, finestre che fermano il campo
+var zoom_hold: Variant = null  ## PWA: zoomHold (boolean): con il disco in mano l'azione aspetta che lo zoom della camera finisca
+var recorded: Variant = null  ## PWA: recorded (boolean): il risultato della partita e' gia' stato registrato
