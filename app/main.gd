@@ -14,6 +14,9 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--banco-motore"):
 		_apri_banco_motore.call_deferred()
 		return
+	if OS.get_cmdline_user_args().has("--misura-partita"):
+		_apri_misura.call_deferred()
+		return
 	if OS.get_cmdline_user_args().has("--partita"):
 		_apri_partita.call_deferred()
 		return
@@ -32,6 +35,11 @@ func _ready() -> void:
 	pa.position = Vector2(12, 116)
 	pa.pressed.connect(_apri_partita)
 	add_child(pa)
+	var mi: Button = Button.new()
+	mi.text = "Misura partita (motore e grafica)"
+	mi.position = Vector2(12, 168)
+	mi.pressed.connect(_apri_misura)
+	add_child(mi)
 
 
 func _apri_banco() -> void:
@@ -43,4 +51,10 @@ func _apri_banco_motore() -> void:
 
 
 func _apri_partita() -> void:
+	PartitaApp.misura = false
+	get_tree().change_scene_to_file("res://app/partita/partita.tscn")
+
+
+func _apri_misura() -> void:
+	PartitaApp.misura = true
 	get_tree().change_scene_to_file("res://app/partita/partita.tscn")

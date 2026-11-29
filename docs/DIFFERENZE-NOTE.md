@@ -12,7 +12,9 @@ Qui si annotano i punti in cui Godot **non** fa esattamente come la PWA, con il 
 
 ## Difetti della PWA da correggere dopo il porting
 
-Nessuno per ora.
+| # | Dove | Difetto | Come si vede | In Godot oggi |
+|---|---|---|---|---|
+| P-01 | `catchPop` (20-ui/01-base-camera.js) e `drawFx` | La particella «pop» (anello quadrato attorno alle mani dopo una presa) nasce senza `vx`, `vy`, `vz`: al primo `updateFx` la sua posizione diventa `NaN` e non si disegna mai. | L'effetto della presa non c'e' (restano le due scintille). | Uguale alla PWA (non si disegna), per parita'. Correzione: dare velocita' zero alla particella, in una pull request a parte. |
 
 ## Errori di porting trovati e corretti (per memoria)
 

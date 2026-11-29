@@ -1,9 +1,14 @@
+class_name PartitaApp
 extends Control
 ## La partita giocata nell'app: possiede la sessione del motore (SessioneMotore), la camera, la vista a pixel e i gesti. A ogni fotogramma fa quello che
 ## fa frame() della PWA (90-avvio/02-audio-ciclo.js): la sessione simula, la camera segue, la vista si ridisegna. A fine partita (o uscendo dalla scena)
 ## chiama SessioneMotore.chiudi() (contratto C4). Per ora parte una partita di prova con rose generate (la partita veloce con le squadre vere: tappa M6).
 
 const BARRA_CSS: float = 28.0   # altezza della barra nera in alto in pixel logici (BAR della PWA)
+const MISURA_FOTOGRAMMI: int = 3600   # misura C3: un minuto a 60 Hz
+
+## Misura C3 del cancello G3: l'IA gioca da sola (G.auto) e si misura ogni fotogramma (motore, disegno, durata). Si accende prima di aprire la scena.
+static var misura: bool = false
 
 var sim: MatchSim
 var sessione: SessioneMotore
@@ -14,6 +19,7 @@ var viewport_gioco: SubViewport
 var contenitore: SubViewportContainer
 var _pxs: int = 2
 var _fine: Control = null
+var _mis: Dictionary = {}
 
 
 func _ready() -> void:
@@ -30,7 +36,7 @@ func _crea_partita() -> void:
 	sim.rng = Rng.new(int(Time.get_unix_time_from_system()) & 0x7FFFFFFF)
 	sim.prep.prepara_test(GenerazioneRose.make_roster(64, "prova-A"), GenerazioneRose.make_roster(62, "prova-B"), {"rec": 0, "lvl": 1})
 	var g: StatoPartita = sim.g
-	g.auto = false
+	g.auto = misura   # nella misura C3 gioca l'IA anche per te: nessun tocco serve
 	g.opt["cine"] = false   # «Salti, tuffi e replay»: spento finche' non e' portato il disegno delle scene laterali (03-stacchi.js); nella PWA e' acceso di serie
 	g.tick = 0.0
 	sim.schier.start_point(int(g.start_rec))
@@ -80,7 +86,10 @@ func _process(delta: float) -> void:
 	if sessione == null:
 		return
 	var dt: float = minf(0.05, maxf(0.0, delta))
+	var t0: int = Time.get_ticks_usec()
 	sessione.fotogramma(dt, self)
+	if misura:
+		_misura(delta, Time.get_ticks_usec() - t0)
 	var g: StatoPartita = sim.g
 	if sessione.ultimo_replay == null:
 		cam.aggiorna(g, dt, gesti.mira_camera())
@@ -143,6 +152,69 @@ func _input(evento: InputEvent) -> void:
 			gesti.su(100, m.position)
 	elif evento is InputEventMouseMotion and ((evento as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 		gesti.muovi(100, (evento as InputEventMouseMotion).position)
+
+
+# ---------------------------------------------------------------- misura C3 (motore e grafica insieme sul telefono)
+
+## Un fotogramma misurato: durata vera (delta), costo del motore in questo fotogramma, costo dello script del disegno del fotogramma prima.
+func _misura(delta: float, motore_us: int) -> void:
+	if _mis.is_empty():
+		_mis = {"n": 0, "dur": PackedFloat64Array(), "mot": PackedFloat64Array(), "gra": PackedFloat64Array(), "lenti": [], "t0": Time.get_ticks_msec(), "etichetta": Label.new()}
+		var l: Label = _mis["etichetta"]
+		l.position = Vector2(8, 34)
+		l.add_theme_color_override("font_color", Color.WHITE)
+		l.add_theme_color_override("font_outline_color", Color.BLACK)
+		l.add_theme_constant_override("outline_size", 4)
+		add_child(l)
+	var n: int = _mis["n"]
+	var dur: float = delta * 1000.0
+	var mot: float = motore_us / 1000.0
+	var gra: float = vista.ultimo_disegno_us / 1000.0
+	if n > 30:   # i primi fotogrammi caricano script e font: non contano
+		_mis["dur"].append(dur)
+		_mis["mot"].append(mot)
+		_mis["gra"].append(gra)
+		if dur > 16.7:
+			var causa: String = "motore" if mot > 8.0 else ("disegno" if gra > 8.0 else ("motore e disegno" if mot + gra > 10.0 else "GPU o sistema"))
+			_mis["lenti"].append("%d: %.1f ms (motore %.1f, disegno %.1f, modo %s) -> %s" % [n, dur, mot, gra, sim.g.mode, causa])
+	_mis["n"] = n + 1
+	(_mis["etichetta"] as Label).text = "Misura C3 · fotogramma %d di %d" % [n, MISURA_FOTOGRAMMI]
+	if n >= MISURA_FOTOGRAMMI or sim.g.mode == "over":
+		_fine_misura()
+
+
+static func _stat(a: PackedFloat64Array) -> Dictionary:
+	var o: PackedFloat64Array = a.duplicate()
+	o.sort()
+	var somma: float = 0.0
+	for x in o:
+		somma += x
+	return {"media": somma / maxi(1, o.size()), "p95": o[int(o.size() * 0.95)] if o.size() > 0 else 0.0, "max": o[o.size() - 1] if o.size() > 0 else 0.0}
+
+
+func _fine_misura() -> void:
+	var d: Dictionary = _stat(_mis["dur"])
+	var m: Dictionary = _stat(_mis["mot"])
+	var gr: Dictionary = _stat(_mis["gra"])
+	var n: int = (_mis["dur"] as PackedFloat64Array).size()
+	var lenti: Array = _mis["lenti"]
+	var secondi: float = (Time.get_ticks_msec() - int(_mis["t0"])) / 1000.0
+	var testo: String = "Misura C3 · motore e grafica insieme · %s · %s · buffer %dx%d (x%d)\n%d fotogrammi in %.1f s (%.1f FPS)\nFotogramma: media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nMotore: media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nDisegno (script): media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nFotogrammi oltre 16,7 ms: %d (%.1f%%)" % [
+		OS.get_name(), RenderingServer.get_video_adapter_name(), cam.vw, cam.vh, _pxs, n, secondi, n / maxf(secondi, 0.001), d["media"], d["p95"], d["max"], m["media"], m["p95"], m["max"], gr["media"], gr["p95"], gr["max"], lenti.size(), lenti.size() * 100.0 / maxi(1, n)]
+	var cause: Dictionary = {}
+	for r in lenti:
+		var c: String = str(r).get_slice("-> ", 1)
+		cause[c] = int(cause.get(c, 0)) + 1
+	if not cause.is_empty():
+		testo += "\nCause: %s\nPrimi: %s" % [str(cause), "; ".join(lenti.slice(0, 8))]
+	var f: FileAccess = FileAccess.open("user://misura_partita.txt", FileAccess.WRITE)
+	f.store_string(testo + "\n" + "\n".join(lenti) + "\n")
+	f.close()
+	(_mis["etichetta"] as Label).text = testo
+	misura = false
+	set_process(false)
+	if OS.get_cmdline_user_args().has("--esci"):
+		get_tree().quit()
 
 
 # ---------------------------------------------------------------- fine partita

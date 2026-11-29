@@ -22,6 +22,8 @@ var _chiave_look: String = ""
 ## Dall'interfaccia: {mira, ang, kind, pow, tgt} (vedi DisegnoOmini.disegna_giocatori) e se la tua squadra difende.
 var ingresso: Dictionary = {}
 var dt_disegno: float = 0.0
+## Quanto e' costato allo script l'ultimo disegno (microsecondi): per la misura C3.
+var ultimo_disegno_us: int = 0
 
 
 func _ready() -> void:
@@ -53,6 +55,12 @@ func _aggiorna_look() -> void:
 func _draw() -> void:
 	if sim == null:
 		return
+	var t0: int = Time.get_ticks_usec()
+	_disegna_tutto()
+	ultimo_disegno_us = Time.get_ticks_usec() - t0
+
+
+func _disegna_tutto() -> void:
 	_aggiorna_look()
 	var g: StatoPartita = sim.g
 	var pal: Dictionary = look["pal"]

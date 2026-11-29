@@ -57,6 +57,10 @@ func update_fx(dt: float) -> void:
 			i -= 1
 			continue
 		if p["t"] != "ring":
+			if not p.has("vx"):   # l'anello della presa (pop) non ha velocita': nella PWA x, y e z diventano NaN e non si disegna (DIFFERENZE-NOTE, P-01)
+				p["nan"] = true
+				i -= 1
+				continue
 			if p["t"] == "smoke":   # il fumo frena e resta a mezz'aria
 				var k: float = exp(-dt * 3.0)
 				p["vx"] *= k
@@ -76,6 +80,8 @@ func update_fx(dt: float) -> void:
 func draw_fx(pt: Pittore, cam: CameraPartita, pal: Dictionary) -> void:
 	var s: float = cam.s
 	for p in parts:
+		if p.get("nan", false):
+			continue
 		var k: float = p["life"] / p["max"]
 		var x: int = cam.sxw(p["x"])
 		var y: int = cam.syw(p["y"])
