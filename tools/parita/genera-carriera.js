@@ -243,6 +243,63 @@ const CASI={
       prove.push({i,ent,ready,before,sessions,after,alerts:JSON.parse(JSON.stringify(SV.alerts)),news:JSON.parse(JSON.stringify(SV.news))});
     }
     return {base,sess,prove};
+  })()`),
+  // campionati paralleli, storie, rivalita' e playoff (30-carriera/13-campionati.js, 22-playoff.js, simPower di 03-calendario-stagione.js)
+  campionato:async pwa=>pwa.ev(`(()=>{
+    Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null});
+    const rost0=SV.rost,scheda=p=>({full:p.full,role:p.role,r:p.role,inj:p.inj|0,cond:p.cond,hang:p.hang,s:Object.assign({},p.s),age:p.age,name:p.name,label:p.label,n:p.n});
+    SQ.forEach((p,j)=>{p.id=j;p.inj=0;p.hang=undefined;});
+    const rost={};for(const t of [].concat(SERIES.A,SERIES.B,SERIES.C))if(t!==SV.team&&rost0[t]&&Object.keys(rost).length<20)rost[t]=rost0[t].map(o=>({r:o.r,s:Object.assign({},o.s)}));
+    SV.rost={};for(const t in rost)SV.rost[t]=JSON.parse(JSON.stringify(rost[t]));
+    const base={rosa:SQ.map(scheda),lineO:SV.lineO,lineD:SV.lineD,rost,team:SV.team,chem:SV.chem,mor:SV.mor,mem:SV.mem,sched:SV.sched,seed:SV.seed};
+    const ops=[];const lg=()=>JSON.parse(JSON.stringify(SV.lg));
+    const reset=()=>{SV.story=[];SV.news=[];SV.alerts=[];SV.alN=0;};
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x));
+    let seed=100;
+    for(const sr of ['A','B','C']){
+      SV.sr=sr;SV.tab=freshTab(SV.mem[sr]);reset();Math.random=mulberry32(++seed);leagueBegin();ops.push({op:'begin',sr,lg:lg()});
+      for(const [round,done] of [[0,false],[3,false],[7,false],[7,false],[11,false],[15,true]]){
+        SV.round=round;SV.done=done;reset();const sd=++seed;Math.random=mulberry32(sd);leagueAdvance();
+        ops.push({op:'advance',sr,round,done,seed:sd,lg:lg(),story:cp(SV.story),news:cp(SV.news)});
+      }
+      reset();SV.round=8;leagueHalf();ops.push({op:'half',sr,story:cp(SV.story)});
+    }
+    SV.sr='A';SV.tab=freshTab(SV.mem.A);SV.done=false;
+    for(let k=0;k<6;k++){
+      for(const sr of ['A','B','C'])if(!SV.lg[sr]&&sr!=='A')leagueBegin();
+      reset();const order={},res={};
+      for(const sr of ['A','B','C']){order[sr]=ranking(lgTab(sr)||SV.tab,SV.mem[sr]);}
+      const sd=++seed;Math.random=mulberry32(sd);
+      for(const sr of ['B','C'])res[sr]=poResolve(sr,order);
+      res.A=k%2?poResolve('A',order):null;
+      const n=SV.story.length;reset();leagueEndStories(order,k%3===0?null:res);
+      ops.push({op:'endstories',k,order:cp(order),res:cp(k%3===0?null:res),story:cp(SV.story),seed:sd});
+    }
+    for(let k=0;k<8;k++){
+      SV.sr=['A','B','C'][k%3];reset();SV.riv=k%2?SV.mem[SV.sr].find(n=>n!==SV.team):undefined;SV.rivRec=k%4===0?undefined:{w:1,l:2};
+      const sd=++seed;Math.random=mulberry32(sd);pickRival();
+      ops.push({op:'rival',sr:SV.sr,riv0:k%2?SV.mem[SV.sr].find(n=>n!==SV.team):null,rec0:k%4===0?null:{w:1,l:2},seed:sd,riv:SV.riv===undefined?null:SV.riv,rivRec:cp(SV.rivRec),news:cp(SV.news)});
+    }
+    SV.sr='A';
+    for(let k=0;k<6;k++){
+      reset();SV.riv=SV.mem.A.find(n=>n!==SV.team);SV.rivRec=k%3===0?undefined:{w:0,l:0};SV.cash=100;SV.rep=50;SV.mor=50;const win=k%2===0,opp=k<4?SV.riv:'Altra';
+      const t=derbyAfter(opp,win);
+      ops.push({op:'derby',win,opp,rec0:k%3===0?null:{w:0,l:0},t,cash:SV.cash,rep:SV.rep,mor:SV.mor,rivRec:cp(SV.rivRec),story:cp(SV.story),news:cp(SV.news)});
+    }
+    const po=[];
+    for(const sr of ['A','B','C']){
+      const o=ranking(SV.tab,SV.mem.A).slice(0,16);
+      const order={[sr]:o},corto={[sr]:o.slice(0,7)};
+      const z=poZone(sr,order),zc=poZone(sr,corto);
+      const sd=++seed;Math.random=mulberry32(sd);const sim=z?poSimAll(z):null;
+      Math.random=mulberry32(sd+1);SV.poRes=null;const rs=poResolve(sr,order);
+      SV.sr=sr;SV.poRes={kind:'x',win:'W'};const rs2=poResolve(sr,order);SV.poRes=null;SV.sr='A';
+      Math.random=mulberry32(sd+2);const pl=poPlay(o[0],o[5]);
+      po.push({sr,order:o,z:cp(z),zc:cp(zc),seed:sd,sim:cp(sim),rs:cp(rs),rs2:cp(rs2),pl:cp(pl),loser:poLoser(pl),
+        sf:z?cp((Math.random=mulberry32(sd+3),poSimFinal([poPlay(z.teams[0],z.teams[3]),poPlay(z.teams[1],z.teams[2])],z.kind,z.teams,z.kind==='tit'?['a','b',1,2,'b']:null))):null});
+    }
+    SV.po={kind:'tit',round:1};const lab=[poLabel()];SV.po={kind:'pro',round:2};lab.push(poLabel());
+    return {base,ops,po,lab};
   })()`)
 };
 (async()=>{

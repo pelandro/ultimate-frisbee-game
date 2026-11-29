@@ -110,7 +110,8 @@
         "tests/parita/test_staff.gd",
         "tests/parita/test_allenamenti_carriera.gd",
         "tests/parita/test_allenatore.gd",
-        "tests/parita/test_fuori_stagione.gd"
+        "tests/parita/test_fuori_stagione.gd",
+        "tests/parita/test_campionato.gd"
       ],
       "collegate": [
         "formule",
