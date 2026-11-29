@@ -7,7 +7,8 @@ extends Node2D
 
 const MARGINE_X: float = 30.0       # metri disegnati oltre le mete
 const FINESTRA: float = 14.0        # metri disegnati oltre i bordi dello schermo: ridisegna quando la camera si avvicina al bordo
-const SOGLIA_ZOOM: float = 0.015    # durante lo zoom non si ridisegna per variazioni di scala sotto l'1,5% (meno di un pixel ogni 66)
+const SOGLIA_ZOOM: float = 0.04     # durante lo zoom non si ridisegna per variazioni di scala sotto il 4% (meno di un pixel ogni 25)
+const ATTESA_ZOOM: int = 8          # ne' piu' di una volta ogni ATTESA_ZOOM + 1 fotogrammi
 const INTERVALLO: float = 0.12      # secondi tra due ridisegni per l'animazione (circa 8 Hz)
 const ALTEZZA_SOPRA: float = 330.0  # pixel sopra il bordo alto del campo: tribune alte e cielo
 
@@ -22,6 +23,7 @@ var _x_hi: float = 1e9
 var _ultimo: float = -1.0
 var cielo: StratoCielo
 var gpu: PubblicoGpu   # il pubblico seduto, disegnato dalla GPU (sta dopo questo strato)
+var led: StratoLed     # il LED del parapetto, a ogni fotogramma
 var _nascosto: bool = false   # il bordo alto del campo e' sotto la barra: la scenografia non si vede e non si disegna
 var _ultimo_cielo: float = -1.0
 var _s_disegnata: float = 0.0
@@ -41,6 +43,9 @@ func _ready() -> void:
 	cielo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(cielo)
 	cielo.show_behind_parent = true   # il cielo sta dietro alle tribune
+	led = StratoLed.new()
+	led.padre = self
+	add_child(led)
 
 
 ## Dal ciclo dell'app, dopo l'aggiornamento della camera. Decide se lo strato va ridisegnato e lo sposta.
@@ -69,8 +74,8 @@ func aggiorna() -> void:
 		cambia = true
 	var cambia_scala: bool = absf(cam.s - _s_disegnata) > 1e-6
 	if cambia_scala:
-		if in_zoom and _s_disegnata > 0.0 and (absf(cam.s - _s_disegnata) < SOGLIA_ZOOM * _s_disegnata or _attesa < 2):
-			_attesa += 1   # durante lo zoom la scenografia si ridisegna solo se la scala e' cambiata di piu' di SOGLIA_ZOOM (e al piu' ogni 3 fotogrammi): nel frattempo lo strato si adatta in larghezza; a zoom fermo si ridisegna esatta
+		if in_zoom and _s_disegnata > 0.0 and (absf(cam.s - _s_disegnata) < SOGLIA_ZOOM * _s_disegnata or _attesa < ATTESA_ZOOM):
+			_attesa += 1   # durante lo zoom la scenografia si ridisegna solo se la scala e' cambiata di piu' di SOGLIA_ZOOM (e al piu' ogni ATTESA_ZOOM + 1 fotogrammi): nel frattempo lo strato si adatta in larghezza (i tifosi no: sono alla GPU); a zoom fermo si ridisegna esatta
 		else:
 			cambia = true
 	var k: Array = [vista._chiave_look, g.mode == "banner", g.mode == "ready", g.dir[0], g.in_match, int(g.wx)]
@@ -83,8 +88,8 @@ func aggiorna() -> void:
 	var venue: Dictionary = Stadio.venue_now(g)
 	var lv_ora: int = Stadio.vn_lv(venue)
 	var con_gpu: bool = gpu != null and PubblicoGpu.attivo
-	# la folla seduta saltella (livelli 2-5) e a 4-5 corre il LED del parapetto: con la GPU i tifosi si muovono da soli, lo strato si ridisegna solo per il LED
-	var anima: bool = lv_ora >= (4 if con_gpu else 2)
+	# la folla seduta saltella (livelli 2-5): con la GPU i tifosi si muovono da soli e il LED del parapetto ha un nodo suo, quindi lo strato non si ridisegna piu' per muoversi
+	var anima: bool = lv_ora >= 2 and not con_gpu
 	if anima and (t - _ultimo >= INTERVALLO or t < _ultimo):
 		cambia = true
 	if cambia:
@@ -105,6 +110,8 @@ func aggiorna() -> void:
 		cielo.queue_redraw()
 	if con_gpu:
 		gpu.aggiorna(cam, g, lv_ora, venue.get("big") == true)
+	if lv_ora >= 4:
+		led.queue_redraw()
 	scale = Vector2(cam.s / _s_disegnata, 1.0)
 	position = Vector2(int(Js.arrotonda(-MARGINE_X * cam.s)) - cam.cx, cam.oyi - int(ALTEZZA_SOPRA))
 

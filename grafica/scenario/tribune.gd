@@ -26,6 +26,8 @@ var pub: Pubblico
 var solo_cielo: bool = false
 var senza_cielo: bool = false
 var _tiles: Dictionary = {}
+## Il LED del parapetto (livelli 4-5): riga in pixel e colori, per StratoLed. Vuoto se non c'e'.
+var led: Dictionary = {}
 
 
 func _init(scena: Scena, pubblico: Pubblico) -> void:
@@ -35,6 +37,8 @@ func _init(scena: Scena, pubblico: Pubblico) -> void:
 
 ## PWA: drawStands(y0). y0 = bordo alto del campo sullo schermo.
 func draw_stands(y0: int) -> void:
+	if not solo_cielo:
+		led = {}
 	if y0 <= sc.bar():
 		return   # la fascia e' sotto la barra: non si vede
 	var lv: int = sc.lv
@@ -300,11 +304,7 @@ func concrete_stand(front: int, lv: int, land: String, wx: int) -> void:
 		if yp + gap > sc.bar():
 			sc.px(0, yp, sc.vw(), gap, "#232838")
 			sc.px(0, yp, sc.vw(), 1, "#3b4252")
-			var x: int = -posmod(sc.cx() + Scena.ri(sc.tick * 20.0), 24)
-			while x < sc.vw():
-				sc.px(x, yp + 2, 12, 2, home)
-				sc.px(x + 12, yp + 2, 12, 2, sc.pal["gold"])
-				x += 24
+			led = {"y": yp + 2, "home": home, "gold": sc.pal["gold"]}   # le strisce che scorrono le disegna StratoLed a ogni fotogramma: le tribune non si ridisegnano per questo
 			sc.px(0, yp + gap - 1, sc.vw(), 1, "#161a2b")
 			if wx == 2:
 				sc.px(0, yp - 1, sc.vw(), 1, "#f4f8fc")
