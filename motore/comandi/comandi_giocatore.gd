@@ -132,6 +132,73 @@ func prendi_vicino(wx: float, wy: float) -> bool:
 	return true
 
 
+## PWA: aimDown dei pulsanti in difesa: a sinistra il tuffo (hammer), a destra l'handblock; il tempismo decide la qualita'. In difesa automatica vale qualsiasi tasto per il tuffo.
+func pulsante_difesa(hammer: bool) -> void:
+	var w: Variant = g.dive_win
+	if w != null and not w["done"] and (hammer or not s.defman()):
+		s.punto.dive_tap()
+	elif not hammer and s.lanci.try_handblock() >= 0.0:
+		s.ganci.emetti("vibe", [12])
+
+
+## PWA: Q o Tab (07-tastiera-controller.js): passa al difensore successivo (solo in difesa manuale).
+func cambia_difensore() -> void:
+	if s.defman():
+		s.ia_def.cycle_ctrl()
+		s.ganci.emetti("sfx", ["ui"])
+
+
+## PWA: blockDef (12-allenamenti-rose.js). La meta che sta per cominciare e' di difesa (in carriera lo dice la linea, altrove chi riceve il pull).
+func block_def() -> bool:
+	return (str(g.line_k) == "d") if g.lines != null else int(g.poss) == 1
+
+
+## Il giocatore scelto per il cambio (swapSel della PWA): null = nessuno. E' stato dell'interfaccia, ma serve a decidere i cambi, quindi sta qui.
+var swap_sel: Variant = null
+
+
+func _in_campo(i: int) -> bool:
+	for q in t[0]:
+		if q.id == i:
+			return true
+	return false
+
+
+## PWA: tapSwap(id) (50-schermate/01-cruscotto-rosa.js). Tocca un giocatore in campo e uno in panchina: si scambiano (vale anche per le prossime mete della linea).
+func tocca_cambio(id: int) -> void:
+	if not _in_campo(id) and s.sq[id].inj > 0.0:
+		return   # un infortunato non puo' entrare
+	if swap_sel == null:
+		swap_sel = id
+		return
+	if swap_sel == id:
+		swap_sel = null
+		return
+	if _in_campo(int(swap_sel)) != _in_campo(id):
+		var out: int = int(swap_sel) if _in_campo(int(swap_sel)) else id
+		var inn: int = id if _in_campo(int(swap_sel)) else int(swap_sel)
+		var nuova: Array = []
+		for x in s.rose.lineup_ids():
+			nuova.append(inn if x == out else x)
+		s.rose.set_lineup(nuova)
+		if g.in_match and g.lines != null and Js.vero(g.line_k):
+			g.lines[g.line_k] = s.rose.lineup_ids()
+		swap_sel = null
+	else:
+		swap_sel = id
+
+
+## PWA: swapAll(). Cambia tutta la formazione in una volta (i 7 migliori della panchina).
+func cambia_tutti() -> void:
+	var ids: Variant = s.rose.block_ids(block_def())
+	if ids == null:
+		return
+	s.rose.set_lineup(ids)
+	if g.in_match and g.lines != null and Js.vero(g.line_k):
+		g.lines[g.line_k] = s.rose.lineup_ids()
+	swap_sel = null
+
+
 ## Superpoteri: il dito che guida il disco del telecinetico (G.tkp, letto da heroTick); null = dito alzato.
 func tele(wx: Variant, wy: Variant = null) -> void:
 	g.tkp = null if wx == null else {"x": float(wx), "y": float(wy)}
@@ -333,9 +400,34 @@ func schema(lato: String, id: String) -> void:
 	g.sch[lato] = id
 
 
-## Finestre che fermano il campo senza pausa (schemi, cambi, cartello di presentazione): G.schemeOpen.
-func finestra_aperta(v: bool) -> void:
-	g.scheme_open = v
+## PWA: setDefMode(v) (09-difesa-pull.js). Difesa automatica (0), manuale (1) o saltata (2): vale per tutte le modalita'.
+func difesa_modo(v: int) -> void:
+	g.opt["def"] = v
+	g.cdir = null
+	g.ctrl = null
+	s.ganci.emetti("azzera_input")
+
+
+## Apre una finestra che ferma il campo senza pausa (schemi, cambi): G.schemeOpen.
+func apri_finestra() -> void:
+	g.scheme_open = true
+	swap_sel = null
+
+
+## PWA: bGo (schemi) e bSubGo (cambi). Si richiude e a inizio meta la squadra si schiera con lo schema e la formazione scelti.
+func chiudi_finestra() -> void:
+	g.scheme_open = false
+	swap_sel = null
+	if g.mode == "ready":
+		s.schier.place_teams(int(g.poss))
+
+
+## PWA: il pulsante «Cambio automatico» dei cambi.
+func cambio_automatico() -> void:
+	s.rose.fix_lineup()
+	if g.in_match and g.lines != null and Js.vero(g.line_k):
+		g.lines[g.line_k] = s.rose.lineup_ids()
+	swap_sel = null
 
 
 ## PWA: hCont dell'intervallo. Si riparte con il secondo tempo.

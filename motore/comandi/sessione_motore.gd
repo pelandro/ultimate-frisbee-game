@@ -12,9 +12,10 @@ const COMANDI: Dictionary = {
 	"chiamata": ["comandi", "quick_call"], "marcatura": ["comandi", "toggle_dmode"], "rilascia": ["comandi", "rilascia"],
 	"alto": ["comandi", "imposta_alto"], "tieni": ["comandi", "tieni"], "dir_difesa": ["comandi", "dir_difesa"],
 	"prendi": ["comandi", "prendi_vicino"], "tele": ["comandi", "tele"], "eroe": ["comandi", "eroe"],
+	"cambio": ["comandi", "tocca_cambio"], "cambia_tutti": ["comandi", "cambia_tutti"], "pulsante_difesa": ["comandi", "pulsante_difesa"], "cambio_automatico": ["comandi", "cambio_automatico"], "difesa_modo": ["comandi", "difesa_modo"], "cambia_difensore": ["comandi", "cambia_difensore"],
 	"pull": ["comandi", "pull_tocco"], "salta_difesa": ["comandi", "salta_difesa"], "tuffo": ["comandi", "tuffo_tocco"],
 	"pausa": ["comandi", "pausa"], "riprendi": ["comandi", "riprendi"], "timeout": ["comandi", "timeout"], "fine_timeout": ["comandi", "fine_timeout"],
-	"schema": ["comandi", "schema"], "finestra": ["comandi", "finestra_aperta"], "secondo_tempo": ["comandi", "secondo_tempo"],
+	"schema": ["comandi", "schema"], "apri_finestra": ["comandi", "apri_finestra"], "chiudi_finestra": ["comandi", "chiudi_finestra"], "secondo_tempo": ["comandi", "secondo_tempo"],
 	"simula_meta": ["comandi", "simula_meta"], "stacco_tocco": ["stacco", "tocco"], "stacco_salta": ["stacco", "salta"],
 	"salta_replay": ["replay", "salta"],
 }
@@ -34,6 +35,8 @@ var a_nuova_partita: Callable = Callable()
 ## I messaggi del motore per l'interfaccia (HOOKS.toast e HOOKS.over della PWA), dopo la parte che cambia lo stato: (testo, benefit, ex) e ().
 var a_toast: Callable = Callable()
 var a_over: Callable = Callable()
+## HOOKS.injury: a fine meta ci sono infortunati in campo (lista dei giocatori): la sessione ferma il campo (G.schemeOpen) e l'interfaccia apre i cambi.
+var a_injury: Callable = Callable()
 ## Verso in cui la grafica disegna il giocatore (p.fc della PWA, scritto dal disegno): serve solo all'animazione del tuffo. Predefinito 1.
 var verso: Callable = Callable()
 
@@ -52,6 +55,7 @@ func _init(partita: MatchSim) -> void:
 	sim.ganci.new_match = _nuova_partita
 	sim.ganci.toast = _toast
 	sim.ganci.over = _over
+	sim.ganci.injury = _injury
 	if sim.g.tick == null:
 		sim.g.tick = 0.0   # G.tick=0 all'avvio della PWA (01-ciclo-principale.js): da li' conta il tempo reale
 
@@ -175,6 +179,14 @@ func _over() -> void:
 		a_over.call()
 
 
+## PWA: HOOKS.injury (50-schermate/05-...-pausa.js), la parte che scrive nello stato: il campo aspetta i cambi.
+func _injury(lista: Array) -> void:
+	sim.g.scheme_open = true
+	comandi.swap_sel = int(lista[0].id)
+	if a_injury.is_valid():
+		a_injury.call(lista)
+
+
 func _nuova_partita() -> void:
 	replay.nuova_partita()
 	if a_nuova_partita.is_valid():
@@ -189,6 +201,8 @@ func chiudi() -> void:
 	sim.ganci.new_match = Callable()
 	sim.ganci.toast = Callable()
 	sim.ganci.over = Callable()
+	sim.ganci.injury = Callable()
+	a_injury = Callable()
 	a_toast = Callable()
 	a_over = Callable()
 	verso = Callable()

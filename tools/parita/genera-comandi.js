@@ -19,7 +19,7 @@ const TRACCIA=10,MAXF=60*900;
 const PARTITE=[
   {nome:'umano_difesa_auto',pa:62,pb:62,seme:21,bot:1,def:0,tmo:2,o:{rec:0,lvl:1,len:3}},
   {nome:'umano_difesa_manuale',pa:66,pb:60,seme:22,bot:2,def:1,o:{rec:1,lvl:2,len:3,wind:[1.2,0.9]}},
-  {nome:'umano_difesa_saltata',pa:58,pb:64,seme:23,bot:3,def:2,sim:3,o:{rec:0,lvl:0,len:3}},
+  {nome:'umano_difesa_saltata',pa:58,pb:64,seme:23,bot:3,def:2,sim:3,o:{rec:0,lvl:0,len:3,inj:25}},
   {nome:'umano_superpoteri',pa:64,pb:64,seme:24,bot:4,def:0,tmo:1,o:{rec:1,lvl:3,len:3,hero:'both'}}
 ];
 function partiteDense(n){

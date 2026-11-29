@@ -2,7 +2,7 @@
    che da' i comandi. Non e' un file a se': usa G, T, HOOKS e le funzioni della PWA. L'ordine del fotogramma e' quello di frame()
    (90-avvio/02-audio-ciclo.js) senza le parti di sola interfaccia; i comandi sono i gestori della PWA (o le loro righe che toccano G, come nei
    gestori dei pulsanti). Godot rigioca la registrazione con SessioneMotore e RiproduttoreIngressi e deve ottenere la stessa partita. */
-/* global G, T, HOOKS, SCH_ATT, FIELD_L, FIELD_W, update, advanceSimulation, updateCall, endCall, heroUse, callTimeout, timeoutRescheme, startSecondHalf, restoreForm, dirOf */
+/* global G, T, SQ, fixLineup, lineupIds, placeTeams, diveTap, tapSwap, swapAll, HOOKS, SCH_ATT, tryHandblock, cycleCtrl, hbWindow, defMan, FIELD_L, FIELD_W, update, advanceSimulation, updateCall, endCall, heroUse, callTimeout, timeoutRescheme, startSecondHalf, restoreForm, dirOf */
 let __rem=0;
 // ---- la camera, solo lo zoom: decide quando l'azione aspetta (G.zoomHold). Stesse righe di updateCamera (01-base-camera.js)
 function __zoom(dt){
@@ -20,6 +20,7 @@ HOOKS.newMatch=()=>{RP.buf.length=0;RP.pt=-1;RP.on=null;};
 // recordFinishedMatch (08-schemi-fine-partita.js) nel caso della partita veloce
 function __fine(){if(!G.inMatch||G.recorded)return;G.recorded=true;restoreForm();G.finish={msg:'Partita veloce: non cambia la carriera.',grow:[],mny:'',hurt:[],title:null};}
 HOOKS.over=__fine;
+HOOKS.injury=list=>{G.schemeOpen=true;swapSel=list[0].id;};   // 50-schermate/05-...-pausa.js: il campo aspetta i cambi (swapSel e' la prima scelta)
 // ---- i comandi: stessi nomi di SessioneMotore.COMANDI in Godot
 function __esegui(nome,a){
   switch(nome){
@@ -36,6 +37,11 @@ function __esegui(nome,a){
     case 'prendi':if(inDefense()){const q=nearMate({x:a[0],y:a[1]},0,3.4);if(q){G.ctrl=q;G.ctrlBy=true;HOOKS.sfx('ui');HOOKS.vibe(8);}}return;   // pointerup del ddrag
     case 'tele':G.tkp=a[0]===null?null:{x:a[0],y:a[1]};return;
     case 'eroe':return heroUse(0,a[0],a[1]);
+    case 'pulsante_difesa':if(G.diveWin&&!G.diveWin.done&&(a[0]||!defMan()))diveTap();else if(!a[0]&&tryHandblock()>=0)HOOKS.vibe(12);return;
+    case 'cambio_automatico':fixLineup();if(G.inMatch&&G.lines&&G.lineK)G.lines[G.lineK]=lineupIds();swapSel=null;return;
+    case 'cambia_difensore':if(defMan()){cycleCtrl();HOOKS.sfx('ui');}return;
+    case 'cambio':return tapSwap(a[0]);
+    case 'cambia_tutti':return swapAll();
     case 'pull':return pullTap();
     case 'salta_difesa':return skipDefense();
     case 'tuffo':return diveTouch();
@@ -44,7 +50,9 @@ function __esegui(nome,a){
     case 'timeout':if(!callTimeout(0))return;G.paused=true;G.schemeOpen=true;drag=null;aimPid=null;G.high=false;toSch0=G.sch.att;return;   // bTO
     case 'fine_timeout':if(toSch0!==null&&toSch0!==G.sch.att)timeoutRescheme();toSch0=null;G.paused=false;G.schemeOpen=false;return;   // toResume
     case 'schema':G.sch[a[0]]=a[1];return;
-    case 'finestra':G.schemeOpen=a[0];return;
+    case 'difesa_modo':G.opt.def=a[0];ddrag=null;G.cdir=null;G.ctrl=null;return;
+    case 'apri_finestra':G.schemeOpen=true;swapSel=null;return;
+    case 'chiudi_finestra':G.schemeOpen=false;swapSel=null;if(G.mode==='ready')placeTeams(G.poss);return;
     case 'secondo_tempo':if(G.mode!=='half'||forcedSubs)return;startSecondHalf();return;   // hCont
     case 'simula_meta':return simPoint();
     case 'stacco_tocco':return cineTap();
@@ -71,16 +79,20 @@ function __gioca(cfg,maxF,traccia,esporta){
       return;
     }
     bot.cineAt=null;
+    if((G.mode==='half'||G.mode==='ready')&&B()<(G.mode==='half'?0.05:0.004)){   // cambi: due tocchi (uno in campo, uno in panchina) o «cambia tutti»
+      if(B()<0.15)cmd('cambia_tutti');else{const on=SQ.filter(p=>T[0].includes(p)),off=SQ.filter(p=>!T[0].includes(p));if(on.length&&off.length){cmd('cambio',scegli(on).id);cmd('cambio',scegli(off).id);}}
+    }
     if(G.mode==='half'){if(bot.halfAt===null)bot.halfAt=G.tick+0.5+B()*1.5;if(G.tick>=bot.halfAt){bot.halfAt=null;cmd('secondo_tempo');}return;}
+    if(G.schemeOpen&&!G.paused&&bot.finAt===null&&G.mode==='ready')bot.finAt=G.tick+0.3+B()*0.5;   // dopo un infortunio il campo aspetta i cambi
     if(G.paused){if(bot.pausaAt!==null&&G.tick>=bot.pausaAt){bot.pausaAt=null;cmd('riprendi');}
       if(bot.toAt!==null&&G.tick>=bot.toAt){bot.toAt=null;if(B()<0.6)cmd('schema','att',scegli(SCH_ATT));cmd('fine_timeout');}return;}
-    if(bot.finAt!==null){if(G.tick>=bot.finAt){bot.finAt=null;cmd('finestra',false);}return;}   // la finestra degli schemi o dei cambi ferma il campo
+    if(bot.finAt!==null){if(G.tick>=bot.finAt){bot.finAt=null;cmd('chiudi_finestra');}return;}   // la finestra degli schemi o dei cambi ferma il campo
     if(G.mode==='ready'){
-      if(B()<0.003){cmd('finestra',true);bot.finAt=G.tick+0.3+B();return;}
+      if(B()<0.003){cmd('apri_finestra');if(B()<0.5)cmd('schema','att',scegli(SCH_ATT));else if(B()<0.5)cmd('cambio_automatico');bot.finAt=G.tick+0.3+B();return;}
       if(!bot.simUsata&&cfg.sim&&G.pointNo===cfg.sim){bot.simUsata=true;cmd('simula_meta');return;}
       if(pm&&pullMineNow()){if(bot.pmPh!==pm.ph){bot.pmPh=pm.ph;bot.pullAt=pm.t0+B()*(pm.ph?1.1:1.5);}if(G.tick>=bot.pullAt)cmd('pull');}
       else bot.pmPh=-1;
-      if(B()<0.002)cmd('pausa'),bot.pausaAt=G.tick+0.3+B();
+      if(B()<0.002){cmd('pausa');bot.pausaAt=G.tick+0.3+B();if(B()<0.3)cmd('difesa_modo',Math.floor(B()*3));}
       return;
     }
     if(G.mode!=='play')return;
@@ -102,6 +114,9 @@ function __gioca(cfg,maxF,traccia,esporta){
           else cmd('dir_difesa',null);
         }
         if(B()<0.01){const q=scegli(T[0]);cmd('prendi',q.x,q.y-1.4);}
+        if(hbWindow()&&B()<0.08)cmd('pulsante_difesa',false);
+        if(G.diveWin&&!G.diveWin.done&&B()<0.3)cmd('pulsante_difesa',true);
+        if(B()<0.006)cmd('cambia_difensore');
       }
       if(G.opt.def===0&&G.diveWin&&!G.diveWin.done){if(bot.dw!==G.diveWin){bot.dw=G.diveWin;bot.diveAt=G.tick+B()*0.5;}if(G.tick>=bot.diveAt&&B()<0.9)cmd('tuffo');}
       if(B()<0.003)cmd('marcatura');

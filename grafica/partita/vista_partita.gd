@@ -119,13 +119,17 @@ func disegna_sopra(tela: CanvasItem) -> void:
 	ultimo_disegno_us += Time.get_ticks_usec() - t0
 
 
-## La barra nera in alto con il punteggio (provvisoria: l'HUD della PWA, 04-hud.js, e' fatto di elementi HTML sopra il campo e arriva con la tappa M5.4).
+## La barra nera in alto (01-campo-hud.html, 03-tema-retro.css): a sinistra la meta, al centro nomi e punteggio. Il pulsante di pausa e' dell'HUD (Control).
 func _barra() -> void:
 	var g: StatoPartita = sim.g
 	p.px(0, 0, cam.vw, cam.bar, "#000000")
 	var nb: String = str(g.my_name) if Js.vero(g.my_name) else "Blu"
 	var nr: String = str(g.opp_name) if Js.vero(g.opp_name) else "Rossi"
 	p.ptext("%s %d - %d %s" % [nb, int(g.score[0]), int(g.score[1]), nr], cam.vw / 2.0, 2, {"f": "t", "c": "#ffffff", "o": false})
+	var pt: String = "Meta %d" % int(g.point_no)
+	if g.target != Campo.MATCH_TARGET:
+		pt += (" · agli " if RegEx.create_from_string("^(8|11)").search(Js.stringa(g.target)) != null else " · ai ") + Js.stringa(g.target)
+	p.ptext(pt, 6, 2, {"f": "t", "a": "l", "c": "#dde6f1", "o": false})
 
 
 ## Il nodo che disegna sopra i giocatori (disco, effetti, mira, messaggi): figlio della vista dopo il contenitore dei giocatori.

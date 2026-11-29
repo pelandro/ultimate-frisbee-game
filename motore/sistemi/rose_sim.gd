@@ -129,6 +129,35 @@ func opp_lines_set() -> void:
 	s.opp["ln"] = two_lines(s.opp["list"]) if not (s.opp["list"] as Array).is_empty() else null
 
 
+## PWA: fixLineup(). Cambio automatico: al posto di ogni infortunato in campo entra il migliore disponibile dello stesso ruolo.
+func fix_lineup() -> void:
+	var ids: Array = lineup_ids().duplicate()
+	var healthy: Array = []
+	for p in s.sq:
+		if not (p.inj > 0.0):
+			healthy.append(p)
+	for i in ids.size():
+		var id: int = ids[i]
+		if not (s.sq[id].inj > 0.0):
+			continue
+		var role: Variant = s.sq[id].role
+		var cand: Array = []
+		for q in healthy:
+			if not ids.has(q.id):
+				cand.append(q)
+		cand = Js.ordina_stabile(cand, func(a: GiocatoreSim, b: GiocatoreSim) -> float:
+			var d: float = float(b.role == role) - float(a.role == role)
+			if d != 0.0:
+				return d
+			d = b.st - a.st
+			if d != 0.0:
+				return d
+			return b.tal - a.tal)
+		if not cand.is_empty():
+			ids[i] = cand[0].id
+	set_lineup(ids)
+
+
 ## PWA: lineupIds(). Gli id dei 7 in campo.
 func lineup_ids() -> Array:
 	var ids: Array = []

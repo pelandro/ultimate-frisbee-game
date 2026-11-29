@@ -38,7 +38,7 @@ func _ready() -> void:
 	var contenitore: SubViewportContainer = SubViewportContainer.new()
 	contenitore.stretch = true
 	contenitore.stretch_shrink = dim["pxs"]
-	contenitore.set_anchors_preset(Control.PRESET_FULL_RECT)
+	contenitore.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	contenitore.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(contenitore)
 	_vista = SubViewport.new()

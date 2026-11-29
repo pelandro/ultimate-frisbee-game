@@ -86,7 +86,10 @@
         "motore/comandi/",
         "tests/parita/test_comandi.gd",
         "tests/riferimenti/comandi.json",
-        "grafica/camera/"
+        "grafica/camera/",
+        "interfaccia/partita/",
+        "interfaccia/tema/",
+        "app/partita/"
       ],
       "collegate": [
         "nucleo",

@@ -1,5 +1,5 @@
 {
- "DATI_V": 3,
+ "DATI_V": 4,
  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
  "tabelle": {
   "generazione": {
@@ -25,7 +25,11 @@
     "syn": 7,
     "kits": 2,
     "kit_away": 3,
-    "dig35": 10
+    "dig35": 10,
+    "schemi_att": 7,
+    "schemi_def": 4,
+    "nomi_att": 7,
+    "nomi_def": 4
    }
   }
  }

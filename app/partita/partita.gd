@@ -18,7 +18,8 @@ var vista: VistaPartita
 var viewport_gioco: SubViewport
 var contenitore: SubViewportContainer
 var _pxs: int = 2
-var _fine: Control = null
+var hud: HudPartita
+var pannelli: PannelliPartita
 var _mis: Dictionary = {}
 
 
@@ -46,8 +47,24 @@ func _crea_partita() -> void:
 	sim.ganci.menu = func() -> void: cam.snap = true
 	sim.ganci.snap = func() -> void: cam.snap = true
 	sim.ganci.azzera_input = gesti.azzera
-	sessione.a_over = _mostra_fine
 	sessione.verso = func(q: GiocatoreSim) -> int: return int(vista.omini._a(q)["fc"]) if vista != null else 1
+
+
+func _crea_interfaccia() -> void:
+	hud = HudPartita.new()
+	hud.ses = sessione
+	add_child(hud)
+	pannelli = PannelliPartita.new()
+	pannelli.ses = sessione
+	add_child(pannelli)
+	hud.pausa_chiesta.connect(pannelli.apri_pausa)
+	hud.schemi_chiesti.connect(func() -> void: pannelli.apri_schemi(false))
+	hud.cambi_chiesti.connect(func() -> void: pannelli.apri_cambi(false))
+	hud.timeout_chiesto.connect(pannelli.apri_timeout)
+	pannelli.esci_dalla_partita.connect(_esci)
+	sim.ganci.half = pannelli.apri_intervallo
+	sessione.a_over = pannelli.apri_fine
+	sessione.a_injury = func(lista: Array) -> void: pannelli.apri_cambi(true, lista)
 
 
 func _crea_vista() -> void:
@@ -61,6 +78,7 @@ func _crea_vista() -> void:
 	vista = VistaPartita.new()
 	viewport_gioco.add_child(vista)
 	vista.prepara(sim, cam, sessione.comandi)
+	_crea_interfaccia()
 	sessione.a_toast = func(t: Variant = null, b: Variant = null, ex: Variant = null) -> void: vista.messaggi.toast(sim.g, vista.look.get("pal", Stadio.PAL_BASE), "" if t == null else str(t), b, ex)
 	sim.ganci.band = func(txt: String, durata: float, colore: String) -> void: vista.messaggi.fascia(txt, durata, colore, vista.look.get("pal", Stadio.PAL_BASE))
 	sim.ganci.floater = func(txt: String, x: float, y: float, c: String, f: String) -> void: vista.messaggi.add_floater(txt, x, y, vista.look.get("pal", {}).get(c, c), f)
@@ -107,6 +125,7 @@ func _process(delta: float) -> void:
 	var dd: Variant = gesti.ddrag
 	vista.elastico_difesa = [dd["o"] * gesti.scala_buffer, dd["f"] * gesti.scala_buffer] if (dd != null and dd["mv"]) else null
 	vista.ingresso = {"mira": dr != null and dr["dir_ok"], "ang": dr["ang"] if dr != null else 0.0, "pow": vista.mira.aim_f, "difesa": sessione.comandi.in_defense()}
+	hud.aggiorna()
 	vista.aggiorna()
 
 
@@ -129,13 +148,15 @@ func attesa_zoom() -> bool:
 # ---------------------------------------------------------------- tocchi (anche il mouse, per le prove sul computer)
 
 func _input(evento: InputEvent) -> void:
-	if sessione == null or _fine != null:
+	if sessione == null or pannelli.aperto():
 		return
 	if (evento is InputEventMouse) and evento.device == InputEvent.DEVICE_ID_EMULATION:
 		return   # il clic che Godot ricava da un tocco: il tocco e' gia' stato contato (altrimenti varrebbe come un secondo dito)
 	if evento is InputEventScreenTouch:
 		var t: InputEventScreenTouch = evento
 		if t.pressed:
+			if hud.copre(t.position):
+				return   # il tocco e' su un pulsante: lo gestisce lui
 			gesti.giu(t.index, t.position)
 		elif t.canceled:
 			gesti.annulla(t.index)
@@ -147,6 +168,8 @@ func _input(evento: InputEvent) -> void:
 	elif evento is InputEventMouseButton and (evento as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var m: InputEventMouseButton = evento
 		if m.pressed:
+			if hud.copre(m.position):
+				return
 			gesti.giu(100, m.position)
 		else:
 			gesti.su(100, m.position)
@@ -217,26 +240,17 @@ func _fine_misura() -> void:
 		get_tree().quit()
 
 
-# ---------------------------------------------------------------- fine partita
-
-## HOOKS.over: il risultato e la via d'uscita (la schermata di fine partita della PWA, showOver, arriva con la tappa M5.4).
-func _mostra_fine() -> void:
-	var g: StatoPartita = sim.g
-	_fine = VBoxContainer.new()
-	_fine.set_anchors_preset(Control.PRESET_CENTER)
-	var l: Label = Label.new()
-	l.text = "%s  %d - %d  %s" % ["Vittoria!" if g.score[0] > g.score[1] else "Sconfitta", int(g.score[0]), int(g.score[1]), ""]
-	l.add_theme_font_size_override("font_size", 28)
-	_fine.add_child(l)
-	var b: Button = Button.new()
-	b.text = "Esci"
-	b.pressed.connect(_esci)
-	_fine.add_child(b)
-	add_child(_fine)
-
+# ---------------------------------------------------------------- uscita
 
 func _esci() -> void:
 	get_tree().change_scene_to_file("res://app/main.tscn")
+
+
+func _notification(what: int) -> void:
+	# la partita ti aspetta: cambi app, torni indietro o perdi il fuoco -> pausa (PWA: visibilitychange)
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if sessione != null and pannelli != null and not pannelli.aperto() and sim.g.mode != "over":
+			pannelli.apri_pausa()
 
 
 func _exit_tree() -> void:

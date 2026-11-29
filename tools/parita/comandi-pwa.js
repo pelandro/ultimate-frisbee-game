@@ -51,6 +51,7 @@ function caricaConComandi(){
     riga(html,'const RP='),riga(html,'const RP_KEEP='),
     F('nearMate'),F('quickCall'),F('toggleDmode'),aimUp,
     F('skipDefense'),F('diveTouch'),F('defTick'),F('pullTick'),F('pmVal'),F('pullTap'),F('momentTick'),F('simPoint'),
+    'let swapSel=null;const persist=()=>{};',F('tapSwap'),F('swapAll'),F('fixLineup'),
     F('startCine'),F('cineTap'),F('cineResolve'),F('updateCine'),F('endCine'),F('skipCine'),
     rp,F('rpLabel'),F('rpCheck'),rpApply,F('rpEnd'),
     istruzione(html,'HOOKS.toast=('),
