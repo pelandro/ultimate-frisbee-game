@@ -157,7 +157,7 @@ func chiave_fan(h: int, t: int, stand: bool, back: bool, far: bool, arms: bool, 
 ## che sventola, resta disegnata a parte.
 func fan_figure(x: int, y: int, h: int, t: int, stand: bool, o: Dictionary = {}) -> void:
 	_controlla_aspetto()
-	if diretto:   # prove di parita': il tifoso come nella PWA, rettangolo per rettangolo, senza la texture
+	if diretto or not (sc.p.tela is CanvasItem):   # su un registro di rettangoli (la trama della tribuna vicina) o nelle prove di parita': il tifoso come nella PWA, rettangolo per rettangolo, senza la texture
 		_controlla_aspetto()
 		_corpo(x, y, h, t, stand, o)
 		_bandiera(x, y, h, t, stand)

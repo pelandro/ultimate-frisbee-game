@@ -8,6 +8,8 @@ const SOTTO_CAMPO: int = 14   # la fila in basso sta 14 pixel sotto il bordo del
 
 var cartelloni: Cartelloni
 var bordo: Bordocampo
+var pubblico: Pubblico
+var tribune: Tribune
 var _alta: bool = false
 var _bassa: bool = false
 var _pool: Array[NodoRitaglio] = []
@@ -16,6 +18,8 @@ var _pool: Array[NodoRitaglio] = []
 func _inizia() -> void:
 	cartelloni = Cartelloni.new(scena)
 	bordo = Bordocampo.new(scena, DisegnoCampo.new(null, cam_sc))
+	pubblico = Pubblico.new(scena)
+	tribune = Tribune.new(scena, pubblico)
 
 
 ## Bit 1: si vede la fila in alto (come drawStands: se il bordo alto del campo e' sotto la barra c'e' qualcosa da vedere); bit 2: la fila in basso (come drawSideline: if(y1>VH)return).
@@ -26,7 +30,11 @@ func _si_vede(cam: CameraPartita) -> int:
 
 
 func _firma(_cam: CameraPartita) -> PackedInt32Array:
-	return cartelloni.firma(_alta, _bassa)
+	var f: PackedInt32Array = cartelloni.firma(_alta, _bassa)
+	var g: StatoPartita = scena.g
+	if _bassa and g.mode == "banner" and g.banner != null:   # la tribuna vicina salta alla meta
+		f.append(int(floor(float(g.tick) * 8.0)))
+	return f
 
 
 func _disegna_tutto() -> void:
@@ -40,6 +48,7 @@ func _disegna_tutto() -> void:
 		cartelloni.fila_alta(y0)
 	if _bassa:
 		cartelloni.fila_bassa(cam_sc.syw(Campo.FIELD_W) + SOTTO_CAMPO, null)
+		tribune.near_stand(cam_sc.syw(Campo.FIELD_W))   # sotto i cartelloni, sugli schermi alti: la tribuna vicina vista da dietro (drawSideline)
 	var r: Array = scena.ritagli
 	while _pool.size() < r.size():
 		var nodo: NodoRitaglio = NodoRitaglio.new()
