@@ -134,9 +134,14 @@ func draw_toasts(g: StatoPartita, dt: float, pal: Dictionary) -> void:
 		var col: String = pal["green"] if t2["benefit"] == 0 else (pal["red"] if t2["benefit"] == 1 else "#ffffff")
 		if t2["t"] < 0.2 and (int(tk * 24.0) & 1):
 			continue
-		p.pbox(x2, y2, w, 13, "#000000")
-		p.px(x2 + 3, y2 + 4, 4, 5, col)
-		p.ptext(t2["txt"], x2 + 10, y2 + 3, {"f": "t", "a": "l", "c": "#ffffff", "o": false})
+		# le etichette di vento e meteo stanno in alto a destra: un messaggio lungo che le toccherebbe scende sotto di loro
+		var lw: int = Meteo.larghezza_etichetta(g) if g.in_match else 0
+		var lh: int = 18 if lw != 0 else 0
+		var senza_fascia_alta: bool = not (band != null and band.has("y") and band["y"] < cam.vh / 2.0)
+		var yy: int = cam.bar + 4 + lh + 2 + j * 16 if (lh != 0 and senza_fascia_alta and x2 + w > cam.vw - lw - 8 and y2 < cam.bar + 4 + lh) else y2
+		p.pbox(x2, yy, w, 13, "#000000")
+		p.px(x2 + 3, yy + 4, 4, 5, col)
+		p.ptext(t2["txt"], x2 + 10, yy + 3, {"f": "t", "a": "l", "c": "#ffffff", "o": false})
 
 
 ## PWA: drawBanner(dt). La meta: fascia nera nel terzo basso, scritta grande nel colore della squadra, chi segna, l'assist, il punteggio, coriandoli.

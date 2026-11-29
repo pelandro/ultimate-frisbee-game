@@ -27,6 +27,7 @@ var strato_campo: StratoCampo
 var strato_tagli: StratoTagli
 var strato_scenario: StratoScenario
 var strato_cartelloni: StratoCartelloni
+var meteo: Meteo
 var strato_lato_vicino: StratoLatoVicino
 var strato_lato_lontano: StratoLatoLontano
 var strato_fondi: StratoFondi
@@ -89,6 +90,7 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 	sopra.vista = self
 	add_child(sopra)
 	messaggi = MessaggiPartita.new(p, cam, effetti)
+	meteo = Meteo.new(p, cam)
 	mira = MiraDisegno.new(p, cam)
 
 
@@ -160,6 +162,8 @@ func disegna_sopra(tela: CanvasItem) -> void:
 		omini.disegna_disco(sim)
 	effetti.update_fx(dt)
 	effetti.draw_fx(p, cam, pal)
+	meteo.pal = pal
+	meteo.tempo(g, omini.disc_scr)   # pioggia o neve (drawWeather)
 	mira.draw_aim(sim, gesto_mira, aggancio)
 	if elastico_difesa != null and comandi.in_defense():
 		mira.draw_sling(elastico_difesa[0], elastico_difesa[1], false)
@@ -167,6 +171,7 @@ func disegna_sopra(tela: CanvasItem) -> void:
 	mira.draw_hb(sim)
 	mira.draw_dive_win(g)
 	mira.draw_pull(sim, comandi)
+	meteo.vento(g)   # l'etichetta del vento e del tempo (drawWind)
 	messaggi.disc_scr = omini.disc_scr
 	messaggi.draw_toasts(g, dt, pal)
 	messaggi.draw_banner(g, dt, pal, omini.last_fl)

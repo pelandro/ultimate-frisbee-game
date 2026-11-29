@@ -106,6 +106,12 @@ const CODICE=`(function(){
     for(const [extra,top] of [[{big:true},40],[{big:true,ev:'Coppa Pixel'},35],[{big:true,home:null},45],[{big:true,home:'BFD La Fotta Defense',v:'A'},13]]){camera(4.6,100,40);venue(5,extra);gioco({wx:0});caso('striscione',{extra,top,cam:[4.6,100,40]},()=>drawStreamer(top));}
     for(const tick of [0.5,7.3,7.65,19.99]){camera(4.6,100,40);venue(5,{big:true});gioco({wx:0,tick,mode:'banner',team:0});caso('coriandoli',{tick,top:70,cam:[4.6,100,40]},()=>drawConfetti(70));}
     for(const [cam,wx] of [[[4.6,100,40],0],[[3.2,370,60],2]]){camera(...cam);venue(4);gioco({wx});caso('gazebo',{cam,wx,x:150.4,y:100,c:'#2f7bff'},()=>gazebo3q(150.4,100,'#2f7bff',wx));}
+    // ---- vento e tempo (10-vento.js): l'etichetta e il velo di pioggia o neve (le chiamate sono centinaia: somme di controllo)
+    for(const [wxv,lv,a,wxx,tick,disc] of [[0,0,0,0,3.3,[100,80]],[0,2,1.2,0,3.3,[100,80]],[0,3,4.0,1,57.123,[200,100]],[1,1,0.5,1,12.34,[60,60]],[1,0,0,1,0.5,[60,60]],[2,0,0,2,200.7,[300,150]],[2,2,2.5,2,9.9,[10,10]],[0,3,5.5,2,33.3,[100,80]],[0,1,3.1,0,1234.5,[100,80]]]){
+      camera(4.6,100,40);venue(2);gioco({wx:wxv,tick});G.wind={lv,a,x:Math.cos(a)*[0,2,4,6.5][lv],y:Math.sin(a)*[0,2,4,6.5][lv],v:[0,2,4,6.5][lv]};discScr.x=disc[0];discScr.y=disc[1];
+      for(const modo of ['play','banner'])if(modo==='play'||lv){G.mode=modo;const par={tipo:'tempo',wxv,lv,a,tick,disc,modo};caso('tempo',{...par,wind:G.wind,disc},()=>drawWeather());caso('vento',{...par,wind:G.wind,disc},()=>drawWind());}
+    }
+    G.mode='ready';
     // ---- dettagli del prato: sprite (somma dei pixel), liste delle chiazze, chiamate di disegno (con gli sprite identificati dalla somma dei pixel)
     out.prato={sprite:[],chiazze:[],chiamate:[]};
     const palette=(g,d,l)=>{PAL.grass=g;PAL.dot=d;PAL.line=l;};

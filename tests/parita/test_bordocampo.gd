@@ -1,5 +1,6 @@
 extends Collaudo
-## Parita' del bordocampo con la PWA: telecamere del lato lontano, panchine, staff, segnapunti e cameraman del lato vicino, fondi campo dietro le mete, neve, striscione e coriandoli.
+## Parita' del bordocampo con la PWA: telecamere del lato lontano, panchine, staff, segnapunti e cameraman del lato vicino, fondi campo dietro le mete, neve, striscione e coriandoli;
+## con lo stesso metodo anche vento e tempo (etichetta, pioggia e neve di Meteo).
 ## Si confrontano le chiamate di disegno (rettangoli, testi, riempimenti con trame) della PWA completa e del porting: nel riferimento stanno il numero, le prime e una somma di controllo ogni
 ## 25 chiamate; se un caso e' diverso il test dice in quale tratto, e `node tools/parita/genera-grafica.js --dettaglio=<indice>` mostra le chiamate della PWA.
 ## Riferimento: tests/riferimenti/grafica_cartelloni.json (tools/parita/genera-grafica.js).
@@ -100,6 +101,15 @@ func _esegui(c: Dictionary) -> RegistratorePittore:
 			b.coriandoli(int(par["top"]))
 		"gazebo":
 			b.gazebo(par["x"], par["y"], par["c"], int(par["wx"]))
+		"tempo", "vento":   # pioggia e neve, etichetta del vento (Meteo)
+			sc.g.wind = (par["wind"] as Dictionary).duplicate()
+			sc.g.mode = par["modo"]
+			var m: Meteo = Meteo.new(reg, sc.cam)
+			m.pal = sc.pal
+			if c["tipo"] == "tempo":
+				m.tempo(sc.g, Vector2(float(par["disc"][0]), float(par["disc"][1])))
+			else:
+				m.vento(sc.g)
 	return reg
 
 
