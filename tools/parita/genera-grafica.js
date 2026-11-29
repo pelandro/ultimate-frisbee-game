@@ -148,7 +148,7 @@ const CODICE=`(function(){
     // ---- esultanze (20-ui/27-esultanze.js): fotogramma per fotogramma (ogni 0,05 s) si registrano la posa di chi esulta (posizione sullo schermo, verso, posa), le chiamate di disegno
     // degli omini (ombra e puppet o puppetDive, come drawPlayers), della scia del tuffo (celGround), del fumetto, della stellina e della maglia (celOverlay) e del disco (celDisc).
     // Math.random e' mulberry32(seme): il porting estrae dal suo generatore nello stesso ordine. Sono somme di controllo (una per categoria e fotogramma).
-    out.esultanze=[];
+    out.esultanze=[];out.dettCel={};
     {
       const scen=[];
       for(let seed=1;seed<=40;seed++)scen.push({seed,sc:[3,2],scorer:seed%7,wx:seed%3,lv:seed%6,pos:seed%4,lp:null});
@@ -184,6 +184,7 @@ const CODICE=`(function(){
             if(C.dive)puppetDive(x,y,UNI[p.t],lk,C.dive.dir,C.dive.lift);
             else{const un=C.bare?Object.assign({},UNI[p.t],{shirt:lk.skin,shirtB:'',pat:''}):UNI[p.t];
               const hp=puppet(x,y,un,lk,C.f,C.pose,C.ph||0,C.run||0,0,{view:C.view|0,cp:C.cp,ca:-1,hero:null,sc:1});p._hx=hp[0];p._hy=hp[1];p._ht=G.tick;}
+            out.dettCel[out.esultanze.length+':'+fi]=(out.dettCel[out.esultanze.length+':'+fi]||[]).concat(R.filter(x=>!(x[0]==='px'&&(!(x[3]>0)||!(x[4]>0)))).map(x=>canon(x).map(fmt).join(',')));
             pl.push(sintesi(R).concat(p._ht===G.tick?[p._hx,p._hy]:[]));
           }
           R.length=0;celOverlay();const ov=sintesi(R);
@@ -201,7 +202,8 @@ const CODICE=`(function(){
 (async()=>{
   const verifica=process.argv.includes('--verifica'),pwa=await apri(),d=await pwa.ev(CODICE);await pwa.chiudi();
   const det=process.argv.find(a=>a.startsWith('--dettaglio='));if(det){const i=+det.split('=')[1];console.log(JSON.stringify(d.bordo[i].par)+'\n'+d.dett[i].join('\n'));process.exit(0);}
-  delete d.dett;
+  const cel=process.argv.find(a=>a.startsWith('--cel='));if(cel){console.log((d.dettCel[cel.split('=')[1]]||[]).join('\n'));process.exit(0);}
+  delete d.dett;delete d.dettCel;
   if(pwa.errori.length){console.log('ERRORI della pagina:',pwa.errori.slice(0,3));process.exit(1);}
   const f=path.join(ROOT,'tests','riferimenti','grafica_cartelloni.json');
   const t=JSON.stringify({origine:{pwa_src:versionePwa(),generato_da:'tools/parita/genera-grafica.js',nota:'non modificare a mano: si rigenera'},dati:codifica(d)})+'\n';

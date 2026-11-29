@@ -47,7 +47,7 @@ func _da_registro(reg: RegistroDisegno, rec: RegistratorePittore) -> Array:
 
 
 ## Una meta di prova: gli stessi giocatori, le stesse posizioni e lo stesso stato della PWA. Restituisce i fotogrammi e il tipo di esultanza.
-func _esegui(c: Dictionary, ric: Dictionary) -> Dictionary:
+func _esegui(c: Dictionary, ric: RegistratorePittore) -> Dictionary:
 	var sim: MatchSim = MatchSim.new()
 	var g: StatoPartita = sim.g
 	for t in 2:
@@ -124,6 +124,9 @@ func _esegui(c: Dictionary, ric: Dictionary) -> Dictionary:
 				an["hy"] = nodo.mano.y + int(C["y"])
 				an["ht"] = omini._tick
 				s.append_array([an["hx"], an["hy"]])
+			if OS.get_environment("CEL_DETTAGLIO") == str(int(c["idx"])) and OS.get_environment("CEL_FOT") == str(fi):
+				for k in reg.rett.size():
+					print("DETT ", ric.canonica(["px", reg.rett[k].position.x, reg.rett[k].position.y, reg.rett[k].size.x, reg.rett[k].size.y, reg.colori[k]]))
 			pl.append(s)
 		ric.chiamate.clear()
 		es.sopra(ric, g)
@@ -141,6 +144,7 @@ func test_esultanze() -> void:
 	var fotogrammi: int = 0
 	for i in _ref()["esultanze"].size():
 		var c: Dictionary = _ref()["esultanze"][i]
+		c["idx"] = i
 		var ric: RegistratorePittore = RegistratorePittore.new()
 		var r: Dictionary = _esegui(c, ric)
 		tipi[c["kind"]] = int(tipi.get(c["kind"], 0)) + 1

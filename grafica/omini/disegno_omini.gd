@@ -445,7 +445,7 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 		var sx0: int = fx if view != 0 else (fx if f > 0 else fx - 1)
 		var sw: int = 2 if view != 0 else 3
 		rr.call(sx0, fy, sw, 2, sh)
-		rr.call(sx0 if view != 0 else (sx0 if f > 0 else sx0 + 1), fy, sw - 1, 1, Pittore.shade(sh, 0.2) if sh.begins_with("#") else sh)
+		rr.call(sx0 if view != 0 else (sx0 if f > 0 else sx0 + 1), fy, sw - 1, 1, Pittore.shade(sh, 0.2))
 	var shx: int = x - 1 + lean
 	var hand: Callable = func(i: int) -> Vector2i:
 		if cp != null and cp.has("h"):
@@ -764,7 +764,7 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 		var nodo: NodoOmino = _nodo(q)
 		if C == null:
 			a_ph_corrente = a["ph"]
-		if dva or chiave != nodo.chiave:
+		if dva or typeof(chiave) != typeof(nodo.chiave) or chiave != nodo.chiave:   # (testo e intero non si confrontano: la chiave di chi esulta e' un testo)
 			var in_cache: bool = not dva and nodo.mostra_posa(chiave)
 			if in_cache:
 				nodo.chiave = chiave

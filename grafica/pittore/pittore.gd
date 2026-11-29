@@ -263,7 +263,8 @@ static var _shade: Dictionary = {}
 
 
 static func _shade_calc(hex: String, k: float) -> String:
-	var c: Color = colore(hex)
+	# la PWA legge solo «#rrggbb» (parseInt(hex.slice(1), 16)): su un «rgb(...)» (il risultato di un'altra shade) viene NaN e i tre canali valgono 0
+	var c: Color = colore(hex) if hex.begins_with("#") else Color.BLACK
 	var r: float = c.r8
 	var g: float = c.g8
 	var b: float = c.b8
