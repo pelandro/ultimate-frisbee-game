@@ -22,6 +22,7 @@ var _x_hi: float = 1e9
 var _ultimo: float = -1.0
 var cielo: StratoCielo
 var gpu: PubblicoGpu   # il pubblico seduto, disegnato dalla GPU (sta dopo questo strato)
+var _nascosto: bool = false   # il bordo alto del campo e' sotto la barra: la scenografia non si vede e non si disegna
 var _ultimo_cielo: float = -1.0
 var _s_disegnata: float = 0.0
 var _attesa: int = 0
@@ -50,6 +51,22 @@ func aggiorna() -> void:
 	var visibile: float = cam.vw / cam.s
 	var in_zoom: bool = cam.z_p < 1.0 or absf(cam.dz) > 0.0005
 	var cambia: bool = false
+	# come drawStands della PWA (`if(y0<=BAR)return`): se il bordo alto del campo e' sotto la barra non c'e' niente da vedere sopra di esso. Con la camera stretta
+	# sul gioco e' quasi sempre cosi': niente ridisegni, niente cielo, niente tifosi
+	var si_vede: bool = cam.oyi > cam.bar
+	if not si_vede:
+		if not _nascosto:
+			_nascosto = true
+			visible = false
+			if gpu != null:
+				gpu.visible = false
+		return
+	if _nascosto:   # torna nel campo visivo: si ridisegna subito
+		_nascosto = false
+		visible = true
+		if gpu != null:
+			gpu.visible = true
+		cambia = true
 	var cambia_scala: bool = absf(cam.s - _s_disegnata) > 1e-6
 	if cambia_scala:
 		if in_zoom and _s_disegnata > 0.0 and (absf(cam.s - _s_disegnata) < SOGLIA_ZOOM * _s_disegnata or _attesa < 2):
