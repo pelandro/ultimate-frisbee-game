@@ -3,6 +3,24 @@ extends SistemaSim
 ## Preparazione della partita: giocatori, rosa, squadre in campo, forma del giorno, inizio partita. PWA: 01-nucleo.js (newPlayer, mkP, newCounters, resetStats) e
 ## 12-allenamenti-rose.js (setSquad, applyRoster, applyForm, restoreForm, newGame).
 
+## La rosa di base della tua squadra (ROSTERS[0] della PWA, 14 giocatori): con initTeams e' la rosa all'avvio, prima di setSquad.
+const ROSTER_BASE_TUA: Array = [
+	["Giulia","H",88,80,72,58,52,70,58,68,84,94,78,90,27,64],
+	["Matteo","H",82,74,86,62,58,66,60,64,78,91,74,85,24,62],
+	["Sofia","H",78,84,66,70,55,78,64,72,90,89,84,95,21,70],
+	["Luca","C",64,58,60,74,88,84,78,80,62,75,93,80,25,82],
+	["Marco","C",60,55,58,80,72,90,70,86,48,72,92,76,29,86],
+	["Elena","C",66,60,62,68,80,76,92,74,70,78,97,84,18,78],
+	["Andrea","C",58,52,55,84,94,72,66,90,56,70,99,74,30,90],
+	["Beatrice","H",80,76,70,52,48,60,50,58,80,88,72,86,22,60],
+	["Tommaso","H",74,70,78,56,54,62,54,60,72,85,76,80,26,62],
+	["Alice","H",70,78,64,50,46,58,52,56,76,82,72,84,17,58],
+	["Lorenzo","C",56,50,52,70,76,80,66,78,58,72,88,74,23,80],
+	["Valentina","C",54,52,50,76,70,74,82,72,60,70,90,78,20,76],
+	["Davide","C",52,48,50,66,84,70,72,76,54,72,91,72,28,74],
+	["Nicola","C",50,46,48,72,68,86,64,84,52,70,94,76,29,88]]
+
+
 ## Le sette avversarie di base (ROSTERS[1] della PWA): nome, ruolo, 9 statistiche, talenti e eta'. Le prende initTeams: poi loadOpp le riscrive con la rosa vera.
 const ROSTER_BASE_AVV: Array = [
 	["Davide", "H", 84, 78, 76, 60, 54, 70, 56, 66, 82, 90, 76, 84, 26, 74],
@@ -89,6 +107,16 @@ func init_avversari() -> void:
 	t[1].clear()
 	for i in ROSTER_BASE_AVV.size():
 		t[1].append(mk_p(1, i, ROSTER_BASE_AVV[i]))
+
+
+## PWA: initTeams() + resetStats(): lo stato della PWA appena caricata (rose di base, formazione dei primi 7, statistiche azzerate). Lo usa la suite di prova.
+func init_teams() -> void:
+	init_avversari()
+	s.sq.clear()
+	for i in ROSTER_BASE_TUA.size():
+		s.sq.append(mk_p(0, i, ROSTER_BASE_TUA[i]))
+	s.rose.set_lineup([0, 1, 2, 3, 4, 5, 6])
+	reset_stats()
 
 
 ## PWA: resetStats(). Azzera le statistiche della partita.

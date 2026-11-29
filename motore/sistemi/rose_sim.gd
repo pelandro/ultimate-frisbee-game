@@ -127,3 +127,58 @@ func two_lines(lista: Array) -> Dictionary:
 ## PWA: oppLinesSet(). Partita giocata: le linee dell'avversario per questa partita (le chiama l'avvio della partita di carriera, dopo applyRoster).
 func opp_lines_set() -> void:
 	s.opp["ln"] = two_lines(s.opp["list"]) if not (s.opp["list"] as Array).is_empty() else null
+
+
+## PWA: lineupIds(). Gli id dei 7 in campo.
+func lineup_ids() -> Array:
+	var ids: Array = []
+	for p in t[0]:
+		ids.append(p.id)
+	return ids
+
+
+## PWA: blockIds(def). «Cambia tutti e 7»: al posto della formazione entrano i 7 migliori sani della panchina (3 handler e 4 cutter se ci sono; in difesa conta la Difesa).
+## Con meno di 7 in panchina entrano tutti e gli altri posti restano ai migliori che erano in campo. Ritorna gli id, oppure null.
+func block_ids(def: bool) -> Variant:
+	var on: Array = lineup_ids()
+	var sc: Callable = func(p: GiocatoreSim) -> float: return Overall.rate(p.s, "D") if def else ovr_x(p)
+	var pool: Array = []
+	for p in s.sq:
+		if not (p.inj > 0.0) and not on.has(p.id):
+			pool.append(p)
+	if pool.is_empty():
+		return null
+	var pick: Array = pick_seven(pool, sc)
+	if pick.size() < 7:
+		var sani: Array = []
+		for p in t[0]:
+			if not (p.inj > 0.0):
+				sani.append(p)
+		sani = Js.ordina_stabile(sani, func(a: GiocatoreSim, b: GiocatoreSim) -> float: return sc.call(b) - sc.call(a))
+		pick = pick + sani.slice(0, 7 - pick.size())
+	if pick.size() != 7:
+		return null
+	var ids: Array = []
+	for p in pick:
+		ids.append(p.id)
+	return ids
+
+
+## PWA: pickSeven(list,p=>p.role,meanOf) per i giocatori in campo: i migliori 3 handler e i migliori 4 cutter (se ne mancano, i migliori rimasti).
+func pick_seven(lista: Array, valore: Callable) -> Array:
+	var by_m: Callable = func(a: GiocatoreSim, b: GiocatoreSim) -> float: return valore.call(b) - valore.call(a)
+	var hs: Array = []
+	var cs: Array = []
+	for p in lista:
+		if p.role == "H":
+			hs.append(p)
+		elif p.role == "C":
+			cs.append(p)
+	var pick: Array = Js.ordina_stabile(hs, by_m).slice(0, 3) + Js.ordina_stabile(cs, by_m).slice(0, 4)
+	if pick.size() < 7:
+		var resto: Array = []
+		for p in lista:
+			if not pick.has(p):
+				resto.append(p)
+		pick = pick + Js.ordina_stabile(resto, by_m).slice(0, 7 - pick.size())
+	return pick

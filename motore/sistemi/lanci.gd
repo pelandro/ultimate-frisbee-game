@@ -272,7 +272,8 @@ func update_call(th: GiocatoreSim, wx: float, wy: float, high: bool, exact: bool
 			return
 		if c.get("off") == null:
 			c["off"] = g.tick   # un tentennamento del mirino non fa fermare chi sta correndo
-		if float(g.tick) - float(c["off"]) > CALL_GRACE:
+		# senza l'orologio dell'interfaccia (G.tick undefined nella PWA) la differenza e' NaN: la chiamata non cade
+		if g.tick != null and c["off"] != null and float(g.tick) - float(c["off"]) > CALL_GRACE:
 			end_call()
 	if g.flight != null or g.holder != th:
 		end_call()

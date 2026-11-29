@@ -53,7 +53,8 @@
         "tests/parita/test_partite_simulate.gd",
         "tests/riferimenti/partite_simulate.json",
         "tests/parita/test_progressione.gd",
-        "tests/riferimenti/progressione.json"
+        "tests/riferimenti/progressione.json",
+        "motore/formule/allenamenti.gd"
       ],
       "collegate": []
     },
@@ -78,7 +79,10 @@
         "tests/riferimenti/schemi_dati.json",
         "tests/parita/test_motore_partite.gd",
         "tests/riferimenti/motore_partite.json",
-        "tests/unita/test_ciclo_vita_motore.gd"
+        "tests/unita/test_ciclo_vita_motore.gd",
+        "motore/diagnostica/",
+        "tests/parita/test_suite_motore.gd",
+        "tests/riferimenti/suite_motore.json"
       ],
       "collegate": [
         "nucleo",

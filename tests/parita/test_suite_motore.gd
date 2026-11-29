@@ -1,0 +1,63 @@
+extends Collaudo
+## SuiteMotore (porting di 14-test.js) identica alla PWA: per ogni passo, stesse righe (nome, valore, esito, nota) con lo stesso numero di partite e lo stesso seme.
+## Riferimenti: tests/riferimenti/suite_motore.json (tools/parita/genera-suite.js). Ogni passo parte da uno stato nuovo, come la PWA appena caricata;
+## i passi che usano le partite del primo passo eseguono prima quello. I passi lunghi (molte partite) girano solo al livello «completo».
+## Con SUITE_PASSI=0,6,8 si eseguono solo quei passi (sviluppo).
+
+const PASSI_LUNGHI: Array = [1, 2, 3, 5, 7, 9]
+
+var _r: Dictionary
+
+
+func area() -> String:
+	return "motore"
+
+
+func livello() -> String:
+	return "pr"
+
+
+func _passi_da_eseguire() -> Array:
+	var e: String = OS.get_environment("SUITE_PASSI")
+	var out: Array = []
+	if e != "":
+		for x in e.split(","):
+			out.append(int(x))
+		return out
+	for p in _r["passi"]:
+		out.append(int(p["indice"]))
+	return out
+
+
+func test_suite_motore() -> void:
+	_r = Riferimenti.carica("suite_motore")
+	var completo: bool = OS.get_environment("SUITE_COMPLETA") == "1"
+	for i in _passi_da_eseguire():
+		var rif: Dictionary = _r["passi"][i]
+		var suite: SuiteMotore = SuiteMotore.new(int(_r["n"]), int(_r["seme"]))
+		if not suite.portato(i):
+			ok("%s: rinviato (Ultimate Team arriva con la tappa M10)" % rif["nome"], true, "%d righe della PWA da confrontare quando il dominio esiste" % rif["righe"].size())
+			suite.chiudi()
+			continue
+		if PASSI_LUNGHI.has(i) and not completo and OS.get_environment("SUITE_PASSI") == "":
+			ok("%s: passo lungo, si esegue con SUITE_COMPLETA=1 (livello completo)" % rif["nome"], true)
+			suite.chiudi()
+			continue
+		if rif["base"]:
+			suite.esegui_passo(0)
+		var righe: Array = suite.esegui_passo(i)
+		suite.chiudi()
+		var male: Array[String] = []
+		if righe.size() != rif["righe"].size():
+			male.append("%d righe invece di %d" % [righe.size(), rif["righe"].size()])
+		for j in mini(righe.size(), rif["righe"].size()):
+			var a: Dictionary = righe[j]
+			var b: Dictionary = rif["righe"][j]
+			if rif["tempo"]:
+				if a["name"] != b["name"]:
+					male.append("riga %d: %s" % [j, a["name"]])
+				continue
+			for k in ["name", "val", "ok", "note"]:
+				if not Riferimenti.uguali(a[k], b[k]):
+					male.append("riga %d %s: «%s» invece di «%s»" % [j, k, str(a[k]), str(b[k])])
+		ok("%s: righe identiche alla PWA" % rif["nome"], male.is_empty(), "; ".join(male.slice(0, 4)))
