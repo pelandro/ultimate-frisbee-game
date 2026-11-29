@@ -117,7 +117,8 @@
         "tests/parita/test_statistiche.gd",
         "tests/parita/test_azioni_giocatore.gd",
         "tests/parita/test_traguardi.gd",
-        "tests/parita/test_vita_giocatori.gd"
+        "tests/parita/test_vita_giocatori.gd",
+        "tests/parita/test_progressione_club.gd"
       ],
       "collegate": [
         "formule",

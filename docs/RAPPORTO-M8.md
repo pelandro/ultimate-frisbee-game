@@ -17,6 +17,7 @@ Architettura: `docs/DECISIONE-STATO-CARRIERA.md` (opzione 1, confermata dal prop
 | `economia.gd`, `economia_partita.gd`, `sponsor.gd`, `obiettivi.gd` | prezzi, stipendi, strutture, conto della partita, conti in rosso, sponsor, obiettivi | 05, 26, 27, 07 |
 | `tifosi.gd`, `staff.gd`, `allenatore.gd` | tifosi e umore, staff (persone, candidati, stipendi), allenatore | 20, 18, 12, 25, 24 |
 | `allenamenti_carriera.gd`, `fuori_stagione.gd` | sedute, programma automatico, preparazione estiva | 15, 28, 11 |
+| `progressione_club.gd` | intesa tra coppie, obiettivi personali, bersaglio dei confronti | 12 |
 | `vita_giocatori.gd` | ritiri, permanenza, infortuni seri, minutaggio e umore, offerte, estate, Hall of Fame, cessioni | 09, 06 |
 | `azioni_giocatore.gd`, `scuse.gd`, `traguardi.gd` | riposo, colloquio, soprannome, medaglie, scuse, traguardi | 21, 34, 23 |
 | `campionato.gd`, `playoff.gd`, `stagione.gd`, `presentazioni.gd`, `statistiche.gd` | serie parallele, storie, rivalita', playoff, partite che contano, statistiche individuali | 13, 22, 26, 19, 17, 07 |

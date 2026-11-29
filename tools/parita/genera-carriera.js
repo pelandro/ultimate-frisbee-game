@@ -478,6 +478,34 @@ const CASI={
       prove.push({i,ent,out,ops});
     }
     return {base,prove};
+  })()`),
+  // intesa tra coppie, obiettivi personali, bersaglio dei confronti (30-carriera/12-progressione-club.js)
+  progressione:async pwa=>pwa.ev(`(()=>{${PRELUDIO}
+    const prove=[],R=mulberry32(321);
+    SV.sr='A';SV.news=[];SV.alerts=[];
+    const cmpS=p=>({full:p.full,goal:cp(p.goal),sad:p.sad|0,mood:p.mood|0,dev:p.dev,prom:p.prom|0});
+    for(let i=0;i<16;i++){
+      SV.season=2+i%4;SV.round=i%15;SV.cash=100;SV.mor=Math.round(R()*100);SV.news=[];SV.alerts=[];SV.alN=0;SV.fac={};SV.staff={};SV.diff='easy';cgk={key:'',v:1};
+      SQ.forEach((p,j)=>{p.id=j;p.role=R()<0.4?'H':'C';p.inj=R()<0.15?2:0;p.cond=Math.round(R()*100);p.age=17+Math.floor(R()*20);p.ret=R()<0.1?1:0;p.pos=undefined;p.goal=undefined;p.sad=R()<0.3?1+Math.floor(R()*2):0;p.mood=R()<0.1?1:0;p.prom=R()<0.1?1:0;p.dev=1+Math.round(R()*5)/10;
+        for(const k of KEYS)p.s[k]=35+Math.floor(R()*55);p.tl=60+Math.floor(R()*35);p.tf=60+Math.floor(R()*35);p.tv=60+Math.floor(R()*35);
+        p.car={mp:20,g:Math.floor(R()*20),a:Math.floor(R()*20),b:Math.floor(R()*20),yrs:2,ss:{mp:Math.floor(R()*15),g:Math.floor(R()*14),a:Math.floor(R()*14),b:Math.floor(R()*12)},ls:R()<0.7?{mp:12,g:Math.floor(R()*12),a:Math.floor(R()*12),b:Math.floor(R()*12)}:undefined};});
+      const nm=SQ.map(p=>p.full),mix=()=>{const L=[];for(let j=0;j<7;j++)L.push(nm[Math.floor(R()*nm.length)]);return L;};
+      SV.lineO=mix();SV.lineD=mix();fixLines();
+      SV.duo=i%4===0?undefined:Object.fromEntries(Array.from({length:6},()=>{const a=nm[Math.floor(R()*nm.length)],b=nm[Math.floor(R()*nm.length)];return [duoKey(a,b),Math.floor(R()*26)];}));
+      const ent={season:SV.season,round:SV.round,mor:SV.mor,lineO:SV.lineO,lineD:SV.lineD,duo:cp(SV.duo),sq:SQ.map(p=>({role:p.role,r:p.role,inj:p.inj,cond:p.cond,age:p.age,ret:p.ret,sad:p.sad,mood:p.mood,prom:p.prom,dev:p.dev,s:Object.assign({},p.s),tl:p.tl,tf:p.tf,tv:p.tv,car:cp(p.car)}))};
+      const duoBefore=cp(duoMap());duoBump();duoBump();const duoAfter=cp(SV.duo),map=cp(duoMap());
+      const lists=SQ.slice(0,5).map(p=>duoList(p).map(x=>({q:x.q.id,n:x.n})));
+      duoDecay();const decayed=cp(SV.duo);
+      const goalFors=SQ.map(p=>goalFor(p)),caps=SQ.map(p=>capOvr(p));
+      goalsAssign();const assigned=SQ.map(cmpS),sg=cp(SV.goalsS),alerts1=cp(SV.alerts);
+      const touched=SQ.map(()=>false);SQ.forEach((p,j)=>{if(p.goal&&R()<0.5){touched[j]=true;const g=p.goal,c=p.car.ss;if(g.id==='g')c.g=g.tgt+1;else if(g.id==='a')c.a=g.tgt+1;else if(g.id==='b')c.b=g.tgt+1;else if(g.id==='play')c.mp=g.tgt+1;else if(g.id==='grow')p.s.lan=Math.min(99,p.s.lan+9);}});
+      const oks=SQ.map(p=>p.goal?goalOk(p):null);SV.cash=100;SV.news=[];SV.alerts=[];SV.alN=0;
+      goalsEnd();const ended=SQ.map(cmpS),cash=SV.cash,mor=SV.mor;const alerts2=cp(SV.alerts);
+      const cmps=SQ.slice(0,6).map(p=>{const t=cmpTarget(p);return t?t.full:null;});
+      SV.news=[];SV.alerts=[];SV.alN=0;progSeasonStart();
+      prove.push({i,touched,ent,duoBefore,duoAfter,map,lists,decayed,goalFors:cp(goalFors),caps,assigned,sg,alerts1,oks,ended,cash,mor,alerts2,cmps,sst:{duo:cp(SV.duo),goals:SQ.map(p=>cp(p.goal)),goalsS:SV.goalsS,alerts:cp(SV.alerts)}});
+    }
+    return {base,prove};
   })()`)
 };
 (async()=>{
