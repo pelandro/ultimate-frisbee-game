@@ -41,7 +41,7 @@ func clear_fl() -> void:
 func reach_of(f: Dictionary, p: GiocatoreSim) -> float:
 	var r: float
 	if f["high"]:
-		r = 1.2 + s.atl.ath_stat(p, "sal") * 0.014 + (0.15 if p.tratto == "sky" else 0.0) + (0.2 if (f["sparo"] and p.tratto == "deep") else 0.0)
+		r = 1.2 + s.atl.ath_stat(p, "sal") * 0.014 + (0.15 if p.tratto == "sky" else 0.0) + (0.2 if (f.get("sparo", false) and p.tratto == "deep") else 0.0)
 	else:
 		r = 1.5
 	return r + s.eroi.hero_reach(p)   # hero_reach: la giraffa dei superpoteri

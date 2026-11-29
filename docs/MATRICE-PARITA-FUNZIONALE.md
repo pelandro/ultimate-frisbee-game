@@ -35,7 +35,7 @@ Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema 
 | MOT-19 | Partite simulate e salto del possesso avversario | `10-sim/13-partite-simulate`, `10-punto-update` | `motore/formule/partite_simulate.gd` | P3 | Verificato con la versione originale (P0; le bande P3 con la suite: M4 resto) |
 | MOT-20 | Cambi in partita (tocco su due giocatori, «Cambia tutti e 7»), sospensione e ripresa | `20-ui/08`, `50-schermate/07-sospendi` | `interfaccia/hud/cambi`; `servizi/salvataggi/` | P2, P5 | Da implementare |
 | MOT-21 | Registro per «Segnala un problema» (istantanee del motore) | `20-ui/29-segnala` | `motore/registro.gd` | P2 | Da implementare |
-| MOT-22 | Suite di prova del motore (Diagnostica) | `10-sim/14-test` | `motore/diagnostica/suite_motore.gd` | P3 | Da implementare |
+| MOT-22 | Suite di prova del motore (Diagnostica) | `10-sim/14-test` | `motore/diagnostica/suite_motore.gd` | P0 (stesse righe della PWA) | Verificato con la versione originale (25 passi; i 4 di Ultimate Team e una riga dei superpoteri arrivano con M10) |
 
 ## Controlli (area B)
 
