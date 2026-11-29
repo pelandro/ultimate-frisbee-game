@@ -248,6 +248,16 @@ func _fine_misura() -> void:
 	var secondi: float = (Time.get_ticks_msec() - int(_mis["t0"])) / 1000.0
 	var testo: String = "Misura C3 · motore e grafica insieme · %s · %s · buffer %dx%d (x%d)\n%d fotogrammi in %.1f s (%.1f FPS)\nFotogramma: media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nMotore: media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nDisegno (script): media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nInterfaccia (script): media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nScenografia: %d ridisegni, %.2f ms l'uno\nFotogrammi oltre 16,7 ms: %d (%.1f%%)" % [
 		OS.get_name(), RenderingServer.get_video_adapter_name(), cam.vw, cam.vh, _pxs, n, secondi, n / maxf(secondi, 0.001), d["media"], d["p95"], d["max"], m["media"], m["p95"], m["max"], gr["media"], gr["p95"], gr["max"], hd["media"], hd["p95"], hd["max"], vista.strato_scenario.redraw_n, vista.strato_scenario.redraw_us / 1000.0 / maxf(1.0, vista.strato_scenario.redraw_n), lenti.size(), lenti.size() * 100.0 / maxi(1, n)]
+	# i fotogrammi che saltano davvero un aggiornamento dello schermo (a 60 Hz uno e' 16,7 ms: sopra 20 ms se ne e' perso uno, sopra 30 ms due)
+	var oltre_20: int = 0
+	var oltre_30: int = 0
+	for dur_f in (_mis["dur"] as PackedFloat64Array):
+		if dur_f > 20.0:
+			oltre_20 += 1
+		if dur_f > 30.0:
+			oltre_30 += 1
+	testo += "\nOltre 20 ms: %d (%.1f%%) · oltre 30 ms: %d (%.1f%%)" % [oltre_20, oltre_20 * 100.0 / maxi(1, n), oltre_30, oltre_30 * 100.0 / maxi(1, n)]
+	testo += "\nCampo: %d ridisegni, %.2f ms l'uno" % [vista.strato_campo.redraw_n, vista.strato_campo.redraw_us / 1000.0 / maxf(1.0, vista.strato_campo.redraw_n)]
 	var cause: Dictionary = {}
 	for r in lenti:
 		var c: String = str(r).get_slice("-> ", 1)

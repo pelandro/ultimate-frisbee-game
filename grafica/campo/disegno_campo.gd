@@ -113,9 +113,8 @@ func disegna(g: StatoPartita, look: Dictionary) -> void:
 	var fl: bool = g.in_match and g.drill == null and (lv >= 4 or v.get("big") == true)   # cornerFlags: bandierine negli stadi e nelle partite importanti
 	for c in [[0.0, 0.0], [0.0, FIELD_W], [FIELD_L, 0.0], [FIELD_L, FIELD_W], [EZ, 0.0], [EZ, FIELD_W], [FIELD_L - EZ, 0.0], [FIELD_L - EZ, FIELD_W]]:
 		if fl and (c[0] == 0.0 or c[0] == FIELD_L):
-			corner_flag(g, v, cam.sxw(c[0]), cam.syw(c[1]))
-		else:
-			cone(cam.sxw(c[0]), cam.syw(c[1]))
+			continue   # la bandierina sventola: la disegna StratoBandiere a ogni fotogramma, senza ridisegnare il campo
+		cone(cam.sxw(c[0]), cam.syw(c[1]))
 
 
 static func _senza_serie(nome: String) -> String:
@@ -182,14 +181,15 @@ func cone(x: int, y: int) -> void:
 
 
 ## PWA: cornerFlag(x,y). Bandierina d'angolo nel colore della squadra di casa, che sventola.
-func corner_flag(g: StatoPartita, v: Dictionary, x: int, y: int) -> void:
+func corner_flag(g: StatoPartita, v: Dictionary, x: int, y: int, pit: Pittore = null) -> void:
+	var q: Pittore = pit if pit != null else p
 	var c: String = pal["gold"] if v.get("v") == "N" else uni[1 if v.get("v") == "A" else 0]["shirt"]
 	var w: int = 1 if sin(float(g.tick) * 4.0 + x * 0.1) > 0.0 else 0
-	p.px(x - 1, y - 10, 3, 11, Pittore.OUT)
-	p.px(x, y - 9, 1, 10, "#f4f4f4")
-	p.px(x + 1, y - 11 + w, 6, 6, Pittore.OUT)
-	p.px(x + 1, y - 10 + w, 5, 4, c)
-	p.px(x + 1, y - 10 + w, 5, 1, "rgba(255,255,255,.35)")
+	q.px(x - 1, y - 10, 3, 11, Pittore.OUT)
+	q.px(x, y - 9, 1, 10, "#f4f4f4")
+	q.px(x + 1, y - 11 + w, 6, 6, Pittore.OUT)
+	q.px(x + 1, y - 10 + w, 5, 4, c)
+	q.px(x + 1, y - 10 + w, 5, 1, "rgba(255,255,255,.35)")
 
 
 # ---------------------------------------------------------------- trame (22-campo-retro.js)

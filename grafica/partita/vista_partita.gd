@@ -47,6 +47,9 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 	strato_campo.vista = self
 	add_child(strato_campo)
 	campo = DisegnoCampo.new(Pittore.new(strato_campo), strato_campo.cam_strato)
+	var bandiere: StratoBandiere = StratoBandiere.new()   # sopra il campo, sotto tutto il resto
+	bandiere.vista = self
+	add_child(bandiere)
 	strato_scenario = StratoScenario.new()
 	strato_scenario.vista = self
 	add_child(strato_scenario)
@@ -191,6 +194,8 @@ class StratoCampo:
 	extends Node2D
 	const MARGINE_X: float = 30.0   # metri disegnati oltre le mete e oltre le linee laterali: la camera non va mai piu' in la'
 	const MARGINE_Y: float = 20.0
+	const SOGLIA_ZOOM: float = 0.03   # durante lo zoom non si ridisegna per variazioni di scala sotto il 3%
+	const ATTESA_ZOOM: int = 5        # ne' piu' di una volta ogni ATTESA_ZOOM + 1 fotogrammi
 	var vista: VistaPartita
 	var cam_strato: CameraPartita = CameraPartita.new()
 	var _chiave: Array = []
@@ -201,6 +206,8 @@ class StratoCampo:
 
 	var _s_disegnata: float = 0.0
 	var _attesa: int = 0
+	var redraw_n: int = 0
+	var redraw_us: int = 0   # per la misura: quanti ridisegni dello strato del campo e quanto sono costati
 
 	func aggiorna() -> void:
 		var cam: CameraPartita = vista.cam
@@ -210,16 +217,11 @@ class StratoCampo:
 		var cambia_scala: bool = absf(cam.s - _s_disegnata) > 1e-6
 		var ridisegna: bool = false
 		if cambia_scala:
-			if in_zoom and _attesa < 2 and _s_disegnata > 0.0:
-				_attesa += 1   # durante lo zoom il campo si ridisegna ogni 3 fotogrammi: nel frattempo lo strato si adatta alla scala (scarto massimo ~1,5%)
+			if in_zoom and _s_disegnata > 0.0 and (absf(cam.s - _s_disegnata) < SOGLIA_ZOOM * _s_disegnata or _attesa < ATTESA_ZOOM):
+				_attesa += 1   # durante lo zoom il campo si ridisegna solo se la scala e' cambiata di piu' di SOGLIA_ZOOM (e al piu' ogni ATTESA_ZOOM + 1 fotogrammi): nel frattempo lo strato si adatta alla scala; a zoom fermo e' esatto
 			else:
 				ridisegna = true
-		var bandiere: Array = []
-		var v: Dictionary = Stadio.venue_now(g)
-		if g.in_match and g.drill == null and (Stadio.vn_lv(v) >= 4 or v.get("big") == true):
-			for xw in [0.0, Campo.FIELD_L]:
-				bandiere.append(sin(float(g.tick) * 4.0 + c.sxw(xw) * 0.1) > 0.0)
-		var k: Array = [vista._chiave_look, g.dir[0], bandiere, g.my_name, g.opp_name, g.in_match]
+		var k: Array = [vista._chiave_look, g.dir[0], StratoBandiere.ci_sono(g), g.my_name, g.opp_name, g.in_match]   # le bandierine d'angolo non sono nel campo (StratoBandiere): cambiare vento non lo ridisegna
 		if k != _chiave:
 			_chiave = k
 			ridisegna = true
@@ -243,6 +245,36 @@ class StratoCampo:
 		var t0: int = Time.get_ticks_usec()
 		vista.campo.disegna(vista.sim.g, vista.look)
 		vista.ultimo_disegno_us += Time.get_ticks_usec() - t0
+		redraw_n += 1
+		redraw_us += Time.get_ticks_usec() - t0
+
+
+## Le bandierine d'angolo (stadi e partite importanti): sventolano, quindi si disegnano a ogni fotogramma in un nodo a parte, subito sopra il campo (PWA: cornerFlag).
+class StratoBandiere:
+	extends Node2D
+	var vista: VistaPartita
+
+	## Ci sono le bandierine? (stadio di livello 4-5 o partita importante, in partita e fuori dagli allenamenti)
+	static func ci_sono(g: StatoPartita) -> bool:
+		var v: Dictionary = Stadio.venue_now(g)
+		return g.in_match and g.drill == null and (Stadio.vn_lv(v) >= 4 or v.get("big") == true)
+
+	func _process(_dt: float) -> void:
+		if vista != null and vista.sim != null:
+			queue_redraw()
+
+	func _draw() -> void:
+		if vista == null or vista.sim == null or vista.look.is_empty():
+			return
+		var g: StatoPartita = vista.sim.g
+		if not ci_sono(g):
+			return
+		var cam: CameraPartita = vista.cam
+		var v: Dictionary = Stadio.venue_now(g)
+		var pit: Pittore = vista.pittore_strato(self)
+		for xw in [0.0, Campo.FIELD_L]:
+			for yw in [0.0, Campo.FIELD_W]:
+				vista.campo.corner_flag(g, v, cam.sxw(xw), cam.syw(yw), pit)
 
 
 ## Le linee dei tagli: sopra il campo, sotto i giocatori.
