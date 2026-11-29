@@ -564,6 +564,26 @@ const CASI={
       prove.push({i,season:SV.season,dom:SV.dom,ops});
     }
     return {base:dati,prove};
+  })()`),
+  // mercato d'estate tra le squadre del computer (30-carriera/31-mercato-ia.js); mkAbroad (dati stranieri) e' spento: tappa M9
+  mercato_ia:async pwa=>pwa.ev(`(()=>{${PRELUDIO}
+    SV.rost=JSON.parse(JSON.stringify(rost0));SV.sr='A';SV.news=[];SV.alerts=[];SV.cash=100;SV.rep=50;SV.dom=0;mkAbroad=()=>null;
+    const dati={rosa:SQ.map(p=>Object.assign(scheda(p),{tl:p.tl,tf:p.tf,tv:p.tv,dev:p.dev,trait:p.trait||'',spec:p.spec,sk:p.sk,gen:p.gen})),lineO:SV.lineO,lineD:SV.lineD,rost:cp(SV.rost),team:SV.team,chem:SV.chem,mor:SV.mor,mem:SV.mem,sched:SV.sched,seed:SV.seed,anc:cp(SV.anc),cyc:cp(SV.cyc),fa:cp(SV.fa),season:SV.season};
+    const riep=()=>{const o={};for(const n in SV.rost){const ro=SV.rost[n];let st=0,ag=0,ta=0;for(const p of ro){for(const k of KEYS)st+=p.s[k];ag+=p.age;ta+=p.tl+p.tf+p.tv;}o[n]=[ro.length,st,ag,ta,ro.map(p=>p.full).join('|')];}return o;};
+    const prove=[];let sd=9000;
+    for(let i=0;i<5;i++){
+      SV.season=2+i;SV.news=[];SV.alerts=[];SV.alN=0;SV.dom=i>=3?3:0;SV.riv=SERIES.A[1];cgk={key:'',v:1};
+      if(i>=2)SQ.forEach(p=>{for(const k of KEYS)p.s[k]=Math.min(99,p.s[k]+(i>=3?14:6));});
+      const squadPow=squadPower();
+      Math.random=mulberry32(++sd);evolveLeague();const sdE=sd;
+      SV.news=[];SV.alerts=[];SV.alN=0;
+      Math.random=mulberry32(++sd);const done=aiMarket();const sdM=sd;
+      const rid=done.map(m=>[m.k,m.o.full,m.x?m.x.full:null,m.a||null,m.b,m.fee,m.ov,m.fc||null,m.g]);
+      const ent={season:SV.season,dom:SV.dom,boost:i>=2?(i>=3?14:6):0,squadPow};
+      aiMarketNews(done);
+      prove.push({i,ent,sdE,sdM,rid:cp(rid),riep:riep(),fa:SV.fa.map(o=>[o.full,o.age,o.faS,o.faC]),news:cp(SV.news),alerts:cp(SV.alerts),abroad:cp(SV.abroad||[])});
+    }
+    return {base:dati,prove};
   })()`)
 };
 (async()=>{

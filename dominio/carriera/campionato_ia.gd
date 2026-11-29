@@ -232,3 +232,15 @@ static func evolve_league(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	if not u.is_empty() or not dd.is_empty():
 		Notizie.news(sv, "Voci dal campionato: %s%s%s." % [(" e ".join(u) + " in crescita") if not u.is_empty() else "", "; " if (not u.is_empty() and not dd.is_empty()) else "", (" e ".join(dd) + " in fase di ricostruzione") if not dd.is_empty() else ""])
 	Notizie.news(sv, "Mercato delle altre squadre: %d trasferimenti, nuovi giovani in ogni rosa." % moves)
+
+
+## PWA: abroadAdd(o). Chi arriva dall'estero non gioca piu' nel suo club straniero.
+static func abroad_add(sv: StatoCarriera, o: Dictionary) -> void:
+	if not o.get("full"):
+		return
+	var ab: Array = sv.d.get("abroad", [])
+	sv.d["abroad"] = ab
+	if not ab.has(o["full"]):
+		ab.append(o["full"])
+	if ab.size() > 300:
+		ab.pop_front()

@@ -6,6 +6,7 @@ extends RefCounted
 var rng: Rng
 var salva: Callable   # PWA: persist()
 var eco_kc: Dictionary = {"key": "", "v": 1.0}   # PWA: ecoKC, il peso economico calcolato una volta a stagione
+var estero: Callable   # PWA: mkAbroad(t, R, visti): un giocatore vero di un club straniero (dati degli altri campionati, tappa M9); vuoto = nessuno
 var cgk: Dictionary = {"key": "", "v": 1.0}   # PWA: cgk, la crescita calcolata una volta a giornata (carGrowK)
 
 
