@@ -149,8 +149,8 @@ static func stringa(x: Variant) -> String:
 	var f: float = float(x)
 	if is_nan(f):
 		return "NaN"
-	if f == floorf(f) and absf(f) < 1e21:
-		return str(int(f))
+	if f == floorf(f) and absf(f) < float(1 << 62):
+		return str(int(f))   # gli interi (JavaScript scrive senza decimali fino a 1e21; nel gioco non si va oltre int64)
 	var s: String = String.num(f, 17)
 	# il piu' corto che rilegge lo stesso numero (come Number.prototype.toString)
 	for cifre in range(1, 18):

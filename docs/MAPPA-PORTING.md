@@ -1,7 +1,7 @@
 # Mappa del porting: dove è finita ogni funzione della PWA
 
 Generata da `node tools/mappa-porting.js` (non si modifica a mano). Si legge dai commenti `## PWA: nomeFunzione(...)` in testa a ogni funzione portata.
-Funzioni portate finora: **309**. Per cercarne una: `node tools/mappa-porting.js planThrow`.
+Funzioni portate finora: **320**. Per cercarne una: `node tools/mappa-porting.js planThrow`.
 
 | Funzione della PWA | File JavaScript | Godot |
 |---|---|---|
@@ -34,6 +34,7 @@ Funzioni portate finora: **309**. Per cercarne una: `node tools/mappa-porting.js
 | `autoCtrl` | `05-ia-difesa.js` | `motore/sistemi/ia_difesa.gd` · `auto_ctrl` |
 | `awayFrom` | `04-ia-attacco.js` | `motore/sistemi/ia_attacco.gd` · `away_from` |
 | `bestSeven` | `PW_W, PW_GAP, PW_LV, powerOfVals, rosterPower, rosterLevel, mean9, pickSeven, bestSeven (10-sim/12-allenamenti-rose.js` | `motore/formule/potenza.gd` · `best_seven` |
+| `blockIds` | `12-allenamenti-rose.js` | `motore/sistemi/rose_sim.gd` · `block_ids` |
 | `brickSet` | `03-movimento-schemi.js` | `motore/sistemi/playbook.gd` · `brick_set` |
 | `callClear` | `04-ia-attacco.js` | `motore/sistemi/ia_attacco.gd` · `call_clear` |
 | `callCut` | `04-ia-attacco.js` | `motore/sistemi/ia_attacco.gd` · `call_cut` |
@@ -45,6 +46,7 @@ Funzioni portate finora: **309**. Per cercarne una: `node tools/mappa-porting.js
 | `capVal` | `10-sim/11-progressione.js` | `motore/formule/progressione.gd` · `cap_val` |
 | `catchBy` | `08-prese-duelli.js` | `motore/sistemi/prese.gd` · `catch_by` |
 | `catchInfo` | `08-prese-duelli.js` | `motore/sistemi/prese.gd` · `catch_info` |
+| `catLevel` | `12-allenamenti-rose.js` | `motore/formule/allenamenti.gd` · `cat_level` |
 | `checkInjuries` | `12-allenamenti-rose.js` | `motore/sistemi/rose_sim.gd` · `check_injuries` |
 | `clearFl` | `08-prese-duelli.js` | `motore/sistemi/prese.gd` · `clear_fl` |
 | `clearOut` | `04-ia-attacco.js` | `motore/sistemi/ia_attacco.gd` · `clear_out` |
@@ -152,6 +154,7 @@ Funzioni portate finora: **309**. Per cercarne una: `node tools/mappa-porting.js
 | `inEZx` | `08-prese-duelli.js` | `motore/sistemi/prese.gd` · `in_ez_x` |
 | `inField` | `08-prese-duelli.js` | `motore/sistemi/prese.gd` · `in_field` |
 | `initTeams` | `01-nucleo.js` | `motore/sistemi/preparazione.gd` · `init_avversari` |
+| `initTeams` | `01-nucleo.js` | `motore/sistemi/preparazione.gd` · `init_teams` |
 | `jumpRun` | `08-prese-duelli.js` | `motore/sistemi/prese.gd` · `jump_run` |
 | `landDisc` | `08-prese-duelli.js` | `motore/sistemi/prese.gd` · `land_disc` |
 | `laneBlock` | `07-lanci.js` | `motore/sistemi/lanci.gd` · `lane_block` |
@@ -162,6 +165,7 @@ Funzioni portate finora: **309**. Per cercarne una: `node tools/mappa-porting.js
 | `laneRead` | `07b-intercetti.js` | `motore/sistemi/intercetti.gd` · `lane_read` |
 | `lenK` | `17-durata.js` | `motore/sistemi/durata.gd` · `len_k` |
 | `lenOk` | `17-durata.js` | `motore/sistemi/durata.gd` · `len_ok` |
+| `lineupIds` | `12-allenamenti-rose.js` | `motore/sistemi/rose_sim.gd` · `lineup_ids` |
 | `loadOpp` | `12-allenamenti-rose.js` | `motore/sistemi/rose_sim.gd` · `load_opp` |
 | `lvlF` | `10-sim/11-progressione.js` | `motore/formule/progressione.gd` · `lvl_f` |
 | `makeLook` | `makeLook (10-sim/12-allenamenti-rose.js` | `motore/formule/aspetto.gd` · `make_look` |
@@ -198,6 +202,7 @@ Funzioni portate finora: **309**. Per cercarne una: `node tools/mappa-porting.js
 | `pbWait` | `03-movimento-schemi.js` | `motore/sistemi/playbook.gd` · `pb_wait` |
 | `pickCut` | `04-ia-attacco.js` | `motore/sistemi/ia_attacco.gd` · `pick_cut` |
 | `pickSeven` | `PW_W, PW_GAP, PW_LV, powerOfVals, rosterPower, rosterLevel, mean9, pickSeven, bestSeven (10-sim/12-allenamenti-rose.js` | `motore/formule/potenza.gd` · `pick_seven` |
+| `pickSeven` | `12-allenamenti-rose.js` | `motore/sistemi/rose_sim.gd` · `pick_seven` |
 | `placeTeams` | `03-movimento-schemi.js` | `motore/sistemi/schieramento.gd` · `place_teams` |
 | `planThrow` | `07-lanci.js` | `motore/sistemi/lanci.gd` · `plan_throw` |
 | `playOnCatch` | `03-movimento-schemi.js` | `motore/sistemi/playbook.gd` · `play_on_catch` |
@@ -247,6 +252,7 @@ Funzioni portate finora: **309**. Per cercarne una: `node tools/mappa-porting.js
 | `scoreGoal` | `10-punto-update.js` | `motore/sistemi/punto.gd` · `score_goal` |
 | `seenTop` | `03-movimento-schemi.js` | `motore/sistemi/schieramento.gd` · `seen_top` |
 | `segDist` | `00-inizio.js` | `motore/partita/campo.gd` · `seg_dist` |
+| `selfTestRun` |  | `motore/diagnostica/suite_motore.gd` · `esegui_passo` |
 | `separate` | `05-ia-difesa.js` | `motore/sistemi/ia_difesa.gd` · `separate` |
 | `setLineup` | `12-allenamenti-rose.js` | `motore/sistemi/rose_sim.gd` · `set_lineup` |
 | `setSquad` | `01-nucleo.js` | `motore/sistemi/preparazione.gd` · `set_squad` |
@@ -281,6 +287,7 @@ Funzioni portate finora: **309**. Per cercarne una: `node tools/mappa-porting.js
 | `teamIdentity` | `10-punto-update.js` | `motore/sistemi/punto.gd` · `team_identity` |
 | `tempoAI` | `27-superpoteri.js` | `motore/sistemi/superpoteri.gd` · `tempo_ai` |
 | `tempoOn` | `27-superpoteri.js` | `motore/sistemi/superpoteri.gd` · `tempo_on` |
+| `testMatch` |  | `motore/diagnostica/suite_base.gd` · `test_match` |
 | `thinkFor` | `10-punto-update.js` | `motore/sistemi/punto.gd` · `think_for` |
 | `throwComf` | `07c-gittata.js` | `motore/sistemi/gittata.gd` · `throw_comf` |
 | `throwH` | `07-lanci.js` | `motore/sistemi/lanci.gd` · `throw_h` |
@@ -288,6 +295,10 @@ Funzioni portate finora: **309**. Per cercarne una: `node tools/mappa-porting.js
 | `throwMax` | `07c-gittata.js` | `motore/sistemi/gittata.gd` · `throw_max` |
 | `timeoutRescheme` | `18-timeout.js` | `motore/sistemi/timeout.gd` · `timeout_rescheme` |
 | `tmoLeft` | `18-timeout.js` | `motore/sistemi/timeout.gd` · `tmo_left` |
+| `trainCategory` | `12-allenamenti-rose.js` | `motore/formule/allenamenti.gd` · `train_category` |
+| `trainExpect` | `12-allenamenti-rose.js` | `motore/formule/allenamenti.gd` · `train_expect` |
+| `trainGain` | `12-allenamenti-rose.js` | `motore/formule/allenamenti.gd` · `train_gain` |
+| `trainRisk` | `12-allenamenti-rose.js` | `motore/formule/allenamenti.gd` · `train_risk` |
 | `traitFor` | `TRAITS, traitFor, hasT, devOf (10-sim/02-overall-tratti.js` | `motore/formule/tratti.gd` · `trait_for` |
 | `trustOf` | `07c-gittata.js` | `motore/sistemi/gittata.gd` · `trust_of` |
 | `tryCatch` | `08-prese-duelli.js` | `motore/sistemi/prese.gd` · `try_catch` |
