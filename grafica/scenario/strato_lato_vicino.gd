@@ -25,7 +25,7 @@ func _firma(_cam: CameraPartita) -> PackedInt32Array:
 	if not (g.in_match and g.drill == null):
 		return f
 	if scena.lv >= 4:
-		f.append(int(float(g.tick) * 60.0))   # steadicam e carrello si muovono a ogni fotogramma
+		f.append(int(float(g.tick) * 20.0))   # steadicam e carrello si muovono lentamente: 20 ridisegni al secondo bastano (a 60 il lato vicino costava piu' di 3 ms a fotogramma sul telefono)
 	elif g.mode == "banner" and g.banner != null:
 		var bit: int = 0   # chi e' in panchina salta alla meta: un bit per persona
 		for t in 2:

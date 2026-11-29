@@ -7,8 +7,8 @@ extends Node2D
 
 const MARGINE_X: float = 30.0       # metri disegnati oltre le mete
 const FINESTRA: float = 14.0        # metri disegnati oltre i bordi dello schermo: ridisegna quando la camera si avvicina al bordo
-const SOGLIA_ZOOM: float = 0.04     # durante lo zoom non si ridisegna per variazioni di scala sotto il 4% (meno di un pixel ogni 25)
-const ATTESA_ZOOM: int = 8          # ne' piu' di una volta ogni ATTESA_ZOOM + 1 fotogrammi
+const SOGLIA_ZOOM: float = 0.07     # durante lo zoom non si ridisegna per variazioni di scala sotto il 7% (lo strato si adatta in tutte e due le direzioni)
+const ATTESA_ZOOM: int = 10         # ne piu di una volta ogni ATTESA_ZOOM + 1 fotogrammi
 const INTERVALLO: float = 0.12      # secondi tra due ridisegni per l'animazione (circa 8 Hz)
 const ALTEZZA_SOPRA: float = 330.0  # pixel sopra il bordo alto del campo: tribune alte e cielo
 
@@ -76,7 +76,7 @@ func aggiorna() -> void:
 	if cambia_scala:
 		if in_zoom and _s_disegnata > 0.0 and (absf(cam.s - _s_disegnata) < SOGLIA_ZOOM * _s_disegnata or _attesa < ATTESA_ZOOM):
 			_attesa += 1   # durante lo zoom la scenografia si ridisegna solo se la scala e' cambiata di piu' di SOGLIA_ZOOM (e al piu' ogni ATTESA_ZOOM + 1 fotogrammi): nel frattempo lo strato si adatta in larghezza (i tifosi no: sono alla GPU); a zoom fermo si ridisegna esatta
-		else:
+		elif vista.posto_per_ridisegno(11000):
 			cambia = true
 	var k: Array = [vista._chiave_look, g.mode == "banner", g.mode == "ready", g.dir[0], g.in_match, int(g.wx)]
 	if k != _chiave:
@@ -112,8 +112,9 @@ func aggiorna() -> void:
 		gpu.aggiorna(cam, g, lv_ora, venue.get("big") == true)
 	if lv_ora >= 4:
 		led.queue_redraw()
-	scale = Vector2(cam.s / _s_disegnata, 1.0)
-	position = Vector2(int(Js.arrotonda(-MARGINE_X * cam.s)) - cam.cx, cam.oyi - int(ALTEZZA_SOPRA))
+	var r: float = cam.s / _s_disegnata
+	scale = Vector2(r, r)   # in tutte e due le direzioni, riancorato al bordo del campo (vedi StratoMondo)
+	position = Vector2(int(Js.arrotonda(-MARGINE_X * cam.s)) - cam.cx, int(Js.arrotonda(cam.oyi - r * ALTEZZA_SOPRA)))
 
 
 ## Il cielo (con le nuvole) dello stadio di oggi.

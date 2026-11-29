@@ -42,6 +42,9 @@ var _scena_stacco: Scena
 var _paralleli: AtletiInParallelo = AtletiInParallelo.new()
 var _muto: PittoreMuto = PittoreMuto.new()
 var _cine_attivo: bool = false
+var _fotogramma_budget: int = -1
+var _budget_us: int = 0
+const BUDGET_ZOOM_US: int = 9000   # al massimo circa 9 ms di ridisegni dovuti allo zoom in un fotogramma: gli altri strati aspettano il fotogramma dopo (uno scatto solo invece di due)
 ## Quanto e' costato allo script l'ultimo disegno (microsecondi): per la misura C3.
 var ultimo_disegno_us: int = 0
 
@@ -149,6 +152,18 @@ func aggiorna() -> void:
 	ultimo_disegno_us = Time.get_ticks_usec() - t0
 	strato_tagli.queue_redraw()
 	sopra.queue_redraw()
+
+
+## Uno strato vuole ridisegnarsi per lo zoom (costo stimato in microsecondi): si' se in questo fotogramma c'e' ancora posto (il primo passa sempre).
+func posto_per_ridisegno(costo_us: int) -> bool:
+	var n: int = Engine.get_process_frames()
+	if n != _fotogramma_budget:
+		_fotogramma_budget = n
+		_budget_us = BUDGET_ZOOM_US
+	if _budget_us >= BUDGET_ZOOM_US or costo_us <= _budget_us:
+		_budget_us -= costo_us
+		return true
+	return false
 
 
 ## La scena laterale a tempo (03-stacchi.js): mentre c'e' si disegna solo quella. Prima si elencano gli omini che servono (prova a vuoto), si calcolano in parallelo, poi lo strato
@@ -306,7 +321,7 @@ class StratoCampo:
 	extends Node2D
 	const MARGINE_X: float = 30.0   # metri disegnati oltre le mete e oltre le linee laterali: la camera non va mai piu' in la'
 	const MARGINE_Y: float = 20.0
-	const SOGLIA_ZOOM: float = 0.03   # durante lo zoom non si ridisegna per variazioni di scala sotto il 3%
+	const SOGLIA_ZOOM: float = 0.05   # durante lo zoom non si ridisegna per variazioni di scala sotto il 5%
 	const ATTESA_ZOOM: int = 5        # ne' piu' di una volta ogni ATTESA_ZOOM + 1 fotogrammi
 	var vista: VistaPartita
 	var cam_strato: CameraPartita = CameraPartita.new()
@@ -331,7 +346,7 @@ class StratoCampo:
 		if cambia_scala:
 			if in_zoom and _s_disegnata > 0.0 and (absf(cam.s - _s_disegnata) < SOGLIA_ZOOM * _s_disegnata or _attesa < ATTESA_ZOOM):
 				_attesa += 1   # durante lo zoom il campo si ridisegna solo se la scala e' cambiata di piu' di SOGLIA_ZOOM (e al piu' ogni ATTESA_ZOOM + 1 fotogrammi): nel frattempo lo strato si adatta alla scala; a zoom fermo e' esatto
-			else:
+			elif vista.posto_per_ridisegno(int(redraw_us / maxi(1, redraw_n)) if redraw_n > 0 else 8000):
 				ridisegna = true
 		var k: Array = [vista._chiave_look, g.dir[0], StratoBandiere.ci_sono(g), g.my_name, g.opp_name, g.in_match]   # le bandierine d'angolo non sono nel campo (StratoBandiere): cambiare vento non lo ridisegna
 		if k != _chiave:

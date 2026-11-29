@@ -7,8 +7,8 @@ extends Node2D
 
 const MARGINE_X: float = 30.0
 const FINESTRA: float = 14.0
-const ATTESA_ZOOM: int = 8
-const SOGLIA_ZOOM: float = 0.04
+const ATTESA_ZOOM: int = 10
+const SOGLIA_ZOOM: float = 0.07
 
 ## Durante lo zoom lo strato si ridisegna solo se la scala cambia di piu' di `soglia_zoom` e al piu' ogni `attesa_zoom` + 1 fotogrammi (chi costa molto le alza).
 var soglia_zoom: float = SOGLIA_ZOOM
@@ -72,7 +72,7 @@ func aggiorna() -> void:
 	if absf(cam.s - _s_disegnata) > 1e-6:
 		if in_zoom and _s_disegnata > 0.0 and (absf(cam.s - _s_disegnata) < soglia_zoom * _s_disegnata or _attesa < attesa_zoom):
 			_attesa += 1
-		else:
+		elif vista.posto_per_ridisegno(int(redraw_us / maxi(1, redraw_n)) if redraw_n > 0 else 4000):
 			cambia = true
 	var k: Array = [vista._chiave_look, g.mode == "banner", g.in_match, int(g.wx), g.dir[0]] + _chiave_contesto(g)
 	if k != _chiave:
@@ -100,8 +100,10 @@ func aggiorna() -> void:
 		cambia = true
 	if cambia:
 		queue_redraw()
-	scale = Vector2(cam.s / _s_disegnata, 1.0)
-	position = Vector2(int(Js.arrotonda(-MARGINE_X * cam.s)) - cam.cx, cam.oyi - int(StratoScenario.ALTEZZA_SOPRA))
+	# durante lo zoom lo strato si ingrandisce di colpo in tutte e due le direzioni (e si riancora al bordo del campo): cosi' panchine, cartelloni e fondi restano attaccati al campo
+	var r: float = cam.s / _s_disegnata
+	scale = Vector2(r, r)
+	position = Vector2(int(Js.arrotonda(-MARGINE_X * cam.s)) - cam.cx, int(Js.arrotonda(cam.oyi - r * StratoScenario.ALTEZZA_SOPRA)))
 
 
 func _prepara() -> void:
