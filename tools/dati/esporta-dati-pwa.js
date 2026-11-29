@@ -10,7 +10,7 @@ const {versionePwa,codifica,ROOT}=require('../parita/pwa');
 const {apri}=require('../parita/pwa-browser');
 // tabelle: nome del file -> espressione valutata DENTRO la PWA (deve restituire solo dati)
 const TABELLE={
-  generazione:`({nomi:NAME_POOL,capelli:HAIR_COLORS,pelle:SKIN_TONES,aspetti:LOOKS})`,   // aspetti: giocatori veri (12-allenamenti-rose.js + 23-aspetti-veri.js)
+  generazione:`({nomi:NAME_POOL,cognomi:SURN,capelli:HAIR_COLORS,pelle:SKIN_TONES,aspetti:LOOKS})`,   // aspetti: giocatori veri (12-allenamenti-rose.js + 23-aspetti-veri.js)
   italia:`({serie:SERIES,nomi_serie:SERIES_NAME,team:TEAM,real:REAL})`,                   // REAL e' gia' unito alla revisione Overall 2026 (ovrMergeIT): si esporta il risultato
   stemmi:`({art:CLUB_ART,mark:CLUB_MARK,abbr:CLUB_ABBR,mono:CLUB_MONO,norm:(()=>{const m={};for(const [a,b] of [[0xA0,0x250],[0x1E00,0x1F00],[0xFB00,0xFB07]])for(let c=a;c<b;c++){const ch=String.fromCharCode(c),n=ch.normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'');if(n!==ch)m[ch]=n;}return m;})()})`,   // stemmi e sigle dei club (20-ui/02a-stemmi-dati.js): griglie a corse orizzontali, nessuna immagine
   sponsor:`({icone:SP_ICON,marchi:SP_BRAND,locali:SP_LOCAL,nomi:SP_NAMES})`,   // marchi degli sponsor e dei cartelloni (20-ui/18-cartelloni.js, 30-carriera/26-economia-partita.js)

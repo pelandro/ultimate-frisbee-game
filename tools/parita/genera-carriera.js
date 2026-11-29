@@ -121,6 +121,60 @@ const CASI={
       SV.alerts=[];SV.news=[];SV.alN=0;
     }
     return {prove};
+  })()`),
+  // tifosi, umore e motivazioni (30-carriera/20-tifosi-umore.js, 18-motivazioni.js)
+  tifosi:async pwa=>pwa.ev(`(()=>{
+    Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null});
+    const R=mulberry32(21),fans=[];
+    for(let i=0;i<40;i++){
+      SV.fac={stad:i%6};if(i%7===0)delete SV.fans;else SV.fans=Math.round(R()*1000)/10;SV.rep=Math.round(R()*100);
+      const prima=SV.fans,rep=SV.rep,seq=[];
+      for(let j=0;j<6;j++){const w=R()<0.5,x=R()<0.4?Math.round((R()*4-2)*10)/10:undefined;fansBump(w,x);seq.push({w,x,f:SV.fans});}
+      const fs=[];for(const [rank,nsr,sr] of [[1,'A','A'],[3,'A','B'],[9,'B','A'],[2,'B','B'],[1,'C','C'],[14,'C','B']]){SV.fans=Math.round(R()*100);const antes=SV.fans;fansSeason(rank,nsr,sr);fs.push({rank,nsr,sr,antes,dopo:SV.fans});}
+      fans.push({stad:i%6,prima:prima===undefined?null:prima,rep,seq,fs,of:(()=>{delete SV.fans;return fansOf();})()});
+    }
+    const stelle=[];for(let o=20;o<=100;o+=1.7)stelle.push({o,v:starsOf(o)});
+    const umore=[];for(const mor of [10,24.9,25,44,45,69.9,70,90])for(const mood of [undefined,0,1,2])for(const idle of [0,3])umore.push({mor,mood,idle,k:(()=>{SV.mor=mor;return moodKey({mood,idle});})(),t:teamMoodKey()});
+    const mot=[];for(let i=0;i<60;i++){const m={star:i%5===0,from:i%3===0?'Club':undefined,kind:i%4===0?'Giovane promessa':'Giocatore'};const Rr=mulberry32(900+i);motAssign(m,Rr);mot.push({m:{star:m.star,from:m.from,kind:m.kind},seme:900+i,mot:m.mot});}
+    const prezzi=[];for(let i=0;i<24;i++){SV.sr=['A','B','C'][i%3];SV.fac={viv:i%4,camp:(i>>2)%4};const mk=['','min','amb','ric','pro'].map((mo,k)=>({mot:mo||undefined,price:40+k*13+i}));SV.market=mk;mkReprice();prezzi.push({sr:SV.sr,fac:Object.assign({},SV.fac),prima:mk.map(m=>({mot:m.mot,price:m.base})),dopo:SV.market.map(m=>({price:m.price,base:m.base})),mul:mk.map(m=>motMul(m))});}
+    return {fans,stelle,umore,mot,prezzi};
+  })()`),
+  // staff, allenamenti e infortuni, indirizzi, candidati (30-carriera/12-progressione-club.js, 25-staff-persone.js)
+  staff:async pwa=>pwa.ev(`(()=>{
+    Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null});
+    const R=mulberry32(63),prove=[],rost0=SV.rost;
+    const scheda=p=>({full:p.full,role:p.role,r:p.role,inj:p.inj|0,cond:p.cond,hang:p.hang,s:Object.assign({},p.s),age:p.age,spec:p.spec,tl:p.tl,tf:p.tf,tv:p.tv,sk:p.sk,gen:p.gen,dev:p.dev,name:p.name,label:p.label,n:p.n,f:!!p.f,raise:p.raise});
+    SQ.forEach((p,j)=>{p.id=j;p.inj=0;p.hang=undefined;});SV.lineO=SQ.slice(0,7).map(p=>p.full);SV.lineD=SQ.slice(7,14).map(p=>p.full);fixLines();
+    const rost={};SERIES.A.forEach((t,q)=>{if(t!==SV.team&&q%3===0&&rost0[t])rost[t]=rost0[t].map(o=>({r:o.r,s:Object.assign({},o.s)}));});
+    SV.rost={};for(const t in rost)SV.rost[t]=rost[t];
+    const base={rosa:SQ.map(scheda),lineO:SV.lineO,lineD:SV.lineD,rost,team:SV.team,chem:SV.chem,mor:SV.mor,mem:SV.mem,sched:SV.sched,seed:SV.seed};
+    const giocatori=SQ.slice(0,6).map((p,i)=>({i,age:[19,21,22,25,30,34][i]}));
+    for(let i=0;i<30;i++){
+      SV.season=2+i%3;SV.round=i%15;SV.sgp=i%16;SV.done=i%11===10;SV.po=i%13===12?{on:true}:null;SV.event=i%17===16?'eu':'camp';SV.tInt=i%3;SV.mor=Math.round(R()*100);SV.cash=Math.round(R()*300);SV.news=[];SV.alerts=[];SV.alN=0;
+      SV.fac={camp:i%6,stad:(i>>1)%6};SV.played=i%4;
+      const staff={},stp={};
+      for(const k of ['fit','fis','ana']){const lv=Math.floor(R()*4);if(lv>0){staff[k]=lv;const trs=stTrOf(k);stp[k]={n:'Persona '+k+i,a:30+i,lk:{x:1},tr:R()<0.6?trs[Math.floor(R()*trs.length)]:'',hiredIn:R()<0.4?SV.season:SV.season-1};}}
+      SV.staff=staff;SV.stp=stp;SV.staffLegacy=i%5===0?{fit:3,fis:0,ana:5}:undefined;SV.cand={};SV.candN=i%4===0?{fit:2}:{};
+      cgk={key:'',v:1};
+      const ent={staff:JSON.parse(JSON.stringify(staff)),stp:JSON.parse(JSON.stringify(stp)),staffLegacy:SV.staffLegacy?JSON.parse(JSON.stringify(SV.staffLegacy)):undefined,fac:Object.assign({},SV.fac),tInt:SV.tInt,sgp:SV.sgp,season:SV.season,round:SV.round,done:SV.done,po:SV.po,event:SV.event,mor:SV.mor,cash:SV.cash,played:SV.played,candN:Object.assign({},SV.candN)};
+      const sp=SQ[i%SQ.length];sp.spec=i%3===0?'huck':undefined;sp.s.lan=30+i*2;
+      const out={trCostK:trCostK(),physRecovery:physRecovery(),injK:staffInjuryK(),stop:[1,2,3,4,5,6,8].map(d=>injuryStop(d)),
+        tm:SQ.slice(0,6).map((q,j)=>{q.age=giocatori[j].age;return [trainMul(q,false),trainMul(q,true)];}),
+        specCost:SQ.slice(0,6).map(q=>specCost(q)),regGames:regularGames(),regPhase:!!regularPhase(),wage:staffWage(),
+        rem:['fit','fis','ana'].map(k=>[staffRemaining(k),staffRemaining(k,3),staffRemaining(k,0)]),seasonWage:staffSeasonWage(),
+        hire:[1,2,3].map(l=>['fit','fis','ana'].map(k=>staffHireCost(k,l))),mood:staffMoodKey()};
+      const cands={};for(const k of ['fit','fis','ana'])cands[k]=JSON.parse(JSON.stringify(staffCands(k)));
+      const sq=SQ[(i+3)%SQ.length];const specPrima=sq.spec;const spMsg=setSpec(sq,['reg','huck','vel','xxx'][i%4]);
+      const azioni=[];
+      for(const [k,idx] of [['fit',i%3],['fis',(i+1)%3],['ana',2],['fit',7]]){const r=staffHire(k,idx);azioni.push({op:'hire',k,idx,r,cash:SV.cash,staff:Object.assign({},SV.staff),stp:JSON.parse(JSON.stringify(SV.stp)),cand:Object.keys(SV.cand)});}
+      for(const k of ['fit','fis']){const r=staffRenew(k);azioni.push({op:'renew',k,r,cash:SV.cash,candN:Object.assign({},SV.candN),cand:Object.keys(SV.cand)});}
+      for(const k of ['fit','xxx','ana']){const r=staffLeave(k);azioni.push({op:'leave',k,r,staff:Object.assign({},SV.staff),stp:JSON.parse(JSON.stringify(SV.stp))});}
+      SV.cand={x:1};staffYear();azioni.push({op:'year',stp:JSON.parse(JSON.stringify(SV.stp)),cand:JSON.parse(JSON.stringify(SV.cand)),legacy:SV.staffLegacy===undefined});
+      SV.staffV=0;delete SV.stp;SV.staff={fit:2,ana:1};SV.stp={fit:{n:'X',tr:'rec',a:40}};SV.cand=undefined;SV.candN=undefined;SV.staffV=1;staffInit();
+      const init={stp:JSON.parse(JSON.stringify(SV.stp)),cand:SV.cand,candN:SV.candN};
+      prove.push({i,ent,out,cands,spec:{id:['reg','huck','vel','xxx'][i%4],idx:(i+3)%SQ.length,prima:specPrima===undefined?null:specPrima,msg:spMsg,dopo:sq.spec===undefined?null:sq.spec,cash:SV.cash,news:JSON.parse(JSON.stringify(SV.news.slice(0,3)))},azioni,init});
+    }
+    return {base,giocatori,prove};
   })()`)
 };
 (async()=>{

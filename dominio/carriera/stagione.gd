@@ -1,0 +1,23 @@
+class_name Stagione
+extends RefCounted
+## La stagione regolare vista dai conti e dallo staff. PWA: regularGames, regularPhase (30-carriera/26-economia-partita.js). Qui solo il campionato italiano a girone unico:
+## i rami USA ed Europa arrivano con la tappa M9.
+
+
+## PWA: regularGames(). Quante giornate gioca la tua squadra (con un numero dispari di squadre una riposa a turno).
+static func regular_games(sv: StatoCarriera) -> int:
+	var mem: Dictionary = sv.d.get("mem", {})
+	var index: int = mem.get(sv.sr, []).find(sv.team)
+	var n: int = 0
+	for day in sv.d.get("sched", []):
+		for pair in day:
+			if pair.has(index):
+				n += 1
+				break
+	return n
+
+
+## PWA: regularPhase(). Si sta giocando la stagione regolare (non i playoff, non l'Europa, non a stagione chiusa).
+static func regular_phase(sv: StatoCarriera) -> bool:
+	var po: Variant = sv.d.get("po")
+	return sv.event == "camp" and not sv.d.get("done", false) and not (po is Dictionary and po.get("on", false))

@@ -105,7 +105,9 @@
         "tests/parita/test_rosa_linee.gd",
         "tests/parita/test_economia.gd",
         "tests/parita/test_forza.gd",
-        "tests/parita/test_potenziali.gd"
+        "tests/parita/test_potenziali.gd",
+        "tests/parita/test_tifosi.gd",
+        "tests/parita/test_staff.gd"
       ],
       "collegate": [
         "formule",
