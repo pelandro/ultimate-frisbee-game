@@ -9,6 +9,8 @@ const MISURA_FOTOGRAMMI: int = 3600   # misura C3: un minuto a 60 Hz
 
 ## Misura C3 del cancello G3: l'IA gioca da sola (G.auto) e si misura ogni fotogramma (motore, disegno, durata). Si accende prima di aprire la scena.
 static var misura: bool = false
+## Livello dello stadio per le prove (0-5); -1 = quello che viene dai nomi. Serve a misurare il caso peggiore (stadio grande).
+static var livello_stadio: int = -1
 
 var sim: MatchSim
 var sessione: SessioneMotore
@@ -42,7 +44,15 @@ func _crea_partita() -> void:
 	g.opt["cine"] = false   # «Salti, tuffi e replay»: spento finche' non e' portato il disegno delle scene laterali (03-stacchi.js); nella PWA e' acceso di serie
 	g.tick = 0.0
 	sim.schier.start_point(int(g.start_rec))
+	if livello_stadio >= 0:
+		g.my_name = "Pixel FC"
+		g.opp_name = "Ospiti"
 	Stadio.venue_now(g)   # G.vn come al primo disegno della PWA
+	if livello_stadio >= 0:
+		g.vn["lv"] = livello_stadio
+		g.vn["tier"] = 2 if livello_stadio >= 4 else (1 if livello_stadio >= 2 else 0)
+		g.vn["big"] = livello_stadio >= 4
+		g.vn["fill"] = 0.85
 	sessione = SessioneMotore.new(sim)
 	gesti = GestiPartita.new(sessione, cam)
 	sim.ganci.menu = func() -> void: cam.snap = true
@@ -236,8 +246,8 @@ func _fine_misura() -> void:
 	var n: int = (_mis["dur"] as PackedFloat64Array).size()
 	var lenti: Array = _mis["lenti"]
 	var secondi: float = (Time.get_ticks_msec() - int(_mis["t0"])) / 1000.0
-	var testo: String = "Misura C3 · motore e grafica insieme · %s · %s · buffer %dx%d (x%d)\n%d fotogrammi in %.1f s (%.1f FPS)\nFotogramma: media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nMotore: media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nDisegno (script): media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nInterfaccia (script): media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nFotogrammi oltre 16,7 ms: %d (%.1f%%)" % [
-		OS.get_name(), RenderingServer.get_video_adapter_name(), cam.vw, cam.vh, _pxs, n, secondi, n / maxf(secondi, 0.001), d["media"], d["p95"], d["max"], m["media"], m["p95"], m["max"], gr["media"], gr["p95"], gr["max"], hd["media"], hd["p95"], hd["max"], lenti.size(), lenti.size() * 100.0 / maxi(1, n)]
+	var testo: String = "Misura C3 · motore e grafica insieme · %s · %s · buffer %dx%d (x%d)\n%d fotogrammi in %.1f s (%.1f FPS)\nFotogramma: media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nMotore: media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nDisegno (script): media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nInterfaccia (script): media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nScenografia: %d ridisegni, %.2f ms l'uno\nFotogrammi oltre 16,7 ms: %d (%.1f%%)" % [
+		OS.get_name(), RenderingServer.get_video_adapter_name(), cam.vw, cam.vh, _pxs, n, secondi, n / maxf(secondi, 0.001), d["media"], d["p95"], d["max"], m["media"], m["p95"], m["max"], gr["media"], gr["p95"], gr["max"], hd["media"], hd["p95"], hd["max"], vista.strato_scenario.redraw_n, vista.strato_scenario.redraw_us / 1000.0 / maxf(1.0, vista.strato_scenario.redraw_n), lenti.size(), lenti.size() * 100.0 / maxi(1, n)]
 	var cause: Dictionary = {}
 	for r in lenti:
 		var c: String = str(r).get_slice("-> ", 1)

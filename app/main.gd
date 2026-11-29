@@ -14,6 +14,10 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--banco-motore"):
 		_apri_banco_motore.call_deferred()
 		return
+	if OS.get_cmdline_user_args().has("--misura-stadio"):
+		PartitaApp.livello_stadio = 5
+		_apri_misura.call_deferred()
+		return
 	if OS.get_cmdline_user_args().has("--misura-partita"):
 		_apri_misura.call_deferred()
 		return
@@ -35,10 +39,19 @@ func _ready() -> void:
 	pa.position = Vector2(12, 116)
 	pa.pressed.connect(_apri_partita)
 	add_child(pa)
+	var ms: Button = Button.new()
+	ms.text = "Misura partita (stadio grande)"
+	ms.position = Vector2(12, 220)
+	ms.pressed.connect(func() -> void:
+		PartitaApp.livello_stadio = 5
+		_apri_misura())
+	add_child(ms)
 	var mi: Button = Button.new()
 	mi.text = "Misura partita (motore e grafica)"
 	mi.position = Vector2(12, 168)
-	mi.pressed.connect(_apri_misura)
+	mi.pressed.connect(func() -> void:
+		PartitaApp.livello_stadio = -1
+		_apri_misura())
 	add_child(mi)
 
 
@@ -52,6 +65,7 @@ func _apri_banco_motore() -> void:
 
 func _apri_partita() -> void:
 	PartitaApp.misura = false
+	PartitaApp.livello_stadio = -1
 	get_tree().change_scene_to_file("res://app/partita/partita.tscn")
 
 

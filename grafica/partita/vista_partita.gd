@@ -25,6 +25,7 @@ var dt_disegno: float = 0.0
 var sopra: Sopra
 var strato_campo: StratoCampo
 var strato_tagli: StratoTagli
+var strato_scenario: StratoScenario
 var strato_replay: StratoReplay
 var replay_frame: Variant = null   # {p, d, h, kind} del replay in corso (ReplayMeta.interpola) o null
 var replay_etichetta: String = ""
@@ -46,6 +47,9 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 	strato_campo.vista = self
 	add_child(strato_campo)
 	campo = DisegnoCampo.new(Pittore.new(strato_campo), strato_campo.cam_strato)
+	strato_scenario = StratoScenario.new()
+	strato_scenario.vista = self
+	add_child(strato_scenario)
 	strato_tagli = StratoTagli.new()
 	strato_tagli.vista = self
 	add_child(strato_tagli)
@@ -81,6 +85,7 @@ func aggiorna() -> void:
 	ingresso["tgt"] = mira.aim_tgt
 	omini.disegna_giocatori(sim, dt_disegno, look, ingresso, ingresso.get("difesa", false))
 	strato_campo.aggiorna()
+	strato_scenario.aggiorna()
 	var in_replay: bool = replay_frame != null
 	omini.contenitore.visible = not in_replay
 	strato_tagli.visible = not in_replay
@@ -191,26 +196,43 @@ class StratoCampo:
 		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED   # le trame del prato si ripetono (patFill)
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
+	var _s_disegnata: float = 0.0
+	var _attesa: int = 0
+
 	func aggiorna() -> void:
 		var cam: CameraPartita = vista.cam
 		var g: StatoPartita = vista.sim.g
 		var c: CameraPartita = cam_strato
-		c.s = cam.s
-		c.bar = cam.bar
-		c.cx = int(Js.arrotonda(-MARGINE_X * cam.s))
-		c.oyi = int(Js.arrotonda(MARGINE_Y * cam.s))
-		c.vw = int(ceil((Campo.FIELD_L + 2.0 * MARGINE_X) * cam.s))
-		c.vh = int(ceil((Campo.FIELD_W + 2.0 * MARGINE_Y) * cam.s))
+		var in_zoom: bool = cam.z_p < 1.0 or absf(cam.dz) > 0.0005
+		var cambia_scala: bool = absf(cam.s - _s_disegnata) > 1e-6
+		var ridisegna: bool = false
+		if cambia_scala:
+			if in_zoom and _attesa < 2 and _s_disegnata > 0.0:
+				_attesa += 1   # durante lo zoom il campo si ridisegna ogni 3 fotogrammi: nel frattempo lo strato si adatta alla scala (scarto massimo ~1,5%)
+			else:
+				ridisegna = true
 		var bandiere: Array = []
 		var v: Dictionary = Stadio.venue_now(g)
 		if g.in_match and g.drill == null and (Stadio.vn_lv(v) >= 4 or v.get("big") == true):
 			for xw in [0.0, Campo.FIELD_L]:
 				bandiere.append(sin(float(g.tick) * 4.0 + c.sxw(xw) * 0.1) > 0.0)
-		var k: Array = [c.s, vista._chiave_look, g.dir[0], bandiere, g.my_name, g.opp_name, g.in_match]
+		var k: Array = [vista._chiave_look, g.dir[0], bandiere, g.my_name, g.opp_name, g.in_match]
 		if k != _chiave:
 			_chiave = k
+			ridisegna = true
+		if ridisegna:
+			_attesa = 0
+			_s_disegnata = cam.s
+			c.s = cam.s
+			c.bar = cam.bar
+			c.cx = int(Js.arrotonda(-MARGINE_X * cam.s))
+			c.oyi = int(Js.arrotonda(MARGINE_Y * cam.s))
+			c.vw = int(ceil((Campo.FIELD_L + 2.0 * MARGINE_X) * cam.s))
+			c.vh = int(ceil((Campo.FIELD_W + 2.0 * MARGINE_Y) * cam.s))
 			queue_redraw()
-		position = Vector2(c.cx - cam.cx, cam.oyi - c.oyi)
+		var r: float = cam.s / _s_disegnata
+		scale = Vector2(r, r)
+		position = Vector2(int(Js.arrotonda(-MARGINE_X * cam.s)) - cam.cx, cam.oyi - int(Js.arrotonda(MARGINE_Y * cam.s)))
 
 	func _draw() -> void:
 		if vista == null or vista.sim == null or vista.look.is_empty():
@@ -231,6 +253,14 @@ class StratoTagli:
 
 
 var _font_scaldati: bool = false
+var _pittori: Dictionary = {}
+
+
+## Un Pittore che disegna su un nodo (uno per nodo, tenuto da parte).
+func pittore_strato(nodo: CanvasItem) -> Pittore:
+	if not _pittori.has(nodo):
+		_pittori[nodo] = Pittore.new(nodo)
+	return _pittori[nodo]
 var _conta_v: int = 0
 
 

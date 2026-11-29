@@ -1,0 +1,126 @@
+class_name StratoScenario
+extends Node2D
+## La scenografia sopra e sotto il campo (tribune, pubblico, cartelloni, bordocampo) come strato trattenuto: disegnata nelle coordinate del mondo con una camera
+## tutta sua (stessa scala, origine fissa) e spostata con la camera di gioco di un numero intero di pixel, quindi i pixel sono quelli che disegnerebbe la PWA.
+## Si ridisegna solo quando cambiano la scala (zoom), lo stadio o le divise, il modo di gioco (la meta fa esultare il pubblico), quando la camera esce dal tratto
+## disegnato, e ogni INTERVALLO secondi per le cose che si muovono (tifosi che saltellano, nuvole, LED dei cartelloni).
+
+const MARGINE_X: float = 30.0       # metri disegnati oltre le mete
+const FINESTRA: float = 14.0        # metri disegnati oltre i bordi dello schermo: ridisegna quando la camera si avvicina al bordo
+const INTERVALLO: float = 0.12      # secondi tra due ridisegni per l'animazione (circa 8 Hz)
+const ALTEZZA_SOPRA: float = 330.0  # pixel sopra il bordo alto del campo: tribune alte e cielo
+
+var vista: VistaPartita
+var cam_sc: CameraPartita = CameraPartita.new()
+var scena: Scena = Scena.new()
+var pubblico: Pubblico
+var tribune: Tribune
+var _chiave: Array = []
+var _x_lo: float = -1e9
+var _x_hi: float = 1e9
+var _ultimo: float = -1.0
+var cielo: StratoCielo
+var _ultimo_cielo: float = -1.0
+var _s_disegnata: float = 0.0
+var _attesa: int = 0
+var redraw_n: int = 0
+var redraw_us: int = 0   # per la misura: quanti ridisegni dello strato e quanto sono costati
+
+
+func _ready() -> void:
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	scena.cam = cam_sc
+	pubblico = Pubblico.new(scena)
+	tribune = Tribune.new(scena, pubblico)
+	cielo = StratoCielo.new()
+	cielo.padre = self
+	cielo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(cielo)
+	cielo.show_behind_parent = true   # il cielo sta dietro alle tribune
+
+
+## Dal ciclo dell'app, dopo l'aggiornamento della camera. Decide se lo strato va ridisegnato e lo sposta.
+func aggiorna() -> void:
+	var cam: CameraPartita = vista.cam
+	var g: StatoPartita = vista.sim.g
+	var c: CameraPartita = cam_sc
+	var visibile: float = cam.vw / cam.s
+	var in_zoom: bool = cam.z_p < 1.0 or absf(cam.dz) > 0.0005
+	var cambia: bool = false
+	var cambia_scala: bool = absf(cam.s - _s_disegnata) > 1e-6
+	if cambia_scala:
+		if in_zoom and _attesa < 2 and _s_disegnata > 0.0:
+			_attesa += 1   # durante lo zoom la scenografia si ridisegna ogni 3 fotogrammi: nel frattempo lo strato si adatta in larghezza
+		else:
+			cambia = true
+	var k: Array = [vista._chiave_look, g.mode == "banner", g.mode == "ready", g.dir[0], g.in_match, int(g.wx)]
+	if k != _chiave:
+		_chiave = k
+		cambia = true
+	if cam.x < _x_lo + 4.0 or cam.x + visibile > _x_hi - 4.0:
+		cambia = true
+	var t: float = float(g.tick)
+	var anima: bool = Stadio.vn_lv(Stadio.venue_now(g)) >= 2   # la folla seduta saltella (livelli 2-5); a 0 e 1 i tifosi in piedi sono fermi
+	if anima and (t - _ultimo >= INTERVALLO or t < _ultimo):
+		cambia = true
+	if cambia:
+		_attesa = 0
+		_s_disegnata = cam.s
+		c.s = cam.s
+		c.bar = 0
+		c.cx = int(Js.arrotonda(-MARGINE_X * cam.s))
+		c.oyi = int(ALTEZZA_SOPRA)
+		c.vw = int(ceil((Campo.FIELD_L + 2.0 * MARGINE_X) * cam.s))
+		c.vh = int(ALTEZZA_SOPRA + ceil((Campo.FIELD_W + 40.0) * cam.s))
+		_x_lo = cam.x - FINESTRA
+		_x_hi = cam.x + visibile + FINESTRA
+		_ultimo = t
+		queue_redraw()
+	if cambia or t - _ultimo_cielo >= INTERVALLO or t < _ultimo_cielo:
+		_ultimo_cielo = t
+		cielo.queue_redraw()
+	scale = Vector2(cam.s / _s_disegnata, 1.0)
+	position = Vector2(int(Js.arrotonda(-MARGINE_X * cam.s)) - cam.cx, cam.oyi - int(ALTEZZA_SOPRA))
+
+
+## Il cielo (con le nuvole) dello stadio di oggi.
+func disegna_cielo(nodo: CanvasItem) -> void:
+	if vista == null or vista.sim == null or vista.look.is_empty():
+		return
+	_prepara(nodo)
+	var t0: int = Time.get_ticks_usec()
+	tribune.solo_cielo = true
+	tribune.senza_cielo = false
+	tribune.draw_stands(cam_sc.syw(0.0))
+	vista.ultimo_disegno_us += Time.get_ticks_usec() - t0
+
+
+func _prepara(nodo: CanvasItem) -> void:
+	var g: StatoPartita = vista.sim.g
+	var s: Scena = scena
+	s.p = vista.pittore_strato(nodo)
+	s.g = g
+	s.pal = vista.look["pal"]
+	s.uni = vista.look["uni"]
+	s.v = Stadio.venue_now(g)
+	s.lv = Stadio.vn_lv(s.v)
+	s.wx = int(g.wx)
+	s.land = str(s.v.get("land", "IT"))
+	s.tick = float(g.tick)
+	s.x_lo = _x_lo
+	s.x_hi = _x_hi
+
+
+func _draw() -> void:
+	if vista == null or vista.sim == null or vista.look.is_empty():
+		return
+	_prepara(self)
+	var t0: int = Time.get_ticks_usec()
+	var y0: int = cam_sc.syw(0.0)
+	tribune.solo_cielo = false
+	tribune.senza_cielo = true
+	tribune.draw_stands(y0)
+	vista.ultimo_disegno_us += Time.get_ticks_usec() - t0
+	redraw_n += 1
+	redraw_us += Time.get_ticks_usec() - t0
