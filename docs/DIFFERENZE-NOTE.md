@@ -21,7 +21,9 @@ Qui si annotano i punti in cui Godot **non** fa esattamente come la PWA, con il 
 | Dove | Differenza | Perche' |
 |---|---|---|
 | Nuvole | Con lo strato del cielo separato non seguono lo scorrimento orizzontale della camera (`CX`): il cielo si ridisegna con camera ferma | Costo: il cielo non va ridisegnato a ogni passo della camera |
-| Tifosi | Ogni tifoso diverso si disegna una volta in una piccola texture (chiave: aspetto, squadra, tempo, divise) e poi si ristampa; la bandiera sventolante resta disegnata a parte. I pixel sono gli stessi | Migliaia di rettangoli a ogni ridisegno costavano troppo sul telefono (condizione C3) |
+| Tifosi (disegno) | Il pubblico seduto non e' disegnato dallo script: ogni tifoso diverso sta una volta in un atlante (`AtlanteTifosi`, disegnato con il codice della PWA) e una MultiMesh (`PubblicoGpu`) lo mette in scena con uno shader. Saltelli, ola, esultanza alla meta, bandiere e corridoi si calcolano nello shader con le formule di `crowdRow`, a ogni fotogramma (60 Hz come nella PWA). I pixel sono gli stessi: `tools/grafica/confronto-pubblico.gd` confronta la GPU con il disegno diretto, 0 pixel diversi a riposo, nei saltelli, nell'ola e nell'esultanza | Migliaia di rettangoli a ogni ridisegno costavano troppo sul telefono (condizione C3); cosi' lo zoom non ridisegna piu' nulla |
+| Tifosi (lampi) | I lampi delle macchine fotografiche alla meta (livelli 4-5) alla GPU usano un altro generatore casuale (hash a virgola mobile nello shader, un tifoso su 97 ogni nono di secondo): in ogni istante lampeggiano altri tifosi, con la stessa frequenza | `ihash` e' un hash intero a 32 bit, ma Godot salva i dati delle istanze a mezza precisione |
+| Tifosi (decimali) | Saltelli e ola usano la fase `h mod 2*pi` (mezza precisione) e `sin` a 32 bit: un tifoso puo' saltare qualche millisecondo prima o dopo della PWA | Limite della GPU; non si vede |
 | Cambi di zoom | Durante la transizione di zoom campo e scenografia si ridisegnano ogni 3 fotogrammi e il nodo si adatta con la scala; a zoom fermo i pixel sono identici | Costo sul telefono (C3) |
 
 ## Errori di porting trovati e corretti (per memoria)

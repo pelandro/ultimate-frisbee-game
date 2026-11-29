@@ -48,6 +48,7 @@ Non si fa una build Android e iOS completa a ogni minima modifica.
 | P2 traccia breve | da un'istantanea, N fotogrammi (60-300) con lo stesso seme: posizioni, possesso, eventi | movimento, IA, lanci, prese |
 | P3 statistico | molte partite con semi diversi: punteggi, completamenti, turnover, blocchi, durata; bande della suite della PWA e confronto delle distribuzioni | equilibrio complessivo |
 | P4 visivo | stessa scena disegnata dalla PWA (Playwright) e da Godot: pixel uguali per gli strati fermi, differenza minima per quelli mobili | campo, tribune, omini, HUD |
+| Prova visiva del pubblico alla GPU | stessa partita ferma disegnata con lo script e con la GPU (`tools/grafica/confronto-pubblico.gd`, serve uno schermo anche virtuale: `xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 844x390 --script res://tools/grafica/confronto-pubblico.gd`); non gira in `--headless`, quindi non fa parte di `npm test` | livelli 2-5, tifosi fermi, saltelli e ola, meta (tolleranza 0, salvo i lampi dei livelli 4-5) |
 | P5 manuale | prove sui dispositivi (sensazione dei controlli, tempi, suoni) | controlli e ritmo |
 
 **Aggiornamento (tappa M4)**: con `MathJs` (la matematica di V8 riprodotta bit per bit) il motore Godot e quello della PWA danno la **stessa partita intera**, non solo finestre brevi: ogni numero, ogni estrazione del caso, ogni fotogramma. Quindi P2 si fa in due modi, entrambi bit per bit:

@@ -7,6 +7,7 @@ extends Node2D
 
 const MARGINE_X: float = 30.0       # metri disegnati oltre le mete
 const FINESTRA: float = 14.0        # metri disegnati oltre i bordi dello schermo: ridisegna quando la camera si avvicina al bordo
+const SOGLIA_ZOOM: float = 0.015    # durante lo zoom non si ridisegna per variazioni di scala sotto l'1,5% (meno di un pixel ogni 66)
 const INTERVALLO: float = 0.12      # secondi tra due ridisegni per l'animazione (circa 8 Hz)
 const ALTEZZA_SOPRA: float = 330.0  # pixel sopra il bordo alto del campo: tribune alte e cielo
 
@@ -20,6 +21,7 @@ var _x_lo: float = -1e9
 var _x_hi: float = 1e9
 var _ultimo: float = -1.0
 var cielo: StratoCielo
+var gpu: PubblicoGpu   # il pubblico seduto, disegnato dalla GPU (sta dopo questo strato)
 var _ultimo_cielo: float = -1.0
 var _s_disegnata: float = 0.0
 var _attesa: int = 0
@@ -50,8 +52,8 @@ func aggiorna() -> void:
 	var cambia: bool = false
 	var cambia_scala: bool = absf(cam.s - _s_disegnata) > 1e-6
 	if cambia_scala:
-		if in_zoom and _attesa < 2 and _s_disegnata > 0.0:
-			_attesa += 1   # durante lo zoom la scenografia si ridisegna ogni 3 fotogrammi: nel frattempo lo strato si adatta in larghezza
+		if in_zoom and _s_disegnata > 0.0 and (absf(cam.s - _s_disegnata) < SOGLIA_ZOOM * _s_disegnata or _attesa < 2):
+			_attesa += 1   # durante lo zoom la scenografia si ridisegna solo se la scala e' cambiata di piu' di SOGLIA_ZOOM (e al piu' ogni 3 fotogrammi): nel frattempo lo strato si adatta in larghezza; a zoom fermo si ridisegna esatta
 		else:
 			cambia = true
 	var k: Array = [vista._chiave_look, g.mode == "banner", g.mode == "ready", g.dir[0], g.in_match, int(g.wx)]
@@ -61,7 +63,11 @@ func aggiorna() -> void:
 	if cam.x < _x_lo + 4.0 or cam.x + visibile > _x_hi - 4.0:
 		cambia = true
 	var t: float = float(g.tick)
-	var anima: bool = Stadio.vn_lv(Stadio.venue_now(g)) >= 2   # la folla seduta saltella (livelli 2-5); a 0 e 1 i tifosi in piedi sono fermi
+	var venue: Dictionary = Stadio.venue_now(g)
+	var lv_ora: int = Stadio.vn_lv(venue)
+	var con_gpu: bool = gpu != null and PubblicoGpu.attivo
+	# la folla seduta saltella (livelli 2-5) e a 4-5 corre il LED del parapetto: con la GPU i tifosi si muovono da soli, lo strato si ridisegna solo per il LED
+	var anima: bool = lv_ora >= (4 if con_gpu else 2)
 	if anima and (t - _ultimo >= INTERVALLO or t < _ultimo):
 		cambia = true
 	if cambia:
@@ -80,6 +86,8 @@ func aggiorna() -> void:
 	if cambia or t - _ultimo_cielo >= INTERVALLO or t < _ultimo_cielo:
 		_ultimo_cielo = t
 		cielo.queue_redraw()
+	if con_gpu:
+		gpu.aggiorna(cam, g, lv_ora, venue.get("big") == true)
 	scale = Vector2(cam.s / _s_disegnata, 1.0)
 	position = Vector2(int(Js.arrotonda(-MARGINE_X * cam.s)) - cam.cx, cam.oyi - int(ALTEZZA_SOPRA))
 
@@ -120,7 +128,14 @@ func _draw() -> void:
 	var y0: int = cam_sc.syw(0.0)
 	tribune.solo_cielo = false
 	tribune.senza_cielo = true
+	var con_gpu: bool = gpu != null and PubblicoGpu.attivo
+	pubblico.raccolta = [] if con_gpu else null
 	tribune.draw_stands(y0)
+	if con_gpu:
+		gpu.imposta(scena, pubblico, pubblico.raccolta)
+		pubblico.raccolta = null
+	elif gpu != null:
+		gpu.imposta(scena, pubblico, [])   # disegno diretto: niente tifosi alla GPU
 	vista.ultimo_disegno_us += Time.get_ticks_usec() - t0
 	redraw_n += 1
 	redraw_us += Time.get_ticks_usec() - t0

@@ -1,0 +1,132 @@
+class_name PubblicoGpu
+extends Node2D
+## Il pubblico seduto delle tribune, disegnato dalla GPU. Lo script non disegna mai un tifoso: a inizio partita (o quando cambiano stadio, tempo o divise)
+## `imposta` costruisce una MultiMesh con tutti i posti delle tribune, nell'ordine di disegno (dalla fila piu' lontana alla piu' vicina); a ogni fotogramma
+## `aggiorna` passa allo shader (tifosi.gdshader) soltanto pochi numeri: scala e CX della camera, il tempo, la squadra che segna e la posizione dell'ola.
+## Il disegno e' quello di Pubblico.crowd_row della PWA (stessa posizione, stessi tifosi, stessi pixel); le file lontane e la tribuna vicina restano a trama.
+## Il nodo sta dopo lo strato della scenografia (sopra gradini, tetto e corridoi, sotto campo e giocatori) e in coordinate dello schermo.
+
+const STEP: float = 1.55        # metri tra due posti (crowdRow)
+const MARGINE: float = 34.0     # metri di tribuna oltre le mete: oltre non arriva nemmeno la camera
+## Se falso il pubblico torna al disegno diretto dello script (serve al confronto pixel dei test).
+static var attivo: bool = true
+## Se vero i tifosi stanno fermi (nessun saltello, ola o esultanza): per il confronto pixel con il disegno diretto.
+static var fermi: bool = false
+
+var atlante: AtlanteTifosi = AtlanteTifosi.new()
+var multimesh: MultiMesh = MultiMesh.new()
+var istanza: MultiMeshInstance2D = MultiMeshInstance2D.new()
+var materiale: ShaderMaterial = ShaderMaterial.new()
+var _chiave: String = ""
+var _param: Dictionary = {}
+var costruzioni: int = 0
+var costruzione_us: int = 0
+
+
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var mesh: ArrayMesh = ArrayMesh.new()
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	var w: float = AtlanteTifosi.CW
+	var h: float = AtlanteTifosi.CH
+	a[Mesh.ARRAY_VERTEX] = PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)])
+	a[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+	a[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	multimesh.transform_format = MultiMesh.TRANSFORM_2D
+	multimesh.use_custom_data = true
+	multimesh.mesh = mesh
+	multimesh.instance_count = 0
+	materiale.shader = load("res://grafica/scenario/tifosi.gdshader")
+	materiale.set_shader_parameter("atlante", atlante.texture)
+	istanza.multimesh = multimesh
+	istanza.material = materiale
+	istanza.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(istanza)
+
+
+## Costruisce i posti. `righe`: le file raccolte da Pubblico.crowd_row durante il disegno della tribuna, [{yb, row, o}] dalla piu' lontana alla piu' vicina.
+## Se non e' cambiato niente (stesse file, stesso stadio, stesse divise) non fa nulla.
+func imposta(sc: Scena, pub: Pubblico, righe: Array) -> void:
+	var chiave: String = "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [sc.lv, sc.wx, sc.uni[0]["shirt"], sc.uni[1]["shirt"], sc.side(), sc.v.get("fill"), sc.v.get("my"), sc.v.get("v"), str(righe)]
+	if chiave == _chiave:
+		return
+	_chiave = chiave
+	var t0: int = Time.get_ticks_usec()
+	atlante.svuota()
+	var istanze: Array = []   # [yb, cella, wx, fase, tipo]
+	var seat_w: String = sc.shade("#e9edf3", -0.15)
+	var seat_base: String = sc.shade(sc.uni[sc.side()]["shirt"], -0.3)
+	for r in righe:
+		var yb: int = r["yb"]
+		var row: int = r["row"]
+		var o: Dictionary = r["o"]
+		var lo: float = o["a"] if o.has("a") else -MARGINE
+		var hi: float = o["b"] if o.has("b") else Campo.FIELD_L + MARGINE
+		var fill: float = float(sc.v["fill"]) * (1.0 - 0.05 * minf(row, 6))
+		var dark: float = float(o.get("dark", 0.0))
+		var corridoi: int = 32 if o.get("aisle", false) else 0
+		var seggiolini: bool = o.get("seat", false)
+		var indietro: bool = o.get("back", false)
+		for k in range(int(floor(lo / STEP)), int(ceil(hi / STEP)) + 1):
+			var h: int = sc.ihash(k, row * 131 + 7)
+			var wxm: float = k * STEP + (STEP / 2.0 if (row & 1) == 1 else 0.0) + ((h >> 3) % 5) * 0.1
+			if wxm < lo or wxm > hi:
+				continue
+			if (h % 1000) / 1000.0 >= fill:   # posto vuoto: il seggiolino (a mosaico nel grande stadio)
+				if seggiolini:
+					var c: String = seat_w if (o.get("mosaic", false) and ((k >> 2) + row) % 3 == 0) else seat_base
+					var cella: int = atlante.cella_seggiolino(sc.shade(c, dark) if dark != 0.0 else c)
+					if cella >= 0:
+						istanze.append([yb, cella, wxm, 0.0, 16 + corridoi])
+				continue
+			var t: int = pub.fan_team(wxm, h)
+			var cella_t: int = atlante.cella_tifoso(pub, h, t, indietro, row >= 2, dark)
+			if cella_t >= 0:
+				var fase: float = fposmod(float(h), TAU)
+				var tipo: int = (t + 1) + (4 if h % 4 == 0 else 0) + corridoi
+				istanze.append([yb, cella_t, wxm, fase, tipo])
+				if pub.ha_bandiera(h, t):   # la bandiera sventola sopra la testa: subito dopo il tifoso, come in fanFigure
+					var cb: int = atlante.cella_bandiera(pub, t, h % 2 == 1 and t == sc.side())
+					if cb >= 0:
+						istanze.append([yb, cb, wxm, fase, tipo + 64])
+				if sc.lv >= 4:   # il flash delle macchine fotografiche alla meta
+					var cl: int = atlante.cella_lampo()
+					if cl >= 0:
+						istanze.append([yb, cl, wxm, fase, tipo + 128])
+	atlante.aggiorna()
+	multimesh.instance_count = 0
+	multimesh.instance_count = istanze.size()
+	for i in istanze.size():
+		var d: Array = istanze[i]
+		multimesh.set_instance_transform_2d(i, Transform2D(0.0, Vector2(float(d[2]), float(d[0]))))   # posto in metri e riga in pixel, in precisione piena
+		var cella: int = d[1]
+		multimesh.set_instance_custom_data(i, Color(float(cella % AtlanteTifosi.COLONNE), float(cella / AtlanteTifosi.COLONNE), float(d[3]), float(d[4])))
+	costruzioni += 1
+	costruzione_us += Time.get_ticks_usec() - t0
+
+
+## Dal ciclo dell'app, a ogni fotogramma: la camera e lo stato della partita (pochi numeri, nessun disegno).
+func aggiorna(cam: CameraPartita, g: StatoPartita, lv: int, grande: bool) -> void:
+	var bt: float = -9.0
+	if g.mode == "banner" and g.banner != null:
+		bt = float(g.banner["team"])
+	var ola: float = -999.0
+	if lv >= 3 and g.mode == "ready" and not grande:
+		ola = fmod(float(g.tick) * 15.0, Campo.FIELD_L + 70.0) - 35.0   # la ola tra un punto e l'altro
+	_imposta("zoom", cam.s)
+	_imposta("cx", float(cam.cx))
+	_imposta("tick", float(g.tick))
+	_imposta("banner_team", bt)
+	_imposta("ola", ola)
+	_imposta("corridoio", float(maxi(2, Scena.ri(Tribune.AISLE_W * cam.s / 2.0)) + 3))
+	_imposta("anima", 0.0 if fermi else 1.0)
+	_imposta("origine_x", global_position.x)
+	position = Vector2(0, cam.oyi - int(StratoScenario.ALTEZZA_SOPRA))
+
+
+func _imposta(nome: String, valore: float) -> void:
+	if _param.get(nome) != valore:
+		_param[nome] = valore
+		materiale.set_shader_parameter(nome, valore)

@@ -10,6 +10,8 @@ const UMB_C: Array = ["#d93b3b", "#2f6fd6", "#f2c230", "#2fa84f", "#f4f4f4", "#1
 const HAIR_C: Array = ["#2b1b12", "#7a4a21", "#101010", "#c9964a", "#8a2f1c"]
 
 var sc: Scena
+## Se non e' null le file di crowd_row non si disegnano ma si raccolgono qui, [{yb, row, o}], per il pubblico alla GPU (PubblicoGpu).
+var raccolta: Variant = null
 
 
 func _init(scena: Scena) -> void:
@@ -58,6 +60,9 @@ func _prepara_blocco(row: int, blocco: int, o: Dictionary, fill: float) -> Dicti
 
 ## PWA: crowdRow(yb,row,V,o). Fila di tifosi seduti con i piedi a yb. o: {a, b (tratto di tribuna in metri), seat (seggiolini colorati se il posto e' vuoto), mosaic, dark, aisle, back}.
 func crowd_row(yb: int, row: int, o: Dictionary = {}) -> void:
+	if raccolta != null:   # pubblico alla GPU: la fila non si disegna qui, si registra per la MultiMesh (PubblicoGpu)
+		raccolta.append({"yb": yb, "row": row, "o": o})
+		return
 	if yb - 14 > sc.vh() or yb < sc.bar() - 1:
 		return   # fila fuori dallo schermo
 	_controlla_aspetto()
@@ -77,6 +82,9 @@ func crowd_row(yb: int, row: int, o: Dictionary = {}) -> void:
 	var wave: float = -999.0
 	if lv >= 3 and sc.g.mode == "ready" and v.get("big") != true:
 		wave = fmod(tk * 15.0, Campo.FIELD_L + 70.0) - 35.0   # la ola tra un punto e l'altro
+	if PubblicoGpu.fermi:   # confronto pixel con la GPU: tutti fermi
+		bt = -9
+		wave = -999.0
 	var dark: float = float(o.get("dark", 0.0))
 	var tela: CanvasItem = sc.p.tela
 	var vw: int = sc.vw()
@@ -124,7 +132,7 @@ func crowd_row(yb: int, row: int, o: Dictionary = {}) -> void:
 				hop = 2 if ((t == bt or (t < 0 and h % 4 == 0)) and sin(tk * 11.0 + h) > 0.2) else 0
 			elif up:
 				hop = 2
-			elif sin(tk * 1.3 + h) > 0.96:
+			elif sin(tk * 1.3 + h) > 0.96 and not PubblicoGpu.fermi:
 				hop = 1
 			var braccia: bool = (bt != -9 and hop != 0 and t == bt) or up
 			fan_figure_k(tela, x, yb - hop, h, t, false, kb[i] if braccia else kk[i], {"far": row >= 2, "back": back, "dark": dark, "arms": braccia})
@@ -171,7 +179,7 @@ func fan_figure_k(tela: CanvasItem, x: int, y: int, h: int, t: int, stand: bool,
 		tela.draw_texture(e["tex"], Vector2(x + e["ox"], y + e["oy"]))
 	if sc.v.get("big") == true and t >= 0 and h % 9 == 0 and not _ombrello(h):   # bandiera che sventola: del club o del paese
 		var top: int = y - 11 if stand else y - 8
-		var w: int = 1 if sin(sc.tick * 5.0 + h) > 0.0 else 0
+		var w: int = 1 if (sin(sc.tick * 5.0 + h) > 0.0 and not PubblicoGpu.fermi) else 0
 		sc.px(x + 2, top - 7, 1, 8, Pittore.OUT)
 		if h % 2 == 1 and t == sc.side():
 			flag_px(x + 3, top - 7 + w, sc.land)
@@ -182,6 +190,36 @@ func fan_figure_k(tela: CanvasItem, x: int, y: int, h: int, t: int, stand: bool,
 
 func _ombrello(h: int) -> bool:
 	return sc.wx == 1 and (h >> 6) % 100 < 46
+
+
+## Il corpo del tifoso in (0, 0) su un registro di rettangoli (per l'atlante dei tifosi alla GPU).
+func disegna_registro(h: int, t: int, stand: bool, o: Dictionary) -> RegistroDisegno:
+	var reg: RegistroDisegno = RegistroDisegno.new()
+	var vero: Pittore = sc.p
+	sc.p = Pittore.new(reg)
+	_corpo(0, 0, h, t, stand, o)
+	sc.p = vero
+	return reg
+
+
+## La bandiera che sventola sopra un tifoso (fanFigure, V.big) in (0, 0): paese = bandiera nazionale invece dei colori della squadra; w = 0 o 1, un pixel piu' in basso.
+func disegna_bandiera(t: int, paese: bool, w: int) -> RegistroDisegno:
+	var reg: RegistroDisegno = RegistroDisegno.new()
+	var vero: Pittore = sc.p
+	sc.p = Pittore.new(reg)
+	sc.px(2, -15, 1, 8, Pittore.OUT)
+	if paese:
+		flag_px(3, -15 + w, sc.land)
+	else:
+		sc.px(3, -15 + w, 4, 3, sc.uni[t]["shirt"])
+		sc.px(3, -14 + w, 4, 1, "#f4f4f4")
+	sc.p = vero
+	return reg
+
+
+## Il tifoso ha la bandiera? (grande stadio, tifoso di una squadra, senza ombrello)
+func ha_bandiera(h: int, t: int) -> bool:
+	return sc.v.get("big") == true and t >= 0 and h % 9 == 0 and not _ombrello(h)
 
 
 ## Disegna il tifoso in (0, 0) su un registro e ne fa una texture.

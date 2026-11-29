@@ -50,6 +50,9 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 	strato_scenario = StratoScenario.new()
 	strato_scenario.vista = self
 	add_child(strato_scenario)
+	var tifosi: PubblicoGpu = PubblicoGpu.new()   # il pubblico seduto, subito dopo la scenografia
+	add_child(tifosi)
+	strato_scenario.gpu = tifosi
 	strato_tagli = StratoTagli.new()
 	strato_tagli.vista = self
 	add_child(strato_tagli)
