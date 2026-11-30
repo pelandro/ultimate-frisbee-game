@@ -33,7 +33,7 @@ func _mostra() -> void:
 func _navigazione() -> Control:
 	var r: HBoxContainer = HBoxContainer.new()
 	r.add_theme_constant_override("separation", 6)
-	for v in [["Rosa", "res://app/schermate/carriera_rosa.tscn"], ["Allenamento", "res://app/schermate/carriera_allenamento.tscn"], ["Club", "res://app/schermate/carriera_club.tscn"], ["Campionato", "res://app/schermate/carriera_campionato.tscn"], ["Posta · %d" % Posta.posta_unread(CarrieraApp.sv), "res://app/schermate/carriera_posta.tscn"]]:
+	for v in [["Rosa", "res://app/schermate/carriera_rosa.tscn"], ["Allenamento", "res://app/schermate/carriera_allenamento.tscn"], ["Mercato", "res://app/schermate/carriera_mercato.tscn"], ["Club", "res://app/schermate/carriera_club.tscn"], ["Campionato", "res://app/schermate/carriera_campionato.tscn"], ["Posta · %d" % Posta.posta_unread(CarrieraApp.sv), "res://app/schermate/carriera_posta.tscn"]]:
 		var b: Button = TemaPixel.pulsante(v[0], "sec")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func() -> void: get_tree().change_scene_to_file(v[1]))

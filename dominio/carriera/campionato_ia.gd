@@ -17,8 +17,7 @@ const MK_FA_YRS: int = 2
 
 ## PWA: clubLvl(n). Quanto e' prestigioso il club nella sua lega (0..1).
 static func club_lvl(n: String) -> float:
-	var t: Variant = Dati.italia()["team"].get(n)
-	return 1.0 - float(int(t["rank"]) - 1) / 45.0 if t != null else 0.5
+	return Mondo.club_lvl(n)
 
 
 ## PWA: clubPol(n). La politica del club (fissa per squadra).

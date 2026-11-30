@@ -189,7 +189,7 @@ static func ai_market(sv: StatoCarriera, ctx: ContestoCarriera) -> Array:
 		else:
 			for k in int(AIM["fa"]):
 				var l0: float = minf(CampionatoIA.TAL_AI, p0 + minf(AIM["chMax"], AIM["chFa"] * ch["lead"]) - 1.0 + R.call() * 3.0)
-				var x2: Variant = ctx.estero.call(l0, ctx.rng, est_seen) if ctx.estero.is_valid() else null
+				var x2: Variant = ctx.estero.call(sv, l0, ctx.rng, est_seen) if ctx.estero.is_valid() else null
 				if x2 == null:
 					continue
 				est_seen.append(x2["o"]["full"])

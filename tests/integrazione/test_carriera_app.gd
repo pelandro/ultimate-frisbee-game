@@ -128,6 +128,28 @@ func test_rosa_e_decisioni() -> void:
 	ok("migliorare una struttura costa crediti e alza il livello", sv.cash < cassa1 and (sv.fac_lv("camp") + sv.fac_lv("viv") + sv.fac_lv("stad")) == 1 and costo > 0)
 	club.queue_free()
 	await albero.process_frame
+	# il mercato: giocatori veri, tabelle per categoria e un acquisto con conferma
+	sv.d["cash"] = 3000
+	sv.d["rep"] = 80
+	ok("la carriera ha un mercato di giocatori veri", (sv.d.get("market", []) as Array).size() >= 10)
+	var merc: Control = _scena("res://app/schermate/carriera_mercato.tscn")
+	await albero.process_frame
+	ok("il mercato mostra le categorie e dei giocatori da acquistare", _pulsanti(merc).any(func(t: String) -> bool: return t.begins_with("Internazionali")) and _pulsanti(merc).any(func(t: String) -> bool: return t.contains("Acquista")), "; ".join(_pulsanti(merc).slice(0, 8)))
+	var rosa0: int = sv.squad.size()
+	for k in (sv.d["market"] as Array).size():
+		if Mercato.can_sign(sv, sv.d["market"][k]) == "":
+			merc.call("_riepilogo", sv, sv.d["market"][k])
+			break
+	await albero.process_frame
+	ok("l'acquisto passa da una conferma", _pulsanti(merc).any(func(t: String) -> bool: return t.begins_with("Acquista per")))
+	for b in merc.find_children("*", "Button", true, false):
+		if (b as Button).text.begins_with("Acquista per"):
+			(b as Button).pressed.emit()
+			break
+	await albero.process_frame
+	ok("confermando, il giocatore entra in rosa", sv.squad.size() == rosa0 + 1)
+	merc.queue_free()
+	await albero.process_frame
 	# la posta: un avviso con decisione compare e si risolve
 	Notizie.alert_add(sv, "off", "Un club offre crediti per un tuo giocatore.", {"full": sv.squad[0]["full"], "act": "unhappy", "seen": false})
 	sv.squad[0]["mood"] = 2

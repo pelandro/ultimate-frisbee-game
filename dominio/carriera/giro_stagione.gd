@@ -283,7 +283,7 @@ static func new_season(sv: StatoCarriera, ctx: ContestoCarriera) -> bool:
 	sv.mor = clampf(60.0 + (sv.mor - 60.0) * 0.5, 0.0, 100.0)
 	begin_season(sv, ctx)
 	if ctx.mercato.is_valid():
-		ctx.mercato.call()
+		ctx.mercato.call(sv, ctx)
 	Campionato.pick_rival(sv, ctx)
 	MercatoIA.ai_market_news(sv, aim)
 	Dinamica.season_start_dyn(sv, ctx)
@@ -390,7 +390,7 @@ static func record_result(sv: StatoCarriera, ctx: ContestoCarriera, win: bool, s
 	var po3: Variant = sv.d.get("po")
 	if sv.event == "camp" and not sv.d.get("done", false) and not (po3 is Dictionary and po3.get("on")) and sv.round % 5 == 0:
 		if ctx.mercato.is_valid():
-			ctx.mercato.call()
+			ctx.mercato.call(sv, ctx)
 	Traguardi.ach_check(sv)
 	ctx.salva_ora()
 	return msg

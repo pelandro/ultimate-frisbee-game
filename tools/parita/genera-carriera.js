@@ -801,6 +801,31 @@ const CASI={
     }
     return {casi:out};
   })()`),
+  // mercato del giocatore (30-carriera/06-mercato-internazionali.js, 33-mercato-veri.js, 18-motivazioni.js): buildMarket, signPlayer, svincolati e secondo mercato in un'altra stagione
+  mercato:async pwa=>pwa.ev(`(()=>{
+    euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
+    const K=['n','label','full','sur','r','age','tl','tf','tv','s','gen','f','trait','dev','sk','cond','car','pos','ae','star','nat','inj','ret','faS','faC'];
+    const sch=o=>{const x={};for(const k of K)if(o[k]!==undefined)x[k]=o[k];return cp(x);};
+    const mk=()=>SV.market.map(m=>({kind:m.kind,from:m.from===undefined?null:m.from,fc:m.fc,nat:m.nat,star:m.star,fa:m.fa,price:m.price,base:m.base,mot:m.mot,o:sch(m.o)}));
+    for(const [nome,seme] of [[SERIES.A[0],11],[SERIES.A[7],12],[SERIES.B[3],13],[SERIES.C[5],14],[SERIES.C[11],15]]){
+      Math.random=mulberry32(seme);startCareer(nome,{coach:null,deferSave:true});
+      const m0=mk(),mkN0=SV.mkN;
+      SV.cash=2000;SV.rep=80;SV.chem=60;
+      const i=SV.market.findIndex(m=>!canSign(m));let firma=null;
+      if(i>=0){
+        Math.random=mulberry32(seme+700);
+        const m=SV.market[i],da=m.from;
+        const ok=signPlayer(i);
+        firma={i,ok,cash:SV.cash,chem:SV.chem,lineO:cp(SV.lineO),lineD:cp(SV.lineD),squad:cp(squadData()),mercato:mk(),sostituto:da&&SV.rost[da]?sch(SV.rost[da][SV.rost[da].length-1]):null,notizie:cp(SV.news.slice(0,2)),next:Math.random()};
+      }
+      for(const n of Object.keys(SV.rost).slice(0,4))for(const j of [5,6])faAdd(SV.rost[n][j],n);
+      SV.round=4;SV.season=2;SV.rep=60;
+      buildMarket();
+      out.push({nome,seme,m0,mkN0,firma,fa:cp(SV.fa.map(sch)),m1:mk(),mkN1:SV.mkN,abroad:cp(SV.abroad||[])});
+    }
+    return {casi:out};
+  })()`),
   avvio:async pwa=>pwa.ev(`(()=>{
     buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];

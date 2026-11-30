@@ -32,7 +32,7 @@ Salvataggio: `servizi/salvataggi/` (involucro, SHA-256, scrittura atomica, copie
 
 ## Da portare
 
-- **Mercato del giocatore** (06, 33): `buildMarket`, `signPlayer`, svincolati veri, ricerca all'estero: dipende dall'elenco dei giocatori internazionali (`STARS`) e dai club stranieri (`mkAbroad`), cioe' dai dati degli altri campionati (tappa M9). Il ciclo della stagione lo richiama con un gancio (`ctx.mercato`).
+- **Mercato del giocatore** (06, 33): **fatto** (`Mercato`, con `Mondo`, `GiocatoriVeri`, `RoseUsa`, `RoseLega`, `RoseDonne`; parita' P0 con `test_mercato.gd`). Si collega al ciclo della stagione con `Mercato.collega(ctx)` (ganci `ctx.mercato` e `ctx.estero`, ora chiamati con `sv`).
 - **EUCF** (36-europa, 34-torneo16) e gli altri campionati: tappa M9. Ganci: `ctx.eu_campo`, `ctx.eu_blocca`.
 - **Fatto in questo passo**: avvio della carriera (`AvvioCarriera`: `startCareer`, `careerInit`, parità P0 con 5 squadre di Serie A, B e C) e slot di salvataggio (`ArchivioCarriera` in `servizi/carriera/`: 3 slot, indice, controllo della forma, recupero da copia, file campione v1).
 - **Fatto**: avvio e chiusura della partita di carriera (`PartitaCarriera`: `startMatch`, `careerVenue`, vento e meteo, `recordFinishedMatch` con crescita, `recordMatchStats` e `recordResult`, piu' `simCareerMatch`; parita' P0 con `test_partita_carriera.gd` e `test_chiusura_partita.gd`). **Collegato** nell'app (`CarrieraApp`, `app/schermate/carriera_*.gd`, `PartitaApp.carriera_attiva`, provato da `test_carriera_app.gd`); **da fare**: presentazione e schemi alla prima partita, ripresa di una partita sospesa, poi le schermate (50-schermate/), la festa del titolo (P4) e le carriere simulate per i punti fissi di bilanciamento (P3).

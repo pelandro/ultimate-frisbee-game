@@ -83,7 +83,7 @@ static func career_init(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	sv.d["abroad"] = []
 	if sv.d.get("market") == null or sv.d.get("mkStars") != 3:
 		if ctx.mercato.is_valid():
-			ctx.mercato.call()
+			ctx.mercato.call(sv, ctx)
 		sv.d["mkStars"] = 3
 	CampionatoIA.league_anchors(sv)
 	for p in sv.squad:

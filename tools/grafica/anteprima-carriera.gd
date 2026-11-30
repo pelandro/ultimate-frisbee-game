@@ -35,7 +35,8 @@ func _initialize() -> void:
 	await _foto("4_principale", dove)
 	sc.queue_free()
 	Sponsor.sp_choose(CarrieraApp.sv, 1)
-	for nome in ["rosa", "allenamento"]:
+	CarrieraApp.sv.d["cash"] = 900
+	for nome in ["rosa", "allenamento", "mercato", "club"]:
 		sc = (load("res://app/schermate/carriera_%s.tscn" % nome) as PackedScene).instantiate()
 		root.add_child(sc)
 		await _foto("7_" + nome, dove)
