@@ -24,6 +24,15 @@ static func da_voce_roster(o: Dictionary) -> Dictionary:
 	return p
 
 
+## PWA: startCareer(name,opt) (parte). Sceglie l'avvio secondo la lega del club: USA, lega europea o Italia.
+static func inizia(nome: String, ctx: ContestoCarriera, opt: Dictionary = {}) -> StatoCarriera:
+	if ClubUsa.team().has(nome):
+		return CarrieraUsa.start_career(nome, ctx, opt)   # campionato USA
+	if FormatiLeghe.by().has(nome):
+		return CarrieraLega.start_career(nome, ctx, opt)   # leghe europee
+	return avvia(nome, ctx, opt)
+
+
 ## PWA: startCareer(name,opt). Una carriera nuova con la squadra scelta. opt: {coach, slot, help, season}. Ritorna lo stato (e il generatore del contesto avanza come nella PWA).
 static func avvia(nome: String, ctx: ContestoCarriera, opt: Dictionary = {}) -> StatoCarriera:
 	var it: Dictionary = Dati.italia()
@@ -47,6 +56,7 @@ static func avvia(nome: String, ctx: ContestoCarriera, opt: Dictionary = {}) -> 
 	else:
 		sv.d["squad"] = []   # senza giocatori veri la rosa parte dai nomi di base (carriere con club senza rosa vera: non in Italia)
 	GiroStagione.begin_season(sv, ctx)
+	sv.d.merge(opt.get("carry", {}), true)   # se arrivi da un altro campionato: allenatore, storico e traguardi restano tuoi
 	career_init(sv, ctx)
 	Notizie.news(sv, "Inizia la carriera con %s in %s. In panchina: %s." % [nome, Campionato.SERIES_NAME[sv.sr], Allenatore.nome(sv)])
 	return sv
@@ -58,21 +68,32 @@ static func career_init(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 		sv.d["cash"] = maxi(int(Js.arrotonda(70.0 * float(Economia.SR_K[sv.sr]))), Economia.wage_bill(sv) * 4)
 	if sv.d.get("rep") == null:
 		sv.d["rep"] = CarrieraUsa.rep_start(sv) if Mondo.is_us(sv) else (CarrieraLega.rep_start(sv) if Mondo.is_ln(sv) else 60 if sv.sr == "A" else (40 if sv.sr == "B" else 20))
-	for k in ["fac", "staff", "duo", "facKeep", "facDays", "tips", "rec", "troph"]:
-		sv.d[k] = {}
-	sv.d["tInt"] = 1
-	sv.d["dom"] = 0
-	sv.d["facRnd"] = sv.round if sv.event == "camp" else 0
-	sv.d["fans"] = sv.d["rep"]
-	sv.d["chem"] = 50
-	sv.d["mor"] = 60
+	for k in ["fac", "staff", "duo", "facKeep", "tips", "rec", "troph"]:
+		if sv.d.get(k) == null:
+			sv.d[k] = {}
+	if sv.d.get("facDays") == null:
+		sv.d["facDays"] = {}
+	if sv.d.get("tInt") == null:
+		sv.d["tInt"] = 1
+	if sv.d.get("dom") == null:
+		sv.d["dom"] = 0
+	if sv.d.get("facRnd") == null:
+		sv.d["facRnd"] = sv.round if sv.event == "camp" else 0
+	if sv.d.get("fans") == null:
+		sv.d["fans"] = sv.d["rep"]
+	if sv.d.get("chem") == null:
+		sv.d["chem"] = 50
+	if sv.d.get("mor") == null:
+		sv.d["mor"] = 60
 	for k in ["alerts", "news", "hist", "hof", "former", "story"]:
-		sv.d[k] = []
+		if sv.d.get(k) == null:
+			sv.d[k] = []
 	if sv.d.get("riv") == null and sv.d.get("mem") != null and sv.d.get("sched") != null:
 		Campionato.pick_rival(sv, ctx)
 	if sv.d.get("goalsS") != sv.season and sv.d.get("sched") != null and sv.d.get("cash") != null:
 		ProgressioneClub.goals_assign(sv)
-	sv.d["autoSub"] = true
+	if sv.d.get("autoSub") == null:
+		sv.d["autoSub"] = true
 	if not sv.d.get("lineO") or not sv.d.get("lineD"):
 		RosaLinee.auto_lines(sv)
 	RosaLinee.fix_lines(sv)
@@ -80,10 +101,11 @@ static func career_init(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 		Obiettivi.set_objective(sv, ctx)
 	if sv.d.get("sp") == null and sv.d.get("obj") != null:
 		Sponsor.sp_default(sv, ctx)
-	sv.d["red"] = {"n": 0, "w": 0}
-	sv.d["fin"] = []
-	sv.d["fa"] = []
-	sv.d["abroad"] = []
+	if sv.d.get("red") == null:
+		sv.d["red"] = {"n": 0, "w": 0}
+	for k in ["fin", "fa", "abroad"]:
+		if sv.d.get(k) == null:
+			sv.d[k] = []
 	if sv.d.get("market") == null or sv.d.get("mkStars") != 3:
 		if ctx.mercato.is_valid():
 			ctx.mercato.call(sv, ctx)
@@ -97,7 +119,8 @@ static func career_init(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 		sv.d["ach"] = {}
 		if sv.d.get("sched") != null and sv.d.get("mem") != null:
 			Traguardi.ach_check(sv, true)
-	sv.d["alb"] = []
+	if sv.d.get("alb") == null:
+		sv.d["alb"] = []
 	if not sv.d.get("lifeV"):
 		sv.d["lifeV"] = 1
 		if sv.d.get("sched") != null:

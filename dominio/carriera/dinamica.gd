@@ -2,7 +2,7 @@ class_name Dinamica
 extends RefCounted
 ## La carriera «viva» dopo le prime stagioni: premi di mantenimento delle strutture, sfida della dirigenza, dominio, imprevisti. PWA: TIRED_AT, KEEP_LV, FAC_REWARDS, keepShare, KEEP_MIN, seasonStartDyn, BCHAL,
 ## pickChallenge, chalTxt, chalEval, seasonEndDyn, domBoost, euPlus, evK, pickP, allCond, EVT, EVT_GAP, EVT_P, rollEvent, evtAnswer, dynAfterMatch (30-carriera/11-carriera-dinamica.js).
-## Non portati qui: crossLgOffer e crossLgTick (offerte dell'altra lega, tappa M9). Gli imprevisti sono dati e funzioni: `evt_testo` (titolo e testo), `evt_opzioni` (etichette), `evt_applica` (l'effetto).
+## crossLgOffer e crossLgTick (offerte dell'altra lega) sono in `LegaIncrociata` e si attivano con i ganci del contesto. Gli imprevisti sono dati e funzioni: `evt_testo` (titolo e testo), `evt_opzioni` (etichette), `evt_applica` (l'effetto).
 
 const TIRED_AT: float = 35.0   # sotto questa condizione un giocatore e' «molto affaticato»
 const KEEP_LV: int = 3
@@ -58,6 +58,8 @@ static func season_start_dyn(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	sv.d["facRnd"] = 0
 	ProgressioneClub.prog_season_start(sv)
 	pick_challenge(sv, ctx)
+	if ctx.lega_offerta.is_valid():
+		ctx.lega_offerta.call(sv, ctx)   # offerte di un club di un'altra lega
 
 
 # ---- sfida della dirigenza ----
@@ -412,3 +414,5 @@ static func dyn_after_match(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 		Notizie.alert_add(sv, "tired", chi + ": con il Recupero o una partita in panchina il rischio di infortunio rientra.")
 	roll_event(sv, ctx)
 	Scuse.roll(sv, ctx)
+	if ctx.lega_tick.is_valid():
+		ctx.lega_tick.call(sv, ctx)   # scadenza delle offerte dell'altra lega e, ogni tanto, una proposta di scambio

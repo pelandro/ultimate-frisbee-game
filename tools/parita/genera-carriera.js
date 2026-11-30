@@ -952,6 +952,31 @@ const CASI={
   stagione_lega_nord:stagioneLega([['Mooncatchers',51,0.65],['Area 51',52,0.5],['Tchac',53,0.6],['Roazhon Ultimate',54,0.7]]),
   stagione_lega_dach:stagioneLega([['M.U.C.',61,0.55],['Bremen Ultimate',62,0.6],['Bad Raps',63,0.5],['Ka-Pow!',64,0.45],['Clapham Ultimate',65,0.7]]),
   stagione_lega_women:stagioneLega([['BFD Shout',71,0.6],['36MAdonnine',72,0.55],['Iceni',73,0.5],['Mooncup Astra',74,0.5],['Freezgo Women',75,0.6],['Heidees Women',76,0.55]]),
+  lega_incrociata:async pwa=>pwa.ev(`(()=>{
+    ${SORT_V8}
+    buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;ricGive=()=>{};mkAbroad=()=>null;
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
+    const stato=()=>({team:SV.team,lk:SV.lk||null,sr:SV.sr,season:SV.season,rep:SV.rep,cash:SV.cash,fans:SV.fans,played:SV.played|0,jobLast:SV.jobLast||0,chem:SV.chem,mor:SV.mor,
+      squad:SQ.map(p=>[p.full,p.age,KEYS.reduce((a,k)=>a+p.s[k],0)]),rost:Object.fromEntries(Object.keys(SV.rost).map(n=>[n,SV.rost[n].map(o=>o.full).join('|')])),
+      news:SV.news.slice(0,3).map(x=>x.txt),alerts:SV.alerts.slice(0,2).map(a=>a.txt),hist:SV.hist.length,troph:cp(SV.troph),abroad:cp(SV.abroad||[]),lineO:cp(SV.lineO),lineD:cp(SV.lineD),coach:cp(SV.coach),diff:SV.diff,len:SV.len});
+    for(const [nome,seme] of [[SERIES.A[3],81],['Seattle Sockeye',82],['Tchac',83],[UW_NAMES[2],84],['Heidees Women',85],['Mooncatchers',86]]){
+      Math.random=mulberry32(seme);startCareer(nome,{coach:null,deferSave:true});SV.diff='med';SV.len=7;
+      SV.season=3;SV.rep=60;SV.hist=[{season:2,rank:1,obj:true}];SV.next=null;
+      const offerte=[],scambi=[];
+      for(let k=1;k<=40;k++){SV.job=null;SV.jobLast=0;Math.random=mulberry32(1000+k);const na=SV.alerts.length;crossLgOffer();offerte.push({k,job:cp(SV.job),alert:SV.alerts.length>na?SV.alerts[0].txt:null,jobLast:SV.jobLast||0});}
+      for(let k=1;k<=40;k++){SV.trade=null;SV.job=null;Math.random=mulberry32(2000+k);const na=SV.alerts.length;crossLgTrade();scambi.push({k,trade:SV.trade?{club:SV.trade.club,mine:SV.trade.mine,theirs:SV.trade.theirs.full,season:SV.trade.season,round:SV.trade.round}:null,alert:SV.alerts.length>na?SV.alerts[0].txt:null});}
+      // scadenze: offerta vecchia di una giornata
+      SV.job={club:'x',lk:'IT',season:SV.season,round:0};SV.trade=null;SV.round=1;Math.random=mulberry32(3001);crossLgTick();const tick={job:SV.job,trade:cp(SV.trade&&SV.trade.club),res:SV.alerts.filter(a=>a.res).map(a=>a.res)};SV.round=0;
+      // risposte: il primo scambio e la prima offerta
+      const kT=scambi.find(x=>x.trade),kJ=offerte.find(x=>x.job);let rispT=null,rispJ=null;
+      if(kT){SV.job=null;SV.trade=null;Math.random=mulberry32(2000+kT.k);crossLgTrade();Math.random=mulberry32(4001);const msg=crossLgAnswer({act:'trade'},'yes');rispT={msg,s:stato()};}
+      if(kJ){SV.job=null;SV.trade=null;SV.jobLast=0;Math.random=mulberry32(1000+kJ.k);crossLgOffer();Math.random=mulberry32(4002);const msg=crossLgAnswer({act:'job'},'yes');rispJ={msg,s:stato()};}
+      SV.played=7;const esonero=cp(firedOffers()),tutti=cp(allClubs()),qp=Object.fromEntries(allClubs().map(n=>[n,qPowOf(n)]));let rispF=null;
+      if(esonero.length){SV.fired={team:SV.team,s:SV.season,r:0,offers:esonero};SV.job=null;SV.trade=null;Math.random=mulberry32(4003);const msg=firedAccept(esonero[0]);rispF={msg,s:stato()};}
+      out.push({nome,seme,offerte,scambi,tick,rispT,rispJ,esonero,tutti,qp,rispF});
+    }
+    return {casi:out};
+  })()`),
   avvio:async pwa=>pwa.ev(`(()=>{
     buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];

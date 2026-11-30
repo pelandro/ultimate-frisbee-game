@@ -324,9 +324,47 @@ static func red_pen(sv: StatoCarriera) -> float:
 	return minf(18.0, 3.0 + 2.0 * float((n if n != 0 else 1) - 1))
 
 
-## PWA: redFire(). L'esonero (le offerte di altri club arrivano con la tappa M9).
+## PWA: qPowOf(n). La forza di un club di qualunque lega, sulla stessa scala (tutte le leghe sono tarate tra circa 50 e 91).
+static func q_pow_of(n: String) -> float:
+	var us: Variant = ClubUsa.team().get(n)
+	if us != null:
+		return float(us["power"])
+	var b: Variant = FormatiLeghe.by().get(n)
+	if b != null:
+		return float(b["p"])
+	var t: Variant = Dati.italia()["team"].get(n)
+	return float(t["power"]) if t != null else 0.0
+
+
+## PWA: firedOffers(). I club offerti dopo un esonero sono piu' scarsi di quello da cui vieni mandato via: in qualunque lega, mai lo stesso club.
+static func fired_offers(sv: StatoCarriera) -> Array:
+	var me: float = q_pow_of(sv.team)
+	var by: Array = []
+	for n in Mondo.all_clubs(sv):
+		if n != sv.team:
+			by.append({"n": n, "p": q_pow_of(n)})
+	by = Js.ordina_stabile(by, func(a: Dictionary, b: Dictionary) -> float: return b["p"] - a["p"])
+	var pool: Array = by.filter(func(x: Dictionary) -> bool: return x["p"] < me - 1.0)
+	if pool.size() < 4:
+		pool = by.slice(maxi(0, by.size() - 6))
+	var R: Rng = Rng.new(Js.hash_str("%s|fire|%d|%d" % [Js.stringa(sv.d.get("seed")), sv.season, sv.int0("played")]))
+	var out: Array = []
+	while out.size() < 5 and not pool.is_empty():
+		out.append(pool.pop_at(int(floorf(R.prossimo() * pool.size())))["n"])
+	return Js.ordina_stabile(out, func(a: String, b: String) -> float: return q_pow_of(b) - q_pow_of(a))
+
+
+## PWA: firedAccept(club). Dopo l'esonero si riparte da uno dei club offerti: ritorna {msg, sv} (stringa vuota se il club non e' tra le offerte).
+static func fired_accept(sv: StatoCarriera, ctx: ContestoCarriera, club: String) -> Dictionary:
+	var f: Variant = sv.d.get("fired")
+	if not (f is Dictionary) or not (f["offers"] as Array).has(club):
+		return {"msg": "", "sv": sv}
+	return LegaIncrociata.switch_league(sv, ctx, club, true)
+
+
+## PWA: redFire(). L'esonero, con i club da cui ripartire.
 static func red_fire(sv: StatoCarriera) -> void:
-	sv.d["fired"] = {"team": sv.team, "s": sv.season, "r": sv.round, "offers": []}
+	sv.d["fired"] = {"team": sv.team, "s": sv.season, "r": sv.round, "offers": fired_offers(sv)}
 	Notizie.alert_add(sv, "dir", "%s ti ha esonerato: i conti sono rimasti in rosso troppo a lungo. Dovrai ripartire da un altro club, più modesto." % sv.team)
 
 

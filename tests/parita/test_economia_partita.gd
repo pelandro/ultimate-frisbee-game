@@ -64,7 +64,11 @@ func test_economia_partita() -> void:
 		for c in pr["reds"]:
 			sv.cash = int(c["cash"])
 			EconomiaPartita.red_update(sv, int(c["net"]))
-			if not Riferimenti.uguali(sv.d.get("red"), c["red"]) or not Riferimenti.uguali(sv.d.get("fired"), c["fired"]) or not Riferimenti.uguali(EconomiaPartita.red_pen(sv), c["pen"]) or sv.d["alerts"].size() != c["alerts"]:
+			var esonero: Variant = sv.d.get("fired")   # i club offerti dopo l'esonero (firedOffers) si provano in test_lega_incrociata: qui la PWA li ha spenti
+			if esonero is Dictionary:
+				esonero = (esonero as Dictionary).duplicate()
+				esonero["offers"] = []
+			if not Riferimenti.uguali(sv.d.get("red"), c["red"]) or not Riferimenti.uguali(esonero, c["fired"]) or not Riferimenti.uguali(EconomiaPartita.red_pen(sv), c["pen"]) or sv.d["alerts"].size() != c["alerts"]:
 				male.append("%srosso %d" % [q, k])
 			k += 1
 		if not Riferimenti.uguali(sv.d["alerts"], pr["redA"]) or not Riferimenti.uguali(sv.d["news"], pr["redN"]):

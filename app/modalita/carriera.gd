@@ -20,6 +20,7 @@ static func _nuovo_contesto() -> ContestoCarriera:
 	c.salva = Callable(CarrieraApp, "salva")
 	Mercato.collega(c)   # il mercato del giocatore e la ricerca all'estero
 	Eucf.collega(c)   # il campo dell'EUCF e il blocco della nuova stagione
+	LegaIncrociata.collega(c)   # offerte di lavoro e scambi con le altre leghe
 	return c
 
 
@@ -31,7 +32,7 @@ static func attiva() -> bool:
 static func nuova(nome: String, slot_n: int, coach: Variant = null) -> void:
 	ctx = _nuovo_contesto()
 	slot = slot_n
-	sv = AvvioCarriera.avvia(nome, ctx, {"coach": coach, "slot": slot_n})
+	sv = AvvioCarriera.inizia(nome, ctx, {"coach": coach, "slot": slot_n})
 	messaggio = ""
 	salva()
 

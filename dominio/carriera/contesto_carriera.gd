@@ -11,6 +11,8 @@ var eu_campo: Callable   # PWA: euField(lk, top, fourth): chi va all'EUCF (le pr
 var eu_blocca: Callable   # PWA: euBeforeNewSeason(): l'EUCF da giocare blocca la nuova stagione (M9). Vuoto = mai
 var riconoscimento: Callable   # PWA: ricGive(sr), il riconoscimento del menu iniziale (interfaccia)
 var estero: Callable   # PWA: mkAbroad(t, R, visti): un giocatore vero di un club straniero, chiamato con (sv, t, R, visti); vuoto = nessuno
+var lega_offerta: Callable   # PWA: crossLgOffer(): offerta di lavoro di un club di un'altra lega, a inizio stagione; chiamato con (sv, ctx); `LegaIncrociata.collega` lo mette (vuoto = nessuna offerta)
+var lega_tick: Callable   # PWA: crossLgTick(): scadenza delle offerte e scambi di giocatori, dopo ogni partita; chiamato con (sv, ctx)
 var cgk: Dictionary = {"key": "", "v": 1.0}   # PWA: cgk, la crescita calcolata una volta a giornata (carGrowK)
 
 
