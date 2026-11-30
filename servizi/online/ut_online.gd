@@ -101,6 +101,23 @@ func usa_profilo(per_eroi: bool) -> void:
 			salva_profilo()
 
 
+## PWA: premiProfile(). Il profilo che riceve i premi: quello di Sfide online o, se manca, quello dei Superpoteri ({} = nessuno).
+func profilo_per_premi() -> Dictionary:
+	var primo: Dictionary = _leggi(false)
+	return primo if not primo.is_empty() else _leggi(true)
+
+
+## PWA: premiSync(), la lettura di `ut/gifts/<id>` (la legge solo il giocatore a cui sono dati: serve il suo accesso). {ok, dati}
+func leggi_premi(profilo: Dictionary) -> Dictionary:
+	var t: Dictionary = await fb.token(str(profilo.get("rt", "")))
+	if not t["ok"]:
+		return t
+	if str(t["rt_nuovo"]) != "" and not p.is_empty():
+		p["rt"] = t["rt_nuovo"]
+		salva_profilo()
+	return await fb.chiama("GET", "ut/gifts/" + str(profilo["id"]).uri_encode(), null, "auth=" + str(t["token"]).uri_encode())
+
+
 ## Le stagioni sono solo di Sfide online.
 func stagioni_attive() -> bool:
 	return not hm and not no_season

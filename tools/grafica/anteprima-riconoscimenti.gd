@@ -13,6 +13,8 @@ func _initialize() -> void:
 		Riconoscimenti.dai(registro, v[0], v[1], "BFD La Fotta Offence", 2, 1795000000000)
 	Riconoscimenti.dai_mese(registro, 1, "2026-10", "Pino", 1795000000000)
 	RegistroRiconoscimenti.salva(registro)
+	RegistroPremi.percorso = "user://anteprima_riconoscimenti/premi.json"
+	Salvataggi.elimina(RegistroPremi.percorso)
 	await process_frame
 	var s: SchermataRiconoscimenti = (load("res://app/schermate/riconoscimenti.tscn") as PackedScene).instantiate() as SchermataRiconoscimenti
 	root.add_child(s)
@@ -24,7 +26,18 @@ func _initialize() -> void:
 		for i in 6:
 			await process_frame
 		root.get_texture().get_image().save_png("%s/%s.png" % [dove, v[0]])
+	PremiApp.applica({"d": true, "w": true})   # i premi di un sostenitore
+	s.queue_free()
+	await process_frame
+	s = (load("res://app/schermate/riconoscimenti.tscn") as PackedScene).instantiate() as SchermataRiconoscimenti
+	root.add_child(s)
+	await process_frame
+	s.apri_scheda("AL")
+	for i in 40:
+		await process_frame
+	root.get_texture().get_image().save_png("%s/3_altro.png" % dove)
 	s.queue_free()
 	await process_frame
 	Salvataggi.elimina(RegistroRiconoscimenti.percorso)
+	Salvataggi.elimina(RegistroPremi.percorso)
 	quit()

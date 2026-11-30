@@ -1,7 +1,7 @@
 class_name DbFinto
 extends Trasporto
 ## Un database finto in memoria che parla come Firebase Realtime Database (REST) e come l'accesso anonimo: per provare tutta la logica online senza rete e senza toccare il database vero.
-## Capisce GET, PUT, PATCH su un percorso, e nelle letture orderBy sul campo di un figlio con startAt, endAt, limitToFirst e limitToLast. `rifiuta` = percorsi (prefissi) che rispondono 403, come
+## Capisce GET, PUT, PATCH su un percorso (anche con piu' percorsi nelle chiavi), e nelle letture orderBy sul campo di un figlio con startAt, endAt, limitToFirst e limitToLast. `rifiuta` = percorsi (prefissi) che rispondono 403, come
 ## un database senza le regole nuove; `rete` = false simula la mancanza di connessione. Ogni richiesta resta in `richieste`.
 
 var radice: Dictionary = {}
@@ -48,8 +48,12 @@ func richiedi(metodo: String, url: String, _intestazioni: PackedStringArray, cor
 			var n: Variant = _nodo(percorso)
 			var d: Dictionary = (n as Dictionary).duplicate(true) if n is Dictionary else {}
 			for k in dati:
-				d[k] = dati[k]
+				if not String(k).contains("/"):
+					d[k] = dati[k]
 			_scrivi(percorso, d)
+			for k in dati:   # come Firebase: una chiave con «/» scrive in profondita' (aggiornamento di piu' percorsi) e null toglie
+				if String(k).contains("/"):
+					_scrivi(percorso + "/" + String(k), dati[k])
 			return _ok(dati)
 	return {"rete": true, "status": 400, "testo": "{\"error\":\"metodo\"}"}
 
@@ -74,7 +78,10 @@ func _scrivi(percorso: String, valore: Variant) -> void:
 		if not (n.get(parti[i]) is Dictionary):
 			n[parti[i]] = {}
 		n = n[parti[i]]
-	n[parti[parti.size() - 1]] = valore
+	if valore == null:
+		n.erase(parti[parti.size() - 1])
+	else:
+		n[parti[parti.size() - 1]] = valore
 
 
 func _leggi(percorso: String, par: Dictionary) -> Variant:

@@ -4,7 +4,7 @@ extends RefCounted
 ## il disegno su una griglia grossa (athlete), la mano che prende (handPos), il disco preso (heldAt, heldDisc, discSprite).
 ## L'omino si disegna pixel per pixel in un'immagine (segmenti e poligoni riempiti con un indice di materiale, luce e ombra dai vicini, contorno quasi nero) e poi si ingrandisce
 ## di Z (di solito 2). Qui lo disegna `disegna`, che riempie un'immagine con gli stessi byte della PWA (provato pixel per pixel, tests/parita/test_stacchi.gd).
-## Non portate (Ultimate Team, tappa M10-M11): maglie a motivi (un.pat) e divisa Oro Nero (un.oro, un.man).
+## Maglie a motivi (un.pat) e divisa Oro Nero: un.man, e il riflesso che scorre alla fase un.lp (0-1, -1 = niente; la calcola chi disegna la scena).
 
 const OUTRGB: Array = [14, 12, 24]
 const DV_CT: float = 0.45
@@ -502,7 +502,7 @@ func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu
 	var flat: bool = OPT["flat"]
 	# palette per materiale: [base, chiaro, scuro] come byte; e le tabelle dei materiali che fanno la linea o hanno luce e ombra automatiche
 	var pal: PackedByteArray = PackedByteArray()
-	pal.resize(17 * 9)
+	pal.resize(18 * 9)
 	var linea: PackedByteArray = PackedByteArray()
 	linea.resize(17)
 	var auto: PackedByteArray = PackedByteArray()
@@ -517,6 +517,18 @@ func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu
 			pal[k * 9 + 6 + c] = int(drk[c])
 		linea[k] = 1 if LINEA.has(k) else 0
 		auto[k] = 1 if (AUTO.has(k) and not flat) else 0
+	var motivo: String = str(un.get("pat", "")) if not ghost else ""
+	if motivo != "":   # la riga 17 della tavolozza: il colore del motivo, con le stesse luci e ombre
+		var cb: Array = rgb(un["shirtB"])
+		var cl: Array = tone(cb, 0.22)
+		var cd: Array = tone(cb, -0.3)
+		for c in 3:
+			pal[17 * 9 + c] = int(cb[c])
+			pal[17 * 9 + 3 + c] = int(cl[c])
+			pal[17 * 9 + 6 + c] = int(cd[c])
+	var lp: float = float(un.get("lp", -1.0)) if (not ghost and Js.vero(un.get("oro"))) else -1.0   # divisa Oro Nero: il riflesso che scorre
+	var lk0: int = int(Js.arrotonda(n * 0.35 + lp * n * 1.1))
+	var lw: int = maxi(2, int(Js.arrotonda(n / 40.0)))
 	var gcb: PackedByteArray = PackedByteArray()
 	if ghost:
 		var gc: Array = tone(cs, 0.35)
@@ -564,10 +576,24 @@ func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu
 				out[p * 4 + 1] = 12
 				out[p * 4 + 2] = 24
 			else:
-				var o: int = k * 9 + r * 3
+				var riga: int = k
+				if motivo != "" and k == M_SH and auto[k] != 0:   # dal pixel alle coordinate del busto (t lungo il busto, f verso il petto)
+					var px: float = (i + 0.5 - c0) / (face * hs)
+					var py: float = (j + 0.5 - c0) / hs
+					var dx: float = _cr * px + _sr * py - hip[0]
+					var dy: float = -_sr * px + _cr * py - hip[1]
+					var tu: float = (dx * ux + dy * uy) / Lt
+					var fv: float = (dx * nx + dy * ny) / bw
+					if tu > -0.25 and tu < 1.15 and absf(fv) < 0.22 and EquipaggiamentoUt.eq_pat_hit(motivo, (fv + 0.2) / 0.4, (1.1 - tu) / 1.3):
+						riga = 17
+				var o: int = riga * 9 + r * 3
 				out[p * 4] = pal[o]
 				out[p * 4 + 1] = pal[o + 1]
 				out[p * 4 + 2] = pal[o + 2]
+				if lp >= 0.0 and k == M_SH and absi(i + j - lk0) < lw:
+					var chiaro: Array = tone([out[p * 4], out[p * 4 + 1], out[p * 4 + 2]], 0.7)
+					for c in 3:
+						out[p * 4 + c] = int(chiaro[c])
 			out[p * 4 + 3] = 255
 	return {"img": Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, out), "n": n, "c0": c0, "data": out}
 

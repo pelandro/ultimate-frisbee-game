@@ -465,6 +465,24 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 	else:
 		rr.call(x - 3 + lean, sy, 1, 6, shirt2)
 	rr.call(x - 3 + lean, sy + 5, 6, 1, shirt2)
+	if Js.vero(un.get("pat")):   # maglia a motivi (Equipaggiamento, divisa Oro Nero), con le stesse ombre della tinta unita
+		var tinta: String = un["shirtB"]
+		var tinta2: String = Pittore.shade(tinta, -0.22)
+		for j in 6:
+			for i in 6:
+				if EquipaggiamentoUt.eq_pat_hit(un["pat"], ((5 - i if (view == 0 and f < 0) else i) + 0.5) / 6.0, (j + 0.5) / 6.0):
+					var bordo: bool = j == 5 or ((i == 0 if f > 0 else i == 5) if view == 0 else i == 0)
+					rr.call(x - 3 + lean + i, sy + j, 1, 1, tinta2 if bordo else tinta)
+	var lampo: float = -1.0
+	if Js.vero(un.get("oro")) and not Js.vero(ex.get("fermo")):   # divisa Oro Nero: il riflesso che passa
+		lampo = oro_lampo(_tick, sfasa_oro(lk))
+	if lampo >= 0.0:
+		var banda: int = int(Js.arrotonda(lampo * 10.0))
+		for j in 6:
+			for i in 6:
+				var d: int = i + j - banda
+				if d == 0 or d == 1:
+					rr.call(x - 3 + lean + i, sy + j, 1, 1, "#ffe27a" if d != 0 else "#fffbe6")
 	# TESTA: di lato (capelli dietro, occhio davanti), di schiena (solo capelli) o di fronte (due occhi)
 	var hx0: int = x - 3 + lean + (f if view == 0 else 0)
 	var bk: int = hx0 if f > 0 else hx0 + 4
@@ -532,12 +550,19 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 				if ec[0] >= tx0 and ec[0] <= tx1 and ey >= sy and ey <= sy + 5:
 					rr.call(ec[0], ey, 1, 1, ec[1])
 	lm.call(shx, sy + 1, h.x, h.y, un["man"] if Js.vero(un.get("man")) else Pittore.shade(shirt, 0.14), skin, 0.45)   # manica un tono piu' chiara della maglia
+	if Js.vero(un.get("man")) and not Js.vero(ex.get("hero")):
+		rr.call(hx0, t_top + 1, 6, 1, un["man"])   # divisa Oro Nero: la fascia dorata in testa
 	# contorno scuro attorno a tutta la sagoma, poi i colori
 	var out: Color = Pittore.colore(Pittore.OUT)
 	for o in ops:
 		p.rett(o[0] - 1, o[1] - 1, o[2] + 2, o[3] + 2, out)
 	for o in ops:
 		p.rett(o[0], o[1], o[2], o[3], Pittore.colore(o[4]))
+	if lampo > 0.55:   # la scintilla quando il riflesso arriva in fondo
+		var sx: int = x + (6 if f > 0 else -7)
+		var sy2: int = sy - 3
+		p.rett(sx, sy2 - 1, 1, 3, Pittore.colore("#fff6c4"))
+		p.rett(sx - 1, sy2, 3, 1, Pittore.colore("#fff6c4"))
 	return h
 
 
@@ -602,6 +627,25 @@ func _mano(i: int, pose: String, kind: String, view: int, half: int, rf: Array, 
 	return Vector2i(shx + (f if i > 0 else -f), sy + 6)
 
 
+## PWA: oroLampo(t,sfasa). Il riflesso passa sulla maglia per mezzo secondo ogni 2,4: a che punto e' (0-1) o -1.
+static func oro_lampo(t: float, sfasa: float) -> float:
+	var u: float = fmod(t + sfasa, 2.4)
+	return u / 0.5 if u < 0.5 else -1.0
+
+
+## Ogni giocatore brilla in un momento un po' diverso (PWA: lo sfasamento in puppet).
+static func sfasa_oro(lk: Dictionary) -> float:
+	return int(lk.get("style", 0)) * 0.37 + (0.9 if Js.vero(lk.get("beard")) else 0.0)
+
+
+## La parte del riflesso nella chiave delle pose gia' disegnate: 0 = nessuno, altrimenti il passo (1-11).
+func _passo_oro(q: GiocatoreSim) -> int:
+	if not Js.vero((uni[q.t] as Dictionary).get("oro")):
+		return 0
+	var u: float = oro_lampo(_tick, sfasa_oro(look_of(q)))
+	return 0 if u < 0.0 else int(Js.arrotonda(u * 10.0)) + 1
+
+
 ## PWA: puppetDive(x,y,un,lk,d,lift). Omino in tuffo: disteso in orizzontale, braccia tese in avanti.
 func puppet_dive(xf: float, yf: float, un: Dictionary, lk: Dictionary, d: int, lift: float) -> void:
 	var x: int = _ri(xf)
@@ -615,6 +659,11 @@ func puppet_dive(xf: float, yf: float, un: Dictionary, lk: Dictionary, d: int, l
 	rr.call(-12, 3, -2, 2, un["shoe"])
 	rr.call(-6, 4, -6, 4, un["shorts"])
 	rr.call(-2, 7, -6, 4, un["shirt"])
+	if Js.vero(un.get("pat")):   # a motivi: il busto e' disteso
+		for j in 4:
+			for i in 7:
+				if EquipaggiamentoUt.eq_pat_hit(un["pat"], (j + 0.5) / 4.0, (6.5 - i) / 7.0):
+					rr.call(-2 + i, 1, -6 + j, 1, un["shirtB"])
 	rr.call(-2, 7, -3, 1, Pittore.shade(un["shirt"], -0.22))
 	rr.call(5, 5, -7, 5, skin)
 	rr.call(5, 5, -8, 2, Pittore.shade(skin, -0.16) if int(lk.get("style", 0)) == 4 else lk["hair"])
@@ -759,8 +808,10 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 			a_ph_corrente = ac["ph"]
 			exv = ac["ex"]
 			chiave = _chiave_cel(C, x, an, int(look_of(q).get("style", 0)))
+			if _passo_oro(q) != 0:
+				chiave = "%s|oro%d" % [str(chiave), _passo_oro(q)]
 		elif not dva:
-			chiave = _chiave_puppet(x, fp, pp, a["ph"], run, arm, view, brk, kind, ca, lungo, pow_v, land, int(look_of(q).get("style", 0))) | (int(ghost) << 43) | (q.t << 44) | (an << 45) | (en << 50)
+			chiave = _chiave_puppet(x, fp, pp, a["ph"], run, arm, view, brk, kind, ca, lungo, pow_v, land, int(look_of(q).get("style", 0))) | (int(ghost) << 43) | (q.t << 44) | (an << 45) | (en << 50) | (_passo_oro(q) << 58)
 		var nodo: NodoOmino = _nodo(q)
 		if C == null:
 			a_ph_corrente = a["ph"]

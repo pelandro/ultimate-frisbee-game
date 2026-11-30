@@ -5,36 +5,6 @@ extends Collaudo
 const TOLLERANZA: int = 3   # per canale: le trasparenze si arrotondano in modo diverso
 
 
-## Una tela finta che disegna i rettangoli del Pittore in un'immagine, mescolando le trasparenze come il canvas.
-class Tela:
-	extends RefCounted
-	var w: int
-	var h: int
-	var px: PackedByteArray
-
-	func _init(larghezza: int, altezza: int) -> void:
-		w = larghezza
-		h = altezza
-		px = PackedByteArray()
-		px.resize(w * h * 3)
-
-	func draw_rect(r: Rect2, c: Color, _pieno: bool = true, _spessore: float = -1.0, _aa: bool = false) -> void:
-		var x0: int = maxi(0, int(round(r.position.x)))
-		var y0: int = maxi(0, int(round(r.position.y)))
-		var x1: int = mini(w, int(round(r.position.x + r.size.x)))
-		var y1: int = mini(h, int(round(r.position.y + r.size.y)))
-		var a: float = c.a
-		var rgb: Array = [c.r * 255.0, c.g * 255.0, c.b * 255.0]
-		for y in range(y0, y1):
-			for x in range(x0, x1):
-				var i: int = (y * w + x) * 3
-				for k in 3:
-					px[i + k] = int(round(rgb[k] * a + px[i + k] * (1.0 - a))) if a < 1.0 else int(round(rgb[k]))
-
-	func draw_string(_f: Variant, _p: Vector2, _t: String, _al: int = 0, _w: float = -1, _d: int = 16, _c: Color = Color.WHITE) -> void:
-		pass
-
-
 func area() -> String:
 	return "app"
 
@@ -64,7 +34,7 @@ func test_fotogrammi() -> void:
 			suo.convert(Image.FORMAT_RGB8)
 			var atteso: PackedByteArray = suo.get_data()
 			var w: int = int(f["w"])
-			var tela: Tela = Tela.new(w, ScenaCoppa.ALTO)
+			var tela: TelaImmagine = TelaImmagine.new(w, ScenaCoppa.ALTO)
 			var scena: ScenaCoppa = ScenaCoppa.new(_dati(s["dati"]), null)
 			scena.p.tela = tela
 			scena.disegna(w, float(f["t"]))

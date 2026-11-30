@@ -3,7 +3,7 @@ extends RefCounted
 ## L'amministratore di Real player (PWA: 04-ut-online.js, uoa* e adm*): chi conosce il codice (`ut/adminKey`, scritto a mano dalla console di Firebase, mai nel codice o nel repository) lo inserisce una volta per
 ## dispositivo e vede le statistiche d'uso e «nuova stagione». Il codice viaggia insieme a un'ora del server (`ut/ctl`): le regole controllano entrambi, cosi' una vecchia scrittura non basta.
 ## Chiudere la stagione scrive `ut/meta` = {s: stagione nuova «AAAA-MM.NN», p: quella chiusa, at}: tutti la leggono e, al primo accesso, ripartono con 200 punti in meno come a inizio mese.
-## Non ci sono premi qui: dipendono dai Riconoscimenti e dalla divisa Oro Nero (da portare con la carriera completa).
+## Assegna anche i premi (PWA: 35-premi.js): l'elenco di chi ha un profilo online, con Sostenitore e Prima settimana da accendere e spegnere (`ut/gifts`).
 
 const CHIAVE: String = "ut_admin"
 const VERSIONE: int = 1
@@ -94,3 +94,65 @@ func statistiche() -> Dictionary:
 		disp[d] = [int(dati[d].get("dauto", 0)) + int(dati[d].get("dmanual", 0)) + int(dati[d].get("dsalta", 0)), int(dati[d].get("apre", 0))]
 	return {"ok": true, "totale": n.call(tot["dati"]), "giorno": n.call(giorno["dati"]), "ora": n.call(quarto["dati"]), "per_modalita": per_modalita, "dispositivi": disp,
 			"difesa": [g.call("dauto"), g.call("dmanual"), g.call("dsalta")], "oggi": ClassificaUt.uto_day(ora)}
+
+
+# ---------------------------------------------------------------- premi
+
+## PWA: admGifts(). L'elenco dei premi gia' dati lo legge solo l'amministratore: il suo profilo si registra (`ut/admins`) con il codice. {ok, premi, msg}
+func premi_dati() -> Dictionary:
+	var id: String = str(online.p.get("id", ""))
+	var e: Dictionary = await online.scrivi_db("PATCH", "ut", {"admins/" + id: true, "ctl": ctl(codice())})
+	if e["ok"]:
+		e = await online.fb.chiama("GET", "ut/gifts", null, "auth=" + str((await online.fb.token(str(online.p.get("rt", ""))))["token"]).uri_encode())
+	if not e["ok"]:
+		return {"ok": false, "msg": "Premi non ancora attivi: vanno pubblicate le regole nuove del database." if Firebase.negato(e) else Firebase.messaggio_errore(e, "Sfide online")}
+	return {"ok": true, "premi": e["dati"] if e["dati"] is Dictionary else {}}
+
+
+## PWA: admLoad(). Una volta tutti i profili (delle due modalita'), con i premi gia' dati. {ok, giocatori: [{id, n, p}] in ordine di nome, premi, msg}
+func giocatori() -> Dictionary:
+	var g: Dictionary = await premi_dati()
+	if not g["ok"]:
+		return g
+	var a: Dictionary = await online.leggi_db("ut/players")
+	if not a["ok"]:
+		return {"ok": false, "msg": Firebase.messaggio_errore(a, "Sfide online")}
+	var b: Dictionary = await online.leggi_db("uh/players")
+	var visti: Dictionary = {}
+	for r in (UtOnline.righe(b["dati"]) if b["ok"] else []) + UtOnline.righe(a["dati"]):
+		visti[r["id"]] = r
+	for id in g["premi"]:
+		if not visti.has(id):   # un premio dato a un profilo che non c'e' piu' si deve poter togliere
+			visti[id] = {"id": id, "n": "—", "p": 0}
+	var tutti: Array = Js.ordina_stabile(visti.values(), func(x: Dictionary, y: Dictionary) -> float: return float(str(x["n"]).naturalnocasecmp_to(str(y["n"]))))
+	return {"ok": true, "giocatori": tutti, "premi": g["premi"]}
+
+
+## PWA: admSave(list,change). Scrive i premi di uno o piu' giocatori in un colpo solo (null = nessun premio): `cambia` riceve {d, w} e li modifica.
+## Aggiorna anche `premi`. Se tra loro c'e' il proprio profilo, il valore scritto torna in `mio` (chi chiama lo applica a questo dispositivo). {ok, msg, mio?}
+func salva_premi(elenco: Array, premi: Dictionary, cambia: Callable) -> Dictionary:
+	var su: Dictionary = {}
+	var valori: Dictionary = {}
+	for p in elenco:
+		var g: Dictionary = {"d": false, "w": false}
+		g.merge(premi.get(p["id"], {}), true)
+		cambia.call(g)
+		var d: bool = Js.vero(g.get("d"))
+		var w: bool = Js.vero(g.get("w"))
+		var v: Variant = {"k": d, "d": d, "w": w, "at": {".sv": "timestamp"}} if (d or w) else null   # l'ora la mette il server
+		valori[p["id"]] = v
+		su["gifts/" + str(p["id"])] = v
+	su["ctl"] = ctl(codice())
+	var e: Dictionary = await online.scrivi_db("PATCH", "ut", su)
+	if not e["ok"]:
+		return {"ok": false, "msg": "Non autorizzato: controlla il codice e le regole del database." if Firebase.negato(e) else Firebase.messaggio_errore(e, "Sfide online")}
+	var out: Dictionary = {"ok": true}
+	for id in valori:
+		if valori[id] != null:
+			premi[id] = valori[id]
+		else:
+			premi.erase(id)
+		if id == str(online.p.get("id", "")):
+			out["mio"] = valori[id]
+	out["msg"] = "Salvato: lo riceveranno alla prossima apertura del gioco." if elenco.size() > 1 else "Salvato: lo riceverà alla prossima apertura del gioco."
+	return out

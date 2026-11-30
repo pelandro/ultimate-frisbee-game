@@ -25,6 +25,7 @@ const EQ_KIT_COL: Array = ["#2f7bff", "#e8383d", "#ff8a1f", "#2fbf5a", "#9be22d"
 const EQ_KIT_HOT: Array = ["#e8383d", "#ff8a1f"]   # con la maglia rossa o arancione l'avversaria, di solito in rosso, si cambia
 const EQ_KIT_PAT: Array = [["uni", "Tinta unita"], ["str", "Strisce"], ["rig", "Righe"], ["fas", "Fascia"], ["dia", "Diagonale"], ["met", "Metà"]]
 const EQ_KIT0: Dictionary = {"s": "#2f7bff", "p": "#f2f5fa", "c": "#2f7bff", "b": "#f2f5fa", "m": "uni"}
+const EQ_KIT_ORO: Dictionary = {"s": "#282331", "p": "#282331", "c": "#ffcb3d", "b": "#ffcb3d", "m": "oro"}   # la divisa Oro Nero sul manichino (KIT_ORO in campo)
 
 
 ## PWA: eqCode(q,n). Il numero di un pacchetto equipaggiamento: qualita' + 10 x accessori + 300.

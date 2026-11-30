@@ -11,6 +11,11 @@ var kit: Dictionary = EquipaggiamentoUt.EQ_KIT0.duplicate():
 	set(v):
 		kit = v
 		queue_redraw()
+## La divisa Oro Nero dei premi, sopra quella scelta.
+var oro: bool = false:
+	set(v):
+		oro = v
+		queue_redraw()
 var on: Dictionary = {}:
 	set(v):
 		on = v
@@ -38,8 +43,14 @@ func _draw() -> void:
 	var glove: Variant = f.call("glove")
 	var band: Variant = f.call("band")
 	var drink: Variant = f.call("drink")
-	var C: Dictionary = {"b": Color("#2b2f3a"), "B": Color("#3d4352"), "b2": Color("#22252e"), "s": Color(kit["s"]), "s2": _ombra(kit["s"], -0.22), "t": Color(kit["b"]), "t2": _ombra(kit["b"], -0.22),
-			"p": Color(kit["p"]), "p2": _ombra(kit["p"], -0.22), "c": Color(kit["c"]), "c2": _ombra(kit["c"], -0.22), "f": Color("#1a1d25"), "w": Color("#f4f6fb")}
+	var veste: Dictionary = EquipaggiamentoUt.EQ_KIT_ORO if oro else kit
+	var C: Dictionary = {"b": Color("#2b2f3a"), "B": Color("#3d4352"), "b2": Color("#22252e"), "s": Color(veste["s"]), "s2": _ombra(veste["s"], -0.22), "t": Color(veste["b"]), "t2": _ombra(veste["b"], -0.22),
+			"p": Color(veste["p"]), "p2": _ombra(veste["p"], -0.22), "c": Color(veste["c"]), "c2": _ombra(veste["c"], -0.22), "f": Color("#1a1d25"), "w": Color("#f4f6fb")}
+	if str(veste["m"]) == "oro":
+		C["f"] = Color(str(Stadio.KIT_ORO["shoe"]))
+		C["f2"] = _ombra(str(Stadio.KIT_ORO["shoe"]), -0.3)
+		C["m"] = Color(str(Stadio.KIT_ORO["man"]))
+		C["m2"] = _ombra(str(Stadio.KIT_ORO["man"]), -0.25)
 	if boot != null:
 		C["f"] = Color(boot)
 		C["f2"] = _ombra(boot, -0.3)
@@ -79,12 +90,19 @@ func _draw() -> void:
 	R.call(22, 20, 3, 9, "b")
 	R.call(24, 20, 1, 9, "b2")
 	R.call(9, 20, 1, 9, "b2")   # braccia
-	if str(kit["m"]) != "uni":
+	if str(veste["m"]) != "uni":
 		for y in range(15, 28):
 			for x in range(10, 22):
 				if g[y][x] == "s" or g[y][x] == "s2":
-					if EquipaggiamentoUt.eq_pat_hit(str(kit["m"]), (float(x) - 9.5) / 12.0, (float(y) - 14.5) / 13.0):
+					if EquipaggiamentoUt.eq_pat_hit(str(veste["m"]), (float(x) - 9.5) / 12.0, (float(y) - 14.5) / 13.0):
 						g[y][x] = "t" if g[y][x] == "s" else "t2"   # motivo della maglia
+	if str(veste["m"]) == "oro":   # maniche e filetto dorati
+		R.call(7, 16, 3, 4, "m")
+		R.call(8, 15, 2, 1, "m")
+		R.call(22, 16, 3, 4, "m2")
+		R.call(22, 15, 2, 1, "m2")
+		R.call(10, 28, 1, 6, "m")
+		R.call(21, 28, 1, 6, "m2")
 	if band != null:
 		R.call(7, 21, 3, 2, "a")
 	R.call(7, 29, 3, 3, "g" if glove != null else "b")

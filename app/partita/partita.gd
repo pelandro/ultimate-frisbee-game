@@ -76,6 +76,7 @@ func _crea_partita() -> void:
 		g.opt["wind"] = bool(imp.ottieni("meteo"))
 		g.opt["def"] = int(imp.ottieni("difesa"))
 	Stadio.kit_ut = {}   # la divisa scelta vale solo nelle partite di Ultimate Team
+	Stadio.kit_premi = {} if misura else PremiApp.divisa_campo()   # la divisa Oro Nero dei sostenitori vale in tutte le modalita'
 	if not allenamento_cfg.is_empty() and not misura:
 		alle = Allenamento.new()
 		alle.avvia(sim, str(allenamento_cfg["genere"]), int(allenamento_cfg.get("lezione", 0)))
@@ -592,6 +593,7 @@ func _notification(what: int) -> void:
 
 func _exit_tree() -> void:
 	Stadio.kit_ut = {}
+	Stadio.kit_premi = {}
 	_ferma_primi()
 	if online:
 		UtApp.online.on = false   # uscire prima della fine: il risultato non c'e', alla prossima apertura la partita conta come persa (UtOnline.regola_partita_lasciata)

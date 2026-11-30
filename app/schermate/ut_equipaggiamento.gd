@@ -40,6 +40,8 @@ func _mostra() -> void:
 	var man: ManichinoUt = ManichinoUt.new()
 	man.kit = e["kit"]
 	man.on = e["on"]
+	var premi: Dictionary = PremiApp.stato()
+	man.oro = Premi.indossa_divisa(premi)
 	man.custom_minimum_size = Vector2(140, 240)
 	riga.add_child(man)
 	var col: VBoxContainer = VBoxContainer.new()
@@ -97,6 +99,16 @@ func _mostra() -> void:
 		col.add_child(off)
 	# la divisa
 	col.add_child(TemaPixel.etichetta("Divisa", 18, TemaPixel.ACCENT))
+	if Js.vero(premi.get("k")):   # PWA: premiEqRow: chi ha la divisa la toglie o la rimette anche da qui
+		var addosso: bool = man.oro
+		col.add_child(TemaPixel.etichetta("Divisa Oro Nero", 14, TemaPixel.MUTE))
+		var oro: Button = TemaPixel.pulsante("Indossata" if addosso else "Indossa", "acceso" if addosso else "sec")
+		oro.name = "indossa_oro"
+		oro.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		oro.pressed.connect(func() -> void:
+			PremiApp.vesti(not addosso)
+			_mostra())
+		col.add_child(oro)
 	col.add_child(_riga_colori(e, "s", "Maglia"))
 	if str(e["kit"]["m"]) != "uni":
 		col.add_child(_riga_colori(e, "b", "Secondo colore della maglia"))
@@ -106,6 +118,7 @@ func _mostra() -> void:
 		var bm: Button = TemaPixel.pulsante(str(m[1]), "acceso" if e["kit"]["m"] == m[0] else "sec")
 		bm.add_theme_font_size_override("font_size", 14)
 		bm.pressed.connect(func() -> void:
+			PremiApp.vesti(false)   # scegli colori o motivo: la Oro Nero si toglie, cosi' li vedi
 			e["kit"]["m"] = m[0]
 			_msg = ""
 			UtApp.salva()
@@ -142,6 +155,7 @@ func _riga_colori(e: Dictionary, z: String, nome: String) -> Control:
 		for s in ["normal", "hover", "pressed", "focus"]:
 			b.add_theme_stylebox_override(s, sb)
 		b.pressed.connect(func() -> void:
+			PremiApp.vesti(false)
 			e["kit"][z] = c
 			_msg = ""
 			UtApp.salva()

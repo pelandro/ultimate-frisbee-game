@@ -119,7 +119,7 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 func _aggiorna_look() -> void:
 	var g: StatoPartita = sim.g
 	var uk: Dictionary = Stadio.kit_ut
-	var k: String = "%s|%s|%s|%s|%s" % [str(g.my_name), str(g.opp_name), str(g.vn), int(g.wx), (str(uk["shirt"]) + str(uk["shorts"]) + str(uk["socks"]) + str(uk["shirtB"]) + str(uk["pat"])) if not uk.is_empty() else ""]
+	var k: String = "%s|%s|%s|%s|%s|%s" % [str(g.my_name), str(g.opp_name), str(g.vn), int(g.wx), (str(uk["shirt"]) + str(uk["shorts"]) + str(uk["socks"]) + str(uk["shirtB"]) + str(uk["pat"])) if not uk.is_empty() else "", not Stadio.kit_premi.is_empty()]
 	if k != _chiave_look:
 		_chiave_look = k
 		look = Stadio.match_look(g)
@@ -218,6 +218,9 @@ func _prepara_stacco() -> void:
 	_stacco.g = g
 	_stacco.pal = look["pal"]
 	_stacco.kits = [(look["uni"][0] as Dictionary).duplicate(), (look["uni"][1] as Dictionary).duplicate()]
+	for t in 2:   # divisa Oro Nero: il riflesso che scorre (la fase entra nella chiave delle immagini gia' calcolate)
+		if Js.vero((_stacco.kits[t] as Dictionary).get("oro")):
+			_stacco.kits[t]["lp"] = DisegnoOmini.oro_lampo(float(g.tick) * 0.8, t * 0.9)
 
 
 ## Disegna la scena laterale sul suo strato (dentro _draw()).

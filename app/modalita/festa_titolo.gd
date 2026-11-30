@@ -3,11 +3,12 @@ extends RefCounted
 ## Prepara la festa del titolo dalla carriera: chi alza la coppa, chi sta dietro, divisa, bandiera, scritte. PWA: openCupScene (50-schermate/32-alza-coppa.js).
 
 
-## La divisa di sempre del club (PWA: matchLook; la divisa Oro dei premi arriva con i riconoscimenti).
+## La divisa di sempre del club (PWA: matchLook), o la Oro Nero di chi la indossa.
 static func _divisa(team: String) -> Dictionary:
 	var kits: Array = Dati.tabella("grafica")["kits"]
 	var kit: Dictionary = Stadio.KIT_RESET.duplicate()
-	kit.merge(kits[0][Js.hash_str("kit|" + team) % (kits[0] as Array).size()], true)
+	var premio: Dictionary = PremiApp.divisa_campo()
+	kit.merge(premio if not premio.is_empty() else kits[0][Js.hash_str("kit|" + team) % (kits[0] as Array).size()], true)
 	return kit
 
 

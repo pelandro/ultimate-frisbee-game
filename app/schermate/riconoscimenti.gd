@@ -8,6 +8,7 @@ const LATO: int = 50   # il badge a schermo
 var scheda: String = "IT"
 var scelto: String = ""
 var registro: Dictionary = {}
+var premi: Dictionary = {}
 var _sotto: Label
 var _linguette: HFlowContainer
 var _griglia: HBoxContainer
@@ -17,6 +18,7 @@ var _info: Label
 func _ready() -> void:
 	costruisci("Riconoscimenti")
 	registro = RegistroRiconoscimenti.carica()
+	premi = PremiApp.stato()
 	var lk: Variant = CarrieraApp.sv.d.get("lk") if CarrieraApp.attiva() else null
 	scheda = str(lk) if Riconoscimenti.campionati().any(func(l: Dictionary) -> bool: return l["k"] == lk) else "IT"
 	_sotto = TemaPixel.etichetta("", 15, TemaPixel.MUTE)
@@ -42,6 +44,15 @@ func _ready() -> void:
 	_info.custom_minimum_size = Vector2(0, 40)
 	corpo.add_child(_info)
 	mostra()
+	_leggi_premi()
+
+
+## PWA: ricOpen, premiSync(): se dal database arriva qualcosa di nuovo la schermata si ridisegna.
+func _leggi_premi() -> void:
+	if await PremiApp.sincronizza() and is_inside_tree():
+		registro = RegistroRiconoscimenti.carica()
+		premi = PremiApp.stato()
+		mostra()
 
 
 ## PWA: ricClose. Quelli nuovi smettono di brillare quando li hai visti.
@@ -49,6 +60,7 @@ func _exit_tree() -> void:
 	var r: Dictionary = RegistroRiconoscimenti.carica()
 	if Riconoscimenti.segna_visti(r):
 		RegistroRiconoscimenti.salva(r)
+	PremiApp.visti()
 
 
 func _voci_linguette() -> Array:
@@ -57,12 +69,12 @@ func _voci_linguette() -> Array:
 
 ## Quanti badge ci sono in una linguetta.
 func _contati(l: Dictionary) -> int:
+	if l["k"] == "AL":
+		return Premi.quanti(premi)
 	var n: int = 0
 	for c in l["comps"]:
 		if l["k"] == "UT":
 			n += int((registro.get(c["k"], {}) as Dictionary).get("n", 0))
-		elif l["k"] == "AL":
-			n += 1 if registro.has(c["k"]) else 0
 		else:
 			n += Riconoscimenti.DIFFICOLTA.filter(func(d: String) -> bool: return registro.has(c["k"] + ":" + d)).size()
 	return n
@@ -184,19 +196,63 @@ func _mostra_ut() -> void:
 	_info.text = "%s\n%s" % [c["name"], testo]
 
 
+## PWA: premiRender(). La divisa Oro Nero col manichino, lo Stadio d'Oro, i due badge e il codice da comunicare.
 func _mostra_altro() -> void:
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 8)
+	var man: ManichinoUt = ManichinoUt.new()
+	man.oro = true
+	man.custom_minimum_size = Vector2(84, 148)
+	man.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	if not Js.vero(premi.get("k")):
+		man.modulate = Color(0.45, 0.45, 0.45)
+	riga.add_child(man)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	col.add_child(TemaPixel.etichetta("Divisa Oro Nero", 17, TemaPixel.ACCENT))
+	if Js.vero(premi.get("k")):
+		var addosso: bool = Premi.indossa_divisa(premi)
+		col.add_child(_interruttore("indossa_oro", "Indossata" if addosso else "Indossa", addosso, func() -> void: PremiApp.vesti(not addosso)))
+	else:
+		col.add_child(TemaPixel.etichetta("Per i sostenitori", 14, TemaPixel.MUTE))
+	col.add_child(TemaPixel.etichetta("Stadio d'Oro", 17, TemaPixel.ACCENT))
+	if Js.vero(premi.get("d")):
+		var acceso: bool = Premi.stadio_acceso(premi)
+		col.add_child(_interruttore("stadio_oro", "Acceso" if acceso else "Spento", acceso, func() -> void: PremiApp.accendi_stadio(not acceso)))
+	else:
+		col.add_child(TemaPixel.etichetta("Per i sostenitori", 14, TemaPixel.MUTE))
+	col.add_child(TemaPixel.etichetta("In carriera, al posto del campo di livello 6", 13, TemaPixel.MUTE))
+	riga.add_child(col)
+	_griglia.add_child(riga)
 	for c in Riconoscimenti.altro()["comps"]:
 		var v: VBoxContainer = VBoxContainer.new()
 		v.add_child(_badge(c["k"], c["k"], "", str(c["name"]) + ("" if registro.has(c["k"]) else " (da ottenere)"), 80))
-		var t: Label = TemaPixel.etichetta(str(c["name"]), 15, TemaPixel.MUTE)
+		var t: Label = TemaPixel.etichetta(str(c["short"]), 15, TemaPixel.MUTE)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(t)
 		_griglia.add_child(v)
 	var c: Dictionary = Riconoscimenti.def(scelto)
-	if c.is_empty():
-		_info.text = "Per riceverli scegli il tuo nome in Ultimate Team › Sfide online e completa la squadra."
+	var testo: String = "La divisa vale in tutte le modalità: la indossa la tua squadra."
+	if not c.is_empty():
+		testo = "%s · %s" % [c["name"], "Ottenuto" if registro.has(scelto) else str(c["txt"]) + "."]
+	var p: Dictionary = UtApp.online.profilo_per_premi()
+	if p.is_empty():
+		testo += "\nPer riceverli scegli il tuo nome in Ultimate Team › Sfide online e completa la squadra: qui comparirà il tuo codice."
 	else:
-		_info.text = "%s\n%s" % [c["name"], "Ottenuto" if registro.has(scelto) else str(c["txt"]) + "."]
+		testo += "\nIl tuo codice %s\nComunicalo a chi gestisce il gioco per ricevere i premi." % Premi.codice(str(p["id"]))
+	_info.text = testo
+
+
+func _interruttore(nome: String, testo: String, acceso: bool, azione: Callable) -> Button:
+	var b: Button = TemaPixel.pulsante(testo, "acceso" if acceso else "sec")
+	b.name = nome
+	b.add_theme_font_size_override("font_size", 15)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b.pressed.connect(func() -> void:
+		azione.call()
+		premi = PremiApp.stato()
+		mostra())
+	return b
 
 
 ## Un badge toccabile: il disegno a pixel, il bordo se e' scelto, il lampeggio se e' nuovo.

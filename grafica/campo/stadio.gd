@@ -14,6 +14,11 @@ const KIT_AWAY: Dictionary = {"shirt": "#f2f5fa", "shorts": "#1f2740", "socks": 
 ## PWA: utKitNow(). La divisa scelta in Ultimate Team (Equipaggiamento), o {} fuori da Ultimate Team: {shirt, shorts, socks, shirtB, pat, hot}. La imposta l'app prima della partita.
 static var kit_ut: Dictionary = {}
 const KIT_RESET: Dictionary = {"pat": "", "shirtB": "", "shoe": "#18202e", "man": "", "trim": "", "oro": false, "ez": ""}
+## La divisa Oro Nero di chi sostiene il gioco: maniche e fascia (man), filetto dei pantaloncini (trim), riflesso e scintille (oro), colore delle mete (ez).
+const KIT_ORO: Dictionary = {"shirt": "#282331", "shorts": "#282331", "socks": "#ffcb3d", "shoe": "#ffe27a", "shirtB": "#ffcb3d", "pat": "oro", "man": "#ffcb3d", "trim": "#ffcb3d", "oro": true, "ez": "#9c7a1e"}
+
+## PWA: premiKit(). KIT_ORO se chi gioca la indossa, o {}. La imposta l'app prima della partita.
+static var kit_premi: Dictionary = {}
 const WEAR_LV: Array = [1.0, 1.0, 1.0, 0.85, 0.05, 0.0]
 const TERRE: Array = [["#b4966a", "#c8ad80"], ["#a9825c", "#bf9a72"], ["#9d8b6c", "#b3a183"]]
 
@@ -192,15 +197,16 @@ static func ez_color(g: StatoPartita, uni: Array, pal: Dictionary, t: int) -> St
 	return Pittore.c_mix(z, "#eef3f8", 0.22) if wx == 2 else (Pittore.c_shade(z, -0.14) if wx == 1 else z)
 
 
-## PWA: matchLook(). Divise del giorno (dai nomi delle squadre) e tavolozza dello stadio: {pal, uni}. Ultimate Team e la divisa Oro: tappe M10-M11.
+## PWA: matchLook(). Divise del giorno (dai nomi delle squadre) e tavolozza dello stadio: {pal, uni}. La divisa Oro Nero vale in ogni partita, anche al posto di quella di Ultimate Team.
 static func match_look(g: StatoPartita) -> Dictionary:
 	var on: bool = g.in_match
 	var kits: Array = _tab()["kits"]
 	var uni: Array = [UNI_BASE[0].duplicate(), UNI_BASE[1].duplicate()]
 	var uk: Dictionary = kit_ut if on else {}   # in Ultimate Team la divisa la scegli tu, anche a motivi (pat, shirtB)
 	uni[0].merge(KIT_RESET, true)
-	uni[0].merge(uk if not uk.is_empty() else kits[0][Js.hash_str("kit|" + str(g.my_name)) % kits[0].size() if (on and Js.vero(g.my_name)) else 0], true)
-	uni[1].merge(KIT_AWAY if (not uk.is_empty() and Js.vero(uk.get("hot"))) else kits[1][Js.hash_str("kit|" + str(g.opp_name)) % kits[1].size() if (on and Js.vero(g.opp_name)) else 0], true)
+	var pk: Dictionary = kit_premi if on else {}
+	uni[0].merge(pk if not pk.is_empty() else uk if not uk.is_empty() else kits[0][Js.hash_str("kit|" + str(g.my_name)) % kits[0].size() if (on and Js.vero(g.my_name)) else 0], true)
+	uni[1].merge(KIT_AWAY if (pk.is_empty() and not uk.is_empty() and Js.vero(uk.get("hot"))) else kits[1][Js.hash_str("kit|" + str(g.opp_name)) % kits[1].size() if (on and Js.vero(g.opp_name)) else 0], true)
 	var pal: Dictionary = PAL_BASE.duplicate()
 	pal.merge(venue_pal(g), true)
 	pal["blueZ"] = ez_color(g, uni, pal, 0)
