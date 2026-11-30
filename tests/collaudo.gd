@@ -41,6 +41,14 @@ func vicino(nome: String, atteso: float, ottenuto: float, tolleranza: float = 1e
 	ok(nome, giusto, valore, nota)
 
 
+## Per le prove di partita che non riguardano i Primi passi: il giocatore li ha gia' fatti (il file e' di prova, non quello vero).
+func primi_passi_gia_fatti() -> void:
+	PrimiPassi.percorso = "user://prova_senza_primi.json"
+	PrimiPassi.fatti = []
+	PrimiPassi.spento = true
+	PrimiPassi.salva()
+
+
 func fallite() -> int:
 	var n: int = 0
 	for r in risultati:

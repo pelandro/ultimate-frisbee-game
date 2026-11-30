@@ -142,6 +142,10 @@ func _guidata(dove: VBoxContainer) -> void:
 	var v: VBoxContainer = _scheda(dove, "Partita guidata", "Affronta un’avversaria di forza simile. I Primi passi ti indicano cosa provare mentre giochi.")
 	var b: Button = TemaPixel.pulsante("Prepara la partita guidata", "sec")
 	b.pressed.connect(func() -> void:
+		PrimiPassi.azzera()   # la partita guidata rifa' i Primi passi (PWA: ppReset e Suggerimenti accesi)
+		var imp: Node = get_node_or_null("/root/Impostazioni")
+		if imp != null:
+			imp.imposta("suggerimenti", true)
 		PartitaApp.veloce = {}
 		get_tree().change_scene_to_file("res://app/schermate/partita_veloce.tscn"))
 	v.add_child(b)

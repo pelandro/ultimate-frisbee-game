@@ -256,6 +256,7 @@ func test_schermata_real_player() -> void:
 
 ## Superpoteri: i tuoi eroi sono le carte date ai titolari, quelli avversari arrivano con la squadra scaricata (qui il computer, senza altri giocatori); il motore parte con i poteri accesi.
 func test_partita_superpoteri() -> void:
+	primi_passi_gia_fatti()
 	ArchivioUt.cartella = "user://prova_online_ut/"
 	_pulisci(["user://prova_online_h/"])
 	var db: DbFinto = DbFinto.new()

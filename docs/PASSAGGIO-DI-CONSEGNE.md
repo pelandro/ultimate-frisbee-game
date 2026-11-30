@@ -33,7 +33,7 @@ Documento per chi riprende il lavoro (un'altra sessione di Claude Code, un altro
 ## 4. Cosa manca (in ordine di priorità suggerito)
 
 **A. Carriera / interfaccia (M8–M6)**
-1. **Primi passi / Tutorial / Guida** (`legacy-pwa/src/30-js/50-schermate/14-primi-passi.js`, `20-tutorial-contenuti.js`, `21-tutorial.js`, `05-…guida…`, `07-guida.html`): idea: esportare i testi dalla PWA in `dati/json/` (come `tools/dati/esporta-dati-pwa.js`) e farne schermate di lettura; i «Primi passi» sono un tutorial interattivo dentro la prima partita (16 passi con rilevamento degli eventi).
+1. ~~Primi passi / Tutorial / Guida~~ **fatto il 30/11/2026** (`app/modalita/primi_passi.gd`, `app/schermate/tutorial`, `guida`; testi in `dati/json/manuale.json`; prova `tests/integrazione/test_primi_passi.gd`). Restano: le tre figure delle serie, i collegamenti alla Guida dalle schermate di carriera, la revisione dei testi pensati per il web (`docs/DIFFERENZE-NOTE.md`) e la prova su telefono.
 2. **Conferenza stampa e consigli a fumetto** (`10-conferenza-stampa.js`, `09-consigli-fumetti.js`; il contesto `pressCtxOf` è nella chiusura partita).
 3. **Festa del titolo / «alza la coppa»** (`32-alza-coppa.js`, 494 righe) e `31-celebrazioni.js`; canzoncina della festa.
 4. **Riconoscimenti (badge) e premi Oro Nero / Sostenitore** (`34-riconoscimenti.js`, `35-premi.js`, `33-stadio-oro.js`): il gancio `UtOnline.dai_badge` è pronto ma non collegato; la divisa Oro e lo Stadio d'Oro non sono portati.
@@ -61,7 +61,7 @@ Documento per chi riprende il lavoro (un'altra sessione di Claude Code, un altro
 - Test che usano `change_scene_to_file` dentro l'albero dei test creano una seconda scena sopra la propria: nelle anteprime/test impostare lo stato a mano invece di premere il pulsante.
 - `get_combined_minimum_size()` della radice è (0,0) se i figli sono ancorati: nel test di impaginazione si misurano i figli.
 - `Pittore.shade` restituisce testo «rgb(r,g,b)»: leggerlo con `Pittore.colore`.
-- I riferimenti di parità sono grandi (fino a 3–4 MB): normale. `DATI_V` è 8 (ritratti).
+- I riferimenti di parità sono grandi (fino a 3–4 MB): normale. `DATI_V` è 9 (testi di guida e tutorial).
 - La suite completa richiede diversi minuti: lanciarla in primo piano con timeout alto o in background.
 - Il repository usa il **merge** (mai rebase/force-push); `gh pr` non funziona nelle sessioni cloud (usare `node tools/pr.js`, ma qui non si apre nessuna PR senza richiesta esplicita).
 

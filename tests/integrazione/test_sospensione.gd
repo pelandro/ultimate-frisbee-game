@@ -26,6 +26,7 @@ func _premi(radice: Node, esatto: String) -> bool:
 
 
 func test_sospendi_e_riprendi() -> void:
+	primi_passi_gia_fatti()
 	ArchivioCarriera.cartella = "user://prova_sospensione/"
 	for s in range(1, ArchivioCarriera.SLOT + 1):
 		ArchivioCarriera.elimina(s)

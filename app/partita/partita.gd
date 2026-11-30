@@ -34,6 +34,11 @@ var contenitore: SubViewportContainer
 var _pxs: int = 2
 var hud: HudPartita
 var pannelli: PannelliPartita
+## I Primi passi (solo nelle partite giocate): la logica e il suo riquadro.
+var primi: PrimiPassi
+var pannello_primi: PannelloPrimi
+var _spazio_primi: float = 0.0
+var _imp: Node = null
 var _mis: Dictionary = {}
 var _hud_us: int = 0
 var audio: ServizioAudio = null
@@ -55,6 +60,7 @@ var _fine_riprova: Button
 func _ready() -> void:
 	_crea_partita()
 	_crea_vista()
+	_crea_primi()
 	get_viewport().size_changed.connect(_ridimensiona)
 	_ridimensiona()
 	cam.snap = true
@@ -159,12 +165,16 @@ func _crea_interfaccia() -> void:
 	pannelli.ses = sessione
 	add_child(pannelli)
 	hud.pausa_chiesta.connect(pannelli.apri_pausa)
-	hud.schemi_chiesti.connect(func() -> void: pannelli.apri_schemi(false))
+	hud.schemi_chiesti.connect(func() -> void:
+		if primi != null and primi.attivo():
+			primi.evento("schemi")
+		pannelli.apri_schemi(false))
 	hud.cambi_chiesti.connect(func() -> void: pannelli.apri_cambi(false))
 	hud.timeout_chiesto.connect(pannelli.apri_timeout)
 	pannelli.esci_dalla_partita.connect(_abbandona)
 	pannelli.puo_sospendere = carriera
 	pannelli.sospendi_chiesto.connect(_sospendi)
+	pannelli.guida_chiesta.connect(_apri_guida)
 	sim.ganci.half = pannelli.apri_intervallo
 	sessione.a_over = func() -> void:
 		if carriera and not _carriera_registrata:   # PWA: recordFinishedMatch: crescita, statistiche e risultato entrano nella carriera, che si salva
@@ -281,10 +291,55 @@ func _crea_vista() -> void:
 	sim.ganci.floater = func(txt: String, x: float, y: float, c: String, f: String) -> void: vista.messaggi.add_floater(txt, x, y, vista.look.get("pal", {}).get(c, c), f)
 
 
+## I Primi passi partono nella prima partita giocata, se i Suggerimenti sono accesi (PWA: ppTick).
+func _crea_primi() -> void:
+	_imp = null if misura else get_node_or_null("/root/Impostazioni")
+	if _imp == null or alle != null:
+		return
+	PrimiPassi.carica()
+	primi = PrimiPassi.new(sessione)
+	pannello_primi = PannelloPrimi.new()
+	add_child(pannello_primi)
+	move_child(pannello_primi, pannelli.get_index())   # sopra l'HUD, sotto le finestre della partita
+	primi.pulisci = func() -> void:
+		gesti.azzera()
+		vista.messaggi.toasts.clear()
+		vista.messaggi.floaters.clear()
+		vista.messaggi.band = null
+		cam.snap = true
+	primi.cambiato.connect(_disegna_primi)
+	pannello_primi.azione_chiesta.connect(primi.azione)
+	pannello_primi.uscita_chiesta.connect(primi.chiudi.bind(true))
+	pannello_primi.spazio_cambiato.connect(func(h: float) -> void:
+		_spazio_primi = h
+		hud.offset_bottom = -h
+		_ridimensiona())
+	sim.ganci.tut_ev = primi.evento
+
+
+func _disegna_primi() -> void:
+	if primi.passo == null:
+		pannello_primi.nascondi()
+		return
+	var barra: bool = primi.fase == "play"
+	var s: Dictionary = primi.passo
+	pannello_primi.mostra("Primi passi · %d di %d" % [primi.numero(), TestiManuale.passi().size()], str(s["t"]), str(s["a"] if barra else s["x"]), primi.nota,
+		"Salta questo passo" if barra else ("Prova" if primi.ha_prova() else "Capito"), barra)
+
+
+## La Guida dalla pausa: sopra il campo, alla scheda di quello che stai facendo (PWA: paHelp).
+func _apri_guida() -> void:
+	SchermataGuida.apri_scheda = 2 if sessione.comandi.in_defense() else 1
+	var guida: SchermataGuida = SchermataGuida.new()
+	guida.sovrapposta = true
+	add_child(guida)
+
+
 ## PWA: resize(). Circa 224 pixel di gioco in altezza, ingrandimento intero. In Godot la finestra ha sempre un'altezza logica fissa (390,
 ## project.godot, «canvas_items»): l'ingrandimento si calcola su quella, la vista si ingrandisce con una scala intera senza sfumature.
 func _ridimensiona() -> void:
 	var sz: Vector2 = get_viewport_rect().size
+	sz.y -= _spazio_primi   # la barra dei Primi passi sta sotto il campo
 	var dim: Dictionary = SchermoPixel.calcola(int(sz.x), int(sz.y))
 	_pxs = dim["pxs"]
 	contenitore.stretch = false
@@ -302,6 +357,8 @@ func _process(delta: float) -> void:
 		return
 	var dt: float = minf(0.05, maxf(0.0, delta))
 	var t0: int = Time.get_ticks_usec()
+	if primi != null:
+		primi.fotogramma(not pannelli.aperto(), bool(_imp.ottieni("suggerimenti")))
 	sessione.fotogramma(dt, self)
 	if carriera and not _carriera_registrata:
 		Sospensione.controlla_punto(CarrieraApp.sv, sim)   # PWA: capturePointCheckpoint
@@ -362,14 +419,14 @@ func attesa_zoom() -> bool:
 # ---------------------------------------------------------------- tocchi (anche il mouse, per le prove sul computer)
 
 func _input(evento: InputEvent) -> void:
-	if sessione == null or pannelli.aperto():
+	if sessione == null or pannelli.aperto() or (primi != null and primi.spiega()):
 		return
 	if (evento is InputEventMouse) and evento.device == InputEvent.DEVICE_ID_EMULATION:
 		return   # il clic che Godot ricava da un tocco: il tocco e' gia' stato contato (altrimenti varrebbe come un secondo dito)
 	if evento is InputEventScreenTouch:
 		var t: InputEventScreenTouch = evento
 		if t.pressed:
-			if hud.copre(t.position):
+			if _su_un_pulsante(t.position):
 				return   # il tocco e' su un pulsante: lo gestisce lui
 			gesti.giu(t.index, t.position)
 		elif t.canceled:
@@ -382,13 +439,17 @@ func _input(evento: InputEvent) -> void:
 	elif evento is InputEventMouseButton and (evento as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var m: InputEventMouseButton = evento
 		if m.pressed:
-			if hud.copre(m.position):
+			if _su_un_pulsante(m.position):
 				return
 			gesti.giu(100, m.position)
 		else:
 			gesti.su(100, m.position)
 	elif evento is InputEventMouseMotion and ((evento as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 		gesti.muovi(100, (evento as InputEventMouseMotion).position)
+
+
+func _su_un_pulsante(pos: Vector2) -> bool:
+	return hud.copre(pos) or (pannello_primi != null and pannello_primi.copre(pos))
 
 
 # ---------------------------------------------------------------- misura C3 (motore e grafica insieme sul telefono)
@@ -475,6 +536,7 @@ func _fine_misura() -> void:
 
 ## Abbandonare una partita di carriera: niente da riprendere (PWA: quitMatch).
 func _abbandona() -> void:
+	_ferma_primi()
 	if carriera and not _carriera_registrata:
 		CarrieraApp.sv.d["susp"] = null
 		CarrieraApp.salva()
@@ -483,11 +545,18 @@ func _abbandona() -> void:
 
 ## PWA: suspendMatch(). La partita si salva nella carriera e si torna alla schermata principale.
 func _sospendi() -> void:
+	_ferma_primi()
 	if carriera and Sospensione.sospendi(CarrieraApp.sv, sim):
 		CarrieraApp.salva()
 		_esci()
 	else:
 		pannelli.apri_pausa()   # adesso non si puo' (per esempio a partita finita): resta in pausa
+
+
+## Le prove lasciano il posto alla partita vera (prima di salvarla, abbandonarla o chiuderla).
+func _ferma_primi() -> void:
+	if primi != null:
+		primi.ferma()
 
 
 func _esci() -> void:
@@ -506,6 +575,7 @@ func _notification(what: int) -> void:
 
 func _exit_tree() -> void:
 	Stadio.kit_ut = {}
+	_ferma_primi()
 	if online:
 		UtApp.online.on = false   # uscire prima della fine: il risultato non c'e', alla prossima apertura la partita conta come persa (UtOnline.regola_partita_lasciata)
 	if audio != null:

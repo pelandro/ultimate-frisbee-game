@@ -48,6 +48,7 @@ func _ready() -> void:
 	col.add_child(TemaPixel.etichetta("Partita", 22, TemaPixel.MUTE))
 	_interruttore(col, "stacchi", "Salti, tuffi e replay", "Le scene laterali a tempo nei duelli in aria e nei tuffi.")
 	_interruttore(col, "meteo", "Meteo", "Vento, pioggia e neve.")
+	_interruttore(col, "suggerimenti", "Suggerimenti", "I Primi passi nella prima partita. Riaccesi, si rifanno da capo.")
 	var r: HBoxContainer = HBoxContainer.new()
 	r.add_theme_constant_override("separation", 6)
 	var e: Label = TemaPixel.etichetta("Difesa", 22, TemaPixel.INK)
@@ -66,7 +67,7 @@ func _ready() -> void:
 	_colora_difesa(bs)
 	col.add_child(TemaPixel.etichetta("Privacy", 22, TemaPixel.MUTE))
 	_interruttore(col, "statistiche", "Statistiche anonime", "Invia in forma anonima quante partite si giocano e con quali impostazioni: nessun nome, account o dato personale.")
-	var nota: Label = TemaPixel.etichetta("Le altre impostazioni (comandi, dimensione dei pulsanti, lingua, suggerimenti) arrivano con la tappa M6.", 16, TemaPixel.MUTE)
+	var nota: Label = TemaPixel.etichetta("Le altre impostazioni (comandi, dimensione dei pulsanti, lingua) arrivano con la tappa M6.", 16, TemaPixel.MUTE)
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(nota)
 
@@ -97,6 +98,8 @@ func _interruttore(dove: VBoxContainer, chiave: String, titolo: String, spiegazi
 			StatisticheAnonime.istanza.imposta(not bool(_imp.ottieni(chiave)))   # spegnendo si cancella anche quello che non e' ancora partito
 		else:
 			_imp.imposta(chiave, not bool(_imp.ottieni(chiave)))
+			if chiave == "suggerimenti" and bool(_imp.ottieni(chiave)):
+				PrimiPassi.azzera()
 		aggiorna.call())
 	aggiorna.call()
 	r.add_child(b)

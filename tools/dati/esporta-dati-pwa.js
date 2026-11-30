@@ -21,9 +21,10 @@ const TABELLE={
   europa:`({clubs:EU_CLUBS,slots:EU_SLOTS,cc:EU_CC,prize:EU_PRIZE})`,   // EUCF (36-europa/)
   stelle:`({stars:STARS})`,   // giocatori internazionali veri del mercato (30-carriera/06-mercato-internazionali.js)
   ritratti:`({cols:AVR_COLS,names:AVR_NAMES.split('~'),club:AVR_CLUB,shirt:AVR_SHIRT})`,   // i ritratti dei giocatori veri: l'indice per nome, la maglia di ogni squadra (30-carriera/10b-avatar-dati.js, 10c-avatar-retro.js); il foglio e' assets/immagini/ritratti.png
+  manuale:`({tutorial:TUT,passi:PP_STEPS.map(s=>{const o={id:s.id,t:s.t,x:s.x};if(s.a)o.a=s.a;return o;}),guida:(()=>{const pulisci=h=>h.replace(/\\s+/g,' ').trim();const voce=li=>{const c=li.cloneNode(true);for(const u of c.querySelectorAll(':scope > ul'))u.remove();const o={x:pulisci(c.innerHTML)};const sub=[...li.querySelectorAll(':scope > ul > li')].map(voce);if(sub.length)o.s=sub;return o;};return [...document.querySelectorAll('#gdTabs button')].map(b=>({t:b.textContent.trim(),v:[...document.querySelectorAll('#gdBody > .gsec[data-g="'+b.dataset.g+'"] > li')].map(voce)}));})()})`,   // testi per imparare: tutorial a capitoli (20-tutorial-contenuti.js), passi dei Primi passi (14-primi-passi.js) e Guida a schede (07-guida.html)
   grafica:`({club_font:CLUB_FONT,venues:VENUES,syn:SYN,kits:KITS,kit_away:KIT_AWAY,dig35:DIG35,schemi_att:ATTS,schemi_def:DEFS,nomi_att:ATT_NAME,nomi_def:DEF_NAME})`   // tabelle del disegno della partita (20-ui/): lettere a blocchi, prati, divise, cifre
 };
-const DATI_V=8;
+const DATI_V=9;
 (async()=>{
   const verifica=process.argv.includes('--verifica');
   const ver=versionePwa(),pwa=await apri();let diversi=0;const manifesto={DATI_V,pwa_src:ver,tabelle:{}};

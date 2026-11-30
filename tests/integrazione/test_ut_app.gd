@@ -33,6 +33,7 @@ func _pulsanti(radice: Node) -> Array[String]:
 
 
 func test_giro_di_ultimate_team() -> void:
+	primi_passi_gia_fatti()
 	ArchivioUt.cartella = "user://prova_ut_app/"
 	for t in [ArchivioUt.TIPO_COMPUTER, ArchivioUt.TIPO_REAL, ArchivioUt.TIPO_EROI]:
 		ArchivioUt.elimina(t)

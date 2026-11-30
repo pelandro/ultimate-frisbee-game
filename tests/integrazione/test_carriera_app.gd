@@ -39,6 +39,7 @@ func _pulsanti(radice: Node) -> Array[String]:
 
 
 func test_giro_della_carriera() -> void:
+	primi_passi_gia_fatti()
 	ArchivioCarriera.cartella = "user://prova_carriera_app/"
 	for s in range(1, ArchivioCarriera.SLOT + 1):
 		ArchivioCarriera.elimina(s)

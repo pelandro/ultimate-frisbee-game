@@ -143,7 +143,7 @@ func aggiorna() -> void:
 		_testo(_salta, "Salta il replay" if ses.replay.on != null else "Salta")
 	var ready_ok: bool = g.mode == "ready" and g.drill == null and not Js.vero(g.primi)
 	_ctrl.visible = visibile
-	_schemi.visible = ready_ok
+	_schemi.visible = g.mode == "ready" and g.drill == null and (not Js.vero(g.primi) or g.primi == "schemi")
 	_cambi.visible = ready_ok
 	_sim_meta.visible = ready_ok
 	var difesa: bool = cmd.in_defense()

@@ -1,5 +1,5 @@
 {
- "DATI_V": 8,
+ "DATI_V": 9,
  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
  "tabelle": {
   "generazione": {
@@ -150,6 +150,13 @@
     "names": 841,
     "club": 37,
     "shirt": 8
+   }
+  },
+  "manuale": {
+   "voci": {
+    "tutorial": 6,
+    "passi": 16,
+    "guida": 7
    }
   },
   "grafica": {

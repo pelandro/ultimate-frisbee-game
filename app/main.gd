@@ -153,6 +153,15 @@ func _costruisci() -> void:
 	diag.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/diagnostica.tscn"))
 	basso.add_child(diag)
 	dx.add_child(basso)
+	# per imparare: sotto l'insegna, dove c'e' posto anche sugli schermi bassi
+	var imparare: HBoxContainer = HBoxContainer.new()
+	imparare.add_theme_constant_override("separation", 8)
+	for voce in [["Tutorial", "res://app/schermate/tutorial.tscn"], ["Guida", "res://app/schermate/guida.tscn"]]:
+		var b: Button = TemaPixel.pulsante(voce[0], "sec")
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func() -> void: get_tree().change_scene_to_file(voce[1]))
+		imparare.add_child(b)
+	sx.add_child(imparare)
 
 
 ## Una scelta del menu: titolo e riga di spiegazione; se non c'e' ancora, «In arrivo».
