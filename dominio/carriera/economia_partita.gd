@@ -52,6 +52,13 @@ static func eco_curve(W: float) -> float:
 	return clampf(k, 0.6, 2.4)
 
 
+## PWA: ecoPeers(). I club con cui si confronta il peso economico: negli USA tutta la lega, altrove la tua serie.
+static func eco_peers(sv: StatoCarriera) -> Array:
+	if Mondo.is_us(sv):
+		return ClubUsa.clubs(str(sv.d["lk"]))
+	return sv.d.get("mem", {}).get(sv.sr, [])
+
+
 ## PWA: ecoK() / ECO.K(). Il peso economico della serie: le entrate seguono quanto costano in stipendi le rose delle altre squadre. Calcolato una volta a stagione (cache nel contesto).
 static func eco_k(sv: StatoCarriera, ctx: ContestoCarriera) -> float:
 	if sv.d.get("sr") == null:
@@ -61,7 +68,7 @@ static func eco_k(sv: StatoCarriera, ctx: ContestoCarriera) -> float:
 		return ctx.eco_kc["v"]
 	var rost: Dictionary = sv.d.get("rost", {})
 	var ns: Array = []
-	for n in sv.d.get("mem", {}).get(sv.sr, []):
+	for n in eco_peers(sv):
 		if n != sv.team and rost.has(n) and not (rost[n] as Array).is_empty():
 			ns.append(n)
 	if ns.is_empty():
@@ -90,6 +97,15 @@ static func venue_alt(sv: StatoCarriera, r: int = -1) -> String:
 static func venue_of(sv: StatoCarriera) -> String:
 	if sv.event == "eu":
 		return "N"
+	if Mondo.is_us(sv):
+		var U: Dictionary = sv.d["us"]
+		if U["ph"] == "reg":
+			return venue_alt(sv, sv.int0("sgp"))   # casa e trasferta si alternano a ogni partita, interregionali comprese
+		if U["ph"] == "pin":   # Play-in: gara secca in casa della meglio piazzata
+			var P: Variant = U["pin"].get(U["cf"]) if U.get("pin") != null else null
+			var m: Variant = P["m"][sv.d["po"]["mi"]] if (P != null and sv.d.get("po") != null) else null
+			return "H" if (m != null and m[0] == sv.team) else "A"
+		return "N"   # Nationals
 	var po: Variant = sv.d.get("po")
 	if po is Dictionary and po.get("on"):
 		return "N" if po["round"] != 0 else "H"
@@ -100,6 +116,8 @@ static func venue_of(sv: StatoCarriera) -> String:
 static func phase_imp(sv: StatoCarriera) -> float:
 	if sv.event == "eu":
 		return 2.0
+	if Mondo.is_us(sv):
+		return 1.0 if sv.d["us"]["ph"] == "reg" else 2.0
 	var po: Variant = sv.d.get("po")
 	if po is Dictionary and po.get("on"):
 		return 2.5 if po["round"] != 0 else 2.0

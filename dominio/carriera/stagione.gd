@@ -6,6 +6,8 @@ extends RefCounted
 
 ## PWA: regularGames(). Quante giornate gioca la tua squadra (con un numero dispari di squadre una riposa a turno).
 static func regular_games(sv: StatoCarriera) -> int:
+	if Mondo.is_us(sv):
+		return StagioneUsa.US_CAL.size()
 	var mem: Dictionary = sv.d.get("mem", {})
 	var index: int = mem.get(sv.sr, []).find(sv.team)
 	var n: int = 0
@@ -20,4 +22,6 @@ static func regular_games(sv: StatoCarriera) -> int:
 ## PWA: regularPhase(). Si sta giocando la stagione regolare (non i playoff, non l'Europa, non a stagione chiusa).
 static func regular_phase(sv: StatoCarriera) -> bool:
 	var po: Variant = sv.d.get("po")
+	if Mondo.is_us(sv):
+		return sv.event == "camp" and not sv.d.get("done", false) and sv.d["us"]["ph"] == "reg"
 	return sv.event == "camp" and not sv.d.get("done", false) and not (po is Dictionary and po.get("on", false))

@@ -8,6 +8,8 @@ extends RefCounted
 
 ## PWA: lgStadTier(). Impianto tipico della serie: 0 campo comunale, 1 con tribuna, 2 stadio.
 static func lg_stad_tier(sv: StatoCarriera) -> int:
+	if Mondo.is_us(sv):
+		return 1
 	return 2 if sv.sr == "A" else (1 if sv.sr == "B" else 0)
 
 
@@ -19,6 +21,8 @@ static func my_stad_tier(sv: StatoCarriera) -> int:
 
 ## PWA: lgStadLv(). Livello dell'impianto in partita (0-5) tipico della serie.
 static func lg_stad_lv(sv: StatoCarriera) -> int:
+	if Mondo.is_us(sv):
+		return 3
 	return 4 if sv.sr == "A" else (2 if sv.sr == "B" else 0)
 
 
@@ -29,7 +33,7 @@ static func my_stad_lv(sv: StatoCarriera) -> int:
 
 ## PWA: neutralName(). Il nome della manifestazione a centrocampo nei campi neutri.
 static func neutral_name(sv: StatoCarriera) -> String:
-	return "EUCF" if sv.event == "eu" else "FINALE"
+	return "EUCF" if sv.event == "eu" else ("NATIONALS" if Mondo.is_us(sv) else "FINALE")
 
 
 ## PWA: careerVenue(m). Chi gioca in casa, l'impianto e il pubblico: il G.vn della partita. null se non c'e' una partita.

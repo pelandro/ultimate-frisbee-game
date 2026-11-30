@@ -17,15 +17,37 @@ static func budget_forecast(sv: StatoCarriera, ctx: ContestoCarriera) -> Diction
 	var pw: float = 0.0
 	var rest: Array = []
 	var sched: Array = sv.d["sched"]
-	for r in range(sv.round, sched.size()):
-		var pa: Variant = null
-		for m in sched[r]:
-			if m[0] == ui or m[1] == ui:
-				pa = m
-				break
-		if pa == null:
-			continue
-		rest.append([names[pa[1] if pa[0] == ui else pa[0]], EconomiaPartita.venue_alt(sv, r)])
+	if Mondo.is_us(sv) and sv.d["us"]["ph"] == "reg":   # USA: giornate di Conference e interregionali nel loro ordine (US_CAL), casa e trasferta si alternano a ogni partita
+		var nc: int = sv.round
+		var nx: int = int(sv.d["us"].get("xn", 0))
+		var k: int = sv.int0("sgp")
+		for i in range(int(sv.d["us"].get("ci", 0)), StagioneUsa.US_CAL.size()):
+			if StagioneUsa.US_CAL[i] == "c":
+				var pa: Variant = null
+				if nc < sched.size():
+					for m in sched[nc]:
+						if m[0] == ui or m[1] == ui:
+							pa = m
+							break
+				nc += 1
+				if pa != null:
+					rest.append([names[pa[1] if pa[0] == ui else pa[0]], EconomiaPartita.venue_alt(sv, k)])
+			else:
+				var o: String = StagioneUsa.cross_opp(sv, nx)
+				nx += 1
+				if o != "":
+					rest.append([o, EconomiaPartita.venue_alt(sv, k)])
+			k += 1
+	else:
+		for r in range(sv.round, sched.size()):
+			var pa2: Variant = null
+			for m in sched[r]:
+				if m[0] == ui or m[1] == ui:
+					pa2 = m
+					break
+			if pa2 == null:
+				continue
+			rest.append([names[pa2[1] if pa2[0] == ui else pa2[0]], EconomiaPartita.venue_alt(sv, r)])
 	var n_reg: int = Stagione.regular_games(sv)
 	var rost: Dictionary = sv.d.get("rost", {})
 	var diff_c: Dictionary = Forza.car_diff(sv)
@@ -61,6 +83,11 @@ static func budget_forecast(sv: StatoCarriera, ctx: ContestoCarriera) -> Diction
 	out["prize"] = int(Js.arrotonda(float(n - rank + 1) * 3.0 * float(Economia.SR_K[sv.sr])))
 	out["rank"] = rank
 	out["obj"] = int(sv.d["obj"]["reward"]) if Obiettivi.obj_met(sv, rank) else 0
+	if Mondo.is_us(sv):   # USA: il premio dipende da quanto si va avanti, non dalla classifica
+		var st: int = CarrieraUsa.expect_stage(rank)
+		out["prize"] = int(Js.arrotonda(float(CarrieraUsa.US_PRIZE[st]) * float(Economia.SR_K["U"])))
+		var ob: Variant = sv.d.get("obj")
+		out["obj"] = int(ob["reward"]) if (ob is Dictionary and st >= int(ob["lvl"]) and (not Js.vero(ob.get("cr")) or rank <= int(ob["cr"]))) else 0
 	out["end"] = int(Js.arrotonda(float(sv.cash + out["inc"] - out["trv"] - out["wage"] - out["up"] - out["stf"])))
 	out["after"] = out["end"] + out["prize"] + out["obj"]
 	return out

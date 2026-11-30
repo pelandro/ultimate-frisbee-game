@@ -282,7 +282,7 @@ static func sign_player(sv: StatoCarriera, ctx: ContestoCarriera, i: int) -> boo
 			var eta: int = 17 + int(floorf(ctx.rng.prossimo() * 4.0))
 			var seme: String = "%s|rep|%s|%d|%d" % [Js.stringa(sv.d.get("seed")), m["from"], sv.season, ro.size()]
 			var pb: float = Potenziali.pot_b(Potenziali.pot_draw("mkt", lv0, R, 0.0)["p"])
-			ro.append(GiocatoriGenerati.gen_player(lv0 - 8.0, eta, seme, pb))
+			ro.append(GiocatoriGenerati.gen_player(lv0 - 8.0, eta, seme, pb, str(sv.d.get("lk", ""))))
 	var o: Dictionary = (m["o"] as Dictionary).duplicate(true)
 	o["sk"] = maxi(1, int(o.get("sk", 0)))
 	o["cond"] = 100

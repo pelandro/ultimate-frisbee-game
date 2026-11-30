@@ -4,7 +4,7 @@ extends RefCounted
 ## story, leagueBegin, leagueNote, leagueAdvance, lgTab, leagueHalf, leagueEndStories, pickRival, derbyAfter (30-carriera/13-campionati.js).
 ## Solo il campionato italiano (Serie A, B, C): i rami USA ed Europa arrivano con la tappa M9.
 
-const SERIES_NAME: Dictionary = {"A": "Serie A", "B": "Serie B", "C": "Serie C"}
+const SERIES_NAME: Dictionary = {"A": "Serie A", "B": "Serie B", "C": "Serie C", "U": "USA Men’s Club", "UW": "USA Women’s Club"}
 const PROMO: int = 2
 const SERIE: Array[String] = ["A", "B", "C"]
 
@@ -37,7 +37,10 @@ static func story(sv: StatoCarriera, txt: String, to_news: bool) -> void:
 
 
 ## PWA: leagueBegin(). Le altre due serie hanno un calendario vero.
-static func league_begin(sv: StatoCarriera) -> void:
+static func league_begin(sv: StatoCarriera, ctx: ContestoCarriera = null) -> void:
+	if Mondo.is_us(sv):
+		StagioneUsa.league_begin(sv, ctx)
+		return
 	var lg: Dictionary = {}
 	var mem: Dictionary = sv.d.get("mem", {})
 	for sr in SERIE:
@@ -62,6 +65,9 @@ static func league_note(sv: StatoCarriera, ctx: ContestoCarriera, sr: String, L:
 
 ## PWA: leagueAdvance(). Porta le altre serie al punto della stagione che hai raggiunto tu.
 static func league_advance(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
+	if Mondo.is_us(sv):
+		StagioneUsa.league_advance(sv, ctx)
+		return
 	var lg: Variant = sv.d.get("lg")
 	var sched: Variant = sv.d.get("sched")
 	if not (lg is Dictionary) or not (sched is Array):

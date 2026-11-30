@@ -5,12 +5,18 @@ extends RefCounted
 
 
 ## PWA: genPlayer(level,age,seedStr,potB). potB < 0 = non dato (potenziale = livello + 5..24).
-static func gen_player(level: float, age: int, seed_str: String, pot_b: float = -1.0) -> Dictionary:
+static func gen_player(level: float, age: int, seed_str: String, pot_b: float = -1.0, lk: String = "") -> Dictionary:
 	var rng: Rng = Rng.new(Js.hash_str(seed_str))
 	var R: Callable = func(a: float, b: float) -> float: return a + rng.prossimo() * (b - a)
 	var g: Dictionary = Dati.generazione()
 	var nomi: Array = g["nomi"]
 	var cogn: Array = g["cognomi"]
+	if Mondo.us_league(lk):   # i nomi dei giocatori inventati seguono il paese della lega
+		nomi = Dati.usa()["w_fn"] if lk == "UW" else Dati.usa()["fn"]
+		cogn = Dati.usa()["ln"]
+	elif lk != "" and (Dati.leghe()["pool"] as Dictionary).has(lk):
+		nomi = Dati.leghe()["pool"][lk]["f"]
+		cogn = Dati.leghe()["pool"][lk]["l"]
 	var nm: String = nomi[int(floorf(rng.prossimo() * nomi.size()))]
 	var sur: String = cogn[int(floorf(rng.prossimo() * cogn.size()))]
 	var full: String = "%s %s %s%d" % [sur, nm, char(65 + Js.hash_str(seed_str) % 26), Js.hash_str(seed_str + "x") % 90 + 10]
@@ -67,7 +73,7 @@ static func youth_from_academy(sv: StatoCarriera, ctx: ContestoCarriera, tag: St
 	var d: Dictionary = Potenziali.pot_draw(kind, ref, R, float(sv.fac_lv("viv")) if kind == "viv" else 0.0)
 	var livello: float = ref - 13.0 + ctx.rng.prossimo() * 6.0 + bonus
 	var eta: int = 16 + int(floorf(ctx.rng.prossimo() * 3.0))
-	var o: Dictionary = gen_player(livello, eta, "%s|%s|%d|%d|%d" % [Js.stringa(sv.d.get("seed")), tag, sv.season, sv.round, sv.squad.size()], Potenziali.pot_b(d["p"]))
+	var o: Dictionary = gen_player(livello, eta, "%s|%s|%d|%d|%d" % [Js.stringa(sv.d.get("seed")), tag, sv.season, sv.round, sv.squad.size()], Potenziali.pot_b(d["p"]), str(sv.d.get("lk", "")))
 	o["sk"] = 1
 	aggiungi_a_rosa(sv, o)
 	RosaLinee.fix_lines(sv)

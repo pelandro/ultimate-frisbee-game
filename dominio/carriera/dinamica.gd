@@ -92,7 +92,7 @@ static func chal_ok(sv: StatoCarriera, c: Dictionary) -> bool:
 ## PWA: pickChallenge(). Una sfida a stagione, solo per i club affermati.
 static func pick_challenge(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	sv.d["chal"] = null
-	if not (sv.sr == "A" or sv.rep >= 55.0) or not (sv.d.get("sched") is Array):
+	if not (sv.sr == "A" or Mondo.is_us(sv) or sv.rep >= 55.0) or not (sv.d.get("sched") is Array):
 		return
 	var id: String = BCHAL_ID[int(floorf(ctx.rng.prossimo() * BCHAL_ID.size()))]
 	var n: int = sv.d["sched"].size()

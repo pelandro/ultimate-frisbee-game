@@ -7,7 +7,7 @@
 const fs=require('fs'),path=require('path');
 const {versionePwa,codifica,ROOT}=require('./pwa');
 const {apri}=require('./pwa-browser');
-const PRELUDIO=`
+const SORT_V8=`
     if(!Array.prototype.sort.__v8_124){   /* Il sort con comparatore CASUALE (sort(()=>Math.random()-0.5)) dipende dal motore JavaScript: Chromium e Node non danno lo stesso mescolamento. Per avere un riferimento che non cambia con la versione del browser, qui si usa l'algoritmo di V8 12.4 (run + inserzione binaria, liste sotto i 64 elementi), lo stesso di Js.ordina_v8 in Godot. */
       const nativo=Array.prototype.sort;
       const v8=function(cmp){
@@ -21,6 +21,9 @@ const PRELUDIO=`
         return a;};
       v8.__v8_124=true;Array.prototype.sort=v8;
     }
+`;
+const PRELUDIO=`
+${SORT_V8}
     Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null});
     const rost0=SV.rost,scheda=p=>({full:p.full,role:p.role,r:p.role,inj:p.inj|0,cond:p.cond,hang:p.hang,s:Object.assign({},p.s),age:p.age,name:p.name,label:p.label,n:p.n,ret:p.ret,sur:p.sur,f:!!p.f,injNew:p.injNew,nick:p.nick});
     SQ.forEach((p,j)=>{p.id=j;p.inj=0;p.hang=undefined;});
@@ -862,6 +865,18 @@ const CASI={
         if(SV.eu.state!=='on')break;
       }
       out.push({nome,seme,seme2,pv,passi});
+    }
+    return {casi:out};
+  })()`),
+  // inizio di una carriera USA (35-usa/04-carriera-usa.js: usStartCareer): rose di tutti i club, Conference, ranking, obiettivo, sponsor; maschile e Women
+  avvio_usa:async pwa=>pwa.ev(`(()=>{
+    ${SORT_V8}
+    buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
+    for(const [nome,seme] of [['New York PoNY',31],['Raleigh Ring of Fire',32],['Zodiac',33],[UW_NAMES[3],34]]){
+      Math.random=mulberry32(seme);startCareer(nome,{coach:null,deferSave:true});
+      const dump=JSON.parse(JSON.stringify(Object.assign({},SV,{squad:squadData()})));delete dump.players;delete dump.savedAt;
+      out.push({nome,seme,dump});
     }
     return {casi:out};
   })()`),

@@ -48,7 +48,7 @@ static func obj_targets(exp: int, n: int, safe: int) -> Dictionary:
 ## PWA: euOn(). L'Europa e' in corso per chi gioca nella serie piu' alta.
 static func eu_on(sv: StatoCarriera) -> bool:
 	var eu: Variant = sv.d.get("eu")
-	return bool(sv.d.get("euUnlocked", false)) and eu is Dictionary and eu.get("state") == "on" and sv.sr == "A"
+	return bool(sv.d.get("euUnlocked", false)) and eu is Dictionary and eu.get("state") == "on" and not Mondo.is_us(sv) and sv.sr == "A"
 
 
 ## PWA: euStageNow(). 0 girone, 1 prequarti, 2 quarti, 3 semifinale, 4 finale (e titolo); -1 senza edizione.
@@ -119,6 +119,9 @@ static func obj_last(sv: StatoCarriera, exp: int, n: int) -> int:
 
 ## PWA: objBase(). L'obiettivo della dirigenza = quello equilibrato.
 static func obj_base(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
+	if Mondo.is_us(sv):
+		CarrieraUsa.objective(sv)   # obiettivi del campionato USA
+		return
 	var c: Dictionary = obj_ctx(sv)
 	var exp: int = obj_last(sv, obj_exp(sv, c["names"], c["cat"], c["pow"]), c["n"])
 	sv.d["obj"] = obj_for(sv, ctx, "bal", exp)

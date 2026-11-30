@@ -18,6 +18,9 @@ static func da_voce_roster(o: Dictionary) -> Dictionary:
 		p["pos"] = o["pos"]
 	if o.get("ae"):
 		p["ae"] = 1
+	if o.get("star") == true:
+		p["star"] = true
+		p["nat"] = o.get("nat")
 	return p
 
 
@@ -54,7 +57,7 @@ static func career_init(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	if sv.d.get("cash") == null:
 		sv.d["cash"] = maxi(int(Js.arrotonda(70.0 * float(Economia.SR_K[sv.sr]))), Economia.wage_bill(sv) * 4)
 	if sv.d.get("rep") == null:
-		sv.d["rep"] = 60 if sv.sr == "A" else (40 if sv.sr == "B" else 20)
+		sv.d["rep"] = CarrieraUsa.rep_start(sv) if Mondo.is_us(sv) else (60 if sv.sr == "A" else (40 if sv.sr == "B" else 20))
 	for k in ["fac", "staff", "duo", "facKeep", "facDays", "tips", "rec", "troph"]:
 		sv.d[k] = {}
 	sv.d["tInt"] = 1

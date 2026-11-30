@@ -25,6 +25,8 @@ const SCUSE: Dictionary = {
 
 ## PWA: scuseTierK(). Quanto pesa il livello del campionato: 1 nell'ultima serie, 0,8 in quelle di mezzo, 0,6 nella principale.
 static func tier_k(sv: StatoCarriera) -> float:
+	if Mondo.is_us(sv):
+		return 0.6
 	return 1.0 if sv.sr == "C" else (0.8 if sv.sr == "B" else 0.6)
 
 

@@ -23,6 +23,8 @@ static func next_match(sv: StatoCarriera) -> Variant:
 	if sv.event == "camp":
 		if sv.d.get("done", false):
 			return null
+		if Mondo.is_us(sv) and StagioneUsa.cross_pending(sv):
+			return StagioneUsa.cross_match(sv)   # USA: interregionale
 		var names: Array = sv.d["mem"][sv.sr]
 		var ui: int = names.find(sv.team)
 		var pr: Array = []
@@ -70,14 +72,14 @@ static func begin_season(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	var names: Array = sv.d["mem"][sv.sr]
 	sv.d["sched"] = Calendario.round_robin(names.size())
 	sv.d["round"] = 0
-	sv.d["tab"] = Calendario.fresh_tab(names)
+	sv.d["tab"] = TabelleUsa.fresh_tab(names) if (Mondo.is_us(sv) or Mondo.is_ln(sv)) else Calendario.fresh_tab(names)
 	sv.d["res"] = []
 	sv.d["done"] = false
 	sv.d["next"] = null
 	sv.d["sgp"] = 0
 	sv.d["seu"] = 0
 	sv.d["sellN"] = 0
-	Campionato.league_begin(sv)
+	Campionato.league_begin(sv, ctx)
 	if sv.d.get("rost") != null:
 		Statistiche.ls_season_start(sv)
 		sv.d["expOrd"] = Js.ordina_stabile(names.duplicate(), func(a: String, b: String) -> float: return Forza.team_pow(sv, b) - Forza.team_pow(sv, a))
@@ -149,6 +151,9 @@ static func po_record(sv: StatoCarriera, ctx: ContestoCarriera, win: bool, su: i
 
 ## PWA: endSeason(). Fine stagione: le altre serie finiscono, promozioni e retrocessioni, premi, reputazione, tifosi, premi individuali, traguardi.
 static func end_season(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
+	if Mondo.is_us(sv):
+		CarrieraUsa.end_season(sv, ctx)   # campionato USA
+		return
 	var order: Dictionary = {}
 	Campionato.league_advance(sv, ctx)
 	var lg: Variant = sv.d.get("lg")
@@ -255,8 +260,16 @@ static func off_train_sessions(sv: StatoCarriera) -> int:
 	if sv.d.get("sgp") == null:
 		return 0
 	var nxt: Variant = sv.d.get("next")
-	var promoted_directly: bool = sv.sr != "A" and nxt is Dictionary and nxt.get("rank") == 1
-	var finals: int = 2 if (not promoted_directly and Playoff.zone(sv.sr, {sv.sr: sv.d["mem"][sv.sr]}) != null) else 0
+	var finals: int
+	if Mondo.is_us(sv):
+		var U: Dictionary = sv.d["us"]
+		var pin: Variant = U["pin"].get(U["cf"]) if U.get("pin") != null else null
+		var direct: bool = U.get("fin") != null and (U["fin"][U["cf"]] as Array).slice(0, int(pin["d"]) if (pin != null and Js.vero(pin["d"])) else 0).has(sv.team)
+		var bye: bool = U.get("nat") != null and U["nat"].get("ord") != null and (U["nat"]["ord"] as Array).any(func(pool: Array) -> bool: return pool[0] == sv.team)
+		finals = T16_MAX_GAMES - (1 if bye else 0) + (1 if (pin != null and not (pin["m"] as Array).is_empty() and not direct) else 0)
+	else:
+		var promoted_directly: bool = sv.sr != "A" and nxt is Dictionary and nxt.get("rank") == 1
+		finals = 2 if (not promoted_directly and Playoff.zone(sv.sr, {sv.sr: sv.d["mem"][sv.sr]}) != null) else 0
 	var domestic: int = maxi(FuoriStagione.SEASON_MIN, Stagione.regular_games(sv) + finals)
 	var europe: int = T16_MAX_GAMES if Potenziali.eu_tier(sv) else 0
 	var missed: int = maxi(0, domestic - sv.int0("sgp")) + maxi(0, europe - sv.int0("seu"))
@@ -326,8 +339,12 @@ static func record_result(sv: StatoCarriera, ctx: ContestoCarriera, win: bool, s
 		sv.d["sgp"] = sv.int0("sgp") + 1
 	elif sv.event == "eu":
 		sv.d["seu"] = eu_games_played(sv) + 1
+	var xm: bool = Mondo.is_us(sv) and sv.event == "camp" and StagioneUsa.cross_pending(sv)   # interregionale USA: conta come le altre (conti, allenamento, eventi) ma non per la Conference e non fa girare il mercato
 	var po: Variant = sv.d.get("po")
-	if sv.event == "camp" and po is Dictionary and po.get("on"):
+	if Mondo.is_us(sv) and sv.event == "camp":
+		Tifosi.fans_bump(sv, win, 1.0 if win else 0.0)
+		msg = StagioneUsa.record(sv, ctx, win, su, so)   # campionato USA: stagione regolare, Play-in, Nationals
+	elif sv.event == "camp" and po is Dictionary and po.get("on"):
 		Tifosi.fans_bump(sv, win, 1.0 if win else 0.0)
 		msg = po_record(sv, ctx, win, su, so)
 	elif sv.event == "camp":
@@ -415,7 +432,7 @@ static func record_result(sv: StatoCarriera, ctx: ContestoCarriera, win: bool, s
 	VitaGiocatori.life_after_match(sv, ctx)
 	Dinamica.dyn_after_match(sv, ctx)
 	var po3: Variant = sv.d.get("po")
-	if sv.event == "camp" and not sv.d.get("done", false) and not (po3 is Dictionary and po3.get("on")) and sv.round % 5 == 0:
+	if sv.event == "camp" and not sv.d.get("done", false) and not (po3 is Dictionary and po3.get("on")) and sv.round % 5 == 0 and not xm:
 		if ctx.mercato.is_valid():
 			ctx.mercato.call(sv, ctx)
 	Traguardi.ach_check(sv)

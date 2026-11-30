@@ -59,6 +59,8 @@ static func sp_rank_txt(tgt: int, n: int) -> String:
 static func sp_variant(sv: StatoCarriera, ctx: ContestoCarriera, k: String, b: Variant) -> Variant:
 	if b == null:
 		return null
+	if Mondo.is_us(sv):
+		return CarrieraUsa.obj_for(sv, k, int(b["exp"]))
 	if b.get("rel"):   # subentrato: la dirigenza chiede la salvezza, i contratti si spostano di un paio di posti
 		var S: Dictionary = SP_KIND[k]
 		var n: int = (sv.d["mem"][sv.sr] as Array).size()
@@ -79,17 +81,18 @@ static func sp_offer(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	var R: Rng = Rng.new(Js.hash_str("%s|spn|%d" % [Js.stringa(sv.d.get("seed")), sv.season]))
 	var pool: Array = SP_NAMES.duplicate()
 	var off: Array = []
-	var top: bool = sv.sr == "A"   # spTitleDivision (Italia)
+	var us: bool = Mondo.is_us(sv)
+	var top: bool = us or sv.sr == "A"   # spTitleDivision (Italia: Serie A; USA: tutta la lega)
 	for k in ["sic", "bal", "amb"]:
 		var i: int = int(floorf(R.prossimo() * pool.size()))
 		var name: String = pool.pop_at(i)
 		var S: Dictionary = SP_KIND[k]
 		var obj: Dictionary = sp_variant(sv, ctx, k, b)
 		if k == "amb" and top and not obj.get("rel"):
-			if obj.get("lvl") != 7 and (int(obj["tgt"]) > 1 or obj.get("eu")):
+			if obj.get("lvl") != 7 and (us or int(obj["tgt"]) > 1 or obj.get("eu")):
 				obj["titleReward"] = int(Js.arrotonda(float(obj["reward"]) * 0.35))
 				obj["reward"] -= obj["titleReward"]
-			if int(obj["tgt"]) == 1:
+			if not us and int(obj["tgt"]) == 1:
 				obj["title"] = 1
 		off.append({"k": k, "name": name, "fix": maxi(2, int(Js.arrotonda(base * float(S["fix"])))), "obj": obj})
 	sv.d["sp"] = {"y": sv.season, "off": off, "k": null, "name": "", "fix": off[1]["fix"]}
