@@ -1,5 +1,5 @@
 extends SceneTree
-## Anteprima visiva del Club e della fine stagione: la scheda di fine stagione, Societa', Strutture, la Bacheca (stagioni, traguardi, record). Serve uno schermo (anche virtuale) con OpenGL:
+## Anteprima visiva del Club e della fine stagione: la scheda di fine stagione, Societa', Strutture, Staff (con la conferma di un'assunzione), la Bacheca (stagioni, traguardi, record). Serve uno schermo (anche virtuale) con OpenGL:
 ##   SALVA=cartella xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 844x390 --script res://tools/grafica/anteprima-club.gd
 ## La carriera di prova sta in una cartella a parte di user:// e si cancella alla fine.
 
@@ -52,6 +52,17 @@ func _initialize() -> void:
 	await _foto("2_societa", dove)
 	_premi(sc, "Strutture")
 	await _foto("3_strutture", dove)
+	sv.d["cash"] = 3000
+	_premi(sc, "Staff")
+	sc.call("_mostra")
+	sc.call("_candidati", sv, "fit")
+	await _foto("5b_candidati", dove)
+	sc.call("_chiedi_assunzione", sv, "fit", 1)
+	await _foto("6_staff_conferma", dove)
+	sc.call("chiudi_finestra")
+	Staff.hire(sv, "fit", 1)
+	sc.call("_mostra")
+	await _foto("7_staff", dove)
 	_premi(sc, "Bacheca")
 	await _foto("4_bacheca", dove)
 	_premi(sc, "Traguardi")

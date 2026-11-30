@@ -7,16 +7,19 @@ extends RefCounted
 ## staffInit porta solo la parte per una carriera nuova: i rami «salvataggi di prima» non servono (i salvataggi della PWA non si importano).
 
 const STAFF: Dictionary = {
-	"fit": {"n": "Preparatore atletico", "d": "Fa rendere di più gli allenamenti"},
-	"fis": {"n": "Fisioterapista", "d": "Previene gli infortuni e accelera il recupero"},
-	"ana": {"n": "Analista tattico", "d": "Sblocca schemi per la carriera"},
+	"fit": {"n": "Preparatore atletico", "d": "Fa rendere di più gli allenamenti",
+		"steps": ["Crescita più rapida", "Meno fatica nelle sedute intense", "Lavoro individuale più efficace"]},
+	"fis": {"n": "Fisioterapista", "d": "Previene gli infortuni e accelera il recupero",
+		"steps": ["Meno infortuni", "Recupero più rapido e stop brevi", "Stop più brevi anche negli infortuni seri"]},
+	"ana": {"n": "Analista tattico", "d": "Sblocca schemi per la carriera",
+		"steps": ["Stack laterale e Zona a coppa", "Esagono, Weave e Uomo con aiuti", "T1, 1 in 3-4 e un consiglio in Posta per i derby"]},
 }
 const STAFF_ORDINE: Array[String] = ["fit", "fis", "ana"]
 const STAFF_TR: Dictionary = {
-	"young": {"n": "Sviluppo giovani", "r": "fit"},
-	"res": {"n": "Resistenza", "r": "fit"},
-	"fis": {"n": "Riabilitazione", "r": "fis"},
-	"rec": {"n": "Recupero rapido", "r": "fis"},
+	"young": {"n": "Sviluppo giovani", "r": "fit", "d": "Gli under 22 crescono di più in allenamento"},
+	"res": {"n": "Resistenza", "r": "fit", "d": "I giocatori perdono meno condizione in allenamento"},
+	"fis": {"n": "Riabilitazione", "r": "fis", "d": "Accorcia gli stop più lunghi"},
+	"rec": {"n": "Recupero rapido", "r": "fis", "d": "I giocatori recuperano più condizione tra le partite"},
 }
 const STAFF_MAX: int = 3
 const STAFF_WAGE: Array[int] = [0, 24, 80, 200]
@@ -169,6 +172,11 @@ static func _contract(sv: StatoCarriera, k: String, level: int) -> void:
 	var l: Variant = sv.d.get("staffLegacy")
 	if l is Dictionary:
 		l.erase(k)
+
+
+## PWA: legacyStaffRate(k): il vecchio stipendio a giornata che vale fino a fine stagione (0 se non c'e').
+static func vecchio_stipendio(sv: StatoCarriera, k: String) -> int:
+	return _legacy_rate(sv, k)
 
 
 ## PWA: staffLeave(k).

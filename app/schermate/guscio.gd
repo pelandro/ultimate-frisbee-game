@@ -99,9 +99,11 @@ func chiudi_finestra() -> void:
 	_finestra = null
 
 
-## Una conferma dentro la schermata (mai dialoghi di sistema). `pericolo`: il pulsante di conferma e' rosso.
-func conferma(titolo: String, testo: String, etichetta_ok: String, pericolo: bool, azione: Callable) -> void:
+## Una conferma dentro la schermata (mai dialoghi di sistema). `pericolo`: il pulsante di conferma e' rosso. `corpo_extra`: righe o tabelle sotto il testo (ogni scritta e' un'etichetta a se', cosi' si traduce da sola).
+func conferma(titolo: String, testo: String, etichetta_ok: String, pericolo: bool, azione: Callable, corpo_extra: Array = []) -> void:
 	var col: VBoxContainer = finestra(titolo, testo)
+	for c in corpo_extra:
+		col.add_child(c)
 	var r: HBoxContainer = HBoxContainer.new()
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	r.add_theme_constant_override("separation", 10)

@@ -1,6 +1,6 @@
 class_name Bilancio
 extends RefCounted
-## Il bilancio previsionale e l'avviso d'inizio stagione. PWA: budgetForecast, wageWarn (30-carriera/16-bilancio.js). Solo il campionato italiano (USA e leghe europee arrivano con M9);
+## Il bilancio previsionale, l'avviso d'inizio stagione e il preventivo dei contratti dello staff. PWA: budgetForecast, wageWarn (30-carriera/16-bilancio.js), staffQuoteHTML (50-schermate/13-staff.js, solo i numeri);
 ## il riquadro HTML (budgetHTML) e' interfaccia.
 
 
@@ -93,6 +93,22 @@ static func budget_forecast(sv: StatoCarriera, ctx: ContestoCarriera) -> Diction
 	out["end"] = int(Js.arrotonda(float(sv.cash + out["inc"] - out["trv"] - out["wage"] - out["up"] - out["stf"])))
 	out["after"] = out["end"] + out["prize"] + out["obj"]
 	return out
+
+
+## PWA: staffQuoteHTML(k,level,cost). Le righe della conferma di un contratto: [voce, crediti]. `level` -1: lo stipendio di oggi; per la rescissione level e cost sono 0.
+static func staff_quote(sv: StatoCarriera, ctx: ContestoCarriera, k: String, level: int, cost: int) -> Array:
+	var f: Dictionary = budget_forecast(sv, ctx)
+	var delta: int = cost - Staff.remaining(sv, k)
+	var righe: Array = []
+	if cost != 0:
+		righe.append(["Costo della firma", cost])
+	righe.append(["Stipendio a stagione", Staff.annual(sv, k, level)])
+	if int(f["left"]) != 0:
+		righe.append(["Cassa prevista prima dei premi", int(f["end"]) - delta])
+		righe.append(["Cassa prevista dopo i premi", int(f["after"]) - delta])
+	else:
+		righe.append(["Cassa dopo la firma", sv.cash - cost])
+	return righe
 
 
 ## PWA: wageWarn(). A inizio stagione: se con questa rosa i conti vanno sotto zero prima dei premi, la dirigenza lo scrive subito nella Posta (una volta per stagione).

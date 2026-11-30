@@ -173,12 +173,33 @@ func test_rosa_e_decisioni() -> void:
 	ok("la scheda Strutture mostra le tre strutture da migliorare", _pulsanti(club).filter(func(t: String) -> bool: return t.begins_with("Migliora")).size() == 3, "; ".join(_pulsanti(club)))
 	var cassa1: int = sv.cash
 	var costo: int = Economia.fac_cost(sv, "camp")
+	(club.find_child("migliora_camp", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("migliorare una struttura passa da una conferma", sv.cash == cassa1 and _pulsanti(club).has("Migliora per %d" % costo) and _pulsanti(club).has("Annulla"), "; ".join(_pulsanti(club)))
+	_premi(club, "Migliora per %d" % costo)
+	await albero.process_frame
+	ok("confermando, la struttura costa crediti e sale di livello", costo > 0 and sv.cash == cassa1 - costo and sv.fac_lv("camp") == 1)
+	# lo staff: assunzione con conferma e preventivo, poi la rescissione
+	_premi(club, "Staff")
+	await albero.process_frame
+	club.call("_chiedi_assunzione", sv, "fit", 0)
+	await albero.process_frame
+	ok("l'assunzione passa da una conferma col preventivo", _pulsanti(club).any(func(t: String) -> bool: return t.begins_with("Assumi per")) and club.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "Stipendio a stagione"))
 	for b in club.find_children("*", "Button", true, false):
-		if (b as Button).text.begins_with("Migliora") and not (b as Button).disabled:
+		if (b as Button).text.begins_with("Assumi per"):
 			(b as Button).pressed.emit()
 			break
 	await albero.process_frame
-	ok("migliorare una struttura costa crediti e alza il livello", sv.cash < cassa1 and (sv.fac_lv("camp") + sv.fac_lv("viv") + sv.fac_lv("stad")) == 1 and costo > 0)
+	ok("lo staff e' assunto", sv.staff_lv("fit") >= 1 and _pulsanti(club).has("Rescindi"), "; ".join(_pulsanti(club)))
+	_premi(club, "Rescindi")
+	await albero.process_frame
+	ok("la rescissione chiede conferma", sv.staff_lv("fit") >= 1 and _pulsanti(club).has("Annulla"))
+	(club.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Rescindi").back() as Button).pressed.emit()
+	await albero.process_frame
+	ok("confermando, il ruolo resta vacante", sv.staff_lv("fit") == 0)
+	_premi(club, "Società")
+	await albero.process_frame
+	ok("la scheda Società ha saldo, tifosi, reputazione, morale e affiatamento", ["Tifosi", "Reputazione", "Morale", "Affiatamento"].all(func(n: String) -> bool: return club.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == n)))
 	SchermataCarrieraClub.scheda = "man"
 	club.queue_free()
 	await albero.process_frame

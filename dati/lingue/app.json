@@ -1,4 +1,5 @@
 {
+ "_nota": "Scritte che esistono solo nell'app (le altre vengono dai dizionari della PWA, dati/json/lingua_*.json). Ordine delle traduzioni: en, fr, de. Si corregge a mano.",
  "testi": {
   "Per migliorare il gioco, invia in forma anonima quante partite si giocano e con quali impostazioni (per esempio la difesa). Non contiene nome, account o altri dati personali. Puoi spegnerlo quando vuoi da Impostazioni.": ["To improve the game, it sends anonymous figures on how many matches are played and with which settings (for example defence). No name, account or other personal data. You can switch it off any time in Settings.", "Pour améliorer le jeu, il envoie de façon anonyme le nombre de matchs joués et les réglages utilisés (par exemple la défense). Aucun nom, compte ni autre donnée personnelle. Tu peux le désactiver quand tu veux dans les Réglages.", "Um das Spiel zu verbessern, wird anonym gesendet, wie viele Spiele gespielt werden und mit welchen Einstellungen (zum Beispiel Verteidigung). Kein Name, Konto oder andere persönliche Daten. Du kannst es jederzeit in den Einstellungen ausschalten."],
   "Versione": ["Version", "Version", "Version"],
@@ -133,7 +134,16 @@
   "Misura partita (stadio grande)": ["Match benchmark (big stadium)", "Mesure du match (grand stade)", "Spielmessung (großes Stadion)"],
   "se avanzate": ["if you advance", "si vous passez", "bei Weiterkommen"],
   "se vincete": ["if you win", "en cas de victoire", "bei Sieg"],
-  "torneo": ["tournament", "tournoi", "Turnier"]
+  "torneo": ["tournament", "tournoi", "Turnier"],
+  "Sviluppo giovani": ["Youth development", "Développement des jeunes", "Jugendentwicklung"],
+  "Resistenza": ["Endurance", "Endurance", "Ausdauer"],
+  "Riabilitazione": ["Rehabilitation", "Rééducation", "Rehabilitation"],
+  "Recupero rapido": ["Quick recovery", "Récupération rapide", "Schnelle Erholung"],
+  "Gli under 22 crescono di più in allenamento": ["Under-22s grow more in training", "Les moins de 22 ans progressent davantage à l’entraînement", "Spieler unter 22 verbessern sich im Training stärker"],
+  "I giocatori perdono meno condizione in allenamento": ["Players lose less fitness in training", "Les joueurs perdent moins de forme à l’entraînement", "Spieler verlieren im Training weniger Fitness"],
+  "Accorcia gli stop più lunghi": ["Shortens the longer layoffs", "Raccourcit les longues indisponibilités", "Verkürzt längere Ausfälle"],
+  "I giocatori recuperano più condizione tra le partite": ["Players recover more fitness between matches", "Les joueurs récupèrent plus de forme entre les matchs", "Spieler erholen sich zwischen den Spielen besser"],
+  "Lo sponsor paga durante il campionato. La lega premia ogni vittoria, di più nelle partite importanti.": ["The sponsor pays during the championship. The league rewards every win, more in important matches.", "Le sponsor paie pendant le championnat. La ligue récompense chaque victoire, davantage dans les matchs importants.", "Der Sponsor zahlt während der Meisterschaft. Die Liga belohnt jeden Sieg, in wichtigen Spielen stärker."]
  },
  "modelli": [
   ["Ultimate Team · {0}", "Ultimate Team · {0}", "Ultimate Team · {0}", "Ultimate Team · {0}"],
@@ -249,6 +259,16 @@
   ["{0} ({#1} {2} di stop)", "{0} (out for {1} {2})", "{0} (absent {1} {2})", "{0} ({1} {2} Pause)"],
   ["doppione: +{#0} gettoni", "duplicate: +{0} tokens", "doublon : +{0} jetons", "doppelt: +{0} Jetons"],
   ["Lezioni superate: {#0}", "Lessons passed: {0}", "Leçons réussies : {0}", "Lektionen bestanden: {0}"],
-  ["{#0} giocatori scarichi: un recupero li rimette in forma", "{0} tired players: a recovery session gets them back in shape", "{0} joueurs fatigués : une récupération les remet en forme", "{0} müde Spieler: Eine Erholungseinheit bringt sie wieder in Form"]
+  ["{#0} giocatori scarichi: un recupero li rimette in forma", "{0} tired players: a recovery session gets them back in shape", "{0} joueurs fatigués : une récupération les remet en forme", "{0} müde Spieler: Eine Erholungseinheit bringt sie wieder in Form"],
+  ["{#0} crediti a stagione", "{0} credits per season", "{0} crédits par saison", "{0} Credits pro Saison"],
+  ["{#0} posti", "{0} seats", "{0} places", "{0} Plätze"],
+  ["Gli stipendi costano {#0} a partita.", "Wages cost {0} per match.", "Les salaires coûtent {0} par match.", "Gehälter kosten {0} pro Spiel."],
+  ["Gli stipendi costano {#0} a partita, la manutenzione delle strutture {#1}.", "Wages cost {0} per match, facility upkeep {1}.", "Les salaires coûtent {0} par match, l’entretien des installations {1}.", "Gehälter kosten {0} pro Spiel, der Unterhalt der Anlagen {1}."],
+  ["In casa incassi i biglietti: lo stadio ha {#0} posti e i tifosi, la posta in gioco e la forma decidono quanti ne riempi.", "At home you take the ticket money: the stadium has {0} seats, and fans, stakes and form decide how many you fill.", "À domicile, tu encaisses les billets : le stade a {0} places, et les supporters, l’enjeu et la forme décident combien tu en remplis.", "Zu Hause kassierst du die Tickets: Das Stadion hat {0} Plätze, und Fans, Einsatz und Form entscheiden, wie viele du füllst."],
+  ["In trasferta niente biglietti e {#0} di viaggio; in campo neutro (tornei, finali) i biglietti si dividono a metà.", "Away there are no tickets and travel costs {0}; on neutral ground (tournaments, finals) tickets are split in half.", "À l’extérieur, pas de billets et {0} de voyage ; sur terrain neutre (tournois, finales), les billets sont partagés en deux.", "Auswärts gibt es keine Tickets und die Reise kostet {0}; auf neutralem Platz (Turniere, Endspiele) werden die Tickets geteilt."],
+  ["livello {#0}/{#1}", "level {0}/{1}", "niveau {0}/{1}", "Stufe {0}/{1}"],
+  ["livello {#0} · {#1} anni", "level {0} · {1} years old", "niveau {0} · {1} ans", "Stufe {0} · {1} Jahre"],
+  ["Saldo: {#0}", "Balance: {0}", "Solde : {0}", "Kontostand: {0}"],
+  ["Saldo: {#0}.", "Balance: {0}.", "Solde : {0}.", "Kontostand: {0}."]
  ]
 }
