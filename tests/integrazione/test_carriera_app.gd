@@ -112,6 +112,44 @@ func test_rosa_e_decisioni() -> void:
 	ok("la seduta di squadra e' fatta e salvata", sv.d.get("tTeam", false) == true and Js.vero(sv.d.get("mor")))
 	allen.queue_free()
 	await albero.process_frame
+	# il club: una struttura si migliora e il costo esce dalla cassa; lo staff si assume
+	sv.d["cash"] = 5000
+	var club: Control = _scena("res://app/schermate/carriera_club.tscn")
+	await albero.process_frame
+	ok("il club mostra le strutture e lo staff", _pulsanti(club).filter(func(t: String) -> bool: return t.begins_with("Migliora")).size() == 3 and _pulsanti(club).filter(func(t: String) -> bool: return t == "Assumi" or t == "Cambia").size() == 3, "; ".join(_pulsanti(club)))
+	var cassa1: int = sv.cash
+	var costo: int = Economia.fac_cost(sv, "camp")
+	club.call("_mostra")
+	for b in club.find_children("*", "Button", true, false):
+		if (b as Button).text.begins_with("Migliora") and not (b as Button).disabled:
+			(b as Button).pressed.emit()
+			break
+	await albero.process_frame
+	ok("migliorare una struttura costa crediti e alza il livello", sv.cash < cassa1 and (sv.fac_lv("camp") + sv.fac_lv("viv") + sv.fac_lv("stad")) == 1 and costo > 0)
+	club.queue_free()
+	await albero.process_frame
+	# la posta: un avviso con decisione compare e si risolve
+	Notizie.alert_add(sv, "off", "Un club offre crediti per un tuo giocatore.", {"full": sv.squad[0]["full"], "act": "unhappy", "seen": false})
+	sv.squad[0]["mood"] = 2
+	var posta: Control = _scena("res://app/schermate/carriera_posta.tscn")
+	await albero.process_frame
+	ok("la posta mostra la decisione sul giocatore scontento", _pulsanti(posta).has("Cedilo") and _pulsanti(posta).has("Promettigli spazio"), "; ".join(_pulsanti(posta)))
+	posta.call("_rispondi", sv, sv.d["alerts"][0], 0, "prom")
+	await albero.process_frame
+	ok("promettere spazio calma il giocatore", int(sv.squad[0]["mood"]) == 1 and int(sv.squad[0]["prom"]) == 1 and Js.vero(sv.d["alerts"][0].get("done")))
+	posta.queue_free()
+	await albero.process_frame
+	# il campionato: le tre classifiche e i risultati
+	var camp: Control = _scena("res://app/schermate/carriera_campionato.tscn")
+	await albero.process_frame
+	ok("il campionato mostra le tre serie e i risultati", _pulsanti(camp).has("Serie A") and _pulsanti(camp).has("Serie C") and _pulsanti(camp).has("Risultati"))
+	ok("la classifica ha una riga per ogni squadra della serie", _testi(camp).filter(func(t: String) -> bool: return t == sv.team).size() >= 1)
+	camp.set("_scheda", "B")
+	camp.call("_mostra")
+	await albero.process_frame
+	ok("anche la classifica di un'altra serie si legge", _testi(camp).size() > 20)
+	camp.queue_free()
+	await albero.process_frame
 	# la vendita passa dal dominio: un giocatore in meno e crediti in piu'
 	var n0: int = sv.squad.size()
 	var cassa0: int = sv.cash
