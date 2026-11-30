@@ -760,6 +760,20 @@ const CASI={
     }
     return {casi:out};
   })()`),
+  // rose dei club delle leghe europee maschili (37-leghe/02-roster-lega.js: lnRoster) con due semi, due stagioni di carriera e un numero di giocatori diverso
+  rose_leghe:async pwa=>pwa.ev(`(()=>{
+    buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
+    Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null,deferSave:true});
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
+    const K=['n','label','full','sur','r','age','tl','tf','tv','s','gen','f','trait','dev','sk','cond','car','pos','ae','star','nat'];
+    const scheda=o=>{const x={};for(const k of K)if(o[k]!==undefined)x[k]=o[k];return cp(x);};
+    const clubs=LN_NAMES.filter(n=>!LN_DEF[LN_BY[n].lk].w);
+    for(const [stagione,seme,opt] of [[1,'rose-a',{}],[3,'rose-b',{n:18}]]){
+      SV.season=stagione;
+      for(const club of clubs)out.push({stagione,seme,opt,club,rosa:lnRoster(club,seme,opt).map(scheda)});
+    }
+    return {casi:out};
+  })()`),
   avvio:async pwa=>pwa.ev(`(()=>{
     buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
