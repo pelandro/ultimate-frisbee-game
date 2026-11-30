@@ -36,6 +36,7 @@ func _initialize() -> void:
 	coach_sc.queue_free()
 	SchermataCarrieraAllenatore.bozza = {}
 	CarrieraApp.nuova("BFD La Fotta Offence", 3)
+	CarrieraApp.sv.d["tips"] = {"home": 1, "roster": 1, "market": 1, "club": 1, "train": 1, "event": 1}   # senza fumetti sopra le schermate
 	var sv: StatoCarriera = CarrieraApp.sv
 	Sponsor.sp_choose(sv, 1)   # lo sponsor si sceglie a inizio stagione: senza, la schermata lo chiederebbe sopra a tutto
 	var n: int = 0

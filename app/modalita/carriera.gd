@@ -9,6 +9,7 @@ static var ctx: ContestoCarriera = null
 static var slot: int = 0
 ## L'ultimo messaggio da mostrare nella schermata principale (risultato della partita, avvisi).
 static var messaggio: String = ""
+static var stampa: Variant = null   # il contesto della conferenza stampa dopo l'ultima partita giocata (PWA: pressNext)
 
 
 static func _seme() -> int:
@@ -36,6 +37,7 @@ static func nuova(nome: String, slot_n: int, coach: Variant = null, diff: String
 	sv = AvvioCarriera.inizia(nome, ctx, {"coach": coach, "slot": slot_n, "relief": relief})
 	sv.d["diff"] = diff if Forza.CAR_DIFF.has(diff) else "easy"   # scelta con l'allenatore, non cambia piu'
 	messaggio = ""
+	stampa = null
 	salva()
 
 
@@ -43,6 +45,7 @@ static func nuova(nome: String, slot_n: int, coach: Variant = null, diff: String
 static func sostituisci(nuovo: StatoCarriera) -> void:
 	sv = nuovo
 	messaggio = ""
+	stampa = null
 	salva()
 
 
@@ -55,6 +58,7 @@ static func apri(slot_n: int) -> Dictionary:
 	slot = slot_n
 	sv = r["stato"]
 	messaggio = ""
+	stampa = null
 	return r
 
 
@@ -78,3 +82,4 @@ static func chiudi() -> void:
 	ctx = null
 	slot = 0
 	messaggio = ""
+	stampa = null

@@ -1,13 +1,18 @@
 class_name SchermataCarrieraHome
-extends GuscioSchermata
+extends GuscioCarriera
 ## La schermata principale della carriera (PWA: «home» e «event», renderHome/renderEvent): la prossima partita, la classifica e i conti. Provvisoria (tappa M6): per ora si gioca la partita
 ## e, a stagione chiusa, si apre la nuova; rosa, mercato, club, allenamenti e posta arrivano con le schermate seguenti di M8.
+
+var _stampa: Variant = null   # la conferenza stampa che aspetta, dopo una partita giocata
+
 
 func _ready() -> void:
 	if not CarrieraApp.attiva():
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
 	costruisci("%s" % CarrieraApp.sv.team, "res://app/main.tscn")
+	_stampa = CarrieraApp.stampa
+	CarrieraApp.stampa = null
 	_mostra()
 
 
@@ -18,6 +23,10 @@ func _mostra() -> void:
 	var riga_info: Label = TemaPixel.etichetta("%s · stagione %d · crediti %d" % [Campionato.SERIES_NAME.get(sv.sr, ""), sv.season, sv.cash], 18, TemaPixel.MUTE)
 	riga_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	testata.add_child(riga_info)
+	var consigliami: Button = TemaPixel.pulsante("Consiglio", "sec")
+	consigliami.add_theme_font_size_override("font_size", 15)
+	consigliami.pressed.connect(consiglio)
+	testata.add_child(consigliami)
 	if sv.d.get("coach") is Dictionary:   # PWA: il volto dell'allenatore in alto a destra: si tocca per cambiare nome o volto (hCoach)
 		var coach: Button = TemaPixel.pulsante(Allenatore.titolo(sv), "sec")
 		coach.add_theme_font_size_override("font_size", 15)
@@ -55,6 +64,10 @@ func _navigazione() -> Control:
 ## Quello che aspetta una risposta prima di andare avanti: l'esonero, la scelta dello sponsor (a inizio stagione) o un imprevisto (PWA: renderHome, openEvt, openFired).
 func _decisioni() -> void:
 	var sv: StatoCarriera = CarrieraApp.sv
+	var stampa: Variant = _stampa   # PWA: pressNext vale solo per questo arrivo: se un'altra finestra e' aperta, la conferenza si perde
+	_stampa = null
+	if fumetto("home", _decisioni):   # prima il fumetto della schermata, poi le scelte
+		return
 	if sv.d.get("fired") is Dictionary:
 		_esonero(sv)
 		return
@@ -63,6 +76,8 @@ func _decisioni() -> void:
 		_sponsor(sv, sp)
 	elif sv.d.get("evt") is Dictionary:
 		_imprevisto(sv)
+	elif stampa is Dictionary:
+		conferenza(stampa, _mostra)
 
 
 func _esonero(sv: StatoCarriera) -> void:

@@ -126,6 +126,7 @@ func test_rosa_e_decisioni() -> void:
 		ArchivioCarriera.elimina(s)
 	CarrieraApp.nuova("BFD La Fotta Offence", 1)
 	var sv: StatoCarriera = CarrieraApp.sv
+	fumetti_gia_visti(sv)
 	# la schermata principale all'inizio della stagione propone lo sponsor (finche' non si sceglie vale l'equilibrato)
 	var casa: Control = _scena("res://app/schermate/carriera_home.tscn")
 	await albero.process_frame

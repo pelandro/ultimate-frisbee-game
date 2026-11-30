@@ -45,6 +45,8 @@ Qui si annotano i punti in cui Godot **non** fa esattamente come la PWA, con il 
 
 I testi sono quelli della PWA, esportati senza ritocchi (parita'). Alcuni descrivono cose che nell'app non ci sono o non ancora: «Aggiungi a schermata Home», tastiera e controller, scelta della lingua, dimensione dei pulsanti, colonna della carriera, Riconoscimenti. Il corsivo e il grassetto diventano colori (il font a pixel non li ha) e la moneta diventa la parola «monete». Nei Primi passi, al passo «Le serie», mancano le tre figure (le scie delle serie non sono ancora disegnate). Decisione da prendere con il proprietario: quando riscrivere le voci che riguardano solo il web.
 
+Fumetti della carriera: il testo della schermata principale cita «Inizia partita» (nell'app il pulsante provvisorio è «Gioca») e «Questa settimana» (non ancora portata, come la linea delle giornate). Si allineano con le schermate definitive.
+
 ## Mescolamenti con comparatore casuale (`sort(()=>Math.random()-0.5)`)
 
 La PWA mescola alcune liste (statistiche che calano dopo un infortunio serio, statistiche dei giovani che «esplodono») con `sort(()=>Math.random()-0.5)`. Il risultato di un ordinamento con comparatore casuale **dipende dal motore JavaScript**: Chromium 158 e Node 22 (V8 12.4) danno mescolamenti diversi con lo stesso seme. Non esiste quindi un «comportamento della PWA» unico da riprodurre. Godot usa `Js.ordina_v8`, che rifa l'algoritmo di V8 12.4 (riconoscimento della prima sequenza e inserzione binaria, per le liste sotto i 64 elementi); i riferimenti di parita' (`tools/parita/genera-carriera.js`) installano nella pagina lo stesso algoritmo, cosi' non cambiano con la versione del browser. Per il giocatore l'effetto e' lo stesso (un mescolamento equo).

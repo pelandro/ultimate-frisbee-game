@@ -33,6 +33,7 @@ func _stagione(nome: String, seme: int) -> void:
 	CarrieraApp.chiudi()
 	CarrieraApp.slot = 1
 	CarrieraApp.nuova(nome, seme)
+	fumetti_gia_visti(CarrieraApp.sv)
 	var sv: StatoCarriera = CarrieraApp.sv
 	var n: int = 0
 	while GiroStagione.next_match(sv) != null and n < 90:
@@ -102,6 +103,7 @@ func test_fine_stagione() -> void:
 	CarrieraApp.chiudi()
 	CarrieraApp.slot = 1
 	CarrieraApp.nuova("BFD La Fotta Offence", 3)
+	fumetti_gia_visti(CarrieraApp.sv)
 	var sv: StatoCarriera = CarrieraApp.sv
 	var n: int = 0
 	while GiroStagione.next_match(sv) != null and n < 90:

@@ -48,7 +48,7 @@ func _ready() -> void:
 	col.add_child(TemaPixel.etichetta("Partita", 22, TemaPixel.MUTE))
 	_interruttore(col, "stacchi", "Salti, tuffi e replay", "Le scene laterali a tempo nei duelli in aria e nei tuffi.")
 	_interruttore(col, "meteo", "Meteo", "Vento, pioggia e neve.")
-	_interruttore(col, "suggerimenti", "Suggerimenti", "I Primi passi nella prima partita. Riaccesi, si rifanno da capo.")
+	_interruttore(col, "suggerimenti", "Suggerimenti", "I Primi passi e i fumetti della carriera. Riaccesi, si rivedono da capo.")
 	var r: HBoxContainer = HBoxContainer.new()
 	r.add_theme_constant_override("separation", 6)
 	var e: Label = TemaPixel.etichetta("Difesa", 22, TemaPixel.INK)
@@ -100,6 +100,9 @@ func _interruttore(dove: VBoxContainer, chiave: String, titolo: String, spiegazi
 			_imp.imposta(chiave, not bool(_imp.ottieni(chiave)))
 			if chiave == "suggerimenti" and bool(_imp.ottieni(chiave)):
 				PrimiPassi.azzera()
+				if CarrieraApp.attiva() and CarrieraApp.sv.d.get("tips") is Dictionary:   # PWA: SV.tips={}: i fumetti si rivedono
+					CarrieraApp.sv.d["tips"] = {}
+					CarrieraApp.salva()
 		aggiorna.call())
 	aggiorna.call()
 	r.add_child(b)

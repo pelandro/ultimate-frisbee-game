@@ -17,6 +17,7 @@ func _scena(percorso: String) -> Node:
 
 
 func _initialize() -> void:
+	ReteApp.collegata = true   # le anteprime non usano il database vero
 	var dove: String = OS.get_environment("SALVA")
 	TestiManuale.percorso = "user://anteprima_tutorial.json"
 	PrimiPassi.percorso = "user://anteprima_primi.json"

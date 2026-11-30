@@ -180,6 +180,9 @@ func _crea_interfaccia() -> void:
 		if carriera and not _carriera_registrata:   # PWA: recordFinishedMatch: crescita, statistiche e risultato entrano nella carriera, che si salva
 			_carriera_registrata = true
 			PartitaCarriera.chiudi(CarrieraApp.sv, CarrieraApp.ctx, sim)
+			var gc: StatoPartita = sim.g
+			if gc.forfeit != true:   # PWA: pressNext = pressCtxOf(...): la conferenza stampa aspetta il ritorno alla schermata principale
+				CarrieraApp.stampa = ConferenzaStampa.contesto(CarrieraApp.sv, gc.score[0] > gc.score[1], int(gc.score[0]), int(gc.score[1]), str(gc.opp_name))
 			CarrieraApp.salva()
 		if ut and not _ut_registrato:   # PWA: recordFinishedMatch -> utRecord: gettoni, avanzamento e pacchetti premio
 			_ut_registrato = true

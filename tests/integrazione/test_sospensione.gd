@@ -32,6 +32,7 @@ func test_sospendi_e_riprendi() -> void:
 		ArchivioCarriera.elimina(s)
 	CarrieraApp.chiudi()
 	CarrieraApp.nuova("BFD La Fotta Offence", 1)
+	fumetti_gia_visti(CarrieraApp.sv)
 	var sv: StatoCarriera = CarrieraApp.sv
 	Sponsor.sp_choose(sv, 1)
 	# una partita in corso

@@ -1,5 +1,5 @@
 class_name SchermataCarrieraCampionato
-extends GuscioSchermata
+extends GuscioCarriera
 ## Il campionato (PWA: schermata «event», renderEvent): le classifiche (le tre serie italiane, le Conference degli USA o i gironi della tua lega europea), le fasi finali delle leghe europee e i risultati
 ## della tua stagione. Provvisoria (tappa M6): mancano statistiche, premi, albo d'oro e tabellone grafico dei playoff.
 
@@ -12,6 +12,7 @@ func _ready() -> void:
 		return
 	costruisci("Campionato", "res://app/schermate/carriera_home.tscn")
 	_mostra()
+	fumetto.call_deferred("event")
 
 
 ## Le classifiche da mostrare: [chiave, etichetta, tabella, nomi]. La prima e' la tua.

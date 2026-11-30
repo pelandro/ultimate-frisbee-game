@@ -72,7 +72,8 @@ func finestra(titolo: String, testo: String, larghezza: float = 460.0) -> VBoxCo
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 8)
 	scorri.add_child(col)
-	col.add_child(TemaPixel.etichetta(titolo, 26, TemaPixel.ACCENT))
+	if titolo != "":
+		col.add_child(TemaPixel.etichetta(titolo, 26, TemaPixel.ACCENT))
 	if testo != "":
 		var t: Label = TemaPixel.etichetta(testo, 17, TemaPixel.MUTE)
 		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -86,6 +87,10 @@ func finestra(titolo: String, testo: String, larghezza: float = 460.0) -> VBoxCo
 func _limita(scorri: ScrollContainer, col: Control) -> void:
 	if is_instance_valid(scorri) and is_instance_valid(col):
 		scorri.custom_minimum_size.y = minf(col.get_combined_minimum_size().y, get_viewport_rect().size.y - 40.0)
+
+
+func finestra_aperta() -> bool:
+	return _finestra != null and is_instance_valid(_finestra)
 
 
 func chiudi_finestra() -> void:

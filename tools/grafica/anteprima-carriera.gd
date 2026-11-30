@@ -26,6 +26,7 @@ func _initialize() -> void:
 	await _foto("2_squadra", dove)
 	sc.queue_free()
 	CarrieraApp.nuova("BFD La Fotta Offence", 1)
+	CarrieraApp.sv.d["tips"] = {"home": 1, "roster": 1, "market": 1, "club": 1, "train": 1, "event": 1}   # senza fumetti sopra le schermate
 	sc = (load("res://app/schermate/carriera_slot.tscn") as PackedScene).instantiate()
 	root.add_child(sc)
 	await _foto("3_slot_pieno", dove)

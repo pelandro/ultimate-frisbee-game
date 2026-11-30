@@ -6,6 +6,8 @@ extends GuscioSchermata
 ## Dove aprire la schermata (vale una volta): id del capitolo e della lezione; vuoti = l'indice dei capitoli.
 static var apri_capitolo: String = ""
 static var apri_lezione: String = ""
+## La schermata a cui torna «Indietro» (vale una volta); vuoto = il titolo.
+static var ritorno: String = ""
 
 var capitolo: String = ""
 var lezione: String = ""
@@ -21,7 +23,8 @@ func _ready() -> void:
 	lezione = apri_lezione
 	apri_capitolo = ""
 	apri_lezione = ""
-	costruisci("Tutorial completo")
+	costruisci("Tutorial completo", ritorno if ritorno != "" else "res://app/main.tscn")
+	ritorno = ""
 	_scorri = ScrollContainer.new()
 	_scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

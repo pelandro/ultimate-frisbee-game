@@ -40,6 +40,7 @@ func _initialize() -> void:
 	sc.queue_free()
 	# una carriera in Francia: classifica, fasi finali
 	CarrieraApp.nuova("Tchac", 1)
+	CarrieraApp.sv.d["tips"] = {"home": 1, "roster": 1, "market": 1, "club": 1, "train": 1, "event": 1}   # senza fumetti sopra le schermate
 	var sv: StatoCarriera = CarrieraApp.sv
 	var n: int = 0
 	while GiroStagione.next_match(sv) != null and n < 40 and sv.d["ln"]["ph"] == "grp":
@@ -55,6 +56,7 @@ func _initialize() -> void:
 	sc.queue_free()
 	# una carriera USA: Conference
 	CarrieraApp.nuova("New York PoNY", 1)
+	CarrieraApp.sv.d["tips"] = {"home": 1, "roster": 1, "market": 1, "club": 1, "train": 1, "event": 1}   # senza fumetti sopra le schermate
 	sc = _scena("res://app/schermate/carriera_campionato.tscn")
 	await _foto("7_campionato_usa", dove)
 	sc.queue_free()

@@ -13,6 +13,7 @@ var _solo_elenco: bool = false
 
 
 func _initialize() -> void:
+	ReteApp.collegata = true   # le prove non usano mai il database vero: i servizi restano senza rete anche quando si apre il titolo
 	var codice: int = await _esegui()
 	quit(codice)
 

@@ -1,5 +1,5 @@
 class_name SchermataCarrieraRosa
-extends GuscioSchermata
+extends GuscioCarriera
 ## La rosa della carriera (PWA: schermata «roster», renderRoster): i giocatori con forza, condizione e infortuni, le due linee (attacco e difesa) da modificare, e le azioni sul singolo (riposo, colloquio,
 ## vendita con conferma). Provvisoria (tappa M6): mancano le schede con le statistiche, i soprannomi, gli obiettivi personali e i rinnovi.
 
@@ -13,6 +13,7 @@ func _ready() -> void:
 		return
 	costruisci("Rosa", "res://app/schermate/carriera_home.tscn")
 	_mostra()
+	fumetto.call_deferred("roster")
 
 
 func _ovr(p: Dictionary) -> float:

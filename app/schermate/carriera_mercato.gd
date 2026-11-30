@@ -1,5 +1,5 @@
 class_name SchermataCarrieraMercato
-extends GuscioSchermata
+extends GuscioCarriera
 ## Il mercato (PWA: schermata «market», renderMarket in 50-schermate/03-mercato.js): giovani promesse, club alla tua portata, internazionali veri, svincolati. Per ognuno forza, eta', potenziale (che si
 ## stringe osservando il giocatore), prezzo, motivazione e perche' non si puo' comprare; acquisto con riepilogo e conferma. Provvisoria (tappa M6).
 
@@ -14,7 +14,11 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
 	costruisci("Mercato", "res://app/schermate/carriera_home.tscn")
+	if Consigli.mercato_nuovo(CarrieraApp.sv):   # PWA: showScreen('market'): il mercato nuovo ora e' visto
+		CarrieraApp.sv.d["mkSeen"] = CarrieraApp.sv.d.get("mkN")
+		CarrieraApp.salva()
 	_mostra()
+	fumetto.call_deferred("market")
 
 
 ## PWA: mkCat(m).

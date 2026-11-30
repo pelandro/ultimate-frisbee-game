@@ -1,5 +1,5 @@
 class_name SchermataCarrieraClub
-extends GuscioSchermata
+extends GuscioCarriera
 ## Il club (PWA: schermata «club», renderClub in 50-schermate/04-club.js e 13-staff.js e 23-conti-club.js): quattro schede. Societa' (stadio, sponsor e obiettivo, sfida della dirigenza, conti delle ultime partite,
 ## avviso del rosso, obiettivi dei giocatori, bilancio previsionale), Strutture (Centro sportivo, Vivaio, Tribune), Staff (preparatore, fisioterapista, analista con i candidati) e Bacheca (trofei, albo d'oro,
 ## stagioni, traguardi, record e Hall of Fame: `BachecaCarriera`). Provvisoria (tappa M6): mancano gli stemmi e i volti.
@@ -15,6 +15,7 @@ func _ready() -> void:
 		return
 	costruisci("Club", "res://app/schermate/carriera_home.tscn")
 	_mostra()
+	fumetto.call_deferred("club")
 
 
 func _mostra() -> void:

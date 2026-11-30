@@ -17,7 +17,7 @@ Documento per chi riprende il lavoro (un'altra sessione di Claude Code, un altro
 4. Regole del codice (controllate da `tools/controlli.js`): GDScript tipizzato; nel motore/dominio niente `.sort(` (usare `Js.ordina_stabile` / `Js.ordina_v8`), niente `Time`, `randf()` globali (usare `Rng`), `Js.vero` / `Js.arrotonda` per la semantica JavaScript; `Js.stringa` serve **solo per i numeri** (con una stringa restituisce "0"); i JSON di Godot leggono i numeri come decimali (`Js.interi`).
 5. Schermate: tutte provvisorie (tema semplice); azioni importanti con `conferma()` del `GuscioSchermata`; margini da `Layout`; ogni scena di `app/schermate/` entra da sola nella prova di impaginazione (5 risoluzioni, anche col notch). Prima di pubblicare una modifica grafica va inviata un'**anteprima reale** (es. `tools/grafica/anteprima-*.gd` con `xvfb-run`, poi screenshot).
 6. Ogni modifica: aggiornare `docs/CHANGELOG.md` (e la matrice `docs/MATRICE-PARITA-FUNZIONALE.md`), test, poi commit con il trailer richiesto (vedi CLAUDE.md / istruzioni della sessione) e push sul ramo `claude/upbeat-allen-afuydj`. Niente segreti nel repository (è pubblico).
-7. Test «online»: **mai contro il database vero**. Si usa `tests/db_finto.gd` (database Firebase finto in memoria) e `tests/imp_finta.gd`.
+7. Test «online»: **mai contro il database vero**. Si usa `tests/db_finto.gd` (database Firebase finto in memoria) e `tests/imp_finta.gd`. `tests/esegui.gd` imposta `ReteApp.collegata = true`, così nemmeno aprendo il titolo si installa il collegamento vero; fare lo stesso negli strumenti di anteprima che aprono il titolo.
 
 ## 3. Cosa è fatto (per tappa)
 
@@ -34,7 +34,7 @@ Documento per chi riprende il lavoro (un'altra sessione di Claude Code, un altro
 
 **A. Carriera / interfaccia (M8–M6)**
 1. ~~Primi passi / Tutorial / Guida~~ **fatto il 30/11/2026** (`app/modalita/primi_passi.gd`, `app/schermate/tutorial`, `guida`; testi in `dati/json/manuale.json`; prova `tests/integrazione/test_primi_passi.gd`). Restano: le tre figure delle serie, i collegamenti alla Guida dalle schermate di carriera, la revisione dei testi pensati per il web (`docs/DIFFERENZE-NOTE.md`) e la prova su telefono.
-2. **Conferenza stampa e consigli a fumetto** (`10-conferenza-stampa.js`, `09-consigli-fumetti.js`; il contesto `pressCtxOf` è nella chiusura partita).
+2. ~~Conferenza stampa e consigli a fumetto~~ **fatto il 30/11/2026** (`dominio/carriera/conferenza_stampa.gd`, `consigli.gd`, `app/schermate/guscio_carriera.gd`). Restano la linea delle giornate (`timelineHTML`) e «Questa settimana» (`24-guscio-carriera.js`).
 3. **Festa del titolo / «alza la coppa»** (`32-alza-coppa.js`, 494 righe) e `31-celebrazioni.js`; canzoncina della festa.
 4. **Riconoscimenti (badge) e premi Oro Nero / Sostenitore** (`34-riconoscimenti.js`, `35-premi.js`, `33-stadio-oro.js`): il gancio `UtOnline.dai_badge` è pronto ma non collegato; la divisa Oro e lo Stadio d'Oro non sono portati.
 5. **Elimina carriera / esonero rifiniti / conti** (`33-elimina-carriera.js`, `22-esonero.js`), schermate rifinite di Conference USA, Play-in, Nationals, albo (`15-usa-schermate.js`, `19-leghe-schermate.js`, `18-eucf-schermate.js`).

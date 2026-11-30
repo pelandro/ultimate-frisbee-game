@@ -49,6 +49,14 @@ func primi_passi_gia_fatti() -> void:
 	PrimiPassi.salva()
 
 
+## I fumetti della carriera risultano gia' visti: per le prove delle schermate che non riguardano i fumetti (la loro prova e' tests/integrazione/test_consigli_app.gd).
+func fumetti_gia_visti(sv: StatoCarriera) -> void:
+	var visti: Dictionary = {}
+	for k in Consigli.TIPS:
+		visti[k] = 1
+	sv.d["tips"] = visti
+
+
 func fallite() -> int:
 	var n: int = 0
 	for r in risultati:

@@ -1,5 +1,5 @@
 class_name SchermataCarrieraAllenamento
-extends GuscioSchermata
+extends GuscioCarriera
 ## Gli allenamenti della carriera (PWA: schermata «train», renderTrain in 50-schermate/02-allenamenti.js): una seduta per tutta la squadra e fino a tre lavori individuali per giornata,
 ## con anteprima di crescita, condizione e rischio prima di avviare, intensita' e programma automatico. Provvisoria (tappa M6).
 
@@ -20,6 +20,7 @@ func _ready() -> void:
 	var sv: StatoCarriera = CarrieraApp.sv
 	_modo = "squadra" if (AllenamentiCarriera.train_open(sv) and not sv.d.get("tTeam", false)) or _restanti(sv) == 0 else "individuali"
 	_mostra()
+	fumetto.call_deferred("train")
 
 
 func _restanti(sv: StatoCarriera) -> int:
