@@ -1,5 +1,5 @@
 extends SceneTree
-## Anteprima visiva delle viste del Campionato: carriera USA (Conference, Ranking, Nationals a stagione finita) ed EUCF. Usa lo slot 1 di una cartella di prova.
+## Anteprima visiva delle viste del Campionato: carriera USA (Conference, Ranking, Nationals) e carriera italiana (Classifica, Statistiche, playoff). Usa lo slot 1 di una cartella di prova.
 ## Serve uno schermo (anche virtuale) con OpenGL, quindi non fa parte di `npm test`:
 ##   SALVA=cartella xvfb-run -a godot --path . --rendering-driver opengl3 --audio-driver Dummy --resolution 844x390 --script res://tools/grafica/anteprima-campionato.gd
 
@@ -13,7 +13,7 @@ func _initialize() -> void:
 	CarrieraApp.nuova("New York PoNY", 1)
 	var sv: StatoCarriera = CarrieraApp.sv
 	_visti(sv)
-	await _foto("1_conference", "conf")
+	await _foto("1_conference", "tab")
 	await _foto("2_ranking", "rank")
 	var n: int = 0
 	while GiroStagione.next_match(sv) != null and n < 60:
@@ -21,6 +21,21 @@ func _initialize() -> void:
 			break
 		n += 1
 	await _foto("3_nationals", "nat")
+	CarrieraApp.chiudi()
+	CarrieraApp.nuova("BFD La Fotta Offence", 1)
+	sv = CarrieraApp.sv
+	_visti(sv)
+	n = 0
+	while GiroStagione.next_match(sv) != null and n < 6:
+		PartitaCarriera.simula(sv, CarrieraApp.ctx)
+		n += 1
+	await _foto("4_classifica", "tab")
+	await _foto("5_statistiche", "stat")
+	while GiroStagione.next_match(sv) != null and n < 60:
+		if PartitaCarriera.simula(sv, CarrieraApp.ctx).is_empty():
+			break
+		n += 1
+	await _foto("6_playoff", "fin")
 	CarrieraApp.chiudi()
 	ArchivioCarriera.elimina(1)
 	quit(0)

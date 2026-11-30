@@ -95,7 +95,7 @@ static func girone(sv: StatoCarriera, col: Container, N: Dictionary, p: int) -> 
 
 
 ## PWA: usBracketHTML(N,champTxt). Prequarti, quarti, semifinali e finale in colonne; nella colonna della finale la seconda partita e' il 3° posto (solo EUCF).
-static func tabellone(sv: StatoCarriera, col: Container, N: Dictionary, testo_campione: String) -> void:
+static func tabellone(sv: StatoCarriera, col: Container, N: Dictionary, testo_campione: String, turni: Array = TURNI, col_terzo: int = 3) -> void:
 	var scorri: ScrollContainer = ScrollContainer.new()
 	scorri.name = "tabellone"
 	scorri.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -112,9 +112,9 @@ static func tabellone(sv: StatoCarriera, col: Container, N: Dictionary, testo_ca
 		c.custom_minimum_size = Vector2(190, 0)
 		c.alignment = BoxContainer.ALIGNMENT_CENTER
 		riga.add_child(c)
-		titolo(c, TURNI[i])
+		titolo(c, turni[i])
 		for k in (ko[i] as Array).size():
-			if i == 3 and k == 1:
+			if i == col_terzo and k == 1:
 				titolo(c, "3° posto")
 			var m: Array = ko[i][k]
 			var p: PanelContainer = TemaPixel.pannello()

@@ -212,9 +212,9 @@ func test_rosa_e_decisioni() -> void:
 	# il campionato: le tre classifiche e i risultati
 	var camp: Control = _scena("res://app/schermate/carriera_campionato.tscn")
 	await albero.process_frame
-	ok("il campionato mostra le tre serie e i risultati", _pulsanti(camp).has("Serie A") and _pulsanti(camp).has("Serie C") and _pulsanti(camp).has("Risultati"))
-	ok("la classifica ha una riga per ogni squadra della serie", _testi(camp).filter(func(t: String) -> bool: return t == sv.team).size() >= 1)
-	camp.set("_scheda", "B")
+	ok("il campionato mostra le tre serie, il calendario e le statistiche", _pulsanti(camp).has("Serie A (tua)") != _pulsanti(camp).has("Serie A") and (_pulsanti(camp).has("Serie C") or _pulsanti(camp).has("Serie C (tua)")) and _pulsanti(camp).has("Calendario") and _pulsanti(camp).has("Statistiche"))
+	ok("la classifica ha una riga per ogni squadra della serie", (sv.d["mem"][sv.sr] as Array).all(func(n: String) -> bool: return _testi(camp).any(func(t: String) -> bool: return t.contains(". %s  " % n))))
+	camp.set("_serie", "B")
 	camp.call("_mostra")
 	await albero.process_frame
 	ok("anche la classifica di un'altra serie si legge", _testi(camp).size() > 20)

@@ -11,10 +11,14 @@ func livello() -> String:
 	return "pr"
 
 
+## I testi in vista: dopo il cambio di linguetta i nodi di prima aspettano di essere liberati e non contano.
 func _testi(radice: Node) -> Array[String]:
 	var out: Array[String] = []
 	for e in radice.find_children("*", "Label", true, false):
-		if not e.is_queued_for_deletion():
+		var n: Node = e
+		while n != null and not n.is_queued_for_deletion():
+			n = n.get_parent()
+		if n == null:
 			out.append((e as Label).text)
 	return out
 
@@ -101,8 +105,64 @@ func test_conference_nationals_e_ranking() -> void:
 	await albero.process_frame
 	ok("a stagione finita si apre sui Nationals, con tabellone e gironi", camp.find_child("tabellone", true, false) != null and _testi(camp).has("Girone D") and _testi(camp).has("Finale"))
 	ok("con il campione", _testi(camp).has("Campione degli Stati Uniti: %s" % U["nat"]["champ"]))
-	testi = _scheda(camp, "conf")
+	testi = _scheda(camp, "tab")
 	ok("i Play-in della Conference restano visibili", not (U["pin"] is Dictionary and U["pin"].has(U["cf"])) or testi.has("Play-in · %s" % StagioneUsa.conf_name(U["cf"])))
+	await _chiudi(camp)
+	CarrieraApp.chiudi()
+
+
+func _gioca(sv: StatoCarriera, massimo: int) -> void:
+	var n: int = 0
+	while GiroStagione.next_match(sv) != null and n < massimo:
+		if PartitaCarriera.simula(sv, CarrieraApp.ctx).is_empty():
+			break
+		n += 1
+
+
+## PWA: eventCalendar, leadersHTML, standingsHTML, poBracketHTML.
+func test_italia_calendario_statistiche_e_playoff() -> void:
+	var sv: StatoCarriera = _nuova("BFD La Fotta Offence")
+	var turni: int = (sv.d["sched"] as Array).size()
+	var camp: Control = _apri()
+	await albero.process_frame
+	var testi: Array[String] = _scheda(camp, "cal")
+	ok("il calendario ha tutte le giornate, la prima in arrivo", testi.filter(func(t: String) -> bool: return t.begins_with("Giornata ")).size() == turni and testi.any(func(t: String) -> bool: return t.begins_with("Giornata 1 · ") and t.ends_with("Prossima")), "; ".join(testi.slice(0, 8)))
+	ok("senza partite non ci sono statistiche ne' tabellone", _scheda(camp, "stat").has("Le statistiche compariranno dopo le prime partite.") and _scheda(camp, "fin").has("Il tabellone sarà disponibile dopo la stagione regolare."))
+	await _chiudi(camp)
+	_gioca(sv, 4)
+	camp = _apri()
+	await albero.process_frame
+	testi = _scheda(camp, "stat")
+	ok("le statistiche mostrano i migliori del campionato", testi.has("I migliori di Serie A") and testi.has("Mete") and testi.has("Assist") and testi.has("Difese"), "; ".join(testi.slice(0, 8)))
+	var primi: Array = VisteLega.migliori(Statistiche.ls_all(sv), "g")
+	ok("al massimo cinque, in ordine di mete", primi.size() <= 5 and primi.size() > 0 and int(primi[0]["g"]) >= int(primi[-1]["g"]))
+	testi = _scheda(camp, "cal")
+	ok("il calendario ha i risultati", testi.filter(func(t: String) -> bool: return t.begins_with("Giornata ") and t.contains(" – ")).size() == 4)
+	await _chiudi(camp)
+	_gioca(sv, 40)
+	camp = _apri()
+	await albero.process_frame
+	testi = _scheda(camp, "fin")
+	ok("a stagione chiusa c'e' il tabellone dei playoff", camp.find_child("tabellone", true, false) != null and testi.has("Semifinali") and testi.has("Finale"), "; ".join(testi.slice(0, 8)))
+	await _chiudi(camp)
+	CarrieraApp.chiudi()
+
+
+## PWA: lnPoolView, lnFinView, lnTiersView.
+func test_lega_europea() -> void:
+	var sv: StatoCarriera = _nuova("Mooncatchers")
+	var camp: Control = _apri()
+	await albero.process_frame
+	ok("il tuo girone con la spiegazione del formato", _testi(camp).any(func(t: String) -> bool: return t.begins_with("▶ Mooncatchers  ")) and camp.find_child("info", true, false) != null)
+	var testi: Array[String] = _scheda(camp, "liv")
+	ok("i livelli con la forza dei club", testi.any(func(t: String) -> bool: return t.ends_with(" · il tuo livello")) and testi.any(func(t: String) -> bool: return t.begins_with("▶ Mooncatchers  ")))
+	await _chiudi(camp)
+	_gioca(sv, 60)
+	camp = _apri()
+	await albero.process_frame
+	testi = _scheda(camp, "fin")
+	ok("le fasi finali o la classifica del girone", testi.any(func(t: String) -> bool: return t.begins_with("Fasi finali · ") or t == "Nessuna fase finale"), "; ".join(testi.slice(0, 8)))
+	ok("il calendario resta leggibile a stagione chiusa", not VisteLega.righe_calendario(sv).is_empty())
 	await _chiudi(camp)
 	CarrieraApp.chiudi()
 

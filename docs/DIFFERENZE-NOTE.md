@@ -77,4 +77,5 @@ Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evol
 ## Viste del Campionato (30/11/2026)
 
 - **«Nationals in corso» anche da campioni**: la riga di stato dice «conclusi» solo se la tua squadra è stata eliminata; se vinci resta «in corso» (il campione è scritto sotto il tabellone). Portato com'è dalla PWA.
-- **Non ancora portati**: le pagine «Calendario» e «Statistiche» della lega, il tabellone grafico dei playoff italiani e delle leghe europee, gli stemmi dei club.
+- **Non ancora portati**: gli stemmi dei club nelle tabelle; la legenda a quadratini colorati è scritta a parole; le spiegazioni dietro la «i» sono un pulsante «Come funziona».
+- **Parità a pari merito nelle statistiche**: l'ultimo criterio (il nome) usa il confronto di Godot invece di `localeCompare`.
