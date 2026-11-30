@@ -280,7 +280,9 @@ static func off_train_sessions(sv: StatoCarriera) -> int:
 		var promoted_directly: bool = sv.sr != "A" and nxt is Dictionary and nxt.get("rank") == 1
 		finals = 2 if (not promoted_directly and Playoff.zone(sv.sr, {sv.sr: sv.d["mem"][sv.sr]}) != null) else 0
 	var domestic: int = maxi(FuoriStagione.SEASON_MIN, Stagione.regular_games(sv) + finals)
-	var europe: int = T16_MAX_GAMES if Potenziali.eu_tier(sv) else 0
+	var eu_n: Variant = sv.d["eu"].get("nat") if sv.d.get("eu") is Dictionary else null
+	var eu_bye: bool = eu_n is Dictionary and eu_n.get("ord") is Array and (eu_n["ord"] as Array).any(func(pool: Array) -> bool: return pool[0] == sv.team)   # offGroupBye: prima del girone, diretta ai quarti
+	var europe: int = (T16_MAX_GAMES - (1 if eu_bye else 0)) if Potenziali.eu_tier(sv) else 0
 	var missed: int = maxi(0, domestic - sv.int0("sgp")) + maxi(0, europe - sv.int0("seu"))
 	var played: int = sv.int0("played")
 	return FuoriStagione.sess_for(sv, played + missed) - FuoriStagione.sess_for(sv, played)

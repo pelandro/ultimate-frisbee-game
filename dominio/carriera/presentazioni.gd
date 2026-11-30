@@ -1,12 +1,40 @@
 class_name Presentazioni
 extends RefCounted
-## Le partite che contano. PWA: gaTxt, matchStakes (30-carriera/19-presentazioni.js). Campionato italiano, playoff e campionato USA (usStakes): l'EUCF (euStakes) e gli altri campionati arrivano con la tappa M9;
-## fino ad allora una partita di coppa europea e' trattata come «normale» (nella PWA l'interesse della partita riceve comunque il bonus quando c'e' una presentazione).
+## Le partite che contano. PWA: gaTxt, matchStakes (30-carriera/19-presentazioni.js). Campionato italiano, playoff, campionato USA (usStakes), leghe europee (lnStakes) ed EUCF (euStakes).
 
 
 ## PWA: gaTxt(g,a).
 static func ga_txt(g: int, a: int) -> String:
 	return "%d %s, %d assist" % [g, "meta" if g == 1 else "mete", a]
+
+
+## PWA: euStakes() (50-schermate/18-eucf-schermate.js). La posta in gioco di una partita dell'EUCF: gironi, prequarti, quarti, semifinale, finale e finale per il 3° posto.
+## Ritorna null dove la PWA darebbe errore (edizione non ancora sorteggiata, o partita dei gironi senza turno in corso): chi la chiama lo tratta come «nessuna posta in gioco».
+static func _eu_stakes(sv: StatoCarriera) -> Variant:
+	var E: Dictionary = sv.d["eu"]
+	if not (E.get("nat") is Dictionary):
+		return null
+	var N: Dictionary = E["nat"]
+	var rd: int = int(N["rd"])
+	if rd < 3 and not (E.get("cur") is Dictionary):
+		return null
+	var lines: Array = []
+	var title: String
+	var ka: float = float(Economia.SR_K["A"])
+	if rd < 3:
+		title = str(E["cur"]["label"])
+		lines.append("Ultima partita del girone: le prime vanno ai quarti, le seconde e le terze ai prequarti, le quarte sono fuori." if rd == 2 else "Tre partite a girone: a parità decidono gli scontri diretti e la differenza mete.")
+	elif Eucf.eu_bronze_me(sv, N):
+		title = "Finale per il 3° posto"
+		lines.append("Chi vince sale sul podio d’Europa: terzo posto e %d crediti." % int(Js.arrotonda(float(Eucf.EU_BRONZE) * ka)))
+	else:
+		title = ["Prequarti", "Quarti di finale", "Semifinale", "Finale"][rd - 3]
+		var premio: int = int(Js.arrotonda(float(Eucf.EU_PRIZE[rd - 2]) * ka))
+		if rd == 6:
+			lines.append("Chi vince conquista il titolo europeo, con trofeo, reputazione e %d crediti." % int(Js.arrotonda(float(Eucf.EU_PRIZE[4]) * ka)))
+		else:
+			lines.append(("Chi vince va in finale, chi perde gioca la finale per il 3° posto. In palio " if (rd == 5 and Js.vero(N.get("br"))) else "Eliminazione diretta: chi perde è fuori. In palio ") + "%d crediti." % premio)
+	return {"tag": "EUCF", "title": title, "lines": lines}
 
 
 ## PWA: lnStakes(m) (50-schermate/19-leghe-schermate.js). La posta in gioco di una partita delle leghe europee: fasi finali, derby, ultima giornata del girone.
@@ -121,7 +149,11 @@ static func match_stakes(sv: StatoCarriera, m: Dictionary) -> Variant:
 		else:
 			lines.append("Chi vince sale di categoria insieme alla prima della classe." if po["round"] != 0 else "Chi vince va alla finale per la seconda promozione: partita secca.")
 	elif sv.event == "eu":
-		pass   # euStakes: tappa M9
+		var u3: Variant = _eu_stakes(sv)   # EUCF
+		if u3 != null:
+			tag = u3["tag"]
+			title = u3["title"]
+			lines.append_array(u3["lines"])
 	else:
 		var names: Array = sv.d["mem"][sv.sr]
 		var n: int = names.size()

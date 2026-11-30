@@ -152,6 +152,9 @@ static func opp_pow_of(sv: StatoCarriera, n: String) -> float:
 		return Forza.squad_power(sv)
 	if rost.has(n) and not (rost[n] as Array).is_empty():
 		return Potenza.roster_power(rost[n]) + float(Forza.car_diff(sv)["plus"])
+	var e: float = Eucf.eu_pow_of(sv, n)   # i club delle altre leghe (EUCF): la forza dell'edizione
+	if e != 0.0:
+		return e
 	var t: Variant = Dati.italia()["team"].get(n)
 	return float(t["power"]) - Potenza.PW_LV if t != null else Forza.squad_power(sv)
 

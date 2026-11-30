@@ -40,9 +40,9 @@ const IMPIANTI_PARTITA=[
   {nome:'C5',seme:24,seme2:124,set:{diff:'xtr',len:7,help:true,chem:80,mor:30,fac:{stad:5},round:8}},
   {nome:'C11',seme:25,seme2:125,set:{diff:'med',len:11,help:true,chem:20,mor:90,round:15,inj:[[2,1],[3,1],[5,2],[6,1]]}}];;
 /* Stagione intera di una carriera in una lega europea (gironi, fasi finali, promozioni e retrocessioni, stagione nuova, altre partite). clubs = [nome, seme, probabilita' di vittoria]. */
-const stagioneLega=clubs=>async pwa=>pwa.ev(`(()=>{
+const stagioneLega=(clubs,eucf)=>async pwa=>pwa.ev(`(()=>{
     ${SORT_V8}
-    buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
+    buildMarket=()=>{};${eucf?'':'euField=()=>[];'}starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
     for(const [nome,seme,pv] of ${JSON.stringify(clubs)}){
       Math.random=mulberry32(seme);startCareer(nome,{coach:null,deferSave:true});SV.diff='med';SV.len=7;
@@ -65,6 +65,7 @@ const stagioneLega=clubs=>async pwa=>pwa.ev(`(()=>{
       };
       const T0=cp(Object.fromEntries(Object.entries(SV.ln.T).map(([t,cs])=>[t,cs.map(c=>({id:c.id,pools:c.pools}))])));
       let guardia=0;while(!SV.done&&guardia++<80)gioca();
+      ${eucf?`passi.push({op:'eu',qual:!!(SV.next&&SV.next.qual),euQ:cp(SV.next&&SV.next.euQ),pend:euBeforeNewSeason()});if(euBeforeNewSeason()){const apre=openSeasonEurope();passi.push({op:'eu_apri',apre,event:SV.event,eu:cp(SV.eu)});let g2=0;while(nextMatch()&&SV.event==='eu'&&g2++<12)gioca();}`:''}
       passi.push({op:'fine',T0,lnAlb:cp(SV.lnAlb),hist0:cp(SV.hist[0]),troph:cp(SV.troph),nT:cp(Object.fromEntries(Object.entries(SV.ln.nT).map(([t,cs])=>[t,cs.map(c=>({id:c.id,clubs:c.clubs}))]))),nTier:SV.ln.nTier,ord:cp(SV.ln.ord),lastRk:cp(SV.lastRk)});
       Math.random=mulberry32(++sd);const ok=newSeason();
       const riep=()=>{const o={};for(const n in SV.rost){const ro=SV.rost[n];let st=0,ag=0;for(const p of ro){for(const k of KEYS)st+=p.s[k];ag+=p.age;}o[n]=[ro.length,st,ag];}return o;};
@@ -886,7 +887,7 @@ const CASI={
   eucf:async pwa=>pwa.ev(`(()=>{
     buildMarket=()=>{};starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
-    for(const [nome,seme,seme2,pv] of [[SERIES.A[0],11,311,0.75],[SERIES.A[3],12,312,0.5],[SERIES.A[9],13,313,0.35],[SERIES.A[1],14,314,0.9]]){
+    for(const [nome,seme,seme2,pv] of [[SERIES.A[0],11,311,0.75],[SERIES.A[3],12,312,0.5],[SERIES.A[9],13,313,0.35],[SERIES.A[1],14,314,0.9],['Tchac',15,315,0.8],['M.U.C.',16,316,0.6],['Clapham Ultimate',17,317,0.85],['Mooncatchers',18,318,0.5],['BFD Shout',19,319,0.7],['Heidees Women',20,320,0.9],['Iceni',21,321,0.4]]){
       Math.random=mulberry32(seme);startCareer(nome,{coach:null,deferSave:true});
       SV.euUnlocked=true;SV.eu=newEu(SV.season);SV.event='eu';SV.cash=500;
       Math.random=mulberry32(seme2);const R2=mulberry32(seme2+1),passi=[];
@@ -951,6 +952,7 @@ const CASI={
   })()`),
   stagione_lega_nord:stagioneLega([['Mooncatchers',51,0.65],['Area 51',52,0.5],['Tchac',53,0.6],['Roazhon Ultimate',54,0.7]]),
   stagione_lega_dach:stagioneLega([['M.U.C.',61,0.55],['Bremen Ultimate',62,0.6],['Bad Raps',63,0.5],['Ka-Pow!',64,0.45],['Clapham Ultimate',65,0.7]]),
+  stagione_lega_eucf:stagioneLega([['Tchac',91,0.85],['Clapham Ultimate',93,0.9],['BFD Shout',95,0.85],['Heidees Women',96,0.9]],true),
   stagione_lega_women:stagioneLega([['BFD Shout',71,0.6],['36MAdonnine',72,0.55],['Iceni',73,0.5],['Mooncup Astra',74,0.5],['Freezgo Women',75,0.6],['Heidees Women',76,0.55]]),
   lega_incrociata:async pwa=>pwa.ev(`(()=>{
     ${SORT_V8}

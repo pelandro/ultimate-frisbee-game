@@ -54,9 +54,12 @@ func _summ(sv: StatoCarriera) -> Dictionary:
 			"lg": lg}
 
 
-func _gioca_caso(nome: String, c: Dictionary) -> String:
+func _gioca_caso(nome: String, c: Dictionary, con_eucf: bool = false) -> String:
 	var ctx: ContestoCarriera = ContestoCarriera.new(int(c["seme"]))
-	ctx.eu_campo = func(_sv: StatoCarriera, _lk: String, _top: Array, _quarta: Variant) -> Array: return []
+	if con_eucf:
+		Eucf.collega(ctx)   # il campo dell'EUCF e il blocco della nuova stagione
+	else:
+		ctx.eu_campo = func(_sv: StatoCarriera, _lk: String, _top: Array, _quarta: Variant) -> Array: return []
 	var sv: StatoCarriera = CarrieraLega.start_career(c["nome"], ctx, {"coach": null})
 	sv.d["diff"] = "med"
 	sv.d["len"] = 7
@@ -87,6 +90,16 @@ func _gioca_caso(nome: String, c: Dictionary) -> String:
 				var d: String = Riferimenti.prima_differenza(_summ(sv), passo["s"])
 				if d != "":
 					return w + d
+			"eu":
+				var nx: Variant = sv.d.get("next")
+				var d7: String = Riferimenti.prima_differenza({"qual": bool(nx.get("qual", false)), "euQ": nx.get("euQ"), "pend": Eucf.eu_before_new_season(sv)}, {"qual": passo["qual"], "euQ": passo["euQ"], "pend": passo["pend"]}, [], "/qualificazione")
+				if d7 != "":
+					return w + d7
+			"eu_apri":
+				var apre: bool = Eucf.open_season_europe(sv, ctx)
+				var d8: String = Riferimenti.prima_differenza({"apre": apre, "event": sv.event, "eu": sv.d["eu"]}, {"apre": passo["apre"], "event": passo["event"], "eu": passo["eu"]}, [], "/eu-apri")
+				if d8 != "":
+					return w + d8
 			"fine":
 				var d2: String = Riferimenti.prima_differenza(_comp(sv.d["ln"]["T"], "pools"), passo["T0"], [], "/T0")
 				if d2 == "":
@@ -133,11 +146,11 @@ func _gioca_caso(nome: String, c: Dictionary) -> String:
 	return ""
 
 
-func _prova(file: String, titolo: String) -> void:
+func _prova(file: String, titolo: String, con_eucf: bool = false) -> void:
 	var r: Dictionary = Riferimenti.carica(file)
 	var male: Array[String] = []
 	for c in r["casi"]:
-		var d: String = _gioca_caso(str(c["nome"]), c)
+		var d: String = _gioca_caso(str(c["nome"]), c, con_eucf)
 		if d != "":
 			male.append(d)
 	ok("%s identiche alla PWA (%d carriere: gironi, fasi finali, fine stagione, promozioni, stagione nuova)" % [titolo, r["casi"].size()], male.is_empty(), "; ".join(male.slice(0, 4)))
@@ -153,3 +166,7 @@ func test_leghe_germania_regno_unito() -> void:
 
 func test_leghe_women() -> void:
 	_prova("carriera_stagione_lega_women", "stagioni dei campionati Women (Italia, Regno Unito, Belgio, Francia, Germania)")
+
+
+func test_leghe_con_eucf() -> void:
+	_prova("carriera_stagione_lega_eucf", "stagioni con le prime in Europa (qualificazione, EUCF intero, stagione nuova) in Francia, Regno Unito, Italia Women e Germania Women", true)

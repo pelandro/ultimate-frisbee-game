@@ -75,6 +75,7 @@
         "tests/riferimenti/carriera_stagione_usa.json",
         "tests/riferimenti/carriera_stagione_lega_nord.json",
         "tests/riferimenti/carriera_lega_incrociata.json",
+        "tests/riferimenti/carriera_stagione_lega_eucf.json",
         "tests/riferimenti/carriera_stagione_lega_dach.json",
         "tests/riferimenti/carriera_stagione_lega_women.json",
         "tests/riferimenti/carriera_eucf.json",

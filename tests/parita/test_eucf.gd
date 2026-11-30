@@ -1,6 +1,6 @@
 extends Collaudo
 ## Parita' P0 dell'EUCF con la PWA (36-europa/01-eucf.js): il campo (euField, euPick con le forze che cambiano di edizione), il sorteggio, ogni tua partita (euRecord: premi, eliminazioni, prossima partita,
-## titolo) fino alla fine del torneo. Quattro carriere con risultati diversi (una campione). Riferimento: tests/riferimenti/carriera_eucf.json (tools/parita/genera-carriera.js).
+## titolo) fino alla fine del torneo. Undici carriere con risultati diversi (italiane, delle leghe europee e Women). Riferimento: tests/riferimenti/carriera_eucf.json (tools/parita/genera-carriera.js).
 
 func area() -> String:
 	return "campionati"
@@ -12,7 +12,7 @@ func test_eucf() -> void:
 	for c in r["casi"]:
 		var ctx: ContestoCarriera = ContestoCarriera.new(int(c["seme"]))
 		Eucf.collega(ctx)
-		var sv: StatoCarriera = AvvioCarriera.avvia(c["nome"], ctx, {"coach": null})
+		var sv: StatoCarriera = AvvioCarriera.inizia(c["nome"], ctx, {"coach": null})
 		sv.d["euUnlocked"] = true
 		sv.d["eu"] = Eucf.new_eu(sv, sv.season)
 		sv.d["event"] = "eu"
