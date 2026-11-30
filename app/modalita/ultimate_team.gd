@@ -45,6 +45,7 @@ static func entra() -> void:
 ## PWA: uoEnter(hm). Entrando in Real player o Superpoteri: la squadra e il profilo di quella modalita'; la prima volta arriva il pacchetto iniziale.
 static func entra_online(eroi: bool) -> void:
 	usa(true, eroi)
+	online.dai_badge = Callable(RiconoscimentiApp, "mese")   # il badge del mese chiuso entra nei Riconoscimenti
 	online.usa_profilo(eroi)
 	online.entra(ut)
 

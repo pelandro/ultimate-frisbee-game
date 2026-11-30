@@ -162,6 +162,13 @@ func _costruisci() -> void:
 		b.pressed.connect(func() -> void: get_tree().change_scene_to_file(voce[1]))
 		imparare.add_child(b)
 	sx.add_child(imparare)
+	# i badge vinti, con un punto se ce n'e' uno nuovo (PWA: ricBtn)
+	var registro: Dictionary = RegistroRiconoscimenti.carica()
+	var n: int = Riconoscimenti.quanti(registro)
+	var ric: Button = TemaPixel.pulsante("Riconoscimenti" + (" %d" % n if n > 0 else "") + (" •" if Riconoscimenti.ha_novita(registro) else ""), "sec")
+	ric.name = "riconoscimenti"
+	ric.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/riconoscimenti.tscn"))
+	sx.add_child(ric)
 
 
 ## Una scelta del menu: titolo e riga di spiegazione; se non c'e' ancora, «In arrivo».

@@ -36,7 +36,7 @@ Documento per chi riprende il lavoro (un'altra sessione di Claude Code, un altro
 1. ~~Primi passi / Tutorial / Guida~~ **fatto il 30/11/2026** (`app/modalita/primi_passi.gd`, `app/schermate/tutorial`, `guida`; testi in `dati/json/manuale.json`; prova `tests/integrazione/test_primi_passi.gd`). Restano: le tre figure delle serie, i collegamenti alla Guida dalle schermate di carriera, la revisione dei testi pensati per il web (`docs/DIFFERENZE-NOTE.md`) e la prova su telefono.
 2. ~~Conferenza stampa e consigli a fumetto~~ **fatto il 30/11/2026** (`dominio/carriera/conferenza_stampa.gd`, `consigli.gd`, `app/schermate/guscio_carriera.gd`). Restano la linea delle giornate (`timelineHTML`) e «Questa settimana» (`24-guscio-carriera.js`).
 3. ~~Festa del titolo / «alza la coppa»~~ **fatta il 30/11/2026** (`grafica/festa/`, `interfaccia/festa/schermata_coppa.gd`, `app/modalita/festa_titolo.gd`; prove `test_coppa` e `test_festa`). Restano la divisa Oro Nero (con i premi, punto 4), «Riduci animazioni» (la festa ha già il fotogramma fermo, `ridotta`, ma nessuna impostazione lo accende) e la prova d'ascolto su telefono.
-4. **Riconoscimenti (badge) e premi Oro Nero / Sostenitore** (`34-riconoscimenti.js`, `35-premi.js`, `33-stadio-oro.js`): il gancio `UtOnline.dai_badge` è pronto ma non collegato; la divisa Oro e lo Stadio d'Oro non sono portati.
+4. ~~Riconoscimenti (badge)~~ **fatti il 30/11/2026** (`34-riconoscimenti.js`). Restano i **premi Oro Nero / Sostenitore** (`35-premi.js`, `33-stadio-oro.js`): divisa Oro, Stadio d'Oro, assegnazione dall'amministratore.
 5. **Elimina carriera / esonero rifiniti / conti** (`33-elimina-carriera.js`, `22-esonero.js`), schermate rifinite di Conference USA, Play-in, Nationals, albo (`15-usa-schermate.js`, `19-leghe-schermate.js`, `18-eucf-schermate.js`).
 6. **Lingue** (en, fr, de: `30-lingua*.js`, ~1,2 MB di dizionari). Idea: esportare dizionari e modelli in JSON e tradurre i testi alla creazione dei controlli (`TemaPixel.etichetta/pulsante`); conviene farlo quando le schermate sono stabili. Le scritte nuove devono entrare nei dizionari.
 7. Tema e componenti definitivi, stemmi dei club disegnati (oggi solo testo; i dati sono in `dati/json/stemmi.json`), diagnostica rifinita, **segnalazione** (decisione D7 aperta).
@@ -61,7 +61,7 @@ Documento per chi riprende il lavoro (un'altra sessione di Claude Code, un altro
 - Test che usano `change_scene_to_file` dentro l'albero dei test creano una seconda scena sopra la propria: nelle anteprime/test impostare lo stato a mano invece di premere il pulsante.
 - `get_combined_minimum_size()` della radice è (0,0) se i figli sono ancorati: nel test di impaginazione si misurano i figli.
 - `Pittore.shade` restituisce testo «rgb(r,g,b)»: leggerlo con `Pittore.colore`.
-- I riferimenti di parità sono grandi (fino a 3–4 MB): normale. `DATI_V` è 9 (testi di guida e tutorial).
+- I riferimenti di parità sono grandi (fino a 3–4 MB): normale. `DATI_V` è 10 (badge dei Riconoscimenti).
 - La suite completa richiede diversi minuti: lanciarla in primo piano con timeout alto o in background.
 - Il repository usa il **merge** (mai rebase/force-push); `gh pr` non funziona nelle sessioni cloud (usare `node tools/pr.js`, ma qui non si apre nessuna PR senza richiesta esplicita).
 

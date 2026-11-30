@@ -1,5 +1,5 @@
 {
- "DATI_V": 9,
+ "DATI_V": 10,
  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
  "tabelle": {
   "generazione": {
@@ -157,6 +157,16 @@
     "tutorial": 6,
     "passi": 16,
     "guida": 7
+   }
+  },
+  "riconoscimenti": {
+   "voci": {
+    "lg": 8,
+    "eu": 5,
+    "comp": 19,
+    "ut": 5,
+    "al": 5,
+    "mat": 5
    }
   },
   "grafica": {

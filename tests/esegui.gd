@@ -14,6 +14,7 @@ var _solo_elenco: bool = false
 
 func _initialize() -> void:
 	ReteApp.collegata = true   # le prove non usano mai il database vero: i servizi restano senza rete anche quando si apre il titolo
+	RegistroRiconoscimenti.percorso = "user://prova_riconoscimenti/registro.json"   # le prove non toccano i badge veri
 	var codice: int = await _esegui()
 	quit(codice)
 

@@ -61,3 +61,9 @@ Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evol
 - **Premi**: la divisa Oro Nero non è ancora portata (arriva con riconoscimenti e premi).
 - **Audio**: la canzoncina e il pubblico sono registrati dal codice originale (OGG), non sintetizzati al momento.
 - **«Riduci animazioni»**: nella PWA segue l'impostazione del sistema; in Godot la schermata sa fermarsi (`ridotta`) ma non c'è ancora un modo per accenderlo.
+
+## Riconoscimenti
+
+- **Difetto della PWA riportato com'è**: `ricComp` taglia la chiave all'ultimo «:»; senza «:» toglie l'ultimo carattere, quindi «UT10» è letto come «UT1»: il badge «Primi 10» conta come un badge di carriera in «N su M» e vale 1 nel numero del titolo. Da correggere dopo, con una pull request a parte.
+- Mancano l'alone e le scintille che si muovono sui badge più rari (effetti CSS); i badge nuovi lampeggiano.
+

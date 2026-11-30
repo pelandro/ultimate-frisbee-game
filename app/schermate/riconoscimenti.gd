@@ -1,0 +1,239 @@
+class_name SchermataRiconoscimenti
+extends GuscioSchermata
+## I Riconoscimenti dal titolo: a sinistra il campionato scelto nelle linguette (all'apertura quello della carriera in corso), a destra il podio dell'EUCF; colonne: la
+## difficolta' della carriera. Poi Ultimate Team (primi 10 del mese) e Altro (assegnati dall'amministratore). PWA: renderRic, ricOpen, ricClose (34-riconoscimenti.js).
+
+const LATO: int = 50   # il badge a schermo
+
+var scheda: String = "IT"
+var scelto: String = ""
+var registro: Dictionary = {}
+var _sotto: Label
+var _linguette: HFlowContainer
+var _griglia: HBoxContainer
+var _info: Label
+
+
+func _ready() -> void:
+	costruisci("Riconoscimenti")
+	registro = RegistroRiconoscimenti.carica()
+	var lk: Variant = CarrieraApp.sv.d.get("lk") if CarrieraApp.attiva() else null
+	scheda = str(lk) if Riconoscimenti.campionati().any(func(l: Dictionary) -> bool: return l["k"] == lk) else "IT"
+	_sotto = TemaPixel.etichetta("", 15, TemaPixel.MUTE)
+	_sotto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_sotto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	corpo.add_child(_sotto)
+	_linguette = HFlowContainer.new()
+	_linguette.add_theme_constant_override("h_separation", 3)
+	_linguette.add_theme_constant_override("v_separation", 3)
+	corpo.add_child(_linguette)
+	var scorri: ScrollContainer = ScrollContainer.new()
+	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	corpo.add_child(scorri)
+	_griglia = HBoxContainer.new()
+	_griglia.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_griglia.alignment = BoxContainer.ALIGNMENT_CENTER
+	_griglia.add_theme_constant_override("separation", 18)
+	scorri.add_child(_griglia)
+	_info = TemaPixel.etichetta("", 16)
+	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_info.custom_minimum_size = Vector2(0, 40)
+	corpo.add_child(_info)
+	mostra()
+
+
+## PWA: ricClose. Quelli nuovi smettono di brillare quando li hai visti.
+func _exit_tree() -> void:
+	var r: Dictionary = RegistroRiconoscimenti.carica()
+	if Riconoscimenti.segna_visti(r):
+		RegistroRiconoscimenti.salva(r)
+
+
+func _voci_linguette() -> Array:
+	return Riconoscimenti.campionati() + [Riconoscimenti.ut(), Riconoscimenti.altro()]
+
+
+## Quanti badge ci sono in una linguetta.
+func _contati(l: Dictionary) -> int:
+	var n: int = 0
+	for c in l["comps"]:
+		if l["k"] == "UT":
+			n += int((registro.get(c["k"], {}) as Dictionary).get("n", 0))
+		elif l["k"] == "AL":
+			n += 1 if registro.has(c["k"]) else 0
+		else:
+			n += Riconoscimenti.DIFFICOLTA.filter(func(d: String) -> bool: return registro.has(c["k"] + ":" + d)).size()
+	return n
+
+
+func apri_scheda(k: String) -> void:
+	scheda = k
+	scelto = ""
+	mostra()
+
+
+func scegli(id: String) -> void:
+	scelto = id
+	mostra()
+
+
+## PWA: renderRic().
+func mostra() -> void:
+	for n in _linguette.get_children() + _griglia.get_children():
+		n.get_parent().remove_child(n)
+		n.queue_free()
+	var vinti: int = registro.keys().filter(func(k: String) -> bool: return not Riconoscimenti.di_id(k).is_empty()).size()
+	if scheda == "AL":
+		_sotto.text = "Riconoscimenti speciali: li assegna chi gestisce il gioco al tuo profilo di Sfide online"
+	elif scheda == "UT":
+		_sotto.text = "Sfide online: i primi 10 della classifica di ogni mese (almeno %d partite giocate)" % ClassificaUt.UTO_SEASON_G
+	else:
+		_sotto.text = "%d su %d · per ogni campionato vinto un badge per difficoltà della carriera" % [vinti, Riconoscimenti.competizioni().size() * Riconoscimenti.DIFFICOLTA.size()]
+	for l in _voci_linguette():
+		var n: int = _contati(l)
+		var b: Button = TemaPixel.pulsante(str(l["name"]) + (" %d" % n if n > 0 else ""), "acceso" if l["k"] == scheda else "sec")
+		b.add_theme_font_size_override("font_size", 16)
+		var k: String = l["k"]
+		b.pressed.connect(func() -> void: apri_scheda(k))
+		_linguette.add_child(b)
+	if scheda == "AL":
+		_mostra_altro()
+	elif scheda == "UT":
+		_mostra_ut()
+	else:
+		_mostra_campionato()
+
+
+func _mostra_campionato() -> void:
+	var lega: Dictionary = {}
+	for l in Riconoscimenti.campionati():
+		if l["k"] == scheda:
+			lega = l
+	_blocco(str(lega["name"]), lega["comps"])
+	_blocco("EUCF", Riconoscimenti.eu()["comps"])
+	var c: Dictionary = Riconoscimenti.di_id(scelto) if scelto != "" else {}
+	if c.is_empty():
+		_info.text = "Tocca un badge per vedere come si ottiene. La difficoltà è quella scelta all’inizio della carriera; l’EUCF vale con qualsiasi squadra."
+		return
+	var d: String = scelto.get_slice(":", 1)
+	var nome_d: String = Forza.CAR_DIFF[d]["name"]
+	var w: Variant = registro.get(scelto)
+	var testo: String
+	if w is Dictionary:
+		testo = "Ottenuto con %s nella stagione %d%s" % [w["t"], int(w["s"]), (" · " + data_lunga(int(w["at"]))) if Js.vero(w.get("at")) else ""]
+	else:
+		testo = "%s con una carriera a difficoltà %s." % [c["txt"], nome_d]
+	_info.text = "%s · %s\n%s" % [c["name"], nome_d, testo]
+
+
+func _blocco(titolo: String, comps: Array) -> void:
+	var g: GridContainer = GridContainer.new()
+	g.columns = 1 + Riconoscimenti.DIFFICOLTA.size()
+	g.add_theme_constant_override("h_separation", 2)
+	g.add_theme_constant_override("v_separation", 2)
+	g.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	g.add_child(TemaPixel.etichetta(titolo, 15, TemaPixel.ACCENT))
+	for d in Riconoscimenti.DIFFICOLTA:
+		var t: Label = TemaPixel.etichetta(str(Forza.CAR_DIFF[d]["name"]), 13, TemaPixel.MUTE)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		g.add_child(t)
+	for c in comps:
+		var nome: Label = TemaPixel.etichetta(str(c["short"]), 15)
+		nome.custom_minimum_size = Vector2(62, 0)
+		g.add_child(nome)
+		for d in Riconoscimenti.DIFFICOLTA:
+			var id: String = c["k"] + ":" + d
+			var def: Dictionary = Riconoscimenti.def(c["k"])
+			g.add_child(_badge(id, c["k"], d, "%s · %s%s" % [def["name"], Forza.CAR_DIFF[d]["name"], "" if registro.has(id) else " (da ottenere)"]))
+	_griglia.add_child(g)
+
+
+func _mostra_ut() -> void:
+	var g: GridContainer = GridContainer.new()
+	g.columns = (Riconoscimenti.ut()["comps"] as Array).size()
+	g.add_theme_constant_override("h_separation", 18)
+	g.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	for c in Riconoscimenti.ut()["comps"]:
+		var t: Label = TemaPixel.etichetta(str(c["short"]), 15, TemaPixel.MUTE)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		g.add_child(t)
+	for c in Riconoscimenti.ut()["comps"]:
+		var w: Variant = registro.get(c["k"])
+		var b: Button = _badge(c["k"], c["k"], "", str(c["name"]) + ("" if w is Dictionary else " (da ottenere)"), 64)
+		if w is Dictionary and int(w.get("n", 0)) > 1:
+			var x: Label = TemaPixel.etichetta("×%d" % int(w["n"]), 15, TemaPixel.ACCENT)
+			x.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+			x.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+			x.grow_vertical = Control.GROW_DIRECTION_BEGIN
+			b.add_child(x)
+		g.add_child(b)
+	_griglia.add_child(g)
+	var c: Dictionary = Riconoscimenti.def(scelto)
+	if c.is_empty():
+		_info.text = "Tocca un badge per vedere come si ottiene. La classifica riparte ogni mese."
+		return
+	var w: Variant = registro.get(scelto)
+	var testo: String
+	if w is Dictionary:
+		var mesi: Array = (w.get("m", []) as Array).map(func(s: String) -> String: return ClassificaUt.uto_season_name(s))
+		testo = ("Ottenuto %d volte: " % int(w["n"]) if int(w.get("n", 0)) > 1 else "Ottenuto a ") + ", ".join(mesi) + (" · " + str(w["t"]) if Js.vero(w.get("t")) else "")
+	else:
+		testo = "%s, con almeno %d partite nel mese." % [c["txt"], ClassificaUt.UTO_SEASON_G]
+	_info.text = "%s\n%s" % [c["name"], testo]
+
+
+func _mostra_altro() -> void:
+	for c in Riconoscimenti.altro()["comps"]:
+		var v: VBoxContainer = VBoxContainer.new()
+		v.add_child(_badge(c["k"], c["k"], "", str(c["name"]) + ("" if registro.has(c["k"]) else " (da ottenere)"), 80))
+		var t: Label = TemaPixel.etichetta(str(c["name"]), 15, TemaPixel.MUTE)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(t)
+		_griglia.add_child(v)
+	var c: Dictionary = Riconoscimenti.def(scelto)
+	if c.is_empty():
+		_info.text = "Per riceverli scegli il tuo nome in Ultimate Team › Sfide online e completa la squadra."
+	else:
+		_info.text = "%s\n%s" % [c["name"], "Ottenuto" if registro.has(scelto) else str(c["txt"]) + "."]
+
+
+## Un badge toccabile: il disegno a pixel, il bordo se e' scelto, il lampeggio se e' nuovo.
+func _badge(id: String, comp: String, diff: String, descrizione: String, lato: int = LATO) -> Button:
+	var b: Button = Button.new()
+	b.name = "badge_" + id.replace(":", "_").replace(".", "_")
+	b.focus_mode = Control.FOCUS_NONE
+	b.tooltip_text = descrizione
+	b.custom_minimum_size = Vector2(lato + 4, lato + 4)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var vuoto: StyleBox = StyleBoxEmpty.new()
+	var bordo: StyleBox = TemaPixel.riquadro(Color(0, 0, 0, 0), TemaPixel.ACCENT, 2, Vector2.ZERO)
+	for stato in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(stato, bordo if id == scelto else vuoto)
+	var img: TextureRect = TextureRect.new()
+	img.texture = ImageTexture.create_from_image(DisegnoBadge.immagine(comp, diff, not registro.has(id)))
+	img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	img.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	img.offset_left = 2
+	img.offset_top = 2
+	img.offset_right = -2
+	img.offset_bottom = -2
+	b.add_child(img)
+	var w: Variant = registro.get(id)
+	if w is Dictionary and Js.vero(w.get("nw")):
+		var lampo: Tween = img.create_tween().set_loops()
+		lampo.tween_callback(func() -> void: img.modulate = Color(1.5, 1.5, 1.5)).set_delay(0.5)
+		lampo.tween_callback(func() -> void: img.modulate = Color.WHITE).set_delay(0.5)
+	b.pressed.connect(func() -> void: scegli(id))
+	return b
+
+
+## «30 novembre 2026» (PWA: toLocaleDateString con mese per esteso), nel fuso del telefono.
+static func data_lunga(ms: int) -> String:
+	var fuso: int = int(Time.get_time_zone_from_system()["bias"]) * 60
+	var d: Dictionary = Time.get_datetime_dict_from_unix_time(ms / 1000 + fuso)
+	var mesi: Array = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"]
+	return "%d %s %d" % [d["day"], mesi[d["month"] - 1], d["year"]]

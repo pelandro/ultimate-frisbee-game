@@ -1,0 +1,67 @@
+extends Collaudo
+## I Riconoscimenti nell'app: vincere il campionato in carriera mette il badge nel registro (con la notizia), il titolo lo conta, la schermata lo mostra e visti una volta i badge non sono piu' nuovi.
+
+
+func area() -> String:
+	return "app"
+
+
+func livello() -> String:
+	return "pr"
+
+
+func _scritto(radice: Node, testo: String) -> bool:
+	return radice.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.contains(testo) and not l.is_queued_for_deletion())
+
+
+func test_dal_titolo_vinto_alla_schermata() -> void:
+	var prima: String = RegistroRiconoscimenti.percorso
+	RegistroRiconoscimenti.percorso = "user://prova_riconoscimenti_app/registro.json"
+	Salvataggi.elimina(RegistroRiconoscimenti.percorso)
+	ArchivioCarriera.cartella = "user://prova_riconoscimenti_app/"
+	ArchivioCarriera.elimina(1)
+	CarrieraApp.chiudi()
+	CarrieraApp.nuova("BFD La Fotta Offence", 1, null, "hard")
+	var sv: StatoCarriera = CarrieraApp.sv
+	Sponsor.sp_choose(sv, 1)
+	for p in sv.squad:   # una rosa imbattibile: il titolo arriva in fondo alla stagione
+		for k in p["s"]:
+			p["s"][k] = 99.0
+	for i in 60:
+		if sv.d.get("done", false):
+			break
+		PartitaCarriera.simula(sv, CarrieraApp.ctx)
+	var registro: Dictionary = RegistroRiconoscimenti.carica()
+	ok("vinto lo scudetto arriva il badge della Serie A alla difficolta' della carriera", registro.has("A:hard") and registro["A:hard"]["t"] == sv.team, str(registro.keys()))
+	ok("con la notizia", (sv.d.get("news", []) as Array).any(func(x: Variant) -> bool: return str(x).contains("Nuovo riconoscimento: Serie A · Difficile")))
+	var titolo: Control = (load("res://app/main.tscn") as PackedScene).instantiate() as Control
+	albero.root.add_child(titolo)
+	await albero.process_frame
+	var pulsante: Button = titolo.find_child("riconoscimenti", true, false) as Button
+	ok("il titolo ha «Riconoscimenti» con il numero e il segno di novita'", pulsante != null and pulsante.text == "Riconoscimenti %d •" % Riconoscimenti.quanti(registro), "" if pulsante == null else pulsante.text)
+	titolo.queue_free()
+	await albero.process_frame
+	var s: SchermataRiconoscimenti = (load("res://app/schermate/riconoscimenti.tscn") as PackedScene).instantiate() as SchermataRiconoscimenti
+	albero.root.add_child(s)
+	await albero.process_frame
+	ok("la schermata si apre sull'Italia e conta i badge", s.scheda == "IT" and _scritto(s, "su %d ·" % (Riconoscimenti.competizioni().size() * 4)))
+	var badge: Button = s.find_child("badge_A_hard", true, false) as Button
+	ok("c'e' il badge vinto", badge != null and badge.tooltip_text == "Serie A · Difficile", "" if badge == null else badge.tooltip_text)
+	badge.pressed.emit()
+	await albero.process_frame
+	ok("toccandolo dice con chi e quando", _scritto(s, "Ottenuto con %s nella stagione 1 · " % sv.team))
+	s.scegli("B:xtr")
+	ok("per uno da ottenere dice come si fa", _scritto(s, "Vinci la Serie B con una carriera a difficoltà Estrema."))
+	for l in Riconoscimenti.campionati() + [Riconoscimenti.ut(), Riconoscimenti.altro()]:
+		s.apri_scheda(l["k"])
+		await albero.process_frame
+		ok("la linguetta %s mostra i suoi badge" % l["name"], s.find_children("badge_*", "Button", true, false).size() >= (l["comps"] as Array).size())
+	s.queue_free()
+	await albero.process_frame
+	ok("chiusa la schermata i badge non sono piu' nuovi", not Riconoscimenti.ha_novita(RegistroRiconoscimenti.carica()))
+	ok("il badge del mese di Sfide online entra nel registro una volta", RiconoscimentiApp.mese(2, "2026-10", "Pino") and not RiconoscimentiApp.mese(1, "2026-10", "Pino"))
+	CarrieraApp.chiudi()
+	ArchivioCarriera.elimina(1)
+	ArchivioCarriera.cartella = ArchivioCarriera.CARTELLA
+	Salvataggi.elimina(RegistroRiconoscimenti.percorso)
+	RegistroRiconoscimenti.percorso = prima
