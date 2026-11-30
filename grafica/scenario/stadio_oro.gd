@@ -2,7 +2,7 @@ class_name StadioOro
 extends RefCounted
 ## Lo stadio di chi sostiene il gioco: in carriera prende il posto del grande stadio (V.vip). Mentre si gioca e' calmo e fermo: notte, tribune blu e viola con i
 ## seggiolini d'oro, tetto dorato, cartelloni neri e oro, prato smeraldo con le linee dorate. SOLO quando si segna si accendono fuochi d'artificio, lampadine, cornice di
-## luci, fari colorati, fontane di scintille e coriandoli. Tutto si ricava dal tempo di gioco: niente stato. «Riduci movimento» della PWA qui non c'e' ancora.
+## luci, fari colorati, fontane di scintille e coriandoli. Tutto si ricava dal tempo di gioco: niente stato. Con «riduci animazioni» le luci stanno ferme.
 ## PWA: 20-ui/33-stadio-oro.js
 
 const ORO_NEON: Array[String] = ["#ffd23f", "#ff4fd8", "#42e8ff", "#6dff9e", "#ff8a3d", "#a78bff"]
@@ -11,6 +11,10 @@ const ORO_PAL: Dictionary = {"grass": "#12804c", "grass2": "#0f6c41", "dot": "#1
 const BANDE_CIELO: Array[String] = ["#070920", "#0d0e33", "#171347", "#24185a", "#37206c"]
 const B_ORO: Dictionary = {"bg": "#17102f", "ink": "#ffd23f", "ac": "#fff1a8", "ic": "trophy", "t": ["STADIO D'ORO", "ORO"]}
 const B_GRAZIE: Dictionary = {"bg": "#e5b53a", "ink": "#17102f", "ac": "#ffffff", "ic": "heart", "t": ["GRAZIE!"]}
+
+
+## «Riduci animazioni» (lo accende la partita): le luci della festa restano ferme.
+static var fermo: bool = false
 
 
 static func attivo(v: Dictionary) -> bool:
@@ -23,7 +27,7 @@ static func festa(g: StatoPartita) -> bool:
 
 
 static func _t(sc: Scena) -> float:
-	return float(sc.g.tick) if festa(sc.g) else 0.0
+	return float(sc.g.tick) if festa(sc.g) and not fermo else 0.0
 
 
 static func neon(i: int) -> String:

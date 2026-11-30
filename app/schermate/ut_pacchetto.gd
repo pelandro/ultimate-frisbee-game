@@ -140,12 +140,14 @@ func _apri() -> void:
 	var d: DiscoUt = DiscoUt.new(q, "", _distintivo(CarteUt.ut_pk_role(_v)))
 	d.custom_minimum_size = Vector2(240, 150)
 	_centro(d)
-	var tw: Tween = create_tween()
-	tw.tween_property(d, "rotation", 0.12, 0.08)
-	for i in 8:
-		tw.tween_property(d, "rotation", -0.12 if i % 2 == 0 else 0.12, 0.12)
-	tw.tween_property(d, "rotation", 0.0, 0.08)
-	var t: float = float(CARICA[q])
+	var fermo: bool = Animazioni.ridotto()   # PWA: pkStill, niente carica del disco
+	if not fermo:
+		var tw: Tween = create_tween()
+		tw.tween_property(d, "rotation", 0.12, 0.08)
+		for i in 8:
+			tw.tween_property(d, "rotation", -0.12 if i % 2 == 0 else 0.12, 0.12)
+		tw.tween_property(d, "rotation", 0.0, 0.08)
+	var t: float = 0.0 if fermo else float(CARICA[q])
 	await get_tree().create_timer(t).timeout
 	if _vivo and _stato == "opening":
 		_scopri()
@@ -154,7 +156,7 @@ func _apri() -> void:
 ## Le carte coperte che si girano una alla volta; la migliore per ultima.
 func _scopri() -> void:
 	_stato = "open"
-	_salta = false
+	_salta = Animazioni.ridotto()   # PWA: reveal-all, le carte si vedono tutte subito
 	_svuota_zona()
 	var primo: Dictionary = _carte[0] if not _carte.is_empty() else {}
 	imposta_titolo("Ecco i tuoi accessori" if Js.vero(primo.get("eq")) else ("Ecco i tuoi eroi" if primo.has("hk") else "Ecco i tuoi giocatori"))

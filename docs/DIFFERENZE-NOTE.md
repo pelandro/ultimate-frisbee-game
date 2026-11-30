@@ -61,7 +61,7 @@ Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evol
 - **Scritte sulla tela (da decidere con il proprietario)**: nella PWA la tela della festa sta nella pagina ed eredita i CSS del corpo (`font-size-adjust: 0.5`, `letter-spacing: .02em`): le scritte grandi del carattere a pixel escono più piccole (circa due terzi) e le altre un poco spaziate, e quindi cambiano anche le larghezze degli striscioni e quali nomi stanno sui cartelloni. La partita non ha questo effetto. In Godot le scritte hanno la grandezza normale, come in partita; il confronto pixel per pixel toglie quei due CSS (`tools/parita/genera-coppa.js`).
 - **Premi**: portata la divisa Oro Nero (30/11/2026).
 - **Audio**: la canzoncina e il pubblico sono registrati dal codice originale (OGG), non sintetizzati al momento.
-- **«Riduci animazioni»**: nella PWA segue l'impostazione del sistema; in Godot la schermata sa fermarsi (`ridotta`) ma non c'è ancora un modo per accenderlo.
+- **«Riduci animazioni»**: come nella PWA segue l'impostazione del sistema (`servizi/accessibilita/animazioni.gd`). Godot la riferisce solo su Windows e macOS; su Android si legge `animator_duration_scale` (da provare su telefono); su iOS non c'è modo senza un componente nativo, quindi resta spenta.
 
 ## Riconoscimenti
 

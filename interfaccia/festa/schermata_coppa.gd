@@ -67,6 +67,7 @@ func _ready() -> void:
 	colonna.add_child(_avanti)
 	resized.connect(_adatta)
 	_adatta()
+	ridotta = ridotta or Animazioni.ridotto()
 	if ridotta:
 		tempo = SquadraCoppa.STILL
 	var audio: Node = get_node_or_null("/root/Audio")

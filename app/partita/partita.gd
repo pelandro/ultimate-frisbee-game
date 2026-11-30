@@ -25,6 +25,7 @@ static var riprendi_carriera: bool = false
 static var carriera_attiva: bool = false
 
 var sim: MatchSim
+var scossa: Scossa = Scossa.new()
 var sessione: SessioneMotore
 var cam: CameraPartita = CameraPartita.new()
 var gesti: GestiPartita
@@ -146,6 +147,11 @@ func _crea_partita() -> void:
 		g.vn["big"] = livello_stadio >= 4
 		g.vn["fill"] = 0.85
 	sessione = SessioneMotore.new(sim)
+	var fermo: bool = Animazioni.ridotto()   # «riduci animazioni» del sistema
+	sessione.imposta_riduci_animazioni(fermo)
+	scossa.ridotta = fermo
+	StadioOro.fermo = fermo
+	sim.ganci.shake = scossa.colpo
 	gesti = GestiPartita.new(sessione, cam)
 	audio = null if misura else get_node_or_null("/root/Audio") as ServizioAudio   # la misura C3 non suona (i tempi restano confrontabili con le precedenti); senza l'autoload (prove da riga di comando) neppure
 	if audio != null:
@@ -381,6 +387,7 @@ func _process(delta: float) -> void:
 		vista.replay_frame = null
 		cam.aggiorna(g, dt, gesti.mira_camera())
 	vista.dt_disegno = dt
+	vista.position = scossa.passo(dt)
 	vista.cine = sessione.stacco.cine
 	if alle != null:
 		alle.fotogramma()
