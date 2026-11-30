@@ -4,7 +4,7 @@ extends RefCounted
 ## PWA: ECO_REF, ecoPeers, w16, ecoK, wOv, ecoCurve, ECO, venueAlt, venueOf, phaseImp, oppPowOf, STAD_SEATS, stadCap, stadRentYear, stadiumRent, tixPrice, interestOf, attendance, demandExp, winBonus,
 ## travelCost, matchMoney, ledgerAdd, perfScore, bonusRoll, redLimit, redPen, redUpdate, redFire, econAfterMatch (30-carriera/26-economia-partita.js).
 ## Solo il campionato italiano. oppPowOf non conosce ancora le squadre dell'EUCF (euPowOf, tappa M9). redFire: le offerte di lavoro (firedOffers) usano i club di tutte le leghe e arrivano con la tappa M9
-## (qui l'elenco resta vuoto: l'avviso e lo stato «esonerato» sono quelli della PWA). Il giocatore premiato da bonusRoll si prepara come imprevisto (SV.evt): gli imprevisti arrivano con il loro modulo.
+## (qui l'elenco resta vuoto: l'avviso e lo stato «esonerato» sono quelli della PWA). Il giocatore premiato da bonusRoll si prepara come imprevisto (SV.evt): testo, scelta ed effetto sono in `Dinamica`.
 
 const ECO_REF: Array = [[84.0, 1.0], [253.0, 1.3], [511.0, 1.65]]
 const ECO_RS: int = 16

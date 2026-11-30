@@ -43,7 +43,7 @@ Documento per chi riprende il lavoro (un'altra sessione di Claude Code, un altro
 8. ~~UT: catalogo carte per il telefono~~ **fatto il 30/11/2026**: si prepara a passi nel menu (`CarteUt.prepara`); da provare sul telefono.
 
 **B. Qualità e consegna**
-9. **Punti fissi di bilanciamento (P3)**: carriere simulate con gli stessi punti fissi di `legacy-pwa/tools/test-bilanci.js`.
+9. **Punti fissi di bilanciamento (P3)**: **economia fatta il 30/11/2026**: tre stagioni di 13 carriere identiche alla PWA (`tests/parita/test_carriere_lunghe.gd`, livello «completo», circa 2 minuti; `tools/parita/genera-bilanci.js`). Le prove di crescita e di chi vince tutto (G1-G6, E2) richiedono il vantaggio in campo di `legacy-pwa/tools/test-bilanci.js`, non portato; la prova originale della PWA non è stata rilanciata.
 10. **M5.4 (pendente)**: input touch su telefono vero, prova P5 (suono, scene, esultanze), C3 su telefono recente (tetto 1%).
 11. **M11**: firma Android/iOS, App Distribution, iPhone, prestazioni (servono credenziali e telefoni del proprietario). Una sola build per volta: l'utente ha solo un Galaxy A7 2018 e preferisce pochi APK.
 12. **M12**: matrice tutta «Verificato», confronto finale con la PWA, documenti, PR verso `main` (**solo con autorizzazione**).

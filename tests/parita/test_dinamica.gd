@@ -218,3 +218,35 @@ func test_dinamica() -> void:
 		if not male.is_empty():
 			break
 	ok("dinamica della carriera identica alla PWA su %d carriere" % r["prove"].size(), male.is_empty(), "; ".join(male.slice(0, 4)))
+
+
+## Il premio e le scuse stanno nella stessa tabella degli imprevisti (PWA: EVT.bonus, EVT['sc_'+k]): chi risponde da `Dinamica` deve avere i loro testi e i loro effetti, non quelli dell'ultimo imprevisto in elenco.
+func test_imprevisti_degli_altri_moduli() -> void:
+	var ctx: ContestoCarriera = ContestoCarriera.new(1)
+	var sv: StatoCarriera = AvvioCarriera.inizia("BFD La Fotta Offence", ctx, {"coach": null})
+	var p: Dictionary = sv.squad[0]
+	p["lm"] = {"g": 3, "a": 1, "b": 1}
+	var a: Dictionary = {"f": p["full"], "c": 9}
+	var t: Array = Dinamica.evt_testo(sv, "bonus", a)
+	ok("premio: titolo e testo", t == ["Partita straordinaria", "%s ha giocato una partita fuori dal comune (3 mete, 1 assist e 1 difesa). La società ha deciso di riconoscerglielo con un premio di 9 crediti." % Notizie.pname(p)], str(t))
+	sv.cash = 100
+	sv.mor = 50.0
+	sv.chem = 40.0
+	sv.rep = 30.0
+	sv.d["evt"] = {"id": "bonus", "a": a}
+	var res: String = Dinamica.evt_answer(sv, ctx, 0)
+	ok("premio: paga i crediti, +2 morale, +0,5 affiatamento", res == "Premio pagato: −9 crediti, spogliatoio contento." and sv.cash == 91 and sv.mor == 52.0 and sv.chem == 40.5 and sv.rep == 30.0 and sv.d.get("evt") == null,
+		"%s %s %s %s %s" % [res, sv.cash, sv.mor, sv.chem, sv.rep])
+	var male: Array = []
+	for k in Scuse.SCUSE:
+		var id: String = "sc_" + k
+		var scelte: Array = Dinamica.evt_opzioni(sv, id, a).map(func(x: Dictionary) -> String: return x["t"])
+		if Dinamica.evt_testo(sv, id, a) != Scuse.testo(sv, k, a) or scelte != Scuse.opzioni(k):
+			male.append(k + " testi")
+		p.erase("hang")
+		p.erase("raise")
+		p["inj"] = 0
+		sv.d["evt"] = {"id": id, "a": a}
+		if Dinamica.evt_answer(sv, ctx, 0) == "" or not (p.has("hang") or p.has("raise") or int(p["inj"]) > 0) or sv.rep != 30.0:
+			male.append(k + " effetto")
+	ok("scuse: testi, scelte ed effetti del modulo delle scuse", male.is_empty(), "; ".join(male))

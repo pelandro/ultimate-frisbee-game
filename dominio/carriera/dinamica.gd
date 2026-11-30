@@ -219,8 +219,27 @@ static func _nome(sv: StatoCarriera, full: Variant, predef: String) -> String:
 	return Notizie.pname(sv.squad[i]) if i >= 0 else predef
 
 
-## PWA: EVT[id].t(a). [titolo, testo].
+## PWA: EVT.bonus.t(a). La partita straordinaria di un giocatore (il premio lo prepara EconomiaPartita.bonus_roll).
+static func _testo_bonus(sv: StatoCarriera, a: Dictionary) -> Array:
+	var i: int = RosaLinee.by_full(sv, str(a["f"]))
+	var prova: String = "una prova super"
+	var chi: String = "Un giocatore"
+	if i >= 0:
+		chi = Notizie.pname(sv.squad[i])
+		var lm: Variant = sv.squad[i].get("lm")
+		if lm is Dictionary:
+			prova = Presentazioni.ga_txt(int(lm["g"]), int(lm["a"]))
+			if int(lm["b"]) != 0:
+				prova += " e %d %s" % [int(lm["b"]), "difesa" if int(lm["b"]) == 1 else "difese"]
+	return ["Partita straordinaria", "%s ha giocato una partita fuori dal comune (%s). La società ha deciso di riconoscerglielo con un premio di %d crediti." % [chi, prova, int(a["c"])]]
+
+
+## PWA: EVT[id].t(a). [titolo, testo]. Oltre agli imprevisti di questo modulo: il premio (`bonus`) e le scuse (`sc_*`), che la PWA aggiunge alla stessa tabella EVT.
 static func evt_testo(sv: StatoCarriera, id: String, a: Dictionary) -> Array:
+	if id == "bonus":
+		return _testo_bonus(sv, a)
+	if id.begins_with("sc_"):
+		return Scuse.testo(sv, id.trim_prefix("sc_"), a)
 	match id:
 		"sponsor":
 			return ["Uno sponsor in più", "Un’azienda della zona vuole il suo nome sulle vostre maglie per qualche partita."]
@@ -255,6 +274,10 @@ static func evt_testo(sv: StatoCarriera, id: String, a: Dictionary) -> Array:
 
 ## PWA: EVT[id].o(a). Le scelte: [{t: etichetta, ok: disponibile adesso}].
 static func evt_opzioni(sv: StatoCarriera, id: String, a: Dictionary) -> Array:
+	if id == "bonus":
+		return [{"t": "Ottimo (−%d crediti, +2 morale)" % int(a["c"]), "ok": true}]
+	if id.begins_with("sc_"):
+		return Scuse.opzioni(id.trim_prefix("sc_")).map(func(t: String) -> Dictionary: return {"t": t, "ok": true})
 	match id:
 		"sponsor":
 			return [{"t": "Incassa %d crediti" % a["c"], "ok": true}]
@@ -283,6 +306,13 @@ static func evt_opzioni(sv: StatoCarriera, id: String, a: Dictionary) -> Array:
 
 ## PWA: EVT[id].o(a)[i][1](). L'effetto della scelta; ritorna il testo dell'esito.
 static func evt_applica(sv: StatoCarriera, ctx: ContestoCarriera, id: String, a: Dictionary, i: int) -> String:
+	if id == "bonus":
+		sv.cash -= int(a["c"])
+		sv.mor = clampf(sv.mor + 2.0, 0.0, 100.0)
+		sv.chem = clampf(sv.chem + 0.5, 0.0, 100.0)
+		return "Premio pagato: −%d crediti, spogliatoio contento." % int(a["c"])
+	if id.begins_with("sc_"):
+		return Scuse.applica(sv, id.trim_prefix("sc_"), a, i)
 	match id:
 		"sponsor":
 			sv.cash += a["c"]
@@ -376,7 +406,7 @@ static func roll_event(sv: StatoCarriera, ctx: ContestoCarriera, force: bool = f
 	sv.d["evtLast"] = pick
 
 
-## PWA: evtAnswer(i). Applica la scelta e ritorna il testo dell'esito ("" se non c'e' o non e' disponibile). Vale per gli imprevisti di questo modulo.
+## PWA: evtAnswer(i). Applica la scelta e ritorna il testo dell'esito ("" se non c'e' o non e' disponibile).
 static func evt_answer(sv: StatoCarriera, ctx: ContestoCarriera, i: int) -> String:
 	var e: Variant = sv.d.get("evt")
 	if not (e is Dictionary):

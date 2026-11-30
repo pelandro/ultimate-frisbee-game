@@ -91,7 +91,7 @@ Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema 
 | CAR-10 | Rivalità, storie, tifosi e umore, notizie, Posta, imprevisti, conferenza stampa, presentazioni | `30-carriera/09b`, `13`, `19`, `20`; `50-schermate/06`, `10` | `dominio/carriera/` | P0, Interfaccia | Da implementare | · Parziale: tifosi, umore e motivazioni del mercato in `tifosi.gd` (fatti, `test_tifosi.gd`); conferenza stampa in `conferenza_stampa.gd` (fatta, `test_conferenza_consigli.gd`)
 | CAR-11 | Carriera dinamica: imprevisti, sfida della dirigenza, dominio | `30-carriera/11-carriera-dinamica` | `dominio/carriera/imprevisti.gd` | P0 | Da implementare |
 | CAR-12 | Festa del titolo e conclusione della stagione | `50-schermate/32-alza-coppa`, `31` | `grafica/festa/`, `interfaccia/festa/`, `app/modalita/festa_titolo.gd` | P4 | Festa fatta: chi va in scena, titoli di 13 campionati e fotogrammi uguali alla PWA (`test_coppa`), comparsa dopo partita giocata e simulata e impaginazione (`test_festa`). Da fare: premi Oro Nero sulla divisa, «Riduci animazioni», prova su telefono |
-| CAR-13 | Punti fissi di bilanciamento (carriere simulate di tutti i campionati) | `tools/bilanci/` (PWA) | `tests/statistici/punti_fissi` | P3 | Da implementare |
+| CAR-13 | Punti fissi di bilanciamento (carriere simulate di tutti i campionati) | `tools/bilanci/` (PWA) | `tests/parita/test_carriere_lunghe.gd` | P3 | In corso: economia verificata per identità (13 carriere di tre stagioni); mancano le prove di crescita con il vantaggio in campo (G1-G6, E2) |
 
 ## Campionati e dati (aree C e D)
 

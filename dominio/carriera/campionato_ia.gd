@@ -80,7 +80,7 @@ static func _indice(ro: Array, o: Dictionary) -> int:
 
 ## PWA: faAdd(o,club). Un giocatore lasciato libero da un club entra tra gli svincolati (i piu' forti, se sono troppi).
 static func fa_add(sv: StatoCarriera, o: Dictionary, club: String = "") -> void:
-	if int(o.get("ret", 0)) == 1 or int(o["age"]) > MK_FA_AGE or o.get("f") == true:
+	if int(o.get("ret", 0)) == 1 or int(o["age"]) > MK_FA_AGE or Mondo.donne_ora(sv) != Js.vero(o.get("f")):
 		return
 	var fa: Array = sv.d.get("fa", [])
 	sv.d["fa"] = fa
@@ -92,8 +92,8 @@ static func fa_add(sv: StatoCarriera, o: Dictionary, club: String = "") -> void:
 	o["inj"] = 0
 	fa.append(o)
 	if fa.size() > MK_FA_MAX:
-		fa = Js.ordina_stabile(fa, func(a: Dictionary, b: Dictionary) -> float: return Overall.ovr_x(b) - Overall.ovr_x(a)).slice(0, MK_FA_MAX)
-		sv.d["fa"] = fa
+		# si riordina e si accorcia la stessa lista (come sort + length nella PWA): chi la sta scorrendo, per esempio il mercato d'estate, deve vedere la stessa
+		fa.assign(Js.ordina_stabile(fa, func(a: Dictionary, b: Dictionary) -> float: return Overall.ovr_x(b) - Overall.ovr_x(a)).slice(0, MK_FA_MAX))
 
 
 ## PWA: faYear(). Ogni estate gli svincolati invecchiano come tutti; chi e' libero da troppo o e' troppo anziano smette.

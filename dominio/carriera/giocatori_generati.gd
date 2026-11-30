@@ -34,7 +34,7 @@ static func gen_player(level: float, age: int, seed_str: String, pot_b: float = 
 		var off: float = 9.0 * d if gr == "L" else (3.0 * d if gr == "V" else -7.0 * d)
 		var tal: int = tl if gr == "L" else (tv if gr == "V" else tf)
 		st[k] = int(clampf(Js.arrotonda(level + off + R.call(-5.0, 5.0)), 25.0, Progressione.cap_val(full, k, float(tal))))
-	return {"n": nm, "label": nm + " " + sur, "full": full, "sur": sur, "r": role, "age": age, "tl": tl, "tf": tf, "tv": tv, "s": st, "gen": true, "f": false, "trait": Tratti.trait_for(full, st, role), "dev": Tratti.dev_of(full), "sk": 0, "cond": 100, "car": null}
+	return {"n": nm, "label": nm + " " + sur, "full": full, "sur": sur, "r": role, "age": age, "tl": tl, "tf": tf, "tv": tv, "s": st, "gen": true, "f": lk != "" and Mondo.lega_donne(lk), "trait": Tratti.trait_for(full, st, role), "dev": Tratti.dev_of(full), "sk": 0, "cond": 100, "car": null}
 
 
 ## PWA: boostYoung(maxAge,n). +1 in n statistiche a caso (sotto il proprio massimo) ai giocatori fino a maxAge. Ritorna quanti ne hanno guadagnato.

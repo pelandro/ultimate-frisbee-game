@@ -127,6 +127,8 @@
     "carriera": {
       "percorsi": [
         "dominio/carriera/",
+        "tests/parita/test_carriere_lunghe.gd",
+        "tests/riferimenti/carriere_lunghe.json",
         "tests/parita/test_calendario.gd",
         "tests/riferimenti/carriera_",
         "tests/parita/test_maturita.gd",

@@ -86,3 +86,7 @@ Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evol
 - **Scritte dell'app**: `dati/lingue/app.json` contiene le traduzioni delle scritte che la PWA non ha, preparate durante il porting e non ancora rilette da chi parla le lingue. I loro modelli che cominciano con un testo fisso o un numero vengono provati prima di quelli della PWA, gli altri dopo.
 - **Righe fitte**: nelle altre lingue alcuni pulsanti hanno il carattere più piccolo (schermata principale, titolo) e qualche colonna è più stretta; in italiano non cambia nulla, salvo la terza colonna della Partita veloce (30 pixel in meno) e l'etichetta «Lingua» nelle Impostazioni.
 - **Diagnostica**: le schermate per le misure sul telefono restano in italiano.
+
+## Punti fissi dell'economia (30/11/2026)
+
+- **Soglia E5 e seme**: con il seme riseminato di `genera-bilanci.js`, Wall City con la rosa ridotta a 16 guadagna 362 crediti a stagione più della rosa intera (la soglia della PWA è 300). Succede uguale nella PWA, perché le carriere sono identiche: non è una differenza di Godot. La soglia è tarata sul seme della prova originale, che non è stata rilanciata; **da far vedere a chi cura il bilanciamento**.
