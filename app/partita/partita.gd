@@ -19,6 +19,8 @@ static var allenamento_cfg: Dictionary = {}
 static var torneo_attivo: bool = false
 ## La tua prossima partita di Ultimate Team (torneo contro il computer): vale una volta sola. A fine partita il risultato entra nel torneo (`UltimateTeam.record`), che si salva.
 static var ut_attivo: bool = false
+## Carriera: la partita che si gioca e' la ripresa di una sospesa (PWA: resumeMatch).
+static var riprendi_carriera: bool = false
 ## La tua prossima partita di campionato (schermata della carriera): vale una volta sola. La partita si prepara con PartitaCarriera e a fine partita il risultato entra nella carriera (che si salva).
 static var carriera_attiva: bool = false
 
@@ -77,8 +79,13 @@ func _crea_partita() -> void:
 	elif carriera_attiva and not misura and CarrieraApp.attiva():
 		carriera = true
 		carriera_attiva = false
-		var avvio: Dictionary = PartitaCarriera.avvia(CarrieraApp.sv, CarrieraApp.ctx, sim)
+		var riprende: bool = riprendi_carriera and Sospensione.valida(CarrieraApp.sv)
+		riprendi_carriera = false
+		var avvio: Dictionary = PartitaCarriera.avvia(CarrieraApp.sv, CarrieraApp.ctx, sim, riprende)
 		carriera = bool(avvio["pronta"])
+		Sospensione.punto = null
+		if carriera and riprende:
+			Sospensione.riprendi(CarrieraApp.sv, sim)   # PWA: resumeMatch: punteggio, energie, statistiche, schemi e infortuni di prima
 		g.auto = false
 	elif ut_attivo and not misura and UtApp.caricata():
 		ut = true
@@ -155,7 +162,9 @@ func _crea_interfaccia() -> void:
 	hud.schemi_chiesti.connect(func() -> void: pannelli.apri_schemi(false))
 	hud.cambi_chiesti.connect(func() -> void: pannelli.apri_cambi(false))
 	hud.timeout_chiesto.connect(pannelli.apri_timeout)
-	pannelli.esci_dalla_partita.connect(_esci)
+	pannelli.esci_dalla_partita.connect(_abbandona)
+	pannelli.puo_sospendere = carriera
+	pannelli.sospendi_chiesto.connect(_sospendi)
 	sim.ganci.half = pannelli.apri_intervallo
 	sessione.a_over = func() -> void:
 		if carriera and not _carriera_registrata:   # PWA: recordFinishedMatch: crescita, statistiche e risultato entrano nella carriera, che si salva
@@ -294,6 +303,8 @@ func _process(delta: float) -> void:
 	var dt: float = minf(0.05, maxf(0.0, delta))
 	var t0: int = Time.get_ticks_usec()
 	sessione.fotogramma(dt, self)
+	if carriera and not _carriera_registrata:
+		Sospensione.controlla_punto(CarrieraApp.sv, sim)   # PWA: capturePointCheckpoint
 	if misura:
 		_misura(delta, Time.get_ticks_usec() - t0)
 	var g: StatoPartita = sim.g
@@ -462,12 +473,32 @@ func _fine_misura() -> void:
 
 # ---------------------------------------------------------------- uscita
 
+## Abbandonare una partita di carriera: niente da riprendere (PWA: quitMatch).
+func _abbandona() -> void:
+	if carriera and not _carriera_registrata:
+		CarrieraApp.sv.d["susp"] = null
+		CarrieraApp.salva()
+	_esci()
+
+
+## PWA: suspendMatch(). La partita si salva nella carriera e si torna alla schermata principale.
+func _sospendi() -> void:
+	if carriera and Sospensione.sospendi(CarrieraApp.sv, sim):
+		CarrieraApp.salva()
+		_esci()
+	else:
+		pannelli.apri_pausa()   # adesso non si puo' (per esempio a partita finita): resta in pausa
+
+
 func _esci() -> void:
 	get_tree().change_scene_to_file("res://app/schermate/allenamento.tscn" if alle != null else (("res://app/schermate/ut_real.tscn" if online else "res://app/schermate/ut_computer.tscn") if ut else ("res://app/schermate/torneo.tscn" if torneo else ("res://app/schermate/carriera_home.tscn" if carriera else "res://app/main.tscn"))))
 
 
 func _notification(what: int) -> void:
 	# la partita ti aspetta: cambi app, torni indietro o perdi il fuoco -> pausa (PWA: visibilitychange)
+	if carriera and not _carriera_registrata and sessione != null and (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT):
+		if Sospensione.salva_da_sola(CarrieraApp.sv, sim):   # PWA: autoSusp (visibilitychange, pagehide): se poi continui a giocare non cambia nulla
+			CarrieraApp.salva()
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		if sessione != null and pannelli != null and not pannelli.aperto() and sim.g.mode != "over":
 			pannelli.apri_pausa()

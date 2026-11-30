@@ -208,13 +208,18 @@ func _colonna_partita(sv: StatoCarriera) -> Control:
 		return col
 	col.add_child(TemaPixel.etichetta(str(m["label"]), 20, TemaPixel.ACCENT))
 	col.add_child(TemaPixel.etichetta("contro %s" % m["name"], 26, TemaPixel.INK))
+	var sospesa: bool = Sospensione.valida(sv)
+	if sospesa:
+		var sc: Array = sv.d["susp"]["score"]
+		col.add_child(TemaPixel.etichetta("Sospesa sul %d–%d contro %s" % [int(sc[0]), int(sc[1]), m["name"]], 17, TemaPixel.GOOD))
 	col.add_child(TemaPixel.etichetta("forza: tu %d · loro %d" % [int(Js.arrotonda(Forza.squad_power(sv))), int(Js.arrotonda(EconomiaPartita.opp_pow_of(sv, m["name"])))], 17, TemaPixel.MUTE))
 	var pubblico: String = PartitaCarriera.crowd_txt(sv, CarrieraApp.ctx, m)
 	if pubblico != "":
 		col.add_child(TemaPixel.etichetta(pubblico, 16, TemaPixel.MUTE))
-	var gioca: Button = TemaPixel.pulsante("Gioca", "go")
+	var gioca: Button = TemaPixel.pulsante("Riprendi la partita" if sospesa else "Gioca", "go")
 	gioca.pressed.connect(func() -> void:
 		PartitaApp.carriera_attiva = true
+		PartitaApp.riprendi_carriera = sospesa
 		PartitaApp.veloce = {}
 		PartitaApp.allenamento_cfg = {}
 		PartitaApp.torneo_attivo = false

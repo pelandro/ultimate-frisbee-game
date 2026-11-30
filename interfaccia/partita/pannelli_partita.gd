@@ -6,6 +6,7 @@ extends Control
 ## ogni scelta e' un comando della sessione (SessioneMotore.comando), cosi' finisce anche nella registrazione degli input.
 
 signal esci_dalla_partita
+signal sospendi_chiesto   # carriera: «Sospendi e continua piu' tardi»
 
 const ARMA_ABBANDONO: String = "Conferma: il risultato non viene registrato"
 
@@ -14,6 +15,8 @@ var _aperto: Control = null
 var _da_timeout: bool = false
 var _forzato: bool = false
 var _arma: bool = false
+## Solo in carriera: il pulsante «Sospendi» (la partita si salva e si riprende piu' tardi).
+var puo_sospendere: bool = false
 
 
 func _ready() -> void:
@@ -116,6 +119,12 @@ func _ricostruisci_pausa() -> void:
 		ses.comando("difesa_modo", [(int(g.opt.get("def", 0)) + 1) % 3])
 		_ricostruisci_pausa())
 	col.add_child(dif)
+	if puo_sospendere:   # PWA: paSusp
+		var sosp: Button = TemaPixel.pulsante("Sospendi e continua più tardi", "sec")
+		sosp.pressed.connect(func() -> void:
+			_chiudi()
+			sospendi_chiesto.emit())
+		col.add_child(sosp)
 	var abb: Button = TemaPixel.pulsante(ARMA_ABBANDONO if _arma else "Abbandona la partita", "pericolo")
 	abb.pressed.connect(func() -> void:
 		if not _arma:
