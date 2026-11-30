@@ -23,31 +23,6 @@ func _chiudi() -> void:
 	ArchivioCarriera.cartella = ArchivioCarriera.CARTELLA
 
 
-func _prima_diff(a: Variant, b: Variant, percorso: String = "") -> String:
-	if a is Dictionary and b is Dictionary:
-		for k in b:
-			if not a.has(k):
-				return "%s/%s manca" % [percorso, str(k)]
-			var d: String = _prima_diff(a[k], b[k], percorso + "/" + str(k))
-			if d != "":
-				return d
-		for k in a:
-			if not b.has(k):
-				return "%s/%s in piu'" % [percorso, str(k)]
-		return ""
-	if a is Array and b is Array:
-		if a.size() != b.size():
-			return "%s: %d elementi invece di %d" % [percorso, a.size(), b.size()]
-		for i in a.size():
-			var d2: String = _prima_diff(a[i], b[i], percorso + "[%d]" % i)
-			if d2 != "":
-				return d2
-		return ""
-	if not Riferimenti.uguali(a, b):
-		return "%s: %s invece di %s" % [percorso, str(a).left(80), str(b).left(80)]
-	return ""
-
-
 func test_salva_e_riapri_identica() -> void:
 	_prepara()
 	var sv: StatoCarriera = _carriera()
@@ -58,7 +33,7 @@ func test_salva_e_riapri_identica() -> void:
 	prima.erase("savedAt")
 	var dopo: Dictionary = (c["stato"] as StatoCarriera).a_dizionario()
 	dopo.erase("savedAt")
-	uguale("lo stato riaperto e' identico a quello salvato", "", _prima_diff(dopo, prima))
+	uguale("lo stato riaperto e' identico a quello salvato", "", Riferimenti.prima_differenza(dopo, prima))
 	uguale("lo slot e' ricordato", 2, (c["stato"] as StatoCarriera).int0("slot"))
 	_chiudi()
 

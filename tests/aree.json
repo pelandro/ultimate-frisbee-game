@@ -126,7 +126,8 @@
         "tests/parita/test_bilancio.gd",
         "tests/parita/test_premi_stagione.gd",
         "tests/parita/test_stagione.gd",
-        "tests/parita/test_avvio_carriera.gd"
+        "tests/parita/test_avvio_carriera.gd",
+        "tests/parita/test_partita_carriera.gd"
       ],
       "collegate": [
         "formule",

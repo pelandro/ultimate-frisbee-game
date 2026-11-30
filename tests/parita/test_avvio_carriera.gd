@@ -21,33 +21,6 @@ func _scheda(o: Dictionary) -> Dictionary:
 	return p
 
 
-func _prima_diff(a: Variant, b: Variant, percorso: String = "") -> String:
-	if a is Dictionary and b is Dictionary:
-		for k in b:
-			if percorso == "" and IGNORA.has(k):
-				continue
-			var d: String = _prima_diff(a.get(k), b[k], percorso + "/" + str(k))
-			if d != "":
-				return d
-		for k in a:
-			if percorso == "" and IGNORA.has(k):
-				continue
-			if not b.has(k) and a[k] != null:
-				return "%s/%s in piu'" % [percorso, str(k)]
-		return ""
-	if a is Array and b is Array:
-		if a.size() != b.size():
-			return "%s: %d elementi invece di %d" % [percorso, a.size(), b.size()]
-		for i in a.size():
-			var d2: String = _prima_diff(a[i], b[i], percorso + "[%d]" % i)
-			if d2 != "":
-				return d2
-		return ""
-	if not Riferimenti.uguali(a, b):
-		return "%s: %s invece di %s" % [percorso, str(a).left(100), str(b).left(100)]
-	return ""
-
-
 func test_avvio_carriera() -> void:
 	var r: Dictionary = Riferimenti.carica("carriera_avvio")
 	var male: Array[String] = []
@@ -56,7 +29,7 @@ func test_avvio_carriera() -> void:
 		var ctx: ContestoCarriera = ContestoCarriera.new(int(c["seme"]))
 		var sv: StatoCarriera = AvvioCarriera.avvia(c["nome"], ctx, {"coach": null})
 		var rif: Dictionary = c["dump"]
-		var d: String = _prima_diff(sv.d, rif)
+		var d: String = Riferimenti.prima_differenza(sv.d, rif, IGNORA)
 		if d != "":
 			male.append(q + d)
 			continue

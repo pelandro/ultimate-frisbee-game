@@ -56,30 +56,6 @@ func _summ(sv: StatoCarriera) -> Dictionary:
 			"obj": {"tgt": obj["tgt"], "reward": obj["reward"], "txt": obj["txt"]} if obj is Dictionary else null, "riv": sv.d.get("riv"), "staff": sv.d.get("staff"), "fired": bool(sv.d.get("fired", false))}
 
 
-## Il primo campo diverso tra due strutture (con il percorso), "" se uguali.
-func _prima_diff(a: Variant, b: Variant, percorso: String = "") -> String:
-	if a is Dictionary and b is Dictionary:
-		for k in b:
-			var d: String = _prima_diff(a.get(k), b[k], percorso + "/" + str(k))
-			if d != "":
-				return d
-		for k in a:
-			if not b.has(k) and a[k] != null:
-				return "%s/%s in piu'" % [percorso, str(k)]
-		return ""
-	if a is Array and b is Array:
-		if a.size() != b.size():
-			return "%s: %d elementi invece di %d" % [percorso, a.size(), b.size()]
-		for i in a.size():
-			var d2: String = _prima_diff(a[i], b[i], percorso + "[%d]" % i)
-			if d2 != "":
-				return d2
-		return ""
-	if not Riferimenti.uguali(a, b):
-		return "%s: %s invece di %s" % [percorso, str(a).left(120), str(b).left(120)]
-	return ""
-
-
 func test_stagione_intera() -> void:
 	var r: Dictionary = Riferimenti.carica("carriera_stagione")
 	var dump: Dictionary = (r["dump"] as Dictionary).duplicate(true)
@@ -108,20 +84,20 @@ func test_stagione_intera() -> void:
 				var msg: String = GiroStagione.record_result(sv, ctx, pre["win"], int(pre["su"]), int(pre["so"]))
 				if msg != passo["msg"]:
 					male.append(w + "messaggio: '%s' invece di '%s'" % [msg, passo["msg"]])
-				var d: String = _prima_diff(_summ(sv), passo["s"])
+				var d: String = Riferimenti.prima_differenza(_summ(sv), passo["s"])
 				if d != "":
 					male.append(w + d)
 					break
 			"fine":
-				var d2: String = _prima_diff(_riep(sv), passo["riep"])
+				var d2: String = Riferimenti.prima_differenza(_riep(sv), passo["riep"])
 				if d2 == "":
-					d2 = _prima_diff(sv.d.get("alb"), passo["alb"], "/alb")
+					d2 = Riferimenti.prima_differenza(sv.d.get("alb"), passo["alb"], [], "/alb")
 				if d2 == "":
-					d2 = _prima_diff(sv.d["hist"][0], passo["hist0"], "/hist0")
+					d2 = Riferimenti.prima_differenza(sv.d["hist"][0], passo["hist0"], [], "/hist0")
 				if d2 == "":
-					d2 = _prima_diff(sv.d.get("troph"), passo["troph"], "/troph")
+					d2 = Riferimenti.prima_differenza(sv.d.get("troph"), passo["troph"], [], "/troph")
 				if d2 == "":
-					d2 = _prima_diff(sv.d["next"]["mem"], passo["mem"], "/next.mem")
+					d2 = Riferimenti.prima_differenza(sv.d["next"]["mem"], passo["mem"], [], "/next.mem")
 				if d2 != "":
 					male.append(w + "fine stagione " + d2)
 					break
@@ -131,15 +107,15 @@ func test_stagione_intera() -> void:
 				if ok_n != passo["ok"]:
 					male.append(w + "newSeason ha risposto %s" % str(ok_n))
 					break
-				var d3: String = _prima_diff(_summ(sv), passo["s"])
+				var d3: String = Riferimenti.prima_differenza(_summ(sv), passo["s"])
 				if d3 == "":
-					d3 = _prima_diff(_riep(sv), passo["riep"], "/riep")
+					d3 = Riferimenti.prima_differenza(_riep(sv), passo["riep"], [], "/riep")
 				if d3 == "":
-					d3 = _prima_diff(sv.d["mem"], passo["mem"], "/mem")
+					d3 = Riferimenti.prima_differenza(sv.d["mem"], passo["mem"], [], "/mem")
 				if d3 == "":
-					d3 = _prima_diff(sv.d["anc"], passo["anc"], "/anc")
+					d3 = Riferimenti.prima_differenza(sv.d["anc"], passo["anc"], [], "/anc")
 				if d3 == "":
-					d3 = _prima_diff(sv.d.get("chal"), passo["chal"], "/chal")
+					d3 = Riferimenti.prima_differenza(sv.d.get("chal"), passo["chal"], [], "/chal")
 				if d3 == "":
 					for j in passo["sq"].size():
 						var x: Dictionary = passo["sq"][j]

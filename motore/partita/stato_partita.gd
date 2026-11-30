@@ -130,3 +130,4 @@ var zoom_hold: Variant = null  ## PWA: zoomHold (boolean): con il disco in mano 
 var recorded: Variant = null  ## PWA: recorded (boolean): il risultato della partita e' gia' stato registrato
 var my_name: Variant = null  ## PWA: myName (string): il nome della tua squadra (lo scrive l'avvio della partita)
 var opp_name: Variant = null  ## PWA: oppName (string): il nome della squadra avversaria
+var match_label: Variant = null  ## PWA: matchLabel (string): l'etichetta della partita (giornata, finale...), per il titolo della schermata

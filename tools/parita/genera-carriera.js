@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Riferimenti di parita' per la CARRIERA (tappa M8), calcolati dalla PWA intera in Chromium (le funzioni di 30-carriera/ stanno fuori dal blocco del motore).
    Uso:  node tools/parita/genera-carriera.js            rigenera tests/riferimenti/carriera_*.json
+         node tools/parita/genera-carriera.js --solo=nome   rigenera un caso solo
          node tools/parita/genera-carriera.js --verifica  esce con 1 se i file salvati non corrispondono alla PWA attuale
    Un caso = un file. Math.random e' sostituito da mulberry32(seme) dentro ogni caso. Serve Playwright (legacy-pwa: npm install). */
 const fs=require('fs'),path=require('path');
@@ -681,6 +682,30 @@ const CASI={
     return {dump,passi};
   })()`),
   // l'inizio di una carriera (startCareer, careerInit): una squadra per serie
+  // avvio di una partita di carriera (30-carriera/10-partita-avvio.js: startMatch): stato di G, forma del giorno, linee, campo, meteo e posizioni di partenza
+  partita:async pwa=>pwa.ev(`(()=>{
+    buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
+    const impianti=[
+      {nome:SERIES.A[0],seme:21,seme2:121,set:{diff:'easy',len:7,help:true}},
+      {nome:SERIES.A[7],seme:22,seme2:122,set:{diff:'med',len:11,help:false,inj:[[1,2],[4,1]]}},
+      {nome:SERIES.B[3],seme:23,seme2:123,set:{diff:'hard',len:15,help:true,autoSub:true,scheme:{att:'hex',def:'zone'},staff:{ana:3,med:2},fac:{stad:3,camp:2},round:3,inj:[[0,3]]}},
+      {nome:SERIES.C[5],seme:24,seme2:124,set:{diff:'xtr',len:7,help:true,chem:80,mor:30,fac:{stad:5},round:8}},
+      {nome:SERIES.C[11],seme:25,seme2:125,set:{diff:'med',len:11,help:true,chem:20,mor:90,round:15,inj:[[2,1],[3,1],[5,2],[6,1]]}}];
+    for(const {nome,seme,seme2,set} of impianti){
+      Math.random=mulberry32(seme);startCareer(nome,{coach:null,deferSave:true});
+      for(const k of ['diff','len','help','autoSub','scheme','staff','fac','chem','mor'])if(set[k]!==undefined)SV[k]=cp(set[k]);
+      if(set.round!==undefined){SV.round=Math.min(set.round,SV.sched.length-1);set.round=SV.round;}   /* le serie piccole hanno meno giornate */
+      for(const [i,v] of set.inj||[])SQ[i].inj=v;
+      setLineup(idsOf(SV.lineO).length===7?idsOf(SV.lineO):lineupIds());   /* come hydrateCareer quando si apre una carriera */
+      const pre=cp(Object.assign({},SV,{squad:squadData()}));delete pre.players;delete pre.savedAt;
+      Math.random=mulberry32(seme2);startMatch();
+      const gg=cp({wind:G.wind,wx:G.wx,target:G.target,lvl:G.lvl,oppPlus:G.oppPlus,xtr:G.xtr,hint:G.hint,routes:G.routes,duo:G.duo,vn:G.vn,sch:G.sch,lines:G.lines,injK:G.injK,formB:G.formB,myName:G.myName,oppName:G.oppName,matchLabel:G.matchLabel,inMatch:G.inMatch,recorded:G.recorded,nextRec:G.nextRec,startRec:G.startRec,score:G.score,dir:G.dir});
+      const gioc=l=>l.map(p=>({id:p.id,name:p.name,role:p.role,s:cp(p.s),b:cp(p.b),st:p.st,cond:p.cond,inj:p.inj,x:p.x,y:p.y,t:p.t,i:p.i,slot:p.slot}));
+      out.push({nome,seme,seme2,set,pre,g:gg,sq:gioc(SQ),t0:gioc(T[0]),t1:gioc(T[1]),idn:cp(G.idn[1]),oppLn:OPP.ln?{o:OPP.ln.o&&OPP.ln.o.map(x=>x.n||x.full),d:OPP.ln.d&&OPP.ln.d.map(x=>x.n||x.full)}:null,next:Math.random()});
+    }
+    return {casi:out};
+  })()`),
   avvio:async pwa=>pwa.ev(`(()=>{
     buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
@@ -694,7 +719,9 @@ const CASI={
 };
 (async()=>{
   const verifica=process.argv.includes('--verifica'),pwa=await apri(),ver=versionePwa();let diversi=0;
+  const solo=(process.argv.find(a=>a.startsWith('--solo='))||'').slice(7);   /* --solo=nome: un caso solo */
   for(const [nome,f] of Object.entries(CASI)){
+    if(solo&&nome!==solo)continue;
     const testo=JSON.stringify({origine:{pwa_src:ver,generato_da:'tools/parita/genera-carriera.js',nota:'non modificare a mano: si rigenera'},dati:codifica(await f(pwa))},null,1)+'\n';
     const file=path.join(ROOT,'tests','riferimenti','carriera_'+nome+'.json'),vecchio=fs.existsSync(file)?fs.readFileSync(file,'utf8'):null,rel=path.relative(ROOT,file);
     if(verifica){if(vecchio!==testo){diversi++;console.log('DIVERSO: '+rel);}else console.log('ok: '+rel);}

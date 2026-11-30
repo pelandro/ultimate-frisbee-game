@@ -199,7 +199,7 @@ func set_squad(lista: Array) -> void:
 		p.lm = o.get("lm")
 		p.ti = float(int(o.get("ti", 0)))
 		p.tk = float(o.get("tk", 0))
-		p.pri = 1.0 if o.get("pri") == true else 0.0
+		p.pri = 1.0 if Js.vero(o.get("pri")) else 0.0
 		p.hist = o["hi"] if o.get("hi") is Array else []
 		s.sq.append(p)
 	apply_surnames(s.sq)
