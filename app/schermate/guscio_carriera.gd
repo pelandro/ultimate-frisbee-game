@@ -12,6 +12,26 @@ func _suggerimenti() -> bool:
 	return imp == null or bool(imp.ottieni("suggerimenti"))
 
 
+## Il tasto «?» in alto a destra: apre la Guida (scheda Carriera) sopra la schermata, al punto che la riguarda. PWA: .shelp e hHelp, openGuide(5,null,chiave).
+func aiuto(chiave: String = "") -> void:
+	var b: Button = TemaPixel.pulsante("?", "sec")
+	b.name = "aiuto"
+	b.custom_minimum_size = Vector2(44, 0)
+	b.pressed.connect(func() -> void: apri_aiuto(chiave))
+	_testata.add_child(b)
+
+
+func apri_aiuto(chiave: String) -> void:
+	if finestra_aperta() or get_node_or_null("Guida") != null:
+		return
+	SchermataGuida.apri_scheda = 5
+	var g: SchermataGuida = (load("res://app/schermate/guida.tscn") as PackedScene).instantiate()
+	g.name = "Guida"
+	g.sovrapposta = true
+	g.chiave = chiave
+	add_child(g)
+
+
 ## PWA: tipOnce(key, after). La prima volta che si apre una schermata, un riquadro dice a che cosa serve; non copre mai un'altra finestra.
 ## `dopo`: che cosa fare quando si chiude con «OK». Ritorna true se il fumetto si e' aperto.
 func fumetto(chiave: String, dopo: Callable = Callable()) -> bool:

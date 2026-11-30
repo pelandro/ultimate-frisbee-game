@@ -108,3 +108,43 @@ func test_fumetti_consiglio_e_conferenza() -> void:
 	uguale("i fumetti visti restano nella carriera", 6, (sv.d["tips"] as Dictionary).size())
 	CarrieraApp.chiudi()
 	ArchivioCarriera.elimina(1)
+
+
+## Il tasto «?» delle schermate della carriera apre la Guida (scheda Carriera) al punto che riguarda la schermata, senza lasciarla.
+func test_guida_dalle_schermate() -> void:
+	ArchivioCarriera.cartella = "user://prova_aiuto/"
+	ArchivioCarriera.elimina(1)
+	CarrieraApp.chiudi()
+	CarrieraApp.slot = 1
+	CarrieraApp.nuova("BFD La Fotta Offence", 1)
+	fumetti_gia_visti(CarrieraApp.sv)
+	Sponsor.sp_choose(CarrieraApp.sv, 1)   # senza, la schermata principale lo chiede in una finestra
+	var male: Array = []
+	for v in [["carriera_home", ""], ["carriera_rosa", "Rosa"], ["carriera_allenamento", "Allenamenti"], ["carriera_mercato", "Mercato"], ["carriera_club", "Strutture"], ["carriera_campionato", "Campionati"]]:
+		var sc: Control = _scena("res://app/schermate/%s.tscn" % v[0])
+		await albero.process_frame
+		var b: Button = sc.find_child("aiuto", true, false) as Button
+		if b == null:
+			male.append(v[0] + ": manca il tasto")
+		else:
+			b.pressed.emit()
+			await albero.process_frame
+			var g: SchermataGuida = sc.get_node_or_null("Guida") as SchermataGuida
+			if g == null or g.scheda != 5:
+				male.append(v[0] + ": la guida non si apre sulla scheda Carriera")
+			elif v[1] != "" and g.voce_di(v[1]) == null:
+				male.append(v[0] + ": nessuna voce comincia con " + v[1])
+			else:
+				for x in g.find_children("*", "Button", true, false):
+					if (x as Button).text == "Chiudi":
+						(x as Button).pressed.emit()
+						break
+				await albero.process_frame
+				if sc.get_node_or_null("Guida") != null:
+					male.append(v[0] + ": «Chiudi» non toglie la guida")
+		sc.queue_free()
+		await albero.process_frame
+	ok("dalle sei schermate «?» apre la Guida al punto giusto e «Chiudi» la toglie", male.is_empty(), "; ".join(male))
+	CarrieraApp.chiudi()
+	ArchivioCarriera.elimina(1)
+	ArchivioCarriera.cartella = ArchivioCarriera.CARTELLA

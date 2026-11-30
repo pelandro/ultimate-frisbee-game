@@ -9,6 +9,8 @@ signal chiusa
 static var apri_scheda: int = 0
 
 var sovrapposta: bool = false
+## La parola con cui comincia la voce da mostrare (guida contestuale: il tasto «?» di una schermata porta al punto che la riguarda).
+var chiave: String = ""
 var scheda: int = 0
 var _schede: Array[Button] = []
 var _scorri: ScrollContainer
@@ -49,6 +51,8 @@ func _ready() -> void:
 	_scorri.add_child(_lista)
 	mostra(apri_scheda)
 	apri_scheda = 0
+	if chiave != "":
+		_vai_a(chiave)
 
 
 func mostra(i: int) -> void:
@@ -65,11 +69,34 @@ func mostra(i: int) -> void:
 		_voce(voce, 0)
 
 
+## La voce della scheda aperta che comincia con `parola` (null se non c'e').
+func voce_di(parola: String) -> Control:
+	var tag: RegEx = RegEx.create_from_string("<[^>]*>")
+	for i in _lista.get_child_count():
+		var nodo: Control = _lista.get_child(i)
+		if tag.sub(str(nodo.get_meta("testo", "")), "", true).strip_edges().to_lower().begins_with(parola.to_lower()):
+			return nodo
+	return null
+
+
+## PWA: openGuide(tab,back,key), la parte che evidenzia la voce e la porta in cima.
+func _vai_a(parola: String) -> void:
+	var nodo: Control = voce_di(parola)
+	if nodo == null:
+		return
+	nodo.modulate = TemaPixel.ACCENT
+	for i in 3:   # le voci hanno la loro altezza dopo l'impaginazione
+		await get_tree().process_frame
+	if is_instance_valid(nodo):
+		_scorri.scroll_vertical = int(nodo.position.y)
+
+
 func _voce(voce: Dictionary, livello: int) -> void:
 	var m: MarginContainer = MarginContainer.new()
 	m.mouse_filter = Control.MOUSE_FILTER_PASS
 	m.add_theme_constant_override("margin_left", livello * 18)
 	m.add_child(TestiManuale.testo_ricco(("• " if livello > 0 else "") + str(voce["x"]), 18 - livello))
+	m.set_meta("testo", str(voce["x"]))
 	_lista.add_child(m)
 	for sotto in voce.get("s", []):
 		_voce(sotto, livello + 1)

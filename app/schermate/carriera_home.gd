@@ -11,6 +11,7 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
 	costruisci("%s" % CarrieraApp.sv.team, "res://app/main.tscn")
+	aiuto()
 	_stampa = CarrieraApp.stampa
 	CarrieraApp.stampa = null
 	_mostra()

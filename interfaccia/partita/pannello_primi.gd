@@ -38,8 +38,8 @@ func _imposta_spazio(h: float) -> void:
 		spazio_cambiato.emit(h)
 
 
-## `barra`: durante la prova. `testo_ok`: «Prova», «Capito» o «Salta questo passo».
-func mostra(contatore: String, titolo: String, testo: String, nota: String, testo_ok: String, barra: bool) -> void:
+## `barra`: durante la prova. `testo_ok`: «Prova», «Capito» o «Salta questo passo». `figure`: le figure con la didascalia (il passo «Le serie»).
+func mostra(contatore: String, titolo: String, testo: String, nota: String, testo_ok: String, barra: bool, figure: Array = []) -> void:
 	if _radice != null:
 		remove_child(_radice)
 		_radice.queue_free()
@@ -64,6 +64,19 @@ func mostra(contatore: String, titolo: String, testo: String, nota: String, test
 	var corpo: BoxContainer = HBoxContainer.new() if barra else VBoxContainer.new()
 	corpo.add_theme_constant_override("separation", 12)
 	corpo.add_child(testi)
+	if not figure.is_empty():
+		var fila: HBoxContainer = HBoxContainer.new()
+		fila.name = "figure"
+		fila.alignment = BoxContainer.ALIGNMENT_CENTER
+		fila.add_theme_constant_override("separation", 8)
+		for f in figure:
+			var colonna: VBoxContainer = VBoxContainer.new()
+			colonna.add_child(f[0])
+			var nome: Label = TemaPixel.etichetta(str(f[1]), 14, TemaPixel.INK)
+			nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			colonna.add_child(nome)
+			fila.add_child(colonna)
+		testi.add_child(fila)
 	corpo.add_child(bottoni)
 	pan.add_child(corpo)
 	_radice = Control.new()

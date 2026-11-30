@@ -334,7 +334,16 @@ func _disegna_primi() -> void:
 	var barra: bool = primi.fase == "play"
 	var s: Dictionary = primi.passo
 	pannello_primi.mostra("Primi passi · %d di %d" % [primi.numero(), TestiManuale.passi().size()], str(s["t"]), str(s["a"] if barra else s["x"]), primi.nota,
-		"Salta questo passo" if barra else ("Prova" if primi.ha_prova() else "Capito"), barra)
+		"Salta questo passo" if barra else ("Prova" if primi.ha_prova() else "Capito"), barra, _figure_serie() if str(s["id"]) == "streaks" else [])
+
+
+## Le tre figure del passo «Le serie», con la tua divisa e il volto del primo dei tuoi (PWA: ppDrawStreaks).
+func _figure_serie() -> Array:
+	var divise: Array = vista.look.get("uni", [])
+	if divise.is_empty() or sim.t[0].is_empty():
+		return []
+	var aspetto: Dictionary = DisegnoOmini.look_of(sim.t[0][0])
+	return range(3).map(func(i: int) -> Array: return [FiguraSerie.new(i, divise[0], aspetto), FiguraSerie.NOMI[i]])
 
 
 ## La Guida dalla pausa: sopra il campo, alla scheda di quello che stai facendo (PWA: paHelp).

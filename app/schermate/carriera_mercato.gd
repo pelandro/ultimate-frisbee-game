@@ -14,6 +14,7 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
 	costruisci("Mercato", "res://app/schermate/carriera_home.tscn")
+	aiuto("Mercato")
 	if Consigli.mercato_nuovo(CarrieraApp.sv):   # PWA: showScreen('market'): il mercato nuovo ora e' visto
 		CarrieraApp.sv.d["mkSeen"] = CarrieraApp.sv.d.get("mkN")
 		CarrieraApp.salva()

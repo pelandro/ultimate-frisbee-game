@@ -17,6 +17,7 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
 	costruisci("Allenamento", "res://app/schermate/carriera_home.tscn")
+	aiuto("Allenamenti")
 	var sv: StatoCarriera = CarrieraApp.sv
 	_modo = "squadra" if (AllenamentiCarriera.train_open(sv) and not sv.d.get("tTeam", false)) or _restanti(sv) == 0 else "individuali"
 	_mostra()

@@ -3,8 +3,8 @@ extends RefCounted
 ## Gli omini a pixel e il disco. PWA: puppet, puppetDive, diveProg, diveAir, poseOf, drawPlayers, drawDisc, pdiscSprite (20-ui/02-pixel-art.js).
 ## Nella PWA il disegno scrive nei giocatori i suoi dati di animazione (p.ph, p.fc, p.armT, p.turnT, p.landT, p._hx...); qui stanno in `an`, una tabella
 ## per giocatore che vive nella grafica: lo stato del motore non cambia (docs/DIFFERENZE-NOTE.md, D-02).
-## Mancano ancora (tappe successive di M5): esultanze (celFrame), superpoteri (testa degli animali, clone trasparente, ghiaccio), scie di chi e' in
-## serie (drawAthStreak, drawThrowStreak), maglie a motivi di Ultimate Team e divisa Oro.
+## Mancano ancora (tappe successive di M5): esultanze (celFrame), superpoteri (testa degli animali, clone trasparente, ghiaccio), maglie a motivi di
+## Ultimate Team e divisa Oro. Le scie di chi e' in serie sono in serie_a_terra.gd.
 
 const DEF_LOOK: Dictionary = Aspetto.DEF_LOOK
 ## Corsa a 6 fotogrammi (mezzo ciclo = 3): [piede d'appoggio, piede in volo, alzata del piede in volo, molleggio del corpo].
@@ -176,6 +176,8 @@ func _disegna_posa(q: GiocatoreSim, x: int, y: int, dvp: float, ddir: int, ghost
 		p.pell(x + int(cel["dive"]["dir"]) * 5 + 1, y, 10, 1, "rgba(10,30,10,.28)")
 	else:
 		p.pell(x + (ddir * 5 * dvp if dva else 0.0) + 1, y, 5 + _ri(5 * dvp), 1, "rgba(10,30,10,.12)" if ghost else "rgba(10,30,10,.28)")   # ombra
+	if ex.has("serie"):
+		SerieATerra.disegna(p, ex["serie"], x, y, q, a_ph_corrente)
 	var tipo_anello: int = an & 7
 	if tipo_anello == 1 or tipo_anello == 2:
 		var pu: int = tipo_anello - 1
@@ -812,19 +814,28 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 				chiave = "%s|oro%d" % [str(chiave), _passo_oro(q)]
 		elif not dva:
 			chiave = _chiave_puppet(x, fp, pp, a["ph"], run, arm, view, brk, kind, ca, lungo, pow_v, land, int(look_of(q).get("style", 0))) | (int(ghost) << 43) | (q.t << 44) | (an << 45) | (en << 50) | (_passo_oro(q) << 58)
+		var in_serie: Variant = SerieATerra.stato(s, q) if (C == null and not ghost) else null
+		if in_serie != null:
+			chiave = "serie"
 		var nodo: NodoOmino = _nodo(q)
 		if C == null:
 			a_ph_corrente = a["ph"]
-		if dva or typeof(chiave) != typeof(nodo.chiave) or chiave != nodo.chiave:   # (testo e intero non si confrontano: la chiave di chi esulta e' un testo)
-			var in_cache: bool = not dva and nodo.mostra_posa(chiave)
+		var dati_posa: Dictionary = exv
+		if C == null:
+			dati_posa = _ex(brk, view, kind, ca, lungo, pow_v, land)
+			if in_serie != null:
+				dati_posa["serie"] = in_serie
+		if dva or in_serie != null or typeof(chiave) != typeof(nodo.chiave) or chiave != nodo.chiave:   # (testo e intero non si confrontano: la chiave di chi esulta e' un testo)
+			var vive: bool = dva or in_serie != null   # pose che cambiano a ogni fotogramma: si ridisegnano sempre
+			var in_cache: bool = not vive and nodo.mostra_posa(chiave)
 			if in_cache:
 				nodo.chiave = chiave
 				if VERIFICA_POSE:
-					_verifica(nodo, q, chiave, x, y, dvp, ddir, ghost, an, en, air, fp, pp, run, arm, (exv if C != null else _ex(brk, view, kind, ca, lungo, pow_v, land)), dva, g)
-			elif dva or _registrate < MAX_REGISTRAZIONI or nodo.texture == null:
+					_verifica(nodo, q, chiave, x, y, dvp, ddir, ghost, an, en, air, fp, pp, run, arm, dati_posa, dva, g)
+			elif vive or _registrate < MAX_REGISTRAZIONI or nodo.texture == null:
 				_registrate += 1
 				nodo.chiave = chiave
-				_registra(nodo, q, chiave if not dva else null, x, y, dvp, ddir, ghost, an, en, air, fp, pp, run, arm, (exv if C != null else _ex(brk, view, kind, ca, lungo, pow_v, land)), dva, g)
+				_registra(nodo, q, chiave if not vive else null, x, y, dvp, ddir, ghost, an, en, air, fp, pp, run, arm, dati_posa, dva, g)
 			# altrimenti la posa nuova aspetta il fotogramma dopo: per non fare in uno solo il lavoro di tante pose (picchi), al massimo
 			# MAX_REGISTRAZIONI pose nuove a fotogramma; chi aspetta tiene la posa di un fotogramma prima per 1/60 di secondo
 		nodo.position = Vector2(x, y)
