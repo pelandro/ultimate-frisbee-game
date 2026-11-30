@@ -979,6 +979,85 @@ const CASI={
     }
     return {casi:out};
   })()`),
+  // Ultimate Team (40-modalita/01, 05, 06, 07; 10-sim/16, 25): pacchetti, carte, torneo contro il computer, Negozio, obiettivi, equipaggiamento
+  ut_pacchetti:async pwa=>pwa.ev(`(()=>{
+    ${SORT_V8}
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out={tiers:[],ovr:[],ups:[],rar:[],codici:[]};
+    for(const q of [0,1,2,3,4,5,6])for(const n of [2,3,5,14])for(const pity of [0,3,5])for(const seed of [1,2,3,4]){const r=mulberry32(seed*100+q*10+n);out.tiers.push({q,n,pity,seed,r:utPackTiers(q,n,pity,r)});}
+    for(let t=0;t<5;t++)for(let seed=1;seed<=30;seed++)out.ovr.push([t,seed,utTierOvr(t,mulberry32(seed))]);
+    for(const [role,ov,seed] of [['H',60,1],['C',72,2],['D',85,3],['H',90,4],['C',45,5],['C',97,6]]){
+      const p=utPlayer(role,ov,mulberry32(seed)),rec={p:cp(p),steps:[]};
+      for(const l of ['t','a','d','m','t','t','a','d','m','a']){const why=utUpWhy(p,l),cost=utUpCost(p);rec.steps.push({l,why,cost});if(!why)utDoUp(p,l);}
+      rec.fin=cp(p);out.ups.push(rec);
+    }
+    for(const o of [0,37,38,49,50,64,65,79,80,89,90,99])out.rar.push([o,utRar(o)]);
+    for(const v of [0,1,54,131,231,321,421,430,6,16,1006,10,9,99])for(const vuota of [true,false]){UT.col=vuota?[]:[{full:'x'}];out.codici.push({v,vuota,q:utPkQ(v),n:utPackSize(v),role:utPkRole(v)});}
+    UT.col=[];
+    return out;
+  })()`),
+  ut_carte:async pwa=>pwa.ev(`(()=>{
+    ${SORT_V8}
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out={carte:[],avversarie:[],catalogo:null,pick:[]};
+    for(const role of ['H','C','D'])for(const ov of [38,45,55,65,75,85,92,99])for(const seed of [1,2])out.carte.push({role,ov,seed,c:cp(utPlayer(role,ov,mulberry32(seed*7+ov)))});
+    for(const [power,seed] of [[50,'ut|1|0'],[64,'ut|1|2'],[84,'ut|3|4'],[98,'ut|9|5'],[72,'uhbot|1000|1']])out.avversarie.push({power,seed,r:cp(utOppRoster(power,seed))});
+    const cat=utCatalog();
+    out.catalogo={n:cat.length,primi:cat.slice(0,5).map(x=>[x.c.full,x.ps,x.ov,x.c.cl]),ultimi:cat.slice(-5).map(x=>[x.c.full,x.ps,x.ov,x.c.cl]),hash:hashStr(cat.map(x=>x.c.full+'|'+x.ov+'|'+x.ps).join(';')),n_ps:{H:cat.filter(x=>x.ps==='H').length,C:cat.filter(x=>x.ps==='C').length,D:cat.filter(x=>x.ps==='D').length}};
+    for(const ps of ['H','C','D'])for(const target of [40,60,80,95])for(const seed of [1,2,3]){const c=utRealPick(ps,target,mulberry32(seed),new Set());out.pick.push({ps,target,seed,c:cp(c)});}
+    return out;
+  })()`),
+  ut_torneo:async pwa=>pwa.ev(`(()=>{
+    ${SORT_V8}
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out={pacchetti:[],opps:[],passi:[],costanti:null};
+    const snap=()=>({tid:UT.tid,round:UT.round,st:UT.st,res:UT.res,coins:UT.coins,packs:cp(UT.packs),stat:cp(UT.stat),pity:UT.pity,sel:cp(UT.sel),manual:UT.manual,claimed:cp(UT.claimed),eq:cp(UT.eq),col:UT.col.map(c=>[c.full,c.ovr,c.r,c.gm|0,c.gu|0,c.up|0]),power:utPower()});
+    Object.assign(UT,{d:0,manual:false,col:[],sel:[],round:0,tid:0,packs:[],st:'play',res:'',opp:[],coins:0,stat:{w:0,t:0,up:0},claimed:{},pity:0,eq:eqInit(),rp:false,hm:false,ms:0});
+    // primo pacchetto e apertura dei pacchetti (la parte dei dati di pkOpen)
+    UT.tid=1;UT.round=0;UT.st='play';UT.packs=[0];UT.res='';utOpps();
+    for(const [v,seed] of [[0,11],[1,12],[54,13],[131,14],[231,15],[2,16],[3,17],[4,18],[5,19],[6,20],[1,21]]){
+      Math.random=mulberry32(seed);const before=UT.pity;
+      const cards=utMakePack(v);cards.forEach(p=>{p.isNew=true;UT.col.push(p);});if(UT.sel.length<7||!UT.manual)utAuto();
+      out.pacchetti.push({v,seed,before,pity:UT.pity,cards:cards.map(c=>({full:c.full,ovr:c.ovr,r:c.r,age:c.age,trait:c.trait||null,gen:c.gen,cl:c.cl||null,pos:c.pos||null,s:Object.assign({},c.s)})),sel:cp(UT.sel),power:utPower()});
+    }
+    for(let tid=1;tid<=6;tid++){UT.tid=tid;utOpps();out.opps.push({tid,opp:cp(UT.opp)});}
+    UT.tid=1;utOpps();
+    // il torneo: simulazioni e risultati
+    UT.coins=300;
+    for(const [w,seed] of [[true,31],[true,32],[null,33],[false,34],['new',0],[true,36],[null,37],[null,38],[null,39],[null,40],[null,41],[null,42]]){
+      if(w==='new'){UT.tid++;UT.round=0;UT.st='play';UT.res='';UT.packs.push(0);utOpps();out.passi.push({op:'nuovo',s:snap(),opp:cp(UT.opp)});continue;}
+      if(UT.st!=='play'){out.passi.push({op:'fermo',s:snap()});continue;}
+      Math.random=mulberry32(seed);
+      const o=UT.opp[UT.round],my=UT.sel.reduce((a,i)=>a+mean9(eqApply(UT.col[i],UT.eq)),0)/7;
+      let win=w;let a=null,b=null;
+      if(w===null){const r=simMatch(my,o.power+(DIFF_PLUS[clamp(UT.d|0,0,3)]||0),UT.d);a=r.a;b=r.b;win=a>b;}
+      const msg=utRecord(win);
+      out.passi.push({op:'partita',seed,w,a,b,win,msg,s:snap()});
+    }
+    // potenziamenti, scarti e titolari
+    const p5=UT.col.map((c,i)=>i).sort((x,y)=>UT.col[y].ovr-UT.col[x].ovr)[3];
+    out.upgrade={i:p5,costo:utUpCost(UT.col[p5]),why:utUpWhy(UT.col[p5],'t')};
+    UT.coins+=200;{const p=UT.col[p5],c=utUpCost(p);UT.coins-=c;utDoUp(p,'t');UT.stat.up++;}
+    out.dopoUp=snap();
+    out.costanti={obj:UT_OBJ.map(o=>({id:o.id,txt:o.txt,rw:o.rw,ok:o.ok(),pr:o.pr()})),shop:UT_SHOP.map(i=>({k:i.k,n:i.n,cards:i.cards,code:i.code,q:i.q,role:i.role,cost:i.cost,hm:!!i.hm,d:i.d})),sell:UT_SELL,powers:UT_POWERS,rounds:UT_ROUNDS,to:UT_TO};
+    return out;
+  })()`),
+  ut_equip:async pwa=>pwa.ev(`(()=>{
+    ${SORT_V8}
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out={init:[],draw:[],gain:null,bonus:[],pat:[],apri:[]};
+    const rotti=[undefined,null,0,{},{own:{boot:5,glove:9,band:0},on:{boot:2,glove:0,band:1,coach:1},kit:{s:'#e8383d',p:'bad',c:'#101827',b:'#fff',m:'str'}},{own:{boot:7,drink:2},on:{boot:1,drink:1,prep:0},kit:{m:'oro',s:'#f2f5fa'}}];
+    for(const o of rotti)out.init.push(cp(eqInit(o)));
+    for(const q of [0,1,2,3,4,5,6])for(const n of [1,2,3,6,9])for(const seed of [1,2,3])out.draw.push({q,n,seed,r:eqDraw(q,n,mulberry32(seed*13+q))});
+    // un equipaggiamento che si riempie pacchetto dopo pacchetto
+    const e=eqInit(),pas=[];
+    for(let k=0;k<14;k++){const it=eqDraw(k%7,1+(k%4),mulberry32(500+k)),coins=eqGain(e,it);pas.push({it:cp(it),coins,e:cp(e),bonus:eqBonus(e)});}
+    out.gain=pas;
+    const carta={n:'Prova',full:'Prova',r:'H',s:{lan:70,buc:60,spa:55,dif:50,sal:80,sca:90,tuf:40,vel:75,vis:60,res:85,pre:65,agi:70},ovr:70};
+    for(const ee of [eqInit(),e,eqInit({own:{boot:7,drink:7,coach:7,glove:7,band:7,prep:7},on:{boot:2,drink:2,coach:2,glove:2,band:2,prep:2}})])out.bonus.push({b:eqBonus(ee),a:cp(eqApply(carta,ee))});
+    for(const m of ['uni','str','rig','fas','dia','met','oro'])for(let i=0;i<=10;i++)for(let j=0;j<=10;j+=2)out.pat.push([m,i,j,eqPatHit(m,i/10,j/10)]);
+    // apertura di pacchetti equipaggiamento
+    UT.eq=eqInit();UT.coins=0;UT.col=[{full:'x'}];
+    for(const [q,n,seed] of [[1,2,1],[1,2,2],[3,3,3],[6,2,4],[4,6,5],[2,2,6]]){Math.random=mulberry32(seed);const v=eqCode(q,n),it=utEqOpen(v);out.apri.push({v,it:cp(it),coins:UT.coins,msg:UT.eqMsg,eq:cp(UT.eq)});}
+    UT.col=[];
+    return out;
+  })()`),
   avvio:async pwa=>pwa.ev(`(()=>{
     buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];

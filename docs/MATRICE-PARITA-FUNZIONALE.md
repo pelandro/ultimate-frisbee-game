@@ -111,16 +111,16 @@ Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema 
 
 | ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
 |---|---|---|---|---|---|
-| UT-01 | Pacchetti: rarità, garanzie, paracadute | `10-sim/16-pacchetti`, `40-modalita/01` | `dominio/ultimate_team/pacchetti.gd` | P0 | Da implementare |
+| UT-01 | Pacchetti: rarità, garanzie, paracadute | `10-sim/16-pacchetti`, `40-modalita/01` | `dominio/ultimate_team/pacchetti.gd`, `carte_ut.gd` | P0 | Verificato con la versione originale (`test_ultimate_team.gd`) |
 | UT-02 | Collezione, titolari e riserve, potenziamenti e scarti, Negozio, gettoni | `40-modalita/01`, `05` | `dominio/ultimate_team/` | P0, Interfaccia | Da implementare |
-| UT-03 | Torneo contro il computer (sei turni) e ricompense | `40-modalita/01` | `dominio/ultimate_team/torneo.gd` | P0, P3 | Da implementare |
-| UT-04 | Carte di giocatori veri | `40-modalita/06` | `dominio/ultimate_team/carte_reali.gd` | P0 | Da implementare |
-| UT-05 | Equipaggiamento e accessori | `10-sim/25`, `40-modalita/07` | `dominio/ultimate_team/equipaggiamento.gd` | P0 | Da implementare |
+| UT-03 | Torneo contro il computer (sei turni) e ricompense | `40-modalita/01` | `dominio/ultimate_team/squadra_ut.gd` | P0, P3 | Dominio verificato (P0); schermate da fare |
+| UT-04 | Carte di giocatori veri | `40-modalita/06` | `dominio/ultimate_team/carte_ut.gd` | P0 | Verificato con la versione originale (catalogo di 2979 carte identico) |
+| UT-05 | Equipaggiamento e accessori | `10-sim/25`, `40-modalita/07` | `dominio/ultimate_team/equipaggiamento.gd` | P0 | Modello verificato (P0); schermata da fare |
 | UT-06 | Superpoteri: modalità, pacchetti eroi, livelli, portafoglio separato | `40-modalita/08` | `dominio/ultimate_team/superpoteri.gd` | P0, P3 | Da implementare |
 | UT-07 | Real player: profilo anonimo, squadra online, avversario per punti, Elo, classifica, divisioni | `40-modalita/04-ut-online`, `10-sim/19` | `servizi/online/`, `dominio/ultimate_team/online.gd` | P0 (regole), prova online | Da implementare |
 | UT-08 | Stagioni mensili e badge | `40-modalita/04` | `servizi/online/` | P0, prova online | Da implementare |
 | UT-09 | Amministratore e premi ai giocatori (Oro Nero, Sostenitore) | `40-modalita/04`, `50-schermate/35-premi` | `servizi/online/`, `interfaccia/` | prova online | Da implementare |
-| UT-10 | Obiettivi del giorno e della settimana, traguardi | `40-modalita/04` | `dominio/ultimate_team/obiettivi.gd` | P0 | Da implementare |
+| UT-10 | Obiettivi del giorno e della settimana, traguardi | `40-modalita/04` | `dominio/ultimate_team/squadra_ut.gd` (obiettivi del torneo) | P0 | Obiettivi del torneo verificati; traguardi online da fare |
 | UT-11 | Statistiche anonime d'uso (con avviso e spegnimento) | `40-modalita/04` | `servizi/statistiche/` | prova online | Da implementare |
 | UT-12 | Coda dei risultati senza rete, ripresa al ritorno della connessione | `40-modalita/04` | `servizi/online/coda.gd` | prove senza rete | Da implementare |
 

@@ -1,0 +1,6548 @@
+{
+ "origine": {
+  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
+  "generato_da": "tools/parita/genera-carriera.js",
+  "nota": "non modificare a mano: si rigenera"
+ },
+ "dati": {
+  "init": [
+   {
+    "own": {},
+    "on": {},
+    "kit": {
+     "s": "#2f7bff",
+     "p": "#f2f5fa",
+     "c": "#2f7bff",
+     "b": "#f2f5fa",
+     "m": "uni"
+    }
+   },
+   {
+    "own": {},
+    "on": {},
+    "kit": {
+     "s": "#2f7bff",
+     "p": "#f2f5fa",
+     "c": "#2f7bff",
+     "b": "#f2f5fa",
+     "m": "uni"
+    }
+   },
+   {
+    "own": {},
+    "on": {},
+    "kit": {
+     "s": "#2f7bff",
+     "p": "#f2f5fa",
+     "c": "#2f7bff",
+     "b": "#f2f5fa",
+     "m": "uni"
+    }
+   },
+   {
+    "own": {},
+    "on": {},
+    "kit": {
+     "s": "#2f7bff",
+     "p": "#f2f5fa",
+     "c": "#2f7bff",
+     "b": "#f2f5fa",
+     "m": "uni"
+    }
+   },
+   {
+    "own": {
+     "boot": 5,
+     "glove": 1
+    },
+    "on": {
+     "boot": 2,
+     "glove": 0
+    },
+    "kit": {
+     "s": "#e8383d",
+     "p": "#f2f5fa",
+     "c": "#101827",
+     "b": "#f2f5fa",
+     "m": "str"
+    }
+   },
+   {
+    "own": {
+     "boot": 7,
+     "drink": 2
+    },
+    "on": {
+     "boot": 1,
+     "drink": 1
+    },
+    "kit": {
+     "s": "#f2f5fa",
+     "p": "#f2f5fa",
+     "c": "#2f7bff",
+     "b": "#f2f5fa",
+     "m": "uni"
+    }
+   }
+  ],
+  "draw": [
+   {
+    "q": 0,
+    "n": 1,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 0,
+    "n": 1,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 0,
+    "n": 1,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 0,
+    "n": 2,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 0,
+    "n": 2,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 0,
+    "n": 2,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 0,
+    "n": 3,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 0,
+    "n": 3,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 0,
+    "n": 3,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 0,
+    "n": 6,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 0,
+    "n": 6,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 0,
+    "n": 6,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 0,
+    "n": 9,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 0,
+    "n": 9,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 0,
+    "n": 9,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 1,
+    "n": 1,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 1,
+    "n": 1,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 1,
+    "n": 1,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 1,
+    "n": 2,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 1,
+    "n": 2,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 1,
+    "n": 2,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 1,
+    "n": 3,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 1,
+    "n": 3,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 1,
+    "n": 3,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 1,
+    "n": 6,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 1,
+    "n": 6,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 1,
+    "n": 6,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 1,
+    "n": 9,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 1,
+    "n": 9,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 1,
+    "n": 9,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 2,
+    "n": 1,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 2,
+    "n": 1,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 2,
+    "n": 1,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 2,
+    "n": 2,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 2,
+    "n": 2,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 2,
+    "n": 2,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 2,
+    "n": 3,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 2,
+    "n": 3,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 2,
+    "n": 3,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 2,
+    "n": 6,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 2,
+    "n": 6,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 2,
+    "n": 6,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 2,
+    "n": 9,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 2,
+    "n": 9,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 2,
+    "n": 9,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "n": 1,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "n": 1,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "n": 1,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "n": 2,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "n": 2,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "n": 2,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "n": 3,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "n": 3,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "n": 3,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "n": 6,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "n": 6,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "n": 6,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "n": 9,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "n": 9,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "n": 9,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "n": 1,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "n": 1,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 2
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "n": 1,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "n": 2,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "n": 2,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "n": 2,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "n": 3,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "n": 3,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "n": 3,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "n": 6,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "n": 6,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "n": 6,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 2
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "n": 9,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "n": 9,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "n": 9,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 2
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "n": 1,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "n": 1,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "band",
+      "r": 2
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "n": 1,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "n": 2,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "n": 2,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "band",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "n": 2,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "n": 3,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "n": 3,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "band",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "n": 3,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "n": 6,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "n": 6,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "band",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "n": 6,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "n": 9,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "n": 9,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "band",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "n": 9,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "n": 1,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "n": 1,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 2
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "n": 1,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "n": 2,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 2
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "n": 2,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 2
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "n": 2,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "n": 3,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "n": 3,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "n": 3,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "n": 6,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "n": 6,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "n": 6,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 2
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "n": 9,
+    "seed": 1,
+    "r": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "n": 9,
+    "seed": 2,
+    "r": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "n": 9,
+    "seed": 3,
+    "r": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 2
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 2
+     }
+    ]
+   }
+  ],
+  "gain": [
+   {
+    "it": [
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0,
+      "wear": true
+     }
+    ],
+    "coins": 0,
+    "e": {
+     "own": {
+      "drink": 1
+     },
+     "on": {
+      "drink": 0
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    },
+    "bonus": {
+     "res": 3
+    }
+   },
+   {
+    "it": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0,
+      "wear": true
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1,
+      "wear": true
+     }
+    ],
+    "coins": 0,
+    "e": {
+     "own": {
+      "drink": 1,
+      "prep": 1,
+      "glove": 2
+     },
+     "on": {
+      "drink": 0,
+      "prep": 0,
+      "glove": 1
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    },
+    "bonus": {
+     "res": 3,
+     "lan": 6,
+     "sal": 3
+    }
+   },
+   {
+    "it": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 2,
+      "wear": true
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 2,
+      "wear": true
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0
+     }
+    ],
+    "coins": 0,
+    "e": {
+     "own": {
+      "drink": 5,
+      "prep": 1,
+      "glove": 3,
+      "coach": 4
+     },
+     "on": {
+      "drink": 2,
+      "prep": 0,
+      "glove": 1,
+      "coach": 2
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    },
+    "bonus": {
+     "res": 9,
+     "vis": 9,
+     "lan": 6,
+     "sal": 3
+    }
+   },
+   {
+    "it": [
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0,
+      "wear": true
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 2,
+      "dup": true
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2,
+      "wear": true
+     }
+    ],
+    "coins": 100,
+    "e": {
+     "own": {
+      "drink": 7,
+      "prep": 1,
+      "glove": 3,
+      "coach": 4,
+      "band": 1,
+      "boot": 4
+     },
+     "on": {
+      "drink": 2,
+      "prep": 0,
+      "glove": 1,
+      "coach": 2,
+      "band": 0,
+      "boot": 2
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    },
+    "bonus": {
+     "sca": 9,
+     "res": 9,
+     "vis": 9,
+     "lan": 6,
+     "spa": 3,
+     "sal": 3
+    }
+   },
+   {
+    "it": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 2,
+      "wear": true
+     }
+    ],
+    "coins": 0,
+    "e": {
+     "own": {
+      "drink": 7,
+      "prep": 5,
+      "glove": 3,
+      "coach": 4,
+      "band": 1,
+      "boot": 4
+     },
+     "on": {
+      "drink": 2,
+      "prep": 2,
+      "glove": 1,
+      "coach": 2,
+      "band": 0,
+      "boot": 2
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    },
+    "bonus": {
+     "sca": 9,
+     "res": 9,
+     "vis": 9,
+     "lan": 6,
+     "spa": 3,
+     "sal": 9
+    }
+   },
+   {
+    "it": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2,
+      "dup": true
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0,
+      "dup": true
+     }
+    ],
+    "coins": 115,
+    "e": {
+     "own": {
+      "drink": 7,
+      "prep": 5,
+      "glove": 3,
+      "coach": 4,
+      "band": 1,
+      "boot": 4
+     },
+     "on": {
+      "drink": 2,
+      "prep": 2,
+      "glove": 1,
+      "coach": 2,
+      "band": 0,
+      "boot": 2
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    },
+    "bonus": {
+     "sca": 9,
+     "res": 9,
+     "vis": 9,
+     "lan": 6,
+     "spa": 3,
+     "sal": 9
+    }
+   },
+   {
+    "it": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 2,
+      "dup": true
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 2,
+      "dup": true
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1,
+      "dup": true
+     }
+    ],
+    "coins": 240,
+    "e": {
+     "own": {
+      "drink": 7,
+      "prep": 5,
+      "glove": 3,
+      "coach": 4,
+      "band": 1,
+      "boot": 4
+     },
+     "on": {
+      "drink": 2,
+      "prep": 2,
+      "glove": 1,
+      "coach": 2,
+      "band": 0,
+      "boot": 2
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    },
+    "bonus": {
+     "sca": 9,
+     "res": 9,
+     "vis": 9,
+     "lan": 6,
+     "spa": 3,
+     "sal": 9
+    }
+   },
+   {
+    "it": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0,
+      "dup": true
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0,
+      "dup": true
+     }
+    ],
+    "coins": 30,
+    "e": {
+     "own": {
+      "drink": 7,
+      "prep": 5,
+      "glove": 3,
+      "coach": 5,
+      "band": 1,
+      "boot": 5
+     },
+     "on": {
+      "drink": 2,
+      "prep": 2,
+      "glove": 1,
+      "coach": 2,
+      "band": 0,
+      "boot": 2
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    },
+    "bonus": {
+     "sca": 9,
+     "res": 9,
+     "vis": 9,
+     "lan": 6,
+     "spa": 3,
+     "sal": 9
+    }
+   },
+   {
+    "it": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0,
+      "dup": true
+     }
+    ],
+    "coins": 15,
+    "e": {
+     "own": {
+      "drink": 7,
+      "prep": 5,
+      "glove": 3,
+      "coach": 5,
+      "band": 1,
+      "boot": 5
+     },
+     "on": {
+      "drink": 2,
+      "prep": 2,
+      "glove": 1,
+      "coach": 2,
+      "band": 0,
+      "boot": 2
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    },
+    "bonus": {
+     "sca": 9,
+     "res": 9,
+     "vis": 9,
+     "lan": 6,
+     "spa": 3,
+     "sal": 9
+    }
+   },
+   {
+    "it": [
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0,
+      "dup": true
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0,
+      "dup": true
+     }
+    ],
+    "coins": 30,
+    "e": {
+     "own": {
+      "drink": 7,
+      "prep": 5,
+      "glove": 3,
+      "coach": 5,
+      "band": 1,
+      "boot": 5
+     },
+     "on": {
+      "drink": 2,
+      "prep": 2,
+      "glove": 1,
+      "coach": 2,
+      "band": 0,
+      "boot": 2
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    },
+    "bonus": {
+     "sca": 9,
+     "res": 9,
+     "vis": 9,
+     "lan": 6,
+     "spa": 3,
+     "sal": 9
+    }
+   },
+   {
+    "it": [
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0,
+      "dup": true
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0,
+      "dup": true
+     }
+    ],
+    "coins": 30,
+    "e": {
+     "own": {
+      "drink": 7,
+      "prep": 5,
+      "glove": 3,
+      "coach": 5,
+      "band": 1,
+      "boot": 7
+     },
+     "on": {
+      "drink": 2,
+      "prep": 2,
+      "glove": 1,
+      "coach": 2,
+      "band": 0,
+      "boot": 2
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    },
+    "bonus": {
+     "sca": 9,
+     "res": 9,
+     "vis": 9,
+     "lan": 6,
+     "spa": 3,
+     "sal": 9
+    }
+   },
+   {
+    "it": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0,
+      "dup": true
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 1,
+      "dup": true
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 0,
+      "dup": true
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 2,
+      "dup": true
+     }
+    ],
+    "coins": 170,
+    "e": {
+     "own": {
+      "drink": 7,
+      "prep": 5,
+      "glove": 3,
+      "coach": 5,
+      "band": 1,
+      "boot": 7
+     },
+     "on": {
+      "drink": 2,
+      "prep": 2,
+      "glove": 1,
+      "coach": 2,
+      "band": 0,
+      "boot": 2
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    },
+    "bonus": {
+     "sca": 9,
+     "res": 9,
+     "vis": 9,
+     "lan": 6,
+     "spa": 3,
+     "sal": 9
+    }
+   },
+   {
+    "it": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     }
+    ],
+    "coins": 0,
+    "e": {
+     "own": {
+      "drink": 7,
+      "prep": 7,
+      "glove": 3,
+      "coach": 5,
+      "band": 1,
+      "boot": 7
+     },
+     "on": {
+      "drink": 2,
+      "prep": 2,
+      "glove": 1,
+      "coach": 2,
+      "band": 0,
+      "boot": 2
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    },
+    "bonus": {
+     "sca": 9,
+     "res": 9,
+     "vis": 9,
+     "lan": 6,
+     "spa": 3,
+     "sal": 9
+    }
+   },
+   {
+    "it": [
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 2,
+      "dup": true
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1,
+      "dup": true
+     }
+    ],
+    "coins": 140,
+    "e": {
+     "own": {
+      "drink": 7,
+      "prep": 7,
+      "glove": 3,
+      "coach": 5,
+      "band": 1,
+      "boot": 7
+     },
+     "on": {
+      "drink": 2,
+      "prep": 2,
+      "glove": 1,
+      "coach": 2,
+      "band": 0,
+      "boot": 2
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    },
+    "bonus": {
+     "sca": 9,
+     "res": 9,
+     "vis": 9,
+     "lan": 6,
+     "spa": 3,
+     "sal": 9
+    }
+   }
+  ],
+  "bonus": [
+   {
+    "b": {},
+    "a": {
+     "n": "Prova",
+     "full": "Prova",
+     "r": "H",
+     "s": {
+      "lan": 70,
+      "buc": 60,
+      "spa": 55,
+      "dif": 50,
+      "sal": 80,
+      "sca": 90,
+      "tuf": 40,
+      "vel": 75,
+      "vis": 60,
+      "res": 85,
+      "pre": 65,
+      "agi": 70
+     },
+     "ovr": 70
+    }
+   },
+   {
+    "b": {
+     "sca": 9,
+     "res": 9,
+     "vis": 9,
+     "lan": 6,
+     "spa": 3,
+     "sal": 9
+    },
+    "a": {
+     "n": "Prova",
+     "full": "Prova",
+     "r": "H",
+     "s": {
+      "lan": 76,
+      "buc": 60,
+      "spa": 58,
+      "dif": 50,
+      "sal": 89,
+      "sca": 99,
+      "tuf": 40,
+      "vel": 75,
+      "vis": 69,
+      "res": 94,
+      "pre": 65,
+      "agi": 70
+     },
+     "ovr": 70
+    }
+   },
+   {
+    "b": {
+     "sca": 9,
+     "res": 9,
+     "vis": 9,
+     "lan": 9,
+     "spa": 9,
+     "sal": 9
+    },
+    "a": {
+     "n": "Prova",
+     "full": "Prova",
+     "r": "H",
+     "s": {
+      "lan": 79,
+      "buc": 60,
+      "spa": 64,
+      "dif": 50,
+      "sal": 89,
+      "sca": 99,
+      "tuf": 40,
+      "vel": 75,
+      "vis": 69,
+      "res": 94,
+      "pre": 65,
+      "agi": 70
+     },
+     "ovr": 70
+    }
+   }
+  ],
+  "pat": [
+   [
+    "uni",
+    0,
+    0,
+    false
+   ],
+   [
+    "uni",
+    0,
+    2,
+    false
+   ],
+   [
+    "uni",
+    0,
+    4,
+    false
+   ],
+   [
+    "uni",
+    0,
+    6,
+    false
+   ],
+   [
+    "uni",
+    0,
+    8,
+    false
+   ],
+   [
+    "uni",
+    0,
+    10,
+    false
+   ],
+   [
+    "uni",
+    1,
+    0,
+    false
+   ],
+   [
+    "uni",
+    1,
+    2,
+    false
+   ],
+   [
+    "uni",
+    1,
+    4,
+    false
+   ],
+   [
+    "uni",
+    1,
+    6,
+    false
+   ],
+   [
+    "uni",
+    1,
+    8,
+    false
+   ],
+   [
+    "uni",
+    1,
+    10,
+    false
+   ],
+   [
+    "uni",
+    2,
+    0,
+    false
+   ],
+   [
+    "uni",
+    2,
+    2,
+    false
+   ],
+   [
+    "uni",
+    2,
+    4,
+    false
+   ],
+   [
+    "uni",
+    2,
+    6,
+    false
+   ],
+   [
+    "uni",
+    2,
+    8,
+    false
+   ],
+   [
+    "uni",
+    2,
+    10,
+    false
+   ],
+   [
+    "uni",
+    3,
+    0,
+    false
+   ],
+   [
+    "uni",
+    3,
+    2,
+    false
+   ],
+   [
+    "uni",
+    3,
+    4,
+    false
+   ],
+   [
+    "uni",
+    3,
+    6,
+    false
+   ],
+   [
+    "uni",
+    3,
+    8,
+    false
+   ],
+   [
+    "uni",
+    3,
+    10,
+    false
+   ],
+   [
+    "uni",
+    4,
+    0,
+    false
+   ],
+   [
+    "uni",
+    4,
+    2,
+    false
+   ],
+   [
+    "uni",
+    4,
+    4,
+    false
+   ],
+   [
+    "uni",
+    4,
+    6,
+    false
+   ],
+   [
+    "uni",
+    4,
+    8,
+    false
+   ],
+   [
+    "uni",
+    4,
+    10,
+    false
+   ],
+   [
+    "uni",
+    5,
+    0,
+    false
+   ],
+   [
+    "uni",
+    5,
+    2,
+    false
+   ],
+   [
+    "uni",
+    5,
+    4,
+    false
+   ],
+   [
+    "uni",
+    5,
+    6,
+    false
+   ],
+   [
+    "uni",
+    5,
+    8,
+    false
+   ],
+   [
+    "uni",
+    5,
+    10,
+    false
+   ],
+   [
+    "uni",
+    6,
+    0,
+    false
+   ],
+   [
+    "uni",
+    6,
+    2,
+    false
+   ],
+   [
+    "uni",
+    6,
+    4,
+    false
+   ],
+   [
+    "uni",
+    6,
+    6,
+    false
+   ],
+   [
+    "uni",
+    6,
+    8,
+    false
+   ],
+   [
+    "uni",
+    6,
+    10,
+    false
+   ],
+   [
+    "uni",
+    7,
+    0,
+    false
+   ],
+   [
+    "uni",
+    7,
+    2,
+    false
+   ],
+   [
+    "uni",
+    7,
+    4,
+    false
+   ],
+   [
+    "uni",
+    7,
+    6,
+    false
+   ],
+   [
+    "uni",
+    7,
+    8,
+    false
+   ],
+   [
+    "uni",
+    7,
+    10,
+    false
+   ],
+   [
+    "uni",
+    8,
+    0,
+    false
+   ],
+   [
+    "uni",
+    8,
+    2,
+    false
+   ],
+   [
+    "uni",
+    8,
+    4,
+    false
+   ],
+   [
+    "uni",
+    8,
+    6,
+    false
+   ],
+   [
+    "uni",
+    8,
+    8,
+    false
+   ],
+   [
+    "uni",
+    8,
+    10,
+    false
+   ],
+   [
+    "uni",
+    9,
+    0,
+    false
+   ],
+   [
+    "uni",
+    9,
+    2,
+    false
+   ],
+   [
+    "uni",
+    9,
+    4,
+    false
+   ],
+   [
+    "uni",
+    9,
+    6,
+    false
+   ],
+   [
+    "uni",
+    9,
+    8,
+    false
+   ],
+   [
+    "uni",
+    9,
+    10,
+    false
+   ],
+   [
+    "uni",
+    10,
+    0,
+    false
+   ],
+   [
+    "uni",
+    10,
+    2,
+    false
+   ],
+   [
+    "uni",
+    10,
+    4,
+    false
+   ],
+   [
+    "uni",
+    10,
+    6,
+    false
+   ],
+   [
+    "uni",
+    10,
+    8,
+    false
+   ],
+   [
+    "uni",
+    10,
+    10,
+    false
+   ],
+   [
+    "str",
+    0,
+    0,
+    false
+   ],
+   [
+    "str",
+    0,
+    2,
+    false
+   ],
+   [
+    "str",
+    0,
+    4,
+    false
+   ],
+   [
+    "str",
+    0,
+    6,
+    false
+   ],
+   [
+    "str",
+    0,
+    8,
+    false
+   ],
+   [
+    "str",
+    0,
+    10,
+    false
+   ],
+   [
+    "str",
+    1,
+    0,
+    false
+   ],
+   [
+    "str",
+    1,
+    2,
+    false
+   ],
+   [
+    "str",
+    1,
+    4,
+    false
+   ],
+   [
+    "str",
+    1,
+    6,
+    false
+   ],
+   [
+    "str",
+    1,
+    8,
+    false
+   ],
+   [
+    "str",
+    1,
+    10,
+    false
+   ],
+   [
+    "str",
+    2,
+    0,
+    true
+   ],
+   [
+    "str",
+    2,
+    2,
+    true
+   ],
+   [
+    "str",
+    2,
+    4,
+    true
+   ],
+   [
+    "str",
+    2,
+    6,
+    true
+   ],
+   [
+    "str",
+    2,
+    8,
+    true
+   ],
+   [
+    "str",
+    2,
+    10,
+    true
+   ],
+   [
+    "str",
+    3,
+    0,
+    true
+   ],
+   [
+    "str",
+    3,
+    2,
+    true
+   ],
+   [
+    "str",
+    3,
+    4,
+    true
+   ],
+   [
+    "str",
+    3,
+    6,
+    true
+   ],
+   [
+    "str",
+    3,
+    8,
+    true
+   ],
+   [
+    "str",
+    3,
+    10,
+    true
+   ],
+   [
+    "str",
+    4,
+    0,
+    false
+   ],
+   [
+    "str",
+    4,
+    2,
+    false
+   ],
+   [
+    "str",
+    4,
+    4,
+    false
+   ],
+   [
+    "str",
+    4,
+    6,
+    false
+   ],
+   [
+    "str",
+    4,
+    8,
+    false
+   ],
+   [
+    "str",
+    4,
+    10,
+    false
+   ],
+   [
+    "str",
+    5,
+    0,
+    true
+   ],
+   [
+    "str",
+    5,
+    2,
+    true
+   ],
+   [
+    "str",
+    5,
+    4,
+    true
+   ],
+   [
+    "str",
+    5,
+    6,
+    true
+   ],
+   [
+    "str",
+    5,
+    8,
+    true
+   ],
+   [
+    "str",
+    5,
+    10,
+    true
+   ],
+   [
+    "str",
+    6,
+    0,
+    true
+   ],
+   [
+    "str",
+    6,
+    2,
+    true
+   ],
+   [
+    "str",
+    6,
+    4,
+    true
+   ],
+   [
+    "str",
+    6,
+    6,
+    true
+   ],
+   [
+    "str",
+    6,
+    8,
+    true
+   ],
+   [
+    "str",
+    6,
+    10,
+    true
+   ],
+   [
+    "str",
+    7,
+    0,
+    false
+   ],
+   [
+    "str",
+    7,
+    2,
+    false
+   ],
+   [
+    "str",
+    7,
+    4,
+    false
+   ],
+   [
+    "str",
+    7,
+    6,
+    false
+   ],
+   [
+    "str",
+    7,
+    8,
+    false
+   ],
+   [
+    "str",
+    7,
+    10,
+    false
+   ],
+   [
+    "str",
+    8,
+    0,
+    false
+   ],
+   [
+    "str",
+    8,
+    2,
+    false
+   ],
+   [
+    "str",
+    8,
+    4,
+    false
+   ],
+   [
+    "str",
+    8,
+    6,
+    false
+   ],
+   [
+    "str",
+    8,
+    8,
+    false
+   ],
+   [
+    "str",
+    8,
+    10,
+    false
+   ],
+   [
+    "str",
+    9,
+    0,
+    true
+   ],
+   [
+    "str",
+    9,
+    2,
+    true
+   ],
+   [
+    "str",
+    9,
+    4,
+    true
+   ],
+   [
+    "str",
+    9,
+    6,
+    true
+   ],
+   [
+    "str",
+    9,
+    8,
+    true
+   ],
+   [
+    "str",
+    9,
+    10,
+    true
+   ],
+   [
+    "str",
+    10,
+    0,
+    false
+   ],
+   [
+    "str",
+    10,
+    2,
+    false
+   ],
+   [
+    "str",
+    10,
+    4,
+    false
+   ],
+   [
+    "str",
+    10,
+    6,
+    false
+   ],
+   [
+    "str",
+    10,
+    8,
+    false
+   ],
+   [
+    "str",
+    10,
+    10,
+    false
+   ],
+   [
+    "rig",
+    0,
+    0,
+    false
+   ],
+   [
+    "rig",
+    0,
+    2,
+    true
+   ],
+   [
+    "rig",
+    0,
+    4,
+    false
+   ],
+   [
+    "rig",
+    0,
+    6,
+    true
+   ],
+   [
+    "rig",
+    0,
+    8,
+    false
+   ],
+   [
+    "rig",
+    0,
+    10,
+    false
+   ],
+   [
+    "rig",
+    1,
+    0,
+    false
+   ],
+   [
+    "rig",
+    1,
+    2,
+    true
+   ],
+   [
+    "rig",
+    1,
+    4,
+    false
+   ],
+   [
+    "rig",
+    1,
+    6,
+    true
+   ],
+   [
+    "rig",
+    1,
+    8,
+    false
+   ],
+   [
+    "rig",
+    1,
+    10,
+    false
+   ],
+   [
+    "rig",
+    2,
+    0,
+    false
+   ],
+   [
+    "rig",
+    2,
+    2,
+    true
+   ],
+   [
+    "rig",
+    2,
+    4,
+    false
+   ],
+   [
+    "rig",
+    2,
+    6,
+    true
+   ],
+   [
+    "rig",
+    2,
+    8,
+    false
+   ],
+   [
+    "rig",
+    2,
+    10,
+    false
+   ],
+   [
+    "rig",
+    3,
+    0,
+    false
+   ],
+   [
+    "rig",
+    3,
+    2,
+    true
+   ],
+   [
+    "rig",
+    3,
+    4,
+    false
+   ],
+   [
+    "rig",
+    3,
+    6,
+    true
+   ],
+   [
+    "rig",
+    3,
+    8,
+    false
+   ],
+   [
+    "rig",
+    3,
+    10,
+    false
+   ],
+   [
+    "rig",
+    4,
+    0,
+    false
+   ],
+   [
+    "rig",
+    4,
+    2,
+    true
+   ],
+   [
+    "rig",
+    4,
+    4,
+    false
+   ],
+   [
+    "rig",
+    4,
+    6,
+    true
+   ],
+   [
+    "rig",
+    4,
+    8,
+    false
+   ],
+   [
+    "rig",
+    4,
+    10,
+    false
+   ],
+   [
+    "rig",
+    5,
+    0,
+    false
+   ],
+   [
+    "rig",
+    5,
+    2,
+    true
+   ],
+   [
+    "rig",
+    5,
+    4,
+    false
+   ],
+   [
+    "rig",
+    5,
+    6,
+    true
+   ],
+   [
+    "rig",
+    5,
+    8,
+    false
+   ],
+   [
+    "rig",
+    5,
+    10,
+    false
+   ],
+   [
+    "rig",
+    6,
+    0,
+    false
+   ],
+   [
+    "rig",
+    6,
+    2,
+    true
+   ],
+   [
+    "rig",
+    6,
+    4,
+    false
+   ],
+   [
+    "rig",
+    6,
+    6,
+    true
+   ],
+   [
+    "rig",
+    6,
+    8,
+    false
+   ],
+   [
+    "rig",
+    6,
+    10,
+    false
+   ],
+   [
+    "rig",
+    7,
+    0,
+    false
+   ],
+   [
+    "rig",
+    7,
+    2,
+    true
+   ],
+   [
+    "rig",
+    7,
+    4,
+    false
+   ],
+   [
+    "rig",
+    7,
+    6,
+    true
+   ],
+   [
+    "rig",
+    7,
+    8,
+    false
+   ],
+   [
+    "rig",
+    7,
+    10,
+    false
+   ],
+   [
+    "rig",
+    8,
+    0,
+    false
+   ],
+   [
+    "rig",
+    8,
+    2,
+    true
+   ],
+   [
+    "rig",
+    8,
+    4,
+    false
+   ],
+   [
+    "rig",
+    8,
+    6,
+    true
+   ],
+   [
+    "rig",
+    8,
+    8,
+    false
+   ],
+   [
+    "rig",
+    8,
+    10,
+    false
+   ],
+   [
+    "rig",
+    9,
+    0,
+    false
+   ],
+   [
+    "rig",
+    9,
+    2,
+    true
+   ],
+   [
+    "rig",
+    9,
+    4,
+    false
+   ],
+   [
+    "rig",
+    9,
+    6,
+    true
+   ],
+   [
+    "rig",
+    9,
+    8,
+    false
+   ],
+   [
+    "rig",
+    9,
+    10,
+    false
+   ],
+   [
+    "rig",
+    10,
+    0,
+    false
+   ],
+   [
+    "rig",
+    10,
+    2,
+    true
+   ],
+   [
+    "rig",
+    10,
+    4,
+    false
+   ],
+   [
+    "rig",
+    10,
+    6,
+    true
+   ],
+   [
+    "rig",
+    10,
+    8,
+    false
+   ],
+   [
+    "rig",
+    10,
+    10,
+    false
+   ],
+   [
+    "fas",
+    0,
+    0,
+    false
+   ],
+   [
+    "fas",
+    0,
+    2,
+    false
+   ],
+   [
+    "fas",
+    0,
+    4,
+    true
+   ],
+   [
+    "fas",
+    0,
+    6,
+    true
+   ],
+   [
+    "fas",
+    0,
+    8,
+    false
+   ],
+   [
+    "fas",
+    0,
+    10,
+    false
+   ],
+   [
+    "fas",
+    1,
+    0,
+    false
+   ],
+   [
+    "fas",
+    1,
+    2,
+    false
+   ],
+   [
+    "fas",
+    1,
+    4,
+    true
+   ],
+   [
+    "fas",
+    1,
+    6,
+    true
+   ],
+   [
+    "fas",
+    1,
+    8,
+    false
+   ],
+   [
+    "fas",
+    1,
+    10,
+    false
+   ],
+   [
+    "fas",
+    2,
+    0,
+    false
+   ],
+   [
+    "fas",
+    2,
+    2,
+    false
+   ],
+   [
+    "fas",
+    2,
+    4,
+    true
+   ],
+   [
+    "fas",
+    2,
+    6,
+    true
+   ],
+   [
+    "fas",
+    2,
+    8,
+    false
+   ],
+   [
+    "fas",
+    2,
+    10,
+    false
+   ],
+   [
+    "fas",
+    3,
+    0,
+    false
+   ],
+   [
+    "fas",
+    3,
+    2,
+    false
+   ],
+   [
+    "fas",
+    3,
+    4,
+    true
+   ],
+   [
+    "fas",
+    3,
+    6,
+    true
+   ],
+   [
+    "fas",
+    3,
+    8,
+    false
+   ],
+   [
+    "fas",
+    3,
+    10,
+    false
+   ],
+   [
+    "fas",
+    4,
+    0,
+    false
+   ],
+   [
+    "fas",
+    4,
+    2,
+    false
+   ],
+   [
+    "fas",
+    4,
+    4,
+    true
+   ],
+   [
+    "fas",
+    4,
+    6,
+    true
+   ],
+   [
+    "fas",
+    4,
+    8,
+    false
+   ],
+   [
+    "fas",
+    4,
+    10,
+    false
+   ],
+   [
+    "fas",
+    5,
+    0,
+    false
+   ],
+   [
+    "fas",
+    5,
+    2,
+    false
+   ],
+   [
+    "fas",
+    5,
+    4,
+    true
+   ],
+   [
+    "fas",
+    5,
+    6,
+    true
+   ],
+   [
+    "fas",
+    5,
+    8,
+    false
+   ],
+   [
+    "fas",
+    5,
+    10,
+    false
+   ],
+   [
+    "fas",
+    6,
+    0,
+    false
+   ],
+   [
+    "fas",
+    6,
+    2,
+    false
+   ],
+   [
+    "fas",
+    6,
+    4,
+    true
+   ],
+   [
+    "fas",
+    6,
+    6,
+    true
+   ],
+   [
+    "fas",
+    6,
+    8,
+    false
+   ],
+   [
+    "fas",
+    6,
+    10,
+    false
+   ],
+   [
+    "fas",
+    7,
+    0,
+    false
+   ],
+   [
+    "fas",
+    7,
+    2,
+    false
+   ],
+   [
+    "fas",
+    7,
+    4,
+    true
+   ],
+   [
+    "fas",
+    7,
+    6,
+    true
+   ],
+   [
+    "fas",
+    7,
+    8,
+    false
+   ],
+   [
+    "fas",
+    7,
+    10,
+    false
+   ],
+   [
+    "fas",
+    8,
+    0,
+    false
+   ],
+   [
+    "fas",
+    8,
+    2,
+    false
+   ],
+   [
+    "fas",
+    8,
+    4,
+    true
+   ],
+   [
+    "fas",
+    8,
+    6,
+    true
+   ],
+   [
+    "fas",
+    8,
+    8,
+    false
+   ],
+   [
+    "fas",
+    8,
+    10,
+    false
+   ],
+   [
+    "fas",
+    9,
+    0,
+    false
+   ],
+   [
+    "fas",
+    9,
+    2,
+    false
+   ],
+   [
+    "fas",
+    9,
+    4,
+    true
+   ],
+   [
+    "fas",
+    9,
+    6,
+    true
+   ],
+   [
+    "fas",
+    9,
+    8,
+    false
+   ],
+   [
+    "fas",
+    9,
+    10,
+    false
+   ],
+   [
+    "fas",
+    10,
+    0,
+    false
+   ],
+   [
+    "fas",
+    10,
+    2,
+    false
+   ],
+   [
+    "fas",
+    10,
+    4,
+    true
+   ],
+   [
+    "fas",
+    10,
+    6,
+    true
+   ],
+   [
+    "fas",
+    10,
+    8,
+    false
+   ],
+   [
+    "fas",
+    10,
+    10,
+    false
+   ],
+   [
+    "dia",
+    0,
+    0,
+    true
+   ],
+   [
+    "dia",
+    0,
+    2,
+    false
+   ],
+   [
+    "dia",
+    0,
+    4,
+    false
+   ],
+   [
+    "dia",
+    0,
+    6,
+    false
+   ],
+   [
+    "dia",
+    0,
+    8,
+    false
+   ],
+   [
+    "dia",
+    0,
+    10,
+    false
+   ],
+   [
+    "dia",
+    1,
+    0,
+    true
+   ],
+   [
+    "dia",
+    1,
+    2,
+    true
+   ],
+   [
+    "dia",
+    1,
+    4,
+    false
+   ],
+   [
+    "dia",
+    1,
+    6,
+    false
+   ],
+   [
+    "dia",
+    1,
+    8,
+    false
+   ],
+   [
+    "dia",
+    1,
+    10,
+    false
+   ],
+   [
+    "dia",
+    2,
+    0,
+    false
+   ],
+   [
+    "dia",
+    2,
+    2,
+    true
+   ],
+   [
+    "dia",
+    2,
+    4,
+    false
+   ],
+   [
+    "dia",
+    2,
+    6,
+    false
+   ],
+   [
+    "dia",
+    2,
+    8,
+    false
+   ],
+   [
+    "dia",
+    2,
+    10,
+    false
+   ],
+   [
+    "dia",
+    3,
+    0,
+    false
+   ],
+   [
+    "dia",
+    3,
+    2,
+    true
+   ],
+   [
+    "dia",
+    3,
+    4,
+    true
+   ],
+   [
+    "dia",
+    3,
+    6,
+    false
+   ],
+   [
+    "dia",
+    3,
+    8,
+    false
+   ],
+   [
+    "dia",
+    3,
+    10,
+    false
+   ],
+   [
+    "dia",
+    4,
+    0,
+    false
+   ],
+   [
+    "dia",
+    4,
+    2,
+    false
+   ],
+   [
+    "dia",
+    4,
+    4,
+    true
+   ],
+   [
+    "dia",
+    4,
+    6,
+    false
+   ],
+   [
+    "dia",
+    4,
+    8,
+    false
+   ],
+   [
+    "dia",
+    4,
+    10,
+    false
+   ],
+   [
+    "dia",
+    5,
+    0,
+    false
+   ],
+   [
+    "dia",
+    5,
+    2,
+    false
+   ],
+   [
+    "dia",
+    5,
+    4,
+    true
+   ],
+   [
+    "dia",
+    5,
+    6,
+    true
+   ],
+   [
+    "dia",
+    5,
+    8,
+    false
+   ],
+   [
+    "dia",
+    5,
+    10,
+    false
+   ],
+   [
+    "dia",
+    6,
+    0,
+    false
+   ],
+   [
+    "dia",
+    6,
+    2,
+    false
+   ],
+   [
+    "dia",
+    6,
+    4,
+    false
+   ],
+   [
+    "dia",
+    6,
+    6,
+    true
+   ],
+   [
+    "dia",
+    6,
+    8,
+    false
+   ],
+   [
+    "dia",
+    6,
+    10,
+    false
+   ],
+   [
+    "dia",
+    7,
+    0,
+    false
+   ],
+   [
+    "dia",
+    7,
+    2,
+    false
+   ],
+   [
+    "dia",
+    7,
+    4,
+    false
+   ],
+   [
+    "dia",
+    7,
+    6,
+    true
+   ],
+   [
+    "dia",
+    7,
+    8,
+    true
+   ],
+   [
+    "dia",
+    7,
+    10,
+    false
+   ],
+   [
+    "dia",
+    8,
+    0,
+    false
+   ],
+   [
+    "dia",
+    8,
+    2,
+    false
+   ],
+   [
+    "dia",
+    8,
+    4,
+    false
+   ],
+   [
+    "dia",
+    8,
+    6,
+    false
+   ],
+   [
+    "dia",
+    8,
+    8,
+    true
+   ],
+   [
+    "dia",
+    8,
+    10,
+    false
+   ],
+   [
+    "dia",
+    9,
+    0,
+    false
+   ],
+   [
+    "dia",
+    9,
+    2,
+    false
+   ],
+   [
+    "dia",
+    9,
+    4,
+    false
+   ],
+   [
+    "dia",
+    9,
+    6,
+    false
+   ],
+   [
+    "dia",
+    9,
+    8,
+    true
+   ],
+   [
+    "dia",
+    9,
+    10,
+    true
+   ],
+   [
+    "dia",
+    10,
+    0,
+    false
+   ],
+   [
+    "dia",
+    10,
+    2,
+    false
+   ],
+   [
+    "dia",
+    10,
+    4,
+    false
+   ],
+   [
+    "dia",
+    10,
+    6,
+    false
+   ],
+   [
+    "dia",
+    10,
+    8,
+    false
+   ],
+   [
+    "dia",
+    10,
+    10,
+    true
+   ],
+   [
+    "met",
+    0,
+    0,
+    false
+   ],
+   [
+    "met",
+    0,
+    2,
+    false
+   ],
+   [
+    "met",
+    0,
+    4,
+    false
+   ],
+   [
+    "met",
+    0,
+    6,
+    false
+   ],
+   [
+    "met",
+    0,
+    8,
+    false
+   ],
+   [
+    "met",
+    0,
+    10,
+    false
+   ],
+   [
+    "met",
+    1,
+    0,
+    false
+   ],
+   [
+    "met",
+    1,
+    2,
+    false
+   ],
+   [
+    "met",
+    1,
+    4,
+    false
+   ],
+   [
+    "met",
+    1,
+    6,
+    false
+   ],
+   [
+    "met",
+    1,
+    8,
+    false
+   ],
+   [
+    "met",
+    1,
+    10,
+    false
+   ],
+   [
+    "met",
+    2,
+    0,
+    false
+   ],
+   [
+    "met",
+    2,
+    2,
+    false
+   ],
+   [
+    "met",
+    2,
+    4,
+    false
+   ],
+   [
+    "met",
+    2,
+    6,
+    false
+   ],
+   [
+    "met",
+    2,
+    8,
+    false
+   ],
+   [
+    "met",
+    2,
+    10,
+    false
+   ],
+   [
+    "met",
+    3,
+    0,
+    false
+   ],
+   [
+    "met",
+    3,
+    2,
+    false
+   ],
+   [
+    "met",
+    3,
+    4,
+    false
+   ],
+   [
+    "met",
+    3,
+    6,
+    false
+   ],
+   [
+    "met",
+    3,
+    8,
+    false
+   ],
+   [
+    "met",
+    3,
+    10,
+    false
+   ],
+   [
+    "met",
+    4,
+    0,
+    false
+   ],
+   [
+    "met",
+    4,
+    2,
+    false
+   ],
+   [
+    "met",
+    4,
+    4,
+    false
+   ],
+   [
+    "met",
+    4,
+    6,
+    false
+   ],
+   [
+    "met",
+    4,
+    8,
+    false
+   ],
+   [
+    "met",
+    4,
+    10,
+    false
+   ],
+   [
+    "met",
+    5,
+    0,
+    true
+   ],
+   [
+    "met",
+    5,
+    2,
+    true
+   ],
+   [
+    "met",
+    5,
+    4,
+    true
+   ],
+   [
+    "met",
+    5,
+    6,
+    true
+   ],
+   [
+    "met",
+    5,
+    8,
+    true
+   ],
+   [
+    "met",
+    5,
+    10,
+    true
+   ],
+   [
+    "met",
+    6,
+    0,
+    true
+   ],
+   [
+    "met",
+    6,
+    2,
+    true
+   ],
+   [
+    "met",
+    6,
+    4,
+    true
+   ],
+   [
+    "met",
+    6,
+    6,
+    true
+   ],
+   [
+    "met",
+    6,
+    8,
+    true
+   ],
+   [
+    "met",
+    6,
+    10,
+    true
+   ],
+   [
+    "met",
+    7,
+    0,
+    true
+   ],
+   [
+    "met",
+    7,
+    2,
+    true
+   ],
+   [
+    "met",
+    7,
+    4,
+    true
+   ],
+   [
+    "met",
+    7,
+    6,
+    true
+   ],
+   [
+    "met",
+    7,
+    8,
+    true
+   ],
+   [
+    "met",
+    7,
+    10,
+    true
+   ],
+   [
+    "met",
+    8,
+    0,
+    true
+   ],
+   [
+    "met",
+    8,
+    2,
+    true
+   ],
+   [
+    "met",
+    8,
+    4,
+    true
+   ],
+   [
+    "met",
+    8,
+    6,
+    true
+   ],
+   [
+    "met",
+    8,
+    8,
+    true
+   ],
+   [
+    "met",
+    8,
+    10,
+    true
+   ],
+   [
+    "met",
+    9,
+    0,
+    true
+   ],
+   [
+    "met",
+    9,
+    2,
+    true
+   ],
+   [
+    "met",
+    9,
+    4,
+    true
+   ],
+   [
+    "met",
+    9,
+    6,
+    true
+   ],
+   [
+    "met",
+    9,
+    8,
+    true
+   ],
+   [
+    "met",
+    9,
+    10,
+    true
+   ],
+   [
+    "met",
+    10,
+    0,
+    true
+   ],
+   [
+    "met",
+    10,
+    2,
+    true
+   ],
+   [
+    "met",
+    10,
+    4,
+    true
+   ],
+   [
+    "met",
+    10,
+    6,
+    true
+   ],
+   [
+    "met",
+    10,
+    8,
+    true
+   ],
+   [
+    "met",
+    10,
+    10,
+    true
+   ],
+   [
+    "oro",
+    0,
+    0,
+    false
+   ],
+   [
+    "oro",
+    0,
+    2,
+    true
+   ],
+   [
+    "oro",
+    0,
+    4,
+    false
+   ],
+   [
+    "oro",
+    0,
+    6,
+    false
+   ],
+   [
+    "oro",
+    0,
+    8,
+    false
+   ],
+   [
+    "oro",
+    0,
+    10,
+    false
+   ],
+   [
+    "oro",
+    1,
+    0,
+    false
+   ],
+   [
+    "oro",
+    1,
+    2,
+    true
+   ],
+   [
+    "oro",
+    1,
+    4,
+    false
+   ],
+   [
+    "oro",
+    1,
+    6,
+    false
+   ],
+   [
+    "oro",
+    1,
+    8,
+    false
+   ],
+   [
+    "oro",
+    1,
+    10,
+    false
+   ],
+   [
+    "oro",
+    2,
+    0,
+    false
+   ],
+   [
+    "oro",
+    2,
+    2,
+    false
+   ],
+   [
+    "oro",
+    2,
+    4,
+    true
+   ],
+   [
+    "oro",
+    2,
+    6,
+    false
+   ],
+   [
+    "oro",
+    2,
+    8,
+    false
+   ],
+   [
+    "oro",
+    2,
+    10,
+    false
+   ],
+   [
+    "oro",
+    3,
+    0,
+    false
+   ],
+   [
+    "oro",
+    3,
+    2,
+    false
+   ],
+   [
+    "oro",
+    3,
+    4,
+    true
+   ],
+   [
+    "oro",
+    3,
+    6,
+    false
+   ],
+   [
+    "oro",
+    3,
+    8,
+    false
+   ],
+   [
+    "oro",
+    3,
+    10,
+    false
+   ],
+   [
+    "oro",
+    4,
+    0,
+    false
+   ],
+   [
+    "oro",
+    4,
+    2,
+    true
+   ],
+   [
+    "oro",
+    4,
+    4,
+    false
+   ],
+   [
+    "oro",
+    4,
+    6,
+    true
+   ],
+   [
+    "oro",
+    4,
+    8,
+    false
+   ],
+   [
+    "oro",
+    4,
+    10,
+    false
+   ],
+   [
+    "oro",
+    5,
+    0,
+    false
+   ],
+   [
+    "oro",
+    5,
+    2,
+    true
+   ],
+   [
+    "oro",
+    5,
+    4,
+    false
+   ],
+   [
+    "oro",
+    5,
+    6,
+    true
+   ],
+   [
+    "oro",
+    5,
+    8,
+    false
+   ],
+   [
+    "oro",
+    5,
+    10,
+    false
+   ],
+   [
+    "oro",
+    6,
+    0,
+    false
+   ],
+   [
+    "oro",
+    6,
+    2,
+    true
+   ],
+   [
+    "oro",
+    6,
+    4,
+    false
+   ],
+   [
+    "oro",
+    6,
+    6,
+    true
+   ],
+   [
+    "oro",
+    6,
+    8,
+    false
+   ],
+   [
+    "oro",
+    6,
+    10,
+    false
+   ],
+   [
+    "oro",
+    7,
+    0,
+    false
+   ],
+   [
+    "oro",
+    7,
+    2,
+    false
+   ],
+   [
+    "oro",
+    7,
+    4,
+    true
+   ],
+   [
+    "oro",
+    7,
+    6,
+    false
+   ],
+   [
+    "oro",
+    7,
+    8,
+    false
+   ],
+   [
+    "oro",
+    7,
+    10,
+    false
+   ],
+   [
+    "oro",
+    8,
+    0,
+    false
+   ],
+   [
+    "oro",
+    8,
+    2,
+    false
+   ],
+   [
+    "oro",
+    8,
+    4,
+    true
+   ],
+   [
+    "oro",
+    8,
+    6,
+    false
+   ],
+   [
+    "oro",
+    8,
+    8,
+    false
+   ],
+   [
+    "oro",
+    8,
+    10,
+    false
+   ],
+   [
+    "oro",
+    9,
+    0,
+    false
+   ],
+   [
+    "oro",
+    9,
+    2,
+    true
+   ],
+   [
+    "oro",
+    9,
+    4,
+    false
+   ],
+   [
+    "oro",
+    9,
+    6,
+    false
+   ],
+   [
+    "oro",
+    9,
+    8,
+    false
+   ],
+   [
+    "oro",
+    9,
+    10,
+    false
+   ],
+   [
+    "oro",
+    10,
+    0,
+    false
+   ],
+   [
+    "oro",
+    10,
+    2,
+    true
+   ],
+   [
+    "oro",
+    10,
+    4,
+    false
+   ],
+   [
+    "oro",
+    10,
+    6,
+    false
+   ],
+   [
+    "oro",
+    10,
+    8,
+    false
+   ],
+   [
+    "oro",
+    10,
+    10,
+    false
+   ]
+  ],
+  "apri": [
+   {
+    "v": 321,
+    "it": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0,
+      "wear": true
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 2,
+      "wear": true
+     }
+    ],
+    "coins": 0,
+    "msg": "2 accessori nuovi sono già equipaggiati: li trovi in Equipaggiamento.",
+    "eq": {
+     "own": {
+      "glove": 1,
+      "coach": 4
+     },
+     "on": {
+      "glove": 0,
+      "coach": 2
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    }
+   },
+   {
+    "v": 321,
+    "it": [
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0,
+      "wear": true
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 0,
+      "wear": true
+     }
+    ],
+    "coins": 0,
+    "msg": "2 accessori nuovi sono già equipaggiati: li trovi in Equipaggiamento.",
+    "eq": {
+     "own": {
+      "glove": 1,
+      "coach": 4,
+      "band": 1,
+      "drink": 1
+     },
+     "on": {
+      "glove": 0,
+      "coach": 2,
+      "band": 0,
+      "drink": 0
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    }
+   },
+   {
+    "v": 333,
+    "it": [
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1,
+      "wear": true
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 0
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 0,
+      "wear": true
+     }
+    ],
+    "coins": 0,
+    "msg": "2 accessori nuovi sono già equipaggiati: li trovi in Equipaggiamento.",
+    "eq": {
+     "own": {
+      "glove": 1,
+      "coach": 5,
+      "band": 3,
+      "drink": 1,
+      "prep": 1
+     },
+     "on": {
+      "glove": 0,
+      "coach": 2,
+      "band": 1,
+      "drink": 0,
+      "prep": 0
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    }
+   },
+   {
+    "v": 326,
+    "it": [
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 2,
+      "wear": true
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1,
+      "wear": true
+     }
+    ],
+    "coins": 0,
+    "msg": "2 accessori nuovi sono già equipaggiati: li trovi in Equipaggiamento.",
+    "eq": {
+     "own": {
+      "glove": 1,
+      "coach": 5,
+      "band": 3,
+      "drink": 3,
+      "prep": 5
+     },
+     "on": {
+      "glove": 0,
+      "coach": 2,
+      "band": 1,
+      "drink": 1,
+      "prep": 2
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    }
+   },
+   {
+    "v": 364,
+    "it": [
+     {
+      "eq": true,
+      "k": "band",
+      "r": 1,
+      "dup": true
+     },
+     {
+      "eq": true,
+      "k": "drink",
+      "r": 1,
+      "dup": true
+     },
+     {
+      "eq": true,
+      "k": "boot",
+      "r": 1,
+      "wear": true
+     },
+     {
+      "eq": true,
+      "k": "prep",
+      "r": 1
+     },
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0,
+      "dup": true
+     },
+     {
+      "eq": true,
+      "k": "coach",
+      "r": 1
+     }
+    ],
+    "coins": 95,
+    "msg": "Un accessorio nuovo è già equipaggiato: li trovi in Equipaggiamento. Doppioni: +95 gettoni.",
+    "eq": {
+     "own": {
+      "glove": 1,
+      "coach": 7,
+      "band": 3,
+      "drink": 3,
+      "prep": 7,
+      "boot": 2
+     },
+     "on": {
+      "glove": 0,
+      "coach": 2,
+      "band": 1,
+      "drink": 1,
+      "prep": 2,
+      "boot": 1
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    }
+   },
+   {
+    "v": 322,
+    "it": [
+     {
+      "eq": true,
+      "k": "glove",
+      "r": 0,
+      "dup": true
+     },
+     {
+      "eq": true,
+      "k": "band",
+      "r": 0,
+      "dup": true
+     }
+    ],
+    "coins": 125,
+    "msg": " Doppioni: +30 gettoni.",
+    "eq": {
+     "own": {
+      "glove": 1,
+      "coach": 7,
+      "band": 3,
+      "drink": 3,
+      "prep": 7,
+      "boot": 2
+     },
+     "on": {
+      "glove": 0,
+      "coach": 2,
+      "band": 1,
+      "drink": 1,
+      "prep": 2,
+      "boot": 1
+     },
+     "kit": {
+      "s": "#2f7bff",
+      "p": "#f2f5fa",
+      "c": "#2f7bff",
+      "b": "#f2f5fa",
+      "m": "uni"
+     }
+    }
+   }
+  ]
+ }
+}

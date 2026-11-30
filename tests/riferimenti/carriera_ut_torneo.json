@@ -1,0 +1,8955 @@
+{
+ "origine": {
+  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
+  "generato_da": "tools/parita/genera-carriera.js",
+  "nota": "non modificare a mano: si rigenera"
+ },
+ "dati": {
+  "pacchetti": [
+   {
+    "v": 0,
+    "seed": 11,
+    "before": 0,
+    "pity": 1,
+    "cards": [
+     {
+      "full": "Codato Gianluca",
+      "ovr": 38,
+      "r": "H",
+      "age": 29,
+      "trait": "general",
+      "gen": false,
+      "cl": "ExtraFut",
+      "pos": null,
+      "s": {
+       "lan": 37,
+       "buc": 38,
+       "spa": 43,
+       "dif": 34,
+       "sal": 38,
+       "sca": 36,
+       "tuf": 35,
+       "vel": 33,
+       "vis": 42,
+       "res": 39,
+       "pre": 36,
+       "agi": 36
+      }
+     },
+     {
+      "full": "Bartolozzi Lorenzo",
+      "ovr": 38,
+      "r": "H",
+      "age": 37,
+      "trait": null,
+      "gen": false,
+      "cl": "ExtraFut",
+      "pos": null,
+      "s": {
+       "lan": 46,
+       "buc": 45,
+       "spa": 43,
+       "dif": 28,
+       "sal": 31,
+       "sca": 32,
+       "tuf": 30,
+       "vel": 31,
+       "vis": 42,
+       "res": 29,
+       "pre": 30,
+       "agi": 30
+      }
+     },
+     {
+      "full": "Scanzi Francesca",
+      "ovr": 38,
+      "r": "C",
+      "age": 30,
+      "trait": null,
+      "gen": false,
+      "cl": "Discover CUS Verona (C)",
+      "pos": null,
+      "s": {
+       "lan": 38,
+       "buc": 42,
+       "spa": 39,
+       "dif": 37,
+       "sal": 36,
+       "sca": 36,
+       "tuf": 35,
+       "vel": 37,
+       "vis": 40,
+       "res": 38,
+       "pre": 40,
+       "agi": 41
+      }
+     },
+     {
+      "full": "Casarico Giorgio",
+      "ovr": 40,
+      "r": "C",
+      "age": 31,
+      "trait": null,
+      "gen": false,
+      "cl": "Donkey Divers (C)",
+      "pos": null,
+      "s": {
+       "lan": 35,
+       "buc": 40,
+       "spa": 41,
+       "dif": 37,
+       "sal": 39,
+       "sca": 39,
+       "tuf": 41,
+       "vel": 40,
+       "vis": 40,
+       "res": 43,
+       "pre": 44,
+       "agi": 44
+      }
+     },
+     {
+      "full": "Chiarello Antonio Carmine",
+      "ovr": 41,
+      "r": "H",
+      "age": 18,
+      "trait": null,
+      "gen": false,
+      "cl": "DiscoBolo NewGen",
+      "pos": null,
+      "s": {
+       "lan": 46,
+       "buc": 39,
+       "spa": 39,
+       "dif": 38,
+       "sal": 39,
+       "sca": 43,
+       "tuf": 39,
+       "vel": 40,
+       "vis": 42,
+       "res": 43,
+       "pre": 39,
+       "agi": 35
+      }
+     },
+     {
+      "full": "Druyts Hans",
+      "ovr": 41,
+      "r": "C",
+      "age": 25,
+      "trait": null,
+      "gen": false,
+      "cl": "Area 51",
+      "pos": null,
+      "s": {
+       "lan": 29,
+       "buc": 25,
+       "spa": 25,
+       "dif": 44,
+       "sal": 40,
+       "sca": 40,
+       "tuf": 40,
+       "vel": 41,
+       "vis": 35,
+       "res": 43,
+       "pre": 37,
+       "agi": 39
+      }
+     },
+     {
+      "full": "Comte-Offenbach Clara",
+      "ovr": 42,
+      "r": "H",
+      "age": 26,
+      "trait": "break",
+      "gen": false,
+      "cl": "Stoemps Antipasti",
+      "pos": null,
+      "s": {
+       "lan": 51,
+       "buc": 49,
+       "spa": 46,
+       "dif": 37,
+       "sal": 30,
+       "sca": 37,
+       "tuf": 36,
+       "vel": 32,
+       "vis": 41,
+       "res": 36,
+       "pre": 41,
+       "agi": 37
+      }
+     },
+     {
+      "full": "Boldrini Filippo",
+      "ovr": 42,
+      "r": "C",
+      "age": 16,
+      "trait": "deep",
+      "gen": false,
+      "cl": "One Tribe U17",
+      "pos": null,
+      "s": {
+       "lan": 34,
+       "buc": 30,
+       "spa": 36,
+       "dif": 44,
+       "sal": 44,
+       "sca": 40,
+       "tuf": 42,
+       "vel": 44,
+       "vis": 36,
+       "res": 46,
+       "pre": 42,
+       "agi": 39
+      }
+     },
+     {
+      "full": "Chinello Nicola",
+      "ovr": 43,
+      "r": "H",
+      "age": 19,
+      "trait": "general",
+      "gen": false,
+      "cl": "CUS Padova Barbafighto",
+      "pos": null,
+      "s": {
+       "lan": 46,
+       "buc": 42,
+       "spa": 40,
+       "dif": 43,
+       "sal": 41,
+       "sca": 42,
+       "tuf": 42,
+       "vel": 41,
+       "vis": 47,
+       "res": 42,
+       "pre": 45,
+       "agi": 41
+      }
+     },
+     {
+      "full": "Barbier Tobias",
+      "ovr": 43,
+      "r": "C",
+      "age": 25,
+      "trait": null,
+      "gen": false,
+      "cl": "Area 51",
+      "pos": "D",
+      "s": {
+       "lan": 25,
+       "buc": 25,
+       "spa": 25,
+       "dif": 51,
+       "sal": 38,
+       "sca": 36,
+       "tuf": 46,
+       "vel": 39,
+       "vis": 37,
+       "res": 41,
+       "pre": 31,
+       "agi": 40
+      }
+     },
+     {
+      "full": "Barbiero Luca",
+      "ovr": 45,
+      "r": "C",
+      "age": 19,
+      "trait": "deep",
+      "gen": false,
+      "cl": "CUS Padova Barbafighto",
+      "pos": null,
+      "s": {
+       "lan": 42,
+       "buc": 42,
+       "spa": 40,
+       "dif": 45,
+       "sal": 47,
+       "sca": 42,
+       "tuf": 44,
+       "vel": 48,
+       "vis": 43,
+       "res": 45,
+       "pre": 47,
+       "agi": 47
+      }
+     },
+     {
+      "full": "Krause Marko",
+      "ovr": 48,
+      "r": "C",
+      "age": 25,
+      "trait": null,
+      "gen": false,
+      "cl": "Family Ultimate",
+      "pos": "D",
+      "s": {
+       "lan": 31,
+       "buc": 32,
+       "spa": 28,
+       "dif": 54,
+       "sal": 48,
+       "sca": 47,
+       "tuf": 48,
+       "vel": 47,
+       "vis": 39,
+       "res": 43,
+       "pre": 33,
+       "agi": 45
+      }
+     },
+     {
+      "full": "Baert Pollie",
+      "ovr": 59,
+      "r": "C",
+      "age": 18,
+      "trait": null,
+      "gen": false,
+      "cl": "KUFC",
+      "pos": null,
+      "s": {
+       "lan": 42,
+       "buc": 43,
+       "spa": 44,
+       "dif": 59,
+       "sal": 57,
+       "sca": 59,
+       "tuf": 63,
+       "vel": 59,
+       "vis": 50,
+       "res": 63,
+       "pre": 61,
+       "agi": 60
+      }
+     },
+     {
+      "full": "Boscali Alessandro",
+      "ovr": 61,
+      "r": "C",
+      "age": 27,
+      "trait": null,
+      "gen": false,
+      "cl": "CUS BERGAMO",
+      "pos": null,
+      "s": {
+       "lan": 57,
+       "buc": 55,
+       "spa": 60,
+       "dif": 60,
+       "sal": 59,
+       "sca": 59,
+       "tuf": 65,
+       "vel": 61,
+       "vis": 62,
+       "res": 61,
+       "pre": 57,
+       "agi": 62
+      }
+     }
+    ],
+    "sel": [
+     8,
+     6,
+     4,
+     13,
+     12,
+     11,
+     10
+    ],
+    "power": 49
+   },
+   {
+    "v": 1,
+    "seed": 12,
+    "before": 1,
+    "pity": 2,
+    "cards": [
+     {
+      "full": "De Pascalis Nicolò",
+      "ovr": 40,
+      "r": "H",
+      "age": 17,
+      "trait": null,
+      "gen": false,
+      "cl": "Donkey Divers (C)",
+      "pos": null,
+      "s": {
+       "lan": 43,
+       "buc": 45,
+       "spa": 42,
+       "dif": 35,
+       "sal": 36,
+       "sca": 37,
+       "tuf": 38,
+       "vel": 33,
+       "vis": 42,
+       "res": 39,
+       "pre": 38,
+       "agi": 36
+      }
+     },
+     {
+      "full": "Van Billoen Kris",
+      "ovr": 42,
+      "r": "C",
+      "age": 29,
+      "trait": null,
+      "gen": false,
+      "cl": "Area 51",
+      "pos": null,
+      "s": {
+       "lan": 27,
+       "buc": 25,
+       "spa": 25,
+       "dif": 44,
+       "sal": 40,
+       "sca": 45,
+       "tuf": 39,
+       "vel": 43,
+       "vis": 32,
+       "res": 43,
+       "pre": 37,
+       "agi": 44
+      }
+     },
+     {
+      "full": "De Seranno Tim",
+      "ovr": 45,
+      "r": "C",
+      "age": 27,
+      "trait": null,
+      "gen": false,
+      "cl": "PUF",
+      "pos": null,
+      "s": {
+       "lan": 29,
+       "buc": 31,
+       "spa": 31,
+       "dif": 49,
+       "sal": 48,
+       "sca": 43,
+       "tuf": 42,
+       "vel": 41,
+       "vis": 33,
+       "res": 45,
+       "pre": 48,
+       "agi": 44
+      }
+     },
+     {
+      "full": "Beerden Pieterjan",
+      "ovr": 49,
+      "r": "C",
+      "age": 31,
+      "trait": "deep",
+      "gen": false,
+      "cl": "Jetset Propellers",
+      "pos": null,
+      "s": {
+       "lan": 38,
+       "buc": 34,
+       "spa": 37,
+       "dif": 48,
+       "sal": 49,
+       "sca": 51,
+       "tuf": 53,
+       "vel": 52,
+       "vis": 38,
+       "res": 52,
+       "pre": 50,
+       "agi": 50
+      }
+     },
+     {
+      "full": "Cloerec Arthur",
+      "ovr": 70,
+      "r": "H",
+      "age": 29,
+      "trait": "break",
+      "gen": false,
+      "cl": "Roazhon Ultimate",
+      "pos": null,
+      "s": {
+       "lan": 78,
+       "buc": 77,
+       "spa": 74,
+       "dif": 60,
+       "sal": 67,
+       "sca": 65,
+       "tuf": 62,
+       "vel": 62,
+       "vis": 70,
+       "res": 63,
+       "pre": 65,
+       "agi": 61
+      }
+     }
+    ],
+    "sel": [
+     18,
+     8,
+     6,
+     13,
+     12,
+     17,
+     11
+    ],
+    "power": 53
+   },
+   {
+    "v": 54,
+    "seed": 13,
+    "before": 2,
+    "pity": 3,
+    "cards": [
+     {
+      "full": "Ferrari Stefano",
+      "ovr": 40,
+      "r": "H",
+      "age": 41,
+      "trait": null,
+      "gen": false,
+      "cl": "Brigata Treseizero",
+      "pos": null,
+      "s": {
+       "lan": 42,
+       "buc": 40,
+       "spa": 40,
+       "dif": 37,
+       "sal": 38,
+       "sca": 41,
+       "tuf": 39,
+       "vel": 42,
+       "vis": 41,
+       "res": 39,
+       "pre": 41,
+       "agi": 39
+      }
+     },
+     {
+      "full": "Ben Grotheer",
+      "ovr": 43,
+      "r": "C",
+      "age": 23,
+      "trait": "deep",
+      "gen": false,
+      "cl": "Discover CUS Verona (C)",
+      "pos": null,
+      "s": {
+       "lan": 38,
+       "buc": 39,
+       "spa": 41,
+       "dif": 42,
+       "sal": 44,
+       "sca": 46,
+       "tuf": 42,
+       "vel": 46,
+       "vis": 40,
+       "res": 45,
+       "pre": 44,
+       "agi": 41
+      }
+     },
+     {
+      "full": "Cortese Tommaso",
+      "ovr": 51,
+      "r": "C",
+      "age": 17,
+      "trait": "explosive",
+      "gen": false,
+      "cl": "Brigata Treseizero",
+      "pos": null,
+      "s": {
+       "lan": 40,
+       "buc": 41,
+       "spa": 43,
+       "dif": 51,
+       "sal": 49,
+       "sca": 54,
+       "tuf": 52,
+       "vel": 49,
+       "vis": 46,
+       "res": 55,
+       "pre": 48,
+       "agi": 55
+      }
+     },
+     {
+      "full": "Berger Torsten",
+      "ovr": 59,
+      "r": "H",
+      "age": 26,
+      "trait": null,
+      "gen": false,
+      "cl": "Goldfingers",
+      "pos": null,
+      "s": {
+       "lan": 63,
+       "buc": 67,
+       "spa": 64,
+       "dif": 51,
+       "sal": 50,
+       "sca": 53,
+       "tuf": 53,
+       "vel": 53,
+       "vis": 64,
+       "res": 52,
+       "pre": 55,
+       "agi": 49
+      }
+     },
+     {
+      "full": "Dieterle Francis",
+      "ovr": 72,
+      "r": "C",
+      "age": 28,
+      "trait": "deep",
+      "gen": false,
+      "cl": "PUC Ultimate",
+      "pos": "D",
+      "s": {
+       "lan": 62,
+       "buc": 64,
+       "spa": 61,
+       "dif": 75,
+       "sal": 72,
+       "sca": 68,
+       "tuf": 71,
+       "vel": 74,
+       "vis": 71,
+       "res": 73,
+       "pre": 66,
+       "agi": 70
+      }
+     }
+    ],
+    "sel": [
+     18,
+     22,
+     8,
+     23,
+     13,
+     12,
+     21
+    ],
+    "power": 59
+   },
+   {
+    "v": 131,
+    "seed": 14,
+    "before": 3,
+    "pity": 4,
+    "cards": [
+     {
+      "full": "Mattei Alessandro",
+      "ovr": 38,
+      "r": "H",
+      "age": 23,
+      "trait": null,
+      "gen": false,
+      "cl": "SBILF CUS Udine",
+      "pos": null,
+      "s": {
+       "lan": 40,
+       "buc": 38,
+       "spa": 33,
+       "dif": 38,
+       "sal": 37,
+       "sca": 34,
+       "tuf": 40,
+       "vel": 35,
+       "vis": 40,
+       "res": 37,
+       "pre": 38,
+       "agi": 37
+      }
+     },
+     {
+      "full": "Horth Emilie",
+      "ovr": 41,
+      "r": "H",
+      "age": 28,
+      "trait": null,
+      "gen": false,
+      "cl": "Stoemps Antipasti",
+      "pos": null,
+      "s": {
+       "lan": 51,
+       "buc": 46,
+       "spa": 49,
+       "dif": 30,
+       "sal": 31,
+       "sca": 32,
+       "tuf": 37,
+       "vel": 31,
+       "vis": 44,
+       "res": 35,
+       "pre": 38,
+       "agi": 35
+      }
+     },
+     {
+      "full": "Ballet Ruben",
+      "ovr": 47,
+      "r": "H",
+      "age": 24,
+      "trait": "break",
+      "gen": false,
+      "cl": "Diabolic Heaven Open 2",
+      "pos": null,
+      "s": {
+       "lan": 57,
+       "buc": 56,
+       "spa": 51,
+       "dif": 36,
+       "sal": 41,
+       "sca": 40,
+       "tuf": 42,
+       "vel": 43,
+       "vis": 49,
+       "res": 35,
+       "pre": 41,
+       "agi": 40
+      }
+     }
+    ],
+    "sel": [
+     18,
+     22,
+     26,
+     23,
+     13,
+     12,
+     21
+    ],
+    "power": 60
+   },
+   {
+    "v": 231,
+    "seed": 15,
+    "before": 4,
+    "pity": 5,
+    "cards": [
+     {
+      "full": "Celino Marco",
+      "ovr": 40,
+      "r": "C",
+      "age": 22,
+      "trait": "hands",
+      "gen": false,
+      "cl": "One Tribe Wise",
+      "pos": null,
+      "s": {
+       "lan": 34,
+       "buc": 34,
+       "spa": 40,
+       "dif": 40,
+       "sal": 43,
+       "sca": 40,
+       "tuf": 40,
+       "vel": 38,
+       "vis": 39,
+       "res": 46,
+       "pre": 45,
+       "agi": 38
+      }
+     },
+     {
+      "full": "Cockaerts Kwinten",
+      "ovr": 40,
+      "r": "C",
+      "age": 27,
+      "trait": "deep",
+      "gen": false,
+      "cl": "Jetset Zeppelins",
+      "pos": null,
+      "s": {
+       "lan": 25,
+       "buc": 25,
+       "spa": 25,
+       "dif": 39,
+       "sal": 44,
+       "sca": 38,
+       "tuf": 43,
+       "vel": 42,
+       "vis": 33,
+       "res": 41,
+       "pre": 38,
+       "agi": 39
+      }
+     },
+     {
+      "full": "Lamm Patrick",
+      "ovr": 44,
+      "r": "C",
+      "age": 36,
+      "trait": null,
+      "gen": false,
+      "cl": "DJ Dahlem",
+      "pos": null,
+      "s": {
+       "lan": 27,
+       "buc": 29,
+       "spa": 30,
+       "dif": 42,
+       "sal": 46,
+       "sca": 45,
+       "tuf": 41,
+       "vel": 44,
+       "vis": 37,
+       "res": 45,
+       "pre": 44,
+       "agi": 48
+      }
+     }
+    ],
+    "sel": [
+     18,
+     22,
+     26,
+     23,
+     13,
+     12,
+     21
+    ],
+    "power": 60
+   },
+   {
+    "v": 2,
+    "seed": 16,
+    "before": 5,
+    "pity": 0,
+    "cards": [
+     {
+      "full": "Dannaux Jolan",
+      "ovr": 39,
+      "r": "C",
+      "age": 25,
+      "trait": null,
+      "gen": false,
+      "cl": "Jetset Zeppelins",
+      "pos": null,
+      "s": {
+       "lan": 25,
+       "buc": 25,
+       "spa": 25,
+       "dif": 39,
+       "sal": 44,
+       "sca": 37,
+       "tuf": 43,
+       "vel": 40,
+       "vis": 28,
+       "res": 38,
+       "pre": 37,
+       "agi": 36
+      }
+     },
+     {
+      "full": "Concha Yvan",
+      "ovr": 52,
+      "r": "C",
+      "age": 30,
+      "trait": null,
+      "gen": false,
+      "cl": "Stoemps Burrata",
+      "pos": "D",
+      "s": {
+       "lan": 36,
+       "buc": 38,
+       "spa": 38,
+       "dif": 59,
+       "sal": 48,
+       "sca": 54,
+       "tuf": 49,
+       "vel": 51,
+       "vis": 43,
+       "res": 52,
+       "pre": 45,
+       "agi": 49
+      }
+     },
+     {
+      "full": "Croonen Louis",
+      "ovr": 61,
+      "r": "C",
+      "age": 30,
+      "trait": "deep",
+      "gen": false,
+      "cl": "XL Open 1",
+      "pos": null,
+      "s": {
+       "lan": 46,
+       "buc": 46,
+       "spa": 44,
+       "dif": 62,
+       "sal": 63,
+       "sca": 62,
+       "tuf": 63,
+       "vel": 60,
+       "vis": 53,
+       "res": 58,
+       "pre": 58,
+       "agi": 57
+      }
+     },
+     {
+      "full": "Gerbec Andrej",
+      "ovr": 68,
+      "r": "H",
+      "age": 37,
+      "trait": "poser",
+      "gen": false,
+      "cl": "Frisbaobab",
+      "pos": null,
+      "s": {
+       "lan": 79,
+       "buc": 75,
+       "spa": 75,
+       "dif": 60,
+       "sal": 58,
+       "sca": 58,
+       "tuf": 58,
+       "vel": 58,
+       "vis": 70,
+       "res": 59,
+       "pre": 58,
+       "agi": 58
+      }
+     },
+     {
+      "full": "Baumgartner Dan",
+      "ovr": 82,
+      "r": "H",
+      "age": 29,
+      "trait": null,
+      "gen": false,
+      "cl": "Eugene Dark Star",
+      "pos": null,
+      "s": {
+       "lan": 83,
+       "buc": 85,
+       "spa": 86,
+       "dif": 82,
+       "sal": 81,
+       "sca": 77,
+       "tuf": 75,
+       "vel": 78,
+       "vis": 87,
+       "res": 75,
+       "pre": 80,
+       "agi": 79
+      }
+     }
+    ],
+    "sel": [
+     34,
+     18,
+     33,
+     23,
+     13,
+     32,
+     12
+    ],
+    "power": 67
+   },
+   {
+    "v": 3,
+    "seed": 17,
+    "before": 0,
+    "pity": 1,
+    "cards": [
+     {
+      "full": "Baldi Giovanni",
+      "ovr": 39,
+      "r": "H",
+      "age": 15,
+      "trait": null,
+      "gen": false,
+      "cl": "Ultimate Frisbee Fano",
+      "pos": null,
+      "s": {
+       "lan": 41,
+       "buc": 39,
+       "spa": 38,
+       "dif": 41,
+       "sal": 40,
+       "sca": 37,
+       "tuf": 40,
+       "vel": 38,
+       "vis": 41,
+       "res": 36,
+       "pre": 41,
+       "agi": 36
+      }
+     },
+     {
+      "full": "Ferri Paolo",
+      "ovr": 40,
+      "r": "H",
+      "age": 16,
+      "trait": null,
+      "gen": false,
+      "cl": "Brigata Treseizero",
+      "pos": null,
+      "s": {
+       "lan": 40,
+       "buc": 39,
+       "spa": 44,
+       "dif": 42,
+       "sal": 38,
+       "sca": 36,
+       "tuf": 39,
+       "vel": 40,
+       "vis": 42,
+       "res": 39,
+       "pre": 38,
+       "agi": 35
+      }
+     },
+     {
+      "full": "Burattini Massi",
+      "ovr": 55,
+      "r": "C",
+      "age": 27,
+      "trait": null,
+      "gen": false,
+      "cl": "Les Chouettes Glorieuses",
+      "pos": null,
+      "s": {
+       "lan": 37,
+       "buc": 38,
+       "spa": 40,
+       "dif": 59,
+       "sal": 54,
+       "sca": 55,
+       "tuf": 59,
+       "vel": 53,
+       "vis": 46,
+       "res": 52,
+       "pre": 54,
+       "agi": 52
+      }
+     },
+     {
+      "full": "De Mesmaeker Nicolas",
+      "ovr": 57,
+      "r": "C",
+      "age": 30,
+      "trait": "deep",
+      "gen": false,
+      "cl": "Éclipse Solaire",
+      "pos": null,
+      "s": {
+       "lan": 39,
+       "buc": 43,
+       "spa": 44,
+       "dif": 55,
+       "sal": 59,
+       "sca": 59,
+       "tuf": 57,
+       "vel": 57,
+       "vis": 44,
+       "res": 54,
+       "pre": 58,
+       "agi": 61
+      }
+     },
+     {
+      "full": "Beers Matthew",
+      "ovr": 73,
+      "r": "C",
+      "age": 31,
+      "trait": null,
+      "gen": false,
+      "cl": "Kansas City Smokestack",
+      "pos": null,
+      "s": {
+       "lan": 61,
+       "buc": 62,
+       "spa": 59,
+       "dif": 73,
+       "sal": 71,
+       "sca": 75,
+       "tuf": 73,
+       "vel": 74,
+       "vis": 71,
+       "res": 71,
+       "pre": 77,
+       "agi": 72
+      }
+     }
+    ],
+    "sel": [
+     34,
+     18,
+     33,
+     39,
+     23,
+     13,
+     32
+    ],
+    "power": 69
+   },
+   {
+    "v": 4,
+    "seed": 18,
+    "before": 1,
+    "pity": 2,
+    "cards": [
+     {
+      "full": "Bisi Simone",
+      "ovr": 39,
+      "r": "H",
+      "age": 27,
+      "trait": null,
+      "gen": false,
+      "cl": "RAMS WHITE",
+      "pos": null,
+      "s": {
+       "lan": 46,
+       "buc": 47,
+       "spa": 46,
+       "dif": 32,
+       "sal": 28,
+       "sca": 30,
+       "tuf": 30,
+       "vel": 28,
+       "vis": 42,
+       "res": 33,
+       "pre": 28,
+       "agi": 34
+      }
+     },
+     {
+      "full": "Dhondt Tim",
+      "ovr": 50,
+      "r": "C",
+      "age": 29,
+      "trait": "lock",
+      "gen": false,
+      "cl": "PUF",
+      "pos": "D",
+      "s": {
+       "lan": 39,
+       "buc": 32,
+       "spa": 30,
+       "dif": 55,
+       "sal": 47,
+       "sca": 51,
+       "tuf": 50,
+       "vel": 49,
+       "vis": 40,
+       "res": 47,
+       "pre": 44,
+       "agi": 52
+      }
+     },
+     {
+      "full": "Ghisi Mathis",
+      "ovr": 61,
+      "r": "C",
+      "age": 26,
+      "trait": "deep",
+      "gen": false,
+      "cl": "Helgtre Open",
+      "pos": null,
+      "s": {
+       "lan": 42,
+       "buc": 45,
+       "spa": 41,
+       "dif": 62,
+       "sal": 62,
+       "sca": 64,
+       "tuf": 59,
+       "vel": 62,
+       "vis": 50,
+       "res": 61,
+       "pre": 61,
+       "agi": 58
+      }
+     },
+     {
+      "full": "Altobello Giulio",
+      "ovr": 72,
+      "r": "C",
+      "age": 37,
+      "trait": "deep",
+      "gen": false,
+      "cl": "Disc&Disc",
+      "pos": null,
+      "s": {
+       "lan": 58,
+       "buc": 59,
+       "spa": 55,
+       "dif": 73,
+       "sal": 71,
+       "sca": 73,
+       "tuf": 71,
+       "vel": 75,
+       "vis": 62,
+       "res": 74,
+       "pre": 74,
+       "agi": 71
+      }
+     },
+     {
+      "full": "Bernat Julien",
+      "ovr": 78,
+      "r": "H",
+      "age": 26,
+      "trait": "general",
+      "gen": false,
+      "cl": "Montréal Mephisto",
+      "pos": null,
+      "s": {
+       "lan": 80,
+       "buc": 81,
+       "spa": 86,
+       "dif": 71,
+       "sal": 76,
+       "sca": 73,
+       "tuf": 75,
+       "vel": 75,
+       "vis": 84,
+       "res": 71,
+       "pre": 75,
+       "agi": 73
+      }
+     }
+    ],
+    "sel": [
+     34,
+     44,
+     18,
+     39,
+     23,
+     43,
+     13
+    ],
+    "power": 73
+   },
+   {
+    "v": 5,
+    "seed": 19,
+    "before": 2,
+    "pity": 0,
+    "cards": [
+     {
+      "full": "De Bruyn Kieran",
+      "ovr": 42,
+      "r": "H",
+      "age": 23,
+      "trait": "poser",
+      "gen": false,
+      "cl": "PUF",
+      "pos": null,
+      "s": {
+       "lan": 49,
+       "buc": 47,
+       "spa": 51,
+       "dif": 35,
+       "sal": 34,
+       "sca": 32,
+       "tuf": 35,
+       "vel": 35,
+       "vis": 46,
+       "res": 34,
+       "pre": 39,
+       "agi": 37
+      }
+     },
+     {
+      "full": "Chavarria Miguel Angel",
+      "ovr": 53,
+      "r": "H",
+      "age": 25,
+      "trait": null,
+      "gen": false,
+      "cl": "Family Ultimate",
+      "pos": null,
+      "s": {
+       "lan": 58,
+       "buc": 58,
+       "spa": 59,
+       "dif": 42,
+       "sal": 49,
+       "sca": 49,
+       "tuf": 47,
+       "vel": 46,
+       "vis": 55,
+       "res": 43,
+       "pre": 54,
+       "agi": 48
+      }
+     },
+     {
+      "full": "Bork Tobias",
+      "ovr": 60,
+      "r": "C",
+      "age": 32,
+      "trait": null,
+      "gen": false,
+      "cl": "Frizzly Bears",
+      "pos": null,
+      "s": {
+       "lan": 42,
+       "buc": 42,
+       "spa": 46,
+       "dif": 60,
+       "sal": 60,
+       "sca": 59,
+       "tuf": 60,
+       "vel": 62,
+       "vis": 47,
+       "res": 63,
+       "pre": 58,
+       "agi": 63
+      }
+     },
+     {
+      "full": "Beernaert Adriaan",
+      "ovr": 66,
+      "r": "C",
+      "age": 30,
+      "trait": "lock",
+      "gen": false,
+      "cl": "Gentle Rockets",
+      "pos": "D",
+      "s": {
+       "lan": 51,
+       "buc": 49,
+       "spa": 55,
+       "dif": 72,
+       "sal": 66,
+       "sca": 61,
+       "tuf": 63,
+       "vel": 66,
+       "vis": 62,
+       "res": 65,
+       "pre": 57,
+       "agi": 65
+      }
+     },
+     {
+      "full": "Ancelin Gael",
+      "ovr": 90,
+      "r": "C",
+      "age": 36,
+      "trait": null,
+      "gen": false,
+      "cl": "Mooncatchers",
+      "pos": null,
+      "s": {
+       "lan": 82,
+       "buc": 87,
+       "spa": 85,
+       "dif": 88,
+       "sal": 94,
+       "sca": 91,
+       "tuf": 94,
+       "vel": 88,
+       "vis": 90,
+       "res": 94,
+       "pre": 89,
+       "agi": 88
+      }
+     }
+    ],
+    "sel": [
+     34,
+     44,
+     18,
+     49,
+     39,
+     23,
+     43
+    ],
+    "power": 77
+   },
+   {
+    "v": 6,
+    "seed": 20,
+    "before": 0,
+    "pity": 0,
+    "cards": [
+     {
+      "full": "Bontrup Stefan",
+      "ovr": 66,
+      "r": "C",
+      "age": 29,
+      "trait": null,
+      "gen": false,
+      "cl": "7Schwaben",
+      "pos": null,
+      "s": {
+       "lan": 55,
+       "buc": 52,
+       "spa": 54,
+       "dif": 65,
+       "sal": 67,
+       "sca": 69,
+       "tuf": 67,
+       "vel": 66,
+       "vis": 53,
+       "res": 65,
+       "pre": 67,
+       "agi": 69
+      }
+     },
+     {
+      "full": "Barbolini Marco",
+      "ovr": 67,
+      "r": "H",
+      "age": 26,
+      "trait": "break",
+      "gen": false,
+      "cl": "RAMS BLUE",
+      "pos": null,
+      "s": {
+       "lan": 75,
+       "buc": 73,
+       "spa": 68,
+       "dif": 61,
+       "sal": 62,
+       "sca": 59,
+       "tuf": 62,
+       "vel": 61,
+       "vis": 65,
+       "res": 61,
+       "pre": 64,
+       "agi": 64
+      }
+     },
+     {
+      "full": "Barrett Graham",
+      "ovr": 67,
+      "r": "C",
+      "age": 21,
+      "trait": "deep",
+      "gen": false,
+      "cl": "Chattanooga Tanasi",
+      "pos": null,
+      "s": {
+       "lan": 53,
+       "buc": 55,
+       "spa": 52,
+       "dif": 67,
+       "sal": 67,
+       "sca": 70,
+       "tuf": 65,
+       "vel": 70,
+       "vis": 56,
+       "res": 63,
+       "pre": 62,
+       "agi": 67
+      }
+     },
+     {
+      "full": "Claes Matt",
+      "ovr": 67,
+      "r": "C",
+      "age": 18,
+      "trait": null,
+      "gen": false,
+      "cl": "Armada Open",
+      "pos": null,
+      "s": {
+       "lan": 49,
+       "buc": 55,
+       "spa": 53,
+       "dif": 67,
+       "sal": 66,
+       "sca": 67,
+       "tuf": 70,
+       "vel": 66,
+       "vis": 59,
+       "res": 67,
+       "pre": 63,
+       "agi": 69
+      }
+     },
+     {
+      "full": "Auger-Semmar Malik",
+      "ovr": 84,
+      "r": "H",
+      "age": 29,
+      "trait": null,
+      "gen": false,
+      "cl": "Vancouver Furious George",
+      "pos": null,
+      "s": {
+       "lan": 87,
+       "buc": 84,
+       "spa": 87,
+       "dif": 81,
+       "sal": 78,
+       "sca": 83,
+       "tuf": 79,
+       "vel": 77,
+       "vis": 83,
+       "res": 78,
+       "pre": 86,
+       "agi": 82
+      }
+     }
+    ],
+    "sel": [
+     54,
+     34,
+     44,
+     49,
+     39,
+     23,
+     43
+    ],
+    "power": 79
+   },
+   {
+    "v": 1,
+    "seed": 21,
+    "before": 0,
+    "pity": 1,
+    "cards": [
+     {
+      "full": "Eichinger Clara",
+      "ovr": 38,
+      "r": "C",
+      "age": 27,
+      "trait": null,
+      "gen": false,
+      "cl": "Stoemps Antipasti",
+      "pos": null,
+      "s": {
+       "lan": 25,
+       "buc": 25,
+       "spa": 25,
+       "dif": 38,
+       "sal": 37,
+       "sca": 40,
+       "tuf": 40,
+       "vel": 38,
+       "vis": 33,
+       "res": 39,
+       "pre": 39,
+       "agi": 38
+      }
+     },
+     {
+      "full": "Bottari Bruno",
+      "ovr": 40,
+      "r": "H",
+      "age": 28,
+      "trait": null,
+      "gen": false,
+      "cl": "ExtraFut",
+      "pos": null,
+      "s": {
+       "lan": 41,
+       "buc": 40,
+       "spa": 42,
+       "dif": 40,
+       "sal": 36,
+       "sca": 40,
+       "tuf": 41,
+       "vel": 38,
+       "vis": 39,
+       "res": 40,
+       "pre": 36,
+       "agi": 37
+      }
+     },
+     {
+      "full": "Ronsmans Joris",
+      "ovr": 41,
+      "r": "C",
+      "age": 30,
+      "trait": null,
+      "gen": false,
+      "cl": "Jetset Zeppelins",
+      "pos": "D",
+      "s": {
+       "lan": 25,
+       "buc": 25,
+       "spa": 25,
+       "dif": 49,
+       "sal": 40,
+       "sca": 37,
+       "tuf": 38,
+       "vel": 36,
+       "vis": 38,
+       "res": 41,
+       "pre": 34,
+       "agi": 40
+      }
+     },
+     {
+      "full": "Gaeta Filippo",
+      "ovr": 42,
+      "r": "H",
+      "age": 17,
+      "trait": null,
+      "gen": false,
+      "cl": "CUS Padova Barbafighto",
+      "pos": null,
+      "s": {
+       "lan": 42,
+       "buc": 42,
+       "spa": 40,
+       "dif": 39,
+       "sal": 39,
+       "sca": 39,
+       "tuf": 39,
+       "vel": 45,
+       "vis": 46,
+       "res": 46,
+       "pre": 42,
+       "agi": 41
+      }
+     },
+     {
+      "full": "Colson Sebastian",
+      "ovr": 48,
+      "r": "C",
+      "age": 28,
+      "trait": "deep",
+      "gen": false,
+      "cl": "Frisco Duro",
+      "pos": null,
+      "s": {
+       "lan": 33,
+       "buc": 29,
+       "spa": 35,
+       "dif": 49,
+       "sal": 48,
+       "sca": 48,
+       "tuf": 49,
+       "vel": 50,
+       "vis": 36,
+       "res": 52,
+       "pre": 49,
+       "agi": 50
+      }
+     }
+    ],
+    "sel": [
+     54,
+     34,
+     44,
+     49,
+     39,
+     23,
+     43
+    ],
+    "power": 79
+   }
+  ],
+  "opps": [
+   {
+    "tid": 1,
+    "opp": [
+     {
+      "name": "One Tribe Wise",
+      "power": 50
+     },
+     {
+      "name": "One Tribe",
+      "power": 58
+     },
+     {
+      "name": "DiscoBolo NewGen",
+      "power": 64
+     },
+     {
+      "name": "Canieporci",
+      "power": 72
+     },
+     {
+      "name": "CUS Padova Barbafighto",
+      "power": 84
+     },
+     {
+      "name": "CUS BERGAMO",
+      "power": 98
+     }
+    ]
+   },
+   {
+    "tid": 2,
+    "opp": [
+     {
+      "name": "One Tribe Next Gen",
+      "power": 50
+     },
+     {
+      "name": "AUT BeeFree",
+      "power": 58
+     },
+     {
+      "name": "CUS Padova Barbafighto",
+      "power": 64
+     },
+     {
+      "name": "One Tribe",
+      "power": 72
+     },
+     {
+      "name": "SBILF CUS Udine",
+      "power": 84
+     },
+     {
+      "name": "Ultimate Frisbee Fano",
+      "power": 98
+     }
+    ]
+   },
+   {
+    "tid": 3,
+    "opp": [
+     {
+      "name": "BFD NextGen",
+      "power": 50
+     },
+     {
+      "name": "Donkey Divers (C)",
+      "power": 58
+     },
+     {
+      "name": "Cotarica Grandes",
+      "power": 64
+     },
+     {
+      "name": "VOLADORA",
+      "power": 72
+     },
+     {
+      "name": "Ultimate Frisbee Fano",
+      "power": 84
+     },
+     {
+      "name": "One Tribe U20",
+      "power": 98
+     }
+    ]
+   },
+   {
+    "tid": 4,
+    "opp": [
+     {
+      "name": "BFD Zero51",
+      "power": 50
+     },
+     {
+      "name": "360 Milano",
+      "power": 58
+     },
+     {
+      "name": "CUS Padova Barbafighto",
+      "power": 64
+     },
+     {
+      "name": "Cotarica J",
+      "power": 72
+     },
+     {
+      "name": "Cotarica Grandes",
+      "power": 84
+     },
+     {
+      "name": "RAMS BLUE",
+      "power": 98
+     }
+    ]
+   },
+   {
+    "tid": 5,
+    "opp": [
+     {
+      "name": "METACARPI",
+      "power": 50
+     },
+     {
+      "name": "AUT Hive",
+      "power": 58
+     },
+     {
+      "name": "Frasba dal Lac",
+      "power": 64
+     },
+     {
+      "name": "Grem",
+      "power": 72
+     },
+     {
+      "name": "KISS - Ultimate Cremona",
+      "power": 84
+     },
+     {
+      "name": "VOLADORA",
+      "power": 98
+     }
+    ]
+   },
+   {
+    "tid": 6,
+    "opp": [
+     {
+      "name": "Discover CUS Verona (C)",
+      "power": 50
+     },
+     {
+      "name": "Cotarica Grandes",
+      "power": 58
+     },
+     {
+      "name": "De’Cavaliers",
+      "power": 64
+     },
+     {
+      "name": "Cotarica Runners",
+      "power": 72
+     },
+     {
+      "name": "Disc&Disc",
+      "power": 84
+     },
+     {
+      "name": "RAMS BLUE",
+      "power": 98
+     }
+    ]
+   }
+  ],
+  "passi": [
+   {
+    "op": "partita",
+    "seed": 31,
+    "w": true,
+    "a": null,
+    "b": null,
+    "win": true,
+    "msg": "Passi ai sedicesimi di finale: hai ottenuto un nuovo pacchetto. +40 gettoni.",
+    "s": {
+     "tid": 1,
+     "round": 1,
+     "st": "play",
+     "res": "Passi ai sedicesimi di finale: hai ottenuto un nuovo pacchetto. +40 gettoni.",
+     "coins": 340,
+     "packs": [
+      0,
+      1
+     ],
+     "stat": {
+      "w": 1,
+      "t": 0,
+      "up": 0
+     },
+     "pity": 1,
+     "sel": [
+      54,
+      34,
+      44,
+      49,
+      39,
+      23,
+      43
+     ],
+     "manual": false,
+     "claimed": {},
+     "eq": {
+      "own": {},
+      "on": {},
+      "kit": {
+       "s": "#2f7bff",
+       "p": "#f2f5fa",
+       "c": "#2f7bff",
+       "b": "#f2f5fa",
+       "m": "uni"
+      }
+     },
+     "col": [
+      [
+       "Codato Gianluca",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bartolozzi Lorenzo",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Scanzi Francesca",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Casarico Giorgio",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chiarello Antonio Carmine",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Druyts Hans",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Comte-Offenbach Clara",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boldrini Filippo",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chinello Nicola",
+       43,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbier Tobias",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbiero Luca",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Krause Marko",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baert Pollie",
+       59,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boscali Alessandro",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Pascalis Nicolò",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Van Billoen Kris",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Seranno Tim",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beerden Pieterjan",
+       49,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cloerec Arthur",
+       70,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferrari Stefano",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ben Grotheer",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cortese Tommaso",
+       51,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Berger Torsten",
+       59,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dieterle Francis",
+       72,
+       "C",
+       1,
+       0,
+       0
+      ],
+      [
+       "Mattei Alessandro",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Horth Emilie",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ballet Ruben",
+       47,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Celino Marco",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cockaerts Kwinten",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Lamm Patrick",
+       44,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dannaux Jolan",
+       39,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Concha Yvan",
+       52,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Croonen Louis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gerbec Andrej",
+       68,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baumgartner Dan",
+       82,
+       "H",
+       1,
+       0,
+       0
+      ],
+      [
+       "Baldi Giovanni",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferri Paolo",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Burattini Massi",
+       55,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Mesmaeker Nicolas",
+       57,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beers Matthew",
+       73,
+       "C",
+       1,
+       0,
+       0
+      ],
+      [
+       "Bisi Simone",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dhondt Tim",
+       50,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ghisi Mathis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Altobello Giulio",
+       72,
+       "C",
+       1,
+       0,
+       0
+      ],
+      [
+       "Bernat Julien",
+       78,
+       "H",
+       1,
+       0,
+       0
+      ],
+      [
+       "De Bruyn Kieran",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chavarria Miguel Angel",
+       53,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bork Tobias",
+       60,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beernaert Adriaan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ancelin Gael",
+       90,
+       "C",
+       1,
+       0,
+       0
+      ],
+      [
+       "Bontrup Stefan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbolini Marco",
+       67,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barrett Graham",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Claes Matt",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Auger-Semmar Malik",
+       84,
+       "H",
+       1,
+       0,
+       0
+      ],
+      [
+       "Eichinger Clara",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bottari Bruno",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ronsmans Joris",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gaeta Filippo",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Colson Sebastian",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ]
+     ],
+     "power": 79
+    }
+   },
+   {
+    "op": "partita",
+    "seed": 32,
+    "w": true,
+    "a": null,
+    "b": null,
+    "win": true,
+    "msg": "Passi agli ottavi di finale: hai ottenuto un nuovo pacchetto. +55 gettoni.",
+    "s": {
+     "tid": 1,
+     "round": 2,
+     "st": "play",
+     "res": "Passi agli ottavi di finale: hai ottenuto un nuovo pacchetto. +55 gettoni.",
+     "coins": 395,
+     "packs": [
+      0,
+      1,
+      2
+     ],
+     "stat": {
+      "w": 2,
+      "t": 0,
+      "up": 0
+     },
+     "pity": 1,
+     "sel": [
+      54,
+      34,
+      44,
+      49,
+      39,
+      23,
+      43
+     ],
+     "manual": false,
+     "claimed": {},
+     "eq": {
+      "own": {},
+      "on": {},
+      "kit": {
+       "s": "#2f7bff",
+       "p": "#f2f5fa",
+       "c": "#2f7bff",
+       "b": "#f2f5fa",
+       "m": "uni"
+      }
+     },
+     "col": [
+      [
+       "Codato Gianluca",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bartolozzi Lorenzo",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Scanzi Francesca",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Casarico Giorgio",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chiarello Antonio Carmine",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Druyts Hans",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Comte-Offenbach Clara",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boldrini Filippo",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chinello Nicola",
+       43,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbier Tobias",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbiero Luca",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Krause Marko",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baert Pollie",
+       59,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boscali Alessandro",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Pascalis Nicolò",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Van Billoen Kris",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Seranno Tim",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beerden Pieterjan",
+       49,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cloerec Arthur",
+       70,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferrari Stefano",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ben Grotheer",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cortese Tommaso",
+       51,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Berger Torsten",
+       59,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dieterle Francis",
+       72,
+       "C",
+       2,
+       0,
+       0
+      ],
+      [
+       "Mattei Alessandro",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Horth Emilie",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ballet Ruben",
+       47,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Celino Marco",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cockaerts Kwinten",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Lamm Patrick",
+       44,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dannaux Jolan",
+       39,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Concha Yvan",
+       52,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Croonen Louis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gerbec Andrej",
+       68,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baumgartner Dan",
+       82,
+       "H",
+       2,
+       0,
+       0
+      ],
+      [
+       "Baldi Giovanni",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferri Paolo",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Burattini Massi",
+       55,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Mesmaeker Nicolas",
+       57,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beers Matthew",
+       73,
+       "C",
+       2,
+       0,
+       0
+      ],
+      [
+       "Bisi Simone",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dhondt Tim",
+       50,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ghisi Mathis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Altobello Giulio",
+       72,
+       "C",
+       2,
+       0,
+       0
+      ],
+      [
+       "Bernat Julien",
+       78,
+       "H",
+       2,
+       0,
+       0
+      ],
+      [
+       "De Bruyn Kieran",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chavarria Miguel Angel",
+       53,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bork Tobias",
+       60,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beernaert Adriaan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ancelin Gael",
+       90,
+       "C",
+       2,
+       0,
+       0
+      ],
+      [
+       "Bontrup Stefan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbolini Marco",
+       67,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barrett Graham",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Claes Matt",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Auger-Semmar Malik",
+       84,
+       "H",
+       2,
+       0,
+       0
+      ],
+      [
+       "Eichinger Clara",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bottari Bruno",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ronsmans Joris",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gaeta Filippo",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Colson Sebastian",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ]
+     ],
+     "power": 79
+    }
+   },
+   {
+    "op": "partita",
+    "seed": 33,
+    "w": null,
+    "a": 7,
+    "b": 0,
+    "win": true,
+    "msg": "Passi ai quarti di finale: hai ottenuto un nuovo pacchetto. +70 gettoni.",
+    "s": {
+     "tid": 1,
+     "round": 3,
+     "st": "play",
+     "res": "Passi ai quarti di finale: hai ottenuto un nuovo pacchetto. +70 gettoni.",
+     "coins": 465,
+     "packs": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "stat": {
+      "w": 3,
+      "t": 0,
+      "up": 0
+     },
+     "pity": 1,
+     "sel": [
+      54,
+      34,
+      44,
+      49,
+      39,
+      23,
+      43
+     ],
+     "manual": false,
+     "claimed": {},
+     "eq": {
+      "own": {},
+      "on": {},
+      "kit": {
+       "s": "#2f7bff",
+       "p": "#f2f5fa",
+       "c": "#2f7bff",
+       "b": "#f2f5fa",
+       "m": "uni"
+      }
+     },
+     "col": [
+      [
+       "Codato Gianluca",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bartolozzi Lorenzo",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Scanzi Francesca",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Casarico Giorgio",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chiarello Antonio Carmine",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Druyts Hans",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Comte-Offenbach Clara",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boldrini Filippo",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chinello Nicola",
+       43,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbier Tobias",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbiero Luca",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Krause Marko",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baert Pollie",
+       59,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boscali Alessandro",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Pascalis Nicolò",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Van Billoen Kris",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Seranno Tim",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beerden Pieterjan",
+       49,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cloerec Arthur",
+       70,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferrari Stefano",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ben Grotheer",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cortese Tommaso",
+       51,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Berger Torsten",
+       59,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dieterle Francis",
+       72,
+       "C",
+       3,
+       0,
+       0
+      ],
+      [
+       "Mattei Alessandro",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Horth Emilie",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ballet Ruben",
+       47,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Celino Marco",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cockaerts Kwinten",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Lamm Patrick",
+       44,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dannaux Jolan",
+       39,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Concha Yvan",
+       52,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Croonen Louis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gerbec Andrej",
+       68,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baumgartner Dan",
+       82,
+       "H",
+       3,
+       0,
+       0
+      ],
+      [
+       "Baldi Giovanni",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferri Paolo",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Burattini Massi",
+       55,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Mesmaeker Nicolas",
+       57,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beers Matthew",
+       73,
+       "C",
+       3,
+       0,
+       0
+      ],
+      [
+       "Bisi Simone",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dhondt Tim",
+       50,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ghisi Mathis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Altobello Giulio",
+       72,
+       "C",
+       3,
+       0,
+       0
+      ],
+      [
+       "Bernat Julien",
+       78,
+       "H",
+       3,
+       0,
+       0
+      ],
+      [
+       "De Bruyn Kieran",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chavarria Miguel Angel",
+       53,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bork Tobias",
+       60,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beernaert Adriaan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ancelin Gael",
+       90,
+       "C",
+       3,
+       0,
+       0
+      ],
+      [
+       "Bontrup Stefan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbolini Marco",
+       67,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barrett Graham",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Claes Matt",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Auger-Semmar Malik",
+       84,
+       "H",
+       3,
+       0,
+       0
+      ],
+      [
+       "Eichinger Clara",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bottari Bruno",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ronsmans Joris",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gaeta Filippo",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Colson Sebastian",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ]
+     ],
+     "power": 79
+    }
+   },
+   {
+    "op": "partita",
+    "seed": 34,
+    "w": false,
+    "a": null,
+    "b": null,
+    "win": false,
+    "msg": "Eliminati ai quarti di finale. Puoi iniziare un nuovo torneo e tenere i tuoi giocatori. +15 gettoni. 7 carte sono cresciute giocando.",
+    "s": {
+     "tid": 1,
+     "round": 3,
+     "st": "out",
+     "res": "Eliminati ai quarti di finale. Puoi iniziare un nuovo torneo e tenere i tuoi giocatori. +15 gettoni. 7 carte sono cresciute giocando.",
+     "coins": 480,
+     "packs": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "stat": {
+      "w": 3,
+      "t": 0,
+      "up": 0
+     },
+     "pity": 1,
+     "sel": [
+      54,
+      34,
+      44,
+      49,
+      39,
+      23,
+      43
+     ],
+     "manual": false,
+     "claimed": {},
+     "eq": {
+      "own": {},
+      "on": {},
+      "kit": {
+       "s": "#2f7bff",
+       "p": "#f2f5fa",
+       "c": "#2f7bff",
+       "b": "#f2f5fa",
+       "m": "uni"
+      }
+     },
+     "col": [
+      [
+       "Codato Gianluca",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bartolozzi Lorenzo",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Scanzi Francesca",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Casarico Giorgio",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chiarello Antonio Carmine",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Druyts Hans",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Comte-Offenbach Clara",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boldrini Filippo",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chinello Nicola",
+       43,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbier Tobias",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbiero Luca",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Krause Marko",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baert Pollie",
+       59,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boscali Alessandro",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Pascalis Nicolò",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Van Billoen Kris",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Seranno Tim",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beerden Pieterjan",
+       49,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cloerec Arthur",
+       70,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferrari Stefano",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ben Grotheer",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cortese Tommaso",
+       51,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Berger Torsten",
+       59,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dieterle Francis",
+       72,
+       "C",
+       4,
+       1,
+       0
+      ],
+      [
+       "Mattei Alessandro",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Horth Emilie",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ballet Ruben",
+       47,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Celino Marco",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cockaerts Kwinten",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Lamm Patrick",
+       44,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dannaux Jolan",
+       39,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Concha Yvan",
+       52,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Croonen Louis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gerbec Andrej",
+       68,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baumgartner Dan",
+       82,
+       "H",
+       4,
+       1,
+       0
+      ],
+      [
+       "Baldi Giovanni",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferri Paolo",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Burattini Massi",
+       55,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Mesmaeker Nicolas",
+       57,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beers Matthew",
+       73,
+       "C",
+       4,
+       1,
+       0
+      ],
+      [
+       "Bisi Simone",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dhondt Tim",
+       50,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ghisi Mathis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Altobello Giulio",
+       72,
+       "C",
+       4,
+       1,
+       0
+      ],
+      [
+       "Bernat Julien",
+       78,
+       "H",
+       4,
+       1,
+       0
+      ],
+      [
+       "De Bruyn Kieran",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chavarria Miguel Angel",
+       53,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bork Tobias",
+       60,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beernaert Adriaan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ancelin Gael",
+       90,
+       "C",
+       4,
+       1,
+       0
+      ],
+      [
+       "Bontrup Stefan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbolini Marco",
+       67,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barrett Graham",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Claes Matt",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Auger-Semmar Malik",
+       84,
+       "H",
+       4,
+       1,
+       0
+      ],
+      [
+       "Eichinger Clara",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bottari Bruno",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ronsmans Joris",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gaeta Filippo",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Colson Sebastian",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ]
+     ],
+     "power": 79
+    }
+   },
+   {
+    "op": "nuovo",
+    "s": {
+     "tid": 2,
+     "round": 0,
+     "st": "play",
+     "res": "",
+     "coins": 480,
+     "packs": [
+      0,
+      1,
+      2,
+      3,
+      0
+     ],
+     "stat": {
+      "w": 3,
+      "t": 0,
+      "up": 0
+     },
+     "pity": 1,
+     "sel": [
+      54,
+      34,
+      44,
+      49,
+      39,
+      23,
+      43
+     ],
+     "manual": false,
+     "claimed": {},
+     "eq": {
+      "own": {},
+      "on": {},
+      "kit": {
+       "s": "#2f7bff",
+       "p": "#f2f5fa",
+       "c": "#2f7bff",
+       "b": "#f2f5fa",
+       "m": "uni"
+      }
+     },
+     "col": [
+      [
+       "Codato Gianluca",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bartolozzi Lorenzo",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Scanzi Francesca",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Casarico Giorgio",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chiarello Antonio Carmine",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Druyts Hans",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Comte-Offenbach Clara",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boldrini Filippo",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chinello Nicola",
+       43,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbier Tobias",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbiero Luca",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Krause Marko",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baert Pollie",
+       59,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boscali Alessandro",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Pascalis Nicolò",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Van Billoen Kris",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Seranno Tim",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beerden Pieterjan",
+       49,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cloerec Arthur",
+       70,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferrari Stefano",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ben Grotheer",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cortese Tommaso",
+       51,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Berger Torsten",
+       59,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dieterle Francis",
+       72,
+       "C",
+       4,
+       1,
+       0
+      ],
+      [
+       "Mattei Alessandro",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Horth Emilie",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ballet Ruben",
+       47,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Celino Marco",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cockaerts Kwinten",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Lamm Patrick",
+       44,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dannaux Jolan",
+       39,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Concha Yvan",
+       52,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Croonen Louis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gerbec Andrej",
+       68,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baumgartner Dan",
+       82,
+       "H",
+       4,
+       1,
+       0
+      ],
+      [
+       "Baldi Giovanni",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferri Paolo",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Burattini Massi",
+       55,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Mesmaeker Nicolas",
+       57,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beers Matthew",
+       73,
+       "C",
+       4,
+       1,
+       0
+      ],
+      [
+       "Bisi Simone",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dhondt Tim",
+       50,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ghisi Mathis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Altobello Giulio",
+       72,
+       "C",
+       4,
+       1,
+       0
+      ],
+      [
+       "Bernat Julien",
+       78,
+       "H",
+       4,
+       1,
+       0
+      ],
+      [
+       "De Bruyn Kieran",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chavarria Miguel Angel",
+       53,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bork Tobias",
+       60,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beernaert Adriaan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ancelin Gael",
+       90,
+       "C",
+       4,
+       1,
+       0
+      ],
+      [
+       "Bontrup Stefan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbolini Marco",
+       67,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barrett Graham",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Claes Matt",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Auger-Semmar Malik",
+       84,
+       "H",
+       4,
+       1,
+       0
+      ],
+      [
+       "Eichinger Clara",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bottari Bruno",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ronsmans Joris",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gaeta Filippo",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Colson Sebastian",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ]
+     ],
+     "power": 79
+    },
+    "opp": [
+     {
+      "name": "One Tribe Next Gen",
+      "power": 50
+     },
+     {
+      "name": "AUT BeeFree",
+      "power": 58
+     },
+     {
+      "name": "CUS Padova Barbafighto",
+      "power": 64
+     },
+     {
+      "name": "One Tribe",
+      "power": 72
+     },
+     {
+      "name": "SBILF CUS Udine",
+      "power": 84
+     },
+     {
+      "name": "Ultimate Frisbee Fano",
+      "power": 98
+     }
+    ]
+   },
+   {
+    "op": "partita",
+    "seed": 36,
+    "w": true,
+    "a": null,
+    "b": null,
+    "win": true,
+    "msg": "Passi ai sedicesimi di finale: hai ottenuto un nuovo pacchetto. +40 gettoni.",
+    "s": {
+     "tid": 2,
+     "round": 1,
+     "st": "play",
+     "res": "Passi ai sedicesimi di finale: hai ottenuto un nuovo pacchetto. +40 gettoni.",
+     "coins": 520,
+     "packs": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1
+     ],
+     "stat": {
+      "w": 4,
+      "t": 0,
+      "up": 0
+     },
+     "pity": 1,
+     "sel": [
+      54,
+      34,
+      44,
+      49,
+      39,
+      23,
+      43
+     ],
+     "manual": false,
+     "claimed": {},
+     "eq": {
+      "own": {},
+      "on": {},
+      "kit": {
+       "s": "#2f7bff",
+       "p": "#f2f5fa",
+       "c": "#2f7bff",
+       "b": "#f2f5fa",
+       "m": "uni"
+      }
+     },
+     "col": [
+      [
+       "Codato Gianluca",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bartolozzi Lorenzo",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Scanzi Francesca",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Casarico Giorgio",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chiarello Antonio Carmine",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Druyts Hans",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Comte-Offenbach Clara",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boldrini Filippo",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chinello Nicola",
+       43,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbier Tobias",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbiero Luca",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Krause Marko",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baert Pollie",
+       59,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boscali Alessandro",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Pascalis Nicolò",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Van Billoen Kris",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Seranno Tim",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beerden Pieterjan",
+       49,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cloerec Arthur",
+       70,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferrari Stefano",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ben Grotheer",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cortese Tommaso",
+       51,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Berger Torsten",
+       59,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dieterle Francis",
+       72,
+       "C",
+       5,
+       1,
+       0
+      ],
+      [
+       "Mattei Alessandro",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Horth Emilie",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ballet Ruben",
+       47,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Celino Marco",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cockaerts Kwinten",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Lamm Patrick",
+       44,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dannaux Jolan",
+       39,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Concha Yvan",
+       52,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Croonen Louis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gerbec Andrej",
+       68,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baumgartner Dan",
+       82,
+       "H",
+       5,
+       1,
+       0
+      ],
+      [
+       "Baldi Giovanni",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferri Paolo",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Burattini Massi",
+       55,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Mesmaeker Nicolas",
+       57,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beers Matthew",
+       73,
+       "C",
+       5,
+       1,
+       0
+      ],
+      [
+       "Bisi Simone",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dhondt Tim",
+       50,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ghisi Mathis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Altobello Giulio",
+       72,
+       "C",
+       5,
+       1,
+       0
+      ],
+      [
+       "Bernat Julien",
+       78,
+       "H",
+       5,
+       1,
+       0
+      ],
+      [
+       "De Bruyn Kieran",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chavarria Miguel Angel",
+       53,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bork Tobias",
+       60,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beernaert Adriaan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ancelin Gael",
+       90,
+       "C",
+       5,
+       1,
+       0
+      ],
+      [
+       "Bontrup Stefan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbolini Marco",
+       67,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barrett Graham",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Claes Matt",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Auger-Semmar Malik",
+       84,
+       "H",
+       5,
+       1,
+       0
+      ],
+      [
+       "Eichinger Clara",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bottari Bruno",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ronsmans Joris",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gaeta Filippo",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Colson Sebastian",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ]
+     ],
+     "power": 79
+    }
+   },
+   {
+    "op": "partita",
+    "seed": 37,
+    "w": null,
+    "a": 7,
+    "b": 1,
+    "win": true,
+    "msg": "Passi agli ottavi di finale: hai ottenuto un nuovo pacchetto. +55 gettoni.",
+    "s": {
+     "tid": 2,
+     "round": 2,
+     "st": "play",
+     "res": "Passi agli ottavi di finale: hai ottenuto un nuovo pacchetto. +55 gettoni.",
+     "coins": 575,
+     "packs": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2
+     ],
+     "stat": {
+      "w": 5,
+      "t": 0,
+      "up": 0
+     },
+     "pity": 1,
+     "sel": [
+      54,
+      34,
+      44,
+      49,
+      39,
+      23,
+      43
+     ],
+     "manual": false,
+     "claimed": {},
+     "eq": {
+      "own": {},
+      "on": {},
+      "kit": {
+       "s": "#2f7bff",
+       "p": "#f2f5fa",
+       "c": "#2f7bff",
+       "b": "#f2f5fa",
+       "m": "uni"
+      }
+     },
+     "col": [
+      [
+       "Codato Gianluca",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bartolozzi Lorenzo",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Scanzi Francesca",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Casarico Giorgio",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chiarello Antonio Carmine",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Druyts Hans",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Comte-Offenbach Clara",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boldrini Filippo",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chinello Nicola",
+       43,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbier Tobias",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbiero Luca",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Krause Marko",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baert Pollie",
+       59,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boscali Alessandro",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Pascalis Nicolò",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Van Billoen Kris",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Seranno Tim",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beerden Pieterjan",
+       49,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cloerec Arthur",
+       70,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferrari Stefano",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ben Grotheer",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cortese Tommaso",
+       51,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Berger Torsten",
+       59,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dieterle Francis",
+       72,
+       "C",
+       6,
+       1,
+       0
+      ],
+      [
+       "Mattei Alessandro",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Horth Emilie",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ballet Ruben",
+       47,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Celino Marco",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cockaerts Kwinten",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Lamm Patrick",
+       44,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dannaux Jolan",
+       39,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Concha Yvan",
+       52,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Croonen Louis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gerbec Andrej",
+       68,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baumgartner Dan",
+       82,
+       "H",
+       6,
+       1,
+       0
+      ],
+      [
+       "Baldi Giovanni",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferri Paolo",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Burattini Massi",
+       55,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Mesmaeker Nicolas",
+       57,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beers Matthew",
+       73,
+       "C",
+       6,
+       1,
+       0
+      ],
+      [
+       "Bisi Simone",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dhondt Tim",
+       50,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ghisi Mathis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Altobello Giulio",
+       72,
+       "C",
+       6,
+       1,
+       0
+      ],
+      [
+       "Bernat Julien",
+       78,
+       "H",
+       6,
+       1,
+       0
+      ],
+      [
+       "De Bruyn Kieran",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chavarria Miguel Angel",
+       53,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bork Tobias",
+       60,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beernaert Adriaan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ancelin Gael",
+       90,
+       "C",
+       6,
+       1,
+       0
+      ],
+      [
+       "Bontrup Stefan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbolini Marco",
+       67,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barrett Graham",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Claes Matt",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Auger-Semmar Malik",
+       84,
+       "H",
+       6,
+       1,
+       0
+      ],
+      [
+       "Eichinger Clara",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bottari Bruno",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ronsmans Joris",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gaeta Filippo",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Colson Sebastian",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ]
+     ],
+     "power": 79
+    }
+   },
+   {
+    "op": "partita",
+    "seed": 38,
+    "w": null,
+    "a": 7,
+    "b": 0,
+    "win": true,
+    "msg": "Passi ai quarti di finale: hai ottenuto un nuovo pacchetto. +70 gettoni.",
+    "s": {
+     "tid": 2,
+     "round": 3,
+     "st": "play",
+     "res": "Passi ai quarti di finale: hai ottenuto un nuovo pacchetto. +70 gettoni.",
+     "coins": 645,
+     "packs": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3
+     ],
+     "stat": {
+      "w": 6,
+      "t": 0,
+      "up": 0
+     },
+     "pity": 1,
+     "sel": [
+      54,
+      34,
+      44,
+      49,
+      39,
+      23,
+      43
+     ],
+     "manual": false,
+     "claimed": {},
+     "eq": {
+      "own": {},
+      "on": {},
+      "kit": {
+       "s": "#2f7bff",
+       "p": "#f2f5fa",
+       "c": "#2f7bff",
+       "b": "#f2f5fa",
+       "m": "uni"
+      }
+     },
+     "col": [
+      [
+       "Codato Gianluca",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bartolozzi Lorenzo",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Scanzi Francesca",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Casarico Giorgio",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chiarello Antonio Carmine",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Druyts Hans",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Comte-Offenbach Clara",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boldrini Filippo",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chinello Nicola",
+       43,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbier Tobias",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbiero Luca",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Krause Marko",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baert Pollie",
+       59,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boscali Alessandro",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Pascalis Nicolò",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Van Billoen Kris",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Seranno Tim",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beerden Pieterjan",
+       49,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cloerec Arthur",
+       70,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferrari Stefano",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ben Grotheer",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cortese Tommaso",
+       51,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Berger Torsten",
+       59,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dieterle Francis",
+       72,
+       "C",
+       7,
+       1,
+       0
+      ],
+      [
+       "Mattei Alessandro",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Horth Emilie",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ballet Ruben",
+       47,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Celino Marco",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cockaerts Kwinten",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Lamm Patrick",
+       44,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dannaux Jolan",
+       39,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Concha Yvan",
+       52,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Croonen Louis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gerbec Andrej",
+       68,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baumgartner Dan",
+       82,
+       "H",
+       7,
+       1,
+       0
+      ],
+      [
+       "Baldi Giovanni",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferri Paolo",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Burattini Massi",
+       55,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Mesmaeker Nicolas",
+       57,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beers Matthew",
+       73,
+       "C",
+       7,
+       1,
+       0
+      ],
+      [
+       "Bisi Simone",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dhondt Tim",
+       50,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ghisi Mathis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Altobello Giulio",
+       72,
+       "C",
+       7,
+       1,
+       0
+      ],
+      [
+       "Bernat Julien",
+       78,
+       "H",
+       7,
+       1,
+       0
+      ],
+      [
+       "De Bruyn Kieran",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chavarria Miguel Angel",
+       53,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bork Tobias",
+       60,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beernaert Adriaan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ancelin Gael",
+       90,
+       "C",
+       7,
+       1,
+       0
+      ],
+      [
+       "Bontrup Stefan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbolini Marco",
+       67,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barrett Graham",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Claes Matt",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Auger-Semmar Malik",
+       84,
+       "H",
+       7,
+       1,
+       0
+      ],
+      [
+       "Eichinger Clara",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bottari Bruno",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ronsmans Joris",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gaeta Filippo",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Colson Sebastian",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ]
+     ],
+     "power": 79
+    }
+   },
+   {
+    "op": "partita",
+    "seed": 39,
+    "w": null,
+    "a": 7,
+    "b": 1,
+    "win": true,
+    "msg": "Passi in semifinale: hai ottenuto un nuovo pacchetto. +85 gettoni. 7 carte sono cresciute giocando.",
+    "s": {
+     "tid": 2,
+     "round": 4,
+     "st": "play",
+     "res": "Passi in semifinale: hai ottenuto un nuovo pacchetto. +85 gettoni. 7 carte sono cresciute giocando.",
+     "coins": 730,
+     "packs": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "stat": {
+      "w": 7,
+      "t": 0,
+      "up": 0
+     },
+     "pity": 1,
+     "sel": [
+      54,
+      34,
+      44,
+      49,
+      39,
+      23,
+      43
+     ],
+     "manual": false,
+     "claimed": {},
+     "eq": {
+      "own": {},
+      "on": {},
+      "kit": {
+       "s": "#2f7bff",
+       "p": "#f2f5fa",
+       "c": "#2f7bff",
+       "b": "#f2f5fa",
+       "m": "uni"
+      }
+     },
+     "col": [
+      [
+       "Codato Gianluca",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bartolozzi Lorenzo",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Scanzi Francesca",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Casarico Giorgio",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chiarello Antonio Carmine",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Druyts Hans",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Comte-Offenbach Clara",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boldrini Filippo",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chinello Nicola",
+       43,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbier Tobias",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbiero Luca",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Krause Marko",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baert Pollie",
+       59,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boscali Alessandro",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Pascalis Nicolò",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Van Billoen Kris",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Seranno Tim",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beerden Pieterjan",
+       49,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cloerec Arthur",
+       70,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferrari Stefano",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ben Grotheer",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cortese Tommaso",
+       51,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Berger Torsten",
+       59,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dieterle Francis",
+       73,
+       "C",
+       8,
+       2,
+       0
+      ],
+      [
+       "Mattei Alessandro",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Horth Emilie",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ballet Ruben",
+       47,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Celino Marco",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cockaerts Kwinten",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Lamm Patrick",
+       44,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dannaux Jolan",
+       39,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Concha Yvan",
+       52,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Croonen Louis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gerbec Andrej",
+       68,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baumgartner Dan",
+       82,
+       "H",
+       8,
+       2,
+       0
+      ],
+      [
+       "Baldi Giovanni",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferri Paolo",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Burattini Massi",
+       55,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Mesmaeker Nicolas",
+       57,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beers Matthew",
+       73,
+       "C",
+       8,
+       2,
+       0
+      ],
+      [
+       "Bisi Simone",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dhondt Tim",
+       50,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ghisi Mathis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Altobello Giulio",
+       72,
+       "C",
+       8,
+       2,
+       0
+      ],
+      [
+       "Bernat Julien",
+       78,
+       "H",
+       8,
+       2,
+       0
+      ],
+      [
+       "De Bruyn Kieran",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chavarria Miguel Angel",
+       53,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bork Tobias",
+       60,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beernaert Adriaan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ancelin Gael",
+       90,
+       "C",
+       8,
+       2,
+       0
+      ],
+      [
+       "Bontrup Stefan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbolini Marco",
+       67,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barrett Graham",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Claes Matt",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Auger-Semmar Malik",
+       84,
+       "H",
+       8,
+       2,
+       0
+      ],
+      [
+       "Eichinger Clara",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bottari Bruno",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ronsmans Joris",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gaeta Filippo",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Colson Sebastian",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ]
+     ],
+     "power": 79
+    }
+   },
+   {
+    "op": "partita",
+    "seed": 40,
+    "w": null,
+    "a": 3,
+    "b": 7,
+    "win": false,
+    "msg": "Eliminati in semifinale. Puoi iniziare un nuovo torneo e tenere i tuoi giocatori. +15 gettoni.",
+    "s": {
+     "tid": 2,
+     "round": 4,
+     "st": "out",
+     "res": "Eliminati in semifinale. Puoi iniziare un nuovo torneo e tenere i tuoi giocatori. +15 gettoni.",
+     "coins": 745,
+     "packs": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "stat": {
+      "w": 7,
+      "t": 0,
+      "up": 0
+     },
+     "pity": 1,
+     "sel": [
+      54,
+      34,
+      44,
+      49,
+      39,
+      23,
+      43
+     ],
+     "manual": false,
+     "claimed": {},
+     "eq": {
+      "own": {},
+      "on": {},
+      "kit": {
+       "s": "#2f7bff",
+       "p": "#f2f5fa",
+       "c": "#2f7bff",
+       "b": "#f2f5fa",
+       "m": "uni"
+      }
+     },
+     "col": [
+      [
+       "Codato Gianluca",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bartolozzi Lorenzo",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Scanzi Francesca",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Casarico Giorgio",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chiarello Antonio Carmine",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Druyts Hans",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Comte-Offenbach Clara",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boldrini Filippo",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chinello Nicola",
+       43,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbier Tobias",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbiero Luca",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Krause Marko",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baert Pollie",
+       59,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boscali Alessandro",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Pascalis Nicolò",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Van Billoen Kris",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Seranno Tim",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beerden Pieterjan",
+       49,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cloerec Arthur",
+       70,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferrari Stefano",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ben Grotheer",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cortese Tommaso",
+       51,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Berger Torsten",
+       59,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dieterle Francis",
+       73,
+       "C",
+       9,
+       2,
+       0
+      ],
+      [
+       "Mattei Alessandro",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Horth Emilie",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ballet Ruben",
+       47,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Celino Marco",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cockaerts Kwinten",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Lamm Patrick",
+       44,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dannaux Jolan",
+       39,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Concha Yvan",
+       52,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Croonen Louis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gerbec Andrej",
+       68,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baumgartner Dan",
+       82,
+       "H",
+       9,
+       2,
+       0
+      ],
+      [
+       "Baldi Giovanni",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferri Paolo",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Burattini Massi",
+       55,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Mesmaeker Nicolas",
+       57,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beers Matthew",
+       73,
+       "C",
+       9,
+       2,
+       0
+      ],
+      [
+       "Bisi Simone",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dhondt Tim",
+       50,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ghisi Mathis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Altobello Giulio",
+       72,
+       "C",
+       9,
+       2,
+       0
+      ],
+      [
+       "Bernat Julien",
+       78,
+       "H",
+       9,
+       2,
+       0
+      ],
+      [
+       "De Bruyn Kieran",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chavarria Miguel Angel",
+       53,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bork Tobias",
+       60,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beernaert Adriaan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ancelin Gael",
+       90,
+       "C",
+       9,
+       2,
+       0
+      ],
+      [
+       "Bontrup Stefan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbolini Marco",
+       67,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barrett Graham",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Claes Matt",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Auger-Semmar Malik",
+       84,
+       "H",
+       9,
+       2,
+       0
+      ],
+      [
+       "Eichinger Clara",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bottari Bruno",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ronsmans Joris",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gaeta Filippo",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Colson Sebastian",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ]
+     ],
+     "power": 79
+    }
+   },
+   {
+    "op": "fermo",
+    "s": {
+     "tid": 2,
+     "round": 4,
+     "st": "out",
+     "res": "Eliminati in semifinale. Puoi iniziare un nuovo torneo e tenere i tuoi giocatori. +15 gettoni.",
+     "coins": 745,
+     "packs": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "stat": {
+      "w": 7,
+      "t": 0,
+      "up": 0
+     },
+     "pity": 1,
+     "sel": [
+      54,
+      34,
+      44,
+      49,
+      39,
+      23,
+      43
+     ],
+     "manual": false,
+     "claimed": {},
+     "eq": {
+      "own": {},
+      "on": {},
+      "kit": {
+       "s": "#2f7bff",
+       "p": "#f2f5fa",
+       "c": "#2f7bff",
+       "b": "#f2f5fa",
+       "m": "uni"
+      }
+     },
+     "col": [
+      [
+       "Codato Gianluca",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bartolozzi Lorenzo",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Scanzi Francesca",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Casarico Giorgio",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chiarello Antonio Carmine",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Druyts Hans",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Comte-Offenbach Clara",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boldrini Filippo",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chinello Nicola",
+       43,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbier Tobias",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbiero Luca",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Krause Marko",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baert Pollie",
+       59,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boscali Alessandro",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Pascalis Nicolò",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Van Billoen Kris",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Seranno Tim",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beerden Pieterjan",
+       49,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cloerec Arthur",
+       70,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferrari Stefano",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ben Grotheer",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cortese Tommaso",
+       51,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Berger Torsten",
+       59,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dieterle Francis",
+       73,
+       "C",
+       9,
+       2,
+       0
+      ],
+      [
+       "Mattei Alessandro",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Horth Emilie",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ballet Ruben",
+       47,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Celino Marco",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cockaerts Kwinten",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Lamm Patrick",
+       44,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dannaux Jolan",
+       39,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Concha Yvan",
+       52,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Croonen Louis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gerbec Andrej",
+       68,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baumgartner Dan",
+       82,
+       "H",
+       9,
+       2,
+       0
+      ],
+      [
+       "Baldi Giovanni",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferri Paolo",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Burattini Massi",
+       55,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Mesmaeker Nicolas",
+       57,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beers Matthew",
+       73,
+       "C",
+       9,
+       2,
+       0
+      ],
+      [
+       "Bisi Simone",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dhondt Tim",
+       50,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ghisi Mathis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Altobello Giulio",
+       72,
+       "C",
+       9,
+       2,
+       0
+      ],
+      [
+       "Bernat Julien",
+       78,
+       "H",
+       9,
+       2,
+       0
+      ],
+      [
+       "De Bruyn Kieran",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chavarria Miguel Angel",
+       53,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bork Tobias",
+       60,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beernaert Adriaan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ancelin Gael",
+       90,
+       "C",
+       9,
+       2,
+       0
+      ],
+      [
+       "Bontrup Stefan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbolini Marco",
+       67,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barrett Graham",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Claes Matt",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Auger-Semmar Malik",
+       84,
+       "H",
+       9,
+       2,
+       0
+      ],
+      [
+       "Eichinger Clara",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bottari Bruno",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ronsmans Joris",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gaeta Filippo",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Colson Sebastian",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ]
+     ],
+     "power": 79
+    }
+   },
+   {
+    "op": "fermo",
+    "s": {
+     "tid": 2,
+     "round": 4,
+     "st": "out",
+     "res": "Eliminati in semifinale. Puoi iniziare un nuovo torneo e tenere i tuoi giocatori. +15 gettoni.",
+     "coins": 745,
+     "packs": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "stat": {
+      "w": 7,
+      "t": 0,
+      "up": 0
+     },
+     "pity": 1,
+     "sel": [
+      54,
+      34,
+      44,
+      49,
+      39,
+      23,
+      43
+     ],
+     "manual": false,
+     "claimed": {},
+     "eq": {
+      "own": {},
+      "on": {},
+      "kit": {
+       "s": "#2f7bff",
+       "p": "#f2f5fa",
+       "c": "#2f7bff",
+       "b": "#f2f5fa",
+       "m": "uni"
+      }
+     },
+     "col": [
+      [
+       "Codato Gianluca",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bartolozzi Lorenzo",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Scanzi Francesca",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Casarico Giorgio",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chiarello Antonio Carmine",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Druyts Hans",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Comte-Offenbach Clara",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boldrini Filippo",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chinello Nicola",
+       43,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbier Tobias",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbiero Luca",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Krause Marko",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baert Pollie",
+       59,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Boscali Alessandro",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Pascalis Nicolò",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Van Billoen Kris",
+       42,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Seranno Tim",
+       45,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beerden Pieterjan",
+       49,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cloerec Arthur",
+       70,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferrari Stefano",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ben Grotheer",
+       43,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cortese Tommaso",
+       51,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Berger Torsten",
+       59,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dieterle Francis",
+       73,
+       "C",
+       9,
+       2,
+       0
+      ],
+      [
+       "Mattei Alessandro",
+       38,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Horth Emilie",
+       41,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ballet Ruben",
+       47,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Celino Marco",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Cockaerts Kwinten",
+       40,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Lamm Patrick",
+       44,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dannaux Jolan",
+       39,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Concha Yvan",
+       52,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Croonen Louis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gerbec Andrej",
+       68,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Baumgartner Dan",
+       82,
+       "H",
+       9,
+       2,
+       0
+      ],
+      [
+       "Baldi Giovanni",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ferri Paolo",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Burattini Massi",
+       55,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "De Mesmaeker Nicolas",
+       57,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beers Matthew",
+       73,
+       "C",
+       9,
+       2,
+       0
+      ],
+      [
+       "Bisi Simone",
+       39,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Dhondt Tim",
+       50,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ghisi Mathis",
+       61,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Altobello Giulio",
+       72,
+       "C",
+       9,
+       2,
+       0
+      ],
+      [
+       "Bernat Julien",
+       78,
+       "H",
+       9,
+       2,
+       0
+      ],
+      [
+       "De Bruyn Kieran",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Chavarria Miguel Angel",
+       53,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bork Tobias",
+       60,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Beernaert Adriaan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ancelin Gael",
+       90,
+       "C",
+       9,
+       2,
+       0
+      ],
+      [
+       "Bontrup Stefan",
+       66,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barbolini Marco",
+       67,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Barrett Graham",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Claes Matt",
+       67,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Auger-Semmar Malik",
+       84,
+       "H",
+       9,
+       2,
+       0
+      ],
+      [
+       "Eichinger Clara",
+       38,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Bottari Bruno",
+       40,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Ronsmans Joris",
+       41,
+       "C",
+       0,
+       0,
+       0
+      ],
+      [
+       "Gaeta Filippo",
+       42,
+       "H",
+       0,
+       0,
+       0
+      ],
+      [
+       "Colson Sebastian",
+       48,
+       "C",
+       0,
+       0,
+       0
+      ]
+     ],
+     "power": 79
+    }
+   }
+  ],
+  "costanti": {
+   "obj": [
+    {
+     "id": "w3",
+     "txt": "Vinci 3 partite",
+     "rw": 60,
+     "ok": true,
+     "pr": "3/3"
+    },
+    {
+     "id": "w10",
+     "txt": "Vinci 10 partite",
+     "rw": 150,
+     "ok": false,
+     "pr": "7/10"
+    },
+    {
+     "id": "rare7",
+     "txt": "Schiera 7 titolari Rari o migliori",
+     "rw": 80,
+     "ok": true,
+     "pr": "7/7"
+    },
+    {
+     "id": "col25",
+     "txt": "Colleziona 25 giocatori",
+     "rw": 50,
+     "ok": true,
+     "pr": "25/25"
+    },
+    {
+     "id": "up5",
+     "txt": "Potenzia le tue carte 5 volte",
+     "rw": 60,
+     "ok": false,
+     "pr": "1/5"
+    },
+    {
+     "id": "cup",
+     "txt": "Vinci un torneo",
+     "rw": 200,
+     "ok": false,
+     "pr": "0/1"
+    }
+   ],
+   "shop": [
+    {
+     "k": "std",
+     "n": "Pacchetto",
+     "cards": 5,
+     "code": 1,
+     "q": 1,
+     "role": "",
+     "cost": [
+      90,
+      130
+     ],
+     "hm": false,
+     "d": "5 carte: handler, cutter e defender. Più sono forti, più sono rare."
+    },
+    {
+     "k": "oro",
+     "n": "Pacchetto oro",
+     "cards": 5,
+     "code": 54,
+     "q": 4,
+     "role": "",
+     "cost": [
+      220,
+      320
+     ],
+     "hm": false,
+     "d": "5 carte con molte più probabilità di Rari, Epici e Leggende. Almeno un Raro garantito."
+    },
+    {
+     "k": "han",
+     "n": "Pacchetto Handler",
+     "cards": 3,
+     "code": 131,
+     "q": 1,
+     "role": "H",
+     "cost": [
+      65,
+      90
+     ],
+     "hm": false,
+     "d": "3 carte, tutte Handler: per costruire il tuo gioco al disco."
+    },
+    {
+     "k": "cut",
+     "n": "Pacchetto Cutter",
+     "cards": 3,
+     "code": 231,
+     "q": 1,
+     "role": "C",
+     "cost": [
+      65,
+      90
+     ],
+     "hm": false,
+     "d": "3 carte, tutte Cutter: per tagliare e correre in campo."
+    },
+    {
+     "k": "eq",
+     "n": "Pacchetto equipaggiamento",
+     "cards": 2,
+     "code": 321,
+     "q": 1,
+     "role": "E",
+     "cost": [
+      120,
+      160
+     ],
+     "hm": false,
+     "d": "2 accessori diversi che potenziano tutta la squadra. I doppioni diventano gettoni."
+    },
+    {
+     "k": "eroi",
+     "n": "Pacchetto eroi",
+     "cards": 2,
+     "code": 421,
+     "q": 1,
+     "role": "S",
+     "cost": [
+      0,
+      150
+     ],
+     "hm": true,
+     "d": "2 carte eroe: un eroe nuovo o un livello in più per uno che hai già."
+    }
+   ],
+   "sell": {
+    "com": 4,
+    "unc": 8,
+    "rar": 20,
+    "epi": 55,
+    "leg": 140
+   },
+   "powers": [
+    50,
+    58,
+    64,
+    72,
+    84,
+    98
+   ],
+   "rounds": [
+    "Trentaduesimi",
+    "Sedicesimi",
+    "Ottavi",
+    "Quarti",
+    "Semifinale",
+    "Finale"
+   ],
+   "to": [
+    "ai trentaduesimi di finale",
+    "ai sedicesimi di finale",
+    "agli ottavi di finale",
+    "ai quarti di finale",
+    "in semifinale",
+    "in finale"
+   ]
+  },
+  "upgrade": {
+   "i": 44,
+   "costo": 74,
+   "why": ""
+  },
+  "dopoUp": {
+   "tid": 2,
+   "round": 4,
+   "st": "out",
+   "res": "Eliminati in semifinale. Puoi iniziare un nuovo torneo e tenere i tuoi giocatori. +15 gettoni.",
+   "coins": 871,
+   "packs": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "stat": {
+    "w": 7,
+    "t": 0,
+    "up": 1
+   },
+   "pity": 1,
+   "sel": [
+    54,
+    34,
+    44,
+    49,
+    39,
+    23,
+    43
+   ],
+   "manual": false,
+   "claimed": {},
+   "eq": {
+    "own": {},
+    "on": {},
+    "kit": {
+     "s": "#2f7bff",
+     "p": "#f2f5fa",
+     "c": "#2f7bff",
+     "b": "#f2f5fa",
+     "m": "uni"
+    }
+   },
+   "col": [
+    [
+     "Codato Gianluca",
+     38,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Bartolozzi Lorenzo",
+     38,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Scanzi Francesca",
+     38,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Casarico Giorgio",
+     40,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Chiarello Antonio Carmine",
+     41,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Druyts Hans",
+     41,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Comte-Offenbach Clara",
+     42,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Boldrini Filippo",
+     42,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Chinello Nicola",
+     43,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Barbier Tobias",
+     43,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Barbiero Luca",
+     45,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Krause Marko",
+     48,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Baert Pollie",
+     59,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Boscali Alessandro",
+     61,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "De Pascalis Nicolò",
+     40,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Van Billoen Kris",
+     42,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "De Seranno Tim",
+     45,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Beerden Pieterjan",
+     49,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Cloerec Arthur",
+     70,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Ferrari Stefano",
+     40,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Ben Grotheer",
+     43,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Cortese Tommaso",
+     51,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Berger Torsten",
+     59,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Dieterle Francis",
+     73,
+     "C",
+     9,
+     2,
+     0
+    ],
+    [
+     "Mattei Alessandro",
+     38,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Horth Emilie",
+     41,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Ballet Ruben",
+     47,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Celino Marco",
+     40,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Cockaerts Kwinten",
+     40,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Lamm Patrick",
+     44,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Dannaux Jolan",
+     39,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Concha Yvan",
+     52,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Croonen Louis",
+     61,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Gerbec Andrej",
+     68,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Baumgartner Dan",
+     82,
+     "H",
+     9,
+     2,
+     0
+    ],
+    [
+     "Baldi Giovanni",
+     39,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Ferri Paolo",
+     40,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Burattini Massi",
+     55,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "De Mesmaeker Nicolas",
+     57,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Beers Matthew",
+     73,
+     "C",
+     9,
+     2,
+     0
+    ],
+    [
+     "Bisi Simone",
+     39,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Dhondt Tim",
+     50,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Ghisi Mathis",
+     61,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Altobello Giulio",
+     72,
+     "C",
+     9,
+     2,
+     0
+    ],
+    [
+     "Bernat Julien",
+     80,
+     "H",
+     9,
+     2,
+     1
+    ],
+    [
+     "De Bruyn Kieran",
+     42,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Chavarria Miguel Angel",
+     53,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Bork Tobias",
+     60,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Beernaert Adriaan",
+     66,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Ancelin Gael",
+     90,
+     "C",
+     9,
+     2,
+     0
+    ],
+    [
+     "Bontrup Stefan",
+     66,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Barbolini Marco",
+     67,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Barrett Graham",
+     67,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Claes Matt",
+     67,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Auger-Semmar Malik",
+     84,
+     "H",
+     9,
+     2,
+     0
+    ],
+    [
+     "Eichinger Clara",
+     38,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Bottari Bruno",
+     40,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Ronsmans Joris",
+     41,
+     "C",
+     0,
+     0,
+     0
+    ],
+    [
+     "Gaeta Filippo",
+     42,
+     "H",
+     0,
+     0,
+     0
+    ],
+    [
+     "Colson Sebastian",
+     48,
+     "C",
+     0,
+     0,
+     0
+    ]
+   ],
+   "power": 79
+  }
+ }
+}
