@@ -5,6 +5,9 @@ extends RefCounted
 
 static var ut: Dictionary = {}
 static var _rng: Rng = null
+## Il servizio online (Real player e Superpoteri) e la sfida scelta (avversario + squadra scaricata) per la partita che sta per cominciare.
+static var online: UtOnline = UtOnline.new()
+static var sfida: Dictionary = {}
 
 
 static func rng() -> Rng:
@@ -37,6 +40,18 @@ static func salva() -> void:
 static func entra() -> void:
 	UltimateTeam.enter(ut)
 	salva()
+
+
+## PWA: uoEnter(hm). Entrando in Real player o Superpoteri: la squadra e il profilo di quella modalita'; la prima volta arriva il pacchetto iniziale.
+static func entra_online(eroi: bool) -> void:
+	usa(true, eroi)
+	online.usa_profilo(eroi)
+	online.entra(ut)
+
+
+## La schermata «di casa» della modalita' caricata: da li' si va alla squadra, al Negozio, all'equipaggiamento e li' si torna (il torneo contro il computer o Real player/Superpoteri).
+static func casa() -> String:
+	return "res://app/schermate/ut_real.tscn" if (caricata() and Js.vero(ut.get("rp"))) else "res://app/schermate/ut_computer.tscn"
 
 
 ## Dimentica lo stato in memoria (senza toccare i file).

@@ -1,7 +1,7 @@
 class_name SchermataUtModalita
 extends GuscioSchermata
 ## Ultimate Team: la scelta della modalita' (PWA: schermata «utMode», 04-ut-online.js): il torneo contro il computer, Real player (sfide online con la tua squadra) e Superpoteri (le stesse sfide, con gli eroi).
-## Provvisoria (tappa M6). Le due modalita' online arrivano con la tappa M10 (servizio online).
+## Provvisoria (tappa M6). Le due modalita' online passano da `UtOnline` (servizio online).
 
 
 func _ready() -> void:
@@ -13,8 +13,14 @@ func _ready() -> void:
 		UtApp.usa(false, false)
 		UtApp.entra()
 		get_tree().change_scene_to_file("res://app/schermate/ut_computer.tscn"))
-	_voce("Real player", "Sfide a distanza contro le squadre degli altri giocatori, con classifica e stagioni. Serve la rete.", false, Callable())
-	_voce("Superpoteri", "Le sfide online con la tua squadra e gli eroi: telecinesi, lupo, giraffa, clone, ghiaccio... Serve la rete.", false, Callable())
+	_voce("Real player", "Sfide a distanza contro le squadre degli altri giocatori, con classifica e stagioni. Serve la rete.", true, func() -> void:
+		UtApp.online.msg = ""
+		UtApp.entra_online(false)
+		get_tree().change_scene_to_file("res://app/schermate/ut_real.tscn"))
+	_voce("Superpoteri", "Le sfide online con la tua squadra e gli eroi: telecinesi, lupo, giraffa, clone, ghiaccio... Serve la rete.", true, func() -> void:
+		UtApp.online.msg = ""
+		UtApp.entra_online(true)
+		get_tree().change_scene_to_file("res://app/schermate/ut_real.tscn"))
 
 
 func _voce(titolo: String, testo: String, attiva: bool, azione: Callable) -> void:

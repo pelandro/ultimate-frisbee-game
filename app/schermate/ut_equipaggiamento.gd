@@ -13,7 +13,7 @@ func _ready() -> void:
 	if not UtApp.caricata():
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/ut_modalita.tscn")
 		return
-	costruisci("Equipaggiamento", "res://app/schermate/ut_computer.tscn")
+	costruisci("Equipaggiamento", UtApp.casa())
 	_mostra()
 
 

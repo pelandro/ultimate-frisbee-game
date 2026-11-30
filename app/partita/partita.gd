@@ -39,6 +39,7 @@ var alle: Allenamento = null
 var torneo: bool = false
 var _torneo_registrato: bool = false
 var ut: bool = false
+var online: bool = false   # la partita di Ultimate Team e' una sfida online (Real player o Superpoteri)
 var _ut_registrato: bool = false
 var carriera: bool = false
 var _carriera_registrata: bool = false
@@ -83,12 +84,23 @@ func _crea_partita() -> void:
 		ut = true
 		ut_attivo = false
 		var u: Dictionary = UtApp.ut
-		var r_ut: int = int(u["round"])
-		var opp: Dictionary = u["opp"][r_ut]
+		var r_ut: int = mini(int(u["round"]), 5)
+		var opp: Dictionary = u["opp"][r_ut] if r_ut < (u["opp"] as Array).size() else {"name": ""}
 		var mia: Array = (u["col"] as Array).map(func(c: Dictionary) -> Dictionary: return EquipaggiamentoUt.eq_apply(c, u["eq"]))   # l'equipaggiamento vale solo in partita
 		var kit: Dictionary = (u["eq"] as Dictionary)["kit"]   # PWA: utKitNow (EQ_KIT_HOT: con la maglia rossa o arancione l'avversaria gioca in bianco)
 		Stadio.kit_ut = {"shirt": kit["s"], "shorts": kit["p"], "socks": kit["c"], "shirtB": kit["b"], "pat": "" if kit["m"] == "uni" else kit["m"], "hot": EquipaggiamentoUt.EQ_KIT_HOT.has(kit["s"])}
-		sim.prep.avvia_ut(mia, u["sel"], CarteUt.ut_opp_roster(float(UltimateTeam.UT_POWERS[r_ut]), "ut|%d|%d" % [int(u["tid"]), r_ut]), str(opp["name"]), "Ultimate Team · %s" % UltimateTeam.UT_ROUNDS[r_ut], int(u["d"]))
+		if not UtApp.sfida.is_empty():   # Real player o Superpoteri: la squadra di un altro giocatore (PWA: uoLaunch)
+			var sf: Dictionary = UtApp.sfida
+			UtApp.sfida = {}
+			online = true
+			var onl: UtOnline = UtApp.online
+			onl.segna_inizio(sf["opp"])   # se il gioco si chiude prima della fine, alla prossima apertura conta come sconfitta
+			var eroi: Variant = null
+			if Js.vero(u.get("hm")):
+				eroi = {"hc": u["hc"], "hk": (u["col"] as Array).map(func(c: Dictionary) -> Variant: return c.get("hk")), "titolari": u["sel"]}
+			sim.prep.avvia_ut(mia, u["sel"], sf["ros"], str(sf["opp"]["n"]), "%s · %d punti" % [onl.modo(), int(onl.p["p"])], ClassificaUt.UTO_DIFF, str(onl.p["name"]), eroi)
+		else:
+			sim.prep.avvia_ut(mia, u["sel"], CarteUt.ut_opp_roster(float(UltimateTeam.UT_POWERS[r_ut]), "ut|%d|%d" % [int(u["tid"]), r_ut]), str(opp["name"]), "Ultimate Team · %s" % UltimateTeam.UT_ROUNDS[r_ut], int(u["d"]))
 		g.auto = false
 	elif torneo_attivo and not misura and not Torneo.attuale.is_empty():
 		torneo = true
@@ -150,7 +162,12 @@ func _crea_interfaccia() -> void:
 		if ut and not _ut_registrato:   # PWA: recordFinishedMatch -> utRecord: gettoni, avanzamento e pacchetti premio
 			_ut_registrato = true
 			var g_ut: StatoPartita = sim.g
-			var msg_ut: String = UltimateTeam.record(UtApp.ut, g_ut.score[0] > g_ut.score[1])
+			var msg_ut: String
+			if online:   # PWA: uoRecord: punti Elo, gettoni, traguardi; poi il risultato parte in secondo piano
+				msg_ut = UtApp.online.registra(UtApp.ut, g_ut.score[0] > g_ut.score[1], int(g_ut.score[0]))
+				UtApp.online.invia_in_sospeso()
+			else:
+				msg_ut = UltimateTeam.record(UtApp.ut, g_ut.score[0] > g_ut.score[1])
 			UtApp.salva()
 			g_ut.finish = (g_ut.finish as Dictionary) if g_ut.finish is Dictionary else {}
 			g_ut.finish["msg"] = msg_ut
@@ -443,7 +460,7 @@ func _fine_misura() -> void:
 # ---------------------------------------------------------------- uscita
 
 func _esci() -> void:
-	get_tree().change_scene_to_file("res://app/schermate/allenamento.tscn" if alle != null else ("res://app/schermate/ut_computer.tscn" if ut else ("res://app/schermate/torneo.tscn" if torneo else ("res://app/schermate/carriera_home.tscn" if carriera else "res://app/main.tscn"))))
+	get_tree().change_scene_to_file("res://app/schermate/allenamento.tscn" if alle != null else (("res://app/schermate/ut_real.tscn" if online else "res://app/schermate/ut_computer.tscn") if ut else ("res://app/schermate/torneo.tscn" if torneo else ("res://app/schermate/carriera_home.tscn" if carriera else "res://app/main.tscn"))))
 
 
 func _notification(what: int) -> void:
@@ -455,6 +472,8 @@ func _notification(what: int) -> void:
 
 func _exit_tree() -> void:
 	Stadio.kit_ut = {}
+	if online:
+		UtApp.online.on = false   # uscire prima della fine: il risultato non c'e', alla prossima apertura la partita conta come persa (UtOnline.regola_partita_lasciata)
 	if audio != null:
 		audio.ferma()
 	if sessione != null:

@@ -355,7 +355,9 @@ func avvia_veloce(nome_a: String, nome_b: String, rosa_a: Array, rosa_b: Array, 
 
 ## PWA: startUT() (40-modalita/01-ultimate-team-simulazioni.js), la parte che cambia lo stato di gioco: la tua squadra (le carte, con l'equipaggiamento gia' applicato) con i titolari scelti, l'avversaria del turno
 ## con la difficolta' d (0 Facile ... 3 Estrema). L'equipaggiamento vale solo in partita: le carte restano com'erano. Il pavimento del gioco di squadra (flowAll) sostituisce la forma del giorno.
-func avvia_ut(rosa_mia: Array, titolari: Array, rosa_opp: Array, nome_opp: String, etichetta: String, d: int) -> void:
+## `nome_mio`: il nome della tua squadra (Real player: il nome scelto; il torneo contro il computer: «Ultimate Team»). `eroi` (solo Superpoteri): {hc: livelli delle tue carte eroe, hk: eroe dato a ogni carta
+## (per posizione nella rosa)}; i tuoi eroi sono le carte assegnate ai titolari, quelli avversari arrivano con la squadra scaricata (`hero`, `hlv`).
+func avvia_ut(rosa_mia: Array, titolari: Array, rosa_opp: Array, nome_opp: String, etichetta: String, d: int, nome_mio: String = "Ultimate Team", eroi: Variant = null) -> void:
 	var dd: int = clampi(d, 0, 3)
 	init_avversari()
 	set_squad(rosa_mia)
@@ -370,7 +372,7 @@ func avvia_ut(rosa_mia: Array, titolari: Array, rosa_opp: Array, nome_opp: Strin
 	g.lines = null
 	g.inj_k = 1.0
 	g.opp_name = nome_opp
-	g.my_name = "Ultimate Team"
+	g.my_name = nome_mio
 	g.match_label = etichetta
 	new_game()
 	s.vento.roll_wind()
@@ -382,8 +384,57 @@ func avvia_ut(rosa_mia: Array, titolari: Array, rosa_opp: Array, nome_opp: Strin
 	g.routes = dd <= 1
 	g.in_match = true
 	g.recorded = false
+	if eroi != null:
+		_eroi_ut(rosa_opp, eroi)
 	s.pavimento.flow_all()
 	s.schier.start_point(int(g.next_rec))
+
+
+## PWA: utHeroMatch(ros). Superpoteri: i tuoi eroi sono le carte assegnate ai titolari (con il loro livello), al massimo HERO_N; quelli avversari arrivano con la squadra scaricata, ognuno al giocatore in campo
+## che era la sua carta o, se non e' tra i 7, al piu' debole senza eroe.
+func _eroi_ut(rosa_opp: Array, eroi: Dictionary) -> void:
+	g.hero_on = true
+	var mine: Array = []
+	var oppk: Array = []
+	var hc: Dictionary = eroi["hc"]
+	var hk: Array = eroi["hk"]
+	var titolari: Array = eroi["titolari"]
+	for i in s.sq.size():
+		var p: GiocatoreSim = s.sq[i]
+		p.hero = null
+		p.hlv = 0
+		var k: Variant = hk[i] if i < hk.size() else null
+		if k != null and hc.has(k) and int(hc[k]) > 0 and titolari.has(i) and mine.size() < Superpoteri.HERO_N and not mine.has(k):
+			p.hero = k
+			p.hlv = int(hc[k])
+			mine.append(k)
+	for p in t[1]:
+		p.hero = null
+		p.hlv = 0
+	var somma: Callable = func(p: GiocatoreSim) -> float:
+		var tot: float = 0.0
+		for k in Campo.KEYS:
+			tot += float(p.s[k])
+		return tot
+	for o in rosa_opp:
+		if not Js.vero(o.get("hero")):
+			continue
+		if oppk.size() >= Superpoteri.HERO_N or oppk.has(o["hero"]):
+			continue
+		var dest: Variant = null
+		for q in t[1]:
+			if is_same(q.ro, o) and q.hero == null:
+				dest = q
+				break
+		if dest == null:
+			var liberi: Array = t[1].filter(func(q: GiocatoreSim) -> bool: return q.hero == null)
+			liberi = Js.ordina_stabile(liberi, func(a: GiocatoreSim, b: GiocatoreSim) -> float: return somma.call(a) - somma.call(b))
+			dest = liberi[0] if not liberi.is_empty() else null
+		if dest != null:
+			dest.hero = o["hero"]
+			dest.hlv = int(o.get("hlv", 1)) if Js.vero(o.get("hlv")) else 1
+			oppk.append(o["hero"])
+	s.eroi.hero_init(mine, oppk)
 
 
 ## Prepara una partita IA contro IA come fa testMatch (14-test.js) e mette la palla in gioco. ra, rb: rose (liste di voci); o: {rec, lvl, wind, hero, len, fix}.

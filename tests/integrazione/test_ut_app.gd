@@ -40,7 +40,7 @@ func test_giro_di_ultimate_team() -> void:
 	# la scelta della modalita'
 	var mod: Control = _scena("res://app/schermate/ut_modalita.tscn")
 	await albero.process_frame
-	ok("tre modalita': Computer attiva, le due online in arrivo", _pulsanti(mod).size() >= 4 and _pulsanti(mod).any(func(t: String) -> bool: return t.begins_with("Real player") and t.contains("in arrivo")))
+	ok("tre modalita' attive: Computer, Real player e Superpoteri", _pulsanti(mod).size() >= 4 and ["Computer", "Real player", "Superpoteri"].all(func(n: String) -> bool: return _pulsanti(mod).any(func(t: String) -> bool: return t.begins_with(n) and not t.contains("in arrivo"))))
 	_premi(mod, "Computer")
 	ok("entrando si crea la squadra con il primo pacchetto in attesa", UtApp.caricata() and (UtApp.ut["packs"] as Array).size() == 1, str(UtApp.ut.get("packs")))
 	mod.queue_free()

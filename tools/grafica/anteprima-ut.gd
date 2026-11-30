@@ -27,6 +27,7 @@ func _scena(percorso: String) -> Node:
 func _initialize() -> void:
 	var dove: String = OS.get_environment("SALVA")
 	ArchivioUt.cartella = "user://anteprima_ut/"
+	Salvataggi.elimina("user://anteprima_ut_mio/ut_profilo.json")
 	for t in [ArchivioUt.TIPO_COMPUTER, ArchivioUt.TIPO_REAL, ArchivioUt.TIPO_EROI]:
 		ArchivioUt.elimina(t)
 	UtApp.chiudi()
@@ -65,7 +66,74 @@ func _initialize() -> void:
 	sc = _scena("res://app/schermate/ut_equipaggiamento.tscn")
 	await _foto("8_equipaggiamento", dove)
 	sc.queue_free()
+	# Real player e Superpoteri con un database finto (nessuna rete)
+	var db: DbFinto = DbFinto.new()
+	var ora: Dictionary = {"ms": 1794312000000}
+	var altri: Array = []
+	for i in 6:
+		var a: UtOnline = UtOnline.new()
+		a.fb.trasporto = db
+		a.fb.ora = func() -> int: return int(ora["ms"])
+		a.cartella = "user://anteprima_ut_altri%d/" % i
+		a.usa_profilo(false)
+		var u2: Dictionary = UltimateTeam.nuovo()
+		u2["rp"] = true
+		var r2: Rng = Rng.new(40 + i)
+		for pk in [0, 1, 54]:
+			for c in UltimateTeam.make_pack(u2, pk, r2):
+				u2["col"].append(c)
+		UltimateTeam.auto(u2)
+		await a.scegli_nome(["Anna", "Bruno", "Carla", "Dario", "Elena", "Fabio"][i], u2)
+		a.p["p"] = 1000 + 37 * i
+		a.p["g"] = 4 + 3 * i
+		a.p["w"] = 2 + i
+		a.p["l"] = 2 + i
+		a.p["sg"] = a.p["g"]
+		a.p["dirty"] = true
+		a.s_key = ""
+		await a.invia_in_sospeso()
+		altri.append(a)
+	var mio: UtOnline = UtOnline.new()
+	mio.fb.trasporto = db
+	mio.fb.ora = func() -> int: return int(ora["ms"])
+	mio.cartella = "user://anteprima_ut_mio/"
 	UtApp.chiudi()
+	UtApp.online = mio
+	UtApp.entra_online(false)
+	var r3: Rng = Rng.new(77)
+	while not (UtApp.ut["packs"] as Array).is_empty():
+		UltimateTeam.open_pack(UtApp.ut, r3)
+	UltimateTeam.auto(UtApp.ut)
+	UtApp.salva()
+	sc = _scena("res://app/schermate/ut_real.tscn")
+	await _foto("9_real_nome", dove)
+	(sc.find_children("*", "LineEdit", true, false)[0] as LineEdit).text = "Tu"
+	_premi(sc, "Conferma")
+	await _foto("10_real", dove)
+	sc.queue_free()
+	mio.p["p"] = 1137
+	mio.p["g"] = 12
+	mio.p["w"] = 8
+	mio.p["l"] = 4
+	mio.p["sg"] = 12
+	mio.p["dirty"] = true
+	await mio.invia_in_sospeso()
+	sc = _scena("res://app/schermate/ut_classifica.tscn")
+	await _foto("11_classifica", dove)
+	sc.queue_free()
+	UtApp.ut["hm"] = true
+	(UtApp.ut["hc"] as Dictionary)["lupo"] = 3
+	(UtApp.ut["hc"] as Dictionary)["tele"] = 1
+	(UtApp.ut["hc"] as Dictionary)["clone"] = 2
+	UtApp.ut["col"][UtApp.ut["sel"][0]]["hk"] = "lupo"
+	sc = _scena("res://app/schermate/ut_eroi.tscn")
+	await _foto("12_eroi", dove)
+	sc.queue_free()
+	UtApp.chiudi()
+	UtApp.online = UtOnline.new()
 	for t in [ArchivioUt.TIPO_COMPUTER, ArchivioUt.TIPO_REAL, ArchivioUt.TIPO_EROI]:
 		ArchivioUt.elimina(t)
+	for c in ["mio"] + range(6).map(func(i: int) -> String: return "altri%d" % i):
+		for f in [UtOnline.KEY_REAL, UtOnline.KEY_EROI, UtOnline.KEY_OBIETTIVI]:
+			Salvataggi.elimina("user://anteprima_ut_%s/%s.json" % [c, f])
 	quit()
