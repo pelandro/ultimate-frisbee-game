@@ -13,6 +13,13 @@ func _init(nome: String = "", lato: int = 22) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+## Cambia il club disegnato (una scelta che cambia senza ricostruire la schermata).
+func imposta(nome: String) -> void:
+	if nome != club:
+		club = nome
+		queue_redraw()
+
+
 func _draw() -> void:
 	var lato: float = minf(size.x, size.y)
 	IdentitaClub.disegna(Pittore.new(self), size.x / 2.0, size.y / 2.0, lato, club)

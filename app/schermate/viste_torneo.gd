@@ -81,7 +81,13 @@ static func partita(sv: StatoCarriera, col: Container, m: Array, prima: String =
 		c = TemaPixel.GOOD if m[4] == sv.team else TemaPixel.BAD
 	elif mia:
 		c = TemaPixel.ACCENT
-	nota(col, "%s%s – %s    %s" % [prima, m[0], m[1], ("%d – %d" % [int(m[2]), int(m[3])]) if giocata else da_fare], c)
+	# i due stemmi davanti alla riga, nell'ordine dei nomi: la scritta resta intera, cosi' i modelli di traduzione valgono ancora
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 4)
+	for k in 2:
+		r.add_child(StemmaClub.new(str(m[k]), 13))
+	nota(r, "%s%s – %s    %s" % [prima, m[0], m[1], ("%d – %d" % [int(m[2]), int(m[3])]) if giocata else da_fare], c)
+	col.add_child(r)
 
 
 ## PWA: usPoolHTML(p,N). Un girone del torneo a 16: la classifica (1ª ai quarti, 2ª e 3ª ai prequarti, 4ª fuori) e le partite.

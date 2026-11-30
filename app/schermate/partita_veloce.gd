@@ -23,6 +23,8 @@ var _len: int = 7
 var _s: int = 0
 var _lista_a: ItemList
 var _lista_b: ItemList
+var _stemma_a: StemmaClub        # lo stemma del club scelto, sopra la sua lista
+var _stemma_b: StemmaClub
 var _gioca: Button
 var _nota: Label
 var _scelte: Dictionary = {}     # nome del gruppo -> [pulsanti]
@@ -65,8 +67,10 @@ func _ready() -> void:
 	squadre.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	squadre.add_theme_constant_override("separation", 10)
 	colonna.add_child(squadre)
-	_lista_a = _colonna_squadre(squadre, "La tua squadra · blu", Color("#8db5ff"))
-	_lista_b = _colonna_squadre(squadre, "Avversaria · rossa", Color("#ff9a9a"))
+	_stemma_a = StemmaClub.new("", 30)
+	_stemma_b = StemmaClub.new("", 30)
+	_lista_a = _colonna_squadre(squadre, "La tua squadra · blu", Color("#8db5ff"), _stemma_a)
+	_lista_b = _colonna_squadre(squadre, "Avversaria · rossa", Color("#ff9a9a"), _stemma_b)
 	_lista_a.item_selected.connect(func(i: int) -> void: _scegli_a(_lista_a.get_item_metadata(i)))
 	_lista_b.item_selected.connect(func(i: int) -> void: _scegli_b(_lista_b.get_item_metadata(i)))
 	var scorri_opz: ScrollContainer = ScrollContainer.new()   # sugli schermi bassi le scelte scorrono
@@ -236,10 +240,17 @@ func _imposta_divisione(d: String) -> void:
 	_barra_e_liste()
 
 
-func _colonna_squadre(dove: HBoxContainer, titolo: String, colore: Color) -> ItemList:
+func _colonna_squadre(dove: HBoxContainer, titolo: String, colore: Color, stemma: StemmaClub) -> ItemList:
 	var v: VBoxContainer = VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_child(TemaPixel.etichetta(titolo, 22, colore))
+	var testa: HBoxContainer = HBoxContainer.new()
+	testa.add_theme_constant_override("separation", 6)
+	testa.add_child(stemma)
+	var nome: Label = TemaPixel.etichetta(titolo, 22, colore)
+	nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # in francese e tedesco il titolo va a capo accanto allo stemma
+	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	testa.add_child(nome)
+	v.add_child(testa)
 	var l: ItemList = ItemList.new()
 	l.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	l.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_TESTO))
@@ -299,6 +310,8 @@ func _aggiorna_scelte() -> void:
 		for i in (_scelte[k] as Array).size():
 			TemaPixel.stile_pulsante(_scelte[k][i], "acceso" if i == attivi[k] else "sec")
 			_scelte[k][i].add_theme_font_size_override("font_size", 18)
+	_stemma_a.imposta(_a)
+	_stemma_b.imposta(_b)
 	_nota.text = NOTE_DIFFICOLTA[_d]
 	_gioca.disabled = _a == _b
 	_gioca.text = "Scegli due squadre diverse" if _a == _b else "Gioca"

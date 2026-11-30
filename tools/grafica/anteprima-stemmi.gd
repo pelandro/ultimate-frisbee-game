@@ -1,5 +1,5 @@
 extends SceneTree
-## Anteprima visiva degli stemmi dei club nelle schermate: slot, scelta della squadra, schermata principale, classifica e playoff. Usa lo slot 1 di una cartella di prova.
+## Anteprima visiva degli stemmi dei club nelle schermate: slot, scelta della squadra, schermata principale, classifica, playoff, Partita veloce e Torneo. Usa lo slot 1 di una cartella di prova.
 ## Serve uno schermo (anche virtuale) con OpenGL, quindi non fa parte di `npm test`:
 ##   SALVA=cartella xvfb-run -a godot --path . --rendering-driver opengl3 --audio-driver Dummy --resolution 844x390 --script res://tools/grafica/anteprima-stemmi.gd
 
@@ -26,6 +26,17 @@ func _initialize() -> void:
 	await _foto(dove, "3_playoff", "carriera_campionato", "fin")
 	await _foto(dove, "4_squadra", "carriera_squadra")
 	await _foto(dove, "5_slot", "carriera_slot")
+	await _foto(dove, "6_veloce", "partita_veloce")
+	Torneo.crea(Rng.new(7), "Grem", 8, "lg", 0, 7)
+	Torneo.simula_la_tua(Rng.new(8))
+	var T: Node = (load("res://app/schermate/torneo.tscn") as PackedScene).instantiate()
+	root.add_child(T)
+	for i in 20:
+		await process_frame
+	if dove != "":
+		root.get_texture().get_image().save_png("%s/7_torneo.png" % dove)
+	T.queue_free()
+	Torneo.nuovo()
 	CarrieraApp.chiudi()
 	ArchivioCarriera.elimina(1)
 	quit(0)

@@ -217,6 +217,8 @@ func _partita(a: String, b: String, r: Variant, mio: String) -> Control:
 		var l: Label = TemaPixel.etichetta(n, 16, TemaPixel.ACCENT if n == mio else (TemaPixel.INK if vinto or r == null else TemaPixel.MUTE))
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.clip_text = true
+		h.add_theme_constant_override("separation", 6)
+		h.add_child(StemmaClub.new(n, 13))
 		h.add_child(l)
 		h.add_child(TemaPixel.etichetta("" if r == null else str(int(r[k])), 16, TemaPixel.INK if vinto else TemaPixel.MUTE, false))
 		v.add_child(h)
