@@ -68,6 +68,7 @@
         "tests/unita/test_dati_campionati.gd",
         "tests/parita/test_rose_leghe.gd",
         "tests/riferimenti/carriera_rose_leghe.json",
+        "tests/riferimenti/carriera_rose_usa.json",
         "dominio/campionati/",
         "tests/parita/test_rose_club.gd",
         "tests/riferimenti/rose_"

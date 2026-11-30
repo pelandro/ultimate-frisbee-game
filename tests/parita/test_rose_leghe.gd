@@ -46,3 +46,19 @@ func test_rose_leghe_europee() -> void:
 		elif male.size() < 4:
 			male.append("%s (%s, stagione %d): %s" % [c["club"], c["seme"], int(c["stagione"]), d])
 	ok("rose dei club europei identiche alla PWA: %d su %d (%d giocatori)" % [club_ok, (ref["casi"] as Array).size(), giocatori], club_ok == (ref["casi"] as Array).size(), "; ".join(male))
+
+
+func test_rose_usa() -> void:
+	var ref: Dictionary = Riferimenti.carica("carriera_rose_usa")
+	var club_ok: int = 0
+	var giocatori: int = 0
+	var male: Array[String] = []
+	for c in ref["casi"]:
+		var rosa: Array = RoseUsa.us_roster(c["club"], c["seme"], c["opt"], int(c["stagione"]))
+		giocatori += (c["rosa"] as Array).size()
+		var d: String = prima_differenza(rosa, c["rosa"])
+		if d.is_empty():
+			club_ok += 1
+		elif male.size() < 4:
+			male.append("%s (%s, stagione %d): %s" % [c["club"], c["seme"], int(c["stagione"]), d])
+	ok("rose dei club USA maschili identiche alla PWA: %d su %d (%d giocatori)" % [club_ok, (ref["casi"] as Array).size(), giocatori], club_ok == (ref["casi"] as Array).size(), "; ".join(male))

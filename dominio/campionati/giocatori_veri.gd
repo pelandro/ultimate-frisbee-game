@@ -50,6 +50,13 @@ static func us_out(sur: String, nm: String) -> bool:
 	return _out.has(name_key(nm + " " + sur))
 
 
+## usOut con la chiave del nome gia' calcolata (US_OUT.has(k)).
+static func us_out_chiave(k: String) -> bool:
+	if _out.is_empty():
+		_out = _chiavi(Dati.usa()["out"])
+	return _out.has(k)
+
+
 ## PWA: usRepFloor(k). Livello minimo dalla reputazione su piu' anni.
 static func us_rep_floor(k: String) -> int:
 	if _rep.is_empty():
