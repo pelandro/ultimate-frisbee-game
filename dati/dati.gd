@@ -40,6 +40,11 @@ static func leghe() -> Dictionary:
 	return tabella("leghe")
 
 
+## La revisione Overall 2026 delle rose (foglio, modifiche volute, scarti di club, ritocchi dai tornei, eta' verificate e stimate): serve alle rose dei club USA ed europei.
+static func ovr() -> Dictionary:
+	return tabella("ovr")
+
+
 ## EUCF: i club di fuori campionato, i posti per paese, i premi.
 static func europa() -> Dictionary:
 	return tabella("europa")

@@ -14,13 +14,13 @@ func _manifesto() -> Dictionary:
 
 func test_conteggi_come_nel_manifesto() -> void:
 	var m: Dictionary = _manifesto()["tabelle"]
-	for nome in ["usa", "leghe", "europa", "stelle"]:
+	for nome in ["usa", "leghe", "europa", "stelle", "ovr"]:
 		var t: Dictionary = Dati.tabella(nome)
 		var voci: Dictionary = m[nome]["voci"]
 		var male: Array[String] = []
 		for k in voci:
 			var v: Variant = t[k]
-			var n: int = (v as Array).size() if v is Array else (v as Dictionary).size()
+			var n: int = (v as Array).size() if v is Array else ((v as Dictionary).size() if v is Dictionary else 0)   # un numero solo: l'esportatore ne conta 0
 			if n != int(voci[k]):
 				male.append("%s: %d invece di %d" % [k, n, int(voci[k])])
 		ok("«%s»: tutte le voci hanno gli elementi attesi" % nome, male.is_empty(), "; ".join(male))

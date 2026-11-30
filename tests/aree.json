@@ -64,6 +64,7 @@
         "dati/json/leghe.json",
         "dati/json/europa.json",
         "dati/json/stelle.json",
+        "dati/json/ovr.json",
         "tests/unita/test_dati_campionati.gd",
         "dominio/campionati/",
         "tests/parita/test_rose_club.gd",

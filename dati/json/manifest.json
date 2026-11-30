@@ -113,6 +113,23 @@
     "de_age": 85
    }
   },
+  "ovr": {
+   "voci": {
+    "dati": 37,
+    "out": 9,
+    "force": 2,
+    "add": 1,
+    "dual_us": 4,
+    "cap_est": 0,
+    "shift": 8,
+    "pow": 37,
+    "part": 11,
+    "other": 0,
+    "adj": 23,
+    "eta_int": 98,
+    "eta_est": 131
+   }
+  },
   "europa": {
    "voci": {
     "clubs": 6,
