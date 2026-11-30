@@ -121,6 +121,55 @@ func _imprevisto(sv: StatoCarriera) -> void:
 		col.add_child(b)
 
 
+## PWA: endSeasonHTML(o) (50-schermate/25-fine-stagione.js). Com'e' andata la stagione: il titolo, poi le pastiglie (classifica, qualificazione, premio, sponsor, saldo, MVP) e i premi con la squadra ideale dietro un pulsante.
+func _scheda_fine_stagione(col: VBoxContainer, sv: StatoCarriera, nx: Dictionary, europa: bool) -> void:
+	var hx: Variant = (sv.d.get("hist", []) as Array)[0] if not (sv.d.get("hist", []) as Array).is_empty() else null
+	col.add_child(TemaPixel.etichetta("Stagione %d conclusa · %s" % [sv.season, Campionato.SERIES_NAME.get(sv.sr, "")], 16, TemaPixel.MUTE))
+	var titolo: Label = TemaPixel.etichetta(str(nx.get("short", "")).replace(" Per la prossima stagione si sblocca il Campionato europeo.", ""), 22, TemaPixel.ACCENT if Js.vero(nx.get("tit")) else TemaPixel.INK)
+	titolo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(titolo)
+	var pillole: Array = []
+	if Js.vero(nx.get("rank")):
+		pillole.append(["Classifica", "%d°" % int(nx["rank"]), TemaPixel.INK])
+	if Js.vero(nx.get("qual")):
+		pillole.append(["Qualificazione", "EUCF", TemaPixel.GOOD])
+	if nx.get("prize") != null:
+		pillole.append(["Premio", "+%d crediti" % int(nx["prize"]), TemaPixel.INK])
+		if sv.d.get("obj") is Dictionary:
+			pillole.append(["Sponsor", ("+%d crediti" % int(nx.get("objPay", sv.d["obj"]["reward"]))) if Js.vero(nx.get("objOk")) else "nessun bonus", TemaPixel.GOOD if Js.vero(nx.get("objOk")) else TemaPixel.BAD])
+	pillole.append(["Saldo attuale", "%d crediti" % int(Js.arrotonda(float(sv.cash))), TemaPixel.INK])
+	if hx is Dictionary and Js.vero(hx.get("mvp")):
+		pillole.append(["MVP", "%s (%s)" % [hx["mvp"], hx.get("mvpS", "")], TemaPixel.INK])
+	for x in pillole:
+		var r: HBoxContainer = HBoxContainer.new()
+		var k: Label = TemaPixel.etichetta(str(x[0]), 15, TemaPixel.MUTE)
+		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(k)
+		r.add_child(TemaPixel.etichetta(str(x[1]), 16, x[2]))
+		col.add_child(r)
+	if hx is Dictionary and not (hx.get("aw", []) as Array).is_empty():
+		var premi: Button = TemaPixel.pulsante("Premi e squadra ideale", "sec")
+		premi.pressed.connect(func() -> void:
+			var f: VBoxContainer = finestra("Premi della stagione · %s" % Campionato.SERIES_NAME.get(sv.sr, ""), "", 640.0)
+			for a in hx["aw"]:
+				f.add_child(BachecaCarriera.riga_premio(a))
+			var b7: Array = hx.get("best7", [])
+			if not b7.is_empty():
+				var t: Label = TemaPixel.etichetta("Squadra ideale: " + ", ".join(b7.map(func(q: Dictionary) -> String: return "%s (%s)" % [q["name"], q["pos"]])), 15, TemaPixel.INK)
+				t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				f.add_child(t)
+			var ok: Button = TemaPixel.pulsante("Chiudi", "go")
+			ok.pressed.connect(chiudi_finestra)
+			f.add_child(ok))
+		col.add_child(premi)
+	if not europa:
+		var n: Label = TemaPixel.etichetta("Tutti invecchiano di un anno. La rosa torna in piena forma; le giornate senza partita diventano allenamenti e in Posta trovi i maggiori progressi dell’estate.", 14, TemaPixel.MUTE)
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(n)
+	else:
+		col.add_child(TemaPixel.etichetta("Concludi l’EUCF per iniziare il prossimo campionato.", 14, TemaPixel.MUTE))
+
+
 func _colonna_partita(sv: StatoCarriera) -> Control:
 	var col: VBoxContainer = VBoxContainer.new()
 	col.custom_minimum_size = Vector2(330, 0)
@@ -129,8 +178,12 @@ func _colonna_partita(sv: StatoCarriera) -> Control:
 	if m == null:
 		var europa: bool = Eucf.eu_before_new_season(sv)   # campionato chiuso e qualificati: si gioca l'EUCF prima della stagione nuova
 		var a_camp: bool = sv.event == "eu" and not bool(sv.d.get("done", false))
-		col.add_child(TemaPixel.etichetta("Qualificati per l'EUCF" if europa else ("Coppa conclusa" if a_camp else "Stagione conclusa"), 24, TemaPixel.ACCENT))
-		var avanti: Button = TemaPixel.pulsante("Gioca l'EUCF" if europa else ("Torna al campionato" if a_camp else "Nuova stagione"), "go")
+		var nx: Variant = sv.d.get("next")
+		if nx is Dictionary and not a_camp:
+			_scheda_fine_stagione(col, sv, nx, europa)
+		else:
+			col.add_child(TemaPixel.etichetta("Qualificati per l'EUCF" if europa else ("Coppa conclusa" if a_camp else "Stagione conclusa"), 24, TemaPixel.ACCENT))
+		var avanti: Button = TemaPixel.pulsante("Gioca l'EUCF" if europa else ("Torna al campionato" if a_camp else "Inizia la nuova stagione"), "go")
 		avanti.pressed.connect(func() -> void:
 			if europa:
 				Eucf.open_season_europe(sv, CarrieraApp.ctx)

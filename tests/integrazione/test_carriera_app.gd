@@ -130,16 +130,22 @@ func test_rosa_e_decisioni() -> void:
 	sv.d["cash"] = 5000
 	var club: Control = _scena("res://app/schermate/carriera_club.tscn")
 	await albero.process_frame
-	ok("il club mostra le strutture e lo staff", _pulsanti(club).filter(func(t: String) -> bool: return t.begins_with("Migliora")).size() == 3 and _pulsanti(club).filter(func(t: String) -> bool: return t == "Assumi" or t == "Cambia").size() == 3, "; ".join(_pulsanti(club)))
+	ok("il club ha le quattro schede", ["Società", "Strutture", "Staff", "Bacheca"].all(func(n: String) -> bool: return _pulsanti(club).has(n)), "; ".join(_pulsanti(club)))
+	_premi(club, "Staff")
+	await albero.process_frame
+	ok("la scheda Staff mostra i tre ruoli con «Assumi» o «Cambia»", _pulsanti(club).filter(func(t: String) -> bool: return t == "Assumi" or t == "Cambia").size() == 3, "; ".join(_pulsanti(club)))
+	_premi(club, "Strutture")
+	await albero.process_frame
+	ok("la scheda Strutture mostra le tre strutture da migliorare", _pulsanti(club).filter(func(t: String) -> bool: return t.begins_with("Migliora")).size() == 3, "; ".join(_pulsanti(club)))
 	var cassa1: int = sv.cash
 	var costo: int = Economia.fac_cost(sv, "camp")
-	club.call("_mostra")
 	for b in club.find_children("*", "Button", true, false):
 		if (b as Button).text.begins_with("Migliora") and not (b as Button).disabled:
 			(b as Button).pressed.emit()
 			break
 	await albero.process_frame
 	ok("migliorare una struttura costa crediti e alza il livello", sv.cash < cassa1 and (sv.fac_lv("camp") + sv.fac_lv("viv") + sv.fac_lv("stad")) == 1 and costo > 0)
+	SchermataCarrieraClub.scheda = "man"
 	club.queue_free()
 	await albero.process_frame
 	# il mercato: giocatori veri, tabelle per categoria e un acquisto con conferma
