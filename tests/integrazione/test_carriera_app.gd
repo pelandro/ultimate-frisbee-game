@@ -95,6 +95,12 @@ func test_giro_della_carriera() -> void:
 	var t: Array[String] = _testi(casa)
 	ok("la schermata principale mostra la squadra e la prossima partita", t.any(func(x: String) -> bool: return x.begins_with("Giornata 1 di")) and t.any(func(x: String) -> bool: return x.begins_with("contro ")), "; ".join(t.slice(0, 6)))
 	ok("c'e' il pulsante Gioca", _pulsanti(casa).has("Gioca"))
+	var linea: Node = casa.find_child("linea", true, false)
+	ok("la linea delle giornate ha l'ultima partita, quella di adesso e la prossima", linea != null and linea.get_child_count() == 3 and _testi(linea)[2].begins_with("G1 di "), str(_testi(linea) if linea != null else []))
+	_premi(casa, "Questa settimana")
+	await albero.process_frame
+	var righe: Array = Cruscotto.da_fare(CarrieraApp.sv).map(func(x: Array) -> String: return x[1])
+	ok("«Questa settimana» elenca cio' che serve e le notizie", not righe.is_empty() and righe.all(func(x: String) -> bool: return _pulsanti(casa).has(x)) and _pulsanti(casa).has("Notizie e archivio degli avvisi"), "; ".join(_pulsanti(casa)))
 	casa.queue_free()
 	await albero.process_frame
 	# una partita fino alla fine

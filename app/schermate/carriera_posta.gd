@@ -3,6 +3,8 @@ extends GuscioSchermata
 ## La Posta e le notizie della carriera (PWA: «alerts», 05-avvisi-opzioni-guida-pausa.js): quello che chiede una decisione (rinuncia al ritiro, offerte di altri club, giocatori scontenti) e gli avvisi
 ## della squadra, raggruppati per giornata, comprese le offerte di lavoro e gli scambi con le altre leghe. Provvisoria (tappa M6).
 
+static var apri_su: String = ""   # la scheda da mostrare al prossimo arrivo ("notizie"): vale una volta sola
+
 var _scheda: String = "posta"
 
 
@@ -11,6 +13,9 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
 	costruisci("Posta", "res://app/schermate/carriera_home.tscn")
+	if apri_su != "":
+		_scheda = apri_su
+		apri_su = ""
 	_mostra()
 
 

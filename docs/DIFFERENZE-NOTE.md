@@ -46,7 +46,7 @@ Qui si annotano i punti in cui Godot **non** fa esattamente come la PWA, con il 
 
 I testi sono quelli della PWA, esportati senza ritocchi (parita'). Alcuni descrivono cose che nell'app non ci sono o non ancora: «Aggiungi a schermata Home», tastiera e controller, scelta della lingua, dimensione dei pulsanti, colonna della carriera, Riconoscimenti. Il corsivo e il grassetto diventano colori (il font a pixel non li ha) e la moneta diventa la parola «monete». Nei Primi passi, al passo «Le serie», mancano le tre figure (le scie delle serie non sono ancora disegnate). Decisione da prendere con il proprietario: quando riscrivere le voci che riguardano solo il web.
 
-Fumetti della carriera: il testo della schermata principale cita «Inizia partita» (nell'app il pulsante provvisorio è «Gioca») e «Questa settimana» (non ancora portata, come la linea delle giornate). Si allineano con le schermate definitive.
+Fumetti della carriera: il testo della schermata principale cita «Inizia partita» (nell'app il pulsante provvisorio è «Gioca»). Si allinea con la schermata definitiva.
 
 ## Mescolamenti con comparatore casuale (`sort(()=>Math.random()-0.5)`)
 

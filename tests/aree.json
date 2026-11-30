@@ -128,6 +128,8 @@
       "percorsi": [
         "dominio/carriera/",
         "tests/parita/test_carriere_lunghe.gd",
+        "tests/parita/test_cruscotto.gd",
+        "tests/riferimenti/cruscotto.json",
         "tests/riferimenti/carriere_lunghe.json",
         "tests/parita/test_calendario.gd",
         "tests/riferimenti/carriera_",

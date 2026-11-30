@@ -27,6 +27,16 @@ func _mostra() -> void:
 	consigliami.add_theme_font_size_override("font_size", 15)
 	consigliami.pressed.connect(consiglio)
 	testata.add_child(consigliami)
+	var da_fare: Array = Cruscotto.da_fare(sv)
+	var settimana: Button = TemaPixel.pulsante("Questa settimana · %d" % da_fare.size() if not da_fare.is_empty() else "Questa settimana", "sec")
+	settimana.name = "settimana"
+	settimana.add_theme_font_size_override("font_size", 15)
+	if da_fare.any(func(x: Array) -> bool: return x[0] == "bad"):
+		settimana.add_theme_color_override("font_color", TemaPixel.BAD)
+	elif da_fare.any(func(x: Array) -> bool: return x[0] == "warn"):
+		settimana.add_theme_color_override("font_color", TemaPixel.ACCENT)
+	settimana.pressed.connect(_settimana.bind(sv))
+	testata.add_child(settimana)
 	if sv.d.get("coach") is Dictionary:   # PWA: il volto dell'allenatore in alto a destra: si tocca per cambiare nome o volto (hCoach)
 		var coach: Button = TemaPixel.pulsante(Allenatore.titolo(sv), "sec")
 		coach.add_theme_font_size_override("font_size", 15)
@@ -60,6 +70,35 @@ func _navigazione() -> Control:
 		r.add_child(b)
 		TemaPixel.stringi_se_tradotto(b)
 	return r
+
+
+## PWA: renderTodo. «Questa settimana»: cio' che serve adesso, ogni riga porta alla schermata giusta; in fondo notizie e archivio degli avvisi.
+func _settimana(sv: StatoCarriera) -> void:
+	var righe: Array = Cruscotto.da_fare(sv)
+	var col: VBoxContainer = finestra("Questa settimana", "" if not righe.is_empty() else ("Tutto in ordine: puoi giocare." if GiroStagione.next_match(sv) != null else "Niente da sistemare per ora."), 560.0)
+	righe.append(["ok", "Notizie e archivio degli avvisi", "news"])
+	for x in righe:
+		var b: Button = TemaPixel.pulsante(str(x[1]), "sec")
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.add_theme_font_size_override("font_size", 17)
+		b.add_theme_color_override("font_color", {"bad": TemaPixel.BAD, "warn": TemaPixel.ACCENT, "ok": TemaPixel.INK}[x[0]])
+		b.pressed.connect(_vai.bind(sv, str(x[2])))
+		col.add_child(b)
+	var chiudi: Button = TemaPixel.pulsante("Chiudi", "go")
+	chiudi.pressed.connect(chiudi_finestra)
+	col.add_child(chiudi)
+
+
+func _vai(sv: StatoCarriera, dove: String) -> void:
+	chiudi_finestra()
+	if dove == "sponsor":
+		_sponsor(sv, sv.d["sp"])
+		return
+	if dove == "news":
+		SchermataCarrieraPosta.apri_su = "notizie"
+	var scena: String = {"club": "club", "roster": "rosa", "train": "allenamento", "market": "mercato", "alerts": "posta", "news": "posta"}[dove]
+	get_tree().change_scene_to_file("res://app/schermate/carriera_%s.tscn" % scena)
 
 
 ## Quello che aspetta una risposta prima di andare avanti: l'esonero, la scelta dello sponsor (a inizio stagione) o un imprevisto (PWA: renderHome, openEvt, openFired).
@@ -202,8 +241,9 @@ func _scheda_fine_stagione(col: VBoxContainer, sv: StatoCarriera, nx: Dictionary
 func _colonna_partita(sv: StatoCarriera) -> Control:
 	var col: VBoxContainer = VBoxContainer.new()
 	col.custom_minimum_size = Vector2(330, 0)
-	col.add_theme_constant_override("separation", 8)
+	col.add_theme_constant_override("separation", 4)   # con la linea delle giornate deve starci anche sugli schermi bassi
 	var m: Variant = GiroStagione.next_match(sv)
+	col.add_child(LineaGiornate.crea(Cruscotto.linea(sv, CarrieraApp.ctx)))
 	if m == null:
 		var europa: bool = Eucf.eu_before_new_season(sv)   # campionato chiuso e qualificati: si gioca l'EUCF prima della stagione nuova
 		var a_camp: bool = sv.event == "eu" and not bool(sv.d.get("done", false))

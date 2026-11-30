@@ -1,5 +1,4 @@
 {
- "_nota": "Scritte che esistono solo nell'app (le altre vengono dai dizionari della PWA, dati/json/lingua_*.json). Ordine delle traduzioni: en, fr, de. Si corregge a mano.",
  "testi": {
   "Per migliorare il gioco, invia in forma anonima quante partite si giocano e con quali impostazioni (per esempio la difesa). Non contiene nome, account o altri dati personali. Puoi spegnerlo quando vuoi da Impostazioni.": ["To improve the game, it sends anonymous figures on how many matches are played and with which settings (for example defence). No name, account or other personal data. You can switch it off any time in Settings.", "Pour améliorer le jeu, il envoie de façon anonyme le nombre de matchs joués et les réglages utilisés (par exemple la défense). Aucun nom, compte ni autre donnée personnelle. Tu peux le désactiver quand tu veux dans les Réglages.", "Um das Spiel zu verbessern, wird anonym gesendet, wie viele Spiele gespielt werden und mit welchen Einstellungen (zum Beispiel Verteidigung). Kein Name, Konto oder andere persönliche Daten. Du kannst es jederzeit in den Einstellungen ausschalten."],
   "Versione": ["Version", "Version", "Version"],
@@ -131,7 +130,10 @@
   "Prova costo del motore": ["Engine cost test", "Test du coût du moteur", "Motor-Leistungstest"],
   "Partita di prova (rose generate)": ["Test match (generated rosters)", "Match d'essai (effectifs générés)", "Testspiel (erzeugte Kader)"],
   "Misura partita (motore e grafica)": ["Match benchmark (engine and graphics)", "Mesure du match (moteur et graphismes)", "Spielmessung (Motor und Grafik)"],
-  "Misura partita (stadio grande)": ["Match benchmark (big stadium)", "Mesure du match (grand stade)", "Spielmessung (großes Stadion)"]
+  "Misura partita (stadio grande)": ["Match benchmark (big stadium)", "Mesure du match (grand stade)", "Spielmessung (großes Stadion)"],
+  "se avanzate": ["if you advance", "si vous passez", "bei Weiterkommen"],
+  "se vincete": ["if you win", "en cas de victoire", "bei Sieg"],
+  "torneo": ["tournament", "tournoi", "Turnier"]
  },
  "modelli": [
   ["Ultimate Team · {0}", "Ultimate Team · {0}", "Ultimate Team · {0}", "Ultimate Team · {0}"],
@@ -246,6 +248,7 @@
   ["· infortunato ({#0})", "· injured ({0})", "· blessé ({0})", "· verletzt ({0})"],
   ["{0} ({#1} {2} di stop)", "{0} (out for {1} {2})", "{0} (absent {1} {2})", "{0} ({1} {2} Pause)"],
   ["doppione: +{#0} gettoni", "duplicate: +{0} tokens", "doublon : +{0} jetons", "doppelt: +{0} Jetons"],
-  ["Lezioni superate: {#0}", "Lessons passed: {0}", "Leçons réussies : {0}", "Lektionen bestanden: {0}"]
+  ["Lezioni superate: {#0}", "Lessons passed: {0}", "Leçons réussies : {0}", "Lektionen bestanden: {0}"],
+  ["{#0} giocatori scarichi: un recupero li rimette in forma", "{0} tired players: a recovery session gets them back in shape", "{0} joueurs fatigués : une récupération les remet en forme", "{0} müde Spieler: Eine Erholungseinheit bringt sie wieder in Form"]
  ]
 }
