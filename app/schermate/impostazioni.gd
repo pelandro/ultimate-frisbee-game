@@ -56,6 +56,8 @@ func _ready() -> void:
 		bs.append(b)
 	col.add_child(r)
 	_colora_difesa(bs)
+	col.add_child(TemaPixel.etichetta("Privacy", 22, TemaPixel.MUTE))
+	_interruttore(col, "statistiche", "Statistiche anonime", "Invia in forma anonima quante partite si giocano e con quali impostazioni: nessun nome, account o dato personale.")
 	var nota: Label = TemaPixel.etichetta("Le altre impostazioni (comandi, dimensione dei pulsanti, lingua, suggerimenti) arrivano con la tappa M6.", 16, TemaPixel.MUTE)
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(nota)
@@ -81,7 +83,10 @@ func _interruttore(dove: VBoxContainer, chiave: String, titolo: String, spiegazi
 		b.text = "Acceso" if on else "Spento"
 		TemaPixel.stile_pulsante(b, "acceso" if on else "sec")
 	b.pressed.connect(func() -> void:
-		_imp.imposta(chiave, not bool(_imp.ottieni(chiave)))
+		if chiave == "statistiche":
+			StatisticheAnonime.istanza.imposta(not bool(_imp.ottieni(chiave)))   # spegnendo si cancella anche quello che non e' ancora partito
+		else:
+			_imp.imposta(chiave, not bool(_imp.ottieni(chiave)))
 		aggiorna.call())
 	aggiorna.call()
 	r.add_child(b)

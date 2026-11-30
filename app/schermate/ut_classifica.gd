@@ -18,6 +18,10 @@ func _ready() -> void:
 	var agg: Button = TemaPixel.pulsante("Aggiorna", "sec")
 	agg.pressed.connect(_carica)
 	_testata.add_child(agg)
+	if UtAmministrazione.new(UtApp.online).visibile():   # PWA: uoAdminCheck
+		var adm: Button = TemaPixel.pulsante("Amministratore", "sec")
+		adm.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/ut_admin.tscn"))
+		_testata.add_child(adm)
 	_schede = HBoxContainer.new()
 	_schede.add_theme_constant_override("separation", 6)
 	corpo.add_child(_schede)

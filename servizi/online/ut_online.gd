@@ -558,6 +558,28 @@ func scegli_nome(nome: String, ut: Dictionary) -> Dictionary:
 	return await sincronizza(ut)
 
 
+# ---------------------------------------------------------------- per l'amministratore (UtAmministrazione)
+
+## Una scrittura nella coda delle scritture.
+func scrivi_db(metodo: String, percorso: String, corpo: Variant) -> Dictionary:
+	return await _scrivi(func() -> Dictionary: return await _db(metodo, percorso, corpo))
+
+
+## Una lettura (pubblica).
+func leggi_db(percorso: String, q: String = "") -> Dictionary:
+	return await _db("GET", percorso, null, q)
+
+
+## Riallinea la stagione dopo che l'amministratore ne ha aperta una (PWA: uoSeasonSync(UOP) dopo uoSeasonMeta(true)).
+func riallinea_dopo_chiusura() -> void:
+	if p.is_empty():
+		return
+	var profilo: Dictionary = p
+	await _scrivi(func() -> Variant:
+		await _stagione_sync(profilo)
+		return null)
+
+
 # ---------------------------------------------------------------- classifica
 
 ## La classifica online (PWA: renderUtBoard). Sfide online: la classifica del mese (o di quello scorso, finale) da `ut/seasons`: prima chi ha almeno UTO_SEASON_G partite, poi gli altri senza posizione.

@@ -13,6 +13,8 @@ const PREDEFINITE: Dictionary = {
 	"stacchi": true,      # «Salti, tuffi e replay»: le scene laterali
 	"meteo": true,        # vento, pioggia e neve
 	"difesa": 0,          # 0 automatica, 1 manuale, 2 saltata
+	"statistiche": true,  # statistiche anonime d'uso (PWA: ultimate-stat-off al contrario)
+	"stat_avviso": false, # l'avviso delle statistiche anonime e' gia' stato mostrato
 }
 
 signal cambiata(nome: String)

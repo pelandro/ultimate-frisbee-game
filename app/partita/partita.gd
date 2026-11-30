@@ -115,6 +115,9 @@ func _crea_partita() -> void:
 	else:
 		sim.prep.prepara_test(GenerazioneRose.make_roster(64, "prova-A"), GenerazioneRose.make_roster(62, "prova-B"), {"rec": 0, "lvl": 1})
 		g.auto = misura   # nella misura C3 gioca l'IA anche per te: nessun tocco serve
+	if not misura:   # statistiche anonime: una partita giocata in questa modalita' (PWA: HOOKS.newMatch -> uosCount)
+		var modo_stat: String = "allenam" if alle != null else ("torneo" if torneo else ("poteri" if (ut and Js.vero(UtApp.ut.get("hm"))) else ("sfide" if online else ("utteam" if ut else ("carriera" if carriera else "veloce")))))
+		StatisticheAnonime.istanza.conta(modo_stat, false, int(g.opt.get("def", 0)), imp == null or bool(imp.ottieni("stacchi")))
 	g.opt["cine"] = not misura and (imp == null or bool(imp.ottieni("stacchi")))   # «Salti, tuffi e replay»: acceso di serie come nella PWA; nella misura C3 resta spento (nessuno tocca la barra: le misure restano confrontabili)
 	g.tick = 0.0
 	if (veloce.is_empty() and alle == null and not torneo and not carriera) or misura:   # la partita veloce e l'allenamento hanno gia' fatto partire il punto

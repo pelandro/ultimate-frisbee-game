@@ -156,6 +156,7 @@ func _turni(ut: Dictionary) -> void:
 
 ## PWA: simUTMatch + showSim. La partita si gioca da sola con la forza di oggi; poi il risultato.
 func _simula() -> void:
+	StatisticheAnonime.istanza.conta("utteam", true)
 	var r: Dictionary = UltimateTeam.sim_match(UtApp.ut, UtApp.rng())
 	if r.is_empty():
 		return

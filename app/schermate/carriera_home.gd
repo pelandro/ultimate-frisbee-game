@@ -167,6 +167,7 @@ func _colonna_partita(sv: StatoCarriera) -> Control:
 
 ## PWA: simCareerMatch + showSim. La partita si gioca da sola con la potenza di oggi; poi il risultato e i conti.
 func _simula(sv: StatoCarriera) -> void:
+	StatisticheAnonime.istanza.conta("carriera", true)
 	var r: Dictionary = PartitaCarriera.simula(sv, CarrieraApp.ctx)
 	if r.is_empty():
 		return

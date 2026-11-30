@@ -57,10 +57,48 @@ func _ready() -> void:
 	if a.has("--partita"):
 		_apri_partita.call_deferred()
 		return
+	ReteApp.collega()
 	_costruisci()
+	StatisticheAnonime.istanza.apertura()
+	if StatisticheAnonime.istanza.avviso_da_mostrare():
+		_avviso_statistiche()
 	var audio: Node = get_node_or_null("/root/Audio")
 	if audio != null:
 		audio.sincronizza("home")
+
+
+## L'avviso della prima volta sulle statistiche anonime (PWA: uosStart): «Va bene» o «Non inviare». Si spengono anche da Impostazioni.
+func _avviso_statistiche() -> void:
+	var velo: ColorRect = ColorRect.new()
+	velo.color = Color(0, 0, 0, 0.6)
+	velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(velo)
+	var c: CenterContainer = CenterContainer.new()
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	velo.add_child(c)
+	var pan: PanelContainer = TemaPixel.pannello()
+	pan.custom_minimum_size = Vector2(520, 0)
+	c.add_child(pan)
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	pan.add_child(v)
+	v.add_child(TemaPixel.etichetta("Statistiche anonime", 26, TemaPixel.ACCENT))
+	var t: Label = TemaPixel.etichetta("Per migliorare il gioco, invia in forma anonima quante partite si giocano e con quali impostazioni (per esempio la difesa). Non contiene nome, account o altri dati personali. Puoi spegnerlo quando vuoi da Impostazioni.", 17, TemaPixel.INK)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(t)
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 8)
+	var no: Button = TemaPixel.pulsante("Non inviare", "sec")
+	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	no.pressed.connect(func() -> void:
+		StatisticheAnonime.istanza.imposta(false)
+		velo.queue_free())
+	r.add_child(no)
+	var si: Button = TemaPixel.pulsante("Va bene", "go")
+	si.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	si.pressed.connect(func() -> void: velo.queue_free())
+	r.add_child(si)
+	v.add_child(r)
 
 
 func _costruisci() -> void:

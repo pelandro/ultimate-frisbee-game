@@ -35,7 +35,7 @@ func richiedi(metodo: String, url: String, _intestazioni: PackedStringArray, cor
 	for kv in q.split("&", false):
 		var i: int = kv.find("=")
 		par[kv.substr(0, i)] = kv.substr(i + 1).uri_decode() if i >= 0 else ""
-	if metodo != "GET" and not par.has("auth"):
+	if metodo != "GET" and not par.has("auth") and not percorso.begins_with("ut/stats"):   # solo i contatori anonimi si scrivono senza accesso
 		return {"rete": true, "status": 401, "testo": "{\"error\":\"Auth token is required\"}"}
 	var dati: Variant = JSON.parse_string(corpo) if corpo != "" else null
 	match metodo:
@@ -79,20 +79,33 @@ func _scrivi(percorso: String, valore: Variant) -> void:
 
 func _leggi(percorso: String, par: Dictionary) -> Variant:
 	var n: Variant = _nodo(percorso)
+	if par.get("shallow") == "true" and n is Dictionary:
+		var sh: Dictionary = {}
+		for k in n:
+			sh[k] = true
+		return sh
 	if not par.has("orderBy") or not (n is Dictionary):
 		return n
 	var campo: String = str(par["orderBy"]).trim_prefix("\"").trim_suffix("\"")
+	var per_chiave: bool = campo == "$key"
 	var chiavi: Array = []
 	for k in n:
-		var f: Variant = n[k].get(campo) if n[k] is Dictionary else null
+		var f: Variant = k if per_chiave else (n[k].get(campo) if n[k] is Dictionary else null)
 		if f == null:
 			continue
-		if par.has("startAt") and float(f) < float(par["startAt"]):
-			continue
-		if par.has("endAt") and float(f) > float(par["endAt"]):
-			continue
+		if per_chiave:
+			var da: String = str(par.get("startAt", "")).trim_prefix("\"").trim_suffix("\"")
+			if da != "" and String(f) < da:
+				continue
+		else:
+			if par.has("startAt") and float(f) < float(par["startAt"]):
+				continue
+			if par.has("endAt") and float(f) > float(par["endAt"]):
+				continue
 		chiavi.append(k)
 	chiavi = Js.ordina_stabile(chiavi, func(a: String, b: String) -> float:
+		if per_chiave:
+			return -1.0 if a < b else (1.0 if a > b else 0.0)
 		var d: float = float(n[a][campo]) - float(n[b][campo])
 		return d if d != 0.0 else (-1.0 if a < b else 1.0))
 	if par.has("limitToFirst"):

@@ -79,11 +79,11 @@ func dimentica_accesso() -> void:
 
 
 ## PWA: uoDb(method,path,body,q). Il database: GET senza accesso, le altre richieste con il token del profilo (`rt`). `q` e' la parte dopo il «?» gia' codificata (orderBy, startAt...).
-## `rt_nuovo` nell'esito: il token di rinnovo e' cambiato, da salvare nel profilo.
-func chiama(metodo: String, percorso: String, corpo: Variant = null, q: String = "", rt: String = "") -> Dictionary:
+## `rt_nuovo` nell'esito: il token di rinnovo e' cambiato, da salvare nel profilo. `anonimo`: una scrittura senza accesso (solo le statistiche anonime: le regole le permettono con un tetto per scrittura).
+func chiama(metodo: String, percorso: String, corpo: Variant = null, q: String = "", rt: String = "", anonimo: bool = false) -> Dictionary:
 	var rt_nuovo: String = ""
 	var auth: String = ""
-	if metodo != "GET":
+	if metodo != "GET" and not anonimo:
 		var t: Dictionary = await token(rt)
 		if not t["ok"]:
 			return t

@@ -169,6 +169,7 @@ func _tabellone() -> void:
 		r.add_child(gioca)
 		var sim: Button = TemaPixel.pulsante("Simula", "sec")
 		sim.pressed.connect(func() -> void:
+			StatisticheAnonime.istanza.conta("torneo", true)
 			var x: Dictionary = Torneo.simula_la_tua(Rng.new(int(Time.get_unix_time_from_system()) & 0x7FFFFFFF))
 			Torneo.messaggio = "%s %d – %d %s. %s" % [T["team"], x["su"], x["so"], x["contro"], x["messaggio"]]
 			_mostra())
