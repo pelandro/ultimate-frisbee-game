@@ -67,6 +67,8 @@
         "dati/json/ovr.json",
         "tests/unita/test_dati_campionati.gd",
         "tests/parita/test_rose_leghe.gd",
+        "tests/parita/test_torneo16.gd",
+        "tests/riferimenti/carriera_torneo16.json",
         "tests/riferimenti/carriera_rose_leghe.json",
         "tests/riferimenti/carriera_rose_usa.json",
         "tests/riferimenti/carriera_rose_donne.json",

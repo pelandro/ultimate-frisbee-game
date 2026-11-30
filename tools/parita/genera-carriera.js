@@ -826,6 +826,24 @@ const CASI={
     }
     return {casi:out};
   })()`),
+  // torneo a 16 squadre (34-torneo16/01-torneo16.js): sorteggio, gironi, prequarti, quarti, semifinali e finale, con e senza finale per il 3° posto, con la tua partita giocata o simulata
+  torneo16:async pwa=>pwa.ev(`(()=>{
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
+    for(let s=1;s<=8;s++){
+      const R=mulberry32(s*7+1),R2=mulberry32(s*13+5),teams=[],rates={},grps={};
+      for(let i=0;i<16;i++){const n='Club '+String.fromCharCode(65+i)+(i%3===0?'é':'');teams.push(n);rates[n]=1400+R()*300;grps[n]='ABCDE'[Math.floor(R()*(s%2?5:3))];}
+      const me=s%4===0?'Fuori':teams[Math.floor(R()*16)],bronze=s%2===0,gioca=s%3===0,rec=[];
+      const ctx={rate:t=>rates[t],grp:t=>grps[t],bronze,play:(a,b)=>{let sa=Math.floor(R()*8),sb=Math.floor(R()*8);if(sa===sb)sa++;return [a,b,sa,sb,sa>sb?a:b];}};
+      const N=t16Begin(ctx,teams,me),snaps=[cp(N)];
+      while(N.rd<7){
+        const u=t16User(N,me);let r=null;
+        if(u&&gioca){let sa=Math.floor(R2()*8),sb=Math.floor(R2()*8);if(sa===sb)sb++;r=[me,u.opp,sa,sb,sa>sb?me:u.opp];}
+        rec.push({u:cp(u),r});t16Round(ctx,N,r);snaps.push(cp(N));
+      }
+      out.push({s,teams,rates,grps,me,bronze,rec,snaps});
+    }
+    return {casi:out};
+  })()`),
   avvio:async pwa=>pwa.ev(`(()=>{
     buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
