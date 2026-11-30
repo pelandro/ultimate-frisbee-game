@@ -213,6 +213,30 @@ static func match_money(sv: StatoCarriera, ctx: ContestoCarriera, win: bool, m: 
 		"wb": w["v"], "wbTag": w["tag"], "trv": trv, "wage": wage, "up": up, "stf": stf, "net": gate + rent + spon + w["v"] - trv - wage - up - stf}
 
 
+## PWA: moneyRows(r). Le voci del conto di una partita ([etichetta, valore con segno]), solo quelle che ci sono.
+static func money_rows(sv: StatoCarriera, r: Dictionary) -> Array:
+	var x: Array = []
+	if r["v"] == "H":
+		x.append(["Biglietti (%d spettatori su %d%s)" % [r["att"], r["cap"], ", tutto esaurito" if r["full"] else ""], r["gate"]])
+	elif r["v"] == "N":
+		x.append(["Quota biglietti del torneo", r["gate"]])
+	if r["rent"] != 0:
+		x.append(["Affitti dell\u2019impianto", r["rent"]])
+	if r["spon"] != 0:
+		var sp: Variant = sv.d.get("sp")
+		x.append(["Sponsor%s" % (" · " + str(sp["name"]) if (sp is Dictionary and Js.vero(sp.get("name"))) else ""), r["spon"]])
+	if r["win"]:
+		x.append(["Premio vittoria%s" % (" (%s)" % r["wbTag"] if r["wbTag"] != "" else ""), r["wb"]])
+	if r["trv"] != 0:
+		x.append(["Trasferta", -r["trv"]])
+	x.append(["Stipendi", -r["wage"]])
+	if r["up"] != 0:
+		x.append(["Manutenzione", -r["up"]])
+	if r["stf"] != 0:
+		x.append(["Staff", -r["stf"]])
+	return x
+
+
 ## PWA: ledgerAdd(r). Registro delle ultime partite (al massimo 30).
 static func ledger_add(sv: StatoCarriera, r: Dictionary) -> void:
 	var fin: Array = sv.d.get("fin", [])

@@ -317,8 +317,27 @@ func apri_fine() -> void:
 	var titolo: String = "Vittoria!" if vinto else ("Sconfitta a tavolino" if g.forfeit == true else "Sconfitta")
 	var col: VBoxContainer = _apri(titolo, _punteggio(), 520.0)
 	var fin: Variant = g.finish
+	if fin is Dictionary and fin.get("title") is Dictionary:
+		col.add_child(TemaPixel.etichetta(str(fin["title"]["text"]), 26, TemaPixel.ACCENT))
 	if fin is Dictionary and str(fin.get("msg", "")) != "":
 		col.add_child(TemaPixel.etichetta(str(fin["msg"]), 18, TemaPixel.MUTE))
+	if fin is Dictionary and fin.get("grow") is Array and not (fin["grow"] as Array).is_empty():
+		col.add_child(TemaPixel.etichetta("Crescita in partita", 18, TemaPixel.ACCENT))
+		var per_giocatore: Dictionary = {}
+		for c in fin["grow"]:
+			if not per_giocatore.has(c["name"]):
+				per_giocatore[c["name"]] = []
+			per_giocatore[c["name"]].append("%s %d→%d" % [Overall.LBL.get(c["k"], c["k"]), int(c["from"]), int(c["to"])])
+		for nome in per_giocatore:
+			col.add_child(TemaPixel.etichetta("%s: %s" % [nome, ", ".join(per_giocatore[nome])], 16, TemaPixel.MUTE))
+	if fin is Dictionary and fin.get("hurt") is Array and not (fin["hurt"] as Array).is_empty():
+		col.add_child(TemaPixel.etichetta("Infortuni: " + ", ".join((fin["hurt"] as Array).map(func(h: Dictionary) -> String: return "%s (%d %s di stop)" % [h["name"], h["inj"], "partite" if h["inj"] > 1 else "partita"])) + ".", 16, TemaPixel.BAD))
+	if fin is Dictionary and fin.get("mny") is Dictionary and CarrieraApp.attiva():
+		var mny: Dictionary = fin["mny"]
+		col.add_child(TemaPixel.etichetta("Conti della giornata", 18, TemaPixel.ACCENT))
+		for riga in EconomiaPartita.money_rows(CarrieraApp.sv, mny):
+			col.add_child(_stat(str(riga[0]), "", "%+d" % int(riga[1])))
+		col.add_child(_stat("Saldo", "", "%+d" % int(mny["net"])))
 	if not g.st.is_empty():
 		var pct: Callable = func(t: int) -> String: return "%d%%" % int(Js.arrotonda(g.st["cmp"][t] / g.st["thr"][t] * 100.0)) if g.st["thr"][t] != 0 else "–"
 		for r in [["Lanci riusciti", pct.call(0), pct.call(1)], ["Turnover causati", str(int(g.st["to"][1])), str(int(g.st["to"][0]))], ["Salti vinti", str(int(g.st["jump"][0])), str(int(g.st["jump"][1]))],

@@ -1,0 +1,61 @@
+class_name CarrieraApp
+extends RefCounted
+## La carriera in corso nell'app: lo stato (StatoCarriera) e il suo contesto (il caso e i ganci), condivisi dalle schermate della carriera e dalla partita. Si apre da uno slot di ArchivioCarriera
+## o si inizia con la scelta della squadra; ogni modifica importante passa da `salva()` (il gancio `persist()` del dominio). Il caso della carriera e' quello dell'interfaccia: un Rng a parte,
+## con un seme preso dall'orologio (non e' quello della simulazione di gioco).
+
+static var sv: StatoCarriera = null
+static var ctx: ContestoCarriera = null
+static var slot: int = 0
+## L'ultimo messaggio da mostrare nella schermata principale (risultato della partita, avvisi).
+static var messaggio: String = ""
+
+
+static func _seme() -> int:
+	return int(Time.get_unix_time_from_system() * 1000.0) & 0x7FFFFFFF
+
+
+static func _nuovo_contesto() -> ContestoCarriera:
+	var c: ContestoCarriera = ContestoCarriera.new(_seme())
+	c.salva = Callable(CarrieraApp, "salva")
+	return c
+
+
+static func attiva() -> bool:
+	return sv != null and ctx != null
+
+
+## PWA: startCareer(name, opt). Inizia una carriera nuova nello slot e la salva.
+static func nuova(nome: String, slot_n: int, coach: Variant = null) -> void:
+	ctx = _nuovo_contesto()
+	slot = slot_n
+	sv = AvvioCarriera.avvia(nome, ctx, {"coach": coach, "slot": slot_n})
+	messaggio = ""
+	salva()
+
+
+## PWA: loadSave. Apre lo slot; ritorna {ok, avviso, errore}.
+static func apri(slot_n: int) -> Dictionary:
+	var r: Dictionary = ArchivioCarriera.carica(slot_n)
+	if not r["ok"]:
+		return r
+	ctx = _nuovo_contesto()
+	slot = slot_n
+	sv = r["stato"]
+	messaggio = ""
+	return r
+
+
+## PWA: persist(). Salva la carriera nello slot (se ce n'e' una).
+static func salva() -> int:
+	if not attiva() or slot < 1:
+		return ERR_UNCONFIGURED
+	return ArchivioCarriera.salva(sv, slot, Build.descrizione())
+
+
+## Torna al titolo: la carriera non resta in memoria.
+static func chiudi() -> void:
+	sv = null
+	ctx = null
+	slot = 0
+	messaggio = ""

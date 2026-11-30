@@ -17,6 +17,8 @@ static var veloce: Dictionary = {}
 static var allenamento_cfg: Dictionary = {}
 ## Il tuo prossimo incontro del torneo (schermata «Torneo»): vale una volta sola. Il risultato si registra nel torneo a fine partita.
 static var torneo_attivo: bool = false
+## La tua prossima partita di campionato (schermata della carriera): vale una volta sola. La partita si prepara con PartitaCarriera e a fine partita il risultato entra nella carriera (che si salva).
+static var carriera_attiva: bool = false
 
 var sim: MatchSim
 var sessione: SessioneMotore
@@ -34,6 +36,8 @@ var audio: ServizioAudio = null
 var alle: Allenamento = null
 var torneo: bool = false
 var _torneo_registrato: bool = false
+var carriera: bool = false
+var _carriera_registrata: bool = false
 var _coach: PanelContainer
 var _coach_testi: Array[Label] = []
 var _fine_velo: Control
@@ -64,6 +68,12 @@ func _crea_partita() -> void:
 		allenamento_cfg = {}   # vale una volta sola: la prossima partita non e' piu' un allenamento
 		sim.ganci.drill = alle.gancio
 		g.auto = false
+	elif carriera_attiva and not misura and CarrieraApp.attiva():
+		carriera = true
+		carriera_attiva = false
+		var avvio: Dictionary = PartitaCarriera.avvia(CarrieraApp.sv, CarrieraApp.ctx, sim)
+		carriera = bool(avvio["pronta"])
+		g.auto = false
 	elif torneo_attivo and not misura and not Torneo.attuale.is_empty():
 		torneo = true
 		torneo_attivo = false
@@ -79,7 +89,7 @@ func _crea_partita() -> void:
 		g.auto = misura   # nella misura C3 gioca l'IA anche per te: nessun tocco serve
 	g.opt["cine"] = not misura and (imp == null or bool(imp.ottieni("stacchi")))   # «Salti, tuffi e replay»: acceso di serie come nella PWA; nella misura C3 resta spento (nessuno tocca la barra: le misure restano confrontabili)
 	g.tick = 0.0
-	if (veloce.is_empty() and alle == null and not torneo) or misura:   # la partita veloce e l'allenamento hanno gia' fatto partire il punto
+	if (veloce.is_empty() and alle == null and not torneo and not carriera) or misura:   # la partita veloce e l'allenamento hanno gia' fatto partire il punto
 		sim.schier.start_point(int(g.start_rec))
 	if livello_stadio >= 0:
 		g.my_name = "Pixel FC"
@@ -117,6 +127,10 @@ func _crea_interfaccia() -> void:
 	pannelli.esci_dalla_partita.connect(_esci)
 	sim.ganci.half = pannelli.apri_intervallo
 	sessione.a_over = func() -> void:
+		if carriera and not _carriera_registrata:   # PWA: recordFinishedMatch: crescita, statistiche e risultato entrano nella carriera, che si salva
+			_carriera_registrata = true
+			PartitaCarriera.chiudi(CarrieraApp.sv, CarrieraApp.ctx, sim)
+			CarrieraApp.salva()
 		if torneo and not _torneo_registrato:   # PWA: recordFinishedMatch -> tnRecord: il risultato entra nel torneo appena la partita finisce
 			_torneo_registrato = true
 			var g: StatoPartita = sim.g
@@ -406,7 +420,7 @@ func _fine_misura() -> void:
 # ---------------------------------------------------------------- uscita
 
 func _esci() -> void:
-	get_tree().change_scene_to_file("res://app/schermate/allenamento.tscn" if alle != null else ("res://app/schermate/torneo.tscn" if torneo else "res://app/main.tscn"))
+	get_tree().change_scene_to_file("res://app/schermate/allenamento.tscn" if alle != null else ("res://app/schermate/torneo.tscn" if torneo else ("res://app/schermate/carriera_home.tscn" if carriera else "res://app/main.tscn")))
 
 
 func _notification(what: int) -> void:
