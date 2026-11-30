@@ -38,13 +38,14 @@ static func info(col: Container, testo: String) -> void:
 	b.pressed.connect(func() -> void: l.visible = not l.visible)
 
 
-static func _cella(g: GridContainer, testo: String, colore: Color, larga: bool = false) -> void:
+## Con `club` la cella ha lo stemma davanti al testo.
+static func _cella(g: GridContainer, testo: String, colore: Color, larga: bool = false, club: String = "") -> void:
 	var l: Label = TemaPixel.etichetta(testo, 16, colore)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	if larga:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.clip_text = true
-	g.add_child(l)
+	g.add_child(l if club == "" else StemmaClub.accanto(club, 15, l))
 
 
 static func _griglia(colonne: Array) -> GridContainer:
@@ -65,7 +66,7 @@ static func tabella(sv: StatoCarriera, nomi: Array, tab: Dictionary, colori: Arr
 		var t: Dictionary = tab[n]
 		var c: Color = colori[i] if i < colori.size() else TemaPixel.INK
 		var diff: int = int(t["pf"]) - int(t["pa"])
-		_cella(g, "%s%s  %d" % ["▶ " if n == sv.team else "", n, int(Js.arrotonda(EconomiaPartita.opp_pow_of(sv, n)))], c, true)
+		_cella(g, "%s%s  %d" % ["▶ " if n == sv.team else "", n, int(Js.arrotonda(EconomiaPartita.opp_pow_of(sv, n)))], c, true, n)
 		for x in [str(int(t["w"]) + int(t["l"])), str(int(t["w"])), str(int(t["l"])), ("+%d" % diff) if diff > 0 else str(diff)]:
 			_cella(g, x, c)
 	return g
@@ -129,7 +130,7 @@ static func tabellone(sv: StatoCarriera, col: Container, N: Dictionary, testo_ca
 				nl.autowrap_mode = TextServer.AUTOWRAP_OFF
 				nl.clip_text = true
 				nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				r.add_child(nl)
+				r.add_child(nl if m[lato] == null else StemmaClub.accanto(n, 13, nl))
 				r.add_child(TemaPixel.etichetta("" if m[2 + lato] == null else str(int(m[2 + lato])), 14, colore))
 				v.add_child(r)
 			c.add_child(p)
@@ -260,7 +261,7 @@ static func ranking(sv: StatoCarriera) -> Control:
 		var c: Color = TemaPixel.ACCENT if n == sv.team else TemaPixel.INK
 		var da_inizio: int = inizio.find(n) + 1 - (i + 1)
 		var da_giornata: int = int(pl[n]) - (i + 1) if pl is Dictionary and Js.vero(pl.get(n)) else 0
-		_cella(g, "%d. %s" % [i + 1, n], c, true)
+		_cella(g, "%d. %s" % [i + 1, n], c, true, n)
 		_cella(g, str(StagioneUsa.conf_of(n)), c)
 		_cella(g, str(int(Js.arrotonda(float(U["pr"][n])))), c)
 		for d in [da_giornata, da_inizio]:

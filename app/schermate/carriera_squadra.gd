@@ -180,7 +180,8 @@ func _mostra_club() -> void:
 		var b2: Button = TemaPixel.pulsante("%s · forza %d" % [n, c[1]], "sec")
 		b2.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b2.pressed.connect(func() -> void: conferma("Iniziare con %s?" % n, "Parti con la rosa di %s (%s, %s). La carriera si salva da sola nello slot %d." % [n, _nome_lega(_lega), nome_gruppo, CarrieraApp.slot], "Inizia", false, func() -> void: _inizia(n)))
-		lista.add_child(b2)
+		b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lista.add_child(StemmaClub.accanto(n, 22, b2))
 
 
 ## PWA: la scheda «Subentrato»: una delle cinque squadre piu' deboli della serie; hai una sola partita per salvarla.
@@ -192,7 +193,8 @@ func _mostra_subentro(lista: VBoxContainer) -> void:
 	if _relief == "" or not serie.has(_relief) or serie[_relief]["series"] != _gruppo:
 		_relief = Allenatore.relief_offer(_gruppo, null, ContestoCarriera.new(randi() & 0x7FFFFFFF))
 	var n: String = _relief
-	lista.add_child(TemaPixel.etichetta(n, 24, TemaPixel.ACCENT))
+	var nome_n: Label = TemaPixel.etichetta(n, 24, TemaPixel.ACCENT)
+	lista.add_child(StemmaClub.accanto(n, 48, nome_n))
 	lista.add_child(TemaPixel.etichetta("%s · forza %d" % [Campionato.SERIES_NAME[_gruppo], int(Js.arrotonda(Torneo.forza(n)))], 17, TemaPixel.INK))
 	var d: Label = TemaPixel.etichetta("La squadra è in piena crisi e lotta per non retrocedere. Il presidente cerca un nuovo allenatore: hai una sola partita per salvarla, poi comincia l’estate.", 16, TemaPixel.MUTE)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

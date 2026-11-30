@@ -97,7 +97,8 @@ func _esonero(sv: StatoCarriera) -> void:
 				CarrieraApp.messaggio = str(r["msg"])
 				chiudi_finestra()
 				_mostra())
-		col.add_child(bo)
+		bo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_child(StemmaClub.accanto(str(club), 22, bo))
 	var b: Button = TemaPixel.pulsante("Torna al titolo", "go" if offerte.is_empty() else "sec")
 	b.pressed.connect(func() -> void:
 		CarrieraApp.chiudi()
@@ -224,7 +225,9 @@ func _colonna_partita(sv: StatoCarriera) -> Control:
 		col.add_child(avanti)
 		return col
 	col.add_child(TemaPixel.etichetta(str(m["label"]), 20, TemaPixel.ACCENT))
-	col.add_child(TemaPixel.etichetta("contro %s" % m["name"], 26, TemaPixel.INK))
+	var avversaria: Label = TemaPixel.etichetta("contro %s" % m["name"], 26, TemaPixel.INK)
+	avversaria.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(StemmaClub.accanto(str(m["name"]), 34, avversaria))
 	var sospesa: bool = Sospensione.valida(sv)
 	if sospesa:
 		var sc: Array = sv.d["susp"]["score"]
@@ -310,7 +313,7 @@ func _classifica(sv: StatoCarriera) -> Control:
 		var nome: Label = TemaPixel.etichetta(n, 16, c)
 		nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		nome.clip_text = true
-		g.add_child(nome)
+		g.add_child(StemmaClub.accanto(n, 15, nome))
 		g.add_child(TemaPixel.etichetta(str(int(t["w"])), 16, c))
 		g.add_child(TemaPixel.etichetta(str(int(t["l"])), 16, c))
 		g.add_child(TemaPixel.etichetta(str(int(t["pts"])), 16, c))

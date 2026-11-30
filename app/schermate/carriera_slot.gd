@@ -52,7 +52,7 @@ func _riga(n: int, info: Dictionary) -> Control:
 		testi.add_child(e)
 		r.add_child(_elimina(n, "questa squadra"))
 	else:
-		testi.add_child(TemaPixel.etichetta(str(info["team"]), 24, TemaPixel.INK))
+		testi.add_child(StemmaClub.accanto(str(info["team"]), 30, TemaPixel.etichetta(str(info["team"]), 24, TemaPixel.INK)))
 		var quando: String = Time.get_datetime_string_from_unix_time(int(info["savedAt"]) / 1000).replace("T", " ") if int(info.get("savedAt", 0)) > 0 else ""
 		testi.add_child(TemaPixel.etichetta("%s · stagione %d%s%s" % [Campionato.SERIES_NAME.get(info["sr"], ""), int(info["season"]), " · conclusa" if info.get("done", false) else " · giornata %d" % (int(info["round"]) + 1), (" · " + quando) if quando != "" else ""], 16, TemaPixel.MUTE))
 		var cont: Button = TemaPixel.pulsante("Continua", "go")

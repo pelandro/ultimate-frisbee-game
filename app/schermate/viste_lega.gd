@@ -200,7 +200,7 @@ static func _tabella_italia(sv: StatoCarriera, serie: String, tab: Dictionary) -
 			c = TemaPixel.BAD
 		elif n == sv.team:
 			c = TemaPixel.ACCENT
-		VisteTorneo._cella(g, "%s%d. %s  %d" % ["▶ " if n == sv.team else "", i + 1, n, int(Js.arrotonda(EconomiaPartita.opp_pow_of(sv, n)))], c, true)
+		VisteTorneo._cella(g, "%s%d. %s  %d" % ["▶ " if n == sv.team else "", i + 1, n, int(Js.arrotonda(EconomiaPartita.opp_pow_of(sv, n)))], c, true, n)
 		for x in [int(t["w"]) + int(t["l"]), int(t["w"]), int(t["l"]), int(t["pf"]) - int(t["pa"]), int(t["pts"])]:
 			VisteTorneo._cella(g, str(x), c)
 	return g

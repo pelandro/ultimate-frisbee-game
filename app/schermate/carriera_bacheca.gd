@@ -92,7 +92,7 @@ static func albo(sv: StatoCarriera) -> Control:
 		var n: Label = TemaPixel.etichetta(str(e["champ"]), 16, TemaPixel.ACCENT if mia else TemaPixel.INK)
 		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		n.clip_text = true
-		r.add_child(n)
+		r.add_child(StemmaClub.accanto(str(e["champ"]), 18, n))
 		r.add_child(TemaPixel.etichetta(finale, 13, TemaPixel.MUTE))
 		v.add_child(r)
 	return v
