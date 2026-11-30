@@ -1,0 +1,32 @@
+# Rapporto M9 — Campionati (stato al 30/11/2026)
+
+Piano: `docs/PIANO-MIGRAZIONE-GODOT.md`, tappa M9 «USA Open e Women, leghe europee, Women, EUCF, Nationals, lega incrociata, mercato dell'IA; generatori dei dati su JSON».
+
+## Fatto (con parita' P0 alla PWA)
+
+| Pezzo | Dove | Prova |
+|---|---|---|
+| Dati dei campionati su JSON (USA, leghe europee, EUCF, stelle, revisione Overall 2026) | `dati/json/{usa,leghe,europa,stelle,ovr}.json`, `Dati.usa()/leghe()/europa()/stelle()/ovr()` | `tools/dati/esporta-dati-pwa.js --verifica`, `test_dati_campionati.gd` |
+| Chiavi dei nomi, eta', livelli minimi, schede dei giocatori veri | `dominio/campionati/giocatori_veri.gd` | rose (sotto) |
+| Revisione Overall 2026 delle rose di fuori Italia | `dominio/campionati/ovr/revisione_ovr.gd` | rose |
+| Formati e club delle leghe europee (parte per le rose) | `dominio/campionati/leghe/formati_leghe.gd` | rose |
+| Rose dei club europei maschili (320 rose, 2 semi, 2 stagioni) | `dominio/campionati/leghe/rose_lega.gd` | `test_rose_leghe.gd` |
+| Rose dei club USA maschili (96 rose) | `dominio/campionati/usa/{club_usa,rose_usa}.gd` | `test_rose_leghe.gd` |
+| Rose femminili: USA Women e leghe europee (220 rose) | `dominio/campionati/leghe/rose_donne.gd` | `test_rose_leghe.gd` |
+| Il mondo dei club (lega di ogni club, prestigio, rose di altre leghe) | `dominio/campionati/mondo.gd` | mercato |
+| Mercato del giocatore (buildMarket, acquisto, osservazione, estero, svincolati) | `dominio/carriera/mercato.gd`, schermata `carriera_mercato` | `test_mercato.gd` |
+
+## Da fare
+
+1. **Torneo a 16** (`34-torneo16`) con tabelle USA (`usFreshTab`, `usAddRes`, `usRanking`): comune a Nationals ed EUCF.
+2. **EUCF** (`36-europa`): qualificazione dal campionato, tabellone, premi, fine campionato (`euField`, `euBeforeNewSeason`: ganci `ctx.eu_campo` e `ctx.eu_blocca`). Funziona anche per la carriera italiana.
+3. **Campionato USA** (`35-usa/03-stagione-usa.js`, `04-carriera-usa.js`): Conference, giornate interregionali, ranking Elo, Play-in, Nationals; inizio carriera USA.
+4. **Lega incrociata** (`05-lega-incrociata.js`): offerte di lavoro (`job`) e scambi (`trade`) tra leghe; `crossLgOffer`, `crossLgTick`.
+5. **Leghe europee** (`37-leghe/01-formati.js` resto, `03-stagione-lega`, `04-carriera-lega`, `06-partite-minime`, `07-women`): livelli, gironi, playoff, promozioni; inizio carriera in ogni lega.
+6. **Rami USA e leghe dentro i moduli di carriera gia' portati** (`isUS()`/`isLN()` in `nextMatch`, `recordResult`, `endSeason`, `beginSeason`, `careerInit`, obiettivi, premi, statistiche).
+7. **Scelta del campionato e della squadra** nell'app (schermate `16-scelta-campionato`, `30-catalogo-squadre`), partita veloce con tutti i campionati.
+8. **Punti fissi di bilanciamento (P3)**: serve il mercato (fatto) e le carriere simulate nelle altre leghe.
+
+## Nota di metodo
+
+Ogni pezzo si prova con un caso del generatore `tools/parita/genera-carriera.js` (`--solo=nome`): la PWA intera in Chromium produce il riferimento, i test Godot rifanno la stessa sequenza e confrontano tutto.
