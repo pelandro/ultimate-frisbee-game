@@ -1,14 +1,21 @@
 class_name SchermataPartitaVeloce
 extends Control
 ## La scelta della partita veloce (PWA: schermata «quick», 03-ultimate-team-veloce.html, renderQuick, updateQuick): la tua squadra (blu), l'avversaria (rossa), difficolta', durata e chi
-## inizia in attacco; poi «Gioca». Provvisoria (tappa M6 la porta al tema e ai componenti definitivi): per ora solo i club della Serie A, B e C italiane; gli altri campionati arrivano
-## con la tappa M9. Le rose sono quelle di qRoster: la tua con 9 giocatori almeno, l'avversaria con 7, con lo stesso seme «qm|club».
+## inizia in attacco; poi «Gioca». Provvisoria (tappa M6 la porta al tema e ai componenti definitivi). Le squadre sono quelle di tutti i campionati (PWA: qLgs, qDivAll): si sceglie la divisione
+## (maschile o femminile), il campionato e la categoria; le due squadre devono essere della stessa divisione. Le rose sono quelle di qRoster: la tua con 9 giocatori almeno, l'avversaria con 7,
+## con lo stesso seme «qm|club».
 
 const DIFFICOLTA: Array = ["Facile", "Medio", "Difficile", "Estrema"]
 const DURATE: Array = [[7, "Arcade · 7 mete"], [11, "Competitiva · 11 mete"], [15, "Lunga · 15 mete"]]
 const NOTE_DIFFICOLTA: Array = ["", "Avversari con +2 a tutte le statistiche.", "Avversari con +4 a tutte le statistiche.", "Traiettoria del lancio solo all’inizio. Avversari con +6 a tutte le statistiche."]
 
-var _club: Array = []            # [{nome, serie, forza}]
+const LEGHE_ORDINE: Array = ["IT", "US", "BE", "FR", "DE", "UK", "IW", "UKW", "BEW", "FRW", "DEW", "UW"]   # come LEAGUES della PWA
+
+var _div: String = "m"           # divisione: m maschile, w femminile
+var _lega: String = "IT"
+var _gruppo: String = "A"
+var _forze: Dictionary = {}      # forza di ogni club (cache, come qPowCache)
+var _barra: VBoxContainer
 var _a: String = ""
 var _b: String = ""
 var _d: int = 0
@@ -22,6 +29,8 @@ var _scelte: Dictionary = {}     # nome del gruppo -> [pulsanti]
 
 
 static func rosa(nome: String, minimo: int) -> Array:
+	if ClubUsa.team().has(nome) or FormatiLeghe.by().has(nome):
+		return Mondo.foreign_roster(nome, "qm|" + nome, CarrieraApp.sv.season if CarrieraApp.attiva() else 1)   # PWA: qRoster (US_TEAM / LN_BY: foreignRoster)
 	var real: Dictionary = Dati.italia()["real"]
 	if real.has(nome):
 		return RoseVere.real_roster(real[nome], "qm|" + nome, Italia.real_opt(nome, minimo), Precocita.valore)
@@ -29,7 +38,6 @@ static func rosa(nome: String, minimo: int) -> Array:
 
 
 func _ready() -> void:
-	_leggi_club()
 	var sfondo: ColorRect = ColorRect.new()
 	sfondo.color = TemaPixel.BG
 	sfondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -51,6 +59,9 @@ func _ready() -> void:
 	titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	testa.add_child(titolo)
 	colonna.add_child(testa)
+	_barra = VBoxContainer.new()   # divisione, campionato e categoria
+	_barra.add_theme_constant_override("separation", 4)
+	colonna.add_child(_barra)
 	var squadre: HBoxContainer = HBoxContainer.new()
 	squadre.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	squadre.add_theme_constant_override("separation", 10)
@@ -78,22 +89,148 @@ func _ready() -> void:
 	_gioca = TemaPixel.pulsante("Gioca", "go")
 	_gioca.pressed.connect(_avvia)
 	opzioni.add_child(_gioca)
-	_riempi(_lista_a)
-	_riempi(_lista_b)
-	_scegli_a(_club[0]["nome"])
-	_scegli_b(_club[1]["nome"])
-	_aggiorna_scelte()
+	var elenco: Array = _club_correnti()
+	_a = str(elenco[0]["nome"])
+	_b = str(elenco[1]["nome"])
+	_barra_e_liste()
 	var audio: Node = get_node_or_null("/root/Audio")
 	if audio != null:
 		audio.sincronizza("home")
 
 
-## I club italiani con la loro forza (rosterPower della rosa di qRoster, come la PWA: qPower).
-func _leggi_club() -> void:
-	var it: Dictionary = Dati.italia()
-	for serie in ["A", "B", "C"]:
-		for nome in it["serie"][serie]:
-			_club.append({"nome": nome, "serie": serie, "forza": Js.arrotonda(Potenza.roster_power(rosa(nome, 7)))})
+func _donne(lk: String) -> bool:
+	return Mondo.lega_donne(lk)
+
+
+## PWA: qLgTab. Il nome breve di un campionato nelle linguette.
+func _nome_lega(lk: String) -> String:
+	match lk:
+		"IT":
+			return "Italia"
+		"US":
+			return "USA"
+		"UW":
+			return "USA Women"
+		_:
+			return str(FormatiLeghe.def(lk)["cc"])
+
+
+## PWA: qGrps. Le categorie di un campionato: [chiave, nome].
+func _gruppi(lk: String) -> Array:
+	if lk == "IT":
+		return ["A", "B", "C"].map(func(g: String) -> Array: return [g, Campionato.SERIES_NAME[g]])
+	if lk == "US" or lk == "UW":
+		return StagioneUsa.ck().map(func(c: String) -> Array: return [c, StagioneUsa.conf_name(c)])
+	return (FormatiLeghe.def(lk)["tiers"] as Array).map(func(t: Dictionary) -> Array: return [t["id"], t["name"]])
+
+
+func _forza(nome: String) -> int:
+	if not _forze.has(nome):
+		_forze[nome] = int(Js.arrotonda(Potenza.roster_power(rosa(nome, 7))))
+	return int(_forze[nome])
+
+
+## I club del campionato e della categoria scelti, con la forza (rosterPower della rosa di qRoster, come la PWA: qPower).
+func _club_correnti() -> Array:
+	var out: Array = []
+	var nomi: Array = []
+	if _lega == "IT":
+		nomi = Dati.italia()["serie"][_gruppo]
+	elif _lega == "US" or _lega == "UW":
+		for n in ClubUsa.clubs(_lega):
+			if ClubUsa.team()[n]["conf"] == _gruppo:
+				nomi.append(n)
+	else:
+		for n in Mondo.ln_clubs(_lega):
+			if FormatiLeghe.by()[n]["t"] == _gruppo:
+				nomi.append(n)
+	for n in nomi:
+		out.append({"nome": n, "forza": _forza(n)})
+	return out
+
+
+func _squadra_donne(n: String) -> bool:
+	return Mondo.club_donne(n)
+
+
+## Le linguette (divisione, campionato, categoria) e le due liste di club.
+func _barra_e_liste() -> void:
+	for f in _barra.get_children():
+		f.queue_free()
+	var riga_div: HBoxContainer = HBoxContainer.new()
+	riga_div.add_theme_constant_override("separation", 6)
+	for d in [["m", "Maschile"], ["w", "Femminile"]]:
+		var b: Button = TemaPixel.pulsante(str(d[1]), "acceso" if _div == d[0] else "sec")
+		b.add_theme_font_size_override("font_size", 17)
+		b.pressed.connect(func() -> void: _imposta_divisione(d[0]))
+		riga_div.add_child(b)
+	var leghe: HBoxContainer = HBoxContainer.new()
+	leghe.add_theme_constant_override("separation", 6)
+	for lk in LEGHE_ORDINE.filter(func(x: String) -> bool: return _donne(x) == (_div == "w")):
+		var b2: Button = TemaPixel.pulsante(_nome_lega(lk), "acceso" if _lega == lk else "sec")
+		b2.add_theme_font_size_override("font_size", 17)
+		b2.pressed.connect(func() -> void:
+			_lega = lk
+			_gruppo = _gruppi(lk)[0][0]
+			_barra_e_liste())
+		leghe.add_child(b2)
+	var riga_leghe: ScrollContainer = ScrollContainer.new()
+	riga_leghe.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	riga_leghe.custom_minimum_size = Vector2(0, 46)
+	riga_leghe.add_child(leghe)
+	var gruppi: Array = _gruppi(_lega)
+	var gr: HBoxContainer = HBoxContainer.new()
+	gr.add_theme_constant_override("separation", 6)
+	for g in gruppi:
+		var b3: Button = TemaPixel.pulsante(str(g[1]), "acceso" if _gruppo == g[0] else "sec")
+		b3.add_theme_font_size_override("font_size", 15)
+		b3.pressed.connect(func() -> void:
+			_gruppo = g[0]
+			_barra_e_liste())
+		gr.add_child(b3)
+	var riga_gruppi: ScrollContainer = ScrollContainer.new()
+	riga_gruppi.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	riga_gruppi.custom_minimum_size = Vector2(0, 42)
+	riga_gruppi.add_child(gr)
+	var riga_alto: HBoxContainer = HBoxContainer.new()
+	riga_alto.add_theme_constant_override("separation", 10)
+	riga_alto.add_child(riga_div)
+	riga_leghe.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	riga_alto.add_child(riga_leghe)
+	_barra.add_child(riga_alto)
+	if gruppi.size() > 1:
+		_barra.add_child(riga_gruppi)
+	_riempi(_lista_a)
+	_riempi(_lista_b)
+	_seleziona(_lista_a, _a)
+	_seleziona(_lista_b, _b)
+	_aggiorna_scelte()
+
+
+## PWA: qDivSet(d). Cambiando divisione, le due squadre devono essere della nuova: se non lo sono, si prendono la prima e quella piu' vicina in forza.
+func _imposta_divisione(d: String) -> void:
+	_div = d
+	_lega = "IT" if d == "m" else "IW"
+	_gruppo = _gruppi(_lega)[0][0]
+	var tutti: Array = []
+	for lk in LEGHE_ORDINE.filter(func(x: String) -> bool: return _donne(x) == (d == "w")):
+		for g in _gruppi(lk):
+			var old_l: String = _lega
+			var old_g: String = _gruppo
+			_lega = lk
+			_gruppo = g[0]
+			for c in _club_correnti():
+				tutti.append(c["nome"])
+			_lega = old_l
+			_gruppo = old_g
+	if not tutti.has(_a):
+		_a = str(tutti[1] if d == "w" else tutti[0])
+	if not tutti.has(_b) or _b == _a:
+		var potenza: int = _forza(_a)
+		var altri: Array = tutti.filter(func(n: String) -> bool: return n != _a)
+		altri = Js.ordina_stabile(altri, func(x: String, y: String) -> float: return float(absi(_forza(x) - potenza) - absi(_forza(y) - potenza)))
+		_b = str(altri[0])
+	_barra_e_liste()
 
 
 func _colonna_squadre(dove: HBoxContainer, titolo: String, colore: Color) -> ItemList:
@@ -118,13 +255,8 @@ func _colonna_squadre(dove: HBoxContainer, titolo: String, colore: Color) -> Ite
 
 
 func _riempi(l: ItemList) -> void:
-	var ultima: String = ""
-	for c in _club:
-		if c["serie"] != ultima:
-			ultima = c["serie"]
-			var i: int = l.add_item("— %s —" % Dati.italia()["nomi_serie"][ultima], null, false)
-			l.set_item_disabled(i, true)
-			l.set_item_custom_fg_color(i, TemaPixel.ACCENT)
+	l.clear()
+	for c in _club_correnti():
 		var k: int = l.add_item("%s · %d" % [c["nome"], int(c["forza"])])
 		l.set_item_metadata(k, c["nome"])
 

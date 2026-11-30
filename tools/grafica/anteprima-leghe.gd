@@ -71,6 +71,15 @@ func _initialize() -> void:
 	sc = _scena("res://app/schermate/carriera_posta.tscn")
 	await _foto("8_posta_offerta", dove)
 	sc.queue_free()
+	# partita veloce con tutti i campionati
+	sc = _scena("res://app/schermate/partita_veloce.tscn")
+	await _foto("9_veloce_italia", dove)
+	_premi(sc, "Germania")
+	await _foto("10_veloce_germania", dove)
+	_premi(sc, "Femminile")
+	_premi(sc, "USA Women")
+	await _foto("11_veloce_women", dove)
+	sc.queue_free()
 	for s in range(1, ArchivioCarriera.SLOT + 1):
 		ArchivioCarriera.elimina(s)
 	quit()
