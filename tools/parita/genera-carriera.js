@@ -29,6 +29,13 @@ const PRELUDIO=`
     const base={rosa:SQ.map(scheda),lineO:SV.lineO,lineD:SV.lineD,rost,team:SV.team,chem:SV.chem,mor:SV.mor,mem:SV.mem,sched:SV.sched,seed:SV.seed};
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x));
 `;
+/* le cinque carriere delle prove di partita: squadra (serie e posto), semi e cosa cambiare prima di avviare la partita */
+const IMPIANTI_PARTITA=[
+  {nome:'A0',seme:21,seme2:121,set:{diff:'easy',len:7,help:true}},
+  {nome:'A7',seme:22,seme2:122,set:{diff:'med',len:11,help:false,inj:[[1,2],[4,1]]}},
+  {nome:'B3',seme:23,seme2:123,set:{diff:'hard',len:15,help:true,autoSub:true,scheme:{att:'hex',def:'zone'},staff:{ana:3,med:2},fac:{stad:3,camp:2},round:3,inj:[[0,3]]}},
+  {nome:'C5',seme:24,seme2:124,set:{diff:'xtr',len:7,help:true,chem:80,mor:30,fac:{stad:5},round:8}},
+  {nome:'C11',seme:25,seme2:125,set:{diff:'med',len:11,help:true,chem:20,mor:90,round:15,inj:[[2,1],[3,1],[5,2],[6,1]]}}];;
 const CASI={
   // calendario e classifica (30-carriera/03-calendario-stagione.js): roundRobin, freshTab, addRes, ranking senza scontri diretti
   calendario:async pwa=>{
@@ -686,13 +693,9 @@ const CASI={
   partita:async pwa=>pwa.ev(`(()=>{
     buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
-    const impianti=[
-      {nome:SERIES.A[0],seme:21,seme2:121,set:{diff:'easy',len:7,help:true}},
-      {nome:SERIES.A[7],seme:22,seme2:122,set:{diff:'med',len:11,help:false,inj:[[1,2],[4,1]]}},
-      {nome:SERIES.B[3],seme:23,seme2:123,set:{diff:'hard',len:15,help:true,autoSub:true,scheme:{att:'hex',def:'zone'},staff:{ana:3,med:2},fac:{stad:3,camp:2},round:3,inj:[[0,3]]}},
-      {nome:SERIES.C[5],seme:24,seme2:124,set:{diff:'xtr',len:7,help:true,chem:80,mor:30,fac:{stad:5},round:8}},
-      {nome:SERIES.C[11],seme:25,seme2:125,set:{diff:'med',len:11,help:true,chem:20,mor:90,round:15,inj:[[2,1],[3,1],[5,2],[6,1]]}}];
-    for(const {nome,seme,seme2,set} of impianti){
+    const impianti=${JSON.stringify(IMPIANTI_PARTITA)};
+    for(const {nome:chiave,seme,seme2,set} of impianti){
+      const nome=SERIES[chiave[0]][+chiave.slice(1)];
       Math.random=mulberry32(seme);startCareer(nome,{coach:null,deferSave:true});
       for(const k of ['diff','len','help','autoSub','scheme','staff','fac','chem','mor'])if(set[k]!==undefined)SV[k]=cp(set[k]);
       if(set.round!==undefined){SV.round=Math.min(set.round,SV.sched.length-1);set.round=SV.round;}   /* le serie piccole hanno meno giornate */
@@ -703,6 +706,35 @@ const CASI={
       const gg=cp({wind:G.wind,wx:G.wx,target:G.target,lvl:G.lvl,oppPlus:G.oppPlus,xtr:G.xtr,hint:G.hint,routes:G.routes,duo:G.duo,vn:G.vn,sch:G.sch,lines:G.lines,injK:G.injK,formB:G.formB,myName:G.myName,oppName:G.oppName,matchLabel:G.matchLabel,inMatch:G.inMatch,recorded:G.recorded,nextRec:G.nextRec,startRec:G.startRec,score:G.score,dir:G.dir});
       const gioc=l=>l.map(p=>({id:p.id,name:p.name,role:p.role,s:cp(p.s),b:cp(p.b),st:p.st,cond:p.cond,inj:p.inj,x:p.x,y:p.y,t:p.t,i:p.i,slot:p.slot}));
       out.push({nome,seme,seme2,set,pre,g:gg,sq:gioc(SQ),t0:gioc(T[0]),t1:gioc(T[1]),idn:cp(G.idn[1]),oppLn:OPP.ln?{o:OPP.ln.o&&OPP.ln.o.map(x=>x.n||x.full),d:OPP.ln.d&&OPP.ln.d.map(x=>x.n||x.full)}:null,next:Math.random()});
+    }
+    return {casi:out};
+  })()`),
+  // fine di una partita di carriera (08-schemi-fine-partita.js: recordFinishedMatch): crescita in partita, statistiche, risultato, soldi, fatica, infortuni, umore, traguardi
+  chiusura:async pwa=>pwa.ev(`(()=>{
+    buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
+    const impianti=${JSON.stringify(IMPIANTI_PARTITA)};
+    let n=0;
+    for(const {nome:chiave,seme,seme2,set} of impianti){
+      const nome=SERIES[chiave[0]][+chiave.slice(1)];
+      Math.random=mulberry32(seme);startCareer(nome,{coach:null,deferSave:true});
+      for(const k of ['diff','len','help','autoSub','scheme','staff','fac','chem','mor'])if(set[k]!==undefined)SV[k]=cp(set[k]);
+      if(set.round!==undefined){SV.round=Math.min(set.round,SV.sched.length-1);set.round=SV.round;}
+      for(const [i,v] of set.inj||[])SQ[i].inj=v;
+      setLineup(idsOf(SV.lineO).length===7?idsOf(SV.lineO):lineupIds());
+      Math.random=mulberry32(seme2);startMatch();
+      const R=mulberry32(seme+500),vince=n++%2===0;
+      for(const p of SQ){
+        const m={};for(const k of Object.keys(p.m))m[k]=Array.isArray(p.m[k])?[Math.floor(R()*8),Math.floor(R()*4)]:Math.floor(R()*6);
+        m.pts=SQ.indexOf(p)<10?1+Math.floor(R()*6):0;if(!m.pts){for(const k in m)m[k]=Array.isArray(m[k])?[0,0]:0;}
+        p.m=m;p.injNew=!!(set.inj&&set.inj.some(x=>x[0]===SQ.indexOf(p)))&&R()<0.5;
+      }
+      G.score=vince?[G.target,Math.floor(R()*G.target)]:[Math.floor(R()*G.target),G.target];
+      const conta=SQ.map(p=>cp(p.m)),inj0=SQ.map(p=>!!p.injNew);
+      Math.random=mulberry32(seme+900);recordFinishedMatch();
+      const dump=cp(Object.assign({},SV,{squad:squadData()}));delete dump.players;delete dump.savedAt;
+      const fin=G.finish;
+      out.push({nome,seme,seme2,set,conta,score:G.score,inj:inj0,dump,fin:cp({msg:fin.msg,grow:fin.grow.map(x=>({name:x.p.name,k:x.k,from:x.from,to:x.to})),mny:SV.lastMoney,hurt:fin.hurt.map(p=>({name:p.name,inj:p.inj})),title:fin.title}),next:Math.random()});
     }
     return {casi:out};
   })()`),

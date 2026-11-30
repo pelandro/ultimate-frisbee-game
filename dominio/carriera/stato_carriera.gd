@@ -63,8 +63,15 @@ func fac_lv(k: String) -> int:
 
 
 ## Copia completa dello stato come dizionario (il formato del salvataggio e della prova contro la PWA).
+## Come squadData della PWA, la condizione dei giocatori si salva arrotondata (in partita e in sessione resta decimale).
 func a_dizionario() -> Dictionary:
-	return d.duplicate(true)
+	var out: Dictionary = d.duplicate(true)
+	var rosa: Variant = out.get("squad")
+	if rosa is Array:
+		for p in rosa:
+			if p is Dictionary and (p.get("cond") is float):
+				p["cond"] = int(Js.arrotonda(p["cond"]))
+	return out
 
 
 static func da_dizionario(dati: Dictionary) -> StatoCarriera:

@@ -180,3 +180,70 @@ static func avvia(sv: StatoCarriera, ctx: ContestoCarriera, sim: MatchSim, resum
 	_restituisci_forma(sv, originali)
 	sim.schier.start_point(int(g.next_rec))
 	return {"m": m, "prima": prima, "pronta": true, "presenta": not prima and not resume}
+
+
+# ---- fine della partita ----
+
+## PWA: recordMatchStats(). Dopo una partita giocata: mete, assist e difese vere di chi e' sceso in campo; `lm` e' l'ultima partita, per la scheda.
+static func record_match_stats(sv: StatoCarriera) -> void:
+	for p in sv.squad:
+		var m: Variant = p.get("m")
+		if m is Dictionary and int(m.get("pts", 0)) > 0:
+			var g: int = int(m.get("g", 0))
+			var a: int = int(m.get("a", 0))
+			var b: int = int(m.get("dif", 0))
+			Statistiche.add_stats(p, g, a, b)
+			p["lm"] = {"g": g, "a": a, "b": b}
+		else:
+			p["lm"] = null
+
+
+## PWA: careerTitleAfter(wasDone,wasEuropeanChampion). Il titolo conquistato con questa partita ({text, kind}), null se non ne arriva uno.
+static func career_title_after(sv: StatoCarriera, was_done: bool, was_eu_champion: bool) -> Variant:
+	var eu: Variant = sv.d.get("eu")
+	if sv.event == "eu" and not was_eu_champion and eu is Dictionary and eu.get("state") == "champ":
+		return {"text": "Campioni d\u2019Europa", "europe": true, "kind": "eu"}
+	var nx: Variant = sv.d.get("next")
+	if sv.event != "camp" or was_done or not bool(sv.d.get("done", false)) or not (nx is Dictionary and Js.vero(nx.get("tit"))):
+		return null
+	return {"text": "Campioni di %s" % Campionato.SERIES_NAME[sv.sr], "kind": "camp"}
+
+
+## Nella PWA i giocatori della partita sono gli stessi oggetti della rosa della carriera: finita la partita, quello che e' cambiato (statistiche dopo la crescita, infortuni, contatori) si riporta alle schede.
+static func _riporta_alla_rosa(sv: StatoCarriera, sim: MatchSim) -> void:
+	for i in sv.squad.size():
+		var p: GiocatoreSim = sim.sq[i]
+		var o: Dictionary = sv.squad[i]
+		o["s"] = p.s.duplicate()
+		o["inj"] = int(p.inj)
+		o["injNew"] = p.inj_new
+		o["m"] = p.m.duplicate(true)
+
+
+## PWA: recordFinishedMatch(), la parte di carriera. Chiude la partita: forma del giorno tolta, crescita in partita, statistiche, risultato (tabella, soldi, fatica, infortuni, umore, traguardi).
+## Ritorna G.finish: {msg, grow: [{name, k, from, to}], mny (i conti della giornata), hurt: [{name, inj}], title, win}. Una partita si registra una volta sola.
+static func chiudi(sv: StatoCarriera, ctx: ContestoCarriera, sim: MatchSim) -> Dictionary:
+	var g: StatoPartita = sim.g
+	if not g.in_match or Js.vero(g.recorded):
+		return {}
+	var win: bool = g.score[0] > g.score[1]
+	var hurt: Array = []
+	for p in sim.sq:
+		if p.inj_new:
+			hurt.append(p)
+	g.recorded = true
+	sim.prep.restore_form()
+	var crescita: Array = Progressione.match_growth(sim, 0, Potenziali.car_grow_k(sv, ctx))
+	_riporta_alla_rosa(sv, sim)
+	record_match_stats(sv)
+	var was_done: bool = bool(sv.d.get("done", false))
+	var eu: Variant = sv.d.get("eu")
+	var was_eu_champion: bool = eu is Dictionary and eu.get("state") == "champ"
+	var msg: String = GiroStagione.record_result(sv, ctx, win, int(g.score[0]), int(g.score[1]))
+	var title: Variant = career_title_after(sv, was_done, was_eu_champion)
+	var out: Dictionary = {"msg": msg, "grow": crescita.map(func(c: Dictionary) -> Dictionary: return {"name": c["p"].name, "k": c["k"], "from": c["from"], "to": c["to"]}),
+			"mny": sv.d.get("lastMoney"), "hurt": hurt.map(func(p: GiocatoreSim) -> Dictionary: return {"name": p.name, "inj": int(p.inj)}), "title": title, "win": win}
+	for o in sv.squad:
+		o.erase("m")   # i contatori della partita non si salvano (squadData non li ha)
+	g.finish = out
+	return out
