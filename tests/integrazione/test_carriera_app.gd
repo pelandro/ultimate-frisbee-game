@@ -16,6 +16,14 @@ func _scena(percorso: String) -> Control:
 	return radice
 
 
+## Preme il primo pulsante il cui testo comincia cosi'.
+func _premi(radice: Node, inizio: String) -> void:
+	for e in radice.find_children("*", "Button", true, false):
+		if (e as Button).text.begins_with(inizio):
+			(e as Button).pressed.emit()
+			return
+
+
 func _testi(radice: Node) -> Array[String]:
 	var out: Array[String] = []
 	for e in radice.find_children("*", "Label", true, false):
@@ -44,7 +52,13 @@ func test_giro_della_carriera() -> void:
 	CarrieraApp.slot = 2
 	var squadra: Control = _scena("res://app/schermate/carriera_squadra.tscn")
 	await albero.process_frame
-	ok("la Serie C ha i suoi club con la forza", _pulsanti(squadra).any(func(t: String) -> bool: return t.begins_with("BFD La Fotta Offence · forza ")) or _pulsanti(squadra).any(func(t: String) -> bool: return t.contains(" · forza ")))
+	ok("si sceglie prima la divisione, maschile o femminile", _pulsanti(squadra).any(func(t: String) -> bool: return t.begins_with("Maschile")) and _pulsanti(squadra).any(func(t: String) -> bool: return t.begins_with("Femminile")))
+	_premi(squadra, "Maschile")
+	await albero.process_frame
+	ok("poi il campionato: Italia, USA, Belgio, Francia, Germania e Regno Unito", ["Campionato italiano", "USA Men’s Club", "Belgio · BUOC", "Francia · Championnat", "Germania · DFV", "Regno Unito · UKU"].all(func(n: String) -> bool: return _pulsanti(squadra).any(func(t: String) -> bool: return t.begins_with(n))), "; ".join(_pulsanti(squadra)))
+	_premi(squadra, "Campionato italiano")
+	await albero.process_frame
+	ok("la Serie A ha i suoi club con la forza", _pulsanti(squadra).any(func(t: String) -> bool: return t.begins_with("BFD La Fotta Offence · forza ")))
 	squadra.queue_free()
 	# inizio e schermata principale
 	CarrieraApp.nuova("BFD La Fotta Offence", 2)

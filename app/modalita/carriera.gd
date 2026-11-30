@@ -37,6 +37,13 @@ static func nuova(nome: String, slot_n: int, coach: Variant = null) -> void:
 	salva()
 
 
+## Dopo un cambio di lega (accettata un'offerta di lavoro o ripartenza dopo l'esonero) la carriera continua con lo stato nuovo, nello stesso slot.
+static func sostituisci(nuovo: StatoCarriera) -> void:
+	sv = nuovo
+	messaggio = ""
+	salva()
+
+
 ## PWA: loadSave. Apre lo slot; ritorna {ok, avviso, errore}.
 static func apri(slot_n: int) -> Dictionary:
 	var r: Dictionary = ArchivioCarriera.carica(slot_n)

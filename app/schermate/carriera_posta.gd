@@ -1,7 +1,7 @@
 class_name SchermataCarrieraPosta
 extends GuscioSchermata
 ## La Posta e le notizie della carriera (PWA: «alerts», 05-avvisi-opzioni-guida-pausa.js): quello che chiede una decisione (rinuncia al ritiro, offerte di altri club, giocatori scontenti) e gli avvisi
-## della squadra, raggruppati per giornata. Provvisoria (tappa M6): le offerte di lavoro e gli scambi con le altre leghe arrivano con la tappa M9.
+## della squadra, raggruppati per giornata, comprese le offerte di lavoro e gli scambi con le altre leghe. Provvisoria (tappa M6).
 
 var _scheda: String = "posta"
 
@@ -82,6 +82,13 @@ func _decisione(sv: StatoCarriera, a: Dictionary) -> Control:
 			azioni = [["Accetta", "go", "yes"], ["Rifiuta", "sec", "no"]]
 		"unhappy":
 			azioni = [["Promettigli spazio", "go", "prom"], ["Cedilo", "sec", "sell"]]
+		"job":
+			var j: Variant = sv.d.get("job")
+			if j is Dictionary:
+				azioni = [["Accetta: vai a %s" % j["club"], "go", "job_si"], ["Resta qui", "sec", "job_no"]]
+		"trade":
+			if sv.d.get("trade") is Dictionary:
+				azioni = [["Accetta lo scambio", "go", "trade_si"], ["Rifiuta", "sec", "trade_no"]]
 	for x in azioni:
 		var b: Button = TemaPixel.pulsante(x[0], x[1])
 		b.add_theme_font_size_override("font_size", 16)
@@ -97,6 +104,14 @@ func _rispondi(sv: StatoCarriera, a: Dictionary, i: int, d: String) -> void:
 		a["res"] = res["txt"]
 		if not res.get("again", false):
 			a["done"] = 1
+	elif d.begins_with("job_") or d.begins_with("trade_"):
+		var r: Dictionary = LegaIncrociata.answer(sv, ctx, "job" if d.begins_with("job_") else "trade", d.ends_with("_si"))
+		a["res"] = r["msg"]
+		a["done"] = 1
+		if r["sv"] != sv:   # cambio di lega: la carriera continua con il club nuovo
+			CarrieraApp.sostituisci(r["sv"])
+			get_tree().change_scene_to_file("res://app/schermate/carriera_home.tscn")
+			return
 	elif d == "yes" or d == "no":
 		a["res"] = VitaGiocatori.offer_answer(sv, ctx, d == "yes")
 		a["done"] = 1

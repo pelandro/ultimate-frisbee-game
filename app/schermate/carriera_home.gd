@@ -56,8 +56,21 @@ func _decisioni() -> void:
 
 func _esonero(sv: StatoCarriera) -> void:
 	var f: Dictionary = sv.d["fired"]
-	var col: VBoxContainer = finestra("Esonerato", "%s ti ha esonerato (stagione %d, giornata %d): i conti sono rimasti in rosso troppo a lungo. La carriera finisce qui; lo slot resta salvato." % [f["team"], int(f["s"]), int(f["r"]) + 1])
-	var b: Button = TemaPixel.pulsante("Torna al titolo", "go")
+	var offerte: Array = f.get("offers", [])
+	var col: VBoxContainer = finestra("Esonerato", "%s ti ha esonerato (stagione %d, giornata %d): i conti sono rimasti in rosso troppo a lungo. %s" % [f["team"], int(f["s"]), int(f["r"]) + 1, "Puoi ripartire da uno di questi club, piu' modesti." if not offerte.is_empty() else "La carriera finisce qui; lo slot resta salvato."], 640.0)
+	for club in offerte:   # PWA: openFired/firedAccept: si riparte da un altro club, in qualunque lega
+		var bo: Button = TemaPixel.pulsante("%s · %s" % [club, LegaIncrociata.club_league_txt(club)], "sec")
+		bo.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		bo.add_theme_font_size_override("font_size", 17)
+		bo.pressed.connect(func() -> void:
+			var r: Dictionary = EconomiaPartita.fired_accept(sv, CarrieraApp.ctx, club)
+			if r["sv"] != sv:
+				CarrieraApp.sostituisci(r["sv"])
+				CarrieraApp.messaggio = str(r["msg"])
+				chiudi_finestra()
+				_mostra())
+		col.add_child(bo)
+	var b: Button = TemaPixel.pulsante("Torna al titolo", "go" if offerte.is_empty() else "sec")
 	b.pressed.connect(func() -> void:
 		CarrieraApp.chiudi()
 		get_tree().change_scene_to_file("res://app/main.tscn"))
