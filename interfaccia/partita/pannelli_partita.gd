@@ -43,15 +43,27 @@ func _apri(titolo: String, sottotitolo: String = "", largo: float = 520.0) -> VB
 	var pann: PanelContainer = TemaPixel.pannello()
 	pann.custom_minimum_size = Vector2(largo, 0)
 	centro.add_child(pann)
+	var scorri: ScrollContainer = ScrollContainer.new()   # un riquadro lungo (fine partita di carriera) scorre invece di uscire dallo schermo
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scorri.custom_minimum_size = Vector2(largo, 0)
+	pann.add_child(scorri)
 	var col: VBoxContainer = VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 8)
-	pann.add_child(col)
+	scorri.add_child(col)
+	_limita_altezza.call_deferred(scorri, col)
 	col.add_child(TemaPixel.etichetta(titolo, 28, TemaPixel.INK))
 	if sottotitolo != "":
 		col.add_child(TemaPixel.etichetta(sottotitolo, 18, TemaPixel.MUTE))
 	add_child(radice)
 	_aperto = radice
 	return col
+
+
+## L'altezza del riquadro e' quella del contenuto, ma mai piu' dello schermo (meno un margine).
+func _limita_altezza(scorri: ScrollContainer, col: Control) -> void:
+	if is_instance_valid(scorri) and is_instance_valid(col):
+		scorri.custom_minimum_size.y = minf(col.get_combined_minimum_size().y, get_viewport_rect().size.y - 40.0)
 
 
 func _chiudi() -> void:
@@ -114,6 +126,16 @@ func _ricostruisci_pausa() -> void:
 		_chiudi()
 		esci_dalla_partita.emit())
 	col.add_child(abb)
+
+
+## Una voce dei conti della giornata: etichetta a sinistra, importo con segno (verde se entra, rosso se esce).
+func _riga_conto(nome: String, importo: int) -> HBoxContainer:
+	var r: HBoxContainer = HBoxContainer.new()
+	var m: Label = TemaPixel.etichetta(nome, 18, TemaPixel.MUTE)
+	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.add_child(m)
+	r.add_child(TemaPixel.etichetta("%+d" % importo, 18, TemaPixel.GOOD if importo >= 0 else TemaPixel.BAD))
+	return r
 
 
 func _stat(nome: String, a: String, b: String) -> HBoxContainer:
@@ -321,6 +343,11 @@ func apri_fine() -> void:
 		col.add_child(TemaPixel.etichetta(str(fin["title"]["text"]), 26, TemaPixel.ACCENT))
 	if fin is Dictionary and str(fin.get("msg", "")) != "":
 		col.add_child(TemaPixel.etichetta(str(fin["msg"]), 18, TemaPixel.MUTE))
+	var cont: Button = TemaPixel.pulsante("Continua", "go")
+	cont.pressed.connect(func() -> void:
+		_chiudi()
+		esci_dalla_partita.emit())
+	col.add_child(cont)
 	if fin is Dictionary and fin.get("grow") is Array and not (fin["grow"] as Array).is_empty():
 		col.add_child(TemaPixel.etichetta("Crescita in partita", 18, TemaPixel.ACCENT))
 		var per_giocatore: Dictionary = {}
@@ -336,15 +363,11 @@ func apri_fine() -> void:
 		var mny: Dictionary = fin["mny"]
 		col.add_child(TemaPixel.etichetta("Conti della giornata", 18, TemaPixel.ACCENT))
 		for riga in EconomiaPartita.money_rows(CarrieraApp.sv, mny):
-			col.add_child(_stat(str(riga[0]), "", "%+d" % int(riga[1])))
-		col.add_child(_stat("Saldo", "", "%+d" % int(mny["net"])))
+			col.add_child(_riga_conto(str(riga[0]), int(riga[1])))
+		col.add_child(_riga_conto("Saldo", int(mny["net"])))
 	if not g.st.is_empty():
 		var pct: Callable = func(t: int) -> String: return "%d%%" % int(Js.arrotonda(g.st["cmp"][t] / g.st["thr"][t] * 100.0)) if g.st["thr"][t] != 0 else "–"
 		for r in [["Lanci riusciti", pct.call(0), pct.call(1)], ["Turnover causati", str(int(g.st["to"][1])), str(int(g.st["to"][0]))], ["Salti vinti", str(int(g.st["jump"][0])), str(int(g.st["jump"][1]))],
 				["Tuffi riusciti", str(int(g.st["dive"][0])), str(int(g.st["dive"][1]))], ["Handblock", str(int(g.st["hb"][0])), str(int(g.st["hb"][1]))], ["Prese mancate", str(int(g.st["drop"][0])), str(int(g.st["drop"][1]))]]:
 			col.add_child(_stat(r[0], r[1], r[2]))
-	var cont: Button = TemaPixel.pulsante("Continua", "go")
-	cont.pressed.connect(func() -> void:
-		_chiudi()
-		esci_dalla_partita.emit())
-	col.add_child(cont)
+

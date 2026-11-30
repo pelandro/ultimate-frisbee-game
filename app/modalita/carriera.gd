@@ -50,7 +50,14 @@ static func apri(slot_n: int) -> Dictionary:
 static func salva() -> int:
 	if not attiva() or slot < 1:
 		return ERR_UNCONFIGURED
-	return ArchivioCarriera.salva(sv, slot, Build.descrizione())
+	return ArchivioCarriera.salva(sv, slot, _descrizione_build())
+
+
+## L'identita' della build (autoload «Build»), cercata a runtime cosi' la carriera funziona anche nelle prove da riga di comando che non hanno gli autoload.
+static func _descrizione_build() -> String:
+	var albero: SceneTree = Engine.get_main_loop() as SceneTree
+	var b: Node = albero.root.get_node_or_null("Build") if albero != null else null
+	return str(b.descrizione()) if b != null else ""
 
 
 ## Torna al titolo: la carriera non resta in memoria.
