@@ -32,6 +32,7 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_squadra.tscn" if not CarrieraApp.attiva() else "res://app/schermate/carriera_home.tscn")
 		return
 	var nuova: bool = bozza["mode"] == "new"
+	ContestoTesti.dichiara(self, Mondo.club_donne(str(bozza["team"])) if nuova else Mondo.donne_ora(CarrieraApp.sv))
 	costruisci("Il tuo allenatore", "res://app/schermate/carriera_squadra.tscn" if nuova else "res://app/schermate/carriera_home.tscn")
 	var perche: String
 	if nuova:

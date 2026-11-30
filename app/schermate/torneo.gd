@@ -45,7 +45,14 @@ func _ready() -> void:
 		audio.sincronizza("home")
 
 
+## PWA: femNow (tourn): il torneo di una squadra femminile.
+func _dichiara_genere() -> void:
+	var T: Dictionary = Torneo.attuale
+	ContestoTesti.dichiara(self, Mondo.club_donne(str(_scelte["team"] if T.is_empty() else T["team"])))
+
+
 func _mostra() -> void:
+	_dichiara_genere()
 	for c in _corpo.get_children():
 		c.queue_free()
 	if Torneo.attuale.is_empty():
@@ -80,6 +87,7 @@ func _creazione() -> void:
 			_lista.select(i)
 	_lista.item_selected.connect(func(i: int) -> void:
 		_scelte["team"] = _lista.get_item_metadata(i)
+		_dichiara_genere()
 		_aggiorna_nota())
 	riga.add_child(_lista)
 	var scorri_opz: ScrollContainer = ScrollContainer.new()   # le scelte sono tante: scorrono

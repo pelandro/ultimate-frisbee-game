@@ -73,6 +73,7 @@ func _club(lk: String, g: String) -> Array:
 
 
 func _mostra() -> void:
+	ContestoTesti.dichiara(self, _div == "w")
 	svuota()
 	if _div == "":
 		_mostra_divisione()

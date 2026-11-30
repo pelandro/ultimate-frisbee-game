@@ -60,11 +60,21 @@ var _fine_riprova: Button
 
 func _ready() -> void:
 	_crea_partita()
+	ContestoTesti.dichiara(self, _al_femminile())
 	_crea_vista()
 	_crea_primi()
 	get_viewport().size_changed.connect(_ridimensiona)
 	_ridimensiona()
 	cam.snap = true
+
+
+## PWA: femNow (in partita): mai in allenamento e in Ultimate Team; in carriera conta il campionato, nella partita veloce e nel torneo la tua squadra.
+func _al_femminile() -> bool:
+	if alle != null or ut or misura:
+		return false
+	if carriera:
+		return Mondo.donne_ora(CarrieraApp.sv)
+	return sim.g.my_name != null and Mondo.club_donne(str(sim.g.my_name))
 
 
 ## Una partita di prova: due rose generate, la tua squadra la guidi tu (come startMatch con G.auto = false).

@@ -53,18 +53,22 @@ static func _semplice(segni: RegEx, html: String) -> String:
 	return segni.sub(html, "", true).replace("&lt;", "<").replace("&gt;", ">").replace("&nbsp;", " ").replace("&amp;", "&").strip_edges()
 
 
-## PWA: setLang(l). Una lingua sconosciuta vale l'italiano.
-static func applica(codice: String) -> void:
-	var l: String = codice if valida(codice) else "it"
+## Stacca la traduzione. Va fatto anche all'uscita: una traduzione scritta in GDScript non deve restare nel motore quando gli script sono gia' stati chiusi.
+static func chiudi() -> void:
 	if _agganciata != null:
 		TranslationServer.remove_translation(_agganciata)
 		_agganciata = null
+
+
+## PWA: setLang(l). Una lingua sconosciuta vale l'italiano. La traduzione resta agganciata anche in italiano: la' passano il femminile e la moneta.
+static func applica(codice: String) -> void:
+	var l: String = codice if valida(codice) else "it"
+	chiudi()
 	if l == "it":
 		Traduttore.imposta("it")
-		TranslationServer.set_locale("it")
-		return
-	var d: Dictionary = dizionario(l)
-	Traduttore.imposta(l, d["testi"], d["modelli"])
+	else:
+		var d: Dictionary = dizionario(l)
+		Traduttore.imposta(l, d["testi"], d["modelli"])
 	_agganciata = TraduzioneGioco.new()
 	_agganciata.locale = l
 	TranslationServer.add_translation(_agganciata)

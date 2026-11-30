@@ -12,6 +12,7 @@ func _ready() -> void:
 	if not CarrieraApp.attiva():
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
+	ContestoTesti.dichiara(self, CarrieraApp.attiva() and Mondo.donne_ora(CarrieraApp.sv))
 	costruisci("Posta", "res://app/schermate/carriera_home.tscn")
 	if apri_su != "":
 		_scheda = apri_su

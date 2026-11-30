@@ -17,6 +17,8 @@ const SCRIM: Color = Color(22 / 255.0, 31 / 255.0, 45 / 255.0, 0.78)
 
 const FONT_TESTO: String = "res://assets/fonti/jersey10.woff2"
 const FONT_NUMERI: String = "res://assets/fonti/press_start_2p.woff2"
+## Il font a colori della moneta: lo genera tools/grafica/genera-moneta.py dai pixel della PWA.
+const FONT_MONETA: String = "res://assets/fonti/moneta.ttf"
 
 static var _tema: Theme = null
 static var _font: Dictionary = {}
@@ -28,6 +30,8 @@ static func font(file: String) -> FontFile:
 		f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 		f.hinting = TextServer.HINTING_NONE
 		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+		if file != FONT_MONETA:
+			f.fallbacks = [font(FONT_MONETA)]   # la moneta al posto di «crediti» (il carattere TraduzioneGioco.MONETA)
 		_font[file] = f
 	return _font[file]
 

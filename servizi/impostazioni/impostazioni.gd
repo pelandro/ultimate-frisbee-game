@@ -36,6 +36,10 @@ func _ready() -> void:
 	ServizioLingua.applica(str(ottieni("lingua")))
 
 
+func _exit_tree() -> void:
+	ServizioLingua.chiudi()
+
+
 ## Legge il file: i campi che mancano restano al valore predefinito, quelli che non conosciamo si ignorano.
 func carica() -> void:
 	valori = PREDEFINITE.duplicate()

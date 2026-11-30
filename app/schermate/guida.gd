@@ -18,6 +18,7 @@ var _lista: VBoxContainer
 
 
 func _ready() -> void:
+	ContestoTesti.dichiara(self, false)   # la Guida resta com'e' scritta (PWA: FEM_EXCLUDE)
 	if sovrapposta:
 		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		costruisci("Guida", "", "")

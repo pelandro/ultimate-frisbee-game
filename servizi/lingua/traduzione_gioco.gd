@@ -1,13 +1,49 @@
 class_name TraduzioneGioco
 extends Translation
-## Il traduttore del gioco visto da Godot: le etichette e i pulsanti chiedono la loro scritta al TranslationServer, che passa da qui (testo intero o modello, come nella PWA).
+## Le scritte del gioco viste da Godot: le etichette e i pulsanti chiedono la loro al TranslationServer, che passa da qui. Nell'ordine della PWA:
+## forma femminile nelle schermate Women -> traduzione (testo intero o modello) -> moneta al posto di «crediti».
+
+## Il segnaposto della moneta: il carattere che i font del gioco disegnano con MonetaPixel.
+const MONETA: String = ""
+
+static var _insufficienti: RegEx = null
+static var _crediti: RegEx = null
 
 
 func _get_message(sorgente: StringName, _contesto: StringName) -> StringName:
 	var s: String = str(sorgente)
+	if Traduttore.lingua == "it":
+		# nelle altre lingue si parte dal testo del gioco: in traduzione il femminile non c'e'
+		return StringName(moneta(Femminile.adatta(s) if ContestoTesti.donne() else s))
+	return StringName(moneta(_traduci(fondi(s))))   # «Fondi insufficienti» prima di tradurre: il dizionario conosce quella (come nella PWA)
+
+
+static func _traduci(s: String) -> String:
 	# piu' paragrafi in una scritta (nella PWA sono nodi separati): prima riga per riga, cosi' un modello generico non si mangia gli a capo
 	if s.contains("\n") and not Traduttore.esatto(s):
 		var v: String = "\n".join(Array(s.split("\n")).map(func(r: String) -> String: return Traduttore.tr_testo(r)))
 		if v != s:
-			return StringName(v)
-	return StringName(Traduttore.tr_testo(s))
+			return v
+	return Traduttore.tr_testo(s)
+
+
+## PWA: coinWalk(root) (20-ui/14-moneta-crediti.js): «crediti insufficienti» diventa «Fondi insufficienti».
+static func fondi(s: String) -> String:
+	if not s.containsn("insufficienti"):
+		return s
+	_prepara()
+	return _insufficienti.sub(s, "Fondi insufficienti", true)
+
+
+## PWA: coinWalk(root): ogni altro «crediti» e «credito» diventa la moneta.
+static func moneta(s: String) -> String:
+	if not s.containsn("credit"):
+		return s
+	_prepara()
+	return _crediti.sub(fondi(s), MONETA, true)
+
+
+static func _prepara() -> void:
+	if _crediti == null:
+		_insufficienti = RegEx.create_from_string("(?i)\\bcrediti insufficienti\\b")
+		_crediti = RegEx.create_from_string("(?i)\\b(crediti|credito)\\b")

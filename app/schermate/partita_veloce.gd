@@ -40,6 +40,7 @@ static func rosa(nome: String, minimo: int) -> Array:
 
 
 func _ready() -> void:
+	ContestoTesti.dichiara(self, _div == "w")
 	var sfondo: ColorRect = ColorRect.new()
 	sfondo.color = TemaPixel.BG
 	sfondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -217,6 +218,7 @@ func _barra_e_liste() -> void:
 ## PWA: qDivSet(d). Cambiando divisione, le due squadre devono essere della nuova: se non lo sono, si prendono la prima e quella piu' vicina in forza.
 func _imposta_divisione(d: String) -> void:
 	_div = d
+	ContestoTesti.dichiara(self, d == "w")
 	_lega = "IT" if d == "m" else "IW"
 	_gruppo = _gruppi(_lega)[0][0]
 	var tutti: Array = []

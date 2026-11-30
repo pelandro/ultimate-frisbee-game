@@ -23,6 +23,7 @@ func test_dal_titolo_vinto_alla_schermata() -> void:
 	CarrieraApp.chiudi()
 	CarrieraApp.nuova("BFD La Fotta Offence", 1, null, "hard")
 	var sv: StatoCarriera = CarrieraApp.sv
+	CarrieraApp.ctx.rng = Rng.new(2026)   # il seme dell'app viene dall'orologio: a «Difficile» anche la rosa imbattibile ogni tanto perdeva il titolo
 	Sponsor.sp_choose(sv, 1)
 	for p in sv.squad:   # una rosa imbattibile: il titolo arriva in fondo alla stagione
 		for k in p["s"]:

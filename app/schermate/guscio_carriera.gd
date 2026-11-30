@@ -6,6 +6,12 @@ extends GuscioSchermata
 static var salto_consiglio: int = 0   # PWA: tipSkip
 
 
+## In un campionato femminile le scritte della carriera sono al femminile (PWA: femNow).
+func costruisci(titolo: String, indietro_a: String = "res://app/main.tscn", musica: String = "home") -> void:
+	ContestoTesti.dichiara(self, CarrieraApp.attiva() and Mondo.donne_ora(CarrieraApp.sv))
+	super.costruisci(titolo, indietro_a, musica)
+
+
 ## I suggerimenti sono accesi (Impostazioni). Nelle prove senza autoload valgono accesi.
 func _suggerimenti() -> bool:
 	var imp: Node = get_node_or_null("/root/Impostazioni")

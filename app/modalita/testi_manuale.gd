@@ -68,8 +68,7 @@ static func _salva() -> void:
 ## Il poco HTML dei testi (<b>, <i>, <span>, la moneta) in BBCode. Il font a pixel non ha grassetto ne' corsivo: si distinguono col colore.
 static func bbcode(html: String) -> String:
 	var t: String = html.replace("[", "[lb]")
-	t = t.replace("qualche <span class=\"cr\"><i class=\"coin\" role=\"img\" aria-label=\"Moneta\"></i></span>", "qualche moneta")
-	t = t.replace("<span class=\"cr\"><i class=\"coin\" role=\"img\" aria-label=\"Moneta\"></i></span>", "monete")
+	t = t.replace("<span class=\"cr\"><i class=\"coin\" role=\"img\" aria-label=\"Moneta\"></i></span>", TraduzioneGioco.MONETA)
 	t = t.replace("<b>", "[color=#%s]" % TemaPixel.ACCENT.to_html(false)).replace("</b>", "[/color]")
 	t = t.replace("<i>", "[color=#9fd0ff]").replace("</i>", "[/color]")
 	return t
