@@ -18,6 +18,8 @@ static func next_match(sv: StatoCarriera) -> Variant:
 	var po: Variant = sv.d.get("po")
 	if sv.event == "camp" and po is Dictionary and po.get("on"):
 		return {"name": po["opp"], "roster": rost.get(po["opp"]), "label": Playoff.label(sv)}
+	if sv.event == "eu":
+		return Eucf.eu_opponent(sv)
 	if sv.event == "camp":
 		if sv.d.get("done", false):
 			return null
@@ -31,6 +33,26 @@ static func next_match(sv: StatoCarriera) -> Variant:
 		var on: String = names[pr[1] if pr[0] == ui else pr[0]]
 		return {"name": on, "roster": rost.get(on), "label": "Giornata %d di %d%s" % [sv.round + 1, total_rounds(sv), " · Derby" if on == sv.d.get("riv") else ""]}
 	return null
+
+
+## PWA: euGamesPlayed(). Le partite europee giocate nell'edizione (anche per le edizioni salvate senza il contatore).
+static func eu_games_played(sv: StatoCarriera) -> int:
+	if sv.d.get("seu") != null:
+		return int(sv.d["seu"])
+	var eu: Variant = sv.d.get("eu")
+	var N: Variant = eu.get("nat") if eu is Dictionary else null
+	if not (N is Dictionary):
+		return 0
+	var p: int = Torneo16.pool_of(N, sv.team)
+	if p < 0:
+		return 0
+	var tab: Dictionary = N["tabs"][p][sv.team]
+	var n: int = int(tab["w"]) + int(tab["l"])
+	for turno in N["ko"]:
+		for m in turno:
+			if Js.vero(m[4]) and [m[0], m[1]].has(sv.team):
+				n += 1
+	return n
 
 
 ## PWA: fatShare(p,tot). La quota di punti giocati in una partita (per la fatica).
@@ -182,7 +204,7 @@ static func end_season(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	var ord_a: Array = po_a + (order["A"] as Array).filter(func(t: String) -> bool: return not po_a.has(t))
 	var eu_q: Array = []
 	if sv.sr == "A":
-		eu_q = ctx.eu_campo.call("IT", ord_a.slice(0, 3), ord_a[3] if ord_a.size() > 3 else null) if ctx.eu_campo.is_valid() else ord_a.slice(0, 3)
+		eu_q = ctx.eu_campo.call(sv, "IT", ord_a.slice(0, 3), ord_a[3] if ord_a.size() > 3 else null) if ctx.eu_campo.is_valid() else ord_a.slice(0, 3)
 	var qual: bool = eu_q.has(sv.team)
 	Dinamica.chal_eval(sv)
 	sv.d["done"] = true
@@ -245,7 +267,7 @@ static func off_train_sessions(sv: StatoCarriera) -> int:
 ## PWA: newSeason(). Passa alla stagione nuova (false se non si puo' ancora).
 static func new_season(sv: StatoCarriera, ctx: ContestoCarriera) -> bool:
 	var nxt: Variant = sv.d.get("next")
-	if not sv.d.get("done", false) or not (nxt is Dictionary) or (ctx.eu_blocca.is_valid() and ctx.eu_blocca.call()):
+	if not sv.d.get("done", false) or not (nxt is Dictionary) or (ctx.eu_blocca.is_valid() and ctx.eu_blocca.call(sv)):
 		return false
 	var sessions: int = off_train_sessions(sv)
 	sv.d["season"] = sv.season + 1
@@ -302,6 +324,8 @@ static func record_result(sv: StatoCarriera, ctx: ContestoCarriera, win: bool, s
 	var inc_pre: Dictionary = EconomiaPartita.match_money(sv, ctx, win, next_match(sv))
 	if sv.event == "camp":
 		sv.d["sgp"] = sv.int0("sgp") + 1
+	elif sv.event == "eu":
+		sv.d["seu"] = eu_games_played(sv) + 1
 	var po: Variant = sv.d.get("po")
 	if sv.event == "camp" and po is Dictionary and po.get("on"):
 		Tifosi.fans_bump(sv, win, 1.0 if win else 0.0)
@@ -350,6 +374,9 @@ static func record_result(sv: StatoCarriera, ctx: ContestoCarriera, win: bool, s
 				msg = "Stagione %d conclusa: %d° posto. %s%s" % [sv.season, sv.d["next"]["rank"], sv.d["next"]["short"], dby]
 		else:
 			msg = "Giornata %d di %d conclusa: %d° in classifica. Prossima: %s.%s" % [sv.round, total_rounds(sv), Campionato.my_rank(sv), next_match(sv)["name"], dby]
+	else:
+		Tifosi.fans_bump(sv, win, 1.0 if win else 0.0)   # anche la coppa europea muove i tifosi
+		msg = Eucf.eu_record(sv, ctx, win, su, so)   # EUCF: gironi, prequarti, quarti, semifinali, finale
 	for p in sv.squad:
 		p["tr"] = false
 		if p.get("injNew"):

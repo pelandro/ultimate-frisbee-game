@@ -65,7 +65,7 @@ func test_stagione_intera() -> void:
 	sv.d["squad"] = squad
 	sv.d["blasone"] = (sv.d["anc"] as Dictionary).duplicate()
 	var ctx: ContestoCarriera = ContestoCarriera.new(1)
-	ctx.eu_campo = func(_lk: String, _top: Array, _quarta: Variant) -> Array: return []
+	ctx.eu_campo = func(_sv: StatoCarriera, _lk: String, _top: Array, _quarta: Variant) -> Array: return []
 	var male: Array[String] = []
 	for passo in r["passi"]:
 		var w: String = "passo %s " % str(passo.get("n", passo["op"]))

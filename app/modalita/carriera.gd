@@ -19,6 +19,7 @@ static func _nuovo_contesto() -> ContestoCarriera:
 	var c: ContestoCarriera = ContestoCarriera.new(_seme())
 	c.salva = Callable(CarrieraApp, "salva")
 	Mercato.collega(c)   # il mercato del giocatore e la ricerca all'estero
+	Eucf.collega(c)   # il campo dell'EUCF e il blocco della nuova stagione
 	return c
 
 

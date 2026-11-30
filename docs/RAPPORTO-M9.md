@@ -15,17 +15,17 @@ Piano: `docs/PIANO-MIGRAZIONE-GODOT.md`, tappa M9 «USA Open e Women, leghe euro
 | Rose femminili: USA Women e leghe europee (220 rose) | `dominio/campionati/leghe/rose_donne.gd` | `test_rose_leghe.gd` |
 | Il mondo dei club (lega di ogni club, prestigio, rose di altre leghe) | `dominio/campionati/mondo.gd` | mercato |
 | Mercato del giocatore (buildMarket, acquisto, osservazione, estero, svincolati) | `dominio/carriera/mercato.gd`, schermata `carriera_mercato` | `test_mercato.gd` |
+| Torneo a 16 squadre e tabelle con scontri diretti | `dominio/campionati/torneo16.gd`, `tabelle_usa.gd` | `test_torneo16.gd` (8 tornei, ogni turno) |
+| EUCF (campo, sorteggio, partite, premi, titolo, blocco della stagione nuova) | `dominio/campionati/europa/eucf.gd`, home della carriera | `test_eucf.gd` (4 carriere), `test_ciclo_europa.gd` |
 
 ## Da fare
 
-1. **Torneo a 16** (`34-torneo16`) con tabelle USA (`usFreshTab`, `usAddRes`, `usRanking`): comune a Nationals ed EUCF.
-2. **EUCF** (`36-europa`): qualificazione dal campionato, tabellone, premi, fine campionato (`euField`, `euBeforeNewSeason`: ganci `ctx.eu_campo` e `ctx.eu_blocca`). Funziona anche per la carriera italiana.
-3. **Campionato USA** (`35-usa/03-stagione-usa.js`, `04-carriera-usa.js`): Conference, giornate interregionali, ranking Elo, Play-in, Nationals; inizio carriera USA.
-4. **Lega incrociata** (`05-lega-incrociata.js`): offerte di lavoro (`job`) e scambi (`trade`) tra leghe; `crossLgOffer`, `crossLgTick`.
-5. **Leghe europee** (`37-leghe/01-formati.js` resto, `03-stagione-lega`, `04-carriera-lega`, `06-partite-minime`, `07-women`): livelli, gironi, playoff, promozioni; inizio carriera in ogni lega.
-6. **Rami USA e leghe dentro i moduli di carriera gia' portati** (`isUS()`/`isLN()` in `nextMatch`, `recordResult`, `endSeason`, `beginSeason`, `careerInit`, obiettivi, premi, statistiche).
-7. **Scelta del campionato e della squadra** nell'app (schermate `16-scelta-campionato`, `30-catalogo-squadre`), partita veloce con tutti i campionati.
-8. **Punti fissi di bilanciamento (P3)**: serve il mercato (fatto) e le carriere simulate nelle altre leghe.
+1. **Campionato USA** (`35-usa/03-stagione-usa.js`, `04-carriera-usa.js`): Conference, giornate interregionali, ranking Elo, Play-in, Nationals; inizio carriera USA.
+2. **Lega incrociata** (`05-lega-incrociata.js`): offerte di lavoro (`job`) e scambi (`trade`) tra leghe; `crossLgOffer`, `crossLgTick`.
+3. **Leghe europee** (`37-leghe/01-formati.js` resto, `03-stagione-lega`, `04-carriera-lega`, `06-partite-minime`, `07-women`): livelli, gironi, playoff, promozioni; inizio carriera in ogni lega.
+4. **Rami USA e leghe dentro i moduli di carriera gia' portati** (`isUS()`/`isLN()` in `nextMatch`, `recordResult`, `endSeason`, `beginSeason`, `careerInit`, obiettivi, premi, statistiche).
+5. **Scelta del campionato e della squadra** nell'app (schermate `16-scelta-campionato`, `30-catalogo-squadre`), partita veloce con tutti i campionati.
+6. **Punti fissi di bilanciamento (P3)**: serve il mercato (fatto) e le carriere simulate nelle altre leghe.
 
 ## Nota di metodo
 

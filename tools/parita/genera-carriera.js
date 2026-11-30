@@ -844,6 +844,27 @@ const CASI={
     }
     return {casi:out};
   })()`),
+  // EUCF (36-europa/01-eucf.js): campo, sorteggio, ogni tua partita (euRecord) fino alla fine, con partite vinte e perse
+  eucf:async pwa=>pwa.ev(`(()=>{
+    buildMarket=()=>{};starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
+    for(const [nome,seme,seme2,pv] of [[SERIES.A[0],11,311,0.75],[SERIES.A[3],12,312,0.5],[SERIES.A[9],13,313,0.35],[SERIES.A[1],14,314,0.9]]){
+      Math.random=mulberry32(seme);startCareer(nome,{coach:null,deferSave:true});
+      SV.euUnlocked=true;SV.eu=newEu(SV.season);SV.event='eu';SV.cash=500;
+      Math.random=mulberry32(seme2);const R2=mulberry32(seme2+1),passi=[];
+      for(let k=0;k<12;k++){
+        const m=nextMatch();
+        const eu0=cp(SV.eu);
+        if(!m){passi.push({fine:true,eu:eu0});break;}
+        const win=R2()<pv,a=Math.floor(R2()*5),su=win?11-a:Math.floor(R2()*10),so=win?Math.floor(R2()*10):11-a;
+        const msg=euRecord(win,su,so);
+        passi.push({m:{name:m.name,label:m.label,power:m.power,roster:m.roster?m.roster.map(o=>o.full).slice(0,3):null},win,su,so,msg,eu:cp(SV.eu),cash:SV.cash,eup:cp(SV.eup),rep:SV.rep,troph:cp(SV.troph),news:cp(SV.news.slice(0,2)),next:Math.random()});
+        if(SV.eu.state!=='on')break;
+      }
+      out.push({nome,seme,seme2,pv,passi});
+    }
+    return {casi:out};
+  })()`),
   avvio:async pwa=>pwa.ev(`(()=>{
     buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];

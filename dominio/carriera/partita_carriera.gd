@@ -136,7 +136,7 @@ static func avvia(sv: StatoCarriera, ctx: ContestoCarriera, sim: MatchSim, resum
 	var linea: Array = RosaLinee.ids_of(sv, sv.d.get("lineO", []))
 	if linea.size() == 7:
 		sim.rose.set_lineup(linea)
-	prep.apply_roster(m["roster"])
+	prep.apply_roster(m["roster"] if m.get("roster") != null else GenerazioneRose.make_roster(float(m["power"]), Js.stringa(sv.d.get("seed")) + "|" + str(m["name"])))   # i club senza rosa vera (vecchio campo EUCF) ne hanno una generata
 	var plus: float = float(Forza.car_diff(sv)["plus"])
 	prep.opp_boost(plus)
 	sim.rose.opp_lines_set()   # dal Medio in su avversarie piu' forti (DIFF_PLUS); due linee anche per loro
@@ -275,7 +275,7 @@ static func simula(sv: StatoCarriera, ctx: ContestoCarriera) -> Dictionary:
 	var lo: Array = RosaLinee.match_line(sv, "lineO")
 	var ld: Array = RosaLinee.match_line(sv, "lineD")
 	var cd: Dictionary = Forza.car_diff(sv)
-	var opp: float = Potenza.roster_power(m["roster"]) + float(cd["plus"])
+	var opp: float = (Potenza.roster_power(m["roster"]) if m.get("roster") != null else float(m["power"]) - Potenza.PW_LV) + float(cd["plus"])
 	var mia: float = Forza.my_pow(sv, true) + Forza.team_form_b(sv) * 0.8 + float(Tattica.tactic_plan(sv, m)["edge"])
 	var r: Dictionary = PartiteSimulate.sim_match(ctx.rng, mia, opp, int(cd["ai"]), Forza.car_len(sv))   # la difficolta' vale anche qui
 	var win: bool = r["a"] > r["b"]

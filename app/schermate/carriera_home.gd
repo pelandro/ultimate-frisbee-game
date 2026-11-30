@@ -114,14 +114,20 @@ func _colonna_partita(sv: StatoCarriera) -> Control:
 	col.add_theme_constant_override("separation", 8)
 	var m: Variant = GiroStagione.next_match(sv)
 	if m == null:
-		col.add_child(TemaPixel.etichetta("Stagione conclusa", 24, TemaPixel.ACCENT))
-		var nuova: Button = TemaPixel.pulsante("Nuova stagione", "go")
-		nuova.pressed.connect(func() -> void:
-			if GiroStagione.new_season(sv, CarrieraApp.ctx):
+		var europa: bool = Eucf.eu_before_new_season(sv)   # campionato chiuso e qualificati: si gioca l'EUCF prima della stagione nuova
+		var a_camp: bool = sv.event == "eu" and not bool(sv.d.get("done", false))
+		col.add_child(TemaPixel.etichetta("Qualificati per l'EUCF" if europa else ("Coppa conclusa" if a_camp else "Stagione conclusa"), 24, TemaPixel.ACCENT))
+		var avanti: Button = TemaPixel.pulsante("Gioca l'EUCF" if europa else ("Torna al campionato" if a_camp else "Nuova stagione"), "go")
+		avanti.pressed.connect(func() -> void:
+			if europa:
+				Eucf.open_season_europe(sv, CarrieraApp.ctx)
+			elif a_camp:
+				sv.d["event"] = "camp"
+			elif GiroStagione.new_season(sv, CarrieraApp.ctx):
 				CarrieraApp.messaggio = "Comincia la stagione %d." % sv.season
-				CarrieraApp.salva()
+			CarrieraApp.salva()
 			_mostra())
-		col.add_child(nuova)
+		col.add_child(avanti)
 		return col
 	col.add_child(TemaPixel.etichetta(str(m["label"]), 20, TemaPixel.ACCENT))
 	col.add_child(TemaPixel.etichetta("contro %s" % m["name"], 26, TemaPixel.INK))
