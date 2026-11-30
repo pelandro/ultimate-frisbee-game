@@ -40,7 +40,7 @@ Documento per chi riprende il lavoro (un'altra sessione di Claude Code, un altro
 5. ~~Elimina carriera, esonero, Conference USA, Play-in, Nationals, ranking, albo, EUCF~~ **fatti il 30/11/2026** (`app/schermate/viste_torneo.gd`, prova `test_viste_torneo`). Fatti anche calendario, statistiche, playoff italiani e viste delle leghe europee (`app/schermate/viste_lega.gd`). Restano i conti rifiniti, la linea delle giornate (`timelineHTML`) e «Questa settimana».
 6. ~~Lingue~~ **fatte il 30/11/2026** (en, fr, de: `nucleo/traduttore.gd`, `servizi/lingua/`; prove `test_lingue` e impaginazione). Ogni scritta nuova dell'app va aggiunta a `dati/lingue/app.json` (si trovano con `tools/lingua/mancanti.gd`; per le righe troppo larghe `tools/lingua/larghezze.gd`). Restano i testi al femminile, la moneta, la rilettura delle traduzioni e la decisione su `Testi.prepara()` (`docs/DIFFERENZE-NOTE.md`).
 7. Tema e componenti definitivi; stemmi dei club **messi nei menu il 30/11/2026** (`interfaccia/componenti/stemma_club.gd`; mancano Partita veloce, Torneo e righe delle partite), diagnostica rifinita, **segnalazione** (decisione D7 aperta).
-8. Anche UT: cache/thread del catalogo carte per il telefono (~3,6 s su desktop).
+8. ~~UT: catalogo carte per il telefono~~ **fatto il 30/11/2026**: si prepara a passi nel menu (`CarteUt.prepara`); da provare sul telefono.
 
 **B. Qualità e consegna**
 9. **Punti fissi di bilanciamento (P3)**: carriere simulate con gli stessi punti fissi di `legacy-pwa/tools/test-bilanci.js`.

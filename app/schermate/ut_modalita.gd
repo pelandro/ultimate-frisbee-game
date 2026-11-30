@@ -4,6 +4,12 @@ extends GuscioSchermata
 ## Provvisoria (tappa M6). Le due modalita' online passano da `UtOnline` (servizio online).
 
 
+## Il catalogo delle carte si prepara mentre si sceglie come giocare (un club a fotogramma): aprendo un pacchetto e' gia' pronto, senza attese sul telefono.
+func _process(_delta: float) -> void:
+	if CarteUt.prepara(1):
+		set_process(false)
+
+
 func _ready() -> void:
 	costruisci("Ultimate Team", "res://app/main.tscn")
 	var nota: Label = TemaPixel.etichetta("Apri pacchetti di giocatori veri, schiera i 7 titolari e vinci il torneo. Scegli come giocare.", 17, TemaPixel.MUTE)

@@ -11,6 +11,11 @@ const UT_FIRST_N: int = 14   # il primo pacchetto in assoluto: due linee intere
 const UT_FIRST_ROLES: Array = ["H", "H", "H", "H", "H", "C", "C", "C", "C", "C", "C", "D", "D", "D"]
 
 static var _catalogo: Array = []
+static var _club: Array = []   # i club ancora da leggere durante la preparazione a passi
+static var _fatti: int = 0
+static var _visti: Dictionary = {}
+static var _in_corso: Array = []
+static var _marca: RegEx = null
 
 
 ## PWA: utPlayer(role,ovr,rng). Una carta inventata (se il catalogo dei giocatori veri non basta e per le squadre avversarie).
@@ -74,35 +79,57 @@ static func ut_opp_roster(power: float, seed_str: String) -> Array:
 
 
 ## PWA: utCatalog(). I giocatori veri dei campionati: [{c (la carta), ps (ruolo H/C/D), ov (Overall)}], costruito una volta. Le rose non dipendono dalla carriera aperta.
+## Se la preparazione a passi (`prepara`) non e' finita la completa qui: il risultato e' lo stesso.
 static func catalogo() -> Array:
-	if not _catalogo.is_empty():
-		return _catalogo
-	var visti: Dictionary = {}
-	var ordine: Array = []
-	for n in Mondo.all_clubs(StatoCarriera.new()):
-		var ro: Array = Mondo.foreign_roster(n, "utcat", 1)
-		for o in ro:
-			if o == null or Js.vero(o.get("gen")) or o.get("s") == null:
-				continue
-			var full: String = str(o["full"]) if Js.vero(o.get("full")) else (str(o["label"]) if Js.vero(o.get("label")) else str(o["n"]))
-			if _ha_marca_generato(full) or visti.has(full):   # chi sta in due leghe compare una volta sola
-				continue
-			var r: String = "H" if o.get("r") == "H" else "C"
-			var age: int = int(o.get("age", 0)) if int(o.get("age", 0)) != 0 else 24
-			var c: Dictionary = {"n": o["n"], "full": full, "label": o["label"] if Js.vero(o.get("label")) else o["n"], "sur": o.get("sur"), "gen": false, "r": r, "age": age, "tl": 99, "tf": 99, "tv": 99,
-					"s": (o["s"] as Dictionary).duplicate(), "trait": o.get("trait"), "pos": o.get("pos"), "up": 0, "cl": n, "f": Js.vero(o.get("f"))}
-			c["ovr"] = Overall.ovr(c)
-			visti[full] = true
-			ordine.append({"c": c, "ps": Overall.pos_of(c), "ov": c["ovr"]})
-	_catalogo = ordine
+	while not prepara(1000):
+		pass
 	return _catalogo
+
+
+## Costruisce il catalogo un po' alla volta (`quanti` club a chiamata), per non fermare il telefono per secondi: chi apre Ultimate Team la chiama a ogni fotogramma. Vero quando e' pronto.
+static func prepara(quanti: int) -> bool:
+	if not _catalogo.is_empty():
+		return true
+	if _club.is_empty():
+		_club = Mondo.all_clubs(StatoCarriera.new())
+		_fatti = 0
+		_visti = {}
+		_in_corso = []
+	var fine: int = mini(_club.size(), _fatti + quanti)
+	while _fatti < fine:
+		_aggiungi_club(_club[_fatti])
+		_fatti += 1
+	if _fatti < _club.size():
+		return false
+	_catalogo = _in_corso
+	_club = []
+	_visti = {}
+	_in_corso = []
+	return true
+
+
+static func _aggiungi_club(n: Variant) -> void:
+	var ro: Array = Mondo.foreign_roster(n, "utcat", 1)
+	for o in ro:
+		if o == null or Js.vero(o.get("gen")) or o.get("s") == null:
+			continue
+		var full: String = str(o["full"]) if Js.vero(o.get("full")) else (str(o["label"]) if Js.vero(o.get("label")) else str(o["n"]))
+		if _ha_marca_generato(full) or _visti.has(full):   # chi sta in due leghe compare una volta sola
+			continue
+		var r: String = "H" if o.get("r") == "H" else "C"
+		var age: int = int(o.get("age", 0)) if int(o.get("age", 0)) != 0 else 24
+		var c: Dictionary = {"n": o["n"], "full": full, "label": o["label"] if Js.vero(o.get("label")) else o["n"], "sur": o.get("sur"), "gen": false, "r": r, "age": age, "tl": 99, "tf": 99, "tv": 99,
+				"s": (o["s"] as Dictionary).duplicate(), "trait": o.get("trait"), "pos": o.get("pos"), "up": 0, "cl": n, "f": Js.vero(o.get("f"))}
+		c["ovr"] = Overall.ovr(c)
+		_visti[full] = true
+		_in_corso.append({"c": c, "ps": Overall.pos_of(c), "ov": c["ovr"]})
 
 
 ## /\\(g\\d+\\)/.test(full): i giocatori «generati» dei dati hanno un marcatore (g1), (g2)... nel nome.
 static func _ha_marca_generato(full: String) -> bool:
-	var rx: RegEx = RegEx.new()
-	rx.compile("\\(g\\d+\\)")
-	return rx.search(full) != null
+	if _marca == null:
+		_marca = RegEx.create_from_string("\\(g\\d+\\)")
+	return _marca.search(full) != null
 
 
 ## PWA: utRealPick(ps,target,rng,taken). Un giocatore vero di ruolo ps con l'Overall vicino a target: uno a caso tra i 5 piu' vicini che non hai gia'. Null se non ce n'e'.

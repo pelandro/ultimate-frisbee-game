@@ -88,6 +88,11 @@ func test_carte() -> void:
 		if d2 != "":
 			m2.append("%s: %s" % [a["seed"], d2])
 	ok("squadre avversarie del torneo (7 titolari con media esatta e 7 di panchina) identiche: %d" % r["avversarie"].size(), m2.is_empty(), "; ".join(m2))
+	CarteUt._catalogo = []   # si ricostruisce a passi, come mentre si sta nel menu di Ultimate Team: deve venire uguale a quello della PWA
+	var passi: int = 1
+	while not CarteUt.prepara(7):
+		passi += 1
+	ok("il catalogo si prepara in piu' passi (%d)" % passi, passi > 10)
 	var cat: Array = CarteUt.catalogo()
 	var cr: Dictionary = r["catalogo"]
 	var hash: int = Js.hash_str(";".join(cat.map(func(x: Dictionary) -> String: return "%s|%d|%s" % [x["c"]["full"], x["ov"], x["ps"]])))
