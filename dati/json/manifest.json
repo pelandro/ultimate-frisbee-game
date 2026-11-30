@@ -1,5 +1,5 @@
 {
- "DATI_V": 10,
+ "DATI_V": 11,
  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
  "tabelle": {
   "generazione": {
@@ -167,6 +167,27 @@
     "ut": 5,
     "al": 5,
     "mat": 5
+   }
+  },
+  "lingua_en": {
+   "voci": {
+    "txt": 2187,
+    "pat": 863,
+    "blk": 327
+   }
+  },
+  "lingua_fr": {
+   "voci": {
+    "txt": 2190,
+    "pat": 863,
+    "blk": 328
+   }
+  },
+  "lingua_de": {
+   "voci": {
+    "txt": 2190,
+    "pat": 863,
+    "blk": 328
    }
   },
   "grafica": {

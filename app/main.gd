@@ -62,11 +62,56 @@ func _ready() -> void:
 	ReteApp.collega()
 	_costruisci()
 	StatisticheAnonime.istanza.apertura()
-	if StatisticheAnonime.istanza.avviso_da_mostrare():
-		_avviso_statistiche()
+	_primo_avvio()
 	var audio: Node = get_node_or_null("/root/Audio")
 	if audio != null:
 		audio.sincronizza("home")
+
+
+## PWA: lgFirstStart(then). Chi apre il gioco per la prima volta sceglie la lingua; poi, gia' nella lingua scelta, l'avviso delle statistiche.
+## «Prima volta»: non c'era ancora il file delle impostazioni e nessuna carriera salvata; chi gioca gia' non vede la finestra.
+func _primo_avvio() -> void:
+	var imp: Node = get_node_or_null("/root/Impostazioni")
+	if imp != null and bool(imp.get("primo_avvio")) and ArchivioCarriera.elenco().all(func(i: Dictionary) -> bool: return i.is_empty()):
+		imp.set("primo_avvio", false)
+		imp.call("imposta", "lingua_chiedi", true)
+	if imp != null and bool(imp.call("ottieni", "lingua_chiedi")):
+		_scegli_lingua(imp)
+	elif StatisticheAnonime.istanza.avviso_da_mostrare():
+		_avviso_statistiche()
+
+
+func _scegli_lingua(imp: Node) -> void:
+	var velo: ColorRect = ColorRect.new()
+	velo.name = "scelta_lingua"
+	velo.color = Color(0, 0, 0, 0.6)
+	velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(velo)
+	var c: CenterContainer = CenterContainer.new()
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	velo.add_child(c)
+	var pan: PanelContainer = TemaPixel.pannello()
+	pan.custom_minimum_size = Vector2(360, 0)
+	c.add_child(pan)
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	pan.add_child(v)
+	var t: Label = TemaPixel.etichetta("Lingua · Language · Langue · Sprache", 18, TemaPixel.ACCENT)
+	t.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	v.add_child(t)
+	for i in Traduttore.LINGUE.size():
+		var b: Button = TemaPixel.pulsante(Traduttore.LINGUE[i][1], "sec" if i != 0 else "go")
+		b.name = "lingua_%s" % Traduttore.LINGUE[i][0]
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		var codice: String = Traduttore.LINGUE[i][0]
+		b.pressed.connect(func() -> void:
+			imp.call("imposta", "lingua", codice)
+			imp.call("imposta", "lingua_chiedi", false)
+			ServizioLingua.applica(codice)
+			velo.queue_free()
+			if StatisticheAnonime.istanza.avviso_da_mostrare():
+				_avviso_statistiche())
+		v.add_child(b)
 
 
 ## L'avviso della prima volta sulle statistiche anonime (PWA: uosStart): «Va bene» o «Non inviare». Si spengono anche da Impostazioni.
@@ -114,7 +159,7 @@ func _costruisci() -> void:
 		m.add_theme_constant_override("margin_" + lato, Layout.margine(lato) + 10)
 	add_child(m)
 	var riga: HBoxContainer = HBoxContainer.new()
-	riga.add_theme_constant_override("separation", 28)
+	riga.add_theme_constant_override("separation", 28 if Traduttore.lingua == "it" else 16)
 	m.add_child(riga)
 	# a sinistra l'insegna, la versione e i crediti
 	var sx: VBoxContainer = VBoxContainer.new()
@@ -152,6 +197,8 @@ func _costruisci() -> void:
 	diag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	diag.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/diagnostica.tscn"))
 	basso.add_child(diag)
+	for b in basso.get_children():
+		TemaPixel.stringi_se_tradotto(b)
 	dx.add_child(basso)
 	# per imparare: sotto l'insegna, dove c'e' posto anche sugli schermi bassi
 	var imparare: HBoxContainer = HBoxContainer.new()

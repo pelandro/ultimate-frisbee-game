@@ -71,7 +71,7 @@ func _ready() -> void:
 	_lista_b.item_selected.connect(func(i: int) -> void: _scegli_b(_lista_b.get_item_metadata(i)))
 	var scorri_opz: ScrollContainer = ScrollContainer.new()   # sugli schermi bassi le scelte scorrono
 	scorri_opz.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scorri_opz.custom_minimum_size = Vector2(270, 0)
+	scorri_opz.custom_minimum_size = Vector2(240, 0)
 	squadre.add_child(scorri_opz)
 	var opzioni: VBoxContainer = VBoxContainer.new()   # terza colonna: difficolta', durata, chi inizia e «Gioca»
 	opzioni.size_flags_horizontal = Control.SIZE_EXPAND_FILL

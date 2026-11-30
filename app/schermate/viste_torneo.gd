@@ -59,7 +59,7 @@ static func _griglia(colonne: Array) -> GridContainer:
 
 ## PWA: usRow/usHead. «Squadra e forza», giocate, vinte, perse, differenza mete. `colori` ha il colore della zona per posizione; la tua squadra ha il segno ▶.
 static func tabella(sv: StatoCarriera, nomi: Array, tab: Dictionary, colori: Array) -> Control:
-	var g: GridContainer = _griglia(["Squadra e forza", "G", "V", "S", "Diff"])
+	var g: GridContainer = _griglia(["Squadra e forza", Traduttore.sigla("G"), Traduttore.sigla("V"), Traduttore.sigla("S"), "Diff"])
 	for i in nomi.size():
 		var n: String = nomi[i]
 		var t: Dictionary = tab[n]

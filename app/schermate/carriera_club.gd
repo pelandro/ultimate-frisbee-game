@@ -197,7 +197,7 @@ func _societa(col: VBoxContainer, sv: StatoCarriera) -> void:
 		for x in fin:
 			tot += int(x["n"])
 			var r: HBoxContainer = HBoxContainer.new()
-			var l: Label = TemaPixel.etichetta("%s · %s (%s)" % ["V" if Js.vero(x.get("w")) else "S", x["o"], vt.get(x.get("v"), "")], 15, TemaPixel.INK)
+			var l: Label = TemaPixel.etichetta("%s · %s (%s)" % [Traduttore.sigla("V" if Js.vero(x.get("w")) else "S"), x["o"], vt.get(x.get("v"), "")], 15, TemaPixel.INK)
 			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			r.add_child(l)
 			r.add_child(TemaPixel.etichetta("%+d" % int(x["n"]), 15, TemaPixel.GOOD if int(x["n"]) >= 0 else TemaPixel.BAD))

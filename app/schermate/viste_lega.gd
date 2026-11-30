@@ -189,7 +189,7 @@ static func _ultima_giornata(sv: StatoCarriera, col: VBoxContainer, partite: Arr
 static func _tabella_italia(sv: StatoCarriera, serie: String, tab: Dictionary) -> Control:
 	var nomi: Array = sv.d["mem"][serie]
 	var ord: Array = Calendario.ranking(tab, nomi)
-	var g: GridContainer = VisteTorneo._griglia(["Squadra e forza", "G", "V", "S", "Diff", "Pt"])
+	var g: GridContainer = VisteTorneo._griglia(["Squadra e forza", Traduttore.sigla("G"), Traduttore.sigla("V"), Traduttore.sigla("S"), "Diff", "Pt"])
 	for i in ord.size():
 		var n: String = ord[i]
 		var t: Dictionary = tab[n]

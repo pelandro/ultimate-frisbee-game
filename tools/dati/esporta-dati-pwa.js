@@ -23,9 +23,12 @@ const TABELLE={
   ritratti:`({cols:AVR_COLS,names:AVR_NAMES.split('~'),club:AVR_CLUB,shirt:AVR_SHIRT})`,   // i ritratti dei giocatori veri: l'indice per nome, la maglia di ogni squadra (30-carriera/10b-avatar-dati.js, 10c-avatar-retro.js); il foglio e' assets/immagini/ritratti.png
   manuale:`({tutorial:TUT,passi:PP_STEPS.map(s=>{const o={id:s.id,t:s.t,x:s.x};if(s.a)o.a=s.a;return o;}),guida:(()=>{const pulisci=h=>h.replace(/\\s+/g,' ').trim();const voce=li=>{const c=li.cloneNode(true);for(const u of c.querySelectorAll(':scope > ul'))u.remove();const o={x:pulisci(c.innerHTML)};const sub=[...li.querySelectorAll(':scope > ul > li')].map(voce);if(sub.length)o.s=sub;return o;};return [...document.querySelectorAll('#gdTabs button')].map(b=>({t:b.textContent.trim(),v:[...document.querySelectorAll('#gdBody > .gsec[data-g="'+b.dataset.g+'"] > li')].map(voce)}));})()})`,   // testi per imparare: tutorial a capitoli (20-tutorial-contenuti.js), passi dei Primi passi (14-primi-passi.js) e Guida a schede (07-guida.html)
   riconoscimenti:`({lg:RIC_LG,eu:RIC_EU,comp:RIC_COMP,ut:RIC_UT,al:RIC_AL,mat:RIC_MAT})`,   // badge dei Riconoscimenti (50-schermate/34-riconoscimenti.js)
+  lingua_en:`({txt:LANG_TXT.en,pat:LANG_PAT.en,blk:LANG_BLK.en})`,   // dizionario en: testi interi, modelli con {0} e paragrafi con grassetti (20-ui/31-lingua-*.js, 32-lingua-*-blocchi.js)
+  lingua_fr:`({txt:LANG_TXT.fr,pat:LANG_PAT.fr,blk:LANG_BLK.fr})`,   // dizionario fr: testi interi, modelli con {0} e paragrafi con grassetti (20-ui/31-lingua-*.js, 32-lingua-*-blocchi.js)
+  lingua_de:`({txt:LANG_TXT.de,pat:LANG_PAT.de,blk:LANG_BLK.de})`,   // dizionario de: testi interi, modelli con {0} e paragrafi con grassetti (20-ui/31-lingua-*.js, 32-lingua-*-blocchi.js)
   grafica:`({club_font:CLUB_FONT,venues:VENUES,syn:SYN,kits:KITS,kit_away:KIT_AWAY,dig35:DIG35,schemi_att:ATTS,schemi_def:DEFS,nomi_att:ATT_NAME,nomi_def:DEF_NAME})`   // tabelle del disegno della partita (20-ui/): lettere a blocchi, prati, divise, cifre
 };
-const DATI_V=10;
+const DATI_V=11;
 (async()=>{
   const verifica=process.argv.includes('--verifica');
   const ver=versionePwa(),pwa=await apri();let diversi=0;const manifesto={DATI_V,pwa_src:ver,tabelle:{}};

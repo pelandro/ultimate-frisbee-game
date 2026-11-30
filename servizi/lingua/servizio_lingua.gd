@@ -1,0 +1,71 @@
+class_name ServizioLingua
+extends RefCounted
+## La lingua dell'app: carica il dizionario (dati/json/lingua_*.json), lo passa al Traduttore e aggancia la traduzione a Godot. L'italiano e' sempre la lingua di partenza:
+## niente scelta automatica dalla lingua del telefono (PWA: 20-ui/30-lingua.js, setLang).
+
+## Le scritte che nella PWA non c'erano: stessa forma, con le tre traduzioni in fila.
+const FILE_APP: String = "res://dati/lingue/app.json"
+const COLONNE: Array = ["en", "fr", "de"]
+
+static var _agganciata: TraduzioneGioco = null
+
+
+static func valida(codice: String) -> bool:
+	return Traduttore.LINGUE.any(func(l: Array) -> bool: return l[0] == codice)
+
+
+## I testi interi del dizionario piu' i paragrafi con grassetti, senza i segni HTML (qui le scritte sono testo semplice), piu' le scritte dell'app (i testi interi non scavalcano quelli della PWA).
+static func dizionario(codice: String) -> Dictionary:
+	var d: Dictionary = Dati.tabella("lingua_" + codice)
+	var testi: Dictionary = (d.get("txt", {}) as Dictionary).duplicate()
+	var segni: RegEx = RegEx.create_from_string("<[^>]*>")
+	var blocchi: Dictionary = d.get("blk", {})
+	for k in blocchi:
+		var chiave: String = _semplice(segni, str(k))
+		if not testi.has(chiave):
+			testi[chiave] = _semplice(segni, str(blocchi[k]))
+	var modelli: Array = (d.get("pat", []) as Array).duplicate()
+	_aggiungi_app(codice, testi, modelli)
+	return {"testi": testi, "modelli": modelli}
+
+
+static func _aggiungi_app(codice: String, testi: Dictionary, modelli: Array) -> void:
+	var colonna: int = COLONNE.find(codice)
+	if colonna < 0:
+		return
+	var app: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FILE_APP))
+	for k in app["testi"]:
+		if not testi.has(k):
+			testi[k] = app["testi"][k][colonna]
+	# quelli che cominciano con un testo fisso o un numero vanno davanti: i modelli generici della PWA («{0} · {1}») si prenderebbero la frase dell'app lasciandola in italiano.
+	# Quelli che cominciano con un testo libero vanno in fondo, per non scavalcare una frase che la PWA sa gia' tradurre
+	var davanti: int = 0
+	for m in app["modelli"]:
+		var coppia: Array = [m[0], m[colonna + 1]]
+		if str(m[0]).begins_with("{") and not str(m[0]).begins_with("{#"):
+			modelli.append(coppia)
+		else:
+			modelli.insert(davanti, coppia)
+			davanti += 1
+
+
+static func _semplice(segni: RegEx, html: String) -> String:
+	return segni.sub(html, "", true).replace("&lt;", "<").replace("&gt;", ">").replace("&nbsp;", " ").replace("&amp;", "&").strip_edges()
+
+
+## PWA: setLang(l). Una lingua sconosciuta vale l'italiano.
+static func applica(codice: String) -> void:
+	var l: String = codice if valida(codice) else "it"
+	if _agganciata != null:
+		TranslationServer.remove_translation(_agganciata)
+		_agganciata = null
+	if l == "it":
+		Traduttore.imposta("it")
+		TranslationServer.set_locale("it")
+		return
+	var d: Dictionary = dizionario(l)
+	Traduttore.imposta(l, d["testi"], d["modelli"])
+	_agganciata = TraduzioneGioco.new()
+	_agganciata.locale = l
+	TranslationServer.add_translation(_agganciata)
+	TranslationServer.set_locale(l)

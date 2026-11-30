@@ -15,15 +15,24 @@ func _mostra() -> void:
 	_nota = TemaPixel.etichetta("", 17, TemaPixel.BAD)
 	_nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	corpo.add_child(_nota)
+	var scorri: ScrollContainer = ScrollContainer.new()   # con le righe a capo (altre lingue) l'elenco puo' superare lo schermo
+	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	corpo.add_child(scorri)
+	var lista: VBoxContainer = VBoxContainer.new()
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scorri.add_child(lista)
 	var elenco: Array = ArchivioCarriera.elenco()
 	for i in ArchivioCarriera.SLOT:
-		corpo.add_child(_riga(i + 1, elenco[i]))
+		lista.add_child(_riga(i + 1, elenco[i]))
 
 
 func _riga(n: int, info: Dictionary) -> Control:
 	var p: PanelContainer = TemaPixel.pannello()
-	var r: HBoxContainer = HBoxContainer.new()
-	r.add_theme_constant_override("separation", 10)
+	# a capo quando le scritte (in altre lingue) non ci stanno in una riga
+	var r: HFlowContainer = HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 10)
+	r.add_theme_constant_override("v_separation", 6)
 	p.add_child(r)
 	var testi: VBoxContainer = VBoxContainer.new()
 	testi.size_flags_horizontal = Control.SIZE_EXPAND_FILL

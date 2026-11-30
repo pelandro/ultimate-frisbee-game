@@ -2,8 +2,8 @@ class_name ServizioImpostazioni
 extends Node
 ## Le impostazioni del giocatore (autoload «Impostazioni»), salvate con il servizio Salvataggi in user://impostazioni.json. PWA: le chiavi di localStorage ultimate-audio, ultimate-effetti, ultimate-stacchi,
 ## ultimate-vento, ultimate-difesa (90-avvio/02-audio-ciclo.js, 20-ui/09-difesa-pull.js, 10-vento.js). Le chiavi e i nomi dei file della PWA non si riusano (regola dei salvataggi):
-## qui un file solo, con un valore predefinito per ogni campo (un campo nuovo non rompe un file vecchio). Le altre impostazioni della PWA (comandi, dimensione dei pulsanti,
-## lingua...) arrivano con la tappa M6.
+## qui un file solo, con un valore predefinito per ogni campo (un campo nuovo non rompe un file vecchio). Le altre impostazioni della PWA (comandi, dimensione dei pulsanti...)
+## arrivano con la tappa M6.
 
 const PERCORSO: String = "user://impostazioni.json"
 const SALVATAGGIO_V: int = 1
@@ -16,6 +16,8 @@ const PREDEFINITE: Dictionary = {
 	"suggerimenti": true, # i Primi passi nella prima partita (PWA: ultimate-suggerimenti)
 	"statistiche": true,  # statistiche anonime d'uso (PWA: ultimate-stat-off al contrario)
 	"stat_avviso": false, # l'avviso delle statistiche anonime e' gia' stato mostrato
+	"lingua": "it",       # it, en, fr, de (PWA: ultimate-lingua)
+	"lingua_chiedi": false, # primo avvio senza ancora una scelta: la finestra della lingua si ripropone (PWA: ultimate-lingua-chiedi)
 }
 
 signal cambiata(nome: String)
@@ -24,8 +26,14 @@ var valori: Dictionary = PREDEFINITE.duplicate()
 var percorso: String = PERCORSO
 
 
+## Il file non c'era all'avvio: chi apre il gioco per la prima volta sceglie la lingua.
+var primo_avvio: bool = false
+
+
 func _ready() -> void:
+	primo_avvio = not FileAccess.file_exists(percorso)
 	carica()
+	ServizioLingua.applica(str(ottieni("lingua")))
 
 
 ## Legge il file: i campi che mancano restano al valore predefinito, quelli che non conosciamo si ignorano.

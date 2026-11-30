@@ -52,7 +52,7 @@ func _ready() -> void:
 	var r: HBoxContainer = HBoxContainer.new()
 	r.add_theme_constant_override("separation", 6)
 	var e: Label = TemaPixel.etichetta("Difesa", 22, TemaPixel.INK)
-	e.custom_minimum_size = Vector2(230, 0)
+	e.custom_minimum_size = Vector2(230 if Traduttore.lingua == "it" else 180, 0)
 	r.add_child(e)
 	var bs: Array = []
 	for i in DIFESA.size():
@@ -65,11 +65,40 @@ func _ready() -> void:
 		bs.append(b)
 	col.add_child(r)
 	_colora_difesa(bs)
+	_lingua(col)
 	col.add_child(TemaPixel.etichetta("Privacy", 22, TemaPixel.MUTE))
 	_interruttore(col, "statistiche", "Statistiche anonime", "Invia in forma anonima quante partite si giocano e con quali impostazioni: nessun nome, account o dato personale.")
-	var nota: Label = TemaPixel.etichetta("Le altre impostazioni (comandi, dimensione dei pulsanti, lingua) arrivano con la tappa M6.", 16, TemaPixel.MUTE)
+	var nota: Label = TemaPixel.etichetta("Le altre impostazioni (comandi, dimensione dei pulsanti) arrivano con la tappa M6.", 16, TemaPixel.MUTE)
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(nota)
+
+
+## PWA: lgSeg(). I nomi delle lingue sono sempre nella loro lingua, mai tradotti.
+func _lingua(dove: VBoxContainer) -> void:
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 6)
+	var e: Label = TemaPixel.etichetta("Lingua", 22, TemaPixel.INK)
+	e.custom_minimum_size = Vector2(150, 0)   # quattro lingue: l'etichetta lascia piu' posto che nelle altre righe
+	r.add_child(e)
+	var bs: Array = []
+	var colora: Callable = func() -> void:
+		for i in bs.size():
+			TemaPixel.stile_pulsante(bs[i], "acceso" if Traduttore.LINGUE[i][0] == str(_imp.ottieni("lingua")) else "sec")
+	for l in Traduttore.LINGUE:
+		var b: Button = TemaPixel.pulsante(l[1], "sec")
+		b.name = "lingua_%s" % l[0]
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var codice: String = l[0]
+		b.pressed.connect(func() -> void:
+			_imp.imposta("lingua", codice)
+			_imp.imposta("lingua_chiedi", false)
+			ServizioLingua.applica(codice)
+			colora.call())
+		r.add_child(b)
+		bs.append(b)
+	colora.call()
+	dove.add_child(r)
 
 
 func _colora_difesa(bs: Array) -> void:

@@ -38,7 +38,7 @@ Documento per chi riprende il lavoro (un'altra sessione di Claude Code, un altro
 3. ~~Festa del titolo / «alza la coppa»~~ **fatta il 30/11/2026** (`grafica/festa/`, `interfaccia/festa/schermata_coppa.gd`, `app/modalita/festa_titolo.gd`; prove `test_coppa` e `test_festa`). Restano la divisa Oro Nero (con i premi, punto 4), «Riduci animazioni» (la festa ha già il fotogramma fermo, `ridotta`, ma nessuna impostazione lo accende) e la prova d'ascolto su telefono.
 4. ~~Riconoscimenti (badge)~~ **fatti il 30/11/2026** (`34-riconoscimenti.js`). Premi Oro Nero e Sostenitore fatti (`35-premi.js`: `dominio/riconoscimenti/premi.gd`, divisa, assegnazione dall'amministratore); e **Stadio d'Oro** (`grafica/scenario/stadio_oro.gd`, `test_stadio_oro`).
 5. ~~Elimina carriera, esonero, Conference USA, Play-in, Nationals, ranking, albo, EUCF~~ **fatti il 30/11/2026** (`app/schermate/viste_torneo.gd`, prova `test_viste_torneo`). Fatti anche calendario, statistiche, playoff italiani e viste delle leghe europee (`app/schermate/viste_lega.gd`). Restano i conti rifiniti, la linea delle giornate (`timelineHTML`) e «Questa settimana».
-6. **Lingue** (en, fr, de: `30-lingua*.js`, ~1,2 MB di dizionari). Idea: esportare dizionari e modelli in JSON e tradurre i testi alla creazione dei controlli (`TemaPixel.etichetta/pulsante`); conviene farlo quando le schermate sono stabili. Le scritte nuove devono entrare nei dizionari.
+6. ~~Lingue~~ **fatte il 30/11/2026** (en, fr, de: `nucleo/traduttore.gd`, `servizi/lingua/`; prove `test_lingue` e impaginazione). Ogni scritta nuova dell'app va aggiunta a `dati/lingue/app.json` (si trovano con `tools/lingua/mancanti.gd`; per le righe troppo larghe `tools/lingua/larghezze.gd`). Restano i testi al femminile, la moneta, la rilettura delle traduzioni e la decisione su `Testi.prepara()` (`docs/DIFFERENZE-NOTE.md`).
 7. Tema e componenti definitivi, stemmi dei club disegnati (oggi solo testo; i dati sono in `dati/json/stemmi.json`), diagnostica rifinita, **segnalazione** (decisione D7 aperta).
 8. Anche UT: cache/thread del catalogo carte per il telefono (~3,6 s su desktop).
 
@@ -61,7 +61,7 @@ Documento per chi riprende il lavoro (un'altra sessione di Claude Code, un altro
 - Test che usano `change_scene_to_file` dentro l'albero dei test creano una seconda scena sopra la propria: nelle anteprime/test impostare lo stato a mano invece di premere il pulsante.
 - `get_combined_minimum_size()` della radice è (0,0) se i figli sono ancorati: nel test di impaginazione si misurano i figli.
 - `Pittore.shade` restituisce testo «rgb(r,g,b)»: leggerlo con `Pittore.colore`.
-- I riferimenti di parità sono grandi (fino a 3–4 MB): normale. `DATI_V` è 10 (badge dei Riconoscimenti).
+- I riferimenti di parità sono grandi (fino a 3–4 MB): normale. `DATI_V` è 11 (dizionari delle lingue).
 - La suite completa richiede diversi minuti: lanciarla in primo piano con timeout alto o in background.
 - Lanciando solo alcuni file di prova con le schermate di carriera, Godot headless può chiudersi con «corrupted size vs. prev_size» (uscita 134) **dopo** il riepilogo: succede anche senza modifiche (verificato sul commit 969a487); la verifica completa esce con 0.
 - Il repository usa il **merge** (mai rebase/force-push); `gh pr` non funziona nelle sessioni cloud (usare `node tools/pr.js`, ma qui non si apre nessuna PR senza richiesta esplicita).

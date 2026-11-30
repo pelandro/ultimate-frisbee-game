@@ -11,7 +11,7 @@ var registro: Dictionary = {}
 var premi: Dictionary = {}
 var _sotto: Label
 var _linguette: HFlowContainer
-var _griglia: HBoxContainer
+var _griglia: HFlowContainer
 var _info: Label
 
 
@@ -33,10 +33,10 @@ func _ready() -> void:
 	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	corpo.add_child(scorri)
-	_griglia = HBoxContainer.new()
+	_griglia = HFlowContainer.new()
 	_griglia.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_griglia.alignment = BoxContainer.ALIGNMENT_CENTER
-	_griglia.add_theme_constant_override("separation", 18)
+	_griglia.alignment = FlowContainer.ALIGNMENT_CENTER
+	_griglia.add_theme_constant_override("h_separation", 18)
 	scorri.add_child(_griglia)
 	_info = TemaPixel.etichetta("", 16)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

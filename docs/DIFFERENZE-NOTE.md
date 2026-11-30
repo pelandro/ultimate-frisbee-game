@@ -79,3 +79,10 @@ Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evol
 - **«Nationals in corso» anche da campioni**: la riga di stato dice «conclusi» solo se la tua squadra è stata eliminata; se vinci resta «in corso» (il campione è scritto sotto il tabellone). Portato com'è dalla PWA.
 - **Non ancora portati**: gli stemmi dei club nelle tabelle; la legenda a quadratini colorati è scritta a parole; le spiegazioni dietro la «i» sono un pulsante «Come funziona».
 - **Parità a pari merito nelle statistiche**: l'ultimo criterio (il nome) usa il confronto di Godot invece di `localeCompare`.
+
+## Lingue (30/11/2026)
+
+- **Dove avviene la traduzione**: `docs/ARCHITETTURA.md` e `docs/CONTRATTI.md` prevedono un `Testi.prepara()` (femminile → traduzione → moneta), che non esiste ancora. La traduzione passa dal `TranslationServer` di Godot (`servizi/lingua/traduzione_gioco.gd`), così ogni etichetta e pulsante è tradotto senza cambiare le schermate; le scritte dipinte nel campo passano da `Traduttore.campo`. Femminile e moneta andranno aggiunti nello stesso punto: **da confermare con il proprietario** prima di aggiornare i due documenti.
+- **Scritte dell'app**: `dati/lingue/app.json` contiene le traduzioni delle scritte che la PWA non ha, preparate durante il porting e non ancora rilette da chi parla le lingue. I loro modelli che cominciano con un testo fisso o un numero vengono provati prima di quelli della PWA, gli altri dopo.
+- **Righe fitte**: nelle altre lingue alcuni pulsanti hanno il carattere più piccolo (schermata principale, titolo) e qualche colonna è più stretta; in italiano non cambia nulla, salvo la terza colonna della Partita veloce (30 pixel in meno) e l'etichetta «Lingua» nelle Impostazioni.
+- **Diagnostica**: le schermate per le misure sul telefono restano in italiano.

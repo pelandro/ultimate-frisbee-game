@@ -58,6 +58,7 @@ func _navigazione() -> Control:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func() -> void: get_tree().change_scene_to_file(v[1]))
 		r.add_child(b)
+		TemaPixel.stringi_se_tradotto(b)
 	return r
 
 
@@ -297,7 +298,7 @@ func _classifica(sv: StatoCarriera) -> Control:
 	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	g.add_theme_constant_override("h_separation", 12)
 	scorri.add_child(g)
-	for t in ["", "Squadra", "V", "P", "Pt"]:
+	for t in ["", "Squadra", Traduttore.sigla("V"), "P" if Traduttore.lingua == "it" else Traduttore.sigla("S"), "Pt"]:
 		g.add_child(TemaPixel.etichetta(t, 15, TemaPixel.MUTE))
 	var nomi: Array = sv.d["mem"][sv.sr]
 	var ord: Array = Calendario.ranking(sv.d["tab"], nomi)
