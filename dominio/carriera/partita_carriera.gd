@@ -6,10 +6,22 @@ extends RefCounted
 
 # ---- impianti (30-stadi.js) ----
 
+## Posizione del tuo livello nella lega europea (0 = il piu' alto): serve a impianto e stadio tipici.
+static func _indice_livello(sv: StatoCarriera) -> int:
+	var t: Array = StagioneLega.tiers(sv)
+	for i in t.size():
+		if t[i]["id"] == sv.d["ln"]["tier"]:
+			return i
+	return -1
+
+
 ## PWA: lgStadTier(). Impianto tipico della serie: 0 campo comunale, 1 con tribuna, 2 stadio.
 static func lg_stad_tier(sv: StatoCarriera) -> int:
 	if Mondo.is_us(sv):
 		return 1
+	if Mondo.is_ln(sv):
+		var i: int = _indice_livello(sv)
+		return 2 if i <= 0 else (1 if i == 1 else 0)
 	return 2 if sv.sr == "A" else (1 if sv.sr == "B" else 0)
 
 
@@ -23,6 +35,9 @@ static func my_stad_tier(sv: StatoCarriera) -> int:
 static func lg_stad_lv(sv: StatoCarriera) -> int:
 	if Mondo.is_us(sv):
 		return 3
+	if Mondo.is_ln(sv):
+		var i: int = _indice_livello(sv)
+		return 4 if i <= 0 else (2 if i == 1 else 0)
 	return 4 if sv.sr == "A" else (2 if sv.sr == "B" else 0)
 
 
@@ -33,7 +48,7 @@ static func my_stad_lv(sv: StatoCarriera) -> int:
 
 ## PWA: neutralName(). Il nome della manifestazione a centrocampo nei campi neutri.
 static func neutral_name(sv: StatoCarriera) -> String:
-	return "EUCF" if sv.event == "eu" else ("NATIONALS" if Mondo.is_us(sv) else "FINALE")
+	return "EUCF" if sv.event == "eu" else ("NATIONALS" if Mondo.is_us(sv) else ("FINALI" if Mondo.is_ln(sv) else "FINALE"))
 
 
 ## PWA: careerVenue(m). Chi gioca in casa, l'impianto e il pubblico: il G.vn della partita. null se non c'e' una partita.

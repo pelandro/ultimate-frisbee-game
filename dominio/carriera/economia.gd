@@ -3,7 +3,17 @@ extends RefCounted
 ## Crediti, prezzi, stipendi e strutture del club. PWA: SR_K (30-carriera/04-rosa-linee.js), priceOf, sellPct, sellValue, repCap, wageOf, promoPrize, wageSeason, wageBill, wagePart, wageRes,
 ## FAC, facCost, facRecovery, facInjuryK, buyFac (30-carriera/05-economia.js). L'incasso delle partite (matchMoney) e il bilancio previsionale arrivano con le loro tappe.
 
-const SR_K: Dictionary = {"C": 1.0, "B": 1.3, "A": 1.65, "U": 1.65, "UW": 1.65}   # peso della serie nei premi e negli stipendi
+## Peso della serie nei premi e negli stipendi. PWA: SR_K, piu' una voce per ogni livello delle leghe europee (lnRegTier: «BE.N1», «DE.D2»...).
+static var SR_K: Dictionary = _sr_k_iniziale()
+
+static func _sr_k_iniziale() -> Dictionary:
+	var out: Dictionary = {"C": 1.0, "B": 1.3, "A": 1.65, "U": 1.65, "UW": 1.65}
+	var liv: Dictionary = FormatiLeghe.livelli_registrati()
+	for k in liv:
+		out[k] = float(liv[k]["t"]["k"])
+	return out
+
+
 const WAGE_FULL: int = 14
 const WAGE_HALF: int = 20
 const FAC_MAX: int = 5

@@ -156,7 +156,7 @@ static func season_awards(sv: StatoCarriera, ctx: ContestoCarriera, rank: int, o
 	sv.d["troph"] = tr
 	if tit:
 		tr[sv.sr] = int(tr.get(sv.sr, 0)) + 1
-	if tit and ctx.riconoscimento.is_valid():
+	if (tit or (Mondo.is_ln(sv) and rank == 1)) and ctx.riconoscimento.is_valid():
 		ctx.riconoscimento.call(sv.sr)
 	if nxt is Dictionary and nxt.get("sr") != null and str(nxt["sr"]) < sv.sr:
 		tr["promo"] = int(tr.get("promo", 0)) + 1

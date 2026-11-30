@@ -4,7 +4,17 @@ extends RefCounted
 ## story, leagueBegin, leagueNote, leagueAdvance, lgTab, leagueHalf, leagueEndStories, pickRival, derbyAfter (30-carriera/13-campionati.js).
 ## Solo il campionato italiano (Serie A, B, C): i rami USA ed Europa arrivano con la tappa M9.
 
-const SERIES_NAME: Dictionary = {"A": "Serie A", "B": "Serie B", "C": "Serie C", "U": "USA Men’s Club", "UW": "USA Women’s Club"}
+## Il nome di ogni serie; per le leghe europee una voce per livello («Belgio · N1»). PWA: SERIES_NAME e lnRegTier.
+static var SERIES_NAME: Dictionary = _nomi_serie()
+
+static func _nomi_serie() -> Dictionary:
+	var out: Dictionary = {"A": "Serie A", "B": "Serie B", "C": "Serie C", "U": "USA Men’s Club", "UW": "USA Women’s Club"}
+	var liv: Dictionary = FormatiLeghe.livelli_registrati()
+	for k in liv:
+		out[k] = str(FormatiLeghe.def(liv[k]["lk"])["cc"]) + " · " + str(liv[k]["t"]["name"])
+	return out
+
+
 const PROMO: int = 2
 const SERIE: Array[String] = ["A", "B", "C"]
 
@@ -41,6 +51,9 @@ static func league_begin(sv: StatoCarriera, ctx: ContestoCarriera = null) -> voi
 	if Mondo.is_us(sv):
 		StagioneUsa.league_begin(sv, ctx)
 		return
+	if Mondo.is_ln(sv):
+		StagioneLega.league_begin(sv, ctx)
+		return
 	var lg: Dictionary = {}
 	var mem: Dictionary = sv.d.get("mem", {})
 	for sr in SERIE:
@@ -67,6 +80,9 @@ static func league_note(sv: StatoCarriera, ctx: ContestoCarriera, sr: String, L:
 static func league_advance(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	if Mondo.is_us(sv):
 		StagioneUsa.league_advance(sv, ctx)
+		return
+	if Mondo.is_ln(sv):
+		StagioneLega.league_advance(sv, ctx)
 		return
 	var lg: Variant = sv.d.get("lg")
 	var sched: Variant = sv.d.get("sched")

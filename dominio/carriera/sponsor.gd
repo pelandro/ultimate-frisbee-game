@@ -82,7 +82,7 @@ static func sp_offer(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	var pool: Array = SP_NAMES.duplicate()
 	var off: Array = []
 	var us: bool = Mondo.is_us(sv)
-	var top: bool = us or sv.sr == "A"   # spTitleDivision (Italia: Serie A; USA: tutta la lega)
+	var top: bool = us or ((StagioneLega.tiers(sv)[0]["id"] == sv.d["ln"]["tier"]) if Mondo.is_ln(sv) else sv.sr == "A")   # spTitleDivision (Italia: Serie A; USA: tutta la lega; leghe europee: il livello piu' alto)
 	for k in ["sic", "bal", "amb"]:
 		var i: int = int(floorf(R.prossimo() * pool.size()))
 		var name: String = pool.pop_at(i)

@@ -2,10 +2,8 @@ class_name Potenziali
 extends RefCounted
 ## Il potenziale dei giovani e il freno alla crescita. PWA: POT_BANDS, POT_VIV, seriesPow, potRef, adultPot, potDraw, POT_OFF, potB, potNews, srGrowK, LEAD_K, carGrowK (30-carriera/29-potenziali.js);
 ## euTier, euTop (qui solo per l'Italia).
-## euTop: nella PWA e' il massimo delle forze delle serie piu' alte dei campionati che mandano squadre in Europa (Italia, Belgio, Francia, Germania, Regno Unito). Finche' i dati degli altri
-## campionati non ci sono (tappa M9) e' la costante misurata sulla PWA (91,5), controllata dal test: quando arrivano i dati si calcola come nella PWA e la costante sparisce.
+## euTop: il massimo delle forze delle serie piu' alte dei campionati che mandano squadre in Europa (Italia, Belgio, Francia, Germania, Regno Unito; per i campionati femminili, quelli Women).
 
-const EU_TOP_OPEN: float = 91.5
 const EU_GAP: float = 8.0   # nel mercato di queste serie la media non scende sotto il livello europeo meno 8
 const POT_OFF: float = 1.1
 const LEAD_K: float = 0.08
@@ -19,12 +17,34 @@ const POT_VIV: Array[float] = [-1.4, -1.6, 1.6, 1.0, 0.4]
 
 ## PWA: euTier(). Serie piu' alta di un campionato che manda squadre in Europa (per ora solo la Serie A italiana).
 static func eu_tier(sv: StatoCarriera) -> bool:
+	if Mondo.is_ln(sv):
+		return Js.vero(FormatiLeghe.def(str(sv.d["lk"])).get("eu")) and sv.d.get("ln") is Dictionary and StagioneLega.tiers(sv)[0]["id"] == sv.d["ln"]["tier"]
 	return sv.d.get("lk") == null and sv.d.get("us") == null and sv.sr == "A"
 
 
-## PWA: euTop().
-static func eu_top(_sv: StatoCarriera) -> float:
-	return EU_TOP_OPEN
+static var _eu_top_c: Dictionary = {}
+
+
+## PWA: euTop(). La forza massima tra le serie piu' alte dei campionati che mandano squadre in Europa (per i campionati femminili, tra quelli Women).
+static func eu_top(sv: StatoCarriera) -> float:
+	var women: bool = Mondo.donne_ora(sv)
+	var key: String = "women" if women else "open"
+	if _eu_top_c.has(key):
+		return _eu_top_c[key]
+	var best: float = -INF
+	var team: Dictionary = Dati.italia()["team"]
+	var serie_a: Array = Dati.italia()["serie"]["A"]
+	for lk in Eucf.eu_leagues("IW" if women else "IT"):
+		if lk == "IT":
+			for n in serie_a:
+				best = maxf(best, float(team[n]["power"]))
+		else:
+			var top_id: String = FormatiLeghe.def(lk)["tiers"][0]["id"]
+			for r in FormatiLeghe.club_rows(lk):
+				if r[1] == top_id:
+					best = maxf(best, float(FormatiLeghe.by()[r[0]]["p"]))
+	_eu_top_c[key] = best
+	return best
 
 
 ## PWA: seriesPow(). Livello medio delle altre squadre della tua divisione.
@@ -109,7 +129,6 @@ static func sr_grow_k(sr: String) -> float:
 
 
 ## PWA: carGrowK(). Freno alla crescita di chi domina la propria divisione; calcolato una volta a giornata (cache nel contesto, come la `cgk` della PWA).
-## Manca il ramo del Regno Unito (domesticGrowth con lk==='UK'): arriva con i campionati europei (tappa M9).
 static func car_grow_k(sv: StatoCarriera, ctx: ContestoCarriera) -> float:
 	if sv.team == "":
 		return 1.0
@@ -129,5 +148,13 @@ static func car_grow_k(sv: StatoCarriera, ctx: ContestoCarriera) -> float:
 			mx = maxf(mx, Forza.match_level(sv, n))
 		lead = Forza.match_level(sv, sv.team) - mx
 	var europe: float = clampf(1.0 - LEAD_K * lead, 0.5, 1.0) if lead > 0.0 else 1.0
-	ctx.cgk = {"key": key, "v": k * minf(europe, 1.0)}
+	# Nei Nationals Open il riferimento europeo lascia crescere anche chi ha gia' un ampio margine in patria: con le gare aggiuntive il freno nazionale conta sopra quattro punti di vantaggio effettivo.
+	var domestic: float = 1.0
+	if sv.d.get("lk") == "UK" and not ns.is_empty():
+		var best: float = -INF
+		for n in ns:
+			best = maxf(best, Forza.team_pow(sv, n))
+		var gap: float = Forza.squad_power(sv) - best
+		domestic = clampf(1.0 - 0.16 * maxf(0.0, gap - 4.0), 0.45, 1.0)
+	ctx.cgk = {"key": key, "v": k * minf(europe, domestic)}
 	return ctx.cgk["v"]

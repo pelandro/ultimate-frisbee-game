@@ -50,11 +50,11 @@ func test_traguardi() -> void:
 		sv.d["news"] = []
 		sv.d["alN"] = 0
 		sv.d["season"] = e["season"]
-		if Traguardi.ach_list().map(func(a: Array) -> Array: return a.slice(0, 5)) != pr["list"]:
+		if Traguardi.ach_list(sv).map(func(a: Array) -> Array: return a.slice(0, 5)) != pr["list"]:
 			male.append(q + "elenco")
 		if not (sv.d.get("ach") is Dictionary):
 			sv.d["ach"] = {}
-		var states: Array = Traguardi.ach_list().map(func(a: Array) -> Dictionary: return Traguardi.ach_state(sv, a))
+		var states: Array = Traguardi.ach_list(sv).map(func(a: Array) -> Dictionary: return Traguardi.ach_state(sv, a))
 		if not Riferimenti.uguali(states, pr["states"]) or not Riferimenti.uguali(Traguardi.ach_pct(sv), pr["pct"]):
 			male.append(q + "avanzamento")
 		var tot: Array = [Traguardi.club_tot(sv, "g"), Traguardi.club_tot(sv, "a"), Traguardi.club_tot(sv, "b"), Traguardi.wins_tot(sv)]

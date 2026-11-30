@@ -5,7 +5,7 @@ extends RefCounted
 ## poBegin e poRecord chiudono la stagione (endSeason) e arrivano con la stagione.
 ## Forma di una partita: [a, b, punti a, punti b, vincitore]; di un esito: {kind, teams, semi, fin, win, runner, third}.
 
-const PO_NAME: Dictionary = {"tit": "Playoff scudetto", "pro": "Spareggio promozione"}
+const PO_NAME: Dictionary = {"tit": "Playoff scudetto", "pro": "Spareggio promozione", "ln": "Fase finale"}
 const PO_RD: Array[String] = ["Semifinale", "Finale", "Finale per il 3° posto"]
 
 
@@ -57,5 +57,7 @@ static func resolve(sv: StatoCarriera, ctx: ContestoCarriera, sr: String, order:
 static func label(sv: StatoCarriera) -> String:
 	if Mondo.is_us(sv):
 		return StagioneUsa.label(sv)   # Play-in e Nationals
+	if Mondo.is_ln(sv):
+		return StagioneLega.label(sv)   # fasi finali delle leghe europee
 	var po: Dictionary = sv.d["po"]
 	return "%s · %s" % [PO_NAME[po["kind"]], PO_RD[po["round"]]]

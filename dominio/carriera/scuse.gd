@@ -27,6 +27,13 @@ const SCUSE: Dictionary = {
 static func tier_k(sv: StatoCarriera) -> float:
 	if Mondo.is_us(sv):
 		return 0.6
+	if Mondo.is_ln(sv):
+		var t: Array = StagioneLega.tiers(sv)
+		var i: int = 0
+		for j in t.size():
+			if t[j]["id"] == sv.d["ln"]["tier"]:
+				i = j
+		return 0.6 if (t.size() < 2 or i <= 0) else (1.0 if i == t.size() - 1 else 0.8)
 	return 1.0 if sv.sr == "C" else (0.8 if sv.sr == "B" else 0.6)
 
 

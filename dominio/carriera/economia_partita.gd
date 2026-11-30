@@ -56,6 +56,16 @@ static func eco_curve(W: float) -> float:
 static func eco_peers(sv: StatoCarriera) -> Array:
 	if Mondo.is_us(sv):
 		return ClubUsa.clubs(str(sv.d["lk"]))
+	var L: Variant = sv.d.get("ln")
+	if Mondo.is_ln(sv) and L is Dictionary and L.get("T") is Dictionary and L["T"].get(L.get("tier")) is Array:   # leghe europee: tutto il livello
+		var out: Array = []
+		for c in L["T"][L["tier"]]:
+			if Js.vero(c.get("pools")):
+				for p in c["pools"]:
+					out.append_array(p)
+			else:
+				out.append_array(c.get("clubs", []))
+		return out
 	return sv.d.get("mem", {}).get(sv.sr, [])
 
 
@@ -106,6 +116,15 @@ static func venue_of(sv: StatoCarriera) -> String:
 			var m: Variant = P["m"][sv.d["po"]["mi"]] if (P != null and sv.d.get("po") != null) else null
 			return "H" if (m != null and m[0] == sv.team) else "A"
 		return "N"   # Nationals
+	if Mondo.is_ln(sv):
+		if sv.d["ln"]["ph"] == "grp":
+			return venue_alt(sv)
+		var po_l: Variant = sv.d.get("po")
+		var F: Variant = sv.d["ln"].get("F")
+		var lv: Variant = F["lv"][po_l["li"]] if (po_l is Dictionary and F is Dictionary and int(po_l["li"]) < F["lv"].size()) else null
+		if lv is Dictionary and Js.vero(lv.get("doubleRound")):
+			return "H" if lv["R"][po_l["round"]][po_l["k"]][0] == sv.team else "A"
+		return "N"
 	var po: Variant = sv.d.get("po")
 	if po is Dictionary and po.get("on"):
 		return "N" if po["round"] != 0 else "H"
@@ -118,6 +137,8 @@ static func phase_imp(sv: StatoCarriera) -> float:
 		return 2.0
 	if Mondo.is_us(sv):
 		return 1.0 if sv.d["us"]["ph"] == "reg" else 2.0
+	if Mondo.is_ln(sv):
+		return 1.0 if sv.d["ln"]["ph"] == "grp" else 1.8
 	var po: Variant = sv.d.get("po")
 	if po is Dictionary and po.get("on"):
 		return 2.5 if po["round"] != 0 else 2.0

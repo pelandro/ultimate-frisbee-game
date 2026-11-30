@@ -24,4 +24,6 @@ static func regular_phase(sv: StatoCarriera) -> bool:
 	var po: Variant = sv.d.get("po")
 	if Mondo.is_us(sv):
 		return sv.event == "camp" and not sv.d.get("done", false) and sv.d["us"]["ph"] == "reg"
+	if Mondo.is_ln(sv):
+		return sv.event == "camp" and not sv.d.get("done", false) and sv.d["ln"]["ph"] == "grp"
 	return sv.event == "camp" and not sv.d.get("done", false) and not (po is Dictionary and po.get("on", false))

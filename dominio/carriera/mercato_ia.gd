@@ -88,6 +88,18 @@ static func aim_weak(ro: Array) -> float:
 static func aim_top_tier(sv: StatoCarriera) -> Array:
 	if Mondo.is_us(sv):
 		return ClubUsa.clubs(str(sv.d["lk"]))
+	if Mondo.is_ln(sv):
+		var T: Variant = sv.d["ln"].get("T") if sv.d.get("ln") is Dictionary else null
+		var top: Variant = T.get(FormatiLeghe.def(str(sv.d["lk"]))["tiers"][0]["id"]) if T is Dictionary else null
+		var out: Array = []
+		if top is Array:
+			for c in top:
+				if Js.vero(c.get("pools")):
+					for p in c["pools"]:
+						out.append_array(p)
+				else:
+					out.append_array(c.get("clubs", []))
+		return out
 	var mem: Variant = sv.d.get("mem")
 	if mem is Dictionary and mem.get("A") != null:
 		return mem["A"]

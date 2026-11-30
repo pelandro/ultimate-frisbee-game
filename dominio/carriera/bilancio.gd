@@ -83,6 +83,8 @@ static func budget_forecast(sv: StatoCarriera, ctx: ContestoCarriera) -> Diction
 	out["prize"] = int(Js.arrotonda(float(n - rank + 1) * 3.0 * float(Economia.SR_K[sv.sr])))
 	out["rank"] = rank
 	out["obj"] = int(sv.d["obj"]["reward"]) if Obiettivi.obj_met(sv, rank) else 0
+	if Mondo.is_ln(sv):   # leghe europee: come in Italia, secondo la posizione nel girone
+		out["prize"] = int(Js.arrotonda(float(maxi(1, n - rank + 1)) * 3.0 * float(Economia.SR_K[sv.sr])))
 	if Mondo.is_us(sv):   # USA: il premio dipende da quanto si va avanti, non dalla classifica
 		var st: int = CarrieraUsa.expect_stage(rank)
 		out["prize"] = int(Js.arrotonda(float(CarrieraUsa.US_PRIZE[st]) * float(Economia.SR_K["U"])))

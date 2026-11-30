@@ -65,9 +65,43 @@ static func italian_titles(sv: StatoCarriera) -> int:
 	return trophy(sv, "A") + trophy(sv, "B") + trophy(sv, "C")
 
 
-## PWA: achList(). I traguardi del campionato (italiano).
-static func ach_list() -> Array:
-	return ACH + ACH_PROMO + ACH_IT + [ACH_EU]
+## PWA: nationalKey(lk). La chiave dei trofei del livello piu' alto di una lega europea.
+static func national_key(lk: String) -> String:
+	return FormatiLeghe.key(lk, FormatiLeghe.def(lk)["tiers"][0]["id"])
+
+
+## PWA: leagueHasEurope(lk).
+static func league_has_europe(lk: String) -> bool:
+	return lk == "IT" or (FormatiLeghe.ids().has(lk) and Js.vero(FormatiLeghe.def(lk).get("eu")))
+
+
+## PWA: leagueHasPromotion(lk).
+static func league_has_promotion(lk: String) -> bool:
+	return lk == "IT" or (FormatiLeghe.ids().has(lk) and not (FormatiLeghe.def(lk)["mv"] as Array).is_empty())
+
+
+## PWA: achList(). I traguardi della lega in cui giochi (Italia, USA o una lega europea).
+static func ach_list(sv: StatoCarriera) -> Array:
+	var lk: String = Mondo.lg_now(sv)
+	var out: Array = ACH.duplicate()
+	if league_has_promotion(lk):
+		out.append_array(ACH_PROMO)
+	if lk == "IT":
+		out.append_array(ACH_IT)
+	elif lk == "UW":
+		out.append(["usa:UW", "Campionesse d’America", "Vinci i Nationals USA Women", 1, 100])
+	elif lk == "US":
+		out.append(["usa", "Campioni d’America", "Vinci i Nationals USA", 1, 100])
+	elif lk == "UK":
+		out.append(["ln:UK", "Campioni del Regno Unito", "Vinci i Nationals britannici", 1, 100])
+	elif lk == "IW":
+		out.append(["ln:IW", "Scudetto Women", "Vinci lo scudetto in Serie A Women", 1, 100])
+	else:
+		var de: String = FormatiLeghe.def(lk)["de"]
+		out.append(["ln:" + lk, "Campioni " + de, "Vinci il campionato " + de, 1, 100])
+	if league_has_europe(lk):
+		out.append(ACH_EU)
+	return out
 
 
 ## Il valore attuale di un traguardo (la funzione `a[5]` della PWA).
@@ -104,6 +138,12 @@ static func valore(sv: StatoCarriera, id: String) -> int:
 			return trophy(sv, "A")
 		"eu":
 			return trophy(sv, "eu")
+		"usa":
+			return trophy(sv, "U")
+		"usa:UW":
+			return trophy(sv, "UW")
+	if id.begins_with("ln:"):
+		return trophy(sv, national_key(id.substr(3)))
 	return 0
 
 
@@ -117,7 +157,7 @@ static func ach_state(sv: StatoCarriera, a: Array) -> Dictionary:
 
 ## PWA: achPct(). Quanti traguardi sono raggiunti: {n, tot, pct}.
 static func ach_pct(sv: StatoCarriera) -> Dictionary:
-	var lista: Array = ach_list()
+	var lista: Array = ach_list(sv)
 	var ach: Variant = sv.d.get("ach")
 	var n: int = lista.filter(func(a: Array) -> bool: return ach is Dictionary and Js.vero(ach.get(a[0]))).size()
 	return {"n": n, "tot": lista.size(), "pct": int(Js.arrotonda(100.0 * n / lista.size()))}
@@ -127,7 +167,7 @@ static func ach_pct(sv: StatoCarriera) -> Dictionary:
 static func ach_check(sv: StatoCarriera, silent: bool = false) -> void:
 	if not (sv.d.get("ach") is Dictionary):
 		sv.d["ach"] = {}
-	for a in ach_list():
+	for a in ach_list(sv):
 		if sv.d["ach"].get(a[0]):
 			continue
 		if valore(sv, a[0]) < a[3]:

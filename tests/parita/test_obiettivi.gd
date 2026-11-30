@@ -57,7 +57,7 @@ func test_obiettivi() -> void:
 			if not Riferimenti.uguali(Obiettivi.obj_targets(int(t["e"]), n, c["safe"]), t["t"]):
 				male.append(q + "objTargets %d" % t["e"])
 		var cx: Dictionary = pr["ctx"]
-		var low: Array = [1, n - 2, n - 1, n].map(func(t: int) -> String: return Obiettivi._low(c, sv, t))
+		var low: Array = [1, n - 2, n - 1, n].map(func(t: int) -> String: return c["low"].call(t))
 		if n != cx["n"] or c["up"] != cx["up"] or c["safe"] != cx["safe"] or c["title"] != cx["title"] or c["upTxt"] != cx["upTxt"] or c["eu"] != cx["eu"] or low != cx["low"]:
 			male.append(q + "objCtx")
 		for f in pr["fors"]:

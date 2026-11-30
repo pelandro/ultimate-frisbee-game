@@ -69,6 +69,8 @@ static func fat_share(p: Dictionary, tot: int) -> float:
 
 ## PWA: beginSeason(). Calendario nuovo, tabella a zero, le altre serie, statistiche del girone, gerarchie di inizio stagione, obiettivo e sponsor.
 static func begin_season(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
+	if Mondo.is_ln(sv):
+		StagioneLega.prep_season(sv)   # leghe europee: promozioni e retrocessioni, gironi, il tuo girone
 	var names: Array = sv.d["mem"][sv.sr]
 	sv.d["sched"] = Calendario.round_robin(names.size())
 	sv.d["round"] = 0
@@ -153,6 +155,9 @@ static func po_record(sv: StatoCarriera, ctx: ContestoCarriera, win: bool, su: i
 static func end_season(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	if Mondo.is_us(sv):
 		CarrieraUsa.end_season(sv, ctx)   # campionato USA
+		return
+	if Mondo.is_ln(sv):
+		CarrieraLega.end_season(sv, ctx)   # leghe europee
 		return
 	var order: Dictionary = {}
 	Campionato.league_advance(sv, ctx)
@@ -267,6 +272,10 @@ static func off_train_sessions(sv: StatoCarriera) -> int:
 		var direct: bool = U.get("fin") != null and (U["fin"][U["cf"]] as Array).slice(0, int(pin["d"]) if (pin != null and Js.vero(pin["d"])) else 0).has(sv.team)
 		var bye: bool = U.get("nat") != null and U["nat"].get("ord") != null and (U["nat"]["ord"] as Array).any(func(pool: Array) -> bool: return pool[0] == sv.team)
 		finals = T16_MAX_GAMES - (1 if bye else 0) + (1 if (pin != null and not (pin["m"] as Array).is_empty() and not direct) else 0)
+	elif Mondo.is_ln(sv):
+		var fin: Array = StagioneLega.tier_def(sv)["fin"]
+		var promoted_directly_l: bool = not fin.is_empty() and int(fin[0]["f"]) > 1 and nxt is Dictionary and nxt.get("rank") == 1
+		finals = 0 if promoted_directly_l else int(StagioneLega.fin_build(sv, fin, StagioneLega.comp(sv)["pools"], null)["rounds"])
 	else:
 		var promoted_directly: bool = sv.sr != "A" and nxt is Dictionary and nxt.get("rank") == 1
 		finals = 2 if (not promoted_directly and Playoff.zone(sv.sr, {sv.sr: sv.d["mem"][sv.sr]}) != null) else 0
@@ -290,6 +299,8 @@ static func new_season(sv: StatoCarriera, ctx: ContestoCarriera) -> bool:
 	for p in sv.squad:
 		before_summer[p["full"]] = Overall.ovr_x(p)
 	FuoriStagione.off_train(sv, ctx, sessions)
+	if Mondo.is_ln(sv):
+		StagioneLega.upgrade_format(sv)
 	sv.d["mem"] = nxt["mem"]
 	sv.d["sr"] = nxt["sr"]
 	sv.d["euUnlocked"] = false
@@ -344,6 +355,9 @@ static func record_result(sv: StatoCarriera, ctx: ContestoCarriera, win: bool, s
 	if Mondo.is_us(sv) and sv.event == "camp":
 		Tifosi.fans_bump(sv, win, 1.0 if win else 0.0)
 		msg = StagioneUsa.record(sv, ctx, win, su, so)   # campionato USA: stagione regolare, Play-in, Nationals
+	elif Mondo.is_ln(sv) and sv.event == "camp":
+		Tifosi.fans_bump(sv, win, 1.0 if win else 0.0)
+		msg = StagioneLega.record(sv, ctx, win, su, so)   # leghe europee: gironi e fasi finali
 	elif sv.event == "camp" and po is Dictionary and po.get("on"):
 		Tifosi.fans_bump(sv, win, 1.0 if win else 0.0)
 		msg = po_record(sv, ctx, win, su, so)

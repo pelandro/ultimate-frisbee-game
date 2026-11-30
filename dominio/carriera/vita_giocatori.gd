@@ -210,13 +210,13 @@ static func life_after_match(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 		c = Js.ordina_stabile(c, func(a: Dictionary, b: Dictionary) -> float: return float(Statistiche.season_score(b["car"]) - Statistiche.season_score(a["car"]))).slice(0, 4)
 		var up: String = "B" if sv.sr == "C" else "A"
 		var rost: Dictionary = sv.d.get("rost", {})
-		var teams: Array = (CarrieraUsa.offer_teams(sv) if Mondo.is_us(sv) else sv.d["mem"][up]).filter(func(n: String) -> bool: return n != sv.team and rost.has(n) and rost[n].size() < 22)
+		var teams: Array = (CarrieraUsa.offer_teams(sv) if Mondo.is_us(sv) else (CarrieraLega.offer_teams(sv) if Mondo.is_ln(sv) else sv.d["mem"][up])).filter(func(n: String) -> bool: return n != sv.team and rost.has(n) and rost[n].size() < 22)
 		if not c.is_empty() and not teams.is_empty():
 			var p: Dictionary = c[int(floorf(ctx.rng.prossimo() * c.size()))]
 			var team: String = teams[int(floorf(ctx.rng.prossimo() * teams.size()))]
 			var price: int = int(Js.arrotonda(Economia.price_of(p) * 1.35)) + 5
 			sv.d["offer"] = {"full": p["full"], "team": team, "price": price, "round": sv.round}
-			Notizie.alert_add(sv, "off", "%s (%s) offre %d crediti per %s (Overall %d). L’offerta vale fino alla prossima partita." % [team, StagioneUsa.conf_name(StagioneUsa.conf_of(team)) if Mondo.is_us(sv) else Campionato.SERIES_NAME[up], price, Notizie.pname(p), Overall.ovr(p)], {"full": p["full"], "act": "offer", "data": {"team": team, "price": price}})
+			Notizie.alert_add(sv, "off", "%s (%s) offre %d crediti per %s (Overall %d). L’offerta vale fino alla prossima partita." % [team, StagioneUsa.conf_name(StagioneUsa.conf_of(team)) if Mondo.is_us(sv) else (Campionato.SERIES_NAME[FormatiLeghe.key(sv.d["lk"], FormatiLeghe.by()[team]["t"])] if Mondo.is_ln(sv) else Campionato.SERIES_NAME[up]), price, Notizie.pname(p), Overall.ovr(p)], {"full": p["full"], "act": "offer", "data": {"team": team, "price": price}})
 
 
 ## PWA: offerAnswer(yes). La risposta a un'offerta di un altro club.

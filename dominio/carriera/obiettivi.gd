@@ -48,7 +48,8 @@ static func obj_targets(exp: int, n: int, safe: int) -> Dictionary:
 ## PWA: euOn(). L'Europa e' in corso per chi gioca nella serie piu' alta.
 static func eu_on(sv: StatoCarriera) -> bool:
 	var eu: Variant = sv.d.get("eu")
-	return bool(sv.d.get("euUnlocked", false)) and eu is Dictionary and eu.get("state") == "on" and not Mondo.is_us(sv) and sv.sr == "A"
+	var alto: bool = (StagioneLega.tiers(sv)[0]["id"] == sv.d["ln"]["tier"]) if Mondo.is_ln(sv) else sv.sr == "A"
+	return bool(sv.d.get("euUnlocked", false)) and eu is Dictionary and eu.get("state") == "on" and not Mondo.is_us(sv) and alto
 
 
 ## PWA: euStageNow(). 0 girone, 1 prequarti, 2 quarti, 3 semifinale, 4 finale (e titolo); -1 senza edizione.
@@ -59,23 +60,41 @@ static func eu_stage_now(sv: StatoCarriera) -> int:
 
 ## PWA: objCtx(). Com'e' fatta la divisione in cui giochi (Italia).
 static func obj_ctx(sv: StatoCarriera) -> Dictionary:
+	if Mondo.is_ln(sv):
+		var cp: Dictionary = StagioneLega.comp(sv)
+		var D: Dictionary = FormatiLeghe.season_def(str(sv.d["lk"]), sv.d["ln"].get("T"))
+		var tiers: Array = D["tiers"]
+		var ti: int = 0
+		for i in tiers.size():
+			if tiers[i]["id"] == sv.d["ln"]["tier"]:
+				ti = i
+		var n: int = (cp["clubs"] as Array).size()
+		var down: int = int(D["mv"][ti]) if ti < tiers.size() - 1 else 0
+		var up: int = int(D["mv"][ti - 1]) if ti > 0 else 0
+		var by: Dictionary = FormatiLeghe.by()
+		return {"names": cp["clubs"], "n": n,
+			"cat": func(x: String) -> float: return float(by[x]["p"]) if by.has(x) else NAN,
+			"pow": func(x: String) -> float: return StagioneLega.lp(sv, x),
+			"up": up, "safe": n - (down if down != 0 else 1),
+			"title": ("Titolo %s" % D["de"]) if ti == 0 else ("Primo posto in %s" % tiers[ti]["name"]),
+			"upTxt": ("Promozione in %s" % tiers[ti - 1]["name"]) if ti > 0 else "",
+			"eu": int(D["eu"]) if ti == 0 else 0,
+			"low": func(_t: int) -> String: return ("Salvezza (non tra le ultime %d)" % down) if down != 0 else "Non chiudere ultimi"}
 	var names: Array = sv.d["mem"][sv.sr]
-	var n: int = names.size()
+	var n2: int = names.size()
 	var top: bool = sv.sr == "A"
 	var team: Dictionary = Dati.italia()["team"]
-	return {"names": names, "n": n,
+	return {"names": names, "n": n2,
 		"cat": func(x: String) -> float: return float(team[x]["power"]) if team.has(x) else NAN,
 		"pow": func(x: String) -> float: return Forza.team_pow(sv, x),
-		"up": 0 if top else Campionato.PROMO, "safe": n - Campionato.PROMO,
+		"up": 0 if top else Campionato.PROMO, "safe": n2 - Campionato.PROMO,
 		"title": "Scudetto" if top else "Primo posto in %s" % Campionato.SERIES_NAME[sv.sr],
 		"upTxt": "Promozione in %s" % Campionato.SERIES_NAME["B" if sv.sr == "C" else "A"],
-		"eu": 3 if top else 0, "low_n": n}
-
-
-static func _low(c: Dictionary, sv: StatoCarriera, t: int) -> String:
-	if t >= int(c["low_n"]) - 1:
-		return "Non chiudere ultimi"
-	return ("Fuori dalle ultime %d" % Campionato.PROMO) if sv.sr == "C" else ("Salvezza (non tra le ultime %d)" % Campionato.PROMO)
+		"eu": 3 if top else 0,
+		"low": func(t: int) -> String:
+			if t >= n2 - 1:
+				return "Non chiudere ultimi"
+			return ("Fuori dalle ultime %d" % Campionato.PROMO) if sv.sr == "C" else ("Salvezza (non tra le ultime %d)" % Campionato.PROMO)}
 
 
 ## PWA: objMk(t,c,exp,k). Costruisce un obiettivo per il contratto k (sic, bal, amb).
@@ -89,7 +108,7 @@ static func obj_mk(sv: StatoCarriera, ctx: ContestoCarriera, t: int, c: Dictiona
 	elif c["eu"] != 0 and t == c["eu"]:
 		o["txt"] = "Posto all’EUCF (prime %d)" % t
 	elif t >= c["safe"]:
-		o["txt"] = _low(c, sv, t)
+		o["txt"] = c["low"].call(t)
 	else:
 		o["txt"] = "Prime %d in classifica" % t
 	var rw: float = float(36 + (c["n"] - t) * 4) * EconomiaPartita.eco_k(sv, ctx) * float(Sponsor.SP_KIND[k]["rw"])

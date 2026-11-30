@@ -9,6 +9,48 @@ static func ga_txt(g: int, a: int) -> String:
 	return "%d %s, %d assist" % [g, "meta" if g == 1 else "mete", a]
 
 
+## PWA: lnStakes(m) (50-schermate/19-leghe-schermate.js). La posta in gioco di una partita delle leghe europee: fasi finali, derby, ultima giornata del girone.
+static func _ln_stakes(sv: StatoCarriera, m: Dictionary) -> Dictionary:
+	var L: Dictionary = sv.d["ln"]
+	var po: Variant = sv.d.get("po")
+	var lines: Array = []
+	var tag: String = ""
+	var title: String = ""
+	if po is Dictionary and po.get("on"):
+		tag = "Fase finale"
+		title = StagioneLega.label(sv)
+		var lv: Dictionary = L["F"]["lv"][po["li"]]
+		var b: int = int(lv["base"])
+		if lv.get("tab") != null:
+			lines.append("Il risultato contro la squadra del tuo girone è già in classifica." if Js.vero(lv.get("carried")) else "Ogni partita conta per la classifica del pool.")
+		elif lv["m"] == "k4":
+			lines.append("Chi perde è eliminato.")
+			if L["F"]["rd"] == L["F"]["rounds"] - 1:
+				lines.append("Chi vince sale in Serie A insieme alla prima del girone." if b > 1 else "Chi vince è campione.")
+		else:
+			lines.append(("Minigirone per le posizioni %d°-%d°: ogni partita conta per il piazzamento." % [b, b + lv["T"].size() - 1]) if lv["m"] == "rr" else "Si gioca per il piazzamento: nessuno è eliminato, ma ogni posizione vale premio e punti di reputazione.")
+			if L["F"]["rd"] == L["F"]["rounds"] - 1 and lv["base"] == 1 and lv["m"] != "rr":
+				lines.append("Chi vince è campione." if po["k"] == 0 else "Posizione finale in palio.")
+	else:
+		var names: Array = sv.d["mem"][sv.sr]
+		var rk: int = Calendario.ranking(sv.d["tab"], names).find(sv.team) + 1
+		var last: bool = sv.round == (sv.d["sched"] as Array).size() - 1
+		if m["name"] == sv.d.get("riv"):
+			tag = "Rivalità"
+			title = "Derby"
+			var rr: Dictionary = sv.d.get("rivRec") if sv.d.get("rivRec") is Dictionary else {"w": 0, "l": 0}
+			var tot: String = ""
+			if rr["w"] + rr["l"] != 0:
+				tot = " Finora %d %s e %d %s." % [rr["w"], "vinto" if rr["w"] == 1 else "vinti", rr["l"], "perso" if rr["l"] == 1 else "persi"]
+			lines.append("Contro %s vale di più: incasso, morale e reputazione.%s" % [m["name"], tot])
+		if last:
+			var con_fasi: bool = not (StagioneLega.tier_def(sv)["fin"] as Array).is_empty()
+			tag = tag if tag != "" else "Ultima giornata"
+			title = title if title != "" else ("Il girone decide il tabellone" if con_fasi else "Ultima giornata")
+			lines.append("Siete %d° nel girone: %s" % [rk, "la posizione decide il tabellone e gli avversari delle fasi finali." if con_fasi else "è l’ultima partita della stagione."])
+	return {"tag": tag, "title": title, "lines": lines}
+
+
 ## PWA: usStakes(m) (15-usa-schermate.js). La posta in gioco di una partita del campionato USA: Play-in, Nationals, interregionali, derby e ultima giornata.
 static func _us_stakes(sv: StatoCarriera, m: Dictionary) -> Dictionary:
 	var U: Dictionary = sv.d["us"]
@@ -64,6 +106,11 @@ static func match_stakes(sv: StatoCarriera, m: Dictionary) -> Variant:
 		tag = u["tag"]
 		title = u["title"]
 		lines.append_array(u["lines"])
+	elif Mondo.is_ln(sv) and sv.event == "camp":
+		var u2: Dictionary = _ln_stakes(sv, m)   # leghe europee
+		tag = u2["tag"]
+		title = u2["title"]
+		lines.append_array(u2["lines"])
 	elif po is Dictionary and po.get("on") and sv.event == "camp":
 		tag = Playoff.PO_NAME[po["kind"]]
 		title = Playoff.PO_RD[po["round"]]
