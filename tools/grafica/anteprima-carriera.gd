@@ -34,6 +34,12 @@ func _initialize() -> void:
 	root.add_child(sc)
 	await _foto("4_principale", dove)
 	sc.queue_free()
+	Sponsor.sp_choose(CarrieraApp.sv, 1)
+	for nome in ["rosa", "allenamento"]:
+		sc = (load("res://app/schermate/carriera_%s.tscn" % nome) as PackedScene).instantiate()
+		root.add_child(sc)
+		await _foto("7_" + nome, dove)
+		sc.queue_free()
 	PartitaApp.carriera_attiva = true
 	var p: Node = (load("res://app/partita/partita.tscn") as PackedScene).instantiate()
 	root.add_child(p)

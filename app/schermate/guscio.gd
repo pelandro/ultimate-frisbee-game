@@ -49,33 +49,64 @@ func svuota() -> void:
 		c.queue_free()
 
 
-## Una conferma dentro la schermata (mai dialoghi di sistema). `pericolo`: il pulsante di conferma e' rosso.
-func conferma(titolo: String, testo: String, etichetta_ok: String, pericolo: bool, azione: Callable) -> void:
+## Una finestra sopra la schermata (velo e riquadro): ritorna la colonna dove mettere testi e pulsanti. `chiudi_finestra` la toglie.
+var _finestra: Control = null
+
+
+func finestra(titolo: String, testo: String, larghezza: float = 460.0) -> VBoxContainer:
+	chiudi_finestra()
 	var velo: Control = Control.new()
 	velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	velo.add_child(TemaPixel.velo())
+	var centro: CenterContainer = CenterContainer.new()
+	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	velo.add_child(centro)
 	var pan: PanelContainer = TemaPixel.pannello()
-	pan.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	pan.custom_minimum_size = Vector2(460, 0)
-	pan.position = Vector2(-230, -70)
+	pan.custom_minimum_size = Vector2(larghezza, 0)
+	centro.add_child(pan)
+	var scorri: ScrollContainer = ScrollContainer.new()
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scorri.custom_minimum_size = Vector2(larghezza, 0)
+	pan.add_child(scorri)
 	var col: VBoxContainer = VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 8)
-	pan.add_child(col)
+	scorri.add_child(col)
 	col.add_child(TemaPixel.etichetta(titolo, 26, TemaPixel.ACCENT))
-	var t: Label = TemaPixel.etichetta(testo, 17, TemaPixel.MUTE)
-	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(t)
+	if testo != "":
+		var t: Label = TemaPixel.etichetta(testo, 17, TemaPixel.MUTE)
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(t)
+	add_child(velo)
+	_finestra = velo
+	_limita.call_deferred(scorri, col)
+	return col
+
+
+func _limita(scorri: ScrollContainer, col: Control) -> void:
+	if is_instance_valid(scorri) and is_instance_valid(col):
+		scorri.custom_minimum_size.y = minf(col.get_combined_minimum_size().y, get_viewport_rect().size.y - 40.0)
+
+
+func chiudi_finestra() -> void:
+	if _finestra != null and is_instance_valid(_finestra):
+		_finestra.queue_free()
+	_finestra = null
+
+
+## Una conferma dentro la schermata (mai dialoghi di sistema). `pericolo`: il pulsante di conferma e' rosso.
+func conferma(titolo: String, testo: String, etichetta_ok: String, pericolo: bool, azione: Callable) -> void:
+	var col: VBoxContainer = finestra(titolo, testo)
 	var r: HBoxContainer = HBoxContainer.new()
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	r.add_theme_constant_override("separation", 10)
 	var annulla: Button = TemaPixel.pulsante("Annulla", "sec")
-	annulla.pressed.connect(velo.queue_free)
+	annulla.pressed.connect(chiudi_finestra)
 	r.add_child(annulla)
 	var ok: Button = TemaPixel.pulsante(etichetta_ok, "pericolo" if pericolo else "go")
 	ok.pressed.connect(func() -> void:
-		velo.queue_free()
+		chiudi_finestra()
 		azione.call())
 	r.add_child(ok)
 	col.add_child(r)
-	velo.add_child(pan)
-	add_child(velo)

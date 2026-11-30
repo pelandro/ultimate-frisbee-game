@@ -1,0 +1,144 @@
+class_name SchermataCarrieraRosa
+extends GuscioSchermata
+## La rosa della carriera (PWA: schermata «roster», renderRoster): i giocatori con forza, condizione e infortuni, le due linee (attacco e difesa) da modificare, e le azioni sul singolo (riposo, colloquio,
+## vendita con conferma). Provvisoria (tappa M6): mancano le schede con le statistiche, i soprannomi, gli obiettivi personali e i rinnovi.
+
+var _nota: Label
+var _ordine: String = "ovr"
+
+
+func _ready() -> void:
+	if not CarrieraApp.attiva():
+		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
+		return
+	costruisci("Rosa", "res://app/schermate/carriera_home.tscn")
+	_mostra()
+
+
+func _ovr(p: Dictionary) -> float:
+	return Overall.ovr_x(p)
+
+
+func _mostra() -> void:
+	svuota()
+	var sv: StatoCarriera = CarrieraApp.sv
+	RosaLinee.fix_lines(sv)
+	var sup: Label = TemaPixel.etichetta("Forza %d · attacco %d/7 · difesa %d/7 · tocca A o D per mettere o togliere un giocatore dalla linea" % [int(Js.arrotonda(Forza.squad_power(sv))), (sv.d["lineO"] as Array).size(), (sv.d["lineD"] as Array).size()], 16, TemaPixel.MUTE)
+	sup.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	corpo.add_child(sup)
+	_nota = TemaPixel.etichetta(CarrieraApp.messaggio, 16, TemaPixel.ACCENT)
+	CarrieraApp.messaggio = ""
+	corpo.add_child(_nota)
+	var barra: HBoxContainer = HBoxContainer.new()
+	barra.add_theme_constant_override("separation", 6)
+	var aut: Button = TemaPixel.pulsante("Linee consigliate", "sec")
+	aut.pressed.connect(func() -> void:
+		RosaLinee.auto_lines(sv)
+		CarrieraApp.salva()
+		_mostra())
+	barra.add_child(aut)
+	for o in [["ovr", "Per forza"], ["ruolo", "Per ruolo"], ["eta", "Per età"]]:
+		var b: Button = TemaPixel.pulsante(o[1], "acceso" if _ordine == o[0] else "sec")
+		b.pressed.connect(func() -> void:
+			_ordine = o[0]
+			_mostra())
+		barra.add_child(b)
+	corpo.add_child(barra)
+	var scorri: ScrollContainer = ScrollContainer.new()
+	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	corpo.add_child(scorri)
+	var lista: VBoxContainer = VBoxContainer.new()
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lista.add_theme_constant_override("separation", 3)
+	scorri.add_child(lista)
+	var ordine: Array = range(sv.squad.size())
+	ordine = Js.ordina_stabile(ordine, func(a: int, b: int) -> float:
+		var pa: Dictionary = sv.squad[a]
+		var pb: Dictionary = sv.squad[b]
+		match _ordine:
+			"ruolo":
+				var d: float = (0.0 if pa["role"] == "H" else 1.0) - (0.0 if pb["role"] == "H" else 1.0)
+				return d if d != 0.0 else _ovr(pb) - _ovr(pa)
+			"eta":
+				return float(pa["age"]) - float(pb["age"])
+		return _ovr(pb) - _ovr(pa))
+	for i in ordine:
+		lista.add_child(_riga(sv, i))
+
+
+func _riga(sv: StatoCarriera, i: int) -> Control:
+	var p: Dictionary = sv.squad[i]
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 6)
+	var inj: int = int(p.get("inj", 0))
+	var colore: Color = TemaPixel.BAD if inj > 0 else TemaPixel.INK
+	var nome: Label = TemaPixel.etichetta("%s%s" % [str(p.get("label", p["name"])), " (%d)" % inj if inj > 0 else ""], 17, colore)
+	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nome.clip_text = true
+	nome.custom_minimum_size = Vector2(150, 0)
+	r.add_child(nome)
+	r.add_child(_cella("H" if p["role"] == "H" else "C", 24, TemaPixel.MUTE))
+	r.add_child(_cella("%d" % int(p["age"]), 30, TemaPixel.MUTE))
+	r.add_child(_cella("%d" % int(Js.arrotonda(_ovr(p))), 34, TemaPixel.ACCENT))
+	var cond: float = float(p.get("cond", 100))
+	r.add_child(_cella("%d%%" % int(Js.arrotonda(cond)), 46, TemaPixel.GOOD if cond >= 70.0 else (TemaPixel.ACCENT if cond >= 40.0 else TemaPixel.BAD)))
+	for k in [["lineO", "A"], ["lineD", "D"]]:
+		var dentro: bool = (sv.d[k[0]] as Array).has(p["full"])
+		var b: Button = TemaPixel.pulsante(k[1], "acceso" if dentro else "sec")
+		b.custom_minimum_size = Vector2(38, 0)
+		b.pressed.connect(func() -> void: _linea(sv, k[0], p, dentro))
+		r.add_child(b)
+	var az: MenuButton = MenuButton.new()
+	az.text = "…"
+	az.flat = false
+	var pop: PopupMenu = az.get_popup()
+	pop.add_item("Riposo", 0)
+	pop.add_item("Colloquio", 1)
+	pop.add_item("Vendi", 2)
+	pop.id_pressed.connect(func(id: int) -> void: _azione(sv, i, id))
+	TemaPixel.stile_pulsante(az, "sec")
+	r.add_child(az)
+	return r
+
+
+func _cella(t: String, larghezza: float, c: Color) -> Label:
+	var l: Label = TemaPixel.etichetta(t, 16, c)
+	l.custom_minimum_size = Vector2(larghezza, 0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+
+## Mette o toglie un giocatore da una linea (sette posti): se e' piena non si aggiunge, se e' la settima non si toglie finche' non ne scegli un altro.
+func _linea(sv: StatoCarriera, chiave: String, p: Dictionary, dentro: bool) -> void:
+	var l: Array = sv.d[chiave]
+	if dentro:
+		l.erase(p["full"])
+	elif l.size() >= 7:
+		CarrieraApp.messaggio = "La linea ha già 7 giocatori: togline uno prima."
+	else:
+		l.append(p["full"])
+	CarrieraApp.salva()
+	_mostra()
+
+
+func _azione(sv: StatoCarriera, i: int, id: int) -> void:
+	var p: Dictionary = sv.squad[i]
+	match id:
+		0:
+			CarrieraApp.messaggio = AzioniGiocatore.rest_player(sv, p)
+		1:
+			CarrieraApp.messaggio = AzioniGiocatore.talk_player(sv, CarrieraApp.ctx, p)
+		2:
+			var valore: int = Economia.sell_value(sv, p)
+			if sv.squad.size() <= RosaLinee.SQ_MIN:
+				CarrieraApp.messaggio = "Servono almeno %d giocatori in rosa." % RosaLinee.SQ_MIN
+			else:
+				conferma("Vendere %s?" % str(p.get("label", p["name"])), "Incassi %d crediti e il giocatore lascia la squadra." % valore, "Vendi", true, func() -> void:
+					if VitaGiocatori.sell_player(sv, i):
+						CarrieraApp.messaggio = "Ceduto %s per %d crediti." % [str(p.get("label", p["name"])), valore]
+						CarrieraApp.salva()
+					_mostra())
+				return
+	CarrieraApp.salva()
+	_mostra()

@@ -25,6 +25,87 @@ func _mostra() -> void:
 	corpo.add_child(riga)
 	riga.add_child(_colonna_partita(sv))
 	riga.add_child(_classifica(sv))
+	corpo.add_child(_navigazione())
+	_decisioni.call_deferred()
+
+
+## I pulsanti verso le altre schermate della carriera.
+func _navigazione() -> Control:
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 6)
+	for v in [["Rosa", "res://app/schermate/carriera_rosa.tscn"], ["Allenamento", "res://app/schermate/carriera_allenamento.tscn"]]:
+		var b: Button = TemaPixel.pulsante(v[0], "sec")
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func() -> void: get_tree().change_scene_to_file(v[1]))
+		r.add_child(b)
+	return r
+
+
+## Quello che aspetta una risposta prima di andare avanti: l'esonero, la scelta dello sponsor (a inizio stagione) o un imprevisto (PWA: renderHome, openEvt, openFired).
+func _decisioni() -> void:
+	var sv: StatoCarriera = CarrieraApp.sv
+	if sv.d.get("fired") is Dictionary:
+		_esonero(sv)
+		return
+	var sp: Variant = sv.d.get("sp")
+	if sp is Dictionary and sp.get("off") is Array:
+		_sponsor(sv, sp)
+	elif sv.d.get("evt") is Dictionary:
+		_imprevisto(sv)
+
+
+func _esonero(sv: StatoCarriera) -> void:
+	var f: Dictionary = sv.d["fired"]
+	var col: VBoxContainer = finestra("Esonerato", "%s ti ha esonerato (stagione %d, giornata %d): i conti sono rimasti in rosso troppo a lungo. La carriera finisce qui; lo slot resta salvato." % [f["team"], int(f["s"]), int(f["r"]) + 1])
+	var b: Button = TemaPixel.pulsante("Torna al titolo", "go")
+	b.pressed.connect(func() -> void:
+		CarrieraApp.chiudi()
+		get_tree().change_scene_to_file("res://app/main.tscn"))
+	col.add_child(b)
+
+
+## PWA: spOffer/spChoose. Tre contratti: finche' non scegli vale quello equilibrato.
+func _sponsor(sv: StatoCarriera, sp: Dictionary) -> void:
+	var col: VBoxContainer = finestra("Il tuo sponsor", "Scegli il contratto della stagione: ogni partita porta i crediti fissi, a fine stagione il bonus se raggiungi l'obiettivo.", 640.0)
+	for i in (sp["off"] as Array).size():
+		var o: Dictionary = sp["off"][i]
+		var kind: Dictionary = Sponsor.SP_KIND[o["k"]]
+		var b: Button = TemaPixel.pulsante("%s · %s\n%d crediti a partita, %s" % [o["name"], kind["n"], int(o["fix"]), Sponsor.sp_bonus_txt(o["obj"])], "go" if o["k"] == "bal" else "sec")
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_font_size_override("font_size", 17)
+		b.pressed.connect(func() -> void:
+			Sponsor.sp_choose(sv, i)
+			CarrieraApp.salva()
+			chiudi_finestra()
+			_mostra())
+		col.add_child(b)
+		var d: Label = TemaPixel.etichetta(str(Sponsor.SP_DESCR[o["k"]]), 15, TemaPixel.MUTE)
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(d)
+
+
+## PWA: openEvt/evtAnswer. Un imprevisto: le scelte, poi l'esito.
+func _imprevisto(sv: StatoCarriera) -> void:
+	var e: Dictionary = sv.d["evt"]
+	var t: Array = Dinamica.evt_testo(sv, e["id"], e["a"])
+	var col: VBoxContainer = finestra(str(t[0]), str(t[1]), 560.0)
+	var ops: Array = Dinamica.evt_opzioni(sv, e["id"], e["a"])
+	for i in ops.size():
+		var b: Button = TemaPixel.pulsante(str(ops[i]["t"]), "go" if i == 0 else "sec")
+		b.disabled = not ops[i]["ok"]
+		b.add_theme_font_size_override("font_size", 17)
+		b.pressed.connect(func() -> void:
+			var res: String = Dinamica.evt_answer(sv, CarrieraApp.ctx, i)
+			if res == "":
+				return
+			CarrieraApp.salva()
+			var col2: VBoxContainer = finestra(str(t[0]), res, 560.0)
+			var ok: Button = TemaPixel.pulsante("Ok", "go")
+			ok.pressed.connect(func() -> void:
+				chiudi_finestra()
+				_mostra())
+			col2.add_child(ok))
+		col.add_child(b)
 
 
 func _colonna_partita(sv: StatoCarriera) -> Control:

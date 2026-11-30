@@ -77,3 +77,46 @@ func test_giro_della_carriera() -> void:
 	for s in range(1, ArchivioCarriera.SLOT + 1):
 		ArchivioCarriera.elimina(s)
 	ArchivioCarriera.cartella = ArchivioCarriera.CARTELLA
+
+
+func test_rosa_e_decisioni() -> void:
+	ArchivioCarriera.cartella = "user://prova_carriera_app/"
+	for s in range(1, ArchivioCarriera.SLOT + 1):
+		ArchivioCarriera.elimina(s)
+	CarrieraApp.nuova("BFD La Fotta Offence", 1)
+	var sv: StatoCarriera = CarrieraApp.sv
+	# la schermata principale all'inizio della stagione propone lo sponsor (finche' non si sceglie vale l'equilibrato)
+	var casa: Control = _scena("res://app/schermate/carriera_home.tscn")
+	await albero.process_frame
+	await albero.process_frame
+	ok("a inizio stagione si chiede di scegliere lo sponsor", _pulsanti(casa).any(func(t: String) -> bool: return t.contains("crediti a partita")), "; ".join(_pulsanti(casa).slice(0, 4)))
+	Sponsor.sp_choose(sv, 1)
+	casa.queue_free()
+	await albero.process_frame
+	# la rosa
+	var rosa: Control = _scena("res://app/schermate/carriera_rosa.tscn")
+	await albero.process_frame
+	var righe: int = _pulsanti(rosa).filter(func(t: String) -> bool: return t == "A").size()
+	uguale("una riga per giocatore, col pulsante della linea d'attacco", sv.squad.size(), righe)
+	rosa.queue_free()
+	await albero.process_frame
+	# l'allenamento: una seduta di squadra riesce e si segna
+	var allen: Control = _scena("res://app/schermate/carriera_allenamento.tscn")
+	await albero.process_frame
+	ok("l'allenamento propone gli indirizzi", _pulsanti(allen).any(func(t: String) -> bool: return t.begins_with("Recupero")) and _pulsanti(allen).any(func(t: String) -> bool: return t.begins_with("Lancio") or t.begins_with("Tecnic")), "; ".join(_pulsanti(allen).slice(0, 8)))
+	allen.set("_scelta", "rec")
+	allen.call("_mostra")
+	await albero.process_frame
+	allen.call("_avvia", sv, CarrieraApp.ctx, allen.call("_opzione", "rec"), false)
+	await albero.process_frame
+	ok("la seduta di squadra e' fatta e salvata", sv.d.get("tTeam", false) == true and Js.vero(sv.d.get("mor")))
+	allen.queue_free()
+	await albero.process_frame
+	# la vendita passa dal dominio: un giocatore in meno e crediti in piu'
+	var n0: int = sv.squad.size()
+	var cassa0: int = sv.cash
+	ok("la cessione di un giocatore riesce", VitaGiocatori.sell_player(sv, n0 - 1) and sv.squad.size() == n0 - 1 and sv.cash > cassa0)
+	CarrieraApp.chiudi()
+	for s in range(1, ArchivioCarriera.SLOT + 1):
+		ArchivioCarriera.elimina(s)
+	ArchivioCarriera.cartella = ArchivioCarriera.CARTELLA

@@ -37,9 +37,13 @@ const riepilogo=[];
 let fallito=false;
 function esegui(area,perche,cmd,args,cwd){
   console.log(`\n### ${area}  (${perche})`);
-  const r=spawnSync(cmd,args,{cwd,stdio:'inherit'});
-  const ok=r.status===0;if(!ok)fallito=true;
-  riepilogo.push([area,ok?'eseguita: superata':`eseguita: FALLITA (${r.error?r.error.message:'codice '+r.status})`]);
+  // i test di Godot: un errore di script (SCRIPT ERROR) in un percorso non coperto da un controllo non farebbe fallire nessun test, ma e' un difetto: lo si conta come fallimento
+  const controllaScript=area==='Godot: test';
+  const r=spawnSync(cmd,args,controllaScript?{cwd,encoding:'utf8',maxBuffer:1<<28}:{cwd,stdio:'inherit'});
+  let erroriScript=0;
+  if(controllaScript){process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');erroriScript=((r.stdout||'')+(r.stderr||'')).split('\n').filter(l=>/^SCRIPT ERROR:/.test(l)).length;}
+  const ok=r.status===0&&!erroriScript;if(!ok)fallito=true;
+  riepilogo.push([area,ok?'eseguita: superata':`eseguita: FALLITA (${r.error?r.error.message:(erroriScript&&r.status===0?erroriScript+' errori di script nei test':'codice '+r.status)})`]);
   return ok;
 }
 function salta(area,motivo){riepilogo.push([area,'saltata: '+motivo]);}
