@@ -73,3 +73,8 @@ Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evol
 - **Manichino Oro Nero**: nella PWA il filetto dorato dei pantaloncini viene disegnato prima dei pantaloncini, che lo coprono. Portato com'è (parità).
 - **Ordine dei nomi nell'amministratore**: la PWA ordina con `localeCompare` (regole della lingua del browser), Godot con il confronto naturale senza maiuscole: con nomi accentati l'ordine può differire di poco.
 - **Premi letti all'apertura dei Riconoscimenti**: come nella PWA, si leggono solo aprendo quella schermata (al massimo ogni 30 secondi).
+
+## Viste del Campionato (30/11/2026)
+
+- **«Nationals in corso» anche da campioni**: la riga di stato dice «conclusi» solo se la tua squadra è stata eliminata; se vinci resta «in corso» (il campione è scritto sotto il tabellone). Portato com'è dalla PWA.
+- **Non ancora portati**: le pagine «Calendario» e «Statistiche» della lega, il tabellone grafico dei playoff italiani e delle leghe europee, gli stemmi dei club.

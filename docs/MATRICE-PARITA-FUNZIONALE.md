@@ -98,11 +98,11 @@ Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema 
 | ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
 |---|---|---|---|---|---|
 | CAM-01 | Italia Open (Serie A, B, C) con playoff | `30-carriera/02-roster-2026`, `22-playoff` | `dominio/campionati/italia/` | P0 | Da implementare |
-| CAM-02 | USA Men's Club: 48 club, 8 Conference, Play-in, Nationals, ranking | `35-usa/` | `dominio/campionati/usa/` | P0 | Da implementare |
+| CAM-02 | USA Men's Club: 48 club, 8 Conference, Play-in, Nationals, ranking | `35-usa/` | `dominio/campionati/usa/` | P0 | Da implementare | · Dominio portato e verificato (M9); viste del Campionato (`app/schermate/viste_torneo.gd`, `test_viste_torneo`), veste provvisoria
 | CAM-03 | USA Women's Club | `35-usa/00-dati-women`, `02-roster-women` | `dominio/campionati/usa/` | P0 | Da implementare |
 | CAM-04 | Leghe europee nazionali (Belgio, Francia, Germania, Regno Unito) | `37-leghe/` | `dominio/campionati/europa/` | P0 | Da implementare |
 | CAM-05 | Campionati Women (Italia, Belgio, Francia, Germania, Regno Unito) e Champions femminile | `37-leghe/07-women`, `00-dati-women*` | `dominio/campionati/women/` | P0 | Da implementare |
-| CAM-06 | EUCF e Nationals | `36-europa/`, `34-torneo16` | `dominio/campionati/eucf/` | P0 | Da implementare |
+| CAM-06 | EUCF e Nationals | `36-europa/`, `34-torneo16` | `dominio/campionati/eucf/` | P0 | Da implementare | · Dominio portato e verificato (M9); viste del Campionato (`app/schermate/viste_torneo.gd`, `test_viste_torneo`), veste provvisoria
 | CAM-07 | Lega incrociata: offerte di lavoro e scambi tra leghe | `35-usa/05-lega-incrociata` | `dominio/campionati/lega_incrociata/` | P0 | Da implementare |
 | CAM-08 | Dati: roster reali, Overall 2026, età verificate, eventi (OVR_ADJ), stemmi, ritratti, traduzioni | `30-carriera/00-*`, `35-usa/00-*`, `37-leghe/00-*` | `dati/json/` | P0 (rose identiche alla PWA) | Da implementare |
 | CAM-09 | Partite minime, formati e promozioni delle leghe | `37-leghe/01`, `06` | `dominio/campionati/europa/` | P0 | Da implementare |

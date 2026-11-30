@@ -1,9 +1,10 @@
 class_name SchermataCarrieraCampionato
 extends GuscioCarriera
-## Il campionato (PWA: schermata «event», renderEvent): le classifiche (le tre serie italiane, le Conference degli USA o i gironi della tua lega europea), le fasi finali delle leghe europee e i risultati
-## della tua stagione. Provvisoria (tappa M6): mancano statistiche, premi, albo d'oro e tabellone grafico dei playoff.
+## Il campionato (PWA: schermata «event», renderEvent): le classifiche (le tre serie italiane o i gironi della tua lega europea), le fasi finali delle leghe europee, per le carriere USA le viste
+## Conference, Nationals e Ranking, l'EUCF con gironi e tabellone e i risultati della tua stagione. Provvisoria (tappa M6): mancano calendario, statistiche e tabellone dei playoff italiani.
 
 var _scheda: String = ""
+var _conf: String = ""   # la Conference guardata (carriere USA)
 
 
 func _ready() -> void:
@@ -15,17 +16,12 @@ func _ready() -> void:
 	fumetto.call_deferred("event")
 
 
-## Le classifiche da mostrare: [chiave, etichetta, tabella, nomi]. La prima e' la tua.
+## Le classifiche italiane o europee da mostrare: [chiave, etichetta, tabella, nomi]. La prima e' la tua.
 func _schede(sv: StatoCarriera) -> Array:
 	var out: Array = []
 	if Mondo.is_us(sv):
-		var U: Dictionary = sv.d["us"]
-		out.append(["_mio", StagioneUsa.conf_name(U["cf"]), sv.d["tab"], sv.d["mem"][sv.sr]])
-		var lg: Variant = sv.d.get("lg")
-		for c in StagioneUsa.ck():
-			if c != U["cf"] and lg is Dictionary and lg.has(c):
-				out.append([c, StagioneUsa.conf_name(c), lg[c]["tab"], U["conf"][c]])
-	elif Mondo.is_ln(sv):
+		return out   # le carriere USA hanno le viste di VisteTorneo
+	if Mondo.is_ln(sv):
 		var ps: Array = StagioneLega.comp(sv)["pools"]
 		var tr: Dictionary = StagioneLega.tier_def(sv)
 		for i in ps.size():
@@ -41,41 +37,81 @@ func _schede(sv: StatoCarriera) -> Array:
 	return out
 
 
+## Le linguette: [chiave, etichetta].
+func _voci(sv: StatoCarriera, schede: Array) -> Array:
+	var voci: Array = schede.map(func(x: Array) -> Array: return [x[0], x[1]])
+	if Mondo.is_us(sv):
+		voci = [["conf", "Conference"], ["nat", "Nationals"], ["rank", "Ranking nazionale"]]
+	if Mondo.is_ln(sv) and sv.d["ln"].get("F") != null:
+		voci.append(["fasi", "Fasi finali"])
+	if sv.d.get("euUnlocked", false) and sv.d.get("eu") is Dictionary:
+		voci.append(["eu", "EUCF"])
+	voci.append(["risultati", "Risultati"])
+	return voci
+
+
 func _mostra() -> void:
 	svuota()
 	var sv: StatoCarriera = CarrieraApp.sv
 	var schede: Array = _schede(sv)
-	if _scheda == "" and not schede.is_empty():
-		_scheda = schede[0][0]
-	var barra: ScrollContainer = ScrollContainer.new()
-	barra.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	barra.custom_minimum_size = Vector2(0, 52)
-	var tab: HBoxContainer = HBoxContainer.new()
-	tab.add_theme_constant_override("separation", 6)
-	barra.add_child(tab)
-	var voci: Array = schede.map(func(x: Array) -> Array: return [x[0], x[1]])
-	if Mondo.is_ln(sv) and sv.d["ln"].get("F") != null:
-		voci.append(["fasi", "Fasi finali"])
-	voci.append(["risultati", "Risultati"])
-	for v in voci:
-		var b: Button = TemaPixel.pulsante(str(v[1]), "acceso" if _scheda == v[0] else "sec")
-		b.pressed.connect(func() -> void:
-			_scheda = v[0]
-			_mostra())
-		tab.add_child(b)
-	corpo.add_child(barra)
+	var voci: Array = _voci(sv, schede)
+	if not voci.any(func(v: Array) -> bool: return v[0] == _scheda):
+		_scheda = voci[0][0]
+		if sv.event == "eu" and voci.any(func(v: Array) -> bool: return v[0] == "eu"):
+			_scheda = "eu"
+		elif Mondo.is_us(sv) and sv.d["us"]["ph"] in ["nat", "done"]:
+			_scheda = "nat"
+	corpo.add_child(_linguette(voci, _scheda, func(k: String) -> void: _scheda = k))
+	if _scheda == "conf":
+		var U: Dictionary = sv.d["us"]
+		if not U["conf"].has(_conf):
+			_conf = U["cf"]
+		corpo.add_child(_linguette(StagioneUsa.ck().map(func(c: String) -> Array: return [c, StagioneUsa.conf_name(c) + (" (tua)" if c == U["cf"] else "")]), _conf, func(k: String) -> void: _conf = k, true))
 	var scorri: ScrollContainer = ScrollContainer.new()
 	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	corpo.add_child(scorri)
-	if _scheda == "risultati":
-		scorri.add_child(_risultati(sv))
-	elif _scheda == "fasi":
-		scorri.add_child(_fasi(sv))
-	else:
-		for x in schede:
-			if x[0] == _scheda:
-				scorri.add_child(_tabella(sv, x[2], x[3]))
+	match _scheda:
+		"risultati":
+			scorri.add_child(_risultati(sv))
+		"fasi":
+			scorri.add_child(_fasi(sv))
+		"conf":
+			scorri.add_child(VisteTorneo.conference(sv, _conf))
+		"nat":
+			scorri.add_child(VisteTorneo.nationals(sv))
+		"rank":
+			scorri.add_child(VisteTorneo.ranking(sv))
+		"eu":
+			var nuovo: bool = sv.d["eu"].get("nat") == null
+			scorri.add_child(VisteTorneo.eucf(sv, CarrieraApp.ctx))
+			if nuovo:
+				CarrieraApp.salva()   # il sorteggio si fa la prima volta che si guarda (come nella web)
+		_:
+			for x in schede:
+				if x[0] == _scheda:
+					scorri.add_child(_tabella(sv, x[2], x[3]))
+
+
+## Una fila di linguette scorrevole; `scelta` riceve la chiave toccata, poi la schermata si ridisegna.
+func _linguette(voci: Array, attiva: String, scelta: Callable, piccole: bool = false) -> Control:
+	var barra: ScrollContainer = ScrollContainer.new()
+	barra.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	barra.custom_minimum_size = Vector2(0, 42 if piccole else 52)
+	var tab: HBoxContainer = HBoxContainer.new()
+	tab.add_theme_constant_override("separation", 6)
+	barra.add_child(tab)
+	for v in voci:
+		var b: Button = TemaPixel.pulsante(str(v[1]), "acceso" if attiva == v[0] else "sec")
+		b.name = "linguetta_%s" % v[0]
+		if piccole:
+			b.add_theme_font_size_override("font_size", 14)
+		var chiave: String = v[0]
+		b.pressed.connect(func() -> void:
+			scelta.call(chiave)
+			_mostra())
+		tab.add_child(b)
+	return barra
 
 
 func _tabella(sv: StatoCarriera, tab: Dictionary, nomi: Array) -> Control:

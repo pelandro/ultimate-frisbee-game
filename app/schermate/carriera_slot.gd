@@ -41,7 +41,7 @@ func _riga(n: int, info: Dictionary) -> Control:
 		var e: Label = TemaPixel.etichetta(str(info["errore"]), 15, TemaPixel.MUTE)
 		e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		testi.add_child(e)
-		r.add_child(_elimina(n))
+		r.add_child(_elimina(n, "questa squadra"))
 	else:
 		testi.add_child(TemaPixel.etichetta(str(info["team"]), 24, TemaPixel.INK))
 		var quando: String = Time.get_datetime_string_from_unix_time(int(info["savedAt"]) / 1000).replace("T", " ") if int(info.get("savedAt", 0)) > 0 else ""
@@ -49,16 +49,29 @@ func _riga(n: int, info: Dictionary) -> Control:
 		var cont: Button = TemaPixel.pulsante("Continua", "go")
 		cont.pressed.connect(func() -> void: _apri(n))
 		r.add_child(cont)
-		r.add_child(_elimina(n))
+		var altra: Button = TemaPixel.pulsante("Nuova carriera", "sec")
+		altra.name = "sostituisci_%d" % n
+		altra.pressed.connect(func() -> void:   # PWA: la carriera di prima resta finche' la nuova non e' iniziata e salvata
+			conferma("Sostituire la carriera nello slot %d?" % n, "La sostituzione avviene quando inizi e salvi la nuova carriera.", "Scegli la nuova squadra", true, func() -> void:
+				CarrieraApp.slot = n
+				get_tree().change_scene_to_file("res://app/schermate/carriera_squadra.tscn")))
+		r.add_child(altra)
+		r.add_child(_elimina(n, str(info["team"])))
 	return p
 
 
-func _elimina(n: int) -> Button:
-	var b: Button = TemaPixel.pulsante("Elimina", "sec")
+## PWA: deleteCareerSlot(k) e la sua conferma (33-elimina-carriera.js).
+func _elimina(n: int, squadra: String) -> Button:
+	var b: Button = TemaPixel.pulsante("Elimina carriera", "sec")
+	b.name = "elimina_%d" % n
 	b.pressed.connect(func() -> void:
-		conferma("Eliminare lo slot %d?" % n, "La carriera e le sue copie di sicurezza saranno cancellate per sempre.", "Elimina", true, func() -> void:
+		conferma("Eliminare la carriera nello slot %d?" % n, "La carriera di %s e la sua copia precedente verranno eliminate definitivamente." % squadra, "Elimina carriera", true, func() -> void:
 			ArchivioCarriera.elimina(n)
-			_mostra()))
+			if CarrieraApp.slot == n:
+				CarrieraApp.chiudi()   # la carriera in memoria non deve tornare al prossimo salvataggio
+			_mostra()
+			_nota.add_theme_color_override("font_color", TemaPixel.ACCENT)
+			_nota.text = "Carriera eliminata."))
 	return b
 
 

@@ -83,9 +83,10 @@ func _decisioni() -> void:
 func _esonero(sv: StatoCarriera) -> void:
 	var f: Dictionary = sv.d["fired"]
 	var offerte: Array = f.get("offers", [])
-	var col: VBoxContainer = finestra("Esonerato", "%s ti ha esonerato (stagione %d, giornata %d): i conti sono rimasti in rosso troppo a lungo. %s" % [f["team"], int(f["s"]), int(f["r"]) + 1, "Puoi ripartire da uno di questi club, piu' modesti." if not offerte.is_empty() else "La carriera finisce qui; lo slot resta salvato."], 640.0)
+	var testo: String = "I conti sono rimasti in rosso troppo a lungo e la dirigenza ha perso la pazienza. " + ("La carriera continua, ma da un club meno forte: scegli quale. Storico, trofei e traguardi restano tuoi; la reputazione scende." if not offerte.is_empty() else "La carriera finisce qui; lo slot resta salvato.")
+	var col: VBoxContainer = finestra("%s ti ha esonerato" % f["team"], testo, 640.0)
 	for club in offerte:   # PWA: openFired/firedAccept: si riparte da un altro club, in qualunque lega
-		var bo: Button = TemaPixel.pulsante("%s · %s" % [club, LegaIncrociata.club_league_txt(club)], "sec")
+		var bo: Button = TemaPixel.pulsante("%s · %s · forza %d" % [club, LegaIncrociata.club_league_txt(club), int(Js.arrotonda(EconomiaPartita.q_pow_of(club)))], "sec")
 		bo.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bo.add_theme_font_size_override("font_size", 17)
 		bo.pressed.connect(func() -> void:
