@@ -787,6 +787,20 @@ const CASI={
     }
     return {casi:out};
   })()`),
+  // rose dei club femminili (uwRoster in 35-usa/02-roster-women.js, womenRoster in 37-leghe/07-women.js)
+  rose_donne:async pwa=>pwa.ev(`(()=>{
+    buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
+    Math.random=mulberry32(5);startCareer(SERIES.A[0],{coach:null,deferSave:true});
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
+    const K=['n','label','full','sur','r','age','tl','tf','tv','s','gen','f','trait','dev','sk','cond','car','pos','ae','star','nat'];
+    const scheda=o=>{const x={};for(const k of K)if(o[k]!==undefined)x[k]=o[k];return cp(x);};
+    const eu=LN_NAMES.filter(n=>LN_DEF[LN_BY[n].lk].w);
+    for(const seme of ['donne-a','donne-b']){
+      for(const club of UW_NAMES)out.push({seme,club,tipo:'uw',rosa:usRoster(club,seme).map(scheda)});
+      for(const club of eu)out.push({seme,club,tipo:'ln',rosa:lnRoster(club,seme).map(scheda)});
+    }
+    return {casi:out};
+  })()`),
   avvio:async pwa=>pwa.ev(`(()=>{
     buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
