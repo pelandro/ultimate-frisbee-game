@@ -128,7 +128,8 @@
         "tests/parita/test_stagione.gd",
         "tests/parita/test_avvio_carriera.gd",
         "tests/parita/test_partita_carriera.gd",
-        "tests/parita/test_chiusura_partita.gd"
+        "tests/parita/test_chiusura_partita.gd",
+        "tests/parita/test_simula_partita.gd"
       ],
       "collegate": [
         "formule",

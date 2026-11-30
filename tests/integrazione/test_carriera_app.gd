@@ -150,6 +150,15 @@ func test_rosa_e_decisioni() -> void:
 	ok("anche la classifica di un'altra serie si legge", _testi(camp).size() > 20)
 	camp.queue_free()
 	await albero.process_frame
+	# «Simula»: la partita si gioca da sola e la giornata avanza
+	var giornata0: int = sv.round
+	var casa2: Control = _scena("res://app/schermate/carriera_home.tscn")
+	await albero.process_frame
+	casa2.call("_simula", sv)
+	await albero.process_frame
+	ok("simulare una partita fa avanzare la giornata e mostra il risultato", sv.round == giornata0 + 1 and (_testi(casa2).has("Vittoria!") or _testi(casa2).has("Sconfitta")))
+	casa2.queue_free()
+	await albero.process_frame
 	# la vendita passa dal dominio: un giocatore in meno e crediti in piu'
 	var n0: int = sv.squad.size()
 	var cassa0: int = sv.cash

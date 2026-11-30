@@ -140,7 +140,36 @@ func _colonna_partita(sv: StatoCarriera) -> Control:
 		CarrieraApp.messaggio = ""
 		get_tree().change_scene_to_file("res://app/partita/partita.tscn"))
 	col.add_child(gioca)
+	var sim: Button = TemaPixel.pulsante("Simula", "sec")
+	sim.pressed.connect(func() -> void: _simula(sv))
+	col.add_child(sim)
 	return col
+
+
+## PWA: simCareerMatch + showSim. La partita si gioca da sola con la potenza di oggi; poi il risultato e i conti.
+func _simula(sv: StatoCarriera) -> void:
+	var r: Dictionary = PartitaCarriera.simula(sv, CarrieraApp.ctx)
+	if r.is_empty():
+		return
+	CarrieraApp.salva()
+	var col: VBoxContainer = finestra("Vittoria!" if r["win"] else "Sconfitta", "%s %d – %d %s\n%s" % [sv.team, r["su"], r["so"], r["m"]["name"], r["msg"]], 560.0)
+	if r["title"] is Dictionary:
+		col.add_child(TemaPixel.etichetta(str(r["title"]["text"]), 24, TemaPixel.ACCENT))
+	var mny: Variant = sv.d.get("lastMoney")
+	if mny is Dictionary:
+		for riga in EconomiaPartita.money_rows(sv, mny):
+			var rr: HBoxContainer = HBoxContainer.new()
+			var l: Label = TemaPixel.etichetta(str(riga[0]), 16, TemaPixel.MUTE)
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			rr.add_child(l)
+			rr.add_child(TemaPixel.etichetta("%+d" % int(riga[1]), 16, TemaPixel.GOOD if int(riga[1]) >= 0 else TemaPixel.BAD))
+			col.add_child(rr)
+		col.add_child(TemaPixel.etichetta("Saldo %+d" % int(mny["net"]), 18, TemaPixel.GOOD if int(mny["net"]) >= 0 else TemaPixel.BAD))
+	var ok: Button = TemaPixel.pulsante("Ok", "go")
+	ok.pressed.connect(func() -> void:
+		chiudi_finestra()
+		_mostra())
+	col.add_child(ok)
 
 
 func _classifica(sv: StatoCarriera) -> Control:

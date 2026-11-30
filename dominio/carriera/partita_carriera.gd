@@ -247,3 +247,56 @@ static func chiudi(sv: StatoCarriera, ctx: ContestoCarriera, sim: MatchSim) -> D
 		o.erase("m")   # i contatori della partita non si salvano (squadData non li ha)
 	g.finish = out
 	return out
+
+
+# ---- partita simulata ----
+
+## PWA: simInjuries(list,inj), sulle schede della carriera. Gli infortuni di una partita simulata: stessa durata di checkInjuries.
+static func _infortuni_simulati(rng: Rng, lista: Array, k: float) -> void:
+	for p in lista:
+		if int(p.get("inj", 0)) != 0 or rng.prossimo() >= PartiteSimulate.sim_inj_p(float(p.get("cond", 100)), k):
+			continue
+		if rng.prossimo() < 0.1 + (0.07 if float(p["age"]) >= 32.0 else 0.0):
+			p["inj"] = 5 + int(floorf(rng.prossimo() * 4.0))
+		else:
+			p["inj"] = 1 + int(floorf(rng.prossimo() * 3.0))
+		p["injNew"] = true
+
+
+## PWA: simCareerMatch(). Simula la tua prossima partita con la potenza di oggi (infortunati fuori, linee, condizione, affiatamento e morale, schemi): vale come una giocata
+## (esperienza, statistiche, fatica, infortuni, risultato). Ritorna {m, su, so, win, msg, title}; {} se il campionato e' chiuso.
+static func simula(sv: StatoCarriera, ctx: ContestoCarriera) -> Dictionary:
+	var m: Variant = GiroStagione.next_match(sv)
+	if m == null:
+		return {}
+	for p in sv.squad:
+		p["injNew"] = false
+	RosaLinee.fix_lines(sv)
+	var lo: Array = RosaLinee.match_line(sv, "lineO")
+	var ld: Array = RosaLinee.match_line(sv, "lineD")
+	var cd: Dictionary = Forza.car_diff(sv)
+	var opp: float = Potenza.roster_power(m["roster"]) + float(cd["plus"])
+	var mia: float = Forza.my_pow(sv, true) + Forza.team_form_b(sv) * 0.8 + float(Tattica.tactic_plan(sv, m)["edge"])
+	var r: Dictionary = PartiteSimulate.sim_match(ctx.rng, mia, opp, int(cd["ai"]), Forza.car_len(sv))   # la difficolta' vale anche qui
+	var win: bool = r["a"] > r["b"]
+	var on: Array = lo.duplicate()
+	for id in ld:
+		if not on.has(id):
+			on.append(id)
+	var gk: float = Potenziali.car_grow_k(sv, ctx)
+	for i in sv.squad.size():
+		var p: Dictionary = sv.squad[i]
+		p["m"] = Preparazione.new_counters()
+		if on.has(i) and int(p.get("inj", 0)) == 0:
+			p["m"]["pts"] = 1
+			p["m"]["sh"] = float((1 if lo.has(i) else 0) + (1 if ld.has(i) else 0)) / 2.0   # quota di mete giocate (fatShare)
+			Progressione.grow_by(ctx.rng, p, Progressione.sim_parts(ctx.rng, p, 1), Progressione.XP_ROLE[Overall.pos_of(p)] * gk)
+	Statistiche.sim_match_stats(sv, ctx, int(r["a"]))
+	_infortuni_simulati(ctx.rng, on.map(func(id: int) -> Dictionary: return sv.squad[id]), Staff.staff_injury_k(sv))
+	var was_done: bool = bool(sv.d.get("done", false))
+	var eu: Variant = sv.d.get("eu")
+	var was_eu_champion: bool = eu is Dictionary and eu.get("state") == "champ"
+	var msg: String = GiroStagione.record_result(sv, ctx, win, int(r["a"]), int(r["b"]))
+	for p in sv.squad:
+		p.erase("m")
+	return {"m": m, "su": int(r["a"]), "so": int(r["b"]), "win": win, "msg": msg, "title": career_title_after(sv, was_done, was_eu_champion)}

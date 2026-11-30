@@ -738,6 +738,28 @@ const CASI={
     }
     return {casi:out};
   })()`),
+  // partita di carriera simulata (simCareerMatch in 40-modalita/01-ultimate-team-simulazioni.js): potenza di oggi, esperienza, statistiche, infortuni, risultato
+  simula:async pwa=>pwa.ev(`(()=>{
+    buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;showSim=()=>{};uosCount=()=>{};
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
+    const impianti=${JSON.stringify(IMPIANTI_PARTITA)};
+    for(const {nome:chiave,seme,seme2,set} of impianti){
+      const nome=SERIES[chiave[0]][+chiave.slice(1)];
+      Math.random=mulberry32(seme);startCareer(nome,{coach:null,deferSave:true});
+      for(const k of ['diff','len','help','autoSub','scheme','staff','fac','chem','mor'])if(set[k]!==undefined)SV[k]=cp(set[k]);
+      if(set.round!==undefined){SV.round=Math.min(set.round,SV.sched.length-1);set.round=SV.round;}
+      for(const [i,v] of set.inj||[])SQ[i].inj=v;
+      setLineup(idsOf(SV.lineO).length===7?idsOf(SV.lineO):lineupIds());
+      const passi=[];
+      for(let k=0;k<3;k++){
+        Math.random=mulberry32(seme2+k);simCareerMatch();
+        const dump=cp(Object.assign({},SV,{squad:squadData()}));delete dump.players;delete dump.savedAt;if(k<2)delete dump.rost;   /* le rose delle altre squadre solo all'ultimo passo: il file resta piccolo */
+        passi.push({dump,next:Math.random()});
+      }
+      out.push({nome,seme,seme2,set,passi});
+    }
+    return {casi:out};
+  })()`),
   avvio:async pwa=>pwa.ev(`(()=>{
     buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
