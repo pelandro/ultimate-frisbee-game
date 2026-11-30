@@ -4,7 +4,7 @@ extends RefCounted
 ## cameraman, fotografi, neve), 24b-fondi-campo.js (erba, terra, sentiero, rete, siepe, ringhiera, gazebo e oggetti per terra), drawStreamer e drawConfetti
 ## (17-stadi-pubblico.js). Le persone sono sprite a righe di caratteri (dati/json/sprite.json) colorati con le ombre a 16 bit (Ombre16). Disegna sul pittore di `Scena`
 ## (sc.p) in coordinate di strato. Chi segue l'azione (telecamera centrale del grande stadio, steadicam, carrello) ha uno stato suo, come `bcFol` della PWA: la grafica lo
-## tiene, non il motore. Lo Stadio d'Oro (V.vip) arriva con la tappa M11.
+## tiene, non il motore.
 
 const END_D: float = 6.0   # metri oltre la linea di fondo che si disegnano (la camera ne mostra al massimo 5)
 const FIELD_L: float = Campo.FIELD_L

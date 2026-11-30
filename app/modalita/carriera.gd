@@ -20,6 +20,7 @@ static func _nuovo_contesto() -> ContestoCarriera:
 	var c: ContestoCarriera = ContestoCarriera.new(_seme())
 	c.salva = Callable(CarrieraApp, "salva")
 	c.riconoscimento = func(comp: String) -> void: RiconoscimentiApp.carriera(CarrieraApp.sv, comp)   # i badge del menu iniziale
+	c.stadio_oro = func() -> bool: return Premi.stadio_acceso(PremiApp.stato())   # lo Stadio d'Oro dei sostenitori
 	Mercato.collega(c)   # il mercato del giocatore e la ricerca all'estero
 	Eucf.collega(c)   # il campo dell'EUCF e il blocco della nuova stagione
 	LegaIncrociata.collega(c)   # offerte di lavoro e scambi con le altre leghe

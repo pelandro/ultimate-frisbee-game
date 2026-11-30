@@ -108,7 +108,7 @@ static func mow_k(g: StatoPartita, v: Dictionary) -> float:
 	return [-0.09, -0.11, -0.13, -0.15, -0.16, -0.17][vn_lv(v)]
 
 
-## PWA: venuePal(). Colori del prato del club di casa, con terra battuta, usura, pioggia e neve. Lo Stadio d'Oro (oroPal): tappa M11.
+## PWA: venuePal(). Colori del prato del club di casa, con terra battuta, usura, pioggia e neve; nello Stadio d'Oro la sua tavolozza.
 static func venue_pal(g: StatoPartita) -> Dictionary:
 	var v: Dictionary = venue_now(g)
 	var venues: Array = _tab()["venues"]
@@ -147,6 +147,8 @@ static func venue_pal(g: StatoPartita) -> Dictionary:
 			o[k] = Pittore.c_mix(o[k], "#e6eeea", 0.3)
 		o["apron"] = "#dde7f1"
 		o["apron2"] = "#cfdbe8"
+	if StadioOro.attivo(v):
+		StadioOro.tavolozza(o, wx)
 	return o
 
 

@@ -143,6 +143,35 @@ func pell(cxf: float, cyf: float, rxf: float, ryf: float, c: String) -> void:
 		tela.draw_rect(Rect2(cx - w, cy + y, 2 * w + 1, 1), col)
 
 
+## Un poligono pieno (non a pixel) con opacita', ritagliato dentro `area` (i riflessi dello Stadio d'Oro: ctx.clip e ctx.fill).
+func poligono(punti: PackedVector2Array, css: String, alfa: float, area: Rect2) -> void:
+	var col: Color = _col(css)
+	col.a *= alfa
+	var dentro: PackedVector2Array = PackedVector2Array([area.position, Vector2(area.end.x, area.position.y), area.end, Vector2(area.position.x, area.end.y)])
+	for pezzo in Geometry2D.intersect_polygons(punti, dentro):
+		(tela as CanvasItem).draw_colored_polygon(pezzo, col)
+
+
+## PWA: oroBeam(x0,y0,x1,y1,half,c,al). Un fascio di luce: il trapezio dalla lampada a terra e la macchia a ellisse (piu' forte).
+func fascio(x0: float, y0: float, x1: float, y1: float, half: float, css: String, al: float) -> void:
+	if half < 1.0:
+		return
+	var col: Color = _col(css)
+	var cono: Color = col
+	cono.a *= al
+	if absf(y1 - y0) >= 1.0:
+		var trapezio: PackedVector2Array = PackedVector2Array([Vector2(x0 - 2, y0), Vector2(x0 + 2, y0), Vector2(x1 + half, y1), Vector2(x1 - half, y1)])
+		if not Geometry2D.triangulate_polygon(trapezio).is_empty():
+			(tela as CanvasItem).draw_colored_polygon(trapezio, cono)
+	col.a *= minf(1.0, al * 1.5)
+	var ellisse: PackedVector2Array = PackedVector2Array()
+	for i in 24:
+		var an: float = i * TAU / 24.0
+		ellisse.append(Vector2(x1 + cos(an) * half, y1 + sin(an) * half * 0.4))
+	if half * 0.4 >= 1.0:
+		(tela as CanvasItem).draw_colored_polygon(ellisse, col)
+
+
 ## PWA: drawImage(canvas,x,y) con globalAlpha. Disegna una texture (uno sprite fatto una volta) con l'angolo alto a sinistra in (x, y).
 func immagine(tex: Texture2D, x: float, y: float, alfa: float = 1.0) -> void:
 	(tela as CanvasItem).draw_texture(tex, Vector2(x, y), Color(1, 1, 1, alfa))

@@ -41,6 +41,8 @@ func _disegna_tutto() -> void:
 	scena.ritagli = []
 	if _alta:
 		var y0: int = cam_sc.syw(0.0)
+		if StadioOro.attivo(scena.v) and vista.cam.oyi > vista.cam.bar:   # il nastro e gli striscioni dello Stadio d'Oro, dietro i cartelloni
+			StadioOro.fronte(scena, y0)
 		if scena.v.get("big") == true:   # lo striscione dei tifosi sopra le prime file (dietro i cartelloni)
 			var cam: CameraPartita = vista.cam
 			var righe: int = Tribune.STAND_ROWS[scena.lv]

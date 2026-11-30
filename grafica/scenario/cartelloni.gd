@@ -3,7 +3,7 @@ extends RefCounted
 ## I cartelloni a bordo campo e i marchi degli sponsor. PWA: 20-ui/18-cartelloni.js. Una fila in alto davanti alla tribuna (con i varchi per vedere il pubblico)
 ## e una in basso; l'impianto decide che cosa sono: LED che cambiano scritta con un'onda lungo il campo (stadi, tier 2), pannelli fissi (tribune, tier 1),
 ## striscioni di stoffa legati alla rete (campo comunale, tier 0). Il contenuto viene dai nomi (sponsor, club di casa, manifestazione): niente di salvato.
-## Disegna sul pittore di `Scena` (sc.p) in coordinate di strato, come le tribune. Lo Stadio d'Oro (oroSeq, oroFrame) arriva con la tappa M11.
+## Disegna sul pittore di `Scena` (sc.p) in coordinate di strato, come le tribune. Per lo Stadio d'Oro vedi stadio_oro.gd.
 
 const BOARD_H: int = 7
 const LED_T: float = 6.0
@@ -125,7 +125,7 @@ static func _s(x: Variant) -> String:
 func sequenza() -> Array:
 	var v: Dictionary = sc.v
 	var hs: int = sc.side()
-	var chiave: String = "|".join([_s(v.get("v")), _s(v.get("home")), _s(v.get("ev")), _s(v.get("spon")), _s(v.get("comp")), "0", str(hs), _s(sc.g.my_name), _s(sc.g.opp_name), sc.uni[0]["shirt"], sc.uni[1]["shirt"]])
+	var chiave: String = "|".join([_s(v.get("v")), _s(v.get("home")), _s(v.get("ev")), _s(v.get("spon")), _s(v.get("comp")), "1" if StadioOro.attivo(v) else "0", str(hs), _s(sc.g.my_name), _s(sc.g.opp_name), sc.uni[0]["shirt"], sc.uni[1]["shirt"]])
 	if chiave == _seq_chiave and not _seq.is_empty():
 		return _seq
 	var comp: Dictionary = b_comp(v["comp"]) if Js.vero(v.get("comp")) else B_UF
@@ -141,6 +141,8 @@ func sequenza() -> Array:
 		var ab2: Array = sponsor_di_casa(v["home"] if Js.vero(v.get("home")) else "ultimate")
 		var cl2: Dictionary = b_club(v["home"], hs) if Js.vero(v.get("home")) else B_UF
 		s = [b_sponsor(ab2[0]), cl2, b_sponsor(ab2[1]), comp, b_sponsor(ab2[0], true), B_UF, b_sponsor(ab2[1], true), B_SPIRIT]
+	if StadioOro.attivo(v):
+		s = StadioOro.sequenza(s)
 	_seq_chiave = chiave
 	_seq = s
 	return s
@@ -295,6 +297,8 @@ func fila_alta(y0: int) -> void:
 		if b < 0 or a > sc.vw():
 			continue
 		disegna_cartellone(a, b, y, k, st, seq, 0)
+		if StadioOro.attivo(sc.v):
+			StadioOro.cornice(sc, a, b, y, k)
 
 
 ## PWA: drawBottomBoards(y,skip). La fila in basso, sfasata rispetto a quella in alto. skip = [a, b] in metri senza cartelloni, o null.
@@ -313,11 +317,15 @@ func fila_bassa(y: int, skip: Variant) -> void:
 		if b < 0 or a > sc.vw():
 			continue
 		disegna_cartellone(a, b, y, k, st, seq, 3)
+		if StadioOro.attivo(sc.v):
+			StadioOro.cornice(sc, a, b, y, k + 3)
 
 
 ## Le cose dei LED che cambiano da un fotogramma all'altro, in una lista di numeri: se non cambia, i cartelloni non vanno ridisegnati.
 func firma(alta: bool, bassa: bool) -> PackedInt32Array:
 	var f: PackedInt32Array = PackedInt32Array()
+	if StadioOro.attivo(sc.v) and StadioOro.festa(sc.g):   # alla meta la cornice arcobaleno e gli striscioni si muovono
+		f.append(int(floor(sc.tick * 10.0)))
 	if int(sc.v["tier"]) < 2:
 		return f
 	var g: StatoPartita = sc.g

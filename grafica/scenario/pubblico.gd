@@ -1,7 +1,7 @@
 class_name Pubblico
 extends RefCounted
 ## I tifosi: come sono vestiti, a che squadra tengono, le file sedute e in piedi, le bandiere. PWA: fanTeam, crowdRow, fanFigure, flagPx (20-ui/23-tribune.js),
-## FAN_C e FAN_S (02-pixel-art.js). Lo Stadio d'Oro (torce dei telefoni, V.vip) arriva con la tappa M11.
+## FAN_C e FAN_S (02-pixel-art.js). Nello Stadio d'Oro (V.vip) i seggiolini sono viola e oro e alle mete si accendono le torce dei telefoni.
 
 const FAN_C: Array = ["#2f7bff", "#ff4b4b", "#ffd23f", "#f4f4f4", "#3fd183", "#b36bff", "#ff9a3a", "#273043"]
 const FAN_S: Array = ["#f0c9a4", "#d9a47a", "#a56e45", "#f6d7ba"]
@@ -78,8 +78,10 @@ func crowd_row(yb: int, row: int, o: Dictionary = {}) -> void:
 	var v: Dictionary = sc.v
 	var fill: float = float(v["fill"]) * (1.0 - 0.05 * minf(row, 6))
 	var lv: int = sc.lv
-	var seat_c: String = sc.shade(sc.uni[hs]["shirt"], -0.3) if o.get("seat", false) else ""
-	var seat_w: String = sc.shade("#e9edf3", -0.15)
+	var vip: bool = StadioOro.attivo(v)
+	var seat_c: String = ("#4a2f95" if vip else sc.shade(sc.uni[hs]["shirt"], -0.3)) if o.get("seat", false) else ""
+	var seat_w: String = "#e5b53a" if vip else sc.shade("#e9edf3", -0.15)
+	var torce: bool = vip and StadioOro.festa(sc.g)
 	var tk: float = sc.tick
 	var wave: float = -999.0
 	if lv >= 3 and sc.g.mode == "ready" and v.get("big") != true:
@@ -138,6 +140,9 @@ func crowd_row(yb: int, row: int, o: Dictionary = {}) -> void:
 				hop = 1
 			var braccia: bool = (bt != -9 and hop != 0 and t == bt) or up
 			fan_figure_k(tela, x, yb - hop, h, t, false, kb[i] if braccia else kk[i], {"far": row >= 2, "back": back, "dark": dark, "arms": braccia})
+			if torce and sc.ihash(h, int(floor(float(sc.g.tick) * 5.0))) % 23 == 0:   # le torce dei telefoni
+				sc.px(x - 1, yb - hop - 9, 2, 3, "#ffffff")
+				sc.px(x - 2, yb - hop - 8, 4, 1, StadioOro.neon(h))
 			if lv >= 4 and bt != -9 and sc.ihash(h, int(floor(tk * 9.0))) % 97 == 0:
 				sc.px(x - 1, yb - hop - 7, 3, 2, "#ffffff")   # flash delle macchine fotografiche alla meta
 

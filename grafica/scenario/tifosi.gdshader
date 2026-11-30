@@ -7,7 +7,7 @@ render_mode blend_mix;
 // Dati di ogni istanza: la trasformazione porta il posto in metri (x, precisione piena) e la riga in pixel (y); INSTANCE_CUSTOM, che Godot conserva
 // in mezza precisione (interi esatti solo fino a 2048), porta x = colonna della cella nell'atlante, y = riga della cella, z = fase (h modulo 2*pi:
 // l'hash intero e' troppo grande per un float della GPU), w = tipo: (squadra+1) + 4 se h%4==0 + 16 se e' un seggiolino vuoto + 32 se sta in un
-// settore con corridoi + 64 se e' la bandiera del tifoso + 128 se e' il suo flash.
+// settore con corridoi + 64 se e' la bandiera del tifoso + 128 se e' il suo flash + 256 se e' la sua torcia.
 
 uniform sampler2D atlante : filter_nearest;
 uniform float zoom = 4.0;           // scala della camera (S): posto in pixel = round(wx * S) - CX, come sxw()
@@ -31,6 +31,8 @@ void vertex() {
 	vec4 d = INSTANCE_CUSTOM;
 	float wx = MODEL_MATRIX[3].x - origine_x;   // il posto in metri
 	float kind = d.w;
+	float torcia = floor(kind / 256.0);   // la torcia del telefono (Stadio d'Oro)
+	kind -= torcia * 256.0;
 	float lampo = floor(kind / 128.0);
 	kind -= lampo * 128.0;
 	float bandiera = floor(kind / 64.0);
@@ -63,6 +65,12 @@ void vertex() {
 	if (lampo > 0.5) {   // il flash c'e' solo alla meta e solo per un tifoso su 97, diverso a ogni nono di secondo
 		float casuale = fract(sin(dot(vec2(d.z, floor(tick * 9.0)), vec2(12.9898, 78.233))) * 43758.5453);
 		if (banner_team < -8.0 || casuale > 1.0 / 97.0 || anima < 0.5) {
+			nascosto = true;
+		}
+	}
+	if (torcia > 0.5) {   // solo alla meta, un tifoso su 23, diverso a ogni quinto di secondo
+		float caso_t = fract(sin(dot(vec2(d.z, floor(tick * 5.0)), vec2(39.3468, 11.135))) * 24634.6345);
+		if (banner_team < -8.0 || caso_t > 1.0 / 23.0 || anima < 0.5) {
 			nascosto = true;
 		}
 	}

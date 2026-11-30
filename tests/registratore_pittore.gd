@@ -49,6 +49,17 @@ func ptext(txt: String, x: float, y: float, o: Dictionary = {}) -> int:
 	return 0
 
 
+func poligono(punti: PackedVector2Array, css: String, alfa: float, area: Rect2) -> void:
+	var xy: Array = []
+	for v in punti:
+		xy.append_array([v.x, v.y])
+	chiamate.append(["poly", xy, css, alfa, [area.position.x, area.position.y, area.size.x, area.size.y]])
+
+
+func fascio(x0: float, y0: float, x1: float, y1: float, half: float, css: String, al: float) -> void:
+	chiamate.append(["fascio", x0, y0, x1, y1, half, css, al])
+
+
 func stemma(cx: float, cy: float, w: float, nome: Variant, alpha: float = 1.0) -> void:
 	chiamate.append(["stemma", cx, cy, w, nome, alpha])
 

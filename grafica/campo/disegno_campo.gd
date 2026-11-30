@@ -5,7 +5,7 @@ extends RefCounted
 ## (20-ui/02-pixel-art.js), drawMow, cornerFlag (17-stadi-pubblico.js), tuftPattern, dirtPattern, patFill (22-campo-retro.js), blockFit,
 ## paintBlocks, ezPaintName, paintYardNum, ezMow (25b-scritte-dipinte.js), ramp16 (02c-ombre-16bit.js).
 ## I dettagli del prato (usura, erbacce, pozzanghere, ombra della tribuna, stemma di centrocampo) sono in PratoDettagli; tribune, bordocampo e fondo campo
-## (23, 24, 24b, 15) nella scenografia (grafica/scenario/). Ancora da portare: lo Stadio d'Oro (33).
+## (23, 24, 24b, 15) nella scenografia (grafica/scenario/). Dello Stadio d'Oro qui ci sono i fili d'oro ai lati; la festa alle mete la disegna StratoOro.
 
 const FIELD_L: float = Campo.FIELD_L
 const FIELD_W: float = Campo.FIELD_W
@@ -124,6 +124,11 @@ func disegna(g: StatoPartita, look: Dictionary) -> void:
 		if fl and (c[0] == 0.0 or c[0] == FIELD_L):
 			continue   # la bandierina sventola: la disegna StratoBandiere a ogni fotogramma, senza ridisegnare il campo
 		cone(cam.sxw(c[0]), cam.syw(c[1]))
+	if StadioOro.attivo(v):
+		var sc: Scena = Scena.new()
+		sc.p = p
+		sc.cam = cam
+		StadioOro.campo_fermo(sc, x0, x1, y0, y1)
 
 
 static func _senza_serie(nome: String) -> String:

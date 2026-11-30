@@ -2,7 +2,7 @@ class_name Tribune
 extends RefCounted
 ## Le tribune e il paesaggio sopra il campo. PWA: 20-ui/23-tribune.js. Il livello dell'impianto (vnLv, 0-5) decide che cosa c'e' oltre i cartelloni:
 ## 0 campo comunale (rete, gente in piedi, alberi, spogliatoi), 1 tribunetta in tubi, 2 gradoni di cemento, 3 seggiolini e pensilina, 4 stadio con anello
-## superiore, LED e tetto, 5 grande stadio con tetto, fari e piloni. Lo Stadio d'Oro (oro*) arriva con la tappa M11; cartelloni, cameraman e neve spalata
+## superiore, LED e tetto, 5 grande stadio con tetto, fari e piloni. Lo Stadio d'Oro e' in stadio_oro.gd; cartelloni, cameraman e neve spalata
 ## sono in cartelloni.gd e bordocampo.gd.
 
 const SKY: Array = ["#8fd0f2", "#8f9cad", "#c9d3df"]
@@ -28,6 +28,11 @@ var senza_cielo: bool = false
 var _tiles: Dictionary = {}
 ## Il LED del parapetto (livelli 4-5): riga in pixel e colori, per StratoLed. Vuoto se non c'e'.
 var led: Dictionary = {}
+
+
+## Lo Stadio d'Oro: il cielo stellato largo quanto lo schermo, a partire da questo punto dello strato (0 = tutto lo strato).
+var cielo_x: int = 0
+var cielo_w: int = 0
 
 
 func _init(scena: Scena, pubblico: Pubblico) -> void:
@@ -259,7 +264,8 @@ func bleacher(front: int, a: float, b: float, land: String) -> void:
 ## PWA: concreteStand(front,lv,V,land,wx). Gradoni con i corridoi, anello superiore, tetto sui pali.
 func concrete_stand(front: int, lv: int, land: String, wx: int) -> void:
 	var us: bool = land == "US" and lv <= 3
-	var cc: Array = STEP_US if us else STEP_LV[lv]
+	var vip: bool = StadioOro.attivo(sc.v)
+	var cc: Array = StadioOro.ORO_STEP if vip else (STEP_US if us else STEP_LV[lv])
 	var hs: int = sc.side()
 	var seat: bool = lv >= 3
 	var home: String = sc.uni[hs]["shirt"]
@@ -273,7 +279,10 @@ func concrete_stand(front: int, lv: int, land: String, wx: int) -> void:
 	var roof_b: int = top_band - 9
 	var roof_t: int = roof_b - roof_h
 	var back_top: int = top_band - 5 if lv == 2 else roof_t
-	if back_top > sc.bar():
+	if vip:   # di notte: il cielo stellato (e i fuochi alle mete) al posto di nuvole, alberi e piloni
+		if back_top > sc.bar() and not senza_cielo:
+			StadioOro.cielo(sc, sc.bar(), back_top + 2, cielo_w if cielo_w > 0 else sc.vw(), cielo_x)
+	elif back_top > sc.bar():
 		if not senza_cielo:
 			sc.px(0, sc.bar(), sc.vw(), back_top - sc.bar() + 2, SKY[wx])
 			draw_clouds(back_top, wx)
@@ -294,7 +303,7 @@ func concrete_stand(front: int, lv: int, land: String, wx: int) -> void:
 		if y < sc.bar() - 6 or y - 14 > sc.vh():
 			return
 		sc.px(0, y - 4, sc.vw(), 5, sc.shade(cc[r % 2], dk) if dk != 0.0 else cc[r % 2])
-		sc.px(0, y - 4, sc.vw(), 1, "#eef4fa" if wx == 2 else ("#d7dde6" if us else "#a7adbb"))   # gradino con lo spigolo chiaro (con la neve, bianco)
+		sc.px(0, y - 4, sc.vw(), 1, "#eef4fa" if wx == 2 else ("#e5b53a" if vip else ("#d7dde6" if us else "#a7adbb")))   # gradino con lo spigolo chiaro (con la neve, bianco)
 		pub.crowd_row(y, r, {"seat": seat, "mosaic": lv >= 5, "dark": dk, "aisle": true})
 	if n_up > 0:
 		for r in range(n_all - 1, n_lo - 1, -1):
@@ -304,14 +313,19 @@ func concrete_stand(front: int, lv: int, land: String, wx: int) -> void:
 		if yp + gap > sc.bar():
 			sc.px(0, yp, sc.vw(), gap, "#232838")
 			sc.px(0, yp, sc.vw(), 1, "#3b4252")
-			led = {"y": yp + 2, "home": home, "gold": sc.pal["gold"]}   # le strisce che scorrono le disegna StratoLed a ogni fotogramma: le tribune non si ridisegnano per questo
+			if vip:   # il nastro copre il LED del parapetto
+				StadioOro.nastro(sc, yp + 1, gap - 2, sc.vw(), sc.cx())
+			else:
+				led = {"y": yp + 2, "home": home, "gold": sc.pal["gold"]}   # le strisce che scorrono le disegna StratoLed a ogni fotogramma: le tribune non si ridisegnano per questo
 			sc.px(0, yp + gap - 1, sc.vw(), 1, "#161a2b")
 			if wx == 2:
 				sc.px(0, yp - 1, sc.vw(), 1, "#f4f8fc")
 	for r in range(n_lo - 1, -1, -1):
 		step_row.call(r, 0.0)
 	aisles(row_y.call(n_lo - 1) - 4, front, wx)
-	if lv >= 3:
+	if vip:
+		StadioOro.tetto(sc, roof_t, roof_b, front)
+	elif lv >= 3:
 		stand_roof(roof_t, roof_b, front, lv, home, wx)
 
 
@@ -429,7 +443,7 @@ func near_stand(y1: int) -> void:
 			var wxm: float = k * step + ((h >> 3) % 9) * 0.12
 			pub.fan_figure(sc.sxw(wxm), ys + ((h >> 9) % 3) * 3, h, pub.fan_team(wxm, h), true, {"back": true})
 		return
-	var cc: Array = STEP_LV[maxi(2, lv)]
+	var cc: Array = StadioOro.ORO_STEP if StadioOro.attivo(sc.v) else STEP_LV[maxi(2, lv)]
 	var n_r: int = int(ceil((sc.vh() - ys) / 5.0)) + 2
 	sc.px(0, ys - 8, sc.vw(), 2, "#5d6375")   # il parapetto della tribuna vicina, subito sotto i cartelloni
 	var r: int = 0
@@ -449,7 +463,8 @@ func near_stand(y1: int) -> void:
 func crowd_tile(back: bool, dk: float) -> Texture2D:
 	var lv: int = sc.lv
 	var hs: int = sc.side()
-	var chiave: String = "|".join([lv, sc.wx, sc.uni[0]["shirt"], sc.uni[1]["shirt"], back, dk, Scena.ri(float(sc.v["fill"]) * 10.0), hs])
+	var vip: bool = StadioOro.attivo(sc.v)
+	var chiave: String = "|".join([lv, vip, sc.wx, sc.uni[0]["shirt"], sc.uni[1]["shirt"], back, dk, Scena.ri(float(sc.v["fill"]) * 10.0), hs])
 	if _tiles.has(chiave):
 		return _tiles[chiave]
 	var reg: RegistroDisegno = RegistroDisegno.new()
@@ -458,8 +473,8 @@ func crowd_tile(back: bool, dk: float) -> Texture2D:
 	sc.p = Pittore.new(reg)
 	sc.v = vero_v.duplicate()
 	sc.v["big"] = false
-	var cc: Array = STEP_LV[maxi(2, lv)]
-	var seat_c: String = sc.shade(sc.uni[hs]["shirt"], -0.3)
+	var cc: Array = StadioOro.ORO_STEP if vip else STEP_LV[maxi(2, lv)]
+	var seat_c: String = "#4a2f95" if vip else sc.shade(sc.uni[hs]["shirt"], -0.3)
 	var fill: float = float(vero_v["fill"])
 	for yb in [5, 10, 15, 20, 25]:   # dall'alto in basso: la fila sotto copre la testa di quella sopra; 25 = la fila 5 della trama sotto
 		var r: int = (yb / 5) % 4

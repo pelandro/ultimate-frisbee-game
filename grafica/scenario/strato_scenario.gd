@@ -89,7 +89,8 @@ func aggiorna() -> void:
 	var lv_ora: int = Stadio.vn_lv(venue)
 	var con_gpu: bool = gpu != null and PubblicoGpu.attivo
 	# la folla seduta saltella (livelli 2-5): con la GPU i tifosi si muovono da soli e il LED del parapetto ha un nodo suo, quindi lo strato non si ridisegna piu' per muoversi
-	var anima: bool = lv_ora >= 2 and not con_gpu
+	# nello Stadio d'Oro alla meta si muovono lampadine, nastro e pennoni: lo strato si ridisegna anche con la GPU
+	var anima: bool = lv_ora >= 2 and (not con_gpu or (StadioOro.attivo(venue) and StadioOro.festa(g)))
 	if anima and (t - _ultimo >= INTERVALLO or t < _ultimo):
 		cambia = true
 	if cambia:
@@ -125,6 +126,9 @@ func disegna_cielo(nodo: CanvasItem) -> void:
 	var t0: int = Time.get_ticks_usec()
 	tribune.solo_cielo = true
 	tribune.senza_cielo = false
+	# lo Stadio d'Oro: stelle e fuochi stanno nel tratto di cielo che si vede ora
+	tribune.cielo_x = maxi(0, vista.cam.cx - cam_sc.cx)
+	tribune.cielo_w = vista.cam.vw
 	tribune.draw_stands(cam_sc.syw(0.0))
 	vista.ultimo_disegno_us += Time.get_ticks_usec() - t0
 

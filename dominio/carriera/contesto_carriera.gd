@@ -23,3 +23,4 @@ func _init(seme: int = 0) -> void:
 func salva_ora() -> void:
 	if salva.is_valid():
 		salva.call()
+var stadio_oro: Callable   # PWA: premiStadio(): chi sostiene il gioco ha acceso lo Stadio d'Oro (interfaccia). Vuoto = mai

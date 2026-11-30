@@ -103,6 +103,25 @@ func cella_lampo() -> int:
 	return i
 
 
+## La torcia del telefono nello Stadio d'Oro, in uno dei colori al neon.
+func cella_torcia(colore: int) -> int:
+	var chiave: String = "torcia%d" % colore
+	var c: Variant = _celle.get(chiave)
+	if c != null:
+		return int(c)
+	var i: int = _alloca()
+	if i < 0:
+		return -1
+	var reg: RegistroDisegno = RegistroDisegno.new()
+	var pit: Pittore = Pittore.new(reg)
+	pit.px(-1, -9, 2, 3, "#ffffff")
+	pit.px(-2, -8, 4, 1, StadioOro.neon(colore))
+	_scrivi(reg, i)
+	_scrivi(reg, i + 1)
+	_celle[chiave] = i
+	return i
+
+
 func _alloca() -> int:
 	if _prossima + 2 > CELLE:
 		pieno = true

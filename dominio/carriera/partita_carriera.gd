@@ -52,7 +52,7 @@ static func neutral_name(sv: StatoCarriera) -> String:
 
 
 ## PWA: careerVenue(m). Chi gioca in casa, l'impianto e il pubblico: il G.vn della partita. null se non c'e' una partita.
-## Non c'e' il Premio Sostenitore («premiStadio», Stadio d'Oro): arriva con le schermate dei riconoscimenti.
+## Chi ha il premio Sostenitore e un impianto di livello 6 gioca nello Stadio d'Oro (`vip`).
 static func career_venue(sv: StatoCarriera, ctx: ContestoCarriera, m: Variant) -> Variant:
 	if m == null:
 		m = GiroStagione.next_match(sv)
@@ -84,6 +84,8 @@ static func career_venue(sv: StatoCarriera, ctx: ContestoCarriera, m: Variant) -
 			o["spon"] = sp["name"]   # in campo neutro il tuo sponsor e' tra quelli della manifestazione
 	o["comp"] = "EUCF" if sv.event == "eu" else str(Campionato.SERIES_NAME.get(sv.sr, ""))
 	o["fill"] = clampf(float(o["n"]) / float(o["cap"]), 0.04, 1.0) if o["cap"] != 0 else 0.4
+	if int(o.get("lv", -1)) == 5 and ctx.stadio_oro.is_valid() and ctx.stadio_oro.call():
+		o["vip"] = true
 	return o
 
 

@@ -25,6 +25,7 @@ var dt_disegno: float = 0.0
 var sopra: Sopra
 var strato_campo: StratoCampo
 var strato_tagli: StratoTagli
+var strato_oro: StratoOro
 var strato_scenario: StratoScenario
 var strato_cartelloni: StratoCartelloni
 var meteo: Meteo
@@ -89,6 +90,10 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 	strato_fondi = StratoFondi.new()   # il fondo dietro le mete, dopo tutto il resto (come drawEnds)
 	strato_fondi.vista = self
 	add_child(strato_fondi)
+	strato_oro = StratoOro.new()   # la festa dello Stadio d'Oro alle mete, sopra il campo e il bordo campo
+	strato_oro.vista = self
+	strato_oro.visible = false
+	add_child(strato_oro)
 	strato_tagli = StratoTagli.new()
 	strato_tagli.vista = self
 	add_child(strato_tagli)
@@ -142,6 +147,7 @@ func aggiorna() -> void:
 	strato_cartelloni.aggiorna()
 	strato_lato_lontano.aggiorna()
 	strato_fondi.aggiorna()
+	strato_oro.aggiorna()
 	var in_replay: bool = replay_frame != null
 	omini.contenitore.visible = not in_replay
 	strato_tagli.visible = not in_replay

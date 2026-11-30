@@ -50,14 +50,16 @@ func _ready() -> void:
 ## Se non e' cambiato niente (stesse file, stesso stadio, stesse divise) non fa nulla.
 func imposta(sc: Scena, pub: Pubblico, righe: Array) -> void:
 	var chiave: String = "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [sc.lv, sc.wx, sc.uni[0]["shirt"], sc.uni[1]["shirt"], sc.side(), sc.v.get("fill"), sc.v.get("my"), sc.v.get("v"), str(righe)]
+	chiave += "|oro" if StadioOro.attivo(sc.v) else ""
 	if chiave == _chiave:
 		return
 	_chiave = chiave
 	var t0: int = Time.get_ticks_usec()
 	atlante.svuota()
 	var istanze: Array = []   # [yb, cella, wx, fase, tipo]
-	var seat_w: String = sc.shade("#e9edf3", -0.15)
-	var seat_base: String = sc.shade(sc.uni[sc.side()]["shirt"], -0.3)
+	var vip: bool = StadioOro.attivo(sc.v)
+	var seat_w: String = "#e5b53a" if vip else sc.shade("#e9edf3", -0.15)
+	var seat_base: String = "#4a2f95" if vip else sc.shade(sc.uni[sc.side()]["shirt"], -0.3)
 	for r in righe:
 		var yb: int = r["yb"]
 		var row: int = r["row"]
@@ -91,6 +93,10 @@ func imposta(sc: Scena, pub: Pubblico, righe: Array) -> void:
 					var cb: int = atlante.cella_bandiera(pub, t, h % 2 == 1 and t == sc.side())
 					if cb >= 0:
 						istanze.append([yb, cb, wxm, fase, tipo + 64])
+				if vip:   # le torce dei telefoni alle mete
+					var torcia: int = atlante.cella_torcia(posmod(h, StadioOro.ORO_NEON.size()))
+					if torcia >= 0:
+						istanze.append([yb, torcia, wxm, fase, tipo + 256])
 				if sc.lv >= 4:   # il flash delle macchine fotografiche alla meta
 					var cl: int = atlante.cella_lampo()
 					if cl >= 0:

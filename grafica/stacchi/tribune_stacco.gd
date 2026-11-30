@@ -2,7 +2,7 @@ class_name TribuneStacco
 extends RefCounted
 ## Lo sfondo delle scene laterali: cielo, alberi, tribuna e cartelloni visti di lato, con una prospettiva propria. PWA: 20-ui/26-stacchi-tribune.js (cineRepeat, cineLandscape,
 ## cineFans, cineOutdoor, cineGrandstand, drawCineStands). I tifosi sono quelli della tribuna in campo (Pubblico.fan_figure); i cartelloni i primi piani del LED (Cartelloni).
-## Lo Stadio d'Oro (V.vip: cielo e tetto dorati) arriva con la tappa M11: fino ad allora si disegna come lo stadio normale.
+## Nello Stadio d'Oro (V.vip) ci sono il cielo di notte, il tetto dorato e, alle mete, fari e fuochi (StadioOro).
 
 const ROWS: Array = [[], [3], [4], [5], [4, 4], [5, 7]]
 const TOP: Array = [0.0, 0.0, 0.43, 0.29, 0.2, 0.12]
@@ -184,7 +184,7 @@ func _tribuna(w: float, h: float, shift: float, lv: int, land: String, wx: int, 
 	var vip: bool = Js.vero(V.get("vip"))
 	var top: int = _ri(h * TOP[lv])
 	var home: String = sc.uni[sc.side()]["shirt"]
-	var col: Array = CONCRETE[1 if (land == "US" and lv == 2) else 0]
+	var col: Array = StadioOro.ORO_STEP if vip else CONCRETE[1 if (land == "US" and lv == 2) else 0]
 	var rails: float = shift * 0.75
 	var gap: float = maxf(100.0, _ri(h * 1.1))
 	var two: bool = lv >= 4
@@ -193,9 +193,12 @@ func _tribuna(w: float, h: float, shift: float, lv: int, land: String, wx: int, 
 	var roof_h: int = maxi(6, _ri(h * (0.14 if lv == 5 else (0.105 if lv == 3 else 0.075)))) if roof else 0
 	var front: float = h - 5.0
 	var roof_y: int = top + roof_h
-	paesaggio(w, h, float(top) if lv <= 3 else 0.0, shift, land, wx)
-	var support: String = "#68748c" if lv == 5 else "#8d98a8"
-	if lv == 5:   # tralicci dietro il tetto e batterie di fari
+	if vip:
+		StadioOro.cielo(p, -5, maxi(30, roof_y + 2), int(w) + 5)
+	else:
+		paesaggio(w, h, float(top) if lv <= 3 else 0.0, shift, land, wx)
+	var support: String = "#e5b53a" if vip else ("#68748c" if lv == 5 else "#8d98a8")
+	if lv == 5 and not vip:   # tralicci dietro il tetto e batterie di fari
 		_ripeti(w, gap * 1.6, rails * 0.46, func(x: int, i: int) -> void:
 			var y: int = 2 + (i & 1) * 4
 			p.px(x - 2, y + 5, 5, top - y + 4, "#586478")
@@ -259,9 +262,9 @@ func _tribuna(w: float, h: float, shift: float, lv: int, land: String, wx: int, 
 	else:
 		p.px(-5, top - 5, w + 10, 6, "#9099a8")
 		p.px(-5, top - 5, w + 10, 1, "#bec6cf")
-	p.px(-5, front, w + 10, h - front, EDGE)
 	if vip:
-		pass   # Stadio d'Oro: cielo e tetto dorati (M11)
+		StadioOro.tetto_primo_piano(p, int(w), top, roof_h, int(front), shift)
+	p.px(-5, front, w + 10, h - front, EDGE)
 
 
 ## PWA: drawCineStands(w,y,boardH,u,travel,cheer,t). Lo sfondo: tribune o campetto e, davanti, i cartelloni che scorrono.
