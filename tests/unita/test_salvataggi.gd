@@ -29,6 +29,26 @@ func test_scrittura_e_lettura() -> void:
 	_pulisci()
 
 
+func test_decimali_esatti() -> void:
+	_pulisci()
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 9
+	var lista: Array = [0.1 + 0.2, 1.0 / 3.0, 0.78, 5.0, -0.0001234567891234567, 1e-9, 123456.789012345678]
+	for i in 200:
+		lista.append(rng.randf() * pow(10.0, rng.randi_range(-4, 6)))
+	Salvataggi.scrivi("carriera", P, {"x": lista, "d": {"y": 1.0 / 7.0}, "t": "§d:0000"}, 1)
+	var r: Dictionary = Salvataggi.leggi("carriera", P, 1)
+	var uguali: bool = r["ok"]
+	if uguali:
+		for i in lista.size():
+			if float(r["contenuto"]["x"][i]) != float(lista[i]):
+				uguali = false
+	ok("i decimali tornano identici bit per bit dopo scrittura e lettura", uguali and float(r["contenuto"]["d"]["y"]) == 1.0 / 7.0)
+	uguale("un testo che somiglia alla marca non si altera", "§d:0000", r["contenuto"]["t"])
+	ok("i decimali semplici restano numeri leggibili nel file", FileAccess.get_file_as_string(P).contains("0.78"))
+	_pulisci()
+
+
 func test_copie_a_rotazione() -> void:
 	_pulisci()
 	for i in 6:

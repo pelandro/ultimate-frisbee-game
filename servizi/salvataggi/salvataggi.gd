@@ -12,6 +12,50 @@ const COPIE: int = 3
 const CARTELLA: String = "user://salvataggi/"
 
 
+const MARCA_DECIMALE: String = "§d:"   # prefisso dei decimali salvati come bit esatti (vedi codifica)
+
+
+## Il JSON di Godot scrive e legge i decimali con circa 15 cifre: 0.1+0.2 tornerebbe 0.3 e una carriera lunga si sposterebbe a ogni salvataggio.
+## I decimali che non tornano uguali dopo scrittura e lettura si salvano quindi come testo «§d:» + i 16 caratteri esadecimali dei loro bit; gli altri restano numeri normali (file leggibili, campioni vecchi validi).
+static func codifica(v: Variant) -> Variant:
+	if v is Dictionary:
+		var d: Dictionary = {}
+		for k in v:
+			d[k] = codifica(v[k])
+		return d
+	if v is Array:
+		var a: Array = []
+		for x in v:
+			a.append(codifica(x))
+		return a
+	if v is float:
+		var f: float = v
+		if is_finite(f) and float(JSON.parse_string("[" + JSON.stringify(f) + "]")[0]) == f:
+			return v
+		var b: PackedByteArray = PackedByteArray()
+		b.resize(8)
+		b.encode_double(0, f)
+		return MARCA_DECIMALE + b.hex_encode()
+	return v
+
+
+## Il contrario di codifica: rimette i decimali esatti al posto del testo con i bit.
+static func decodifica(v: Variant) -> Variant:
+	if v is Dictionary:
+		var d: Dictionary = {}
+		for k in v:
+			d[k] = decodifica(v[k])
+		return d
+	if v is Array:
+		var a: Array = []
+		for x in v:
+			a.append(decodifica(x))
+		return a
+	if v is String and v.begins_with(MARCA_DECIMALE) and v.length() == MARCA_DECIMALE.length() + 16:
+		return (v.substr(MARCA_DECIMALE.length()) as String).hex_decode().decode_double(0)
+	return v
+
+
 ## L'impronta di un contenuto: SHA-256 del JSON con le chiavi in ordine (uguale per lo stesso contenuto, qualunque sia l'ordine di inserimento).
 ## I numeri interi si normalizzano prima: dopo la lettura JSON sono decimali (7.0) e senza questo passo l'impronta cambierebbe.
 static func impronta(contenuto: Variant) -> String:
@@ -27,10 +71,11 @@ static func _assoluto(percorso: String) -> String:
 
 
 ## Scrive un salvataggio in modo atomico. versione = SALVATAGGIO_V del tipo. Ritorna OK o l'errore.
-static func scrivi(tipo: String, percorso: String, contenuto: Variant, versione: int, app: String = "") -> Error:
+static func scrivi(tipo: String, percorso: String, contenuto: Variant, versione: int, app: String = "", compatto: bool = false) -> Error:
 	DirAccess.make_dir_recursive_absolute(_assoluto(percorso).get_base_dir())
-	var involucro: Dictionary = {"formato": FORMATO, "tipo": tipo, "v": versione, "app": app, "salvato": int(Time.get_unix_time_from_system() * 1000.0), "sha256": impronta(contenuto), "contenuto": contenuto}
-	var testo: String = JSON.stringify(involucro, "\t", true) + "\n"
+	var cod: Variant = codifica(contenuto)
+	var involucro: Dictionary = {"formato": FORMATO, "tipo": tipo, "v": versione, "app": app, "salvato": int(Time.get_unix_time_from_system() * 1000.0), "sha256": impronta(cod), "contenuto": cod}
+	var testo: String = JSON.stringify(involucro, "" if compatto else "\t", true) + "\n"
 	var tmp: String = percorso + ".tmp"
 	var f: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
@@ -81,7 +126,7 @@ static func _leggi_file(percorso: String, tipo: String) -> Dictionary:
 	r["ok"] = true
 	r["v"] = int(d.get("v", 0))
 	r["sha256"] = d["sha256"]
-	r["contenuto"] = d["contenuto"]
+	r["contenuto"] = decodifica(d["contenuto"])
 	return r
 
 

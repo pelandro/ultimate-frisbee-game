@@ -34,7 +34,8 @@ Salvataggio: `servizi/salvataggi/` (involucro, SHA-256, scrittura atomica, copie
 
 - **Mercato del giocatore** (06, 33): `buildMarket`, `signPlayer`, svincolati veri, ricerca all'estero: dipende dall'elenco dei giocatori internazionali (`STARS`) e dai club stranieri (`mkAbroad`), cioe' dai dati degli altri campionati (tappa M9). Il ciclo della stagione lo richiama con un gancio (`ctx.mercato`).
 - **EUCF** (36-europa, 34-torneo16) e gli altri campionati: tappa M9. Ganci: `ctx.eu_campo`, `ctx.eu_blocca`.
-- **Avvio della partita di carriera** (10-partita-avvio.js: `startMatch`, collegamento con `Preparazione` e `MatchSim`, fine partita con `recordMatchStats` e `recordResult`), **avvio della carriera** (`startCareer`, `careerInit`) e **salvataggio/caricamento** (`a_dizionario`/`da_dizionario` su `Salvataggi`, con `SALVATAGGIO_V` e il file campione), poi le schermate (50-schermate/), la festa del titolo (P4) e le carriere simulate per i punti fissi di bilanciamento (P3).
+- **Fatto in questo passo**: avvio della carriera (`AvvioCarriera`: `startCareer`, `careerInit`, parità P0 con 5 squadre di Serie A, B e C) e slot di salvataggio (`ArchivioCarriera` in `servizi/carriera/`: 3 slot, indice, controllo della forma, recupero da copia, file campione v1).
+- **Avvio della partita di carriera** (10-partita-avvio.js: `startMatch`, collegamento con `Preparazione` e `MatchSim`, fine partita con `recordMatchStats` e `recordResult`), poi le schermate (50-schermate/), la festa del titolo (P4) e le carriere simulate per i punti fissi di bilanciamento (P3).
 - Poi il controllo di architettura previsto dal piano dopo M8.
 
 ## Limiti noti (dichiarati nel codice)

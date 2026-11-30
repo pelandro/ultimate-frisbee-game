@@ -656,7 +656,7 @@ const CASI={
     buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
     SV.market=[];SV.news=[];SV.alerts=[];SV.alN=0;SV.diff='med';SV.len=7;
     SQ.forEach(p=>{p.m={pts:0};});
-    const dump=JSON.parse(JSON.stringify(Object.assign({},SV,{squad:squadData()})));delete dump.players;
+    const dump=JSON.parse(JSON.stringify(Object.assign({},SV,{squad:squadData()})));delete dump.players;delete dump.savedAt;
     const summ=()=>{const t=SV.tab[SV.team];const o={season:SV.season,round:SV.round,event:SV.event,done:!!SV.done,cash:SV.cash,mor:SV.mor,chem:SV.chem,rep:SV.rep,fans:SV.fans,played:SV.played|0,sgp:SV.sgp|0,
       tab:Object.fromEntries(Object.keys(SV.tab).map(n=>[n,[SV.tab[n].pts,SV.tab[n].pf,SV.tab[n].pa]])),res:SV.res.length,po:SV.po?{on:!!SV.po.on,round:SV.po.round,opp:SV.po.opp,kind:SV.po.kind}:null,
       news:SV.news.slice(0,3).map(x=>x.txt),nAlerts:SV.alerts.length,alerts:SV.alerts.slice(0,2).map(a=>a.txt),sq:SQ.map(p=>[p.inj|0,Math.round(p.cond),p.age,p.mood|0,p.idle|0]),
@@ -679,6 +679,17 @@ const CASI={
       sq:SQ.map(p=>({full:p.full,age:p.age,s:Object.assign({},p.s),tl:p.tl,sk:p.sk,goal:cp(p.goal),car:cp(p.car)}))});
     for(let k=0;k<6;k++)gioca();
     return {dump,passi};
+  })()`),
+  // l'inizio di una carriera (startCareer, careerInit): una squadra per serie
+  avvio:async pwa=>pwa.ev(`(()=>{
+    buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];
+    for(const [nome,seme] of [[SERIES.A[0],11],[SERIES.A[7],12],[SERIES.B[3],13],[SERIES.C[5],14],[SERIES.C[11],15]]){
+      Math.random=mulberry32(seme);startCareer(nome,{coach:null,deferSave:true});
+      const dump=JSON.parse(JSON.stringify(Object.assign({},SV,{squad:squadData()})));delete dump.players;delete dump.savedAt;
+      out.push({nome,seme,dump});
+    }
+    return {casi:out};
   })()`)
 };
 (async()=>{
