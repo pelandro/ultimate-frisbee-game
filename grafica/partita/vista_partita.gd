@@ -118,7 +118,8 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 ## PWA: la chiave di matchLook: si ricalcola solo quando cambiano squadre, stadio o tempo.
 func _aggiorna_look() -> void:
 	var g: StatoPartita = sim.g
-	var k: String = "%s|%s|%s|%s" % [str(g.my_name), str(g.opp_name), str(g.vn), int(g.wx)]
+	var uk: Dictionary = Stadio.kit_ut
+	var k: String = "%s|%s|%s|%s|%s" % [str(g.my_name), str(g.opp_name), str(g.vn), int(g.wx), (str(uk["shirt"]) + str(uk["shorts"]) + str(uk["socks"]) + str(uk["shirtB"]) + str(uk["pat"])) if not uk.is_empty() else ""]
 	if k != _chiave_look:
 		_chiave_look = k
 		look = Stadio.match_look(g)

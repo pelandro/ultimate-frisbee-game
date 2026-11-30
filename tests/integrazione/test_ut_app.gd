@@ -85,6 +85,25 @@ func test_giro_di_ultimate_team() -> void:
 	ok("scegliendo la rarita' l'accessorio si indossa di nuovo", eq["on"].get("boot") == 0, str(eq["on"]))
 	sc.queue_free()
 	await albero.process_frame
+	# una partita vera: la divisa scelta (maglia rossa: l'avversaria gioca in bianco), la vittoria entra nel torneo e si salva
+	eq["kit"] = {"s": "#e8383d", "p": "#f2f5fa", "c": "#e8383d", "b": "#101827", "m": "str"}
+	var turno0: int = int(UtApp.ut["round"])
+	PartitaApp.ut_attivo = true
+	var partita: PartitaApp = _scena("res://app/partita/partita.tscn") as PartitaApp
+	await albero.process_frame
+	await albero.process_frame
+	ok("la partita e' quella di Ultimate Team", partita.ut and str(partita.sim.g.match_label).begins_with("Ultimate Team"), str(partita.sim.g.match_label))
+	var look: Dictionary = Stadio.match_look(partita.sim.g)
+	ok("la tua divisa e' quella scelta, con le strisce", look["uni"][0]["shirt"] == "#e8383d" and look["uni"][0]["pat"] == "str" and look["uni"][0]["shirtB"] == "#101827", str(look["uni"][0]))
+	ok("con la maglia rossa l'avversaria e' in bianco", look["uni"][1]["shirt"] == "#f2f5fa", str(look["uni"][1]))
+	partita.sim.g.score = [float(partita.sim.g.target), 2.0]
+	partita.sessione.a_over.call()
+	await albero.process_frame
+	uguale("la vittoria avanza il torneo", turno0 + 1, int(UtApp.ut["round"]))
+	ok("la vittoria e' salvata", int(ArchivioUt.carica(false, false, Rng.new(1))["round"]) == turno0 + 1)
+	partita.queue_free()
+	await albero.process_frame
+	ok("fuori dalla partita la divisa torna quella dei club", Stadio.kit_ut.is_empty())
 	UtApp.chiudi()
 	for t in [ArchivioUt.TIPO_COMPUTER, ArchivioUt.TIPO_REAL, ArchivioUt.TIPO_EROI]:
 		ArchivioUt.elimina(t)

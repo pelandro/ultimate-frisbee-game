@@ -66,6 +66,7 @@ func _crea_partita() -> void:
 	if imp != null:
 		g.opt["wind"] = bool(imp.ottieni("meteo"))
 		g.opt["def"] = int(imp.ottieni("difesa"))
+	Stadio.kit_ut = {}   # la divisa scelta vale solo nelle partite di Ultimate Team
 	if not allenamento_cfg.is_empty() and not misura:
 		alle = Allenamento.new()
 		alle.avvia(sim, str(allenamento_cfg["genere"]), int(allenamento_cfg.get("lezione", 0)))
@@ -85,6 +86,8 @@ func _crea_partita() -> void:
 		var r_ut: int = int(u["round"])
 		var opp: Dictionary = u["opp"][r_ut]
 		var mia: Array = (u["col"] as Array).map(func(c: Dictionary) -> Dictionary: return EquipaggiamentoUt.eq_apply(c, u["eq"]))   # l'equipaggiamento vale solo in partita
+		var kit: Dictionary = (u["eq"] as Dictionary)["kit"]   # PWA: utKitNow (EQ_KIT_HOT: con la maglia rossa o arancione l'avversaria gioca in bianco)
+		Stadio.kit_ut = {"shirt": kit["s"], "shorts": kit["p"], "socks": kit["c"], "shirtB": kit["b"], "pat": "" if kit["m"] == "uni" else kit["m"], "hot": EquipaggiamentoUt.EQ_KIT_HOT.has(kit["s"])}
 		sim.prep.avvia_ut(mia, u["sel"], CarteUt.ut_opp_roster(float(UltimateTeam.UT_POWERS[r_ut]), "ut|%d|%d" % [int(u["tid"]), r_ut]), str(opp["name"]), "Ultimate Team · %s" % UltimateTeam.UT_ROUNDS[r_ut], int(u["d"]))
 		g.auto = false
 	elif torneo_attivo and not misura and not Torneo.attuale.is_empty():
@@ -451,6 +454,7 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	Stadio.kit_ut = {}
 	if audio != null:
 		audio.ferma()
 	if sessione != null:

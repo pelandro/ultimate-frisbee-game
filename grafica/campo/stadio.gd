@@ -10,6 +10,9 @@ const PAL_BASE: Dictionary = {"out": "#161a2b", "grass": "#8ab66b", "grass2": "#
 	"line": "#f6f8f2", "dim": "#b7d6a0", "num": "#a3c888", "blueZ": "#6f9ad2", "redZ": "#d7826f", "gold": "#ffd23f", "green": "#4fe58f", "red": "#ff6b70", "sky": "#7fd8ff"}
 ## PWA: UNI, le divise di partenza (01-base-camera.js).
 const UNI_BASE: Array = [{"shirt": "#2f7bff", "shorts": "#f2f5fa", "socks": "#2f7bff", "shoe": "#18202e"}, {"shirt": "#ff4b4b", "shorts": "#1f2740", "socks": "#ff4b4b", "shoe": "#18202e"}]
+const KIT_AWAY: Dictionary = {"shirt": "#f2f5fa", "shorts": "#1f2740", "socks": "#f2f5fa"}   # PWA: KIT_AWAY, la divisa dell'avversaria se ti vesti di rosso o arancione
+## PWA: utKitNow(). La divisa scelta in Ultimate Team (Equipaggiamento), o {} fuori da Ultimate Team: {shirt, shorts, socks, shirtB, pat, hot}. La imposta l'app prima della partita.
+static var kit_ut: Dictionary = {}
 const KIT_RESET: Dictionary = {"pat": "", "shirtB": "", "shoe": "#18202e", "man": "", "trim": "", "oro": false, "ez": ""}
 const WEAR_LV: Array = [1.0, 1.0, 1.0, 0.85, 0.05, 0.0]
 const TERRE: Array = [["#b4966a", "#c8ad80"], ["#a9825c", "#bf9a72"], ["#9d8b6c", "#b3a183"]]
@@ -194,9 +197,10 @@ static func match_look(g: StatoPartita) -> Dictionary:
 	var on: bool = g.in_match
 	var kits: Array = _tab()["kits"]
 	var uni: Array = [UNI_BASE[0].duplicate(), UNI_BASE[1].duplicate()]
+	var uk: Dictionary = kit_ut if on else {}   # in Ultimate Team la divisa la scegli tu, anche a motivi (pat, shirtB)
 	uni[0].merge(KIT_RESET, true)
-	uni[0].merge(kits[0][Js.hash_str("kit|" + str(g.my_name)) % kits[0].size() if (on and Js.vero(g.my_name)) else 0], true)
-	uni[1].merge(kits[1][Js.hash_str("kit|" + str(g.opp_name)) % kits[1].size() if (on and Js.vero(g.opp_name)) else 0], true)
+	uni[0].merge(uk if not uk.is_empty() else kits[0][Js.hash_str("kit|" + str(g.my_name)) % kits[0].size() if (on and Js.vero(g.my_name)) else 0], true)
+	uni[1].merge(KIT_AWAY if (not uk.is_empty() and Js.vero(uk.get("hot"))) else kits[1][Js.hash_str("kit|" + str(g.opp_name)) % kits[1].size() if (on and Js.vero(g.opp_name)) else 0], true)
 	var pal: Dictionary = PAL_BASE.duplicate()
 	pal.merge(venue_pal(g), true)
 	pal["blueZ"] = ez_color(g, uni, pal, 0)

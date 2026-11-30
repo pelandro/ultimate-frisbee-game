@@ -1058,6 +1058,59 @@ const CASI={
     UT.col=[];
     return out;
   })()`),
+  ut_online:async pwa=>pwa.ev(`(()=>{
+    ${SORT_V8}
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out={};
+    // Elo: punti e gettoni per molte coppie
+    out.delta=[];out.coins=[];
+    for(const a of [1000,1013,1100,1555,2400,4990])for(const b of [900,1000,1050,1130,1200,1555,1700,2500,5000])for(const w of [true,false]){out.delta.push([a,b,w,utoDelta(a,b,w)]);out.coins.push([a,b,w,cp(utoCoins(a,b,w))]);}
+    const C=String.fromCharCode;
+    out.nomi=["  Ciao  <b>mondo</b>  ","a"+C(0)+"b"+C(9)+"c  d","L'ap"+C(34)+"ostrofo"+C(92)+C(96),"",null,undefined,12345,"Un nome molto molto lungo davvero lunghissimo"].map(x=>[utoName(x),utoName(x,20),utoName(x,5)]);
+    out.same=[["Mario","  mario "],["a",""],["",""],["Zed","Zèd"],[null,"x"]].map(([a,b])=>utoSame(a,b));
+    // scelta dell'avversario
+    const list=[];for(let i=0;i<30;i++)list.push({id:'id'+i,n:'Gioc '+i,p:1000+((i*97)%700)-100,pw:i%7===3?0:40+i,w:1,l:2,g:3});
+    list.push({id:'strano',n:'Sbagliato',p:'x',pw:50},null,{id:'self',n:'Io',p:1000,pw:60});
+    out.pick=[];
+    for(const [pts,last,my,seed] of [[1000,'','Io',1],[1100,'id3','Io',2],[1650,'','Io',3],[3000,'','Io',4],[900,'id5','Gioc 7',5],[1300,'','Io',6],[1000,'','',7]]){
+      Math.random=mulberry32(seed);const o=utoPickOpp(list,'self',pts,last,Math.random,my);out.pick.push([pts,last,my,seed,o?o.id:null]);
+    }
+    out.pickVuoto=[utoPickOpp([],'a',1000,'',Math.random,'x'),utoPickOpp([{id:'a',n:'x',p:1000,pw:50}],'a',1000,'',Math.random,'x')];
+    // traguardi
+    out.miles=[900,1000,1099,1100,1550,2000,3333].map(p=>[p,utoMiles(p)]);
+    out.milePack=[0,1,2,3,4,5,6,9].map(i=>[i,utoMilePack(i),utoMileEq(i),utoMilePts(i)]);
+    // la squadra online: pack e unpack
+    Object.assign(UT,{d:0,manual:false,col:[],sel:[],round:0,tid:0,packs:[],st:'play',res:'',opp:[],coins:0,stat:{w:0,t:0,up:0},claimed:{},pity:0,eq:eqInit(),rp:true,hm:true,ms:0,hc:{}});
+    for(const [v,seed] of [[0,11],[1,12],[54,13],[6,20]]){Math.random=mulberry32(seed);const cards=utMakePack(v);cards.forEach(p=>UT.col.push(p));}
+    utAuto();
+    UT.col[UT.sel[0]].hk='lupo';UT.col[UT.sel[2]].hk='tele';UT.col[UT.sel[3]].hk='clone';UT.col[UT.sel[4]].hk='giraffa';UT.col[UT.sel[1]].hk='zzz';
+    const col=UT.col.map(p=>eqApply(p,UT.eq)),hl={lupo:3,tele:9,clone:0,giraffa:2};
+    const pk0=utoPack(col,UT.sel,null),pk1=utoPack(col,UT.sel,hl);
+    out.pack0=cp(pk0);out.pack1=cp(pk1);out.packVuoto=cp(utoPack(col,[],null));
+    const sig=r=>r&&r.map(o=>({n:o.n,full:o.full,label:o.label,gen:o.gen,r:o.r,age:o.age,tl:o.tl,tf:o.tf,tv:o.tv,s:o.s,ovr:o.ovr,trait:o.trait||null,up:o.up,hero:o.hero||null,hlv:o.hlv||0}));
+    out.unpack=[sig(utoUnpack(pk1.m,'idA')),sig(utoUnpack(pk1.m.slice(0,9),'idB')),sig(utoUnpack(pk1.m.slice(0,6),'idC')),sig(utoUnpack(Object.assign({},pk1.m),'idD'))];
+    const mal=pk1.m.map(o=>cp(o));mal[0].s.lan='abc';mal[1].s.buc=null;mal[2].s.spa="77";mal[3].s.dif=1e9;mal[4].h='lupo7';mal[5].h='lupo2';mal[6].x='nessuno';mal[7].n='<<>>';mal[8].a=5;mal[9].r='Z';
+    out.malformato=sig(utoUnpack(mal,'idE'));
+    out.eroi2=sig(utoUnpack(pk1.m.map((o,i)=>Object.assign({},o,{h:['lupo2','tele3','clone1','giraffa4','polpo2'][i]||undefined})),'idF'));
+    // stagioni e calendario (Europe/Rome)
+    const T=[];for(const y of [2025,2026,2027,2028])for(const [m,d] of [[1,1],[1,31],[2,28],[3,28],[3,29],[3,30],[3,31],[4,1],[6,15],[7,31],[8,31],[9,30],[10,24],[10,25],[10,26],[10,27],[11,30],[12,31]])for(const h of [0,0.5,22,23,23.5])T.push(Date.UTC(y,m-1,d)+Math.round(h*3600000));
+    out.tempi=T.map(t=>[t,utoSeason(t),utoDay(t),utoWeek(t)]);
+    out.ok=[['2026-11','2026-13',null,'2026-11.02','2026-11.2','1999-01','2026-00','2030-12.99',5].map(utoSeasonOk)];
+    out.nomiSt=['2026-11','2027-01','2026-11.03','2026-12.10','xx',null].map(utoSeasonName);
+    out.prev=['2027-01','2026-11','2026-12','2026-11.04'].map(x=>utoSeasonPrev(x.slice(0,7)));
+    out.now=[[Date.UTC(2026,10,26,12),'2026-11.02'],[Date.UTC(2026,11,2,12),'2026-11.03'],[Date.UTC(2026,10,26,12),'2026-12.02'],[Date.UTC(2026,10,26,12),null],[Date.UTC(2026,10,26,12),'2026-11']].map(([t,m])=>utoSeasonNow(t,m));
+    out.next=['2026-11','2026-11.02','2026-11.98','2026-11.99'].map(utoSeasonNext);
+    out.before=[['2026-11.02','2026-11.02','2026-11'],['2026-12','2026-11.03','2026-11.02'],['2026-11','2026-11.03',null],['2026-01',null,null],['2026-02','2026-01.02','2025-12.03']].map(([a,b,c])=>utoSeasonBefore(a,b,c)||null);
+    out.start=[0,900,1000,1150,1199,1200,1300,2050,5000].map(utoSeasonStart);
+    const rows=[{id:'a',p:1300,w:9,g:12},{id:'b',p:1500,w:3,g:4},{id:'c',p:1300,w:10,g:14},{id:'d',p:1100,w:6,g:10},{id:'e',p:1300,w:10,g:11},{id:'f',p:1300,w:10,g:11},{id:'g',p:900,w:0,g:9},{id:'h',p:1000,w:1,g:10}];
+    const rk=utoSeasonRank(rows);out.rank={ok:rk.ok.map(r=>r.id),wait:rk.wait.map(r=>r.id)};
+    out.badge=[-1,0,1,2,3,4,9,10,11,50].map(utoSeasonBadge);
+    out.div=[0,800,1000,1099,1100,1550,1899,1900,3000,5000].map(p=>cp(utoDiv(p)));out.divName=[10,5,1].map(utoDivName);
+    // obiettivi: una giornata e una settimana di partite
+    const st={},ob=[],t0=Date.UTC(2026,10,26,12);
+    for(const [dt,ev] of [[0,{g:1,w:1,m:6}],[1,{g:2,w:0,m:5}],[2,{g:1,w:1,m:3}],[86400000,{g:0,w:0,m:0}],[86400000+10,{g:3,w:3,m:10}],[3*86400000,{g:1,w:1,m:4}],[4*86400000,{g:9,w:4,m:1}],[5*86400000,{g:5,w:5,m:2}],[10*86400000,{g:1,w:0,m:0}]])ob.push({dt,r:cp(utoObjAdd(st,t0+dt,ev)),st:cp(st)});
+    out.obj=ob;
+    return out;
+  })()`),
   ut_eroi:async pwa=>pwa.ev(`(()=>{
     ${SORT_V8}
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out={passi:[],bot:[],mile:[],nomi:[]};
