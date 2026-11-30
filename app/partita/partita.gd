@@ -17,6 +17,8 @@ static var veloce: Dictionary = {}
 static var allenamento_cfg: Dictionary = {}
 ## Il tuo prossimo incontro del torneo (schermata «Torneo»): vale una volta sola. Il risultato si registra nel torneo a fine partita.
 static var torneo_attivo: bool = false
+## La tua prossima partita di Ultimate Team (torneo contro il computer): vale una volta sola. A fine partita il risultato entra nel torneo (`UltimateTeam.record`), che si salva.
+static var ut_attivo: bool = false
 ## La tua prossima partita di campionato (schermata della carriera): vale una volta sola. La partita si prepara con PartitaCarriera e a fine partita il risultato entra nella carriera (che si salva).
 static var carriera_attiva: bool = false
 
@@ -36,6 +38,8 @@ var audio: ServizioAudio = null
 var alle: Allenamento = null
 var torneo: bool = false
 var _torneo_registrato: bool = false
+var ut: bool = false
+var _ut_registrato: bool = false
 var carriera: bool = false
 var _carriera_registrata: bool = false
 var _coach: PanelContainer
@@ -73,6 +77,15 @@ func _crea_partita() -> void:
 		carriera_attiva = false
 		var avvio: Dictionary = PartitaCarriera.avvia(CarrieraApp.sv, CarrieraApp.ctx, sim)
 		carriera = bool(avvio["pronta"])
+		g.auto = false
+	elif ut_attivo and not misura and UtApp.caricata():
+		ut = true
+		ut_attivo = false
+		var u: Dictionary = UtApp.ut
+		var r_ut: int = int(u["round"])
+		var opp: Dictionary = u["opp"][r_ut]
+		var mia: Array = (u["col"] as Array).map(func(c: Dictionary) -> Dictionary: return EquipaggiamentoUt.eq_apply(c, u["eq"]))   # l'equipaggiamento vale solo in partita
+		sim.prep.avvia_ut(mia, u["sel"], CarteUt.ut_opp_roster(float(UltimateTeam.UT_POWERS[r_ut]), "ut|%d|%d" % [int(u["tid"]), r_ut]), str(opp["name"]), "Ultimate Team · %s" % UltimateTeam.UT_ROUNDS[r_ut], int(u["d"]))
 		g.auto = false
 	elif torneo_attivo and not misura and not Torneo.attuale.is_empty():
 		torneo = true
@@ -131,6 +144,13 @@ func _crea_interfaccia() -> void:
 			_carriera_registrata = true
 			PartitaCarriera.chiudi(CarrieraApp.sv, CarrieraApp.ctx, sim)
 			CarrieraApp.salva()
+		if ut and not _ut_registrato:   # PWA: recordFinishedMatch -> utRecord: gettoni, avanzamento e pacchetti premio
+			_ut_registrato = true
+			var g_ut: StatoPartita = sim.g
+			var msg_ut: String = UltimateTeam.record(UtApp.ut, g_ut.score[0] > g_ut.score[1])
+			UtApp.salva()
+			g_ut.finish = (g_ut.finish as Dictionary) if g_ut.finish is Dictionary else {}
+			g_ut.finish["msg"] = msg_ut
 		if torneo and not _torneo_registrato:   # PWA: recordFinishedMatch -> tnRecord: il risultato entra nel torneo appena la partita finisce
 			_torneo_registrato = true
 			var g: StatoPartita = sim.g
@@ -420,7 +440,7 @@ func _fine_misura() -> void:
 # ---------------------------------------------------------------- uscita
 
 func _esci() -> void:
-	get_tree().change_scene_to_file("res://app/schermate/allenamento.tscn" if alle != null else ("res://app/schermate/torneo.tscn" if torneo else ("res://app/schermate/carriera_home.tscn" if carriera else "res://app/main.tscn")))
+	get_tree().change_scene_to_file("res://app/schermate/allenamento.tscn" if alle != null else ("res://app/schermate/ut_computer.tscn" if ut else ("res://app/schermate/torneo.tscn" if torneo else ("res://app/schermate/carriera_home.tscn" if carriera else "res://app/main.tscn"))))
 
 
 func _notification(what: int) -> void:

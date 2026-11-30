@@ -353,6 +353,39 @@ func avvia_veloce(nome_a: String, nome_b: String, rosa_a: Array, rosa_b: Array, 
 	s.schier.start_point(int(g.start_rec))
 
 
+## PWA: startUT() (40-modalita/01-ultimate-team-simulazioni.js), la parte che cambia lo stato di gioco: la tua squadra (le carte, con l'equipaggiamento gia' applicato) con i titolari scelti, l'avversaria del turno
+## con la difficolta' d (0 Facile ... 3 Estrema). L'equipaggiamento vale solo in partita: le carte restano com'erano. Il pavimento del gioco di squadra (flowAll) sostituisce la forma del giorno.
+func avvia_ut(rosa_mia: Array, titolari: Array, rosa_opp: Array, nome_opp: String, etichetta: String, d: int) -> void:
+	var dd: int = clampi(d, 0, 3)
+	init_avversari()
+	set_squad(rosa_mia)
+	s.rose.set_lineup(titolari.duplicate())
+	apply_roster(rosa_opp)
+	opp_boost(float(Punto.DIFF_PLUS[dd]))
+	for p in s.sq:
+		p.inj_new = false
+		p.inj = 0.0
+		p.cond = 100.0
+	g.form_b = 0.0
+	g.lines = null
+	g.inj_k = 1.0
+	g.opp_name = nome_opp
+	g.my_name = "Ultimate Team"
+	g.match_label = etichetta
+	new_game()
+	s.vento.roll_wind()
+	g.lvl = [0.0, float(dd)]
+	g.opp_plus = float(Punto.DIFF_PLUS[dd])
+	g.idn = [null, Punto.team_identity(nome_opp, t[1])]
+	g.xtr = dd == 3
+	g.hint = dd == 0
+	g.routes = dd <= 1
+	g.in_match = true
+	g.recorded = false
+	s.pavimento.flow_all()
+	s.schier.start_point(int(g.next_rec))
+
+
 ## Prepara una partita IA contro IA come fa testMatch (14-test.js) e mette la palla in gioco. ra, rb: rose (liste di voci); o: {rec, lvl, wind, hero, len, fix}.
 func prepara_test(ra: Array, rb: Array, o: Dictionary) -> void:
 	if o.has("cond"):

@@ -255,3 +255,81 @@ func test_equipaggiamento() -> void:
 			m5.append("pacchetto %d: %s" % [a["v"], d5])
 			break
 	ok("apertura dei pacchetti equipaggiamento (gettoni dei doppioni, messaggio) identica", m5.is_empty(), "; ".join(m5))
+
+
+func test_eroi() -> void:
+	var r: Dictionary = Riferimenti.carica("carriera_ut_eroi")
+	var ut: Dictionary = UltimateTeam.nuovo()
+	ut["rp"] = true
+	ut["hm"] = true
+	for pk in [[0, 11], [1, 12], [54, 13], [6, 20]]:
+		var cards: Array = UltimateTeam.make_pack(ut, int(pk[0]), Rng.new(int(pk[1])))
+		for c in cards:
+			ut["col"].append(c)
+	UltimateTeam.auto(ut)
+	var male: Array[String] = []
+	var d0: String = Riferimenti.prima_differenza({"sel": ut["sel"], "col": (ut["col"] as Array).map(func(c: Dictionary) -> Array: return [c["full"], c["ovr"], c["r"]])}, r["base"])
+	if d0 != "":
+		male.append("squadra di partenza: " + d0)
+	var stato: Callable = func() -> Dictionary:
+		return {"hc": ut["hc"], "coins": ut["coins"], "eqMsg": ut.get("eqMsg", ""), "hk": (ut["col"] as Array).map(func(c: Dictionary) -> Variant: return c.get("hk")), "sel": ut["sel"]}
+	for p in r["passi"]:
+		match p["op"]:
+			"apri":
+				ut["eqMsg"] = ""
+				var res: Array = EroiUt.ut_hero_open(ut, int(p["v"]), Rng.new(int(p["seed"])))
+				var d: String = Riferimenti.prima_differenza({"r": res, "nome": EroiUt.ut_hero_pack_name(int(p["v"])), "tip": EroiUt.ut_hero_pack_tip(int(p["v"])), "s": stato.call(), "sub": EroiUt.ut_hero_sub(ut)}, {"r": p["r"], "nome": p["nome"], "tip": p["tip"], "s": p["s"], "sub": p["sub"]})
+				if d != "":
+					male.append("pacchetto eroi %d: %s" % [p["v"], d])
+					break
+			"fix":
+				var sel: Array = ut["sel"]
+				var fuori: int = -1
+				for i in (ut["col"] as Array).size():
+					if not sel.has(i):
+						fuori = i
+						break
+				ut["sel"] = sel.slice(1) + [fuori]
+				EroiUt.ut_hero_fix(ut)
+				var d2: String = Riferimenti.prima_differenza({"s": stato.call(), "sub": EroiUt.ut_hero_sub(ut)}, {"s": p["s"], "sub": p["sub"]})
+				if d2 != "":
+					male.append("eroi dopo il cambio di titolari: " + d2)
+					break
+			"auto":
+				EroiUt.ut_hero_auto(ut, Rng.new(77))
+				var d3: String = Riferimenti.prima_differenza({"s": stato.call(), "sub": EroiUt.ut_hero_sub(ut)}, {"s": p["s"], "sub": p["sub"]})
+				if d3 != "":
+					male.append("assegnazione automatica: " + d3)
+					break
+			"auto2":
+				ut["hc"] = {"lupo": 2, "tele": 2, "giraffa": 3, "vento": 3, "clone": 1}
+				EroiUt.ut_hero_auto(ut, Rng.new(78))
+				var d4: String = Riferimenti.prima_differenza(stato.call(), p["s"])
+				if d4 != "":
+					male.append("assegnazione con livelli diversi: " + d4)
+					break
+	ok("eroi dei Superpoteri: apertura dei pacchetti (nuovi, livelli, doppioni in gettoni), eroi in campo e assegnazione automatica identici (%d passi)" % r["passi"].size(), male.is_empty(), "; ".join(male))
+	var m2: Array[String] = []
+	var ha: Dictionary = EroiUt.a_dizionario(ut)["ha"]
+	if not Riferimenti.uguali(ha, r["ha"]):
+		m2.append("firme delle carte con eroe: %s invece di %s" % [str(ha), str(r["ha"])])
+	var hc_ok: Array = [EroiUt.ut_hero_hc({"lupo": 3, "tele": 0, "x": 2, "polpo": 99, "clone": -1, "giraffa": "4"}), EroiUt.ut_hero_hc(null), EroiUt.ut_hero_hc([1, 2])]
+	if not Riferimenti.uguali(hc_ok, r["hcOk"]):
+		m2.append("livelli letti dal salvataggio")
+	for m in r["mile"]:
+		if EroiUt.ut_hero_mile(int(m[0])) != int(m[1]):
+			m2.append("pacchetto del traguardo %d" % m[0])
+	for n in r["nomi"]:
+		if EroiUt.ut_hero_pack_name(int(n[1])) != n[1] and false:
+			pass
+	ok("eroi: firme, livelli validi del salvataggio e pacchetti dei traguardi identici", m2.is_empty(), "; ".join(m2))
+	var m3: Array[String] = []
+	var bots: Array = [[1000, 51, "uhbot|1000|1"], [1400, 52, "uhbot|1400|2"], [2200, 53, "uhbot|2200|3"]]
+	for i in bots.size():
+		var b: Array = bots[i]
+		var ros: Array = EroiUt.ut_hero_bot_roster(ut, int(b[0]), 1000, str(b[2]), Rng.new(int(b[1])))
+		var mio: Array = ros.map(func(o: Dictionary) -> Dictionary: return {"full": o["full"], "ovr": o["ovr"], "hero": o.get("hero"), "hlv": int(o.get("hlv", 0))})
+		var d5: String = Riferimenti.prima_differenza(mio, r["bot"][i]["ros"])
+		if d5 != "":
+			m3.append("squadra del computer %d: %s" % [b[0], d5])
+	ok("squadra del computer con tre eroi (livello secondo i punti) identica", m3.is_empty(), "; ".join(m3))

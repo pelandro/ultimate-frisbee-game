@@ -1,0 +1,1739 @@
+{
+ "origine": {
+  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
+  "generato_da": "tools/parita/genera-carriera.js",
+  "nota": "non modificare a mano: si rigenera"
+ },
+ "dati": {
+  "passi": [
+   {
+    "op": "apri",
+    "v": 430,
+    "seed": 31,
+    "r": [
+     {
+      "hk": "clone",
+      "lv": 1,
+      "nw": true
+     },
+     {
+      "hk": "lupo",
+      "lv": 1,
+      "nw": true
+     },
+     {
+      "hk": "giraffa",
+      "lv": 1,
+      "nw": true
+     }
+    ],
+    "nome": "Pacchetto eroi iniziale",
+    "tip": "tre eroi diversi",
+    "s": {
+     "hc": {
+      "clone": 1,
+      "lupo": 1,
+      "giraffa": 1
+     },
+     "coins": 0,
+     "eqMsg": "",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "giraffa",
+      null,
+      null,
+      "clone",
+      null,
+      "lupo"
+     ],
+     "sel": [
+      28,
+      18,
+      25,
+      23,
+      26,
+      27,
+      24
+     ]
+    },
+    "sub": "3 in campo su 3 · 3 trovati su 9"
+   },
+   {
+    "op": "apri",
+    "v": 421,
+    "seed": 32,
+    "r": [
+     {
+      "hk": "ghiaccio",
+      "lv": 1,
+      "nw": true
+     },
+     {
+      "hk": "tele",
+      "lv": 1,
+      "nw": true
+     }
+    ],
+    "nome": "Pacchetto eroi",
+    "tip": "eroi nuovi o livelli in più",
+    "s": {
+     "hc": {
+      "clone": 1,
+      "lupo": 1,
+      "giraffa": 1,
+      "ghiaccio": 1,
+      "tele": 1
+     },
+     "coins": 0,
+     "eqMsg": "",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "giraffa",
+      null,
+      null,
+      "clone",
+      null,
+      "lupo"
+     ],
+     "sel": [
+      28,
+      18,
+      25,
+      23,
+      26,
+      27,
+      24
+     ]
+    },
+    "sub": "3 in campo su 3 · 5 trovati su 9"
+   },
+   {
+    "op": "apri",
+    "v": 422,
+    "seed": 33,
+    "r": [
+     {
+      "hk": "ghiaccio",
+      "lv": 2,
+      "nw": false
+     },
+     {
+      "hk": "giraffa",
+      "lv": 2,
+      "nw": false
+     }
+    ],
+    "nome": "Pacchetto eroi bronzo",
+    "tip": "eroi nuovi o livelli in più",
+    "s": {
+     "hc": {
+      "clone": 1,
+      "lupo": 1,
+      "giraffa": 2,
+      "ghiaccio": 2,
+      "tele": 1
+     },
+     "coins": 0,
+     "eqMsg": "",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "giraffa",
+      null,
+      null,
+      "clone",
+      null,
+      "lupo"
+     ],
+     "sel": [
+      28,
+      18,
+      25,
+      23,
+      26,
+      27,
+      24
+     ]
+    },
+    "sub": "3 in campo su 3 · 5 trovati su 9"
+   },
+   {
+    "op": "apri",
+    "v": 421,
+    "seed": 34,
+    "r": [
+     {
+      "hk": "giraffa",
+      "lv": 3,
+      "nw": false
+     },
+     {
+      "hk": "polpo",
+      "lv": 1,
+      "nw": true
+     }
+    ],
+    "nome": "Pacchetto eroi",
+    "tip": "eroi nuovi o livelli in più",
+    "s": {
+     "hc": {
+      "clone": 1,
+      "lupo": 1,
+      "giraffa": 3,
+      "ghiaccio": 2,
+      "tele": 1,
+      "polpo": 1
+     },
+     "coins": 0,
+     "eqMsg": "",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "giraffa",
+      null,
+      null,
+      "clone",
+      null,
+      "lupo"
+     ],
+     "sel": [
+      28,
+      18,
+      25,
+      23,
+      26,
+      27,
+      24
+     ]
+    },
+    "sub": "3 in campo su 3 · 6 trovati su 9"
+   },
+   {
+    "op": "apri",
+    "v": 434,
+    "seed": 35,
+    "r": [
+     {
+      "hk": "vento",
+      "lv": 1,
+      "nw": true
+     },
+     {
+      "hk": "lupo",
+      "lv": 2,
+      "nw": false
+     },
+     {
+      "hk": "polpo",
+      "lv": 2,
+      "nw": false
+     }
+    ],
+    "nome": "Pacchetto eroi oro",
+    "tip": "almeno un eroe che non hai ancora",
+    "s": {
+     "hc": {
+      "clone": 1,
+      "lupo": 2,
+      "giraffa": 3,
+      "ghiaccio": 2,
+      "tele": 1,
+      "polpo": 2,
+      "vento": 1
+     },
+     "coins": 0,
+     "eqMsg": "",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "giraffa",
+      null,
+      null,
+      "clone",
+      null,
+      "lupo"
+     ],
+     "sel": [
+      28,
+      18,
+      25,
+      23,
+      26,
+      27,
+      24
+     ]
+    },
+    "sub": "3 in campo su 3 · 7 trovati su 9"
+   },
+   {
+    "op": "apri",
+    "v": 421,
+    "seed": 36,
+    "r": [
+     {
+      "hk": "polpo",
+      "lv": 3,
+      "nw": false
+     },
+     {
+      "hk": "tempo",
+      "lv": 1,
+      "nw": true
+     }
+    ],
+    "nome": "Pacchetto eroi",
+    "tip": "eroi nuovi o livelli in più",
+    "s": {
+     "hc": {
+      "clone": 1,
+      "lupo": 2,
+      "giraffa": 3,
+      "ghiaccio": 2,
+      "tele": 1,
+      "polpo": 3,
+      "vento": 1,
+      "tempo": 1
+     },
+     "coins": 0,
+     "eqMsg": "",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "giraffa",
+      null,
+      null,
+      "clone",
+      null,
+      "lupo"
+     ],
+     "sel": [
+      28,
+      18,
+      25,
+      23,
+      26,
+      27,
+      24
+     ]
+    },
+    "sub": "3 in campo su 3 · 8 trovati su 9"
+   },
+   {
+    "op": "apri",
+    "v": 421,
+    "seed": 37,
+    "r": [
+     {
+      "hk": "ghiaccio",
+      "lv": 3,
+      "nw": false
+     },
+     {
+      "hk": "mietitore",
+      "lv": 1,
+      "nw": true
+     }
+    ],
+    "nome": "Pacchetto eroi",
+    "tip": "eroi nuovi o livelli in più",
+    "s": {
+     "hc": {
+      "clone": 1,
+      "lupo": 2,
+      "giraffa": 3,
+      "ghiaccio": 3,
+      "tele": 1,
+      "polpo": 3,
+      "vento": 1,
+      "tempo": 1,
+      "mietitore": 1
+     },
+     "coins": 0,
+     "eqMsg": "",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "giraffa",
+      null,
+      null,
+      "clone",
+      null,
+      "lupo"
+     ],
+     "sel": [
+      28,
+      18,
+      25,
+      23,
+      26,
+      27,
+      24
+     ]
+    },
+    "sub": "3 in campo su 3 · 9 trovati su 9"
+   },
+   {
+    "op": "apri",
+    "v": 436,
+    "seed": 38,
+    "r": [
+     {
+      "hk": "tempo",
+      "lv": 2,
+      "nw": false
+     },
+     {
+      "hk": "clone",
+      "lv": 2,
+      "nw": false
+     },
+     {
+      "hk": "polpo",
+      "lv": 4,
+      "nw": false
+     }
+    ],
+    "nome": "Super pacchetto eroi",
+    "tip": "almeno un eroe che non hai ancora",
+    "s": {
+     "hc": {
+      "clone": 2,
+      "lupo": 2,
+      "giraffa": 3,
+      "ghiaccio": 3,
+      "tele": 1,
+      "polpo": 4,
+      "vento": 1,
+      "tempo": 2,
+      "mietitore": 1
+     },
+     "coins": 0,
+     "eqMsg": "",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "giraffa",
+      null,
+      null,
+      "clone",
+      null,
+      "lupo"
+     ],
+     "sel": [
+      28,
+      18,
+      25,
+      23,
+      26,
+      27,
+      24
+     ]
+    },
+    "sub": "3 in campo su 3 · 9 trovati su 9"
+   },
+   {
+    "op": "apri",
+    "v": 421,
+    "seed": 39,
+    "r": [
+     {
+      "hk": "ghiaccio",
+      "lv": 4,
+      "nw": false
+     },
+     {
+      "hk": "lupo",
+      "lv": 3,
+      "nw": false
+     }
+    ],
+    "nome": "Pacchetto eroi",
+    "tip": "eroi nuovi o livelli in più",
+    "s": {
+     "hc": {
+      "clone": 2,
+      "lupo": 3,
+      "giraffa": 3,
+      "ghiaccio": 4,
+      "tele": 1,
+      "polpo": 4,
+      "vento": 1,
+      "tempo": 2,
+      "mietitore": 1
+     },
+     "coins": 0,
+     "eqMsg": "",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "giraffa",
+      null,
+      null,
+      "clone",
+      null,
+      "lupo"
+     ],
+     "sel": [
+      28,
+      18,
+      25,
+      23,
+      26,
+      27,
+      24
+     ]
+    },
+    "sub": "3 in campo su 3 · 9 trovati su 9"
+   },
+   {
+    "op": "apri",
+    "v": 421,
+    "seed": 40,
+    "r": [
+     {
+      "hk": "mietitore",
+      "lv": 2,
+      "nw": false
+     },
+     {
+      "hk": "ghiaccio",
+      "lv": 5,
+      "nw": false
+     }
+    ],
+    "nome": "Pacchetto eroi",
+    "tip": "eroi nuovi o livelli in più",
+    "s": {
+     "hc": {
+      "clone": 2,
+      "lupo": 3,
+      "giraffa": 3,
+      "ghiaccio": 5,
+      "tele": 1,
+      "polpo": 4,
+      "vento": 1,
+      "tempo": 2,
+      "mietitore": 2
+     },
+     "coins": 0,
+     "eqMsg": "",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "giraffa",
+      null,
+      null,
+      "clone",
+      null,
+      "lupo"
+     ],
+     "sel": [
+      28,
+      18,
+      25,
+      23,
+      26,
+      27,
+      24
+     ]
+    },
+    "sub": "3 in campo su 3 · 9 trovati su 9"
+   },
+   {
+    "op": "apri",
+    "v": 421,
+    "seed": 41,
+    "r": [
+     {
+      "hk": "giraffa",
+      "lv": 4,
+      "nw": false
+     },
+     {
+      "hk": "polpo",
+      "lv": 5,
+      "nw": false
+     }
+    ],
+    "nome": "Pacchetto eroi",
+    "tip": "eroi nuovi o livelli in più",
+    "s": {
+     "hc": {
+      "clone": 2,
+      "lupo": 3,
+      "giraffa": 4,
+      "ghiaccio": 5,
+      "tele": 1,
+      "polpo": 5,
+      "vento": 1,
+      "tempo": 2,
+      "mietitore": 2
+     },
+     "coins": 0,
+     "eqMsg": "",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "giraffa",
+      null,
+      null,
+      "clone",
+      null,
+      "lupo"
+     ],
+     "sel": [
+      28,
+      18,
+      25,
+      23,
+      26,
+      27,
+      24
+     ]
+    },
+    "sub": "3 in campo su 3 · 9 trovati su 9"
+   },
+   {
+    "op": "apri",
+    "v": 421,
+    "seed": 42,
+    "r": [
+     {
+      "hk": "lupo",
+      "lv": 4,
+      "nw": false
+     },
+     {
+      "hk": "clone",
+      "lv": 3,
+      "nw": false
+     }
+    ],
+    "nome": "Pacchetto eroi",
+    "tip": "eroi nuovi o livelli in più",
+    "s": {
+     "hc": {
+      "clone": 3,
+      "lupo": 4,
+      "giraffa": 4,
+      "ghiaccio": 5,
+      "tele": 1,
+      "polpo": 5,
+      "vento": 1,
+      "tempo": 2,
+      "mietitore": 2
+     },
+     "coins": 0,
+     "eqMsg": "",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "giraffa",
+      null,
+      null,
+      "clone",
+      null,
+      "lupo"
+     ],
+     "sel": [
+      28,
+      18,
+      25,
+      23,
+      26,
+      27,
+      24
+     ]
+    },
+    "sub": "3 in campo su 3 · 9 trovati su 9"
+   },
+   {
+    "op": "apri",
+    "v": 421,
+    "seed": 43,
+    "r": [
+     {
+      "hk": "mietitore",
+      "lv": 3,
+      "nw": false
+     },
+     {
+      "hk": "tempo",
+      "lv": 3,
+      "nw": false
+     }
+    ],
+    "nome": "Pacchetto eroi",
+    "tip": "eroi nuovi o livelli in più",
+    "s": {
+     "hc": {
+      "clone": 3,
+      "lupo": 4,
+      "giraffa": 4,
+      "ghiaccio": 5,
+      "tele": 1,
+      "polpo": 5,
+      "vento": 1,
+      "tempo": 3,
+      "mietitore": 3
+     },
+     "coins": 0,
+     "eqMsg": "",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "giraffa",
+      null,
+      null,
+      "clone",
+      null,
+      "lupo"
+     ],
+     "sel": [
+      28,
+      18,
+      25,
+      23,
+      26,
+      27,
+      24
+     ]
+    },
+    "sub": "3 in campo su 3 · 9 trovati su 9"
+   },
+   {
+    "op": "apri",
+    "v": 436,
+    "seed": 44,
+    "r": [
+     {
+      "hk": "clone",
+      "lv": 4,
+      "nw": false
+     },
+     {
+      "hk": "clone",
+      "lv": 5,
+      "nw": false
+     },
+     {
+      "hk": "polpo",
+      "lv": 5,
+      "max": true
+     }
+    ],
+    "nome": "Super pacchetto eroi",
+    "tip": "almeno un eroe che non hai ancora",
+    "s": {
+     "hc": {
+      "clone": 5,
+      "lupo": 4,
+      "giraffa": 4,
+      "ghiaccio": 5,
+      "tele": 1,
+      "polpo": 5,
+      "vento": 1,
+      "tempo": 3,
+      "mietitore": 3
+     },
+     "coins": 40,
+     "eqMsg": "Eroi già al livello massimo: +40 gettoni.",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "giraffa",
+      null,
+      null,
+      "clone",
+      null,
+      "lupo"
+     ],
+     "sel": [
+      28,
+      18,
+      25,
+      23,
+      26,
+      27,
+      24
+     ]
+    },
+    "sub": "3 in campo su 3 · 9 trovati su 9"
+   },
+   {
+    "op": "fix",
+    "s": {
+     "hc": {
+      "clone": 5,
+      "lupo": 4,
+      "giraffa": 4,
+      "ghiaccio": 5,
+      "tele": 1,
+      "polpo": 5,
+      "vento": 1,
+      "tempo": 3,
+      "mietitore": 3
+     },
+     "coins": 40,
+     "eqMsg": "Eroi già al livello massimo: +40 gettoni.",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "giraffa",
+      null,
+      null,
+      "clone",
+      null,
+      null
+     ],
+     "sel": [
+      18,
+      25,
+      23,
+      26,
+      27,
+      24,
+      0
+     ]
+    },
+    "sub": "2 in campo su 3 · 9 trovati su 9"
+   },
+   {
+    "op": "auto",
+    "s": {
+     "hc": {
+      "clone": 5,
+      "lupo": 4,
+      "giraffa": 4,
+      "ghiaccio": 5,
+      "tele": 1,
+      "polpo": 5,
+      "vento": 1,
+      "tempo": 3,
+      "mietitore": 3
+     },
+     "coins": 40,
+     "eqMsg": "Eroi già al livello massimo: +40 gettoni.",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "ghiaccio",
+      null,
+      null,
+      null,
+      null,
+      "polpo",
+      null,
+      null,
+      "clone",
+      null,
+      null
+     ],
+     "sel": [
+      18,
+      25,
+      23,
+      26,
+      27,
+      24,
+      0
+     ]
+    },
+    "sub": "3 in campo su 3 · 9 trovati su 9"
+   },
+   {
+    "op": "auto2",
+    "s": {
+     "hc": {
+      "lupo": 2,
+      "tele": 2,
+      "giraffa": 3,
+      "vento": 3,
+      "clone": 1
+     },
+     "coins": 40,
+     "eqMsg": "Eroi già al livello massimo: +40 gettoni.",
+     "hk": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "vento",
+      null,
+      null,
+      null,
+      null,
+      "lupo",
+      "giraffa",
+      null,
+      null,
+      null,
+      null
+     ],
+     "sel": [
+      18,
+      25,
+      23,
+      26,
+      27,
+      24,
+      0
+     ]
+    }
+   }
+  ],
+  "bot": [
+   {
+    "pts": 1000,
+    "seed": 51,
+    "seme": "uhbot|1000|1",
+    "ros": [
+     {
+      "full": "Marco D.",
+      "ovr": 63,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Stefano O.",
+      "ovr": 61,
+      "hero": "tempo",
+      "hlv": 1
+     },
+     {
+      "full": "Andrea D.",
+      "ovr": 65,
+      "hero": "vento",
+      "hlv": 1
+     },
+     {
+      "full": "Samuele O.",
+      "ovr": 62,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Carlo G.",
+      "ovr": 64,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Tommaso D.",
+      "ovr": 67,
+      "hero": "mietitore",
+      "hlv": 1
+     },
+     {
+      "full": "Pietro S.",
+      "ovr": 66,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Lorenzo E.",
+      "ovr": 52,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Elia B.",
+      "ovr": 55,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Paolo L.",
+      "ovr": 49,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Giovanni F.",
+      "ovr": 48,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Riccardo N.",
+      "ovr": 56,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Diego B.",
+      "ovr": 52,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Giacomo V.",
+      "ovr": 47,
+      "hero": null,
+      "hlv": 0
+     }
+    ]
+   },
+   {
+    "pts": 1400,
+    "seed": 52,
+    "seme": "uhbot|1400|2",
+    "ros": [
+     {
+      "full": "Alberto T.",
+      "ovr": 62,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Francesco Z.",
+      "ovr": 66,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Andrea A.",
+      "ovr": 64,
+      "hero": "tele",
+      "hlv": 3
+     },
+     {
+      "full": "Alessandro F.",
+      "ovr": 66,
+      "hero": "polpo",
+      "hlv": 3
+     },
+     {
+      "full": "Mattia L.",
+      "ovr": 65,
+      "hero": "ghiaccio",
+      "hlv": 3
+     },
+     {
+      "full": "Michele N.",
+      "ovr": 63,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Luca O.",
+      "ovr": 63,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Simone I.",
+      "ovr": 47,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Matteo S.",
+      "ovr": 48,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Federico Z.",
+      "ovr": 51,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Francesco E.",
+      "ovr": 56,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Gabriele F.",
+      "ovr": 56,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Carlo P.",
+      "ovr": 48,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Giacomo D.",
+      "ovr": 54,
+      "hero": null,
+      "hlv": 0
+     }
+    ]
+   },
+   {
+    "pts": 2200,
+    "seed": 53,
+    "seme": "uhbot|2200|3",
+    "ros": [
+     {
+      "full": "Giulio V.",
+      "ovr": 64,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Diego I.",
+      "ovr": 64,
+      "hero": "tele",
+      "hlv": 5
+     },
+     {
+      "full": "Mattia N.",
+      "ovr": 64,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Raffaele N.",
+      "ovr": 65,
+      "hero": "clone",
+      "hlv": 5
+     },
+     {
+      "full": "Jacopo R.",
+      "ovr": 64,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Matteo B.",
+      "ovr": 64,
+      "hero": "giraffa",
+      "hlv": 5
+     },
+     {
+      "full": "Enrico B.",
+      "ovr": 64,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Giovanni A.",
+      "ovr": 57,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Filippo T.",
+      "ovr": 54,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Giovanni B.",
+      "ovr": 48,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Francesco A.",
+      "ovr": 54,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Antonio H.",
+      "ovr": 57,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Riccardo O.",
+      "ovr": 48,
+      "hero": null,
+      "hlv": 0
+     },
+     {
+      "full": "Francesco B.",
+      "ovr": 54,
+      "hero": null,
+      "hlv": 0
+     }
+    ]
+   }
+  ],
+  "mile": [
+   [
+    1,
+    422
+   ],
+   [
+    2,
+    423
+   ],
+   [
+    3,
+    434
+   ],
+   [
+    4,
+    435
+   ],
+   [
+    5,
+    436
+   ]
+  ],
+  "nomi": [
+   [
+    0,
+    "Pacchetto eroi iniziale",
+    "tre eroi diversi"
+   ],
+   [
+    1,
+    "Pacchetto eroi",
+    "eroi nuovi o livelli in più"
+   ],
+   [
+    2,
+    "Pacchetto eroi bronzo",
+    "eroi nuovi o livelli in più"
+   ],
+   [
+    3,
+    "Pacchetto eroi argento",
+    "eroi nuovi o livelli in più"
+   ],
+   [
+    4,
+    "Pacchetto eroi oro",
+    "almeno un eroe che non hai ancora"
+   ],
+   [
+    5,
+    "Pacchetto eroi platino",
+    "almeno un eroe che non hai ancora"
+   ],
+   [
+    6,
+    "Super pacchetto eroi",
+    "almeno un eroe che non hai ancora"
+   ]
+  ],
+  "base": {
+   "sel": [
+    28,
+    18,
+    25,
+    23,
+    26,
+    27,
+    24
+   ],
+   "col": [
+    [
+     "Codato Gianluca",
+     38,
+     "H"
+    ],
+    [
+     "Bartolozzi Lorenzo",
+     38,
+     "H"
+    ],
+    [
+     "Scanzi Francesca",
+     38,
+     "C"
+    ],
+    [
+     "Casarico Giorgio",
+     40,
+     "C"
+    ],
+    [
+     "Chiarello Antonio Carmine",
+     41,
+     "H"
+    ],
+    [
+     "Druyts Hans",
+     41,
+     "C"
+    ],
+    [
+     "Comte-Offenbach Clara",
+     42,
+     "H"
+    ],
+    [
+     "Boldrini Filippo",
+     42,
+     "C"
+    ],
+    [
+     "Chinello Nicola",
+     43,
+     "H"
+    ],
+    [
+     "Barbier Tobias",
+     43,
+     "C"
+    ],
+    [
+     "Barbiero Luca",
+     45,
+     "C"
+    ],
+    [
+     "Krause Marko",
+     48,
+     "C"
+    ],
+    [
+     "Baert Pollie",
+     59,
+     "C"
+    ],
+    [
+     "Boscali Alessandro",
+     61,
+     "C"
+    ],
+    [
+     "De Pascalis Nicolò",
+     40,
+     "H"
+    ],
+    [
+     "Van Billoen Kris",
+     42,
+     "C"
+    ],
+    [
+     "De Seranno Tim",
+     45,
+     "C"
+    ],
+    [
+     "Beerden Pieterjan",
+     49,
+     "C"
+    ],
+    [
+     "Cloerec Arthur",
+     70,
+     "H"
+    ],
+    [
+     "Ferrari Stefano",
+     40,
+     "H"
+    ],
+    [
+     "Ben Grotheer",
+     43,
+     "C"
+    ],
+    [
+     "Cortese Tommaso",
+     51,
+     "C"
+    ],
+    [
+     "Berger Torsten",
+     59,
+     "H"
+    ],
+    [
+     "Dieterle Francis",
+     72,
+     "C"
+    ],
+    [
+     "Bontrup Stefan",
+     66,
+     "C"
+    ],
+    [
+     "Barbolini Marco",
+     67,
+     "H"
+    ],
+    [
+     "Barrett Graham",
+     67,
+     "C"
+    ],
+    [
+     "Claes Matt",
+     67,
+     "C"
+    ],
+    [
+     "Auger-Semmar Malik",
+     84,
+     "H"
+    ]
+   ]
+  },
+  "ha": {
+   "vento": "Cloerec Arthur|H",
+   "lupo": "Dieterle Francis|C",
+   "giraffa": "Bontrup Stefan|C"
+  },
+  "hcOk": [
+   {
+    "lupo": 3,
+    "giraffa": 4,
+    "polpo": 5
+   },
+   {},
+   {}
+  ]
+ }
+}

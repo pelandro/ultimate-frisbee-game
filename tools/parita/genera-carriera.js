@@ -1058,6 +1058,35 @@ const CASI={
     UT.col=[];
     return out;
   })()`),
+  ut_eroi:async pwa=>pwa.ev(`(()=>{
+    ${SORT_V8}
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out={passi:[],bot:[],mile:[],nomi:[]};
+    Object.assign(UT,{d:0,manual:false,col:[],sel:[],round:0,tid:0,packs:[],st:'play',res:'',opp:[],coins:0,stat:{w:0,t:0,up:0},claimed:{},pity:0,eq:eqInit(),rp:true,hm:true,ms:0,hc:{}});
+    for(const [v,seed] of [[0,11],[1,12],[54,13],[6,20]]){Math.random=mulberry32(seed);const cards=utMakePack(v);cards.forEach(p=>UT.col.push(p));}
+    utAuto();
+    const stato=()=>({hc:cp(UT.hc),coins:UT.coins,eqMsg:UT.eqMsg||'',hk:UT.col.map(c=>c.hk||null),sel:cp(UT.sel)});
+    out.base={sel:cp(UT.sel),col:UT.col.map(c=>[c.full,c.ovr,c.r])};
+    for(const [v,seed] of [[430,31],[421,32],[utHeroMile(1),33],[421,34],[utHeroMile(3),35],[421,36],[421,37],[utHeroMile(5),38],[421,39],[421,40],[421,41],[421,42],[421,43],[utHeroMile(5),44]]){
+      UT.eqMsg='';Math.random=mulberry32(seed);const r=utHeroOpen(v);
+      out.passi.push({op:'apri',v,seed,r:cp(r),nome:utHeroPackName(v),tip:utHeroPackTip(v),s:stato(),sub:utHeroSub()});
+    }
+    // fix e auto dopo aver cambiato i titolari
+    UT.sel=UT.sel.slice(1).concat([UT.col.findIndex((c,i)=>!UT.sel.includes(i))]);utHeroFix();out.passi.push({op:'fix',s:stato(),sub:utHeroSub()});
+    Math.random=mulberry32(77);utHeroAuto();out.passi.push({op:'auto',s:stato(),sub:utHeroSub()});
+    Math.random=mulberry32(78);UT.hc={lupo:2,tele:2,giraffa:3,vento:3,clone:1};utHeroAuto();out.passi.push({op:'auto2',s:stato()});
+    // salvataggio e ricarica: ha, firme e sanitizzazione
+    const ha={};for(const c of UT.col)if(c.hk)ha[c.hk]=utCardSig(c);out.ha=ha;
+    out.hcOk=[utHeroHc({lupo:3,tele:0,x:2,polpo:99,clone:-1,giraffa:'4'}),utHeroHc(null),utHeroHc([1,2])];
+    // il bot
+    for(const [pts,seed,seme] of [[1000,51,'uhbot|1000|1'],[1400,52,'uhbot|1400|2'],[2200,53,'uhbot|2200|3']]){
+      Math.random=mulberry32(seed);const lv0=clamp(1+Math.floor((pts-1000)/150),1,HERO_LV_MAX);
+      const ros=utOppRoster(clamp(utPower(),40,95),seme);heroAssign(ros.slice(0,7),heroRand());for(const o of ros)if(o.hero)o.hlv=lv0;
+      out.bot.push({pts,seed,seme,ros:cp(ros.map(o=>({full:o.full,ovr:o.ovr,hero:o.hero||null,hlv:o.hlv||0})))});
+    }
+    for(let i=1;i<=5;i++)out.mile.push([i,utHeroMile(i)]);
+    out.nomi=[0,1,2,3,4,5,6].map(q=>[q,utHeroPackName(q+430),utHeroPackTip(q+430)]);
+    return out;
+  })()`),
   avvio:async pwa=>pwa.ev(`(()=>{
     buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out=[];

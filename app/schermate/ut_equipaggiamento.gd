@@ -1,0 +1,151 @@
+class_name SchermataUtEquipaggiamento
+extends GuscioSchermata
+## L'equipaggiamento di Ultimate Team (PWA: schermata «utEquip», renderEquip): il manichino con gli accessori, i sei posti (tocchi un posto e scegli quale rarita' indossare, o lo togli) e i colori della divisa, che la
+## tua squadra veste nelle partite di Ultimate Team. Provvisoria (tappa M6).
+
+const COLORI_NOMI: Dictionary = {"#2f7bff": "blu", "#e8383d": "rosso", "#ff8a1f": "arancione", "#2fbf5a": "verde", "#9be22d": "verde lime", "#ffd23f": "giallo", "#8a4dff": "viola", "#f2f5fa": "bianco", "#8d97ab": "grigio", "#101827": "nero"}
+
+var _sel: String = "boot"
+var _msg: String = ""
+
+
+func _ready() -> void:
+	if not UtApp.caricata():
+		get_tree().change_scene_to_file.call_deferred("res://app/schermate/ut_modalita.tscn")
+		return
+	costruisci("Equipaggiamento", "res://app/schermate/ut_computer.tscn")
+	_mostra()
+
+
+func _mostra() -> void:
+	svuota()
+	var ut: Dictionary = UtApp.ut
+	var e: Dictionary = ut["eq"]
+	var b: Dictionary = EquipaggiamentoUt.eq_bonus(e)
+	var parti: Array = []
+	for k in Overall.SHOW:
+		if b.has(k):
+			parti.append("%s +%d" % [Overall.LBL[k], int(b[k])])
+	var info: Label = TemaPixel.etichetta("Bonus a tutta la squadra: %s · Gettoni: %d" % [" · ".join(parti) if not parti.is_empty() else "nessun accessorio: li trovi nei pacchetti equipaggiamento", int(ut["coins"])], 15, TemaPixel.MUTE)
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	corpo.add_child(info)
+	var scorri: ScrollContainer = ScrollContainer.new()
+	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	corpo.add_child(scorri)
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	riga.add_theme_constant_override("separation", 12)
+	scorri.add_child(riga)
+	var man: ManichinoUt = ManichinoUt.new()
+	man.kit = e["kit"]
+	man.on = e["on"]
+	man.custom_minimum_size = Vector2(140, 240)
+	riga.add_child(man)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 6)
+	riga.add_child(col)
+	# i sei posti
+	var posti: GridContainer = GridContainer.new()
+	posti.columns = 2
+	posti.add_theme_constant_override("h_separation", 4)
+	posti.add_theme_constant_override("v_separation", 4)
+	for it in EquipaggiamentoUt.EQ_ITEMS:
+		var k: String = it["k"]
+		var r: Variant = e["on"].get(k)
+		var testo: String = "%s\n%s" % [it["n"], ("+%d %s" % [int(EquipaggiamentoUt.EQ_PLUS[int(r)]), Overall.LBL[it["st"]]]) if r != null else ("%s · vuoto" % Overall.LBL[it["st"]])]
+		var bt: Button = TemaPixel.pulsante(testo, "acceso" if k == _sel else "sec")
+		bt.add_theme_font_size_override("font_size", 14)
+		bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if r != null:
+			bt.add_theme_color_override("font_color", Color(CartaUt.COLORI_RARITA[EquipaggiamentoUt.EQ_RAR[int(r)][1]]) if k != _sel else TemaPixel.ACCENT_INK)
+		bt.pressed.connect(func() -> void:
+			_sel = k
+			_msg = ""
+			_mostra())
+		posti.add_child(bt)
+	col.add_child(posti)
+	# la rarita' da indossare per il posto scelto
+	var it_s: Dictionary = EquipaggiamentoUt.eq_item(_sel)
+	col.add_child(TemaPixel.etichetta("%s · %s" % [it_s["n"], Overall.LBL[it_s["st"]]], 18, TemaPixel.ACCENT))
+	var rs: HBoxContainer = HBoxContainer.new()
+	rs.add_theme_constant_override("separation", 4)
+	var cur: Variant = e["on"].get(_sel)
+	for r in 3:
+		var ha: bool = EquipaggiamentoUt.eq_has(e, _sel, r)
+		var rar: Array = EquipaggiamentoUt.EQ_RAR[r]
+		var w: bool = cur != null and int(cur) == r
+		var br: Button = TemaPixel.pulsante("%s\n+%d · %s" % [rar[0], int(EquipaggiamentoUt.EQ_PLUS[r]), "indossato" if w else ("equipaggia" if ha else "da trovare")], "acceso" if w else "sec")
+		br.add_theme_font_size_override("font_size", 14)
+		br.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		br.disabled = not ha
+		br.pressed.connect(func() -> void:
+			e["on"][_sel] = r
+			_msg = "%s %s: +%d %s a tutta la squadra." % [it_s["n"], str(rar[0]).to_lower(), int(EquipaggiamentoUt.EQ_PLUS[r]), Overall.LBL[it_s["st"]]]
+			UtApp.salva()
+			_mostra())
+		rs.add_child(br)
+	col.add_child(rs)
+	if cur != null:
+		var off: Button = TemaPixel.pulsante("Togli", "sec")
+		off.pressed.connect(func() -> void:
+			e["on"].erase(_sel)
+			_msg = "Hai tolto: %s." % it_s["n"]
+			UtApp.salva()
+			_mostra())
+		col.add_child(off)
+	# la divisa
+	col.add_child(TemaPixel.etichetta("Divisa", 18, TemaPixel.ACCENT))
+	col.add_child(_riga_colori(e, "s", "Maglia"))
+	if str(e["kit"]["m"]) != "uni":
+		col.add_child(_riga_colori(e, "b", "Secondo colore della maglia"))
+	var pat: HFlowContainer = HFlowContainer.new()
+	pat.add_theme_constant_override("h_separation", 4)
+	for m in EquipaggiamentoUt.EQ_KIT_PAT:
+		var bm: Button = TemaPixel.pulsante(str(m[1]), "acceso" if e["kit"]["m"] == m[0] else "sec")
+		bm.add_theme_font_size_override("font_size", 14)
+		bm.pressed.connect(func() -> void:
+			e["kit"]["m"] = m[0]
+			_msg = ""
+			UtApp.salva()
+			_mostra())
+		pat.add_child(bm)
+	col.add_child(TemaPixel.etichetta("Motivo della maglia", 14, TemaPixel.MUTE))
+	col.add_child(pat)
+	col.add_child(_riga_colori(e, "p", "Pantaloncini"))
+	col.add_child(_riga_colori(e, "c", "Calzettoni"))
+	if EquipaggiamentoUt.EQ_KIT_HOT.has(e["kit"]["s"]):
+		var h: Label = TemaPixel.etichetta("Con la maglia rossa o arancione l’avversaria gioca in bianco.", 14, TemaPixel.MUTE)
+		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(h)
+	if _msg != "":
+		var m2: Label = TemaPixel.etichetta(_msg, 15, TemaPixel.GOOD)
+		m2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(m2)
+
+
+func _riga_colori(e: Dictionary, z: String, nome: String) -> Control:
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_child(TemaPixel.etichetta(nome, 14, TemaPixel.MUTE))
+	var r: HFlowContainer = HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 4)
+	r.add_theme_constant_override("v_separation", 4)
+	for c in EquipaggiamentoUt.EQ_KIT_COL:
+		var b: Button = Button.new()
+		b.custom_minimum_size = Vector2(34, 34)
+		b.tooltip_text = str(COLORI_NOMI.get(c, ""))
+		var sb: StyleBoxFlat = StyleBoxFlat.new()
+		sb.bg_color = Color(c)
+		sb.set_border_width_all(4 if e["kit"][z] == c else 2)
+		sb.border_color = TemaPixel.ACCENT if e["kit"][z] == c else Color.BLACK
+		for s in ["normal", "hover", "pressed", "focus"]:
+			b.add_theme_stylebox_override(s, sb)
+		b.pressed.connect(func() -> void:
+			e["kit"][z] = c
+			_msg = ""
+			UtApp.salva()
+			_mostra())
+		r.add_child(b)
+	v.add_child(r)
+	return v

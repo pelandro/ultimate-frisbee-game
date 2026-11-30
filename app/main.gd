@@ -93,7 +93,7 @@ func _costruisci() -> void:
 	riga.add_child(dx)
 	_voce(dx, "Carriera", "Scegli lo slot e la squadra", true, func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_slot.tscn"))
 	_voce(dx, "Partita veloce", "Scegli le squadre e vai in campo", true, func() -> void: get_tree().change_scene_to_file("res://app/schermate/partita_veloce.tscn"))
-	_voce(dx, "Ultimate Team", "Apri pacchetti e vinci il torneo", false, Callable())
+	_voce(dx, "Ultimate Team", "Apri pacchetti e vinci il torneo", true, func() -> void: get_tree().change_scene_to_file("res://app/schermate/ut_modalita.tscn"))
 	_voce(dx, "Torneo", "Crea il tuo torneo", true, func() -> void: get_tree().change_scene_to_file("res://app/schermate/torneo.tscn"))
 	var basso: HBoxContainer = HBoxContainer.new()
 	basso.add_theme_constant_override("separation", 8)

@@ -14,6 +14,7 @@ const UT_DIFF: Array = [
 	{"name": "Facile", "txt": "L’IA avversaria gioca come sempre."},
 	{"name": "Medio", "txt": "L’IA avversaria sceglie e reagisce un po’ meglio."},
 	{"name": "Difficile", "txt": "L’IA avversaria sceglie e reagisce molto meglio."},
+	{"name": "Estrema", "txt": "Ancora più attenta del Difficile, e la traiettoria del lancio si vede solo all’inizio (un breve tratto tratteggiato)."},
 ]
 const UT_SAVE_V: int = 2
 
@@ -156,6 +157,8 @@ static func open_pack(ut: Dictionary, rng: Rng) -> Array:
 	ut["pkQ"] = v
 	if CarteUt.ut_pk_role(v) == EquipaggiamentoUt.EQ_PK:
 		ut["cur"] = EquipaggiamentoUt.ut_eq_open(ut, v, rng)   # accessori
+	elif CarteUt.ut_pk_role(v) == EroiUt.HERO_PK:
+		ut["cur"] = EroiUt.ut_hero_open(ut, v, rng)   # carte eroe dei Superpoteri
 	else:
 		ut["cur"] = make_pack(ut, v, rng)
 		for p in ut["cur"]:
