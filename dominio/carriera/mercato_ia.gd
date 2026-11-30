@@ -84,11 +84,21 @@ static func aim_weak(ro: Array) -> float:
 	return v[13]
 
 
+## PWA: aimTopTier(). I club della serie piu' alta del tuo campionato: in Italia la Serie A, negli USA tutta la lega (nelle leghe europee il primo livello: tappa M9).
+static func aim_top_tier(sv: StatoCarriera) -> Array:
+	if Mondo.is_us(sv):
+		return ClubUsa.clubs(str(sv.d["lk"]))
+	var mem: Variant = sv.d.get("mem")
+	if mem is Dictionary and mem.get("A") != null:
+		return mem["A"]
+	return []   # senza `mem` la PWA ripiega sull'elenco statico della Serie A: nelle carriere in gioco `mem` c'e' sempre
+
+
 ## PWA: aimChase(names,pw). Chi ti insegue quest'estate: le piu' forti della serie piu' alta, se le stacchi di oltre chGap. Ritorna {set, lead}.
 static func aim_chase(sv: StatoCarriera, names: Array, pw: Dictionary) -> Dictionary:
 	if sv.team == "" or sv.squad.is_empty():
 		return {"set": [], "lead": 0.0}
-	var tt: Array = sv.d.get("mem", {}).get("A", [])
+	var tt: Array = aim_top_tier(sv)
 	var c: Array = names.filter(func(n: String) -> bool: return tt.has(n))
 	c = Js.ordina_stabile(c, func(a: String, b: String) -> float: return pw[b] - pw[a])
 	var lead: float = Forza.squad_power(sv) - pw[c[0]] if not c.is_empty() else 0.0

@@ -1,6 +1,6 @@
 class_name Presentazioni
 extends RefCounted
-## Le partite che contano. PWA: gaTxt, matchStakes (30-carriera/19-presentazioni.js). Solo campionato italiano e playoff: l'EUCF (euStakes) e gli altri campionati arrivano con la tappa M9;
+## Le partite che contano. PWA: gaTxt, matchStakes (30-carriera/19-presentazioni.js). Campionato italiano, playoff e campionato USA (usStakes): l'EUCF (euStakes) e gli altri campionati arrivano con la tappa M9;
 ## fino ad allora una partita di coppa europea e' trattata come «normale» (nella PWA l'interesse della partita riceve comunque il bonus quando c'e' una presentazione).
 
 
@@ -9,13 +9,62 @@ static func ga_txt(g: int, a: int) -> String:
 	return "%d %s, %d assist" % [g, "meta" if g == 1 else "mete", a]
 
 
+## PWA: usStakes(m) (15-usa-schermate.js). La posta in gioco di una partita del campionato USA: Play-in, Nationals, interregionali, derby e ultima giornata.
+static func _us_stakes(sv: StatoCarriera, m: Dictionary) -> Dictionary:
+	var U: Dictionary = sv.d["us"]
+	var po: Variant = sv.d.get("po")
+	var lines: Array = []
+	var tag: String = ""
+	var title: String = ""
+	if po is Dictionary and po.get("on") and po.get("kind") == "pin":
+		tag = "Play-in"
+		title = "Gara secca"
+		lines.append("Chi vince va ai Nationals, chi perde chiude la stagione.")
+	elif po is Dictionary and po.get("on"):
+		var rd: int = int(U["nat"]["rd"])
+		tag = "Nationals"
+		if rd < 3:
+			title = "Girone %s · partita %d di 3" % [StagioneUsa.US_POOL[Torneo16.pool_of(U["nat"], sv.team)], rd + 1]
+			lines.append("Ultima partita del girone: le prime vanno ai quarti, le seconde e le terze ai prequarti, le quarte sono fuori." if rd == 2 else "Ogni vittoria conta per la classifica del girone: a parità decidono gli scontri diretti e la differenza mete.")
+		else:
+			title = ["Prequarti", "Quarti di finale", "Semifinale", "Finale"][rd - 3]
+			lines.append("Chi vince è campione degli Stati Uniti: trofeo e reputazione." if rd == 6 else "Eliminazione diretta: chi perde è fuori.")
+	elif StagioneUsa.cross_pending(sv):
+		tag = "Interregionale"
+		title = "Contro %s (%s)" % [m["name"], StagioneUsa.conf_name(str(StagioneUsa.conf_of(m["name"])))]
+		lines.append("Conta solo per il ranking nazionale: i risultati contro club di altre Conference decidono quanti posti ai Nationals ha ogni regione.")
+	else:
+		var names: Array = sv.d["mem"][sv.sr]
+		var ord: Array = Calendario.ranking(sv.d["tab"], names)
+		var rk: int = ord.find(sv.team) + 1
+		var last: bool = sv.round == (sv.d["sched"] as Array).size() - 1
+		if m["name"] == sv.d.get("riv"):
+			tag = "Rivalità"
+			title = "Derby"
+			var rr: Dictionary = sv.d.get("rivRec") if sv.d.get("rivRec") is Dictionary else {"w": 0, "l": 0}
+			var tot: String = ""
+			if rr["w"] + rr["l"] != 0:
+				tot = " Finora %d %s e %d %s." % [rr["w"], "vinto" if rr["w"] == 1 else "vinti", rr["l"], "perso" if rr["l"] == 1 else "persi"]
+			lines.append("Contro %s vale di più: incasso, morale e reputazione.%s" % [m["name"], tot])
+		if last:
+			tag = tag if tag != "" else "Ultima giornata"
+			title = title if title != "" else ("Ai Nationals senza Play-in" if rk == 1 else ("Play-in in palio" if rk <= 3 else "Ultima chiamata"))
+			lines.append("Siete primi: una vittoria blinda la qualificazione diretta ai Nationals." if rk == 1 else ("Siete in zona Play-in: una vittoria può valere il 1º posto, la sconfitta il 3º." if rk <= 3 else "Siete fuori dai Play-in: serve vincere e sperare."))
+	return {"tag": tag, "title": title, "lines": lines}
+
+
 ## PWA: matchStakes(m). Ritorna null (partita normale) oppure {tag, title, lines}. m: {name, roster}.
 static func match_stakes(sv: StatoCarriera, m: Dictionary) -> Variant:
 	var lines: Array = []
 	var tag: String = ""
 	var title: String = ""
 	var po: Variant = sv.d.get("po")
-	if po is Dictionary and po.get("on") and sv.event == "camp":
+	if Mondo.is_us(sv) and sv.event == "camp":
+		var u: Dictionary = _us_stakes(sv, m)   # campionato USA
+		tag = u["tag"]
+		title = u["title"]
+		lines.append_array(u["lines"])
+	elif po is Dictionary and po.get("on") and sv.event == "camp":
 		tag = Playoff.PO_NAME[po["kind"]]
 		title = Playoff.PO_RD[po["round"]]
 		if po["round"] == 2:

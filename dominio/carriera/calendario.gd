@@ -47,8 +47,10 @@ static func add_res(tab: Dictionary, a: String, b: String, sa: int, sb: int) -> 
 		A["l"] += 1
 
 
-## PWA: ranking(tab,names), ramo senza scontri diretti: punti, differenza reti, punti fatti. L'ordinamento e' stabile come in JavaScript (a parita' resta l'ordine di `nomi`).
+## PWA: ranking(tab,names): con gli scontri diretti (`h`) passa a TabelleUsa; qui il ramo senza: punti, differenza reti, punti fatti. L'ordinamento e' stabile come in JavaScript (a parita' resta l'ordine di `nomi`).
 static func ranking(tab: Dictionary, nomi: Array) -> Array:
+	if not nomi.is_empty() and tab.has(nomi[0]) and tab[nomi[0]].has("h"):
+		return TabelleUsa.ranking(tab, nomi)   # tabelle USA (con gli scontri diretti, h)
 	return Js.ordina_stabile(nomi, func(a: String, b: String) -> float:
 		var d: float = float(tab[b]["pts"] - tab[a]["pts"])
 		if d != 0.0:

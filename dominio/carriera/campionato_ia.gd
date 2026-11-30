@@ -190,7 +190,7 @@ static func evolve_league(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 			var livello: float = lvl - 9.0 + R.call() * 5.0
 			var eta: int = 16 + int(floorf(R.call() * 4.0))
 			var dp: Dictionary = Potenziali.pot_draw("mkt", lvl + 2.0 + 0.5 * hl, R, (acad * pk - 1.0) * 4.0)
-			ro3.append(GiocatoriGenerati.gen_player(livello, eta, "%s|yo|%s|%d|%d" % [Js.stringa(sv.d.get("seed")), n, sv.season, j], Potenziali.pot_b(dp["p"])))
+			ro3.append(GiocatoriGenerati.gen_player(livello, eta, "%s|yo|%s|%d|%d" % [Js.stringa(sv.d.get("seed")), n, sv.season, j], Potenziali.pot_b(dp["p"]), str(sv.d.get("lk", ""))))
 			j += 1
 		while ro3.size() > 20:
 			var w: Dictionary = Js.ordina_stabile(ro3, func(a2: Dictionary, b2: Dictionary) -> float: return Overall.ovr_x(a2) - Overall.ovr_x(b2))[0]

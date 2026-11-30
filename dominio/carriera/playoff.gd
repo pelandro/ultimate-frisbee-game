@@ -55,5 +55,7 @@ static func resolve(sv: StatoCarriera, ctx: ContestoCarriera, sr: String, order:
 
 ## PWA: poLabel(). L'etichetta della partita di playoff in corso.
 static func label(sv: StatoCarriera) -> String:
+	if Mondo.is_us(sv):
+		return StagioneUsa.label(sv)   # Play-in e Nationals
 	var po: Dictionary = sv.d["po"]
 	return "%s · %s" % [PO_NAME[po["kind"]], PO_RD[po["round"]]]
