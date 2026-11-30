@@ -1,5 +1,5 @@
 {
- "DATI_V": 7,
+ "DATI_V": 8,
  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
  "tabelle": {
   "generazione": {
@@ -142,6 +142,14 @@
   "stelle": {
    "voci": {
     "stars": 123
+   }
+  },
+  "ritratti": {
+   "voci": {
+    "cols": 0,
+    "names": 841,
+    "club": 37,
+    "shirt": 8
    }
   },
   "grafica": {

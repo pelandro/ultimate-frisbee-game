@@ -1,7 +1,7 @@
 class_name Allenatore
 extends RefCounted
 ## Il tuo allenatore: nome, cognome e volto scelti a inizio carriera. PWA: COACH_FACES, COACH_N, COACH_S, coachClean, coachRandom, coachNorm, coachName, coachTitle, coachFace, coachInit
-## (30-carriera/24-allenatore.js). Il subentro a una squadra in crisi (reliefOffer, reliefStart) arriva con la stagione e gli sponsor.
+## (30-carriera/24-allenatore.js), compreso il subentro a una squadra in crisi (reliefOffer, reliefStart).
 
 const FACCE: Array = [[1, 2, 0], [0, 3, 1], [2, 9, 2], [3, 0, 3], [4, 1, 4], [5, 13, 0], [6, 13, 1], [1, 6, 3], [0, 7, 4], [2, 12, 2], [3, 4, 1], [5, 10, 3]]   # [pelle, capelli, taglio]
 const COACH_N: int = 14   # lunghezze massime di nome e cognome
@@ -83,3 +83,61 @@ static func init(sv: StatoCarriera) -> void:
 		sv.d["coach"] = norm(null, func() -> float: return r.prossimo())
 	if not sv.d.get("start"):
 		sv.d["start"] = "cuore"
+
+
+## PWA: reliefOffer(sr,not). Una delle cinque squadre piu' deboli della serie (diversa da quella gia' proposta).
+static func relief_offer(sr: String, escludi: Variant, ctx: ContestoCarriera) -> String:
+	var team: Dictionary = Dati.italia()["team"]
+	var serie: Array = (Dati.italia()["serie"][sr] as Array).duplicate()
+	var c: Array = Js.ordina_stabile(serie, func(a: String, b: String) -> float: return float(team[a]["power"]) - float(team[b]["power"])).slice(0, 5).filter(func(n: String) -> bool: return n != escludi)
+	return c[int(floorf(ctx.rng.prossimo() * float(c.size())))]
+
+
+## PWA: reliefStart(). Gioca «a vuoto» tutte le giornate tranne l'ultima, finche' la squadra non e' davvero in zona crisi (le ultime tre); poi imposta l'obiettivo salvezza.
+static func relief_start(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
+	var names: Array = sv.d["mem"][sv.sr]
+	var n: int = names.size()
+	var sched: Array = sv.d["sched"]
+	var R: int = sched.size()
+	var ui: int = names.find(sv.team)
+	var rk: int = n
+	var largo: int = Forza.car_len(sv)
+	for t in 30:
+		sv.d["tab"] = Calendario.fresh_tab(names)
+		sv.d["res"] = []
+		var pl: float = minf(0.9, float(t) / 20.0)   # se la squadra non vuole proprio sprofondare, dai tentativi successivi perde qualche partita in piu'
+		for r in R - 1:
+			for ij in sched[r]:
+				var i: int = ij[0]
+				var j: int = ij[1]
+				var a: String = names[i]
+				var b: String = names[j]
+				var sc: Array = Campionato.sim_power(sv, ctx, a, b)
+				var sa: int = sc[0]
+				var sb: int = sc[1]
+				if (i == ui or j == ui) and ctx.rng.prossimo() < pl:
+					var lo: int = int(floorf(ctx.rng.prossimo() * float(largo - 3)))
+					sa = lo if i == ui else largo
+					sb = largo if i == ui else lo
+				Calendario.add_res(sv.d["tab"], a, b, sa, sb)
+				if i == ui:
+					sv.d["res"].append({"opp": b, "su": sa, "so": sb})
+				elif j == ui:
+					sv.d["res"].append({"opp": a, "su": sb, "so": sa})
+		rk = Calendario.ranking(sv.d["tab"], names).find(sv.team) + 1
+		if rk > n - 3:
+			break   # penultima, terzultima o ultima: abbastanza in crisi
+	sv.round = R - 1
+	sv.d["w0"] = sv.d["tab"][sv.team]["w"]
+	sv.d["sgp"] = R - 1   # le giornate prima del tuo arrivo la squadra le ha giocate (e si e' allenata)
+	Campionato.league_advance(sv, ctx)   # le altre serie arrivano alla stessa altezza della stagione
+	sv.mor = 45.0
+	sv.d["chem"] = 40
+	sv.d["obj"] = {"rel": 1, "tgt": n - Campionato.PROMO, "txt": "Salvezza (non tra le ultime %d)" % Campionato.PROMO, "exp": rk, "reward": int(Js.arrotonda(float(36 + Campionato.PROMO * 4) * float(Economia.SR_K[sv.sr])))}
+	sv.d["sp"] = null
+	Sponsor.sp_offer(sv, ctx)   # anche qui gli sponsor offrono tre contratti sull'obiettivo salvezza
+	var pts: int = int(sv.d["tab"][sv.team]["pts"])
+	var sicura: String = Calendario.ranking(sv.d["tab"], names)[n - Campionato.PROMO - 1]
+	var gap: int = int(sv.d["tab"][sicura]["pts"]) - pts
+	Notizie.news(sv, "%s ha nominato %s nuovo allenatore: %dª su %d a una giornata dalla fine%s." % [sv.team, nome(sv), rk, n, (", %d %s dalla salvezza" % [gap, "punti" if gap > 1 else "punto"]) if gap > 0 else ", appena sopra la zona retrocessione"])
+	Notizie.alert_add(sv, "club", "%s ha nominato %s nuovo allenatore. Siete %dª su %d a una giornata dalla fine: serve la salvezza." % [sv.team, nome(sv), rk, n])

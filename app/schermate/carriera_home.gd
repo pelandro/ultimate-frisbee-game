@@ -14,7 +14,18 @@ func _ready() -> void:
 func _mostra() -> void:
 	svuota()
 	var sv: StatoCarriera = CarrieraApp.sv
-	corpo.add_child(TemaPixel.etichetta("%s · stagione %d · crediti %d" % [Campionato.SERIES_NAME.get(sv.sr, ""), sv.season, sv.cash], 18, TemaPixel.MUTE))
+	var testata: HBoxContainer = HBoxContainer.new()
+	var riga_info: Label = TemaPixel.etichetta("%s · stagione %d · crediti %d" % [Campionato.SERIES_NAME.get(sv.sr, ""), sv.season, sv.cash], 18, TemaPixel.MUTE)
+	riga_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	testata.add_child(riga_info)
+	if sv.d.get("coach") is Dictionary:   # PWA: il volto dell'allenatore in alto a destra: si tocca per cambiare nome o volto (hCoach)
+		var coach: Button = TemaPixel.pulsante(Allenatore.titolo(sv), "sec")
+		coach.add_theme_font_size_override("font_size", 15)
+		coach.pressed.connect(func() -> void:
+			SchermataCarrieraAllenatore.apri_modifica(sv)
+			get_tree().change_scene_to_file("res://app/schermate/carriera_allenatore.tscn"))
+		testata.add_child(coach)
+	corpo.add_child(testata)
 	if CarrieraApp.messaggio != "":
 		var m: Label = TemaPixel.etichetta(CarrieraApp.messaggio, 17, TemaPixel.ACCENT)
 		m.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

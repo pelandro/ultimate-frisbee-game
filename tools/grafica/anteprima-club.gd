@@ -30,6 +30,11 @@ func _initialize() -> void:
 		ArchivioCarriera.elimina(s)
 	CarrieraApp.chiudi()
 	CarrieraApp.slot = 1
+	SchermataCarrieraAllenatore.apri_nuova("BFD La Fotta Offence", false)
+	var coach_sc: Node = _scena("res://app/schermate/carriera_allenatore.tscn")
+	await _foto("0_allenatore", dove)
+	coach_sc.queue_free()
+	SchermataCarrieraAllenatore.bozza = {}
 	CarrieraApp.nuova("BFD La Fotta Offence", 3)
 	var sv: StatoCarriera = CarrieraApp.sv
 	Sponsor.sp_choose(sv, 1)   # lo sponsor si sceglie a inizio stagione: senza, la schermata lo chiederebbe sopra a tutto

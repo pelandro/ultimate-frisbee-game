@@ -20,9 +20,10 @@ const TABELLE={
   ovr:`({dati:OVR_2026,out:OVR_OUT,force:OVR_FORCE,add:OVR_ADD,dual_us:[...OVR_DUAL_US],cap_est:OVR_CAP_EST,shift:OVR_SHIFT,pow:OVR_POW,part:OVR_PART,other:[...OVR_OTHER],adj:OVR_ADJ,eta_int:ROSTER_AGE_INT_2026,eta_est:ROSTER_AGE_EST_2026,nfd:(()=>{const m={};for(const [a,b] of [[0xA0,0x250],[0x1E00,0x1F00],[0xFB00,0xFB07]])for(let c=a;c<b;c++){const ch=String.fromCharCode(c),n=ch.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');if(n!==ch)m[ch]=n;}return m;})()})`,   // revisione Overall 2026 delle rose (30-carriera/00-*.js): serve alle rose dei club USA ed europei
   europa:`({clubs:EU_CLUBS,slots:EU_SLOTS,cc:EU_CC,prize:EU_PRIZE})`,   // EUCF (36-europa/)
   stelle:`({stars:STARS})`,   // giocatori internazionali veri del mercato (30-carriera/06-mercato-internazionali.js)
+  ritratti:`({cols:AVR_COLS,names:AVR_NAMES.split('~'),club:AVR_CLUB,shirt:AVR_SHIRT})`,   // i ritratti dei giocatori veri: l'indice per nome, la maglia di ogni squadra (30-carriera/10b-avatar-dati.js, 10c-avatar-retro.js); il foglio e' assets/immagini/ritratti.png
   grafica:`({club_font:CLUB_FONT,venues:VENUES,syn:SYN,kits:KITS,kit_away:KIT_AWAY,dig35:DIG35,schemi_att:ATTS,schemi_def:DEFS,nomi_att:ATT_NAME,nomi_def:DEF_NAME})`   // tabelle del disegno della partita (20-ui/): lettere a blocchi, prati, divise, cifre
 };
-const DATI_V=7;
+const DATI_V=8;
 (async()=>{
   const verifica=process.argv.includes('--verifica');
   const ver=versionePwa(),pwa=await apri();let diversi=0;const manifesto={DATI_V,pwa_src:ver,tabelle:{}};
@@ -35,6 +36,11 @@ const DATI_V=7;
     manifesto.tabelle[nome]={voci:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,Array.isArray(v)?v.length:Object.keys(v).length]))};
     scrivi(path.join(dir,nome+'.json'),JSON.stringify({origine:{pwa_src:ver,generato_da:'tools/dati/esporta-dati-pwa.js'},dati:codifica(d)})+'\n');
   }
+  // il foglio dei ritratti (841 sprite 32x32) come PNG vero: il PWA lo tiene in un data URI
+  const foglio=await pwa.ev('AVR_SHEET'),png=Buffer.from(String(foglio).replace(/^data:image\/png;base64,/,''),'base64'),fpng=path.join(ROOT,'assets','immagini','ritratti.png');
+  {const vecchio=fs.existsSync(fpng)?fs.readFileSync(fpng):null,uguale=vecchio&&vecchio.equals(png),rel=path.relative(ROOT,fpng);
+    if(verifica){if(!uguale){diversi++;console.log('DIVERSO: '+rel);}else console.log('ok: '+rel);}
+    else{fs.mkdirSync(path.dirname(fpng),{recursive:true});if(!uguale)fs.writeFileSync(fpng,png);console.log(`${uguale?'invariato':'scritto'}: ${rel}`);}}
   scrivi(path.join(dir,'manifest.json'),JSON.stringify(manifesto,null,1)+'\n');
   await pwa.chiudi();
   if(pwa.errori.length){console.log('ERRORI della pagina:',pwa.errori.slice(0,3));process.exit(1);}

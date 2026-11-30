@@ -59,7 +59,33 @@ func test_giro_della_carriera() -> void:
 	_premi(squadra, "Campionato italiano")
 	await albero.process_frame
 	ok("la Serie A ha i suoi club con la forza", _pulsanti(squadra).any(func(t: String) -> bool: return t.begins_with("BFD La Fotta Offence · forza ")))
+	ok("per l'Italia c'e' anche la partenza da subentrato", _pulsanti(squadra).has("Subentrato") and _pulsanti(squadra).has("Squadra del cuore"))
+	_premi(squadra, "Subentrato")
+	await albero.process_frame
+	ok("il subentro propone una squadra debole con «Accetta» e «Un’altra squadra»", _pulsanti(squadra).has("Accetta") and _pulsanti(squadra).has("Un’altra squadra"), "; ".join(_pulsanti(squadra)))
+	_premi(squadra, "Squadra del cuore")
+	await albero.process_frame
+	_premi(squadra, "BFD La Fotta Offence")
+	await albero.process_frame
+	_premi(squadra, "Inizia")
+	await albero.process_frame
+	await albero.process_frame
+	ok("scelta la squadra si passa all'allenatore con la bozza della carriera", not SchermataCarrieraAllenatore.bozza.is_empty() and SchermataCarrieraAllenatore.bozza["team"] == "BFD La Fotta Offence" and not SchermataCarrieraAllenatore.bozza["relief"], str(SchermataCarrieraAllenatore.bozza))
 	squadra.queue_free()
+	var allenatore: Control = _scena("res://app/schermate/carriera_allenatore.tscn")
+	await albero.process_frame
+	ok("la schermata dell'allenatore ha nome, cognome, dodici volti, le quattro difficolta' e «Inizia la carriera»", allenatore.find_children("*", "LineEdit", true, false).size() == 2 and allenatore.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.tooltip_text.begins_with("Volto ")).size() == 12 and ["Facile", "Medio", "Difficile", "Estrema"].all(func(n: String) -> bool: return _pulsanti(allenatore).has(n)) and _pulsanti(allenatore).has("Inizia la carriera"), "; ".join(_pulsanti(allenatore)))
+	(allenatore.find_children("*", "LineEdit", true, false)[0] as LineEdit).text_changed.emit("Gino")
+	(allenatore.find_children("*", "LineEdit", true, false)[1] as LineEdit).text_changed.emit("Pilota")
+	_premi(allenatore, "Difficile")
+	await albero.process_frame
+	ok("scegliere la difficolta' ne mostra la spiegazione", _testi(allenatore).any(func(x: String) -> bool: return x.begins_with("Allenamenti una volta ogni 3 partite")), "; ".join(_testi(allenatore)))
+	CarrieraApp.slot = 2
+	_premi(allenatore, "Inizia la carriera")
+	await albero.process_frame
+	ok("la carriera nasce con l'allenatore e la difficolta' scelti, nello slot 2", CarrieraApp.attiva() and Allenatore.nome(CarrieraApp.sv) == "Gino Pilota" and CarrieraApp.sv.d["diff"] == "hard" and ArchivioCarriera.esiste(2), Allenatore.nome(CarrieraApp.sv))
+	allenatore.queue_free()
+	await albero.process_frame
 	# inizio e schermata principale
 	CarrieraApp.nuova("BFD La Fotta Offence", 2)
 	ok("la carriera e' attiva e salvata nello slot 2", CarrieraApp.attiva() and ArchivioCarriera.esiste(2) and not ArchivioCarriera.esiste(1))

@@ -79,7 +79,7 @@
         "tests/riferimenti/carriera_ut_carte.json",
         "tests/riferimenti/carriera_ut_torneo.json",
         "tests/riferimenti/carriera_ut_equip.json",
-        "tests/riferimenti/carriera_ut_eroi.json", "tests/riferimenti/carriera_ut_online.json",
+        "tests/riferimenti/carriera_ut_eroi.json", "tests/riferimenti/carriera_ut_online.json", "tests/riferimenti/carriera_ritratti.json",
         "tests/riferimenti/carriera_stagione_lega_eucf.json",
         "tests/riferimenti/carriera_stagione_lega_dach.json",
         "tests/riferimenti/carriera_stagione_lega_women.json",

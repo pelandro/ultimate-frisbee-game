@@ -6,10 +6,10 @@ extends RefCounted
 const PW_MY: float = 0.6   # unica taratura sulla potenza della tua squadra in partita (punti fissi G1-G6 della PWA)
 const LINE_REF: float = 3.0
 const CAR_DIFF: Dictionary = {
-	"easy": {"name": "Facile", "n": 1, "ai": 0},
-	"med": {"name": "Medio", "n": 2, "ai": 1},
-	"hard": {"name": "Difficile", "n": 3, "ai": 2},
-	"xtr": {"name": "Estrema", "n": 3, "ai": 3},
+	"easy": {"name": "Facile", "n": 1, "ai": 0, "txt": "Allenamenti a ogni partita. Avversarie che scelgono in modo semplice."},
+	"med": {"name": "Medio", "n": 2, "ai": 1, "txt": "Allenamenti una volta ogni 2 partite. Avversarie che leggono i mismatch e si adattano un po’ al tuo gioco, con +2 a tutte le statistiche."},
+	"hard": {"name": "Difficile", "n": 3, "ai": 2, "txt": "Allenamenti una volta ogni 3 partite. Avversarie che decidono, si posizionano e reagiscono meglio, con +4 a tutte le statistiche."},
+	"xtr": {"name": "Estrema", "n": 3, "ai": 3, "txt": "Avversarie ancora più attente, con +6 a tutte le statistiche; la traiettoria del lancio si vede solo all’inizio."},
 }
 const CAR_DIFF_ORDINE: Array[String] = ["easy", "med", "hard", "xtr"]
 

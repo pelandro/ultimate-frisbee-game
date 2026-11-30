@@ -11,6 +11,10 @@ var _lega: String = ""   # id del campionato scelto
 var _gruppo: String = ""   # serie, Conference o livello mostrato
 
 
+var _modo: String = "cuore"
+var _relief: String = ""
+
+
 func _ready() -> void:
 	costruisci("Scegli la squadra", "res://app/schermate/carriera_slot.tscn")
 	_mostra()
@@ -130,6 +134,18 @@ func _mostra_club() -> void:
 	_indietro(func() -> void:
 		_lega = ""
 		_mostra())
+	if _lega == "IT":   # PWA: «Squadra del cuore» o «Subentrato» (una squadra in crisi ti chiama a una giornata dalla fine)
+		var modi: HBoxContainer = HBoxContainer.new()
+		modi.add_theme_constant_override("separation", 6)
+		for m in [["cuore", "Squadra del cuore"], ["sub", "Subentrato"]]:
+			var bm: Button = TemaPixel.pulsante(m[1], "acceso" if _modo == m[0] else "sec")
+			bm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			bm.pressed.connect(func() -> void:
+				_modo = m[0]
+				_relief = ""
+				_mostra())
+			modi.add_child(bm)
+		corpo.add_child(modi)
 	var gruppi: Array = _gruppi(_lega)
 	var tab: HBoxContainer = HBoxContainer.new()
 	tab.add_theme_constant_override("separation", 6)
@@ -156,6 +172,9 @@ func _mostra_club() -> void:
 	for g in gruppi:
 		if g[0] == _gruppo:
 			nome_gruppo = str(g[1])
+	if _lega == "IT" and _modo == "sub":
+		_mostra_subentro(lista)
+		return
 	for c in _club(_lega, _gruppo):
 		var n: String = c[0]
 		var b2: Button = TemaPixel.pulsante("%s · forza %d" % [n, c[1]], "sec")
@@ -164,6 +183,30 @@ func _mostra_club() -> void:
 		lista.add_child(b2)
 
 
-func _inizia(nome: String) -> void:
-	CarrieraApp.nuova(nome, CarrieraApp.slot)
-	get_tree().change_scene_to_file("res://app/schermate/carriera_home.tscn")
+## PWA: la scheda «Subentrato»: una delle cinque squadre piu' deboli della serie; hai una sola partita per salvarla.
+func _mostra_subentro(lista: VBoxContainer) -> void:
+	var nota: Label = TemaPixel.etichetta("Scegli la serie: una squadra in crisi ti chiama a una giornata dalla fine. Hai una sola partita per salvarla; poi comincia l’estate.", 15, TemaPixel.MUTE)
+	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lista.add_child(nota)
+	var serie: Dictionary = Dati.italia()["team"]
+	if _relief == "" or not serie.has(_relief) or serie[_relief]["series"] != _gruppo:
+		_relief = Allenatore.relief_offer(_gruppo, null, ContestoCarriera.new(randi() & 0x7FFFFFFF))
+	var n: String = _relief
+	lista.add_child(TemaPixel.etichetta(n, 24, TemaPixel.ACCENT))
+	lista.add_child(TemaPixel.etichetta("%s · forza %d" % [Campionato.SERIES_NAME[_gruppo], int(Js.arrotonda(Torneo.forza(n)))], 17, TemaPixel.INK))
+	var d: Label = TemaPixel.etichetta("La squadra è in piena crisi e lotta per non retrocedere. Il presidente cerca un nuovo allenatore: hai una sola partita per salvarla, poi comincia l’estate.", 16, TemaPixel.MUTE)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lista.add_child(d)
+	var acc: Button = TemaPixel.pulsante("Accetta", "go")
+	acc.pressed.connect(func() -> void: _inizia(n, true))
+	lista.add_child(acc)
+	var alt: Button = TemaPixel.pulsante("Un’altra squadra", "sec")
+	alt.pressed.connect(func() -> void:
+		_relief = Allenatore.relief_offer(_gruppo, n, ContestoCarriera.new(randi() & 0x7FFFFFFF))
+		_mostra())
+	lista.add_child(alt)
+
+
+func _inizia(nome: String, subentro: bool = false) -> void:
+	SchermataCarrieraAllenatore.apri_nuova(nome, subentro)   # prima l'allenatore e la difficolta': la carriera nasce con «Inizia la carriera»
+	get_tree().change_scene_to_file("res://app/schermate/carriera_allenatore.tscn")

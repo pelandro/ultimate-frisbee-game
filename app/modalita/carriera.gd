@@ -29,10 +29,12 @@ static func attiva() -> bool:
 
 
 ## PWA: startCareer(name, opt). Inizia una carriera nuova nello slot e la salva.
-static func nuova(nome: String, slot_n: int, coach: Variant = null) -> void:
+## `diff`: la difficolta' (si sceglie con l'allenatore e non cambia piu'); `relief`: partenza da subentrato (solo Italia).
+static func nuova(nome: String, slot_n: int, coach: Variant = null, diff: String = "easy", relief: bool = false) -> void:
 	ctx = _nuovo_contesto()
 	slot = slot_n
-	sv = AvvioCarriera.inizia(nome, ctx, {"coach": coach, "slot": slot_n})
+	sv = AvvioCarriera.inizia(nome, ctx, {"coach": coach, "slot": slot_n, "relief": relief})
+	sv.d["diff"] = diff if Forza.CAR_DIFF.has(diff) else "easy"   # scelta con l'allenatore, non cambia piu'
 	messaggio = ""
 	salva()
 

@@ -50,6 +50,11 @@ static func europa() -> Dictionary:
 	return tabella("europa")
 
 
+## I ritratti dei giocatori veri: {cols, names (nome|cognome senza accenti, nell'ordine degli sprite), club (indice della maglia di ogni squadra), shirt (maglia e spalline)}. Il foglio e' assets/immagini/ritratti.png.
+static func ritratti() -> Dictionary:
+	return tabella("ritratti")
+
+
 ## I giocatori internazionali veri del mercato (STARS): [cognome, nome, eta' nel 2026, ruolo, Overall, squadra, tratto, 1 se l'eta' e' verificata].
 static func stelle() -> Array:
 	return tabella("stelle")["stars"]

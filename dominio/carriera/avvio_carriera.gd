@@ -58,7 +58,10 @@ static func avvia(nome: String, ctx: ContestoCarriera, opt: Dictionary = {}) -> 
 	GiroStagione.begin_season(sv, ctx)
 	sv.d.merge(opt.get("carry", {}), true)   # se arrivi da un altro campionato: allenatore, storico e traguardi restano tuoi
 	career_init(sv, ctx)
-	Notizie.news(sv, "Inizia la carriera con %s in %s. In panchina: %s." % [nome, Campionato.SERIES_NAME[sv.sr], Allenatore.nome(sv)])
+	if opt.get("relief"):
+		Allenatore.relief_start(sv, ctx)
+	else:
+		Notizie.news(sv, "Inizia la carriera con %s in %s. In panchina: %s." % [nome, Campionato.SERIES_NAME[sv.sr], Allenatore.nome(sv)])
 	return sv
 
 

@@ -1058,6 +1058,28 @@ const CASI={
     UT.col=[];
     return out;
   })()`),
+  ritratti:async pwa=>pwa.ev(`(()=>{
+    const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out={casi:[],veri:[],chiavi:[]};
+    let seed=12345;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+    const nomi=['Marco Rossi','Élodie Dupont','Anna','Jörg Müller','Zoë Øster','Mario Bianchi','Jan Kowalski','Ana María Pérez','Lucia Ferri','Tom'],clubs=['','Cotarica Runners','One Tribe Wise','Mooncatchers','New York PoNY','Club Che Non Esiste'];
+    for(let i=0;i<150;i++){
+      const lk={hair:HAIR_COLORS[Math.floor(rnd()*HAIR_COLORS.length)],skin:SKIN_TONES[Math.floor(rnd()*SKIN_TONES.length)],style:Math.floor(rnd()*5),beard:rnd()<0.4?1:0,hs:1,bw:1,hd:1};
+      if(rnd()<0.15)lk.band=['#d15e55','#e8c35a','#3a8fd6'][Math.floor(rnd()*3)];
+      const nm=nomi[i%nomi.length]+(i>=nomi.length?' '+i:''),p={full:nm,label:i%3?nm:nm.split(' ')[0],name:nm,look:lk,f:rnd()<0.35,gen:true,club:clubs[Math.floor(rnd()*clubs.length)]};
+      if(i%7===0)delete p.club;
+      if(i%11===0)delete p.look;
+      const L=avLook(p),G=avGrid(L),pal=[],idx=new Map();
+      const rows=G.map(r=>r.map(c=>{if(!idx.has(c)){idx.set(c,pal.length);pal.push(c);}return idx.get(c).toString(36);}).join(''));
+      out.casi.push({p:cp(p),look:cp(L),pal,rows});
+    }
+    // giocatori veri: l'indice dello sprite per nome (anche in altro ordine e con accenti)
+    const nv=AVR_NAMES.split('~');
+    for(const i of [0,1,2,7,50,100,300,500,700,840]){const [n,c]=nv[i].split('|');
+      for(const q of [{full:n+' '+c},{full:c+' '+n},{label:(n+' '+c).toUpperCase()},{name:n+'  '+c},{full:n+' '+c,gen:true},{full:n+' '+c,f:true}])out.veri.push({q:cp(q),idx:avFind(q)});}
+    for(const s of ['Élodie  Dupont','Müller, Jörg','ß ß','  ','Zoë-Øster','Ça va?',null,undefined,12])out.chiavi.push([String(s),avKey(s)]);
+    out.club=clubs.map(c=>[c,cp(avShirt(c))]);
+    return out;
+  })()`),
   ut_online:async pwa=>pwa.ev(`(()=>{
     ${SORT_V8}
     const cp=x=>JSON.parse(JSON.stringify(x===undefined?null:x)),out={};
@@ -1139,6 +1161,17 @@ const CASI={
     for(let i=1;i<=5;i++)out.mile.push([i,utHeroMile(i)]);
     out.nomi=[0,1,2,3,4,5,6].map(q=>[q,utHeroPackName(q+430),utHeroPackTip(q+430)]);
     return out;
+  })()`),
+  subentro:async pwa=>pwa.ev(`(()=>{
+    buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
+    const out=[];
+    for(const [sr,seme] of [['A',21],['B',22],['C',23],['A',24],['C',25],['B',26]]){
+      Math.random=mulberry32(seme);const nome=reliefOffer(sr),o2=reliefOffer(sr,nome);
+      Math.random=mulberry32(seme+100);startCareer(nome,{relief:true,coach:{n:'Prova',s:'Test'},deferSave:true});
+      const dump=JSON.parse(JSON.stringify(Object.assign({},SV,{squad:squadData()})));delete dump.players;delete dump.savedAt;
+      out.push({sr,seme,nome,o2,dump});
+    }
+    return {casi:out};
   })()`),
   avvio:async pwa=>pwa.ev(`(()=>{
     buildMarket=()=>{};euField=()=>[];starsRetire=()=>{};persist=()=>true;crossLgOffer=()=>{};crossLgTick=()=>{};ricGive=()=>{};mkAbroad=()=>null;
