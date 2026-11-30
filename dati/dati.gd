@@ -30,6 +30,26 @@ static func italia() -> Dictionary:
 	return tabella("italia")
 
 
+## Campionato USA e USA Women: club (US_RAW, UW_CLUBS), conference, rose (UW_ROSTERS, US_CORE, US_ROSTER_ADD), eta', premi e storia dell'UFA, reputazione, giocatori delle stelle.
+static func usa() -> Dictionary:
+	return tabella("usa")
+
+
+## Leghe europee (Belgio, Francia, Germania, Regno Unito, Italia Women e le Women di ognuna): formati (LN_DEF), club (LN_CL), giocatori (LN_PL e integrazioni), rose aggiunte.
+static func leghe() -> Dictionary:
+	return tabella("leghe")
+
+
+## EUCF: i club di fuori campionato, i posti per paese, i premi.
+static func europa() -> Dictionary:
+	return tabella("europa")
+
+
+## I giocatori internazionali veri del mercato (STARS): [cognome, nome, eta' nel 2026, ruolo, Overall, squadra, tratto, 1 se l'eta' e' verificata].
+static func stelle() -> Array:
+	return tabella("stelle")["stars"]
+
+
 static func decodifica(x: Variant) -> Variant:
 	if x is String and (x as String).begins_with("f:"):
 		return da_bit(x.substr(2))

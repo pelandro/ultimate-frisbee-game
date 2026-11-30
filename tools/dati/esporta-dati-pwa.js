@@ -15,9 +15,13 @@ const TABELLE={
   stemmi:`({art:CLUB_ART,mark:CLUB_MARK,abbr:CLUB_ABBR,mono:CLUB_MONO,norm:(()=>{const m={};for(const [a,b] of [[0xA0,0x250],[0x1E00,0x1F00],[0xFB00,0xFB07]])for(let c=a;c<b;c++){const ch=String.fromCharCode(c),n=ch.normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'');if(n!==ch)m[ch]=n;}return m;})()})`,   // stemmi e sigle dei club (20-ui/02a-stemmi-dati.js): griglie a corse orizzontali, nessuna immagine
   sponsor:`({icone:SP_ICON,marchi:SP_BRAND,locali:SP_LOCAL,nomi:SP_NAMES})`,   // marchi degli sponsor e dei cartelloni (20-ui/18-cartelloni.js, 30-carriera/26-economia-partita.js)
   sprite:`({crew_p:CREW_P,cam_f:SP_CAM_F,cam_b:SP_CAM_B,photo:SP_PHOTO,man_f:SP_MAN_F,man_b:SP_MAN_B,coach_b:SP_COACH_B,cooler:SP_COOLER,bag:SP_BAG,snowman:SP_SNOWMAN,umb:SP_UMB,dolly:SP_DOLLY,pack:SP_PACK,duffel:SP_DUFFEL,bottle:SP_BOTTLE,discs:SP_DISCS,hoodie:SP_HOODIE,cooler2:SP_COOLER2,end_c:END_C})`,   // sprite a righe di caratteri del bordocampo e dei fondi campo (20-ui/24-bordocampo-persone.js, 24b-fondi-campo.js)
+  usa:`({conf:US_CONF,raw:US_RAW,ck:US_CK,w_clubs:UW_CLUBS,w_rosters:UW_ROSTERS,age:US_AGE,age_hi:US_AGE_HI,ufa_award:US_UFA_AWARD,ff:US_FF,pow_fix:US_POW_FIX,ufa_roster:[...US_UFA_ROSTER],ufa_hist:US_UFA_HIST,core:US_CORE,star_club:US_STAR_CLUB,fn:US_FN,ln:US_LN,out:[...US_OUT],w_fn:UW_FN,w_surnames:UW_SURNAMES,rep:US_REP,cap:US_CAP,roster_add:US_ROSTER_ADD,roster_age:US_ROSTER_AGE,stage:US_STAGE,natround:US_NATROUND,prize:US_PRIZE})`,   // campionato USA e USA Women (35-usa/)
+  leghe:`({def:LN_DEF,old:LN_OLD,cl:LN_CL,pl:LN_PL,pl_plus:LN_PL_PLUS,eucs_open:LN_EUCS_OPEN_LEVEL,pow_fix:LN_POW_FIX,bonus_fix:LN_BONUS_FIX,women_first:LN_WOMEN_FIRST_NAMES,age_hi:LN_AGE_HI,geo_x:LN_GEO_X,star_club:LN_STAR_CLUB,dual:LN_DUAL,out:[...LN_OUT],pool:LN_POOL,boost:LN_BOOST,be_add:LN_BE_ADD,be_age:LN_BE_AGE,de_add:LN_DE_ADD,de_age:LN_DE_AGE})`,   // leghe europee (37-leghe/)
+  europa:`({clubs:EU_CLUBS,slots:EU_SLOTS,cc:EU_CC,prize:EU_PRIZE})`,   // EUCF (36-europa/)
+  stelle:`({stars:STARS})`,   // giocatori internazionali veri del mercato (30-carriera/06-mercato-internazionali.js)
   grafica:`({club_font:CLUB_FONT,venues:VENUES,syn:SYN,kits:KITS,kit_away:KIT_AWAY,dig35:DIG35,schemi_att:ATTS,schemi_def:DEFS,nomi_att:ATT_NAME,nomi_def:DEF_NAME})`   // tabelle del disegno della partita (20-ui/): lettere a blocchi, prati, divise, cifre
 };
-const DATI_V=6;
+const DATI_V=7;
 (async()=>{
   const verifica=process.argv.includes('--verifica');
   const ver=versionePwa(),pwa=await apri();let diversi=0;const manifesto={DATI_V,pwa_src:ver,tabelle:{}};

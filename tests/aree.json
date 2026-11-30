@@ -60,6 +60,11 @@
     },
     "campionati": {
       "percorsi": [
+        "dati/json/usa.json",
+        "dati/json/leghe.json",
+        "dati/json/europa.json",
+        "dati/json/stelle.json",
+        "tests/unita/test_dati_campionati.gd",
         "dominio/campionati/",
         "tests/parita/test_rose_club.gd",
         "tests/riferimenti/rose_"

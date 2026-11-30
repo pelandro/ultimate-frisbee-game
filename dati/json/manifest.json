@@ -1,5 +1,5 @@
 {
- "DATI_V": 6,
+ "DATI_V": 7,
  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
  "tabelle": {
   "generazione": {
@@ -57,6 +57,73 @@
     "hoodie": 4,
     "cooler2": 8,
     "end_c": 6
+   }
+  },
+  "usa": {
+   "voci": {
+    "conf": 8,
+    "raw": 48,
+    "ck": 8,
+    "w_clubs": 48,
+    "w_rosters": 48,
+    "age": 188,
+    "age_hi": 47,
+    "ufa_award": 29,
+    "ff": 16,
+    "pow_fix": 3,
+    "ufa_roster": 769,
+    "ufa_hist": 147,
+    "core": 24,
+    "star_club": 63,
+    "fn": 52,
+    "ln": 86,
+    "out": 10,
+    "w_fn": 30,
+    "w_surnames": 4,
+    "rep": 24,
+    "cap": 6,
+    "roster_add": 31,
+    "roster_age": 97,
+    "stage": 8,
+    "natround": 7,
+    "prize": 8
+   }
+  },
+  "leghe": {
+   "voci": {
+    "def": 9,
+    "old": 4,
+    "cl": 9,
+    "pl": 9,
+    "pl_plus": 4,
+    "eucs_open": 11,
+    "pow_fix": 18,
+    "bonus_fix": 1,
+    "women_first": 4,
+    "age_hi": 232,
+    "geo_x": 36,
+    "star_club": 17,
+    "dual": 10,
+    "out": 1,
+    "pool": 9,
+    "boost": 1,
+    "be_add": 32,
+    "be_age": 51,
+    "de_add": 19,
+    "de_age": 85
+   }
+  },
+  "europa": {
+   "voci": {
+    "clubs": 6,
+    "slots": 5,
+    "cc": 10,
+    "prize": 5
+   }
+  },
+  "stelle": {
+   "voci": {
+    "stars": 123
    }
   },
   "grafica": {
