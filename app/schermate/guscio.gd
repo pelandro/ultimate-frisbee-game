@@ -15,8 +15,7 @@ func costruisci(titolo: String, indietro_a: String = "res://app/main.tscn", musi
 	add_child(sfondo)
 	var m: MarginContainer = MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for lato in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + lato, 12)
+	Layout.applica(m)   # i margini sicuri del telefono (notch, indicatore Home) arrivano da Layout
 	add_child(m)
 	var esterno: VBoxContainer = VBoxContainer.new()
 	esterno.add_theme_constant_override("separation", 6)

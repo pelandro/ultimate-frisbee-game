@@ -44,8 +44,7 @@ func _ready() -> void:
 	add_child(sfondo)
 	var radice: MarginContainer = MarginContainer.new()
 	radice.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for lato in ["left", "right", "top", "bottom"]:
-		radice.add_theme_constant_override("margin_" + lato, 12)
+	Layout.applica(radice)
 	add_child(radice)
 	var colonna: VBoxContainer = VBoxContainer.new()
 	colonna.add_theme_constant_override("separation", 6)
@@ -70,10 +69,14 @@ func _ready() -> void:
 	_lista_b = _colonna_squadre(squadre, "Avversaria · rossa", Color("#ff9a9a"))
 	_lista_a.item_selected.connect(func(i: int) -> void: _scegli_a(_lista_a.get_item_metadata(i)))
 	_lista_b.item_selected.connect(func(i: int) -> void: _scegli_b(_lista_b.get_item_metadata(i)))
+	var scorri_opz: ScrollContainer = ScrollContainer.new()   # sugli schermi bassi le scelte scorrono
+	scorri_opz.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scorri_opz.custom_minimum_size = Vector2(270, 0)
+	squadre.add_child(scorri_opz)
 	var opzioni: VBoxContainer = VBoxContainer.new()   # terza colonna: difficolta', durata, chi inizia e «Gioca»
-	opzioni.custom_minimum_size = Vector2(270, 0)
+	opzioni.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	opzioni.add_theme_constant_override("separation", 4)
-	squadre.add_child(opzioni)
+	scorri_opz.add_child(opzioni)
 	_riga_scelte(opzioni, "Difficoltà", "d", DIFFICOLTA, 2)
 	var durate: Array = []
 	for x in DURATE:

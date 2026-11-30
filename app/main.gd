@@ -24,14 +24,16 @@ class Insegna:
 		draw_string(f, pos + Vector2(4, 4), testo, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, Color.BLACK)
 		draw_string(f, pos, testo, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, colore)
 
-	func _draw() -> void:
-		draw_rect(Rect2(0, 0, size.x, size.y), Color("#2f4463cc"))
-		draw_rect(Rect2(0, 0, size.x, size.y), Color("#8fb3ee"), false, 3.0)
-		draw_rect(Rect2(-3, -3, size.x + 6, size.y + 6), TemaPixel.ACCENT, false, 3.0)
+	func _draw() -> void:   # si disegna sempre su una tavola di 330x250 e si scala: sugli schermi stretti l'insegna e' piu' piccola
+		var k0: float = minf(size.x / 330.0, size.y / 250.0)
+		draw_set_transform(Vector2((size.x - 330.0 * k0) / 2.0, 0.0), 0.0, Vector2(k0, k0))
+		draw_rect(Rect2(0, 0, 330, 250), Color("#2f4463cc"))
+		draw_rect(Rect2(0, 0, 330, 250), Color("#8fb3ee"), false, 3.0)
+		draw_rect(Rect2(-3, -3, 336, 256), TemaPixel.ACCENT, false, 3.0)
 		_ombra("PIXEL", Vector2(22, 70), 48, Color.WHITE)
 		_ombra("ULTIMATE", Vector2(22, 128), 32, TemaPixel.ACCENT)
 		var k: float = 0.5
-		var o: Vector2 = Vector2((size.x - 240.0 * k) / 2.0, 150)
+		var o: Vector2 = Vector2((330.0 - 240.0 * k) / 2.0, 150)
 		for r in DISCO:
 			draw_rect(Rect2(o.x + r[0] * k, o.y + r[1] * k, r[2] * k, r[3] * k), Color(str(r[4])))
 
@@ -109,7 +111,7 @@ func _costruisci() -> void:
 	var m: MarginContainer = MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for lato in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + lato, 22)
+		m.add_theme_constant_override("margin_" + lato, Layout.margine(lato) + 10)
 	add_child(m)
 	var riga: HBoxContainer = HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 28)
@@ -119,7 +121,10 @@ func _costruisci() -> void:
 	sx.alignment = BoxContainer.ALIGNMENT_CENTER
 	sx.add_theme_constant_override("separation", 8)
 	riga.add_child(sx)
-	sx.add_child(Insegna.new())
+	var insegna: Insegna = Insegna.new()
+	if get_viewport_rect().size.x < 900.0 + float(Layout.margine("left") + Layout.margine("right")):
+		insegna.custom_minimum_size = Vector2(220, 167)   # schermi stretti: l'insegna scala
+	sx.add_child(insegna)
 	_versione = TemaPixel.etichetta("Versione " + Build.descrizione(), 14, TemaPixel.MUTE)
 	sx.add_child(_versione)
 	sx.add_child(TemaPixel.etichetta("Il gioco è nato da un’idea di Turci e Spirit", 14, TemaPixel.MUTE))

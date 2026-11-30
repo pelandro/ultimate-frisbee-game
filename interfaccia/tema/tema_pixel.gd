@@ -86,6 +86,8 @@ static func stile_pulsante(b: Button, tipo: String) -> void:
 static func pulsante(testo: String, tipo: String = "hud") -> Button:
 	var b: Button = Button.new()
 	b.text = testo
+	if testo.length() > 30:
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # un testo lungo va a capo invece di allargare il pulsante oltre lo schermo
 	stile_pulsante(b, tipo)
 	return b
 
@@ -93,6 +95,8 @@ static func pulsante(testo: String, tipo: String = "hud") -> Button:
 static func etichetta(testo: String, dimensione: int = 24, colore: Color = INK, numeri: bool = false) -> Label:
 	var l: Label = Label.new()
 	l.text = testo
+	if testo.length() > 34:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # una riga lunga va a capo invece di allargare la schermata oltre lo schermo
 	l.add_theme_font_override("font", font(FONT_NUMERI if numeri else FONT_TESTO))
 	l.add_theme_font_size_override("font_size", dimensione)
 	l.add_theme_color_override("font_color", colore)

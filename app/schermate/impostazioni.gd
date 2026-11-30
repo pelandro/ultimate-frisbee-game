@@ -16,8 +16,7 @@ func _ready() -> void:
 	add_child(sfondo)
 	var m: MarginContainer = MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for lato in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + lato, 14)
+	Layout.applica(m)
 	add_child(m)
 	var col: VBoxContainer = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
@@ -31,6 +30,15 @@ func _ready() -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	testa.add_child(t)
 	col.add_child(testa)
+	var scorri: ScrollContainer = ScrollContainer.new()   # le impostazioni sono tante: sugli schermi bassi si scorrono
+	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scorri)
+	var interno: VBoxContainer = VBoxContainer.new()
+	interno.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	interno.add_theme_constant_override("separation", 8)
+	scorri.add_child(interno)
+	col = interno
 	if _imp == null:
 		col.add_child(TemaPixel.etichetta("Le impostazioni non sono disponibili in questa esecuzione.", 20, TemaPixel.BAD))
 		return
@@ -74,7 +82,9 @@ func _interruttore(dove: VBoxContainer, chiave: String, titolo: String, spiegazi
 	var v: VBoxContainer = VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(TemaPixel.etichetta(titolo, 22, TemaPixel.INK))
-	v.add_child(TemaPixel.etichetta(spiegazione, 15, TemaPixel.MUTE))
+	var spiega: Label = TemaPixel.etichetta(spiegazione, 15, TemaPixel.MUTE)
+	spiega.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(spiega)
 	r.add_child(v)
 	var b: Button = TemaPixel.pulsante("", "sec")
 	b.custom_minimum_size = Vector2(120, 0)

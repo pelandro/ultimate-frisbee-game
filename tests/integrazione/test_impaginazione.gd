@@ -1,0 +1,105 @@
+extends Collaudo
+## L'impaginazione di ogni schermata dell'app su cinque risoluzioni a schermo largo (telefono piccolo, telefono 16:9, telefono lungo, tablet 4:3, computer): ogni scena in `app/schermate/` e il titolo si disegnano in
+## una finestra di quella misura e la loro misura minima ci sta (niente contenuti tagliati fuori dallo schermo; le liste lunghe stanno in aree che scorrono). Con i margini sicuri di un telefono con notch
+## (`Layout`) lo spazio utile cala: la prova ripete le misure col notch. Le schermate nuove entrano da sole: il test cerca tutte le scene della cartella, quindi non c'e' un elenco da aggiornare.
+
+
+func area() -> String:
+	return "app"
+
+
+func livello() -> String:
+	return "pr"
+
+
+## Le scene da provare: tutte quelle di app/schermate e il titolo.
+func _scene() -> Array[String]:
+	var out: Array[String] = ["res://app/main.tscn"]
+	var d: DirAccess = DirAccess.open("res://app/schermate")
+	var nomi: Array[String] = []
+	for f in d.get_files():
+		if f.ends_with(".tscn"):
+			nomi.append(f)
+	nomi.sort()
+	for f in nomi:
+		out.append("res://app/schermate/" + f)
+	return out
+
+
+func _squadra_ut(hm: bool) -> Dictionary:
+	var ut: Dictionary = UltimateTeam.nuovo()
+	ut["rp"] = true
+	ut["hm"] = hm
+	var rng: Rng = Rng.new(31)
+	for pk in [0, 1, 54, 6]:
+		for c in UltimateTeam.make_pack(ut, int(pk), rng):
+			ut["col"].append(c)
+	UltimateTeam.auto(ut)
+	(ut["hc"] as Dictionary)["lupo"] = 2
+	return ut
+
+
+func test_impaginazione() -> void:
+	# lo stato che le schermate si aspettano: una carriera in corso con qualche partita giocata, Ultimate Team caricato (anche i Superpoteri), un profilo online finto
+	ArchivioCarriera.cartella = "user://prova_impaginazione/"
+	ArchivioUt.cartella = "user://prova_impaginazione_ut/"
+	for s in range(1, ArchivioCarriera.SLOT + 1):
+		ArchivioCarriera.elimina(s)
+	CarrieraApp.chiudi()
+	CarrieraApp.slot = 1
+	CarrieraApp.nuova("BFD La Fotta Offence", 1)
+	Sponsor.sp_choose(CarrieraApp.sv, 1)
+	for i in 3:
+		PartitaCarriera.simula(CarrieraApp.sv, CarrieraApp.ctx)
+	var db: DbFinto = DbFinto.new()
+	var s_on: UtOnline = UtOnline.new()
+	s_on.fb.trasporto = db
+	s_on.cartella = "user://prova_impaginazione_on/"
+	s_on.usa_profilo(true)
+	UtApp.online = s_on
+	UtApp.ut = _squadra_ut(true)
+	await s_on.scegli_nome("Prova", UtApp.ut)
+	SchermataCarrieraAllenatore.apri_nuova("BFD La Fotta Offence", false)
+	var male: Array[String] = []
+	var provate: int = 0
+	for notch in [false, true]:
+		Layout.forzati = {"left": 48, "top": 0, "right": 48, "bottom": 20} if notch else {}
+		for ris in Layout.RISOLUZIONI:
+			if notch and ris.x < 800:
+				continue
+			for percorso in _scene():
+				SchermataCarrieraAllenatore.apri_nuova("BFD La Fotta Offence", false)
+				var vp: SubViewport = SubViewport.new()
+				vp.size = ris
+				albero.root.add_child(vp)
+				var radice: Control = (load(percorso) as PackedScene).instantiate() as Control
+				vp.add_child(radice)
+				await albero.process_frame
+				await albero.process_frame
+				if not is_instance_valid(radice) or radice.get_child_count() == 0:
+					male.append("%s a %dx%d: la scena e' vuota o si e' chiusa da sola" % [percorso.get_file(), ris.x, ris.y])
+				else:
+					var minimo: Vector2 = radice.get_combined_minimum_size()
+					for c in radice.get_children():   # le schermate sono ancorate a tutto lo schermo: la misura che conta e' quella dei figli (il contenitore dei margini)
+						if c is Control:
+							minimo = minimo.max((c as Control).get_combined_minimum_size())
+					if OS.get_environment("DBG_LAYOUT") != "" and ris == Vector2i(667, 375) and not notch:
+						print("MIN ", percorso.get_file(), " ", minimo)
+					var utile: Vector2 = Vector2(float(ris.x - (96 if notch else 0)), float(ris.y - (20 if notch else 0)))
+					if minimo.x > utile.x or minimo.y > utile.y:
+						male.append("%s a %dx%d%s: serve almeno %dx%d" % [percorso.get_file(), ris.x, ris.y, " col notch" if notch else "", int(minimo.x), int(minimo.y)])
+				provate += 1
+				vp.queue_free()
+				await albero.process_frame
+	Layout.forzati = {}
+	ok("%d impaginazioni (scena x risoluzione x notch): ogni schermata ci sta" % provate, male.is_empty(), "; ".join(male.slice(0, 8)) + (" … (%d in tutto)" % male.size() if male.size() > 8 else ""))
+	CarrieraApp.chiudi()
+	for s in range(1, ArchivioCarriera.SLOT + 1):
+		ArchivioCarriera.elimina(s)
+	for f in ["ut_profilo", "ut_profilo_eroi", "ut_obiettivi"]:
+		Salvataggi.elimina("user://prova_impaginazione_on/" + f + ".json")
+	UtApp.online = UtOnline.new()
+	UtApp.chiudi()
+	SchermataCarrieraAllenatore.bozza = {}
+	ArchivioCarriera.cartella = ArchivioCarriera.CARTELLA
+	ArchivioUt.cartella = Salvataggi.CARTELLA
