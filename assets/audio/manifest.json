@@ -466,6 +466,26 @@
   "tifo_applauso_5": {
    "durata": 1.9605,
    "byte": 20724
+  },
+  "musica_festa": {
+   "durata": 32.33,
+   "ciclo": true,
+   "byte": 356974
+  },
+  "festa_pubblico": {
+   "durata": 32.33,
+   "ciclo": true,
+   "byte": 84869
+  },
+  "festa_pubblico_donne": {
+   "durata": 32.33,
+   "ciclo": true,
+   "byte": 84875
   }
+ },
+ "festa": {
+  "margine": 0.08,
+  "giro": 15.36,
+  "inizio_giro": 16.97
  }
 }

@@ -171,7 +171,7 @@ func _crea_interfaccia() -> void:
 		pannelli.apri_schemi(false))
 	hud.cambi_chiesti.connect(func() -> void: pannelli.apri_cambi(false))
 	hud.timeout_chiesto.connect(pannelli.apri_timeout)
-	pannelli.esci_dalla_partita.connect(_abbandona)
+	pannelli.esci_dalla_partita.connect(_dopo_la_partita)
 	pannelli.puo_sospendere = carriera
 	pannelli.sospendi_chiesto.connect(_sospendi)
 	pannelli.guida_chiesta.connect(_apri_guida)
@@ -536,6 +536,20 @@ func _fine_misura() -> void:
 
 
 # ---------------------------------------------------------------- uscita
+
+## PWA: bAgain: con un titolo appena conquistato, prima di tornare c'e' la festa.
+func _dopo_la_partita() -> void:
+	var fin: Variant = sim.g.finish
+	if carriera and _carriera_registrata and fin is Dictionary and fin.get("title") is Dictionary:
+		var coppa: SchermataCoppa = SchermataCoppa.new(FestaTitolo.prepara(CarrieraApp.sv, fin["title"]))
+		var strato: CanvasLayer = CanvasLayer.new()
+		strato.layer = 20
+		add_child(strato)
+		strato.add_child(coppa)
+		coppa.chiusa.connect(_abbandona)
+		return
+	_abbandona()
+
 
 ## Abbandonare una partita di carriera: niente da riprendere (PWA: quitMatch).
 func _abbandona() -> void:

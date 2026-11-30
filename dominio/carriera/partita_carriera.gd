@@ -221,11 +221,14 @@ static func record_match_stats(sv: StatoCarriera) -> void:
 static func career_title_after(sv: StatoCarriera, was_done: bool, was_eu_champion: bool) -> Variant:
 	var eu: Variant = sv.d.get("eu")
 	if sv.event == "eu" and not was_eu_champion and eu is Dictionary and eu.get("state") == "champ":
-		return {"text": "Campioni d\u2019Europa", "europe": true, "kind": "eu"}
+		return {"text": ("Campionesse" if Mondo.donne_ora(sv) else "Campioni") + " d\u2019Europa", "europe": true, "kind": "eu"}
 	var nx: Variant = sv.d.get("next")
 	if sv.event != "camp" or was_done or not bool(sv.d.get("done", false)) or not (nx is Dictionary and Js.vero(nx.get("tit"))):
 		return null
-	return {"text": "Campioni di %s" % Campionato.SERIES_NAME[sv.sr], "kind": "camp"}
+	var donne: bool = Mondo.donne_ora(sv)
+	if Mondo.is_us(sv):
+		return {"text": "Campionesse dei Nationals" if donne else "Campioni dei Nationals", "kind": "us"}
+	return {"text": ("Campionesse" if donne else "Campioni") + (" · " if Mondo.is_ln(sv) else " di ") + str(Campionato.SERIES_NAME[sv.sr]), "kind": "camp"}
 
 
 ## Nella PWA i giocatori della partita sono gli stessi oggetti della rosa della carriera: finita la partita, quello che e' cambiato (statistiche dopo la crescita, infortuni, contatori) si riporta alle schede.

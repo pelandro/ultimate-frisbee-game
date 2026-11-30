@@ -37,6 +37,8 @@ var _battute: int = -1
 var _pos_prima: float = 0.0
 var _giri: int = 0
 var _tween_musica: Tween
+var _festa_giri: int = 0
+var _festa_prima: float = 0.0
 
 
 func _ready() -> void:
@@ -276,6 +278,45 @@ func _aggiorna_giro() -> void:
 	_giro.stream = st
 	_giro.volume_db = 0.0
 	_giro.play(_musica.get_playback_position() if _musica.playing else 0.0)   # a tempo con la musica della partita
+
+
+## PWA: AUD.festa(). La canzoncina della festa del titolo, sempre dall'inizio: la musica sul suo bus, il boato e i «Ehi!» su quello del pubblico.
+## Il file ha l'attacco (rullo e colpo pieno) e poi il giro, che si ripete da `inizio_giro`.
+func festa(donne: bool) -> void:
+	_ferma_scena(0.0)
+	scena = "festa"
+	livello_tifo = 0
+	_festa_giri = 0
+	_festa_prima = 0.0
+	if presenza != 1.0:
+		presenza = 1.0
+		_livelli()
+	var giro: float = float(manifest.get("festa", {}).get("inizio_giro", 0.0))
+	for v in [[_musica, "musica_festa"], [_giro, "festa_pubblico_donne" if donne else "festa_pubblico"]]:
+		var st: AudioStream = _stream(v[1])
+		if st == null:
+			continue
+		(st as AudioStreamOggVorbis).loop = true
+		(st as AudioStreamOggVorbis).loop_offset = giro
+		var player: AudioStreamPlayer = v[0]
+		player.stream = st
+		player.volume_db = 0.0
+		player.play()
+
+
+## PWA: AUD.festaT(). Secondi dall'inizio della canzoncina, come li sente chi gioca; -1 senza musica (la festa segue allora il suo orologio).
+func festa_t() -> float:
+	if scena != "festa" or not musica_accesa or not _musica.playing:
+		return -1.0
+	var pos: float = _musica.get_playback_position()
+	if pos <= 0.0:
+		return -1.0
+	var dati: Dictionary = manifest.get("festa", {})
+	if pos < _festa_prima - 1.0:
+		_festa_giri += 1   # il giro e' ricominciato: il tempo della festa va avanti
+	_festa_prima = pos
+	var t: float = pos + _festa_giri * float(dati.get("giro", 0.0)) + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()
+	return maxf(0.0, t - float(dati.get("margine", 0.0)))
 
 
 ## PWA: AUD.setOn: musica accesa o spenta (la musica continua a scorrere in silenzio: il tifo resta a tempo).

@@ -54,3 +54,10 @@ La PWA mescola alcune liste (statistiche che calano dopo un infortunio serio, st
 ## Il blasone dei club non si salva (difetto della PWA, da correggere dopo)
 
 Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evoluzione-campionato.js) e' una proprieta' di `SV.hist`, che e' anche l'elenco delle stagioni giocate (un array). Le proprieta' con nome di un array non entrano nel JSON del salvataggio: dopo un ricaricamento il blasone riparte dal livello che il club ha in quel momento (`anc`), e quindi un club in declino «perde» il suo passato. In Godot il blasone sta in `sv.blasone` (un dizionario) e si salva: nella stessa sessione i risultati sono identici alla PWA (provato in `test_evoluzione_campionato.gd`); dopo un ricaricamento Godot ricorda il vero blasone. Decisione da prendere con il proprietario: tenere cosi' (e' l'intenzione del codice) oppure riprodurre il difetto.
+
+## Festa del titolo: differenze volute o ancora aperte
+
+- **Scritte sulla tela (da decidere con il proprietario)**: nella PWA la tela della festa sta nella pagina ed eredita i CSS del corpo (`font-size-adjust: 0.5`, `letter-spacing: .02em`): le scritte grandi del carattere a pixel escono più piccole (circa due terzi) e le altre un poco spaziate, e quindi cambiano anche le larghezze degli striscioni e quali nomi stanno sui cartelloni. La partita non ha questo effetto. In Godot le scritte hanno la grandezza normale, come in partita; il confronto pixel per pixel toglie quei due CSS (`tools/parita/genera-coppa.js`).
+- **Premi**: la divisa Oro Nero non è ancora portata (arriva con riconoscimenti e premi).
+- **Audio**: la canzoncina e il pubblico sono registrati dal codice originale (OGG), non sintetizzati al momento.
+- **«Riduci animazioni»**: nella PWA segue l'impostazione del sistema; in Godot la schermata sa fermarsi (`ridotta`) ma non c'è ancora un modo per accenderlo.

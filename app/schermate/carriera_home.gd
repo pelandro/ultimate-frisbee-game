@@ -272,8 +272,19 @@ func _simula(sv: StatoCarriera) -> void:
 	var ok: Button = TemaPixel.pulsante("Ok", "go")
 	ok.pressed.connect(func() -> void:
 		chiudi_finestra()
-		_mostra())
+		if r["title"] is Dictionary:   # PWA: simAfter = openCupScene(title, after)
+			festa(r["title"])
+		else:
+			_mostra())
 	col.add_child(ok)
+
+
+## La festa del titolo sopra la schermata principale; con «Continua» si torna qui.
+func festa(titolo: Dictionary) -> SchermataCoppa:
+	var coppa: SchermataCoppa = SchermataCoppa.new(FestaTitolo.prepara(CarrieraApp.sv, titolo))
+	coppa.chiusa.connect(_mostra)
+	add_child(coppa)
+	return coppa
 
 
 func _classifica(sv: StatoCarriera) -> Control:
