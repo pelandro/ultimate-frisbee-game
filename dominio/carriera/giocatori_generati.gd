@@ -56,7 +56,8 @@ static func boost_young(sv: StatoCarriera, ctx: ContestoCarriera, max_age: int, 
 static func aggiungi_a_rosa(sv: StatoCarriera, o: Dictionary) -> void:
 	for p in sv.squad:
 		RosaLinee.normalizza_scheda(p)
-	var nuovo: Dictionary = o.duplicate(true)
+	# setSquad fa di ogni voce di rosa (n, r...) una scheda completa (name, role, talento, aspetto...): vale anche per i ragazzi del vivaio e dei provini
+	var nuovo: Dictionary = o.duplicate(true) if o.has("role") else AvvioCarriera.da_voce_roster(o.duplicate(true))
 	nuovo["cond"] = 100
 	RosaLinee.normalizza_scheda(nuovo)
 	sv.d["squad"] = sv.squad + [nuovo]

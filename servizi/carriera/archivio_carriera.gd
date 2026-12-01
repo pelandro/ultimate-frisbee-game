@@ -47,7 +47,22 @@ static func carica(slot: int) -> Dictionary:
 	var contenuto: Variant = Js.interi(r["contenuto"])
 	if not (contenuto is Dictionary) or not _forma_valida(contenuto):
 		return {"ok": false, "stato": null, "avviso": "", "errore": "Il salvataggio non ha la forma di una carriera.", "futuro": false}
+	_completa_rosa(contenuto)
 	return {"ok": true, "stato": StatoCarriera.da_dizionario(contenuto), "avviso": r["avviso"], "errore": "", "futuro": false}
+
+
+## Le prime versioni di prova salvavano i ragazzi del vivaio e dei provini come semplici voci di rosa (senza ruolo, talento e aspetto): qui si completano,
+## tenendo quello che nel frattempo hanno gia' accumulato.
+static func _completa_rosa(d: Dictionary) -> void:
+	var rosa: Array = d["squad"]
+	for i in rosa.size():
+		var p: Variant = rosa[i]
+		if p is Dictionary and not p.has("role") and p.has("r"):
+			var intera: Dictionary = AvvioCarriera.da_voce_roster(p)
+			for k in p:
+				if k != "nk" and k != "ex" and k != "hi":
+					intera[k] = p[k]
+			rosa[i] = intera
 
 
 ## PWA: careerSaveShape(d). Controlli minimi sulla forma di una carriera salvata.

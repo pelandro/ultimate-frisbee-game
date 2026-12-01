@@ -21,7 +21,27 @@ static func da_voce_roster(o: Dictionary) -> Dictionary:
 	if o.get("star") == true:
 		p["star"] = true
 		p["nat"] = o.get("nat")
+	_porta_storia(o, p)
 	return p
+
+
+## setSquad, seconda parte: chi arriva da un'altra squadra tiene la sua storia (nella voce di rosa nk, ex e hi sono soprannome, anni di contratto in piu' e storico).
+## `ra`, l'eta' a cui pensa di smettere, e' calcolata una volta sola: ricalcolarla dopo la sposterebbe in avanti.
+static func _porta_storia(o: Dictionary, p: Dictionary) -> void:
+	for k in ["inj", "abs", "ret", "retHold", "injC", "injBig", "idle", "mood", "prom", "rw", "sad", "ti"]:
+		p[k] = int(o[k]) if o.get(k) != null else 0
+	for k in ["hang", "raise", "tk"]:
+		p[k] = float(o[k]) if o.get(k) != null else 0.0
+	p["tr"] = Js.vero(o.get("tr"))
+	p["pri"] = 1 if Js.vero(o.get("pri")) else 0
+	p["ext"] = int(o["ex"]) if o.get("ex") != null else 0
+	p["nick"] = str(o["nk"]) if Js.vero(o.get("nk")) else ""
+	p["lm"] = o["lm"] if Js.vero(o.get("lm")) else null
+	p["aw"] = (o["aw"] as Array).duplicate(true) if o.get("aw") is Array else []
+	p["hist"] = (o["hi"] as Array).duplicate(true) if o.get("hi") is Array else []
+	for k in ["ra", "spec", "goal"]:
+		if o.get(k) != null:
+			p[k] = o[k]
 
 
 ## PWA: startCareer(name,opt) (parte). Sceglie l'avvio secondo la lega del club: USA, lega europea o Italia.

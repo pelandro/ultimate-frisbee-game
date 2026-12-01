@@ -1,6 +1,6 @@
 extends Collaudo
 ## Parita' di carriere lunghe: tre stagioni intere (campionato, coppa europea, estate, mercato delle avversarie), partita per partita, in Italia, USA, Belgio, Germania e Regno Unito,
-## anche femminili, senza spendere, con la rosa ridotta a 16 e con strutture e staff al massimo; il caso si risemina prima di ogni passo. Sono le carriere dei punti fissi
+## anche femminili, senza spendere, con la rosa ridotta a 16 e con strutture e staff al massimo (anche dominando, col vantaggio in campo); il caso si risemina prima di ogni passo. Sono le carriere dei punti fissi
 ## dell'economia (legacy-pwa/tools/bilanci). Le soglie non si ripetono qui: valgono per il seme della prova della PWA e, con carriere identiche, Godot non puo' dare numeri diversi.
 ## Riferimento: tests/riferimenti/carriere_lunghe.json (tools/parita/genera-bilanci.js).
 
@@ -78,7 +78,9 @@ func _gioca(r: Dictionary) -> Dictionary:
 			AllenamentiCarriera.auto_train(sv, ctx)
 			RosaLinee.auto_lines(sv)
 			RosaLinee.fix_lines(sv)
+			ctx.vantaggio = float(caso.get("vantaggio", 0))
 			PartitaCarriera.simula(sv, ctx)
+			ctx.vantaggio = 0.0
 			_scelte(sv, ctx)
 			st["min"] = mini(st["min"], sv.cash)
 			if sv.cash < 0:
@@ -132,4 +134,6 @@ func test_carriere_lunghe() -> void:
 	for r in Riferimenti.carica("carriere_lunghe"):
 		var x: Dictionary = _gioca(r)
 		var nome: String = "%s%s%s" % [x["team"], " al massimo" if Js.vero(x["caso"].get("pieno")) else "", " con la rosa a 16" if Js.vero(x["caso"].get("trim")) else ""]
+		if Js.vero(x["caso"].get("vantaggio")):
+			nome += " e vantaggio in campo"
 		ok("tre stagioni identiche alla PWA: %s" % nome, x["fermo"] == "", x["fermo"])

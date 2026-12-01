@@ -290,12 +290,6 @@ static func sign_player(sv: StatoCarriera, ctx: ContestoCarriera, i: int) -> boo
 	var lO: Array = sv.d.get("lineO", [])
 	var lD: Array = sv.d.get("lineD", [])
 	var scheda: Dictionary = AvvioCarriera.da_voce_roster(o)   # setSquad: dalla voce di rosa (n, r...) alla scheda della carriera (name, role...)
-	if o.get("star") == true:
-		scheda["star"] = true
-		scheda["nat"] = o.get("nat")
-	for k in ["ret", "retHold", "injC", "injBig", "idle", "mood", "prom", "rw", "sad", "raise", "hang"]:
-		if o.get(k) != null:
-			scheda[k] = o[k]
 	GiocatoriGenerati.aggiungi_a_rosa(sv, scheda)
 	sv.d["lineO"] = lO
 	sv.d["lineD"] = lD

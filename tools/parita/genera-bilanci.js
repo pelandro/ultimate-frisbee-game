@@ -8,10 +8,12 @@ const SORT_V8=/const SORT_V8=`([\s\S]*?)`;\n/.exec(fs.readFileSync(path.join(__d
 const CASI=[{team:'BFD La Fotta Offence',tipo:'top'},{team:'midA',tipo:'mid'},{team:'lowC',tipo:'low'},{team:'Boston DiG',tipo:'top'},{team:'Denver Johnny Bravo',tipo:'mid'},
   {team:'Mooncatchers',tipo:'top'},{team:'Wall City',tipo:'top'},{team:'Clapham Ultimate',tipo:'top'},{team:'midA',tipo:'mid',pieno:1},
   {team:'Clapham Ultimate',tipo:'top',trim:16},{team:'Wall City',tipo:'top',trim:16},
-  {team:'donneUS',tipo:'donne'},{team:'donneUK',tipo:'donne'}];   // le due femminili controllano gli svincolati e il mercato delle donne
+  {team:'donneUS',tipo:'donne'},{team:'donneUK',tipo:'donne'},
+  {team:'BFD La Fotta Offence',tipo:'top',pieno:1,vantaggio:8},{team:'Boston DiG',tipo:'top',pieno:1,vantaggio:8}];   // le due femminili controllano gli svincolati e il mercato delle donne
 const CODICE=`(()=>{
   ${SORT_V8}
   persist=()=>true;QM.on=true;
+  const SM=simMatch;let spinta=0;simMatch=function(a,b,ai,len){const k=spinta;spinta=0;return SM(a+k,b,ai,len);};   // E2: il vantaggio in campo di pagina-economia.js, solo nella tua partita
   const out=[];
   for(const P of ${JSON.stringify(CASI)}){
     const pick=x=>x==='donneUS'?Object.keys(UW_ROSTERS)[0]:x==='donneUK'?Object.keys(LN_BY).filter(n=>lnWomen(LN_BY[n].lk)&&LN_BY[n].lk!=='IW')[0]:x==='midA'?SERIES.A.slice().sort((a,b)=>TEAM[a].power-TEAM[b].power)[8]:x==='lowC'?SERIES.C.slice().sort((a,b)=>TEAM[a].power-TEAM[b].power)[0]:x;
@@ -26,7 +28,7 @@ const CODICE=`(()=>{
       let sold=0;if(P.trim)while(SQ.length>P.trim){const w=SQ.slice().sort((a,b)=>ovr(a)-ovr(b))[0];const c=SV.cash;if(!sellPlayer(w.id))break;sold+=SV.cash-c;}
       const c0=SV.cash;let g=0,mn=SV.cash,red=0,fired=false,partite=[];
       const play=()=>{
-        semina();if(P.pieno)maxAll();autoTrain();autoLines();fixLines();simCareerMatch();scelte();
+        semina();if(P.pieno)maxAll();autoTrain();autoLines();fixLines();spinta=P.vantaggio||0;simCareerMatch();spinta=0;scelte();
         mn=Math.min(mn,SV.cash);if(SV.cash<0)red++;if(SV.fired)fired=true;g++;
         partite.push([SV.cash,SQ.length,Math.round(squadPower()*10),SV.round]);
       };
@@ -40,6 +42,7 @@ const CODICE=`(()=>{
     }
     out.push({caso:P,team:t,stagioni});
   }
+  simMatch=SM;
   return out;
 })()`;
 (async()=>{

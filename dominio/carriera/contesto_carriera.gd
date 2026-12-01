@@ -4,6 +4,9 @@ extends RefCounted
 ## (salvare, avvisare l'interfaccia). Nel dominio non si usano Node, file o orologio: chi chiama collega i ganci. Vuoti = spenti.
 
 var rng: Rng
+## Per le prove di crescita (PWA: tools/bilanci/pagina-carriera.js): chi «gioca bene» ha piu' forza nelle sue partite simulate e piu' esperienza. Nel gioco restano 0 e 1.
+var vantaggio: float = 0.0
+var xp: float = 1.0
 var salva: Callable   # PWA: persist()
 var eco_kc: Dictionary = {"key": "", "v": 1.0}   # PWA: ecoKC, il peso economico calcolato una volta a stagione
 var mercato: Callable   # PWA: buildMarket(): il mercato del giocatore, chiamato con (sv, ctx); `Mercato.collega` lo mette
@@ -18,6 +21,14 @@ var cgk: Dictionary = {"key": "", "v": 1.0}   # PWA: cgk, la crescita calcolata 
 
 func _init(seme: int = 0) -> void:
 	rng = Rng.new(seme)
+
+
+## L'esperienza di una partita simulata, moltiplicata per `xp` (nel gioco resta com'e').
+func scala_xp(parti: Dictionary) -> Dictionary:
+	if xp != 1.0:
+		for k in parti:
+			parti[k] *= xp
+	return parti
 
 
 func salva_ora() -> void:

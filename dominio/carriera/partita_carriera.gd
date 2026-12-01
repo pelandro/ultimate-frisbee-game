@@ -301,7 +301,7 @@ static func simula(sv: StatoCarriera, ctx: ContestoCarriera) -> Dictionary:
 	var cd: Dictionary = Forza.car_diff(sv)
 	var opp: float = (Potenza.roster_power(m["roster"]) if m.get("roster") != null else float(m["power"]) - Potenza.PW_LV) + float(cd["plus"])
 	var mia: float = Forza.my_pow(sv, true) + Forza.team_form_b(sv) * 0.8 + float(Tattica.tactic_plan(sv, m)["edge"])
-	var r: Dictionary = PartiteSimulate.sim_match(ctx.rng, mia, opp, int(cd["ai"]), Forza.car_len(sv))   # la difficolta' vale anche qui
+	var r: Dictionary = PartiteSimulate.sim_match(ctx.rng, mia + ctx.vantaggio, opp, int(cd["ai"]), Forza.car_len(sv))   # la difficolta' vale anche qui
 	var win: bool = r["a"] > r["b"]
 	var on: Array = lo.duplicate()
 	for id in ld:
@@ -314,7 +314,7 @@ static func simula(sv: StatoCarriera, ctx: ContestoCarriera) -> Dictionary:
 		if on.has(i) and int(p.get("inj", 0)) == 0:
 			p["m"]["pts"] = 1
 			p["m"]["sh"] = float((1 if lo.has(i) else 0) + (1 if ld.has(i) else 0)) / 2.0   # quota di mete giocate (fatShare)
-			Progressione.grow_by(ctx.rng, p, Progressione.sim_parts(ctx.rng, p, 1), Progressione.XP_ROLE[Overall.pos_of(p)] * gk)
+			Progressione.grow_by(ctx.rng, p, ctx.scala_xp(Progressione.sim_parts(ctx.rng, p, 1)), Progressione.XP_ROLE[Overall.pos_of(p)] * gk)
 	Statistiche.sim_match_stats(sv, ctx, int(r["a"]))
 	_infortuni_simulati(ctx.rng, on.map(func(id: int) -> Dictionary: return sv.squad[id]), Staff.staff_injury_k(sv))
 	var was_done: bool = bool(sv.d.get("done", false))
