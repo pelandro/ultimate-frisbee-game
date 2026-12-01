@@ -12,16 +12,51 @@ static var percorso: String = PERCORSO
 static var lette: Dictionary = {}
 
 
+## Paragrafi dell'app che non sono piu' quelli della PWA (docs/DIFFERENZE-NOTE.md): il testo vecchio e quello nuovo. Le traduzioni dei nuovi stanno in dati/lingue/app.json («ricchi»).
+const PARAGRAFI_NUOVI: Dictionary = {
+	"<b>Serie di lancio</b>. Dopo 8 passaggi riusciti di fila lanci meglio. Dopo 2 errori di fila lanci peggio. Due passaggi riusciti di fila chiudono la serie negativa. Vedi una stella sotto i piedi, anche in corsa. Arancione per la serie positiva, azzurra per quella negativa.":
+		"<b>Serie di lancio</b>. Dopo 8 passaggi riusciti di fila lanci meglio. Dopo 2 errori di fila lanci peggio. Due passaggi riusciti di fila chiudono la serie negativa. Vedi un cerchio sotto i piedi, anche in corsa. Arancione per la serie positiva, azzurro per quella negativa.",
+	"<b>Serie atletica</b>. Tre difese, tre tuffi o tre prese in salto accendono la scia arancione. Ogni tipo conta a sé. Difesa, Tuffo e Salto migliorano per cinque mete, compresa quella in corso.":
+		"<b>Serie atletica</b>. Tre difese, tre tuffi o tre prese in salto accendono le lineette arancioni che si muovono dietro chi corre. Ogni tipo conta a sé. Difesa, Tuffo e Salto migliorano per cinque mete, compresa quella in corso.",
+}
+static var _corretta: bool = false
+
+
+## La tabella dei testi, con i paragrafi dell'app al posto di quelli vecchi della PWA (una volta sola).
+static func _tabella() -> Dictionary:
+	var t: Dictionary = Dati.tabella("manuale")
+	if not _corretta:
+		_corretta = true
+		_sostituisci(t["tutorial"])
+		_sostituisci(t["guida"])
+	return t
+
+
+static func _sostituisci(nodo: Variant) -> void:
+	if nodo is Array:
+		for i in (nodo as Array).size():
+			if nodo[i] is String and PARAGRAFI_NUOVI.has(nodo[i]):
+				nodo[i] = PARAGRAFI_NUOVI[nodo[i]]
+			else:
+				_sostituisci(nodo[i])
+	elif nodo is Dictionary:
+		for k in nodo:
+			if nodo[k] is String and PARAGRAFI_NUOVI.has(nodo[k]):
+				nodo[k] = PARAGRAFI_NUOVI[nodo[k]]
+			else:
+				_sostituisci(nodo[k])
+
+
 static func capitoli() -> Array:
-	return Dati.tabella("manuale")["tutorial"]
+	return _tabella()["tutorial"]
 
 
 static func schede_guida() -> Array:
-	return Dati.tabella("manuale")["guida"]
+	return _tabella()["guida"]
 
 
 static func passi() -> Array:
-	return Dati.tabella("manuale")["passi"]
+	return _tabella()["passi"]
 
 
 ## PWA: tutLessons(). Tutte le lezioni in ordine: [{c: capitolo, l: lezione}].

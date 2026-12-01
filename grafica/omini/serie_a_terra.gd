@@ -1,11 +1,13 @@
 class_name SerieATerra
 extends RefCounted
-## Gli indicatori delle serie a livello del prato: la stella sotto chi e' in serie di lancio (arancione se positiva, azzurra se negativa) e, per la serie
-## atletica, il cerchio arancione da fermo o la scia dietro chi corre. PWA: drawAthStreak, drawThrowStreak, drawStreakTrail (20-ui/02b-serie-atletica.js).
+## Gli indicatori delle serie a livello del prato, uno per tipo cosi' non si confondono: la serie di lancio e' il CERCHIO sotto i piedi (arancione se positiva,
+## azzurro se negativa), la serie atletica sono le LINEETTE che si muovono dietro chi corre (e niente altro). Nella PWA c'erano la stella e, da fermi,
+## un cerchio arancione per la serie atletica: scelta voluta dell'app (docs/DIFFERENZE-NOTE.md). Il resto viene da drawAthStreak, drawThrowStreak,
+## drawStreakTrail (20-ui/02b-serie-atletica.js).
 
 const STREAK_RUN_SPEED: float = 1.4
 const STREAK_ATH: Array[String] = ["#763829", "#ff9650", "#ffe09a"]
-const STREAK_STAR: Array = [[0, -7], [3, -2], [11, -2], [5, 1], [7, 6], [0, 3], [-7, 6], [-5, 1], [-11, -2], [-3, -2]]
+const STREAK_FREDDA: String = "#68dcff"
 
 
 ## Quali indicatori ha un giocatore che non esulta e non e' il clone (null: nessuno): [serie atletica, lancio positivo, lancio negativo]. PWA: la condizione in drawPlayers.
@@ -16,36 +18,26 @@ static func stato(s: MatchSim, q: GiocatoreSim) -> Variant:
 	return [atletico, q.hot, q.cold] if (atletico or q.hot or q.cold) else null
 
 
-## Disegna gli indicatori di `serie` (vedi stato) sotto i piedi in (x, y): la scia segue la corsa, quindi la posa cambia a ogni passo.
+## Disegna gli indicatori di `serie` (vedi stato) sotto i piedi in (x, y): le lineette seguono la corsa, quindi la posa cambia a ogni passo.
 static func disegna(p: Pittore, serie: Array, x: int, y: int, q: GiocatoreSim, ph: float) -> void:
-	var tira: bool = serie[1] or serie[2]
 	if serie[0]:
-		atletica(p, x, y, q.vx, q.vy, ph, tira)
-	if tira:
+		atletica(p, x, y, q.vx, q.vy, ph)
+	if serie[1] or serie[2]:
 		lancio(p, x, y, serie[1])
 
 
-## PWA: drawAthStreak(p,x,y,speed,together). `ph` e' la fase della corsa; `insieme` quando c'e' anche la stella del lancio.
-static func atletica(p: Pittore, x: int, y: int, vx: float, vy: float, ph: float, insieme: bool = false) -> void:
+## Serie atletica: solo le lineette dietro chi corre. Da fermi non si disegna niente.
+static func atletica(p: Pittore, x: int, y: int, vx: float, vy: float, ph: float) -> void:
 	var speed: float = sqrt(vx * vx + vy * vy)
 	if speed >= STREAK_RUN_SPEED:
 		_scia(p, x, y, vx / speed, vy / speed, ph)
-		return
-	var rx: int = 17 if insieme else 14
-	var ry: int = 8 if insieme else 5
-	var cy: int = y + (5 if insieme else 1)
-	p.pring(x, cy, rx, ry, Pittore.OUT, 3)
-	p.pring(x, cy, rx, ry, STREAK_ATH[1], 1)
 
 
-## PWA: drawThrowStreak(x,y,hot).
+## Serie di lancio: il cerchio sotto i piedi, arancione se positiva e azzurro se negativa.
 static func lancio(p: Pittore, x: int, y: int, calda: bool) -> void:
-	var colore: String = STREAK_ATH[1] if calda else "#68dcff"
-	for tratto in [[Pittore.OUT, 3], [colore, 1]]:
-		for i in STREAK_STAR.size():
-			var a: Array = STREAK_STAR[i]
-			var b: Array = STREAK_STAR[(i + 1) % STREAK_STAR.size()]
-			p.pline(x + a[0], y + 5 + a[1], x + b[0], y + 5 + b[1], tratto[0], tratto[1])
+	var colore: String = STREAK_ATH[1] if calda else STREAK_FREDDA
+	p.pring(x, y + 1, 14, 5, Pittore.OUT, 3)
+	p.pring(x, y + 1, 14, 5, colore, 1)
 
 
 static func _scia(p: Pittore, x: int, y: int, ux: float, uy: float, ph: float) -> void:

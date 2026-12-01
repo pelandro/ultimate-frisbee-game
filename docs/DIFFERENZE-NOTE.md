@@ -113,3 +113,7 @@ Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evol
 ## Misura del font grande nei browser nuovi (01/12/2026)
 
 - Con Chromium 159 il testo a 16 e 32 px della PWA misura un pixel in meno che con il Chromium usato per i riferimenti (per esempio il riquadro «PERFETTO!» delle scene laterali). L’app tiene la misura precedente (`Pittore.ptw`) e `tools/parita/genera-grafica.js` la fissa, così la verifica non dipende dal browser.
+
+## Indicatori delle serie (02/12/2026)
+
+- **Scelta voluta, diversa dalla PWA**: serie di lancio = cerchio sotto i piedi (arancione positiva, azzurro negativa); serie atletica = solo lineette in movimento dietro chi corre. La PWA ha la stella per il lancio e, per l’atletica, il cerchio arancione da fermi più la scia in corsa. Cambiano `grafica/omini/serie_a_terra.gd`, la figura dei Primi passi e due paragrafi di Tutorial e Guida (`TestiManuale.PARAGRAFI_NUOVI`, con le traduzioni in `dati/lingue/app.json`). Il riferimento `tests/riferimenti/serie` resta quello della PWA ma non è più usato dai test di disegno. Da fermi la serie atletica non ha nessun segno: da decidere con il proprietario se serve.

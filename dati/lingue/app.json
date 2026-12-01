@@ -1,5 +1,17 @@
 {
  "_nota": "Scritte che esistono solo nell'app (le altre vengono dai dizionari della PWA, dati/json/lingua_*.json). Ordine delle traduzioni: en, fr, de. Si corregge a mano.",
+  "ricchi": {
+    "<b>Serie di lancio</b>. Dopo 8 passaggi riusciti di fila lanci meglio. Dopo 2 errori di fila lanci peggio. Due passaggi riusciti di fila chiudono la serie negativa. Vedi un cerchio sotto i piedi, anche in corsa. Arancione per la serie positiva, azzurro per quella negativa.": [
+      "<b>Throwing streak</b>. After 8 completions in a row, your throws improve. After 2 mistakes in a row, they get worse. Two completions in a row end the cold streak. A circle stays under your feet, even while you run. Orange marks a hot streak, light blue a cold streak.",
+      "<b>Série de passes</b>. Après 8 passes réussies de suite, tu lances mieux. Après 2 erreurs de suite, tu lances moins bien. Deux passes réussies de suite mettent fin à la série négative. Un cercle reste sous tes pieds, même quand tu cours. Il est orange pour la série positive et bleu clair pour la série négative.",
+      "<b>Wurfserie</b>. Nach 8 erfolgreichen Pässen in Folge wirfst du besser. Nach 2 Fehlern in Folge wirfst du schlechter. Zwei erfolgreiche Pässe in Folge beenden die Negativserie. Ein Kreis bleibt unter deinen Füßen, auch wenn du läufst. Orange zeigt die Positivserie, Hellblau die Negativserie."
+    ],
+    "<b>Serie atletica</b>. Tre difese, tre tuffi o tre prese in salto accendono le lineette arancioni che si muovono dietro chi corre. Ogni tipo conta a sé. Difesa, Tuffo e Salto migliorano per cinque mete, compresa quella in corso.": [
+      "<b>Athletic streak</b>. Three defensive plays, three dives or three jumping catches bring up the orange dashes that move behind whoever is running. Each type counts separately. Defense, Dive and Jump improve for five points, including the current one.",
+      "<b>Série athlétique</b>. Trois actions défensives, trois plongeons ou trois réceptions en saut allument les petits traits orange qui bougent derrière celui qui court. Chaque type compte séparément. Défense, Plongeon et Saut s’améliorent pendant cinq points, dont celui en cours.",
+      "<b>Athletikserie</b>. Drei Defensivaktionen, drei Hechtsprünge oder drei Fänge im Sprung lassen orange Striche aufleuchten, die sich hinter dem Läufer bewegen. Jede Art zählt einzeln. Verteidigung, Hechtsprung und Sprung verbessern sich für fünf Punkte einschließlich des laufenden."
+    ]
+  },
  "testi": {
     "sparo": ["deep shot", "lancer long", "Weitwurf"],
     "oltre 9 s": ["over 9 s", "plus de 9 s", "über 9 s"],

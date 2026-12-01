@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Serie più chiare (scelta dell’app)**: la serie di lancio è il **cerchio** sotto i piedi (arancione se positiva, azzurro se negativa); la serie atletica sono solo le **lineette arancioni che si muovono** dietro chi corre (da fermi non si vede niente). Prima c’erano una stella e, da fermi, un cerchio arancione che si confondevano. Aggiornati i Primi passi («Le serie», con le lineette animate), il Tutorial e la Guida, anche in inglese, francese e tedesco.
+
 - **Dimensione dell’interfaccia** (Impostazioni › Schermo e audio), come sul web: più piccola, automatica, più grande, molto più grande. Sul telefono l’ultima si ferma dove le schermate stanno ancora intere.
 - **Si scorre con il dito ovunque**, come sul web: anche partendo da un pulsante o da un riquadro, senza dover usare la barra (e senza premere per sbaglio).
 - **Scene laterali più fluide**: salto e tuffo andavano a scatti e rallentati sui telefoni di fascia media. Ora le immagini dei giocatori si riusano e si calcolano senza fermare il gioco, e il pubblico dello sfondo si ridisegna solo quando serve.
