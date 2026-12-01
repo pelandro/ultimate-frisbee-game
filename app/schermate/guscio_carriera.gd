@@ -77,14 +77,15 @@ func _allenatore() -> void:
 	get_tree().change_scene_to_file("res://app/schermate/carriera_allenatore.tscn")
 
 
-## PWA: hMenu. Guida, Impostazioni e ritorno al titolo («Opzioni», cioe' salvataggi e uscite, nell'app non c'e' ancora).
+## PWA: hMenu. Guida, Impostazioni, Opzioni della carriera e ritorno al titolo.
 func _menu() -> void:
 	var col: VBoxContainer = finestra("Menu", "", 300.0)
 	for voce in [["Guida", func() -> void:
 				chiudi_finestra()
 				apri_aiuto("")], ["Impostazioni", func() -> void:
 				SchermataImpostazioni.ritorno = scene_file_path
-				get_tree().change_scene_to_file("res://app/schermate/impostazioni.tscn")], ["Menu principale", func() -> void:
+				get_tree().change_scene_to_file("res://app/schermate/impostazioni.tscn")], ["Opzioni", func() -> void:
+				get_tree().change_scene_to_file("res://app/schermate/carriera_opzioni.tscn")], ["Menu principale", func() -> void:
 				get_tree().change_scene_to_file("res://app/main.tscn")]]:
 		var b: Button = TemaPixel.pulsante(voce[0], "sec")
 		b.pressed.connect(voce[1])

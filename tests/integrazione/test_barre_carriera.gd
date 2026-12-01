@@ -54,7 +54,7 @@ func test_barre() -> void:
 	(casa.find_child("menu", true, false) as Button).pressed.emit()
 	await albero.process_frame
 	var voci: Array = casa.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
-	ok("il menu ha Guida, Impostazioni e Menu principale", ["Guida", "Impostazioni", "Menu principale"].all(func(v: String) -> bool: return voci.has(v)), str(voci))
+	ok("il menu ha Guida, Impostazioni, Opzioni e Menu principale", ["Guida", "Impostazioni", "Opzioni", "Menu principale"].all(func(v: String) -> bool: return voci.has(v)), str(voci))
 	casa.queue_free()
 	await albero.process_frame
 	CarrieraApp.chiudi()

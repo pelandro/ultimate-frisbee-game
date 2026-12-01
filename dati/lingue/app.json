@@ -1,6 +1,11 @@
 {
  "_nota": "Scritte che esistono solo nell'app (le altre vengono dai dizionari della PWA, dati/json/lingua_*.json). Ordine delle traduzioni: en, fr, de. Si corregge a mano.",
  "testi": {
+    "Si sceglie all’inizio della carriera e non si può cambiare.": ["Chosen at the start of the career and cannot be changed.", "Se choisit au début de la carrière et ne peut pas être changée.", "Wird zu Beginn der Karriere gewählt und lässt sich nicht ändern."],
+    "Vale dalla prossima partita, anche per quelle simulate e per le altre squadre; l’esperienza di una partita resta la stessa.": ["Applies from the next match, including simulated ones and the other teams; the experience from a match stays the same.", "S’applique dès le prochain match, y compris les matchs simulés et les autres équipes ; l’expérience d’un match reste la même.", "Gilt ab dem nächsten Spiel, auch für simulierte Spiele und die anderen Teams; die Erfahrung aus einem Spiel bleibt gleich."],
+    "la carriera si salva da sola": ["the career saves itself", "la carrière se sauvegarde toute seule", "die Karriere speichert sich von selbst"],
+    "Scegli lo slot": ["Choose the slot", "Choisir l’emplacement", "Speicherplatz wählen"],
+    "Nessuna carriera aperta.": ["No career open.", "Aucune carrière ouverte.", "Keine Karriere geöffnet."],
   "Per migliorare il gioco, invia in forma anonima quante partite si giocano e con quali impostazioni (per esempio la difesa). Non contiene nome, account o altri dati personali. Puoi spegnerlo quando vuoi da Impostazioni.": ["To improve the game, it sends anonymous figures on how many matches are played and with which settings (for example defence). No name, account or other personal data. You can switch it off any time in Settings.", "Pour améliorer le jeu, il envoie de façon anonyme le nombre de matchs joués et les réglages utilisés (par exemple la défense). Aucun nom, compte ni autre donnée personnelle. Tu peux le désactiver quand tu veux dans les Réglages.", "Um das Spiel zu verbessern, wird anonym gesendet, wie viele Spiele gespielt werden und mit welchen Einstellungen (zum Beispiel Verteidigung). Kein Name, Konto oder andere persönliche Daten. Du kannst es jederzeit in den Einstellungen ausschalten."],
   "Versione": ["Version", "Version", "Version"],
   "In arrivo": ["Coming soon", "Bientôt disponible", "Kommt bald"],
