@@ -2,9 +2,15 @@ class_name SchermataCarrieraMercato
 extends GuscioCarriera
 ## Il mercato (PWA: schermata «market», renderMarket in 50-schermate/03-mercato.js): giovani promesse, club alla tua portata, internazionali veri, svincolati. Per ognuno forza, eta', potenziale (che si
 ## stringe osservando il giocatore), prezzo, motivazione e perche' non si puo' comprare; acquisto con riepilogo e conferma. Carte come nella web (volto, Overall,
-## chi sostituirebbe, stipendio). Mancano l'ordinamento, «Solo chi posso prendere», il rapporto dell'osservatore e il confronto.
+## chi sostituirebbe, stipendio). Si ordina e si filtra come nella web. Mancano il rapporto dell'osservatore e il confronto.
 
 const SCHEDE: Array = [["all", "Tutti"], ["int", "Internazionali"], ["you", "Giovani"], ["free", "Svincolati"], ["sale", "In vendita"]]
+
+## PWA: MK_SORT (le chiavi di mkSort e i nomi nel menu «Ordina per»). Ordine e filtro restano finche' l'app e' aperta, come mkSort e mkOnly.
+const ORDINI: Array = [["def", "Categoria"], ["price", "Prezzo"], ["ovr", "Overall"], ["pot", "Potenziale"], ["age", "Età"], ["val", "Qualità/prezzo"]]
+
+static var ordine: String = "def"
+static var solo_possibili: bool = false
 
 var _scheda: String = "all"
 var _nota: String = ""
@@ -77,14 +83,93 @@ func _mostra() -> void:
 	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lista.add_theme_constant_override("h_separation", 8)
 	lista.add_theme_constant_override("v_separation", 8)
-	scorri.add_child(lista)
-	var visti: int = 0
-	for i in mercato.size():
-		if _scheda == "all" or _categoria(mercato[i]) == _scheda:
-			lista.add_child(_carta(sv, i))
-			visti += 1
-	if visti == 0:
-		lista.add_child(TemaPixel.etichetta("Nessun giocatore in questa categoria." if not mercato.is_empty() else "Il mercato si apre dalla prossima giornata.", 17, TemaPixel.MUTE))
+	var colonna: VBoxContainer = VBoxContainer.new()
+	colonna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colonna.add_theme_constant_override("separation", 8)
+	scorri.add_child(colonna)
+	colonna.add_child(_barra_scelte(sv, mercato))   # in cima, a tutta larghezza; scorre con le carte
+	colonna.add_child(lista)
+	var visibili: Array = righe(sv, mercato)
+	for i in visibili:
+		lista.add_child(_carta(sv, i))
+	if visibili.is_empty():
+		var vuoto: String = "Nessun giocatore in questa categoria." if not mercato.is_empty() else "Il mercato si apre dalla prossima giornata."
+		if solo_possibili and not mercato.is_empty():
+			vuoto = "Nessun acquisto disponibile con questi filtri. Prova un’altra categoria o togli «Solo chi posso prendere»."
+		var l: Label = TemaPixel.etichetta(vuoto, 17, TemaPixel.MUTE)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(320, 0)
+		lista.add_child(l)
+
+
+## PWA: le righe di renderMarket: gli indici del mercato nella categoria scelta, filtrati e ordinati.
+func righe(sv: StatoCarriera, mercato: Array) -> Array:
+	var out: Array = range(mercato.size()).filter(func(i: int) -> bool: return (_scheda == "all" or _categoria(mercato[i]) == _scheda) and (not solo_possibili or Mercato.can_sign(sv, mercato[i]) == ""))
+	if ordine == "def":
+		return out
+	return Js.ordina_stabile(out, func(a: int, b: int) -> float: return _confronta(mercato[a], mercato[b]))
+
+
+func _confronta(a: Dictionary, b: Dictionary) -> float:
+	var x: Dictionary = a["o"]
+	var y: Dictionary = b["o"]
+	match ordine:
+		"price":
+			return float(a["price"]) - float(b["price"])
+		"ovr":
+			return float(Overall.ovr_x(y) - Overall.ovr_x(x))
+		"pot":
+			var px: Array = Progressione.pot_range(x)
+			var py: Array = Progressione.pot_range(y)
+			return float(py[0] + py[1]) - float(px[0] + px[1])
+		"age":
+			return float(x["age"]) - float(y["age"])
+		"val":
+			return float(Overall.ovr_x(y)) / maxf(1.0, float(b["price"])) - float(Overall.ovr_x(x)) / maxf(1.0, float(a["price"]))
+	return 0.0
+
+
+## PWA: .rbar: «Solo chi posso prendere» e «Ordina per».
+func _barra_scelte(sv: StatoCarriera, mercato: Array) -> Control:
+	var r: HFlowContainer = HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 8)
+	var possibili: int = mercato.filter(func(m: Dictionary) -> bool: return (_scheda == "all" or _categoria(m) == _scheda) and Mercato.can_sign(sv, m) == "").size()
+	var solo: Button = TemaPixel.pulsante("Solo chi posso prendere (%d)" % possibili, "acceso" if solo_possibili else "sec")
+	solo.name = "solo_possibili"
+	solo.pressed.connect(func() -> void:
+		solo_possibili = not solo_possibili
+		_mostra())
+	r.add_child(solo)
+	var per: Button = TemaPixel.pulsante("Ordina per", "sec")
+	per.name = "ordina"
+	per.pressed.connect(_scegli_ordine)
+	var quale: Button = TemaPixel.pulsante(str(ORDINI.filter(func(o: Array) -> bool: return o[0] == ordine)[0][1]), "sec")
+	quale.name = "ordine_scelto"
+	quale.pressed.connect(_scegli_ordine)
+	for b in [solo, per, quale]:
+		b.add_theme_font_size_override("font_size", 16)
+	r.add_child(per)
+	r.add_child(quale)
+	return r
+
+
+func _scegli_ordine() -> void:
+	var col: VBoxContainer = finestra("Ordina per", "", 300.0)
+	var g: GridContainer = GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 6)
+	g.add_theme_constant_override("v_separation", 6)
+	col.add_child(g)
+	for o in ORDINI:
+		var chiave: String = o[0]
+		var b: Button = TemaPixel.pulsante(str(o[1]), "acceso" if ordine == chiave else "sec")
+		b.name = "per_%s" % chiave
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func() -> void:
+			ordine = chiave
+			chiudi_finestra()
+			_mostra())
+		g.add_child(b)
 
 
 ## PWA: la carta di renderMarket (.mcard).
