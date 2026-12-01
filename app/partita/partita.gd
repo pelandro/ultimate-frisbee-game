@@ -134,9 +134,11 @@ func _crea_partita() -> void:
 		var a: String = Torneo.attuale["team"]
 		var b: String = Torneo.avversario()
 		sim.prep.avvia_veloce(a, b, SchermataPartitaVeloce.rosa(a, 9), SchermataPartitaVeloce.rosa(b, 7), int(Torneo.attuale["d"]), int(Torneo.attuale["len"]), 1)
+		g.match_label = "Torneo · " + Torneo.nome_turno((Torneo.turno_corrente() as Array).size())   # PWA: matchLabel
 		g.auto = false
 	elif not veloce.is_empty() and not misura:
 		sim.prep.avvia_veloce(veloce["a"], veloce["b"], veloce["rosa_a"], veloce["rosa_b"], int(veloce["d"]), int(veloce["len"]), int(veloce["s"]))
+		g.match_label = "Partita veloce"
 		g.auto = false
 	else:
 		sim.prep.prepara_test(GenerazioneRose.make_roster(64, "prova-A"), GenerazioneRose.make_roster(62, "prova-B"), {"rec": 0, "lvl": 1})

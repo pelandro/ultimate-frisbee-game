@@ -317,23 +317,57 @@ func _etichetta_replay() -> void:
 	p.ptext("tocca per saltare", cam.vw - 6, y + 6, {"f": "t", "a": "r", "c": "#c2cbe6", "o": false})
 
 
-## La barra nera in alto (01-campo-hud.html, 03-tema-retro.css): a sinistra la meta, al centro nomi e punteggio. Il pulsante di pausa e' dell'HUD (Control).
+## La barra nera in alto (PWA: #pt, #score e #possessionHud con 03-tema-retro.css e 27-hud-pixel.css): a sinistra la meta e il tipo di partita,
+## al centro le sigle colorate con i numeri grandi e, accanto, chi ha il disco. «!» e pausa sono pulsanti dell'HUD.
 func _barra() -> void:
 	var g: StatoPartita = sim.g
 	p.px(0, 0, cam.vw, cam.bar, "#000000")
 	# a sinistra c'e' il tasto «!» dell'HUD (PWA: #pt sta a 44 pixel da #bSeg)
-	var x: float = ceilf(54.0 / maxf(1.0, mira.pxs)) if g.in_match else 6.0
+	var scala: float = maxf(1.0, mira.pxs)
+	var x: float = ceilf(54.0 / scala) if g.in_match else 6.0
+	var y: int = int((cam.bar - 8) / 2.0)
 	if not testi_barra.is_empty():
-		p.ptext(str(testi_barra[0]), x, 2, {"f": "t", "a": "l", "c": "#dde6f1", "o": false})
-		p.ptext(str(testi_barra[1]), cam.vw / 2.0, 2, {"f": "t", "c": "#ffffff", "o": false})
+		p.ptext(str(testi_barra[0]), x, y, {"f": "t", "a": "l", "c": "#dde6f1", "o": false})
+		p.ptext(str(testi_barra[1]), cam.vw / 2.0, y, {"f": "t", "c": "#ffffff", "o": false})
 		return
-	var nb: String = str(g.my_name) if Js.vero(g.my_name) else "Blu"
-	var nr: String = str(g.opp_name) if Js.vero(g.opp_name) else "Rossi"
-	p.ptext("%s %d - %d %s" % [nb, int(g.score[0]), int(g.score[1]), nr], cam.vw / 2.0, 2, {"f": "t", "c": "#ffffff", "o": false})
 	var pt: String = "Meta %d" % int(g.point_no)
 	if g.target != Campo.MATCH_TARGET:
 		pt += (" · agli " if RegEx.create_from_string("^(8|11)").search(Js.stringa(g.target)) != null else " · ai ") + Js.stringa(g.target)
-	p.ptext(pt, x, 2, {"f": "t", "a": "l", "c": "#dde6f1", "o": false})
+	if Js.vero(g.match_label):
+		pt += " · " + str(g.match_label)
+	var s0: String = str(int(g.score[0]))
+	var s1: String = str(int(g.score[1]))
+	var fase: String = fase_possesso(g)
+	var vuoto: int = maxi(2, roundi(7.0 / scala))
+	# [testo, font, colore, larghezza minima]
+	var pezzi: Array = [[IdentitaClub.sigla(g.my_name if Js.vero(g.my_name) else "Blu"), "p", "#8db5ff", 0], [s0, "P", "#ffffff", 16], ["–", "p", "#c4cfda", 0],
+		[s1, "P", "#ffffff", 16], [IdentitaClub.sigla(g.opp_name if Js.vero(g.opp_name) else "Rossi"), "p", "#ff9a9a", 0]]
+	if fase != "":
+		pezzi.append([fase, "t", "#b9c6dd", 0])
+	var largo: int = vuoto * (pezzi.size() - 1)
+	for q in pezzi:
+		largo += maxi(Pittore.ptw(q[0], q[1]), int(q[3]))
+	var da: int = int((cam.vw - largo) / 2.0)
+	# l'etichetta di sinistra si taglia in fondo se arriverebbe sul punteggio
+	var posto: int = da - int(x) - vuoto
+	if Pittore.ptw(pt, "t") > posto:
+		while pt.length() > 1 and Pittore.ptw(pt + "…", "t") > posto:
+			pt = pt.left(pt.length() - 1)
+		pt += "…"
+	p.ptext(pt, x, y, {"f": "t", "a": "l", "c": "#dde6f1", "o": false})
+	for q in pezzi:
+		var w: int = maxi(Pittore.ptw(q[0], q[1]), int(q[3]))
+		p.ptext(q[0], da + w / 2.0, int((cam.bar - (16 if q[1] == "P" else 8)) / 2.0), {"f": q[1], "c": q[2], "o": false})
+		da += w + vuoto
+
+
+## PWA: updateHUD, la scritta accanto al punteggio: chi ha il disco durante l'azione.
+static func fase_possesso(g: StatoPartita) -> String:
+	if g.mode != "play" or g.drill != null:
+		return ""
+	var h: GiocatoreSim = g.holder
+	var owner: Variant = g.flight["team"] if g.flight != null else (h.t if h != null else null)
+	return "Pull" if g.pull != null else ("Attacco" if owner == 0 else ("Difesa" if owner == 1 else "Disco libero"))
 
 
 ## Il nodo che disegna sopra i giocatori (disco, effetti, mira, messaggi): figlio della vista dopo il contenitore dei giocatori.

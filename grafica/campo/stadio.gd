@@ -27,7 +27,7 @@ static func _tab() -> Dictionary:
 	return Dati.tabella("grafica")
 
 
-## PWA: venueNow(). Fuori dalla carriera l'impianto segue il prestigio del club di casa (clubLvl: tappa M9; fino ad allora 0,5 come nel catch della PWA).
+## PWA: venueNow(). Fuori dalla carriera l'impianto segue il prestigio del club di casa: un grande club gioca in un grande stadio, con un po' di varieta'.
 static func venue_now(g: StatoPartita) -> Dictionary:
 	if g.vn != null:
 		return g.vn
@@ -36,7 +36,7 @@ static func venue_now(g: StatoPartita) -> Dictionary:
 	var h: int = Js.hash_str("stadio|" + ("" if home == null else str(home)))
 	var lv: int = 0
 	if home != null:
-		var cl: float = 0.5
+		var cl: float = clampf(Mondo.club_lvl(str(home)), 0.0, 1.0)
 		lv = clampi(int(Js.arrotonda(cl * 4.4 + ((h >> 7) % 3) * 0.5 - 0.3)), 0, 5)
 	var base: Dictionary = {"v": "H", "n": 0, "cap": 0, "my": 0.12, "big": false, "ev": "", "spon": "", "comp": "", "care": -1}
 	if on:

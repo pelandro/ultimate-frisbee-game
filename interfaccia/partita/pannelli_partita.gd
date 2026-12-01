@@ -68,6 +68,37 @@ func _apri(titolo: String, sottotitolo: String = "", largo: float = 520.0) -> VB
 	return col
 
 
+## PWA: #half e #tout. A tutto schermo, senza riquadro: il titolo giallo grande, una riga bianca e i pulsanti al centro.
+func _apri_grande(titolo: String, sottotitolo: String) -> VBoxContainer:
+	_chiudi()
+	var radice: Control = Control.new()
+	radice.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	radice.mouse_filter = Control.MOUSE_FILTER_STOP
+	radice.add_child(TemaPixel.velo())
+	var centro: CenterContainer = CenterContainer.new()
+	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	radice.add_child(centro)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	centro.add_child(col)
+	var alto: float = get_viewport_rect().size.y
+	var t: Label = TemaPixel.titolo(titolo, int(clampf(alto * 0.11, 22.0, 52.0)))
+	t.add_theme_constant_override("shadow_offset_x", 5)
+	t.add_theme_constant_override("shadow_offset_y", 5)
+	t.add_theme_color_override("font_shadow_color", Color.BLACK)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(t)
+	var s: Label = TemaPixel.etichetta(sottotitolo, int(clampf(alto * 0.07, 18.0, 28.0)), Color.WHITE)
+	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	s.custom_minimum_size.x = minf(560.0, get_viewport_rect().size.x * 0.92)
+	col.add_child(s)
+	add_child(radice)
+	_aperto = radice
+	return col
+
+
 ## L'altezza del riquadro e' quella del contenuto, ma mai piu' dello schermo (meno un margine).
 func _limita_altezza(scorri: ScrollContainer, col: Control) -> void:
 	if is_instance_valid(scorri) and is_instance_valid(col):
@@ -107,51 +138,52 @@ func apri_pausa() -> void:
 
 func _ricostruisci_pausa() -> void:
 	var g: StatoPartita = _g()
-	var col: VBoxContainer = _apri("Pausa", "%s · meta %d" % [_punteggio(), int(g.point_no)], 440.0)
-	var riprendi: Button = TemaPixel.pulsante("Riprendi", "go")
-	riprendi.pressed.connect(func() -> void:
-		ses.comando("riprendi")
-		_chiudi())
-	col.add_child(riprendi)
-	# tabellone: lanci riusciti, turnover causati, prese mancate (pauseBoard, 50-schermate/29-confronto-tabellone.js)
-	if g.drill == null and not g.st.is_empty():
-		var pct: Callable = func(t: int) -> String: return "%d%%" % int(Js.arrotonda(g.st["cmp"][t] / g.st["thr"][t] * 100.0)) if g.st["thr"][t] != 0 else "–"
-		for r in [["Lanci riusciti", pct.call(0), pct.call(1)], ["Turnover causati", str(int(g.st["to"][1])), str(int(g.st["to"][0]))], ["Prese mancate", str(int(g.st["drop"][0])), str(int(g.st["drop"][1]))]]:
-			col.add_child(_stat(r[0], r[1], r[2]))
-	var nomi_dif: Array = ["Automatica", "Manuale", "Saltata"]
-	var dif: Button = TemaPixel.pulsante("Difesa: %s" % str(nomi_dif[int(g.opt.get("def", 0))]).to_lower(), "sec")
-	dif.disabled = Js.vero(g.primi_manual)
-	dif.pressed.connect(func() -> void:
-		ses.comando("difesa_modo", [(int(g.opt.get("def", 0)) + 1) % 3])
-		_ricostruisci_pausa())
-	col.add_child(dif)
-	var guida: Button = TemaPixel.pulsante("Guida", "sec")
-	guida.pressed.connect(func() -> void: guida_chiesta.emit())
-	col.add_child(guida)
-	var seg: Button = TemaPixel.pulsante("Segnala un problema", "sec")   # PWA: paSeg
-	seg.name = "segnala_problema"
-	seg.pressed.connect(func() -> void: segnala_chiesto.emit())
-	col.add_child(seg)
+	var col: VBoxContainer = _apri("Pausa", "%s · meta %d" % [_punteggio(), int(g.point_no)], minf(660.0, get_viewport_rect().size.x - 28.0))
+	var testa: Label = col.get_child(0)
+	testa.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_NUMERI))
+	testa.add_theme_font_size_override("font_size", 18)
+	testa.add_theme_color_override("font_color", TemaPixel.ACCENT)
+	testa.uppercase = true
+	PausaPartita.costruisci(self, col)
+
+
+# i comandi della pausa, chiamati dai suoi pulsanti (PausaPartita)
+
+func riprendi_da_pausa() -> void:
+	ses.comando("riprendi")
+	_chiudi()
+
+
+func sospendi_da_pausa() -> void:
+	_chiudi()
+	sospendi_chiesto.emit()
+
+
+func ridisegna_pausa() -> void:
+	_ricostruisci_pausa()
+
+
+func abbandono_armato() -> bool:
+	return _arma
+
+
+## Abbandonare chiede un secondo tocco.
+func abbandona(b: Button) -> void:
+	if not _arma:
+		_arma = true
+		b.text = ARMA_ABBANDONO
+		return
+	ses.comando("riprendi")
+	_chiudi()
+	esci_dalla_partita.emit()
+
+
+## PWA: paSegT. La riga con l'esito di «Segnala un problema».
+func riga_segnalazione(dove: Container) -> void:
 	_esito_segnala = TemaPixel.etichetta(_testo_segnala, 16, TemaPixel.MUTE)
 	_esito_segnala.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_esito_segnala.visible = _testo_segnala != ""
-	col.add_child(_esito_segnala)
-	if puo_sospendere:   # PWA: paSusp
-		var sosp: Button = TemaPixel.pulsante("Sospendi e continua più tardi", "sec")
-		sosp.pressed.connect(func() -> void:
-			_chiudi()
-			sospendi_chiesto.emit())
-		col.add_child(sosp)
-	var abb: Button = TemaPixel.pulsante(ARMA_ABBANDONO if _arma else "Abbandona la partita", "pericolo")
-	abb.pressed.connect(func() -> void:
-		if not _arma:
-			_arma = true
-			abb.text = ARMA_ABBANDONO
-			return
-		ses.comando("riprendi")
-		_chiudi()
-		esci_dalla_partita.emit())
-	col.add_child(abb)
+	dove.add_child(_esito_segnala)
 
 
 ## Una voce dei conti della giornata: etichetta a sinistra, importo con segno (verde se entra, rosso se esce).
@@ -194,7 +226,7 @@ func di_segnalazione(testo: String) -> bool:
 
 ## HOOKS.half: la partita e' a meta' (G.mode = «half»); il campo e' fermo da solo.
 func apri_intervallo() -> void:
-	var col: VBoxContainer = _apri("Intervallo", _punteggio(), 520.0)
+	var col: VBoxContainer = _apri_grande("Intervallo", _punteggio())
 	var sch: Button = TemaPixel.pulsante("Schemi", "sec")
 	sch.pressed.connect(func() -> void: apri_schemi(false))
 	var camb: Button = TemaPixel.pulsante("Cambi", "sec")
@@ -204,7 +236,7 @@ func apri_intervallo() -> void:
 		if _g().mode == "half" and not _forzato:
 			_chiudi()
 			ses.comando("secondo_tempo"))
-	_riga(col, [sch, camb, cont])
+	_riga(col, [sch, camb, cont]).alignment = BoxContainer.ALIGNMENT_CENTER
 
 
 # ---------------------------------------------------------------- timeout
@@ -213,14 +245,14 @@ func apri_intervallo() -> void:
 func apri_timeout() -> void:
 	if not ses.comando("timeout"):
 		return
-	var col: VBoxContainer = _apri("Timeout", "Energia +%d · stall a zero · uno a partita" % int(Timeout.TMO_REST), 520.0)
+	var col: VBoxContainer = _apri_grande("Timeout", "Energia +%d · stall a zero · uno a partita" % int(Timeout.TMO_REST))
 	var sch: Button = TemaPixel.pulsante("Cambia schema", "sec")
 	sch.pressed.connect(func() -> void: apri_schemi(true))
 	var go: Button = TemaPixel.pulsante("Riprendi", "go")
 	go.pressed.connect(func() -> void:
 		ses.comando("fine_timeout")
 		_chiudi())
-	_riga(col, [sch, go])
+	_riga(col, [sch, go]).alignment = BoxContainer.ALIGNMENT_CENTER
 
 
 # ---------------------------------------------------------------- schemi

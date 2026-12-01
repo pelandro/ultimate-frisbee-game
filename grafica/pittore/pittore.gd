@@ -207,7 +207,7 @@ func ptext(txt: String, x: float, y: float, o: Dictionary = {}) -> int:
 	var yi: int = _ri(y) + roundi(ff.get_ascent(dim))   # textBaseline 'top' della PWA: Godot scrive sulla linea di base
 	var contorno: Variant = o.get("o")
 	if o.get("sh"):
-		tela.draw_string(ff, Vector2(xi + int(o["sh"]), yi + int(o["sh"])), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, _col(OUT if contorno == null else str(contorno)))
+		tela.draw_string(ff, Vector2(xi + int(o["sh"]), yi + int(o["sh"])), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, _col(OUT if contorno == null or contorno is bool else str(contorno)))   # PWA: o.o||PAL.out, anche con o:false
 	elif not (contorno is bool and contorno == false):
 		var cc: Color = _col(OUT if contorno == null else str(contorno))
 		for d in OUT8:
