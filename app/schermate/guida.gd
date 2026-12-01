@@ -129,7 +129,7 @@ func _voce(voce: Dictionary, livello: int) -> void:
 	var m: MarginContainer = MarginContainer.new()
 	m.mouse_filter = Control.MOUSE_FILTER_PASS
 	m.add_theme_constant_override("margin_left", livello * 18)
-	m.add_child(TestiManuale.testo_ricco(("• " if livello == 0 else "◦ ") + str(voce["x"]), 18 - livello))
+	m.add_child(TestiManuale.testo_ricco(str(voce["x"]), 18 - livello, TemaPixel.INK, "• " if livello == 0 else "◦ "))
 	m.set_meta("testo", str(voce["x"]))
 	_lista.add_child(m)
 	for sotto in voce.get("s", []):

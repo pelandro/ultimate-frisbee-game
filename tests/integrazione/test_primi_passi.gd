@@ -200,3 +200,18 @@ func test_tutorial_e_guida() -> void:
 	await albero.process_frame
 	Salvataggi.elimina(TestiManuale.percorso)
 	TestiManuale.percorso = TestiManuale.PERCORSO
+
+
+## PWA: lgRuns / LANG_BLK. I paragrafi con grassetti sono voci a se' del dizionario: senza, restavano in italiano.
+func test_paragrafi_con_grassetti_tradotti() -> void:
+	var originale: String = "<b>Handler</b> lancia, <b>Cutter</b> taglia e riceve, <b>Defender</b> difende."
+	var prima: String = Traduttore.lingua
+	ServizioLingua.applica("de")
+	var r: RichTextLabel = TestiManuale.testo_ricco(originale, 18, TemaPixel.INK, "• ")
+	ok("in tedesco il paragrafo e' tradotto e tiene i grassetti", r.text.begins_with("• Der [b]Handler[/b]"), r.text)
+	r.free()
+	ServizioLingua.applica("it")
+	r = TestiManuale.testo_ricco(originale)
+	ok("in italiano resta com'e'", r.text.begins_with("[b]Handler[/b] lancia"), r.text)
+	r.free()
+	ServizioLingua.applica(prima)

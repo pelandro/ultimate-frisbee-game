@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Lezioni del Tutorial come nella versione web (parità)**: testo più grande, elenco delle lezioni con il numero nel quadratino (verde se letta), punti rientrati, riquadro «Trucco» con il bordo giallo.
+- **Correzione, lingue**: nel Tutorial e nella Guida quasi tutti i paragrafi con parole in grassetto restavano in italiano; ora sono tradotti come sul web.
 - **Finestre della carriera come nella versione web**: sponsor di inizio stagione (con i cartelloni delle tre aziende e l'esito), imprevisti, esonero, conferenza stampa, risultato di «Simula» (con i conti della giornata) e scritte della festa della coppa.
 - **Mancavano nell'app**: il cartello di presentazione prima di derby, finali e ultima giornata che conta («Si gioca»), e gli schemi che si aprono da soli nella primissima partita della carriera.
 - **Scheda del giocatore in carriera come nella versione web (parità)**: testata nel colore del ruolo con ritratto, tratto e Overall; frecce per passare al giocatore vicino; linee ATT e DIF in alto e azioni in fondo («Cedi» con il prezzo).

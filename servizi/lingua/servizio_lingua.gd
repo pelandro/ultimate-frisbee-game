@@ -8,6 +8,7 @@ const FILE_APP: String = "res://dati/lingue/app.json"
 const COLONNE: Array = ["en", "fr", "de"]
 
 static var _agganciata: TraduzioneGioco = null
+static var _ricchi: Dictionary = {}   # i paragrafi con grassetti nella lingua scelta, con i loro segni (PWA: LANG_BLK)
 
 
 static func valida(codice: String) -> bool:
@@ -49,6 +50,11 @@ static func _aggiungi_app(codice: String, testi: Dictionary, modelli: Array) -> 
 			davanti += 1
 
 
+## PWA: lgRuns. La traduzione di un paragrafo con grassetti o corsivi, con i segni al loro posto; "" se il dizionario non ce l'ha (o in italiano).
+static func ricco(html: String) -> String:
+	return str(_ricchi.get(html.strip_edges(), ""))
+
+
 static func _semplice(segni: RegEx, html: String) -> String:
 	return segni.sub(html, "", true).replace("&lt;", "<").replace("&gt;", ">").replace("&nbsp;", " ").replace("&amp;", "&").strip_edges()
 
@@ -64,6 +70,9 @@ static func chiudi() -> void:
 static func applica(codice: String) -> void:
 	var l: String = codice if valida(codice) else "it"
 	chiudi()
+	_ricchi = {}
+	if l != "it":
+		_ricchi = Dati.tabella("lingua_" + l).get("blk", {})
 	if l == "it":
 		Traduttore.imposta("it")
 	else:

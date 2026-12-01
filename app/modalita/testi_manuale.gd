@@ -75,7 +75,7 @@ static func bbcode(html: String) -> String:
 
 
 ## Un testo lungo, che va a capo e lascia scorrere il dito sulla lista che lo contiene.
-static func testo_ricco(html: String, dimensione: int = 18, colore: Color = TemaPixel.INK) -> RichTextLabel:
+static func testo_ricco(html: String, dimensione: int = 18, colore: Color = TemaPixel.INK, prefisso: String = "") -> RichTextLabel:
 	var r: RichTextLabel = RichTextLabel.new()
 	r.bbcode_enabled = true
 	r.fit_content = true
@@ -96,5 +96,12 @@ static func testo_ricco(html: String, dimensione: int = 18, colore: Color = Tema
 	for tipo in ["normal_font_size", "bold_font_size", "italics_font_size"]:
 		r.add_theme_font_size_override(tipo, dimensione)
 	r.add_theme_color_override("default_color", colore)
-	r.text = bbcode(html)
+	var tradotto: String = ServizioLingua.ricco(html)
+	if tradotto == "" and prefisso != "":   # col pallino davanti la scritta non sarebbe piu' quella del dizionario: si traduce prima
+		tradotto = Traduttore.tr_testo(html)
+	if tradotto == "":
+		r.text = bbcode(html)
+	else:   # il paragrafo intero e' gia' nella lingua scelta, grassetti compresi: Godot non lo deve ritradurre
+		r.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		r.text = prefisso + bbcode(TraduzioneGioco.moneta(tradotto))
 	return r

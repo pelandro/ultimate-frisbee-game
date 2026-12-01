@@ -3,6 +3,9 @@ extends GuscioSchermata
 ## Il tutorial completo: capitoli, lezioni brevi e lezioni gia' lette. PWA: tutRender, openTut, openTutLesson (50-schermate/21-tutorial.js).
 ## E' solo interfaccia: non cambia nessuna regola del gioco.
 
+const CORPO: int = 20   # .tubody p: la web usa 16-18 px, il carattere di Godot e' piu' piccolo
+const TESTO: Color = Color("#eaf0f7")
+
 ## Dove aprire la schermata (vale una volta): id del capitolo e della lezione; vuoti = l'indice dei capitoli.
 static var apri_capitolo: String = ""
 static var apri_lezione: String = ""
@@ -77,30 +80,79 @@ func _bottone(testo: String, tipo: String, azione: Callable) -> Button:
 	return b
 
 
-func _voce(testo: String, tipo: String, azione: Callable) -> void:
-	var b: Button = TemaPixel.pulsante(testo, tipo)
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+## PWA: .tul. Una lezione nell'elenco del capitolo: il numero nel quadratino (verde con la spunta se letta) e il titolo.
+func _voce(numero: String, titolo: String, letta: bool, azione: Callable) -> void:
+	var dentro: HBoxContainer = HBoxContainer.new()
+	dentro.add_theme_constant_override("separation", 9)
+	var b: SchedaScelta = SchedaScelta.new(dentro, "", Vector2(10, 6), 38.0)
+	_stile_scheda(b)
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	var quadro: PanelContainer = PanelContainer.new()
+	quadro.custom_minimum_size = Vector2(22, 22)
+	quadro.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	quadro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	quadro.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#2f7b4f") if letta else Color("#1d293c"), Color.BLACK, 2, Vector2.ZERO))
+	var n: Label = TemaPixel.etichetta("✓" if letta else numero, 16, Color.WHITE if letta else Color("#c9d3de"))
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	quadro.add_child(n)
+	dentro.add_child(quadro)
+	var t: Label = TemaPixel.etichetta(titolo, 19)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dentro.add_child(t)
 	b.pressed.connect(azione)
 	_lista.add_child(b)
+
+
+## Le schede del tutorial (.tuc, .tul): fondo blu scuro e bordo nero.
+func _stile_scheda(s: Button) -> void:
+	for stato in ["normal", "hover", "pressed"]:
+		s.add_theme_stylebox_override(stato, TemaPixel.riquadro(Color("#304564"), Color.BLACK, 3))
+
+
+## PWA: .tubody li. Un punto dell'elenco, rientrato: il testo che va a capo resta allineato.
+func _punto(testo: String) -> HBoxContainer:
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 8)
+	r.mouse_filter = Control.MOUSE_FILTER_PASS
+	var pallino: Label = TemaPixel.etichetta("•", CORPO, TESTO)
+	pallino.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	pallino.custom_minimum_size.x = 14.0
+	pallino.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	r.add_child(pallino)
+	r.add_child(TestiManuale.testo_ricco(testo, CORPO, TESTO))
+	return r
+
+
+## PWA: .tutip. «Trucco.» e il consiglio sono due pezzi di testo: ognuno ha la sua traduzione.
+func _trucco(tip: String) -> RichTextLabel:
+	var testo: String = ServizioLingua.ricco(tip)
+	if testo == "":
+		testo = Traduttore.tr_testo(tip)
+	var r: RichTextLabel = TestiManuale.testo_ricco("<b>%s</b> %s" % [Traduttore.tr_testo("Trucco."), TraduzioneGioco.moneta(testo)], 19, Color.WHITE)
+	r.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	return r
 
 
 func _pagina_lezione(c: Dictionary, i: int) -> void:
 	var l: Dictionary = c["les"][i]
 	imposta_titolo(str(l["t"]))
 	TestiManuale.segna(str(l["id"]))   # aprirla vale come averla letta
-	_lista.add_child(TestiManuale.testo_ricco("%s · lezione %d di %d%s" % [c["t"], i + 1, (c["les"] as Array).size(), " · " + str(l["w"]) if l.has("w") else ""], 16, TemaPixel.MUTE))
+	_lista.add_child(TestiManuale.testo_ricco("%s · lezione %d di %d%s" % [c["t"], i + 1, (c["les"] as Array).size(), " · " + str(l["w"]) if l.has("w") else ""], 17, Color("#8fb6ff")))
 	for blocco in l["b"]:
 		if blocco is Array:
 			for voce in blocco:
-				_lista.add_child(TestiManuale.testo_ricco("• " + str(voce)))
+				_lista.add_child(_punto(str(voce)))
 		else:
-			_lista.add_child(TestiManuale.testo_ricco(str(blocco)))
+			_lista.add_child(TestiManuale.testo_ricco(str(blocco), CORPO, TESTO))
 	if l.has("tip"):
-		var pan: PanelContainer = TemaPixel.pannello()
+		var pan: PanelContainer = PanelContainer.new()
 		pan.mouse_filter = Control.MOUSE_FILTER_PASS
-		pan.add_child(TestiManuale.testo_ricco("<b>Trucco.</b> " + str(l["tip"])))
+		pan.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color(1.0, 210 / 255.0, 63 / 255.0, 0.08), TemaPixel.ACCENT, 3, Vector2(10, 7)))
+		pan.add_child(_trucco(str(l["tip"])))
 		_lista.add_child(pan)
 	var tutte: Array = TestiManuale.lezioni()
 	var qui: int = 0
@@ -126,7 +178,7 @@ func _pagina_capitolo(c: Dictionary) -> void:
 	for k in (c["les"] as Array).size():
 		var l: Dictionary = c["les"][k]
 		var letta: bool = TestiManuale.lette.has(l["id"])
-		_voce("%s  %s" % ["✓" if letta else str(k + 1), l["t"]], "sec", func() -> void: mostra(c["id"], l["id"]))
+		_voce(str(k + 1), str(l["t"]), letta, func() -> void: mostra(c["id"], l["id"]))
 	_bottone("‹ Tutti i capitoli", "sec", func() -> void: mostra())
 
 
@@ -170,8 +222,7 @@ func _scheda_capitolo(c: Dictionary) -> SchedaScelta:
 	var lette: int = TestiManuale.lette_nel(c)
 	var n: int = (c["les"] as Array).size()
 	var s: SchedaScelta = SchedaScelta.new(null, "", Vector2(11, 8))
-	for stato in ["normal", "hover", "pressed"]:
-		s.add_theme_stylebox_override(stato, TemaPixel.riquadro(Color("#304564"), Color.BLACK, 3))
+	_stile_scheda(s)
 	s.name = "capitolo_" + str(c["id"])
 	s.mouse_filter = Control.MOUSE_FILTER_PASS
 	s.contenuto.add_theme_constant_override("separation", 2)
