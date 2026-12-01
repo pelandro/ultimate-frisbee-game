@@ -31,5 +31,15 @@ func test_la_scena_di_avvio_parte() -> void:
 		uguale("la versione mostrata è quella dell'autoload Build", "Versione " + albero.root.get_node("Build").descrizione(), versione.text)
 		ok("la versione dice di che build si tratta", versione.text.begins_with("Versione v0.") or versione.text.begins_with("Versione v1."), versione.text)
 	ok("il menu ha la partita veloce e le impostazioni", voci.has("Partita veloce") and radice.find_children("*", "Button", true, false).any(func(b: Node) -> bool: return (b as Button).text == "Impostazioni"))
+	# il resto sta dietro «Altro», che si apre e si chiude
+	var menu: Control = radice.find_child("menu_altro", true, false) as Control
+	var altro: Button = radice.find_child("altro", true, false) as Button
+	ok("il menu «Altro» parte chiuso", menu != null and altro != null and not menu.visible)
+	if menu != null and altro != null:
+		altro.pressed.emit()
+		var dentro: Array = menu.find_children("*", "Button", true, false).map(func(b: Node) -> String: return (b as Button).text)
+		ok("«Altro» si apre con tutte le voci", menu.visible and ["Guida", "Guida passo passo", "Allenamento", "Impostazioni", "Diagnostica"].all(func(v: String) -> bool: return dentro.has(v)) and menu.find_child("musica", true, false) != null, str(dentro))
+		altro.pressed.emit()
+		ok("«Altro» si richiude", not menu.visible)
 	radice.queue_free()
 	await albero.process_frame

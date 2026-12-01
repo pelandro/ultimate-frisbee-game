@@ -1,6 +1,6 @@
 class_name IconaSezione
 extends Control
-## Le icone delle sei sezioni della carriera e del tasto «Menu», con gli stessi tratti dei disegni della PWA (20-html/04b-guscio-carriera.html, su una griglia di 32).
+## Le icone delle sei sezioni della carriera, del tasto «Menu» e della schermata del titolo, con gli stessi tratti dei disegni della PWA (20-html/04b-guscio-carriera.html, su una griglia di 32).
 
 const LATO: float = 32.0
 ## Per ogni icona: le spezzate (coordinate in fila) e i cerchi/archi [x, y, raggio, da, a] in gradi.
@@ -12,6 +12,11 @@ const DISEGNI: Dictionary = {
 	"event": {"s": [[9, 5, 23, 5, 23, 12], [9, 12, 9, 5], [9, 8, 4, 8], [23, 8, 28, 8], [16, 19, 16, 24], [11, 27, 21, 27]], "a": [[16, 12, 7, 0, 180], [9, 8, 6, 90, 180], [23, 8, 6, 0, 90]]},
 	"club": {"s": [[4, 28, 28, 28], [6, 28, 6, 13], [26, 28, 26, 13], [3, 13, 16, 4, 29, 13, 3, 13], [12, 28, 12, 19, 20, 19, 20, 28]], "a": []},
 	"menu": {"s": [[4, 8, 28, 8], [4, 16, 28, 16], [4, 24, 28, 24]], "a": []},
+	# la schermata del titolo (02-menu-impostazioni.html): coppa, disco (due ellissi), carte e tabellone del torneo
+	"coppa": {"s": [[9, 5, 23, 5, 23, 12], [9, 12, 9, 5], [9, 8, 4, 8], [23, 8, 28, 8], [16, 19, 16, 24], [11, 27, 21, 27]], "a": [[16, 12, 7, 0, 180], [9, 8, 5, 90, 180], [23, 8, 5, 0, 90]]},
+	"disco": {"s": [], "a": [], "e": [[16, 16, 13, 6.5], [16, 16, 6, 3]]},
+	"carte": {"s": [[5, 9, 19, 9, 19, 28, 5, 28, 5, 9], [13, 9, 13, 4, 27, 4, 27, 23, 19, 23]], "a": []},
+	"torneo": {"s": [[4, 6, 12, 6, 12, 14, 4, 14, 4, 6], [4, 18, 12, 18, 12, 26, 4, 26, 4, 18], [12, 10, 18, 10, 18, 22, 12, 22], [18, 16, 28, 16]], "a": []},
 }
 
 var nome: String
@@ -38,3 +43,8 @@ func _draw() -> void:
 		draw_polyline(punti, colore, 2.4)
 	for a in d["a"]:
 		draw_arc(Vector2(a[0], a[1]), a[2], deg_to_rad(a[3]), deg_to_rad(a[4]), 20, colore, 2.4)
+	for e in d.get("e", []):   # ellissi: [x, y, raggio orizzontale, raggio verticale]
+		var giro: PackedVector2Array = PackedVector2Array()
+		for i in 33:
+			giro.append(Vector2(e[0] + cos(TAU * i / 32.0) * e[2], e[1] + sin(TAU * i / 32.0) * e[3]))
+		draw_polyline(giro, colore, 2.4)

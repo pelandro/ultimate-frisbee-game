@@ -20,6 +20,8 @@ var uni: Array = []
 var prato: PratoDettagli
 var _trame: Dictionary = {}
 var _blocchi: Dictionary = {}
+## Nella schermata del titolo le mete restano senza nomi (PWA: titleBg in drawField).
+var senza_scritte: bool = false
 
 
 func _init(pittore: Pittore, camera: CameraPartita) -> void:
@@ -72,7 +74,8 @@ func disegna(g: StatoPartita, look: Dictionary) -> void:
 	var nm_b: String = str(g.my_name) if (g.in_match and Js.vero(g.my_name)) else "BLU"
 	var nm_r: String = str(g.opp_name) if (g.in_match and Js.vero(g.opp_name)) else "ROSSI"
 	for z in [[EZ / 2.0, nm_r if blue_right else nm_b, -1, pal["redZ"] if blue_right else pal["blueZ"]], [FIELD_L - EZ / 2.0, nm_b if blue_right else nm_r, 1, pal["blueZ"] if blue_right else pal["redZ"]]]:
-		ez_paint_name(g, _senza_serie(z[1]), z[0], z[2], z[3], 1.0 if fk == 0 else fw)
+		if not senza_scritte:
+			ez_paint_name(g, _senza_serie(z[1]), z[0], z[2], z[3], 1.0 if fk == 0 else fw)
 	# linee ogni 8 m e tacche ogni 2 m (non sulla terra battuta); i numeri delle distanze solo negli stadi e nelle prove; sui campi poveri le linee sono di gesso
 	var chalk: bool = fw > 0.6
 	var nums: bool = fk == 2 or g.drill != null

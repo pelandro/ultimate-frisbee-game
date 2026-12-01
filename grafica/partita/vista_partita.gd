@@ -35,6 +35,8 @@ var strato_fondi: StratoFondi
 var strato_replay: StratoReplay
 var replay_frame: Variant = null   # {p, d, h, kind} del replay in corso (ReplayMeta.interpola) o null
 var replay_etichetta: String = ""
+## Solo lo stadio, senza giocatori, disco e barra: lo sfondo della schermata del titolo (PWA: titleBg). Si imposta prima del primo `aggiorna()`.
+var solo_scenario: bool = false
 ## Dall'app: la scena laterale a tempo in corso (Stacco.cine) o null. Con una scena si disegna solo quella (PWA: render() esce dopo drawCine).
 var cine: Variant = null
 ## Dall'allenamento: i testi della barra in alto ([sinistra, centro]); vuoto = il punteggio e il numero della meta.
@@ -135,19 +137,21 @@ func _aggiorna_look() -> void:
 func aggiorna() -> void:
 	var t0: int = Time.get_ticks_usec()
 	_aggiorna_look()
+	if solo_scenario:
+		campo.senza_scritte = true
+		omini.contenitore.visible = false
+		strato_tagli.visible = false
+		strato_replay.visible = false
+		sopra.visible = false
+		_aggiorna_strati()
+		return
 	if _aggiorna_cine():
 		ultimo_disegno_us = Time.get_ticks_usec() - t0
 		return
 	ingresso["kind"] = mira.aim_kind
 	ingresso["tgt"] = mira.aim_tgt
 	omini.disegna_giocatori(sim, dt_disegno, look, ingresso, ingresso.get("difesa", false))
-	strato_campo.aggiorna()
-	strato_scenario.aggiorna()
-	strato_lato_vicino.aggiorna()
-	strato_cartelloni.aggiorna()
-	strato_lato_lontano.aggiorna()
-	strato_fondi.aggiorna()
-	strato_oro.aggiorna()
+	_aggiorna_strati()
 	var in_replay: bool = replay_frame != null
 	omini.contenitore.visible = not in_replay
 	strato_tagli.visible = not in_replay
@@ -161,6 +165,16 @@ func aggiorna() -> void:
 	ultimo_disegno_us = Time.get_ticks_usec() - t0
 	strato_tagli.queue_redraw()
 	sopra.queue_redraw()
+
+
+func _aggiorna_strati() -> void:
+	strato_campo.aggiorna()
+	strato_scenario.aggiorna()
+	strato_lato_vicino.aggiorna()
+	strato_cartelloni.aggiorna()
+	strato_lato_lontano.aggiorna()
+	strato_fondi.aggiorna()
+	strato_oro.aggiorna()
 
 
 ## Uno strato vuole ridisegnarsi per lo zoom (costo stimato in microsecondi): si' se in questo fotogramma c'e' ancora posto (il primo passa sempre).

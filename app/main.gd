@@ -1,43 +1,11 @@
 extends Control
-## La schermata del titolo (PWA: #title, 02-menu-impostazioni.html): il nome del gioco col disco a pixel e le scelte. Provvisoria (tappa M6 le porta ai componenti definitivi):
-## funzionano «Partita veloce» (squadre italiane) e «Impostazioni»; Carriera, Ultimate Team e Torneo dicono «In arrivo». «Diagnostica» apre le prove di prestazioni e di costo
-## usate sul telefono. Con i parametri --banco, --banco-motore, --misura-stadio, --misura-partita e --partita si salta il menu (prove da riga di comando).
-
-## Il disco del titolo: rettangoli [x, y, larghezza, altezza, colore] su una griglia di 240 x 120 (ttlDisc della PWA).
-const DISCO: Array = [
-	[48, 96, 144, 24, "#00000066"],
-	[48, 0, 144, 24, "#10131f"], [0, 24, 24, 24, "#10131f"], [24, 24, 24, 24, "#eef3fa"], [48, 24, 24, 24, "#ffffff"], [72, 24, 96, 24, "#5f93e6"], [168, 24, 48, 24, "#eef3fa"], [216, 24, 24, 24, "#10131f"],
-	[0, 48, 24, 24, "#10131f"], [24, 48, 24, 24, "#9cadc6"], [48, 48, 144, 24, "#cfdbeb"], [192, 48, 24, 24, "#9cadc6"], [216, 48, 24, 24, "#10131f"],
-	[24, 72, 192, 24, "#10131f"],
-]
-
-
-## L'insegna: PIXEL, ULTIMATE e il disco, disegnati con i font a pixel.
-class Insegna:
-	extends Control
-
-	func _init() -> void:
-		custom_minimum_size = Vector2(330, 250)
-
-	func _ombra(testo: String, pos: Vector2, dim: int, colore: Color) -> void:
-		var f: FontFile = TemaPixel.font(TemaPixel.FONT_NUMERI)
-		draw_string(f, pos + Vector2(4, 4), testo, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, Color.BLACK)
-		draw_string(f, pos, testo, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, colore)
-
-	func _draw() -> void:   # si disegna sempre su una tavola di 330x250 e si scala: sugli schermi stretti l'insegna e' piu' piccola
-		var k0: float = minf(size.x / 330.0, size.y / 250.0)
-		draw_set_transform(Vector2((size.x - 330.0 * k0) / 2.0, 0.0), 0.0, Vector2(k0, k0))
-		draw_rect(Rect2(0, 0, 330, 250), Color("#2f4463cc"))
-		draw_rect(Rect2(0, 0, 330, 250), Color("#8fb3ee"), false, 3.0)
-		draw_rect(Rect2(-3, -3, 336, 256), TemaPixel.ACCENT, false, 3.0)
-		_ombra("PIXEL", Vector2(22, 70), 48, Color.WHITE)
-		_ombra("ULTIMATE", Vector2(22, 128), 32, TemaPixel.ACCENT)
-		var k: float = 0.5
-		var o: Vector2 = Vector2((330.0 - 240.0 * k) / 2.0, 150)
-		for r in DISCO:
-			draw_rect(Rect2(o.x + r[0] * k, o.y + r[1] * k, r[2] * k, r[3] * k), Color(str(r[4])))
+## La schermata del titolo (PWA: #title, 02-menu-impostazioni.html e 22-tema-azzurro.css): lo stadio vuoto, l'insegna al centro con il disco, le quattro scelte in basso,
+## i riconoscimenti in alto a sinistra e il resto dietro «Altro» in alto a destra. «Diagnostica» apre le prove di prestazioni e di costo usate sul telefono.
+## Con i parametri --banco, --banco-motore, --misura-stadio, --misura-partita e --partita si salta il menu (prove da riga di comando).
 
 var _versione: Label
+var _altro: Button
+var _menu: Control
 
 
 func _ready() -> void:
@@ -149,102 +117,181 @@ func _avviso_statistiche() -> void:
 
 
 func _costruisci() -> void:
-	var sfondo: ColorRect = ColorRect.new()
-	sfondo.color = Color("#2e4361")
-	sfondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(sfondo)
+	add_child(SfondoStadio.new())
 	var m: MarginContainer = MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for lato in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + lato, Layout.margine(lato) + 10)
+		m.add_theme_constant_override("margin_" + lato, Layout.margine(lato) + 8)
 	add_child(m)
-	var riga: HBoxContainer = HBoxContainer.new()
-	riga.add_theme_constant_override("separation", 28 if Traduttore.lingua == "it" else 16)
-	m.add_child(riga)
-	# a sinistra l'insegna, la versione e i crediti
-	var sx: VBoxContainer = VBoxContainer.new()
-	sx.alignment = BoxContainer.ALIGNMENT_CENTER
-	sx.add_theme_constant_override("separation", 8)
-	riga.add_child(sx)
-	var insegna: Insegna = Insegna.new()
-	if get_viewport_rect().size.x < 900.0 + float(Layout.margine("left") + Layout.margine("right")):
-		insegna.custom_minimum_size = Vector2(220, 167)   # schermi stretti: l'insegna scala
-	sx.add_child(insegna)
+	var utile: Vector2 = get_viewport_rect().size - Vector2(Layout.margine("left") + Layout.margine("right"), Layout.margine("top") + Layout.margine("bottom"))
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	m.add_child(col)
+	# in alto i riconoscimenti e «Altro», sotto l'insegna
+	var cima: HBoxContainer = HBoxContainer.new()
+	cima.add_child(_pulsante_riconoscimenti())
+	var spazio: Control = Control.new()
+	spazio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cima.add_child(spazio)
+	_altro = TemaPixel.pulsante("Altro", "sec")
+	_altro.name = "altro"
+	_altro.custom_minimum_size = Vector2(96, 36)
+	_altro.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_altro.pressed.connect(func() -> void: _apri_menu(not _menu.visible))
+	cima.add_child(_altro)
+	col.add_child(cima)
+	var insegna: InsegnaTitolo = InsegnaTitolo.new(utile)
+	insegna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(insegna)
+	var molla: Control = Control.new()
+	molla.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	molla.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(molla)
+	# le quattro scelte, due per riga
+	var griglia: GridContainer = GridContainer.new()
+	griglia.columns = 2
+	griglia.add_theme_constant_override("h_separation", 8)
+	griglia.add_theme_constant_override("v_separation", 8)
+	griglia.custom_minimum_size = Vector2(minf(680.0, utile.x * 0.84), 0)
+	griglia.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(griglia)
+	_voce(griglia, "coppa", "Carriera", "Scegli lo slot e la squadra", func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_slot.tscn"))
+	_voce(griglia, "disco", "Partita veloce", "Scegli le squadre e vai in campo", func() -> void: get_tree().change_scene_to_file("res://app/schermate/partita_veloce.tscn"))
+	_voce(griglia, "carte", "Ultimate Team", "Apri pacchetti e vinci il torneo", func() -> void: get_tree().change_scene_to_file("res://app/schermate/ut_modalita.tscn"))
+	_voce(griglia, "torneo", "Torneo", "Crea il tuo torneo", func() -> void: get_tree().change_scene_to_file("res://app/schermate/torneo.tscn"))
+	# in fondo la versione e i crediti
+	var piede: HBoxContainer = HBoxContainer.new()
 	_versione = TemaPixel.etichetta("Versione " + Build.descrizione(), 14, TemaPixel.MUTE)
-	sx.add_child(_versione)
-	sx.add_child(TemaPixel.etichetta("Il gioco è nato da un’idea di Turci e Spirit", 14, TemaPixel.MUTE))
-	# a destra le scelte
-	var dx: VBoxContainer = VBoxContainer.new()
-	dx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dx.alignment = BoxContainer.ALIGNMENT_CENTER
-	dx.add_theme_constant_override("separation", 8)
-	riga.add_child(dx)
-	_voce(dx, "Carriera", "Scegli lo slot e la squadra", true, func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_slot.tscn"))
-	_voce(dx, "Partita veloce", "Scegli le squadre e vai in campo", true, func() -> void: get_tree().change_scene_to_file("res://app/schermate/partita_veloce.tscn"))
-	_voce(dx, "Ultimate Team", "Apri pacchetti e vinci il torneo", true, func() -> void: get_tree().change_scene_to_file("res://app/schermate/ut_modalita.tscn"))
-	_voce(dx, "Torneo", "Crea il tuo torneo", true, func() -> void: get_tree().change_scene_to_file("res://app/schermate/torneo.tscn"))
-	var basso: HBoxContainer = HBoxContainer.new()
-	basso.add_theme_constant_override("separation", 8)
-	var imp: Button = TemaPixel.pulsante("Impostazioni", "sec")
-	imp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	imp.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/impostazioni.tscn"))
-	basso.add_child(imp)
-	var alle: Button = TemaPixel.pulsante("Allenamento", "sec")
-	alle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	alle.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/allenamento.tscn"))
-	basso.add_child(alle)
-	var diag: Button = TemaPixel.pulsante("Diagnostica", "sec")
-	diag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	diag.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/diagnostica.tscn"))
-	basso.add_child(diag)
-	for b in basso.get_children():
-		TemaPixel.stringi_se_tradotto(b)
-	dx.add_child(basso)
-	# per imparare: sotto l'insegna, dove c'e' posto anche sugli schermi bassi
-	var imparare: HBoxContainer = HBoxContainer.new()
-	imparare.add_theme_constant_override("separation", 8)
-	for voce in [["Tutorial", "res://app/schermate/tutorial.tscn"], ["Guida", "res://app/schermate/guida.tscn"]]:
-		var b: Button = TemaPixel.pulsante(voce[0], "sec")
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.pressed.connect(func() -> void: get_tree().change_scene_to_file(voce[1]))
-		imparare.add_child(b)
-	sx.add_child(imparare)
-	# i badge vinti, con un punto se ce n'e' uno nuovo (PWA: ricBtn)
+	_versione.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	piede.add_child(_versione)
+	var crediti: Label = TemaPixel.etichetta("Il gioco è nato da un’idea di Turci e Spirit", 14, TemaPixel.MUTE)
+	crediti.autowrap_mode = TextServer.AUTOWRAP_OFF   # le due righe in fondo stanno intere ai due lati
+	_versione.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_versione.clip_text = true   # col notch la versione cede il posto ai crediti
+	_versione.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	piede.add_child(crediti)
+	col.add_child(piede)
+	_costruisci_menu()
+
+
+## I badge vinti, con un punto se ce n'e' uno nuovo (PWA: ricBtn): la coppa e accanto il numero.
+func _pulsante_riconoscimenti() -> Button:
 	var registro: Dictionary = RegistroRiconoscimenti.carica()
 	var n: int = Riconoscimenti.quanti(registro)
-	var ric: Button = TemaPixel.pulsante("Riconoscimenti" + (" %d" % n if n > 0 else "") + (" •" if Riconoscimenti.ha_novita(registro) or Premi.novita(PremiApp.stato(), registro) else ""), "sec")
-	ric.name = "riconoscimenti"
-	ric.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/riconoscimenti.tscn"))
-	sx.add_child(ric)
+	var nuovo: bool = Riconoscimenti.ha_novita(registro) or Premi.novita(PremiApp.stato(), registro)
+	var testo: String = (str(n) if n > 0 else "") + (" •" if nuovo else "")
+	var b: Button = TemaPixel.pulsante(testo, "sec")
+	b.name = "riconoscimenti"
+	b.tooltip_text = "Riconoscimenti"
+	b.custom_minimum_size = Vector2(44, 36)
+	b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	b.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var icona: IconaSezione = IconaSezione.new("coppa", 24.0, TemaPixel.INK)
+	icona.position = Vector2(10, 5)
+	icona.size = Vector2(24, 24)
+	b.add_child(icona)
+	if testo != "":
+		var largo: float = TemaPixel.font(TemaPixel.FONT_TESTO).get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		b.custom_minimum_size.x = 56.0 + largo
+	b.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/riconoscimenti.tscn"))
+	return b
 
 
-## Una scelta del menu: titolo e riga di spiegazione; se non c'e' ancora, «In arrivo».
-func _voce(dove: VBoxContainer, titolo: String, sotto: String, attiva: bool, azione: Callable) -> void:
-	var b: Button = Button.new()
-	b.custom_minimum_size = Vector2(0, 58)
-	b.focus_mode = Control.FOCUS_NONE
-	b.disabled = not attiva
-	var fondo: Color = TemaPixel.CHIP if attiva else TemaPixel.PANEL
-	var bordo: Color = TemaPixel.LINE if attiva else TemaPixel.PANEL.lightened(0.1)
-	b.add_theme_stylebox_override("normal", TemaPixel.riquadro(fondo, bordo, 2, Vector2(14, 6)))
-	b.add_theme_stylebox_override("hover", TemaPixel.riquadro(fondo.lightened(0.08), TemaPixel.ACCENT, 2, Vector2(14, 6)))
-	b.add_theme_stylebox_override("pressed", TemaPixel.riquadro(fondo.darkened(0.12), TemaPixel.ACCENT, 2, Vector2(14, 6)))
-	b.add_theme_stylebox_override("disabled", TemaPixel.riquadro(fondo, bordo, 2, Vector2(14, 6)))
+## Il riquadro di «Altro» (PWA: tMenu, 31-menu-altro.js): si chiude toccando una voce (non la musica, che si accende e si spegne restando li') o fuori.
+func _costruisci_menu() -> void:
+	_menu = Control.new()
+	_menu.name = "menu_altro"
+	_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_menu.visible = false
+	add_child(_menu)
+	var fuori: Button = Button.new()
+	fuori.flat = true
+	fuori.focus_mode = Control.FOCUS_NONE
+	fuori.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for stato in ["normal", "hover", "pressed", "focus"]:
+		fuori.add_theme_stylebox_override(stato, StyleBoxEmpty.new())
+	fuori.pressed.connect(func() -> void: _apri_menu(false))
+	_menu.add_child(fuori)
+	var pan: PanelContainer = TemaPixel.pannello()
+	pan.custom_minimum_size = Vector2(250, 0)
+	pan.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	pan.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	pan.offset_right = -float(Layout.margine("right") + 8)
+	pan.offset_top = float(Layout.margine("top") + 48)
+	_menu.add_child(pan)
 	var v: VBoxContainer = VBoxContainer.new()
-	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	v.offset_left = 14
-	v.offset_right = -14
+	v.add_theme_constant_override("separation", 6)
+	pan.add_child(v)
+	var griglia: GridContainer = GridContainer.new()   # due colonne: sei voci ci stanno anche sugli schermi bassi
+	griglia.columns = 2
+	griglia.add_theme_constant_override("h_separation", 6)
+	griglia.add_theme_constant_override("v_separation", 6)
+	v.add_child(griglia)
+	for voce in [["Guida", "res://app/schermate/guida.tscn"], ["Guida passo passo", "res://app/schermate/tutorial.tscn"], ["Allenamento", "res://app/schermate/allenamento.tscn"], ["", ""], ["Impostazioni", "res://app/schermate/impostazioni.tscn"], ["Diagnostica", "res://app/schermate/diagnostica.tscn"]]:
+		var b: Button = _pulsante_musica() if voce[0] == "" else TemaPixel.pulsante(voce[0], "sec")
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 40)
+		if voce[0] != "":
+			var scena: String = voce[1]
+			b.pressed.connect(func() -> void: get_tree().change_scene_to_file(scena))
+			TemaPixel.stringi_se_tradotto(b)
+		griglia.add_child(b)
+
+
+func _pulsante_musica() -> Button:
+	var imp: Node = get_node_or_null("/root/Impostazioni")
+	var b: Button = TemaPixel.pulsante("Musica sì", "sec")
+	b.name = "musica"
+	if imp == null:
+		b.disabled = true
+		return b
+	var aggiorna: Callable = func() -> void: b.text = "Musica sì" if bool(imp.call("ottieni", "musica")) else "Musica no"
+	b.pressed.connect(func() -> void:
+		imp.call("imposta", "musica", not bool(imp.call("ottieni", "musica")))
+		aggiorna.call())
+	aggiorna.call()
+	return b
+
+
+func _apri_menu(aperto: bool) -> void:
+	_menu.visible = aperto
+	TemaPixel.stile_pulsante(_altro, "acceso" if aperto else "sec")
+
+
+func _unhandled_key_input(evento: InputEvent) -> void:
+	if _menu != null and _menu.visible and evento.is_action_pressed("ui_cancel"):
+		_apri_menu(false)
+
+
+## Una scelta del menu: l'icona, il titolo e la riga di spiegazione.
+func _voce(dove: GridContainer, icona: String, titolo: String, sotto: String, azione: Callable) -> void:
+	var b: Button = Button.new()
+	b.custom_minimum_size = Vector2(0, 54)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	TemaPixel.stile_pulsante(b, "sec")
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	riga.offset_left = 12
+	riga.offset_right = -8
+	riga.offset_bottom = -4
+	riga.add_theme_constant_override("separation", 10)
+	riga.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	riga.add_child(IconaSezione.new(icona, 28.0, TemaPixel.INK))
+	var v: VBoxContainer = VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", -2)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var t: Label = TemaPixel.etichetta(titolo, 24, TemaPixel.INK if attiva else TemaPixel.MUTE.darkened(0.25))
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(t)
-	var s: Label = TemaPixel.etichetta(sotto if attiva else "In arrivo", 15, TemaPixel.MUTE if attiva else TemaPixel.MUTE.darkened(0.35))
-	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(s)
-	b.add_child(v)
-	if attiva:
-		b.pressed.connect(azione)
+	for testo in [[titolo, 24, TemaPixel.INK], [sotto, 15, TemaPixel.MUTE]]:
+		var l: Label = TemaPixel.etichetta(testo[0], testo[1], testo[2])
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF   # una riga sola: se non ci sta (altre lingue) si taglia in fondo, non sparisce
+		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		v.add_child(l)
+	riga.add_child(v)
+	b.add_child(riga)
+	b.pressed.connect(azione)
 	dove.add_child(b)
 
 
