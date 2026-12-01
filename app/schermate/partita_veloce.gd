@@ -134,11 +134,13 @@ func _ready() -> void:
 	corpo.add_child(scorri)
 	_col = VBoxContainer.new()
 	_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_col.add_theme_constant_override("separation", 8)
+	_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_col.alignment = BoxContainer.ALIGNMENT_CENTER   # le scelte stanno al centro dell'altezza, non schiacciate in alto
+	_col.add_theme_constant_override("separation", 16)
 	scorri.add_child(_col)
 	_gioca = TemaPixel.pulsante("Gioca", "go")
 	_gioca.name = "gioca"
-	_gioca.custom_minimum_size = Vector2(280, 0)
+	_gioca.custom_minimum_size = Vector2(280, 52)
 	_gioca.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_gioca.pressed.connect(_avvia)
 	corpo.add_child(_gioca)

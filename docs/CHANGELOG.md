@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Schermate che usano tutto lo spazio**: gli slot della Carriera, «Scegli la divisione», «Scegli il campionato» e la Partita veloce non restano più schiacciati in alto ma riempiono o centrano l’altezza. «Scegli la divisione» ha due schede grandi con l’elenco dei campionati e le loro bandierine. **Ultimate Team** ha tre schede grandi affiancate (icona, titolo, spiegazione, dove si gioca) e «Torneo contro l’IA» non è più gialla se non è selezionata.
+
 - **Serie più chiare (scelta dell’app)**: la serie di lancio resta la **stella** sotto i piedi (arancione se positiva, azzurra se negativa); la serie atletica sono solo le **lineette arancioni che si muovono** dietro chi corre (da fermi non si vede niente: prima c’era un cerchio arancione, che si confondeva con gli altri anelli). Aggiornati i Primi passi («Le serie», con le lineette animate), il Tutorial e la Guida, anche in inglese, francese e tedesco.
 
 - **Dimensione dell’interfaccia** (Impostazioni › Schermo e audio), come sul web: più piccola, automatica, più grande, molto più grande. Sul telefono l’ultima si ferma dove le schermate stanno ancora intere.

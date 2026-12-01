@@ -191,35 +191,62 @@ func _colonne(minima: float, massimo: int) -> int:
 
 func _mostra_divisione(col: Container) -> void:
 	_nota(col, "Vuoi allenare una squadra maschile o femminile? Le due divisioni sono separate: le squadre femminili giocano solo tra loro.")
-	var g: GridContainer = _griglia(col, _colonne(270.0, 3))
+	col.size_flags_vertical = Control.SIZE_EXPAND_FILL   # le due schede riempiono lo spazio sotto la nota
+	var g: GridContainer = _griglia(col, _colonne(400.0, 2))
+	g.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for d in [["m", "Maschile"], ["w", "Femminile"]]:
 		var leghe: Array = LEGHE_ORDINE.filter(func(lk: String) -> bool: return _donne(lk) == (d[0] == "w"))
-		var s: SchedaScelta = SchedaScelta.new()
+		var s: SchedaScelta = SchedaScelta.new(null, "", Vector2(16, 12), 150.0)
 		s.name = "divisione_" + str(d[0])
-		s.riga(d[1], 26)
-		s.riga("%d campionati" % leghe.size(), 18)
-		s.riga(" · ".join(leghe.map(func(lk: String) -> String: return _nome_lega(lk))), 18, TemaPixel.MUTE)
+		s.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		(s.contenuto as VBoxContainer).add_theme_constant_override("separation", 4)
+		var titolo: Label = s.riga(d[1], 36, TemaPixel.ACCENT)
+		titolo.add_theme_constant_override("line_spacing", 0)
+		s.riga("%d campionati" % leghe.size(), 20, TemaPixel.MUTE)
+		var elenco: GridContainer = GridContainer.new()   # una riga per campionato, con la sua bandiera: si vede subito cosa c'è dentro
+		elenco.columns = 1
+		elenco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		elenco.add_theme_constant_override("h_separation", 16)
+		elenco.add_theme_constant_override("v_separation", 5)
+		elenco.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		for lk in leghe:
+			elenco.add_child(_riga_lega(lk))
+		s.contenuto.add_child(elenco)
 		s.pressed.connect(func() -> void:
 			_div = d[0]
 			_mostra())
 		g.add_child(s)
-	if g.columns == 3:
-		g.add_child(_vuoto())   # le due schede restano larghe un terzo, come nella PWA
 
 
-func _vuoto() -> Control:
-	var c: Control = Control.new()
-	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return c
+## Una riga dell'elenco di una divisione: la bandierina e il nome del campionato.
+func _riga_lega(lk: String) -> Control:
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	riga.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	riga.add_theme_constant_override("separation", 8)
+	var bandierina: Control = Control.new()
+	bandierina.custom_minimum_size = Vector2(34, 22)
+	bandierina.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bandierina.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bandierina.draw.connect(func() -> void: Bandiere.disegna(bandierina, Rect2(Vector2.ZERO, bandierina.size), lk))
+	riga.add_child(bandierina)
+	var nome: Label = TemaPixel.etichetta(_nome_lega(lk), 22)
+	nome.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nome.clip_text = true
+	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	riga.add_child(nome)
+	return riga
 
 
 func _mostra_leghe(col: Container) -> void:
 	_nota(col, NOTA_LEGHE)
+	col.size_flags_vertical = Control.SIZE_EXPAND_FILL   # le schede dei campionati si distribuiscono su tutta l'altezza
 	var g: GridContainer = _griglia(col, _colonne(260.0, 3))
+	g.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for lk in LEGHE_ORDINE.filter(func(x: String) -> bool: return _donne(x) == (_div == "w")):
 		var s: SchedaScelta = SchedaScelta.new(null, lk, Vector2(16, 14), 132.0)
 		s.name = "lega_" + str(lk)
+		s.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		(s.contenuto as VBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
 		s.riga(_nome_lega(lk), 28)
 		s.riga(_serie_lega(lk), 22)

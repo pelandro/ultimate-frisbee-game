@@ -18,18 +18,21 @@ func _mostra() -> void:
 	corpo.add_child(scorri)
 	var col: VBoxContainer = VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_EXPAND_FILL   # le tre schede stanno al centro dell'altezza che resta
 	col.add_theme_constant_override("separation", 8)
 	scorri.add_child(col)
 	var intro: Label = TemaPixel.etichetta("Tre carriere separate sullo stesso dispositivo. Continua quella che vuoi o iniziane una nuova in uno slot: le altre restano come sono. Si salvano da sole.", 18, TemaPixel.MUTE)
 	intro.add_theme_constant_override("line_spacing", -4)
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(intro)
+	col.move_child(intro, 0)
 	_nota = TemaPixel.etichetta("", 17, TemaPixel.BAD)
 	_nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_nota)
 	var tre: GridContainer = GridContainer.new()
 	tre.columns = clampi(int(get_viewport_rect().size.x / 260.0), 1, 3)
 	tre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tre.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tre.add_theme_constant_override("h_separation", 8)
 	tre.add_theme_constant_override("v_separation", 8)
 	col.add_child(tre)
@@ -43,8 +46,10 @@ func _scheda(n: int, info: Dictionary) -> Control:
 	var p: PanelContainer = PanelContainer.new()
 	p.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#304564"), TemaPixel.BORDO, 2, Vector2(10, 8)))
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var col: VBoxContainer = VBoxContainer.new()
-	col.add_theme_constant_override("separation", 6)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER   # il contenuto sta al centro della scheda alta
+	col.add_theme_constant_override("separation", 8)
 	p.add_child(col)
 	var numero: Label = TemaPixel.etichetta("Slot %d" % n, 13, TemaPixel.INTESTAZIONE, true)
 	numero.uppercase = true

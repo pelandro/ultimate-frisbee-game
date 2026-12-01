@@ -8,6 +8,10 @@
     ]
   },
  "testi": {
+    "Apri pacchetti e vinci la coppa": ["Open packs and win the cup", "Ouvre des paquets et gagne la coupe", "Öffne Packs und gewinne den Pokal"],
+    "Contro il computer": ["Against the computer", "Contre l’ordinateur", "Gegen den Computer"],
+    "Online · con gli eroi": ["Online · with heroes", "En ligne · avec les héros", "Online · mit Helden"],
+    "Online": ["Online", "En ligne", "Online"],
     "sparo": ["deep shot", "lancer long", "Weitwurf"],
     "oltre 9 s": ["over 9 s", "plus de 9 s", "über 9 s"],
     "Vai all’EUCF": ["Go to the EUCF", "Aller à l’EUCF", "Zur EUCF"],
