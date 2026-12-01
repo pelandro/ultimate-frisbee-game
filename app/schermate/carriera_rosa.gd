@@ -11,7 +11,8 @@ func _ready() -> void:
 	if not CarrieraApp.attiva():
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
-	costruisci("Rosa", "res://app/schermate/carriera_home.tscn")
+	sezione = "roster"
+	costruisci("Squadra")
 	aiuto("Rosa")
 	_mostra()
 	fumetto.call_deferred("roster")
@@ -31,8 +32,8 @@ func _mostra() -> void:
 	_nota = TemaPixel.etichetta(CarrieraApp.messaggio, 16, TemaPixel.ACCENT)
 	CarrieraApp.messaggio = ""
 	corpo.add_child(_nota)
-	var barra: HBoxContainer = HBoxContainer.new()
-	barra.add_theme_constant_override("separation", 6)
+	var barra: HFlowContainer = HFlowContainer.new()   # accanto alla colonna, con le parole lunghe va a capo
+	barra.add_theme_constant_override("h_separation", 6)
 	var aut: Button = TemaPixel.pulsante("Linee consigliate", "sec")
 	aut.pressed.connect(func() -> void:
 		RosaLinee.auto_lines(sv)

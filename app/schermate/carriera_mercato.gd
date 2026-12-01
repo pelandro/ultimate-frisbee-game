@@ -13,7 +13,8 @@ func _ready() -> void:
 	if not CarrieraApp.attiva():
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
-	costruisci("Mercato", "res://app/schermate/carriera_home.tscn")
+	sezione = "market"
+	costruisci("Mercato")
 	aiuto("Mercato")
 	if Consigli.mercato_nuovo(CarrieraApp.sv):   # PWA: showScreen('market'): il mercato nuovo ora e' visto
 		CarrieraApp.sv.d["mkSeen"] = CarrieraApp.sv.d.get("mkN")
@@ -53,7 +54,7 @@ func _mostra() -> void:
 	var sv: StatoCarriera = CarrieraApp.sv
 	Tifosi.mk_reprice(sv)
 	var mercato: Array = sv.d.get("market", [])
-	corpo.add_child(TemaPixel.etichetta("Crediti %d · rosa %d/%d · reputazione %d: firmano giocatori fino a OVR %d%s" % [sv.cash, sv.squad.size(), RosaLinee.SQ_MAX, int(Js.arrotonda(sv.rep)), int(floorf(Economia.rep_cap(sv))), "  ·  " + _nota if _nota != "" else ""], 16, TemaPixel.ACCENT))
+	corpo.add_child(TemaPixel.etichetta("Rosa %d/%d · reputazione %d: firmano giocatori fino a OVR %d%s" % [sv.squad.size(), RosaLinee.SQ_MAX, int(Js.arrotonda(sv.rep)), int(floorf(Economia.rep_cap(sv))), "  ·  " + _nota if _nota != "" else ""], 16, TemaPixel.ACCENT))
 	var tab: HBoxContainer = HBoxContainer.new()
 	tab.add_theme_constant_override("separation", 4)
 	for s in SCHEDE:

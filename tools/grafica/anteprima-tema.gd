@@ -27,7 +27,7 @@ func _initialize() -> void:
 	CarrieraApp.nuova("BFD La Fotta Offence", 1)
 	CarrieraApp.sv.d["tips"] = {"home": 1, "roster": 1, "market": 1, "club": 1, "train": 1, "event": 1}
 	Sponsor.sp_choose(CarrieraApp.sv, 1)
-	for voce in [["titolo", "main"], ["home", "schermate/carriera_home"], ["rosa", "schermate/carriera_rosa"], ["mercato", "schermate/carriera_mercato"], ["club", "schermate/carriera_club"], ["veloce", "schermate/partita_veloce"], ["impostazioni", "schermate/impostazioni"]]:
+	for voce in [["titolo", "main"], ["home", "schermate/carriera_home"], ["rosa", "schermate/carriera_rosa"], ["mercato", "schermate/carriera_mercato"], ["club", "schermate/carriera_club"], ["allena", "schermate/carriera_allenamento"], ["lega", "schermate/carriera_campionato"], ["veloce", "schermate/partita_veloce"], ["impostazioni", "schermate/impostazioni"]]:
 		var sc: Node = _apri(voce[1])
 		await _foto(str(voce[0]), dove)
 		if voce[0] == "club":

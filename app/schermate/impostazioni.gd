@@ -8,6 +8,9 @@ const DIFESA: Array = ["Automatica", "Manuale", "Saltata"]
 var _imp: Node
 
 
+## Dove porta «Indietro»: chi apre le impostazioni da un'altra schermata lo scrive qui.
+static var ritorno: String = "res://app/main.tscn"
+
 func _ready() -> void:
 	_imp = get_node_or_null("/root/Impostazioni")
 	add_child(SfondoSchermata.new())
@@ -20,7 +23,10 @@ func _ready() -> void:
 	m.add_child(col)
 	var testa: HBoxContainer = HBoxContainer.new()
 	var indietro: Button = TemaPixel.pulsante("‹ Indietro", "sec")
-	indietro.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/main.tscn"))
+	indietro.pressed.connect(func() -> void:
+		var dove: String = ritorno
+		ritorno = "res://app/main.tscn"
+		get_tree().change_scene_to_file(dove))
 	testa.add_child(indietro)
 	var t: Label = TemaPixel.titolo("Impostazioni")
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -10,7 +10,7 @@ func _ready() -> void:
 	if not CarrieraApp.attiva():
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
-	costruisci("%s" % CarrieraApp.sv.team, "res://app/main.tscn")
+	costruisci("")
 	aiuto()
 	_stampa = CarrieraApp.stampa
 	CarrieraApp.stampa = null
@@ -20,10 +20,17 @@ func _ready() -> void:
 func _mostra() -> void:
 	svuota()
 	var sv: StatoCarriera = CarrieraApp.sv
+	var vecchie: Node = _testata.get_node_or_null("azioni")
+	if vecchie != null:
+		_testata.remove_child(vecchie)
+		vecchie.queue_free()
 	var testata: HBoxContainer = HBoxContainer.new()
-	var riga_info: Label = TemaPixel.etichetta("%s · stagione %d · crediti %d" % [Campionato.SERIES_NAME.get(sv.sr, ""), sv.season, sv.cash], 18, TemaPixel.MUTE)
-	riga_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	testata.add_child(riga_info)
+	testata.name = "azioni"
+	testata.alignment = BoxContainer.ALIGNMENT_END
+	var posta: Button = TemaPixel.pulsante("Posta · %d" % Posta.posta_unread(sv), "sec")
+	posta.add_theme_font_size_override("font_size", 15)
+	posta.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_posta.tscn"))
+	testata.add_child(posta)
 	var consigliami: Button = TemaPixel.pulsante("Consiglio", "sec")
 	consigliami.add_theme_font_size_override("font_size", 15)
 	consigliami.pressed.connect(consiglio)
@@ -38,14 +45,8 @@ func _mostra() -> void:
 		settimana.add_theme_color_override("font_color", TemaPixel.ACCENT)
 	settimana.pressed.connect(_settimana.bind(sv))
 	testata.add_child(settimana)
-	if sv.d.get("coach") is Dictionary:   # PWA: il volto dell'allenatore in alto a destra: si tocca per cambiare nome o volto (hCoach)
-		var coach: Button = TemaPixel.pulsante(Allenatore.titolo(sv), "sec")
-		coach.add_theme_font_size_override("font_size", 15)
-		coach.pressed.connect(func() -> void:
-			SchermataCarrieraAllenatore.apri_modifica(sv)
-			get_tree().change_scene_to_file("res://app/schermate/carriera_allenatore.tscn"))
-		testata.add_child(coach)
-	corpo.add_child(testata)
+	_testata.add_child(testata)   # accanto al «?»: la schermata principale non ha un titolo (il club e' nella barra in alto)
+	_testata.move_child(testata, 1)
 	if CarrieraApp.messaggio != "":
 		var m: Label = TemaPixel.etichetta(CarrieraApp.messaggio, 17, TemaPixel.ACCENT)
 		m.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -56,21 +57,7 @@ func _mostra() -> void:
 	corpo.add_child(riga)
 	riga.add_child(_colonna_partita(sv))
 	riga.add_child(_classifica(sv))
-	corpo.add_child(_navigazione())
 	_decisioni.call_deferred()
-
-
-## I pulsanti verso le altre schermate della carriera.
-func _navigazione() -> Control:
-	var r: HBoxContainer = HBoxContainer.new()
-	r.add_theme_constant_override("separation", 6)
-	for v in [["Rosa", "res://app/schermate/carriera_rosa.tscn"], ["Allenamento", "res://app/schermate/carriera_allenamento.tscn"], ["Mercato", "res://app/schermate/carriera_mercato.tscn"], ["Club", "res://app/schermate/carriera_club.tscn"], ["Campionato", "res://app/schermate/carriera_campionato.tscn"], ["Posta · %d" % Posta.posta_unread(CarrieraApp.sv), "res://app/schermate/carriera_posta.tscn"]]:
-		var b: Button = TemaPixel.pulsante(v[0], "sec")
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.pressed.connect(func() -> void: get_tree().change_scene_to_file(v[1]))
-		r.add_child(b)
-		TemaPixel.stringi_se_tradotto(b)
-	return r
 
 
 ## PWA: renderTodo. «Questa settimana»: cio' che serve adesso, ogni riga porta alla schermata giusta; in fondo notizie e archivio degli avvisi.

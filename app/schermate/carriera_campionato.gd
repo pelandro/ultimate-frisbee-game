@@ -13,7 +13,8 @@ func _ready() -> void:
 	if not CarrieraApp.attiva():
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
-	costruisci("Campionato", "res://app/schermate/carriera_home.tscn")
+	sezione = "event"
+	costruisci("Lega")
 	aiuto("Campionati")
 	_mostra()
 	fumetto.call_deferred("event")

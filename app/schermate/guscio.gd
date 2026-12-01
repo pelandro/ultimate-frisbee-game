@@ -10,13 +10,7 @@ var _testata: HBoxContainer
 
 func costruisci(titolo: String, indietro_a: String = "res://app/main.tscn", musica: String = "home") -> void:
 	add_child(SfondoSchermata.new())
-	var m: MarginContainer = MarginContainer.new()
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	Layout.applica(m)   # i margini sicuri del telefono (notch, indicatore Home) arrivano da Layout
-	add_child(m)
-	var esterno: VBoxContainer = VBoxContainer.new()
-	esterno.add_theme_constant_override("separation", 6)
-	m.add_child(esterno)
+	var esterno: VBoxContainer = _telaio()
 	_testata = HBoxContainer.new()
 	if indietro_a != "":
 		var indietro: Button = TemaPixel.pulsante("‹ Indietro", "sec")
@@ -35,6 +29,18 @@ func costruisci(titolo: String, indietro_a: String = "res://app/main.tscn", musi
 	var audio: Node = get_node_or_null("/root/Audio")
 	if audio != null and musica != "":
 		audio.sincronizza(musica)
+
+
+## La colonna dove stanno testata e corpo, dentro i margini sicuri.
+func _telaio() -> VBoxContainer:
+	var m: MarginContainer = MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Layout.applica(m)   # i margini sicuri del telefono (notch, indicatore Home) arrivano da Layout
+	add_child(m)
+	var esterno: VBoxContainer = VBoxContainer.new()
+	esterno.add_theme_constant_override("separation", 6)
+	m.add_child(esterno)
+	return esterno
 
 
 func imposta_titolo(t: String) -> void:

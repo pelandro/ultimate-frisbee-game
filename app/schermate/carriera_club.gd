@@ -14,7 +14,8 @@ func _ready() -> void:
 	if not CarrieraApp.attiva():
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
-	costruisci("Club", "res://app/schermate/carriera_home.tscn")
+	sezione = "club"
+	costruisci("Società")
 	aiuto("Strutture")
 	_mostra()
 	fumetto.call_deferred("club")
@@ -23,7 +24,8 @@ func _ready() -> void:
 func _mostra() -> void:
 	svuota()
 	var sv: StatoCarriera = CarrieraApp.sv
-	corpo.add_child(TemaPixel.etichetta("Crediti: %d%s" % [sv.cash, "  ·  " + _nota if _nota != "" else ""], 18, TemaPixel.ACCENT))
+	if _nota != "":   # il saldo e' nella barra in alto
+		corpo.add_child(TemaPixel.etichetta(_nota, 18, TemaPixel.ACCENT))
 	var tabs: HBoxContainer = HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 6)
 	for t in [["man", "Società"], ["str", "Strutture"], ["stf", "Staff"], ["hon", "Bacheca"]]:

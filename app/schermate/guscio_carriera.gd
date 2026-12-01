@@ -1,15 +1,95 @@
 class_name GuscioCarriera
 extends GuscioSchermata
-## L'ossatura delle schermate della carriera: in piu' del guscio comune ha i fumetti di primo accesso, la finestra «Consiglio» e la conferenza stampa.
+## L'ossatura delle schermate della carriera: in piu' del guscio comune ha la barra in alto e la colonna delle sezioni (BarreCarriera), i fumetti di primo accesso, la finestra «Consiglio» e la conferenza stampa.
 ## PWA: 50-schermate/09-consigli-fumetti.js (tipOnce, «Un altro»), 10-conferenza-stampa.js (openPress, pressApply), 21-tutorial.js («Scopri di più»).
 
 static var salto_consiglio: int = 0   # PWA: tipSkip
 
 
-## In un campionato femminile le scritte della carriera sono al femminile (PWA: femNow).
-func costruisci(titolo: String, indietro_a: String = "res://app/main.tscn", musica: String = "home") -> void:
+## La sezione della colonna in cui si trova la schermata (la scrive ciascuna prima di `costruisci`).
+var sezione: String = "home"
+var _barra: Control = null
+var _colonna: Control = null
+var _sopra: VBoxContainer = null
+var _fascia_centro: HBoxContainer = null
+
+
+## In un campionato femminile le scritte della carriera sono al femminile (PWA: femNow). Si torna indietro con la colonna: niente «‹ Indietro».
+func costruisci(titolo: String, _indietro_a: String = "", musica: String = "home") -> void:
 	ContestoTesti.dichiara(self, CarrieraApp.attiva() and Mondo.donne_ora(CarrieraApp.sv))
-	super.costruisci(titolo, indietro_a, musica)
+	super.costruisci(titolo, "", musica)
+	_titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+
+
+## Barra in alto, colonna a sinistra e, nello spazio che resta, testata e corpo.
+func _telaio() -> VBoxContainer:
+	_sopra = VBoxContainer.new()
+	_sopra.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sopra.add_theme_constant_override("separation", 0)
+	add_child(_sopra)
+	_fascia_centro = HBoxContainer.new()
+	_fascia_centro.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_fascia_centro.add_theme_constant_override("separation", 0)
+	_sopra.add_child(_fascia_centro)
+	var m: MarginContainer = MarginContainer.new()
+	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	m.add_theme_constant_override("margin_left", 10)
+	m.add_theme_constant_override("margin_top", 6)
+	m.add_theme_constant_override("margin_right", Layout.margine("right"))
+	m.add_theme_constant_override("margin_bottom", Layout.margine("bottom"))
+	_fascia_centro.add_child(m)
+	var esterno: VBoxContainer = VBoxContainer.new()
+	esterno.add_theme_constant_override("separation", 6)
+	m.add_child(esterno)
+	aggiorna_barre()
+	return esterno
+
+
+## Rifa' la barra e la colonna con il saldo e i segnalini di adesso.
+func aggiorna_barre() -> void:
+	if not CarrieraApp.attiva() or _sopra == null:
+		return
+	for vecchio in [_barra, _colonna]:
+		if vecchio != null:
+			vecchio.get_parent().remove_child(vecchio)
+			vecchio.queue_free()
+	_barra = BarreCarriera.alta(CarrieraApp.sv, _allenatore, _menu)
+	_sopra.add_child(_barra)
+	_sopra.move_child(_barra, 0)
+	_colonna = BarreCarriera.colonna(CarrieraApp.sv, sezione, _vai_sezione)
+	_fascia_centro.add_child(_colonna)
+	_fascia_centro.move_child(_colonna, 0)
+
+
+func svuota() -> void:
+	super.svuota()
+	aggiorna_barre.call_deferred()   # chi ridisegna il corpo ha di solito appena cambiato qualcosa
+
+
+func _vai_sezione(s: String) -> void:
+	if s != sezione:
+		get_tree().change_scene_to_file(BarreCarriera.scena(s))
+
+
+## PWA: hCoach. Il volto in alto: si tocca per cambiare nome o volto.
+func _allenatore() -> void:
+	SchermataCarrieraAllenatore.apri_modifica(CarrieraApp.sv)
+	get_tree().change_scene_to_file("res://app/schermate/carriera_allenatore.tscn")
+
+
+## PWA: hMenu. Guida, Impostazioni e ritorno al titolo («Opzioni», cioe' salvataggi e uscite, nell'app non c'e' ancora).
+func _menu() -> void:
+	var col: VBoxContainer = finestra("Menu", "", 300.0)
+	for voce in [["Guida", func() -> void:
+				chiudi_finestra()
+				apri_aiuto("")], ["Impostazioni", func() -> void:
+				SchermataImpostazioni.ritorno = scene_file_path
+				get_tree().change_scene_to_file("res://app/schermate/impostazioni.tscn")], ["Menu principale", func() -> void:
+				get_tree().change_scene_to_file("res://app/main.tscn")]]:
+		var b: Button = TemaPixel.pulsante(voce[0], "sec")
+		b.pressed.connect(voce[1])
+		col.add_child(b)
+	col.add_child(_chiusura("Chiudi", "go", Callable()))
 
 
 ## I suggerimenti sono accesi (Impostazioni). Nelle prove senza autoload valgono accesi.

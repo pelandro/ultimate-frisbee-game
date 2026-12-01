@@ -16,7 +16,8 @@ func _ready() -> void:
 	if not CarrieraApp.attiva():
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
-	costruisci("Allenamento", "res://app/schermate/carriera_home.tscn")
+	sezione = "train"
+	costruisci("Allena")
 	aiuto("Allenamenti")
 	var sv: StatoCarriera = CarrieraApp.sv
 	_modo = "squadra" if (AllenamentiCarriera.train_open(sv) and not sv.d.get("tTeam", false)) or _restanti(sv) == 0 else "individuali"
@@ -41,8 +42,8 @@ func _mostra() -> void:
 	var ctx: ContestoCarriera = CarrieraApp.ctx
 	var aperto: bool = AllenamentiCarriera.train_open(sv)
 	var left: int = _restanti(sv)
-	var testa: HBoxContainer = HBoxContainer.new()
-	testa.add_theme_constant_override("separation", 6)
+	var testa: HFlowContainer = HFlowContainer.new()   # accanto alla colonna, con le parole lunghe va a capo
+	testa.add_theme_constant_override("h_separation", 6)
 	var tt: Button = TemaPixel.pulsante("Squadra · %s" % ("bloccata" if not aperto else ("fatta" if sv.d.get("tTeam", false) else "da fare")), "acceso" if _modo == "squadra" else "sec")
 	tt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tt.pressed.connect(func() -> void:
