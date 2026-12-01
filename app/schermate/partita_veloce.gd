@@ -71,11 +71,15 @@ func _ready() -> void:
 	_lista_b = _colonna_squadre(squadre, "Avversaria · rossa", Color("#ff9a9a"), _stemma_b)
 	_lista_a.item_selected.connect(func(i: int) -> void: _scegli_a(_lista_a.get_item_metadata(i)))
 	_lista_b.item_selected.connect(func(i: int) -> void: _scegli_b(_lista_b.get_item_metadata(i)))
+	var terza: VBoxContainer = VBoxContainer.new()   # le scelte scorrono, «Gioca» resta sempre in vista sotto
+	terza.add_theme_constant_override("separation", 4)
+	squadre.add_child(terza)
 	var scorri_opz: ScrollContainer = ScrollContainer.new()   # sugli schermi bassi le scelte scorrono
 	scorri_opz.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scorri_opz.custom_minimum_size = Vector2(240, 0)
-	squadre.add_child(scorri_opz)
-	var opzioni: VBoxContainer = VBoxContainer.new()   # terza colonna: difficolta', durata, chi inizia e «Gioca»
+	scorri_opz.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	terza.add_child(scorri_opz)
+	var opzioni: VBoxContainer = VBoxContainer.new()   # terza colonna: difficolta', durata e chi inizia
 	opzioni.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	opzioni.add_theme_constant_override("separation", 4)
 	scorri_opz.add_child(opzioni)
@@ -88,12 +92,10 @@ func _ready() -> void:
 	_nota = TemaPixel.etichetta("", 16, TemaPixel.MUTE)
 	_nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	opzioni.add_child(_nota)
-	var spazio: Control = Control.new()
-	spazio.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	opzioni.add_child(spazio)
 	_gioca = TemaPixel.pulsante("Gioca", "go")
+	_gioca.name = "gioca"
 	_gioca.pressed.connect(_avvia)
-	opzioni.add_child(_gioca)
+	terza.add_child(_gioca)
 	var elenco: Array = _club_correnti()
 	_a = str(elenco[0]["nome"])
 	_b = str(elenco[1]["nome"])

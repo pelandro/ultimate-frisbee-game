@@ -1,7 +1,7 @@
 class_name SchermataCarrieraRosa
 extends GuscioCarriera
 ## La rosa della carriera (PWA: schermata «roster», renderRoster): i giocatori con forza, condizione e infortuni, le due linee (attacco e difesa) da modificare, e le azioni sul singolo (riposo, colloquio,
-## vendita con conferma). Due viste come nella web: «Carte» (si tocca una carta per la scheda) e «Tabella». Mancano i soprannomi, gli obiettivi personali, i rinnovi e parte della scheda (SchedaGiocatore).
+## vendita con conferma). Due viste come nella web: «Carte» (si tocca una carta per la scheda) e «Tabella». Mancano i rinnovi.
 
 ## La vista scelta: «carte» o «tabella». Resta quella finche' l'app e' aperta (PWA: rView).
 static var vista: String = "carte"
@@ -95,8 +95,7 @@ func _mostra() -> void:
 func _scheda(sv: StatoCarriera, i: int) -> void:
 	var p: Dictionary = sv.squad[i]
 	var col: VBoxContainer = finestra(str(p.get("label", p["name"])), "", 600.0)
-	var pezzi: Array = SchedaGiocatore.contenuto(sv, p)
-	col.add_child(pezzi.pop_front())   # intestazione; le azioni vengono subito dopo, senza dover scorrere
+	col.add_child(SchedaGiocatore.testata(sv, p))   # le azioni vengono subito dopo, senza dover scorrere
 	var azioni: HFlowContainer = HFlowContainer.new()
 	azioni.alignment = FlowContainer.ALIGNMENT_CENTER
 	azioni.add_theme_constant_override("h_separation", 8)
@@ -119,14 +118,52 @@ func _scheda(sv: StatoCarriera, i: int) -> void:
 	soprannome.name = "soprannome"
 	soprannome.pressed.connect(_soprannome.bind(sv, i))
 	azioni.add_child(soprannome)
-	var priorita: Button = TemaPixel.pulsante("★ Priorità del programma" if Js.vero(p.get("pri")) else "Segna come priorità", "acceso" if Js.vero(p.get("pri")) else "sec")
-	priorita.name = "priorita"
-	priorita.tooltip_text = "il programma automatico gli riserva un lavoro individuale" if Js.vero(p.get("pri")) else "fino a 3 giocatori: il programma automatico allena prima loro"
-	priorita.pressed.connect(_priorita.bind(sv, i))
-	azioni.add_child(priorita)
+	if int(p.get("sk", 0)) < 3:
+		var osserva: Button = TemaPixel.pulsante("Osserva (%d crediti)" % Mercato.scout_cost(sv, p), "sec")
+		osserva.name = "osserva"
+		osserva.disabled = sv.cash < Mercato.scout_cost(sv, p)
+		osserva.pressed.connect(func() -> void:
+			if Mercato.scout_player(sv, p):
+				CarrieraApp.salva()
+			_mostra()
+			_scheda(sv, i))
+		azioni.add_child(osserva)
 	var chiudi: Button = TemaPixel.pulsante("Chiudi", "go")
 	chiudi.pressed.connect(chiudi_finestra)
 	azioni.add_child(chiudi)
+	var parti: HBoxContainer = HBoxContainer.new()
+	parti.add_theme_constant_override("separation", 4)
+	col.add_child(parti)
+	var aperta: String = SchedaGiocatore.scelta(p)
+	for l in SchedaGiocatore.LINGUETTE:
+		var chiave: String = l[0]
+		var b: Button = TemaPixel.pulsante(l[1], "acceso" if aperta == chiave else "sec")
+		b.name = "linguetta_%s" % chiave
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		TemaPixel.stringi_se_tradotto(b, 16)
+		b.pressed.connect(func() -> void:
+			SchedaGiocatore.linguetta[p["full"]] = chiave
+			_scheda(sv, i))
+		parti.add_child(b)
+	var pezzi: Array = []
+	match aperta:
+		"pre":
+			pezzi = SchedaGiocatore.prestazioni(sv, p)
+		"svi":
+			pezzi = SchedaGiocatore.sviluppo(sv, p, func(id: String) -> void:
+				CarrieraApp.messaggio = Staff.set_spec(sv, p, id)
+				CarrieraApp.salva()
+				_mostra()
+				_scheda(sv, i))
+			var priorita: Button = TemaPixel.pulsante("★ Priorità del programma" if Js.vero(p.get("pri")) else "Segna come priorità", "acceso" if Js.vero(p.get("pri")) else "sec")
+			priorita.name = "priorita"
+			priorita.tooltip_text = "il programma automatico gli riserva un lavoro individuale" if Js.vero(p.get("pri")) else "fino a 3 giocatori: il programma automatico allena prima loro"
+			priorita.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			priorita.pressed.connect(_priorita.bind(sv, i))
+			pezzi.append(priorita)
+			pezzi.append(RapportoGiocatore.riga(Traduttore.tr_testo("fino a 3 giocatori: il programma automatico allena prima loro"), TemaPixel.MUTE))
+		_:
+			pezzi = SchedaGiocatore.attributi(sv, p, _scheda.bind(sv, i))
 	for nodo in pezzi:
 		col.add_child(nodo)
 

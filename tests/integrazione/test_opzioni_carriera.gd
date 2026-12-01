@@ -1,5 +1,5 @@
 extends Collaudo
-## Le opzioni della carriera: la difficolta' si vede e non si cambia, la durata scelta resta nel salvataggio e vale per la partita, ricominciare chiede conferma senza cancellare niente.
+## Le opzioni della carriera: la difficolta' si vede e non si cambia, la durata scelta resta nel salvataggio e vale per la partita, ricominciare chiede conferma senza cancellare niente, e si torna alla copia precedente.
 
 
 func area() -> String:
@@ -28,6 +28,14 @@ func test_opzioni() -> void:
 	CarrieraApp.chiudi()
 	CarrieraApp.apri(1)
 	uguale("la durata e' nel salvataggio", 15, Forza.car_len(CarrieraApp.sv))
+	CarrieraApp.sv.d["len"] = 11
+	CarrieraApp.salva()
+	(s.find_child("ripristina", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("tornare indietro chiede conferma", s.finestra_aperta() and Forza.car_len(CarrieraApp.sv) == 11)
+	s.chiudi_finestra()
+	uguale("la copia precedente si ripristina", "", CarrieraApp.ripristina_copia())
+	uguale("e riporta la carriera com'era", 15, Forza.car_len(CarrieraApp.sv))
 	(s.find_child("nuova_carriera", true, false) as Button).pressed.emit()
 	await albero.process_frame
 	ok("ricominciare chiede conferma e la carriera resta", s.finestra_aperta() and ArchivioCarriera.esiste(1))

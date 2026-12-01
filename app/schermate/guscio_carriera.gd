@@ -21,7 +21,7 @@ func costruisci(titolo: String, _indietro_a: String = "", musica: String = "home
 	_titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 
-## Barra in alto, colonna a sinistra e, nello spazio che resta, testata e corpo.
+## Barra in alto, colonna di lato e, nello spazio che resta, testata e corpo.
 func _telaio() -> VBoxContainer:
 	_sopra = VBoxContainer.new()
 	_sopra.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -33,9 +33,10 @@ func _telaio() -> VBoxContainer:
 	_sopra.add_child(_fascia_centro)
 	var m: MarginContainer = MarginContainer.new()
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	m.add_theme_constant_override("margin_left", 10)
+	var destra: bool = BarreCarriera.a_destra()
+	m.add_theme_constant_override("margin_left", Layout.margine("left") if destra else 10)
 	m.add_theme_constant_override("margin_top", 6)
-	m.add_theme_constant_override("margin_right", Layout.margine("right"))
+	m.add_theme_constant_override("margin_right", 10 if destra else Layout.margine("right"))
 	m.add_theme_constant_override("margin_bottom", Layout.margine("bottom"))
 	_fascia_centro.add_child(m)
 	var esterno: VBoxContainer = VBoxContainer.new()
@@ -58,7 +59,8 @@ func aggiorna_barre() -> void:
 	_sopra.move_child(_barra, 0)
 	_colonna = BarreCarriera.colonna(CarrieraApp.sv, sezione, _vai_sezione)
 	_fascia_centro.add_child(_colonna)
-	_fascia_centro.move_child(_colonna, 0)
+	if not BarreCarriera.a_destra():
+		_fascia_centro.move_child(_colonna, 0)
 
 
 func svuota() -> void:

@@ -1211,17 +1211,22 @@ const CASI={
     return {casi:out};
   })()`)
 };
+/* Ogni caso si calcola su una PWA appena aperta: il risultato non dipende dall'ordine ne' da --solo (sulla pagina comune «simula» cambiava e «mercato» si fermava
+   per quello che lasciavano i casi precedenti). Fa eccezione chi ha il riferimento calcolato dopo gli altri: prima si rifanno, sulla sua pagina, tutti i casi che lo precedono. */
+const IN_SEQUENZA=['stagione'];
 (async()=>{
-  const verifica=process.argv.includes('--verifica'),pwa=await apri(),ver=versionePwa();let diversi=0;
+  const verifica=process.argv.includes('--verifica'),ver=versionePwa(),errori=[];let diversi=0;
   const solo=(process.argv.find(a=>a.startsWith('--solo='))||'').slice(7);   /* --solo=nome: un caso solo */
   for(const [nome,f] of Object.entries(CASI)){
     if(solo&&nome!==solo)continue;
+    const pwa=await apri();
+    if(IN_SEQUENZA.includes(nome))for(const [prima,g] of Object.entries(CASI)){if(prima===nome)break;await g(pwa);}
     const testo=JSON.stringify({origine:{pwa_src:ver,generato_da:'tools/parita/genera-carriera.js',nota:'non modificare a mano: si rigenera'},dati:codifica(await f(pwa))},null,1)+'\n';
+    errori.push(...pwa.errori);await pwa.chiudi();
     const file=path.join(ROOT,'tests','riferimenti','carriera_'+nome+'.json'),vecchio=fs.existsSync(file)?fs.readFileSync(file,'utf8'):null,rel=path.relative(ROOT,file);
     if(verifica){if(vecchio!==testo){diversi++;console.log('DIVERSO: '+rel);}else console.log('ok: '+rel);}
     else{fs.writeFileSync(file,testo);console.log(`${vecchio===testo?'invariato':'scritto'}: ${rel} (${(testo.length/1024).toFixed(0)} KB)`);}
   }
-  await pwa.chiudi();
-  if(pwa.errori.length){console.log('ERRORI della pagina:',pwa.errori.slice(0,3));process.exit(1);}
+  if(errori.length){console.log('ERRORI della pagina:',errori.slice(0,3));process.exit(1);}
   process.exit(diversi?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});

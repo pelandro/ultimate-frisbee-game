@@ -44,11 +44,23 @@ static func carica(slot: int) -> Dictionary:
 	var r: Dictionary = Salvataggi.leggi(TIPO, percorso(slot), StatoCarriera.SALVATAGGIO_V, MIGRAZIONI)
 	if not r["ok"]:
 		return {"ok": false, "stato": null, "avviso": "", "errore": r["errore"], "futuro": r["futuro"]}
-	var contenuto: Variant = Js.interi(r["contenuto"])
+	return _stato_da(r["contenuto"], r["avviso"])
+
+
+## La carriera com'era prima dell'ultimo salvataggio (PWA: la chiave «-bak» di «Ripristina la copia precedente»). Non scrive nulla: decide chi chiama.
+static func carica_copia(slot: int) -> Dictionary:
+	var r: Dictionary = Salvataggi.leggi_copia(TIPO, percorso(slot), StatoCarriera.SALVATAGGIO_V, MIGRAZIONI)
+	if not r["ok"]:
+		return {"ok": false, "stato": null, "avviso": "", "errore": r["errore"], "futuro": false}
+	return _stato_da(r["contenuto"], "")
+
+
+static func _stato_da(grezzo: Variant, avviso: String) -> Dictionary:
+	var contenuto: Variant = Js.interi(grezzo)
 	if not (contenuto is Dictionary) or not _forma_valida(contenuto):
 		return {"ok": false, "stato": null, "avviso": "", "errore": "Il salvataggio non ha la forma di una carriera.", "futuro": false}
 	_completa_rosa(contenuto)
-	return {"ok": true, "stato": StatoCarriera.da_dizionario(contenuto), "avviso": r["avviso"], "errore": "", "futuro": false}
+	return {"ok": true, "stato": StatoCarriera.da_dizionario(contenuto), "avviso": avviso, "errore": "", "futuro": false}
 
 
 ## Le prime versioni di prova salvavano i ragazzi del vivaio e dei provini come semplici voci di rosa (senza ruolo, talento e aspetto): qui si completano,

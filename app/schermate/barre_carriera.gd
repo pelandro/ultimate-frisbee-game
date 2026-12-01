@@ -1,6 +1,6 @@
 class_name BarreCarriera
 extends RefCounted
-## La cornice comune delle schermate della carriera: la barra in alto (stemma, club, serie e stagione, saldo, allenatore, menu) e la colonna a sinistra con le sei sezioni.
+## La cornice comune delle schermate della carriera: la barra in alto (stemma, club, serie e stagione, saldo, allenatore, menu) e la colonna con le sei sezioni, a sinistra o a destra.
 ## PWA: 20-html/04b-guscio-carriera.html, 50-schermate/24-guscio-carriera.js, i segnalini di renderHome (01-cruscotto-rosa.js).
 
 const ALTA: int = 40
@@ -94,9 +94,18 @@ static func segnalino(sv: StatoCarriera, sezione: String) -> Array:
 	return []
 
 
+## PWA: applyRail. A destra se lo dicono le impostazioni, o in automatico se il ritaglio dello schermo (isola, notch) sta a sinistra.
+static func a_destra() -> bool:
+	var albero: SceneTree = Engine.get_main_loop() as SceneTree
+	var imp: Node = albero.root.get_node_or_null("Impostazioni") if albero != null else null
+	var scelta: int = int(imp.ottieni("colonna")) if imp != null else 0
+	var sicuri: Dictionary = Layout.sicuri()
+	return scelta == 1 or (scelta == 0 and int(sicuri["left"]) > int(sicuri["right"]))
+
+
 static func colonna(sv: StatoCarriera, attiva: String, vai: Callable) -> Control:
 	var sicuri: Dictionary = Layout.sicuri()
-	var p: PanelContainer = _fascia(SIDE_RIGHT, [3 + int(sicuri["left"]), 4, 6, 4 + int(sicuri["bottom"])])
+	var p: PanelContainer = _fascia(SIDE_LEFT, [6, 4, 3 + int(sicuri["right"]), 4 + int(sicuri["bottom"])]) if a_destra() else _fascia(SIDE_RIGHT, [3 + int(sicuri["left"]), 4, 6, 4 + int(sicuri["bottom"])])
 	p.name = "colonna"
 	var v: VBoxContainer = VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)

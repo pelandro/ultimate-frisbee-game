@@ -48,6 +48,7 @@ func _ready() -> void:
 	col.add_child(TemaPixel.etichetta("Schermo e audio", 22, TemaPixel.MUTE))
 	_interruttore(col, "musica", "Musica", "La musica del menu e della partita.")
 	_interruttore(col, "effetti", "Effetti e pubblico", "I suoni del gioco, il pubblico che tifa e il tifo dello stadio.")
+	_colonna(col)
 	col.add_child(TemaPixel.etichetta("Partita", 22, TemaPixel.MUTE))
 	_interruttore(col, "stacchi", "Salti, tuffi e replay", "Le scene laterali a tempo nei duelli in aria e nei tuffi.")
 	_interruttore(col, "meteo", "Meteo", "Vento, pioggia e neve.")
@@ -74,6 +75,32 @@ func _ready() -> void:
 	var nota: Label = TemaPixel.etichetta("Le altre impostazioni (comandi, dimensione dei pulsanti) arrivano con la tappa M6.", 16, TemaPixel.MUTE)
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(nota)
+
+
+## PWA: sRl. Da che lato sta la colonna della carriera.
+func _colonna(dove: VBoxContainer) -> void:
+	dove.add_child(TemaPixel.etichetta("Colonna della carriera", 22, TemaPixel.INK))
+	var spiega: Label = TemaPixel.etichetta("Scegli il lato del menu. In automatico si adatta al ritaglio dello schermo.", 15, TemaPixel.MUTE)
+	spiega.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dove.add_child(spiega)
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 6)
+	var bs: Array = []
+	var colora: Callable = func() -> void:
+		for x in bs:
+			TemaPixel.stile_pulsante(x[0], "acceso" if x[1] == int(_imp.ottieni("colonna")) else "sec")
+	for scelta in [[0, "Automatica"], [1, "A destra"], [2, "A sinistra"]]:
+		var b: Button = TemaPixel.pulsante(scelta[1], "sec")
+		b.name = "colonna_%d" % scelta[0]
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var valore: int = scelta[0]
+		b.pressed.connect(func() -> void:
+			_imp.imposta("colonna", valore)
+			colora.call())
+		r.add_child(b)
+		bs.append([b, valore])
+	colora.call()
+	dove.add_child(r)
 
 
 ## PWA: lgSeg(). I nomi delle lingue sono sempre nella loro lingua, mai tradotti.

@@ -2,7 +2,10 @@ class_name SchermataCarrieraOpzioni
 extends GuscioCarriera
 ## Le opzioni della carriera (PWA: #opts, 08-avvisi-opzioni-pausa-fine.html e renderOpts in 05-avvisi-opzioni-guida-pausa.js): solo cio' che riguarda questa carriera.
 ## La difficolta' si vede ma non si cambia, la durata delle partite si cambia, si va alle Impostazioni del gioco o agli slot e si ricomincia.
-## Esporta, Importa e «Ripristina la copia precedente» nell'app non ci sono ancora.
+## «Ripristina la copia precedente» torna al salvataggio di prima; Esporta e Importa nell'app non ci sono ancora (serve decidere come passare il file).
+
+
+var _esito: String = ""
 
 
 func _ready() -> void:
@@ -80,13 +83,27 @@ func _mostra() -> void:
 	var slot: Button = TemaPixel.pulsante("Scegli lo slot", "sec")
 	slot.name = "slot"
 	slot.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_slot.tscn"))
-	_riga_scelte(b_salva).add_child(slot)
+	var scelte: HFlowContainer = _riga_scelte(b_salva)
+	scelte.add_child(slot)
+	var copia: Button = TemaPixel.pulsante("Ripristina la copia precedente", "sec")
+	copia.name = "ripristina"
+	copia.pressed.connect(_ripristina)
+	scelte.add_child(copia)
+	if _esito != "":
+		_nota(b_salva, _esito)
 
 	var b_nuova: VBoxContainer = _blocco(col, "Ricominciare")
 	var nuova: Button = TemaPixel.pulsante("Nuova carriera", "pericolo")
 	nuova.name = "nuova_carriera"
 	nuova.pressed.connect(_ricomincia)
 	_riga_scelte(b_nuova).add_child(nuova)
+
+
+func _ripristina() -> void:
+	conferma("Ripristina la copia precedente", "Conferma: torna al salvataggio precedente", "Ripristina", true, func() -> void:
+		var errore: String = CarrieraApp.ripristina_copia()
+		_esito = errore if errore != "" else "Copia precedente ripristinata."
+		_mostra())
 
 
 ## PWA: il gestore di «hNew». La carriera vecchia resta finche' non si comincia e si salva quella nuova.

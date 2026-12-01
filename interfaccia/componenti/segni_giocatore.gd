@@ -11,6 +11,7 @@ const STELLA: Array = [5, 0, 6.2, 3.6, 10, 3.8, 7, 6, 8, 10, 5, 7.6, 2, 10, 3, 6
 
 var _cosa: String
 var _valore: Variant
+var limite: float = 0.0   ## sulle barre degli attributi: dove si ferma la crescita (0 = non si sa)
 
 
 func _init(cosa: String, valore: Variant, misura: Vector2) -> void:
@@ -76,6 +77,8 @@ func _draw() -> void:
 		"barra":
 			draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
 			draw_rect(Rect2(1, 1, (size.x - 2.0) * clampf(float(_valore), 0.0, 100.0) / 100.0, size.y - 2.0), colore_barra(float(_valore)))
+			if limite > float(_valore):
+				draw_rect(Rect2(1.0 + (size.x - 2.0) * minf(limite, 100.0) / 100.0 - 1.0, 0, 2, size.y), Color.WHITE)
 
 
 ## La stella disegnata, tagliata a `fino` pixel di larghezza (le mezze stelle).

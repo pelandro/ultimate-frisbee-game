@@ -162,6 +162,8 @@ func _crea_partita() -> void:
 	scossa.ridotta = fermo
 	StadioOro.fermo = fermo
 	sim.ganci.shake = scossa.colpo
+	if not misura:
+		sim.ganci.vibe = func(ms: int) -> void: Input.vibrate_handheld(ms)   # PWA: HOOKS.vibe (su computer non fa niente)
 	gesti = GestiPartita.new(sessione, cam)
 	audio = null if misura else get_node_or_null("/root/Audio") as ServizioAudio   # la misura C3 non suona (i tempi restano confrontabili con le precedenti); senza l'autoload (prove da riga di comando) neppure
 	if audio != null:

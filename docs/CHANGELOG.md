@@ -5,6 +5,12 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Riferimenti di carriera (per chi sviluppa)**: `tools/parita/genera-carriera.js --verifica` ora controlla tutti i casi fino in fondo; prima segnalava una differenza falsa su `carriera_simula` e si fermava a `mercato`. Ogni caso parte da una pagina pulita (`stagione` rifà prima quelli precedenti); i file di riferimento non sono cambiati.
+- **Partita veloce sui telefoni bassi**: il pulsante «Gioca» resta sempre in vista, senza dover scorrere le scelte.
+- **Vibrazione in partita (tappa M6)**: lanci, prese, stoppate e comandi fanno vibrare il telefono come nella versione web (da provare sul telefono).
+- **Colonna della carriera a destra (tappa M6)**: come nella versione web, nelle Impostazioni si sceglie il lato del menu (Automatica, A destra, A sinistra); in automatico va dal lato opposto al ritaglio dello schermo.
+- **Ripristina la copia precedente (tappa M6)**: nelle Opzioni della carriera si può tornare al salvataggio di prima, con conferma. Esporta e Importa su file mancano ancora.
+- **Scheda del giocatore completa e rapporto dell’osservatore (tappa M6)**: tre linguette come nella versione web (Attributi con i limiti e il confronto con un compagno, Prestazioni, Sviluppo con l’indirizzo di sviluppo, il rapporto dell’osservatore e le ultime notizie) e il pulsante «Osserva». Nel Mercato «Dettagli» mostra compatibilità tattica, rapporto e confronto con il titolare più debole del ruolo.
 - **Giocatore in tuffo nella schermata iniziale (tappa M6)**: come nella versione web, un giocatore entra di corsa, si tuffa e prende il disco sotto l’insegna, poi resta fermo; le volte dopo (e con «riduci animazioni») è già fermo.
 - **Scheda del giocatore più completa (tappa M6)**: si può dare il **soprannome** (che vale in campo) e segnare fino a tre giocatori come **priorità di allenamento**, e si vedono premi e titoli e lo storico dell’Overall stagione per stagione. Mancano ancora le tre linguette, il confronto, i limiti di crescita e il rapporto dell’osservatore.
 - **Mercato: filtro e ordinamento (tappa M6)**: come nella versione web, «Solo chi posso prendere» (con il numero) nasconde chi non si può acquistare e «Ordina per» mette in fila per prezzo, Overall, potenziale, età o qualità/prezzo.

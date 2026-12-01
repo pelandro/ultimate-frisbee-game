@@ -57,6 +57,17 @@ func test_barre() -> void:
 	ok("il menu ha Guida, Impostazioni, Opzioni e Menu principale", ["Guida", "Impostazioni", "Opzioni", "Menu principale"].all(func(v: String) -> bool: return voci.has(v)), str(voci))
 	casa.queue_free()
 	await albero.process_frame
+	var prima: Dictionary = Layout.forzati
+	Layout.forzati = {"left": 40, "top": 0, "right": 0, "bottom": 0}   # il ritaglio dello schermo a sinistra
+	var specchio: GuscioCarriera = (load("res://app/schermate/carriera_home.tscn") as PackedScene).instantiate() as GuscioCarriera
+	albero.root.add_child(specchio)
+	await albero.process_frame
+	await albero.process_frame
+	var lato: Control = specchio.find_child("colonna", true, false) as Control
+	ok("col ritaglio a sinistra la colonna passa a destra", lato.get_index() == lato.get_parent().get_child_count() - 1 and lato.global_position.x > specchio.size.x / 2.0, str(lato.global_position))
+	Layout.forzati = prima
+	specchio.queue_free()
+	await albero.process_frame
 	CarrieraApp.chiudi()
 	for s in range(1, ArchivioCarriera.SLOT + 1):
 		ArchivioCarriera.elimina(s)

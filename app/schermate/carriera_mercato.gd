@@ -2,7 +2,7 @@ class_name SchermataCarrieraMercato
 extends GuscioCarriera
 ## Il mercato (PWA: schermata «market», renderMarket in 50-schermate/03-mercato.js): giovani promesse, club alla tua portata, internazionali veri, svincolati. Per ognuno forza, eta', potenziale (che si
 ## stringe osservando il giocatore), prezzo, motivazione e perche' non si puo' comprare; acquisto con riepilogo e conferma. Carte come nella web (volto, Overall,
-## chi sostituirebbe, stipendio). Si ordina e si filtra come nella web. Mancano il rapporto dell'osservatore e il confronto.
+## chi sostituirebbe, stipendio). Si ordina e si filtra come nella web; «Dettagli» ha il rapporto dell'osservatore e il confronto con il titolare.
 
 const SCHEDE: Array = [["all", "Tutti"], ["int", "Internazionali"], ["you", "Giovani"], ["free", "Svincolati"], ["sale", "In vendita"]]
 
@@ -236,6 +236,9 @@ func _dettagli(sv: StatoCarriera, m: Dictionary) -> void:
 	col.add_child(TemaPixel.etichetta("Pot. %s" % _pot_txt(o), 18, TemaPixel.ACCENT))
 	if Js.vero(m.get("mot")) and Tifosi.MOT.has(m["mot"]):
 		col.add_child(_riga_testo("Motivazione: %s." % str(Tifosi.MOT[m["mot"]][0]).to_lower(), 16, TemaPixel.MUTE))
+	col.add_child(_riga_testo("%s: %s." % [Traduttore.tr_testo("Compatibilità tattica"), Traduttore.tr_testo(RapportoGiocatore.FIT_TXT[Mercato.fit_of(sv, o)])], 16, TemaPixel.MUTE))
+	for riga in RapportoGiocatore.righe_osservatore(sv, o):
+		col.add_child(RapportoGiocatore.riga(riga))
 	var r: HBoxContainer = HBoxContainer.new()
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	r.add_theme_constant_override("separation", 10)
@@ -253,6 +256,10 @@ func _dettagli(sv: StatoCarriera, m: Dictionary) -> void:
 	var chiudi: Button = TemaPixel.pulsante("Chiudi", "go")
 	chiudi.pressed.connect(chiudi_finestra)
 	r.add_child(chiudi)
+	var titolare: Variant = ProgressioneClub.cmp_target(sv, o)
+	if titolare != null:
+		col.add_child(_riga_testo("%s %s, %s" % [Traduttore.tr_testo("Confronto con"), Notizie.pname(titolare), Traduttore.tr_testo("il titolare più debole nel ruolo")], 16, TemaPixel.ACCENT))
+		col.add_child(RapportoGiocatore.confronto(o, titolare, str(o.get("label", o.get("n"))), Notizie.pname(titolare)))
 
 
 func _riga_testo(testo: String, dimensione: int, colore: Color) -> Label:

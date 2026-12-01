@@ -166,6 +166,19 @@ static func leggi(tipo: String, percorso: String, versione_corrente: int, migraz
 	return esito
 
 
+## Legge solo la copia numero `n` (1 = quella prima dell'ultima scrittura): per tornare indietro quando lo chiede il giocatore. {ok, contenuto, errore}.
+static func leggi_copia(tipo: String, percorso: String, versione_corrente: int, migrazioni: Dictionary = {}, n: int = 1) -> Dictionary:
+	var r: Dictionary = _leggi_file(_percorso_copia(percorso, n), tipo)
+	if not r["ok"] or int(r["v"]) > versione_corrente:
+		return {"ok": false, "contenuto": null, "errore": r["errore"] if not r["ok"] else "creata da una versione più recente del gioco"}
+	var contenuto: Variant = r["contenuto"]
+	for v in range(int(r["v"]), versione_corrente):
+		if not migrazioni.has(v):
+			return {"ok": false, "contenuto": null, "errore": "manca la conversione del formato"}
+		contenuto = (migrazioni[v] as Callable).call(contenuto)
+	return {"ok": true, "contenuto": contenuto, "errore": ""}
+
+
 static func esiste(percorso: String) -> bool:
 	if FileAccess.file_exists(percorso):
 		return true

@@ -1,5 +1,5 @@
 extends Collaudo
-## Nella scheda del giocatore: soprannome, priorita' di allenamento (al massimo tre), premi e storico.
+## Nella scheda del giocatore: le tre parti, il confronto, indirizzo di sviluppo e osservazione, soprannome, priorita' di allenamento (al massimo tre), premi e storico.
 
 
 func area() -> String:
@@ -24,8 +24,30 @@ func test_scheda() -> void:
 	await albero.process_frame
 	s._scheda(sv, 0)
 	await albero.process_frame
+	ok("la scheda si apre sugli attributi, con il confronto", s.find_child("confronto", true, false) != null)
+	var menu: OptionButton = s.find_child("confronta", true, false) as OptionButton
+	menu.item_selected.emit(1)
+	await albero.process_frame
+	ok("si puo' scegliere il compagno del confronto", (s.find_child("confronta", true, false) as OptionButton).selected == 1)
+	(s.find_child("linguetta_pre", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	var prestazioni: Array = s.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	ok("le prestazioni mostrano i premi e l'umore", prestazioni.has("Titoli ×1") and prestazioni.any(func(x: String) -> bool: return x.begins_with("umore: ")))
+	sv.squad[0]["sk"] = 1
+	sv.d["cash"] = 5000
+	(s.find_child("linguetta_svi", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	var cassa: int = sv.cash
+	(s.find_child("spec_reg", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("l'indirizzo di sviluppo si sceglie e si paga", sv.squad[0]["spec"] == "reg" and sv.cash < cassa)
+	(s.find_child("osserva", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	uguale("l'osservazione fa conoscere meglio il giocatore", 2, int(sv.squad[0]["sk"]))
+	var rapporto: Array = RapportoGiocatore.righe_osservatore(sv, sv.squad[0])
+	ok("alla seconda osservazione ci sono forze e debolezze", str(rapporto[0]).begins_with("Punti di forza: ") and str(rapporto[1]).begins_with("Punti deboli: "), str(rapporto))
 	var scritte: Array = s.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
-	ok("la scheda mostra lo storico e i premi", scritte.has("S2 64") and scritte.has("Titoli ×1"), str(scritte.slice(-8)))
+	ok("lo sviluppo mostra lo storico", scritte.has("S2 64"), str(scritte.slice(-8)))
 	for i in 4:
 		s._priorita(sv, i)
 		await albero.process_frame
