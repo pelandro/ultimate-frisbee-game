@@ -8,6 +8,10 @@ on:
         description: Note di versione aggiuntive per i tester
         type: string
         required: false
+      commit_atteso:
+        description: Commit atteso (compilato dall'automazione, vuoto per un avvio manuale)
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -21,16 +25,24 @@ concurrency:
 jobs:
   ramo:
     name: Verifica il ramo selezionato
-    if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/testing'
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      (github.ref != 'refs/heads/testing' || (inputs.commit_atteso != '' && inputs.commit_atteso != github.sha))
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - run: |
-          echo "::error::Seleziona il ramo testing nel menu Run workflow di Android."
+          if [[ "$GITHUB_REF" != refs/heads/testing ]]; then
+            echo "::error::Seleziona il ramo testing nel menu Run workflow di Android."
+          else
+            echo "::error::testing è cambiato prima del dispatch. L'esecuzione riguarda un commit diverso da quello verificato."
+          fi
           exit 1
 
   apk:
-    if: github.ref == 'refs/heads/testing'
+    if: >-
+      github.ref == 'refs/heads/testing' &&
+      (github.event_name == 'push' || inputs.commit_atteso == '' || inputs.commit_atteso == github.sha)
     uses: ./.github/workflows/android.yml
     with:
       tipo: prova

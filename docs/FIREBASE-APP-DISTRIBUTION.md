@@ -2,7 +2,7 @@
 
 Questo flusso consegna le build Android ai tester. Firebase App Distribution e il Realtime Database usato dal gioco hanno credenziali e permessi distinti.
 
-I push su `testing` e l'avvio manuale di **Android · build e distribuzione (testing)** producono prima l'APK. Se la distribuzione è attiva e configurata, il job Firebase carica lo stesso APK nel gruppo con le note di versione. L'IPA demo ShipThis viene conservata negli artefatti GitHub. [Flussi e configurazione](MOBILE_CI.md)
+Una modifica Android verificata su `main` avanza automaticamente `testing` e avvia **Android · build e distribuzione (testing)**. Anche un push o un avvio manuale su `testing` produce l’APK. Se la distribuzione è attiva e configurata, il job Firebase carica lo stesso APK nel gruppo con le note di versione. L'IPA demo ShipThis viene conservata negli artefatti GitHub. [Flussi e configurazione](MOBILE_CI.md)
 
 ## Cosa deve fare il proprietario (una volta sola)
 
