@@ -1,9 +1,10 @@
 class_name Posta
 extends RefCounted
 ## La Posta e le notizie: cosa chiede un'azione e cosa e' solo una notizia. PWA: AL_POSTA, alOpen, alPosta, alNow, alShort, AL_GO, alGroups, AL_PL, alWho, alGroupTitle, AL_SUM, newsSummary, postaUnread
-## (30-carriera/09b-posta-notizie.js). Le parti HTML (pNewsHTML, mkNewsHTML) sono interfaccia. newsSummary non traduce (lgTr): le lingue arrivano con l'interfaccia.
+## (30-carriera/09b-posta-notizie.js), AL_URGENT, urgentAlerts (50-schermate/05-avvisi-opzioni-guida-pausa.js). Le parti HTML (pNewsHTML, mkNewsHTML) sono interfaccia. newsSummary non traduce (lgTr): le lingue arrivano con l'interfaccia.
 
 const AL_POSTA: Dictionary = {"inj": 1, "bye": 1, "dir": 1, "tired": 1, "off": 1}
+const AL_URGENT: Dictionary = {"inj": 1, "bye": 1, "off": 1, "dir": 1}   # dir: la dirigenza protesta per i conti in rosso
 const AL_GO: Dictionary = {"inj": "roster", "ok": "roster", "tired": "roster", "mood": "roster", "up": "roster", "dec": "roster", "ret": "roster", "goal": "roster", "bye": "roster", "staff": "roster", "dir": "club", "club": "club", "ach": "club", "evt": "club", "mkt": "market"}
 const AL_PL: Dictionary = {"inj": "infortuni", "ok": "rientri", "up": "in crescita", "dec": "in calo", "mood": "notizie sull’umore", "ret": "notizie sui ritiri", "bye": "addii", "club": "notizie del club", "tired": "avvisi di stanchezza",
 	"ach": "traguardi", "evt": "imprevisti", "goal": "notizie sugli obiettivi", "staff": "consigli dello staff", "mkt": "notizie di mercato", "dir": "avvisi della dirigenza"}
@@ -33,6 +34,11 @@ static func al_posta(a: Dictionary) -> bool:
 ## PWA: alNow(a). Della giornata in corso.
 static func al_now(sv: StatoCarriera, a: Dictionary) -> bool:
 	return a.get("s") == sv.season and a.get("r") == sv.round + 1
+
+
+## PWA: urgentAlerts(). Emergenze e decisioni non ancora lette ne' gia' mostrate: aprono la Posta da sole, una volta.
+static func urgenti(sv: StatoCarriera) -> int:
+	return sv.d.get("alerts", []).filter(func(a: Dictionary) -> bool: return not Js.vero(a.get("seen")) and not Js.vero(a.get("sh")) and (AL_URGENT.has(a.get("k")) or Js.vero(a.get("act")))).size()
 
 
 ## PWA: alShort(a). Il titolo corto: la frase senza parentesi, fino ai due punti o al primo punto.

@@ -275,11 +275,36 @@ func test_rosa_e_decisioni() -> void:
 	sv.squad[0]["mood"] = 2
 	var posta: Control = _scena("res://app/schermate/carriera_posta.tscn")
 	await albero.process_frame
-	ok("la posta mostra la decisione sul giocatore scontento", _pulsanti(posta).has("Cedilo") and _pulsanti(posta).has("Promettigli spazio"), "; ".join(_pulsanti(posta)))
-	posta.call("_rispondi", sv, sv.d["alerts"][0], 0, "prom")
+	ok("la posta mostra la decisione sul giocatore scontento", posta.find_child("risposta_prom", true, false) != null and posta.find_child("risposta_sell", true, false) != null, "; ".join(_pulsanti(posta)))
+	ok("aprirla non segna i messaggi come letti: serve toccarli o rispondere", not Js.vero(sv.d["alerts"][0].get("seen")) and Js.vero(sv.d["alerts"][0].get("sh")) and Posta.urgenti(sv) == 0)
+	(posta.find_child("risposta_prom", true, false) as Button).pressed.emit()
 	await albero.process_frame
-	ok("promettere spazio calma il giocatore", int(sv.squad[0]["mood"]) == 1 and int(sv.squad[0]["prom"]) == 1 and Js.vero(sv.d["alerts"][0].get("done")))
+	ok("promettere spazio calma il giocatore", int(sv.squad[0]["mood"]) == 1 and int(sv.squad[0]["prom"]) == 1 and Js.vero(sv.d["alerts"][0].get("done")) and Js.vero(sv.d["alerts"][0].get("seen")))
 	posta.queue_free()
+	await albero.process_frame
+	# un'emergenza apre la Posta da sola sopra la schermata Partita, una volta
+	Notizie.alert_add(sv, "inj", "Un giocatore si è infortunato in allenamento: fuori per 2 giornate.")
+	var tips_prima: Variant = sv.d.get("tips")
+	var scelte: Dictionary = {"sp": sv.d.get("sp"), "evt": sv.d.get("evt"), "tips": tips_prima}
+	sv.d["tips"] = Consigli.TIPS.keys().reduce(func(d: Dictionary, k: String) -> Dictionary:
+		d[k] = 1
+		return d, {})
+	sv.d["evt"] = null
+	var casa_p: Control = _scena("res://app/schermate/carriera_home.tscn")
+	for i in 3:
+		await albero.process_frame
+	var aperte: Array = casa_p.get_children().filter(func(c: Node) -> bool: return c is FinestraPosta)
+	ok("l'infortunio apre la Posta da sola e resta da leggere", aperte.size() == 1 and not Js.vero(sv.d["alerts"][0].get("seen")) and Js.vero(sv.d["alerts"][0].get("sh")))
+	if aperte.size() == 1:
+		(aperte[0].find_child("segna_letto", true, false) as Button).pressed.emit()
+		ok("«Segna tutto come letto» legge la Posta", Posta.posta_unread(sv) == 0)
+		(aperte[0] as FinestraPosta).chiudi_posta()
+		for i in 3:
+			await albero.process_frame
+		ok("chiusa, non si riapre", casa_p.get_children().filter(func(c: Node) -> bool: return c is FinestraPosta and not c.is_queued_for_deletion()).is_empty())
+	casa_p.queue_free()
+	sv.d["evt"] = scelte["evt"]
+	sv.d["tips"] = scelte["tips"]
 	await albero.process_frame
 	# il campionato: le tre classifiche e i risultati
 	var camp: Control = _scena("res://app/schermate/carriera_campionato.tscn")

@@ -151,10 +151,22 @@ func _vai(sv: StatoCarriera, dove: String) -> void:
 	if dove == "sponsor":
 		_sponsor(sv, sv.d["sp"])
 		return
-	if dove == "news":
-		SchermataCarrieraPosta.apri_su = "notizie"
-	var scena: String = {"club": "club", "roster": "rosa", "train": "allenamento", "market": "mercato", "alerts": "posta", "news": "posta"}[dove]
+	if dove == "alerts" or dove == "news":
+		apri_posta("notizie" if dove == "news" else "posta")
+		return
+	var scena: String = {"club": "club", "roster": "rosa", "train": "allenamento", "market": "mercato"}[dove]
 	get_tree().change_scene_to_file("res://app/schermate/carriera_%s.tscn" % scena)
+
+
+## PWA: openAlerts(tab). La Posta sopra la schermata Partita; chiudendola la schermata si ridisegna.
+func apri_posta(tab: String = "posta") -> void:
+	chiudi_finestra()
+	var p: FinestraPosta = FinestraPosta.new(tab)
+	p.chiusa.connect(func() -> void:
+		chiudi_finestra()
+		_mostra())
+	add_child(p)
+	_finestra = p
 
 
 ## Quello che aspetta una risposta prima di andare avanti: l'esonero, la scelta dello sponsor (a inizio stagione) o un imprevisto (PWA: renderHome, openEvt, openFired).
@@ -164,16 +176,18 @@ func _decisioni() -> void:
 	_stampa = null
 	if fumetto("home", _decisioni):   # prima il fumetto della schermata, poi le scelte
 		return
-	if sv.d.get("fired") is Dictionary:
-		_esonero(sv)
-		return
 	var sp: Variant = sv.d.get("sp")
-	if sp is Dictionary and sp.get("off") is Array:
+	var esonerato: bool = sv.d.get("fired") is Dictionary
+	if not esonerato and sp is Dictionary and sp.get("off") is Array:
 		_sponsor(sv, sp)
-	elif sv.d.get("evt") is Dictionary:
+	elif not esonerato and sv.d.get("evt") is Dictionary:
 		_imprevisto(sv)
-	elif stampa is Dictionary:
+	elif stampa is Dictionary and not esonerato:
 		conferenza(stampa, _mostra)
+	elif Posta.urgenti(sv) > 0:
+		apri_posta()
+	elif esonerato:
+		_esonero(sv)
 
 
 func _esonero(sv: StatoCarriera) -> void:

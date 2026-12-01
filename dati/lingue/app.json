@@ -2,6 +2,7 @@
  "_nota": "Scritte che esistono solo nell'app (le altre vengono dai dizionari della PWA, dati/json/lingua_*.json). Ordine delle traduzioni: en, fr, de. Si corregge a mano.",
  "testi": {
     "Vai all’EUCF": ["Go to the EUCF", "Aller à l’EUCF", "Zur EUCF"],
+    "Da decidere": ["To decide", "À décider", "Zu entscheiden"],
     "conclusa": ["finished", "terminée", "beendet"],
     "· no": ["· no", "· non", "· nein"],
     "i tuoi difendono da soli, restano pochi tuffi e salti a tempo": ["your players defend on their own, only a few timed layouts and jumps remain", "tes joueurs défendent seuls, il reste quelques plongeons et sauts à chronométrer", "deine Spieler verteidigen selbst, nur wenige Hechtsprünge und Sprünge mit Timing bleiben"],
