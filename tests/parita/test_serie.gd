@@ -1,5 +1,5 @@
 extends Collaudo
-## Gli indicatori delle serie sotto i giocatori (cerchio del lancio, lineette in movimento dell'atletica; la PWA aveva stella e cerchio) e, in partita,
+## Gli indicatori delle serie sotto i giocatori (stella del lancio, lineette in movimento dell'atletica) e, in partita,
 ## compaiono sotto chi e' in serie (PWA: 20-ui/02b-serie-atletica.js e drawPlayers).
 
 
@@ -12,7 +12,7 @@ func livello() -> String:
 
 
 func test_chiamate_di_disegno() -> void:
-	# scelta dell'app (docs/DIFFERENZE-NOTE.md): lancio = cerchio, atletica = lineette che si muovono; da fermo l'atletica non disegna niente
+	# scelta dell'app (docs/DIFFERENZE-NOTE.md): lancio = stella (come la PWA), atletica = solo lineette che si muovono; da fermo l'atletica non disegna niente
 	var ferma: RegistratorePittore = RegistratorePittore.new(null)
 	SerieATerra.atletica(ferma, 50, 50, 0.0, 0.0, 2.0)
 	ok("la serie atletica da fermi non disegna niente", ferma.chiamate.is_empty())
@@ -25,7 +25,7 @@ func test_chiamate_di_disegno() -> void:
 	SerieATerra.lancio(calda, 50, 50, true)
 	var fredda: RegistratorePittore = RegistratorePittore.new(null)
 	SerieATerra.lancio(fredda, 50, 50, false)
-	ok("la serie di lancio e' un cerchio, dello stesso disegno ma di colore diverso", calda.chiamate.size() > 0 and calda.chiamate.size() == fredda.chiamate.size() and calda.chiamate != fredda.chiamate)
+	ok("la serie di lancio e' la stella, dello stesso disegno ma di colore diverso", calda.chiamate.size() > 0 and calda.chiamate.size() == fredda.chiamate.size() and calda.chiamate != fredda.chiamate)
 
 
 func test_in_partita() -> void:
@@ -43,7 +43,7 @@ func test_in_partita() -> void:
 		for i in 3:
 			await albero.process_frame
 		var nodo: NodoOmino = vista.omini.nodi[q]
-		ok("chi e' in serie ha la sua posa con il cerchio, ridisegnata a ogni fotogramma", typeof(nodo.chiave) == TYPE_STRING and nodo.chiave == "serie", str(nodo.chiave))
+		ok("chi e' in serie ha la sua posa con la stella, ridisegnata a ogni fotogramma", typeof(nodo.chiave) == TYPE_STRING and nodo.chiave == "serie", str(nodo.chiave))
 		q.hot = false
 		for i in 3:
 			await albero.process_frame

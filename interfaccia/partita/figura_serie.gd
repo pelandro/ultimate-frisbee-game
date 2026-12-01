@@ -1,7 +1,7 @@
 class_name FiguraSerie
 extends Control
-## Una delle tre figure del passo «Le serie» dei Primi passi: su un quadretto di prato, un tuo giocatore fermo e uno che corre con il cerchio del lancio
-## (arancione se positivo, azzurro se negativo) oppure, per la serie atletica, due che corrono con le lineette che si muovono. PWA: ppDrawStreaks
+## Una delle tre figure del passo «Le serie» dei Primi passi: su un quadretto di prato, un tuo giocatore fermo e uno che corre con la stella del lancio
+## (arancione se positiva, azzurra se negativa) oppure, per la serie atletica, due che corrono con le lineette che si muovono. PWA: ppDrawStreaks
 ## (50-schermate/14-primi-passi.js), tela 92x37.
 
 const LARGA: int = 92

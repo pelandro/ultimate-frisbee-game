@@ -14,8 +14,6 @@ static var lette: Dictionary = {}
 
 ## Paragrafi dell'app che non sono piu' quelli della PWA (docs/DIFFERENZE-NOTE.md): il testo vecchio e quello nuovo. Le traduzioni dei nuovi stanno in dati/lingue/app.json («ricchi»).
 const PARAGRAFI_NUOVI: Dictionary = {
-	"<b>Serie di lancio</b>. Dopo 8 passaggi riusciti di fila lanci meglio. Dopo 2 errori di fila lanci peggio. Due passaggi riusciti di fila chiudono la serie negativa. Vedi una stella sotto i piedi, anche in corsa. Arancione per la serie positiva, azzurra per quella negativa.":
-		"<b>Serie di lancio</b>. Dopo 8 passaggi riusciti di fila lanci meglio. Dopo 2 errori di fila lanci peggio. Due passaggi riusciti di fila chiudono la serie negativa. Vedi un cerchio sotto i piedi, anche in corsa. Arancione per la serie positiva, azzurro per quella negativa.",
 	"<b>Serie atletica</b>. Tre difese, tre tuffi o tre prese in salto accendono la scia arancione. Ogni tipo conta a sé. Difesa, Tuffo e Salto migliorano per cinque mete, compresa quella in corso.":
 		"<b>Serie atletica</b>. Tre difese, tre tuffi o tre prese in salto accendono le lineette arancioni che si muovono dietro chi corre. Ogni tipo conta a sé. Difesa, Tuffo e Salto migliorano per cinque mete, compresa quella in corso.",
 }

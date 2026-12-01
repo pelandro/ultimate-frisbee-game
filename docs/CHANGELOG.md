@@ -5,7 +5,7 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
-- **Serie più chiare (scelta dell’app)**: la serie di lancio è il **cerchio** sotto i piedi (arancione se positiva, azzurro se negativa); la serie atletica sono solo le **lineette arancioni che si muovono** dietro chi corre (da fermi non si vede niente). Prima c’erano una stella e, da fermi, un cerchio arancione che si confondevano. Aggiornati i Primi passi («Le serie», con le lineette animate), il Tutorial e la Guida, anche in inglese, francese e tedesco.
+- **Serie più chiare (scelta dell’app)**: la serie di lancio resta la **stella** sotto i piedi (arancione se positiva, azzurra se negativa); la serie atletica sono solo le **lineette arancioni che si muovono** dietro chi corre (da fermi non si vede niente: prima c’era un cerchio arancione, che si confondeva con gli altri anelli). Aggiornati i Primi passi («Le serie», con le lineette animate), il Tutorial e la Guida, anche in inglese, francese e tedesco.
 
 - **Dimensione dell’interfaccia** (Impostazioni › Schermo e audio), come sul web: più piccola, automatica, più grande, molto più grande. Sul telefono l’ultima si ferma dove le schermate stanno ancora intere.
 - **Si scorre con il dito ovunque**, come sul web: anche partendo da un pulsante o da un riquadro, senza dover usare la barra (e senza premere per sbaglio).

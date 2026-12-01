@@ -1,13 +1,12 @@
 class_name SerieATerra
 extends RefCounted
-## Gli indicatori delle serie a livello del prato, uno per tipo cosi' non si confondono: la serie di lancio e' il CERCHIO sotto i piedi (arancione se positiva,
-## azzurro se negativa), la serie atletica sono le LINEETTE che si muovono dietro chi corre (e niente altro). Nella PWA c'erano la stella e, da fermi,
-## un cerchio arancione per la serie atletica: scelta voluta dell'app (docs/DIFFERENZE-NOTE.md). Il resto viene da drawAthStreak, drawThrowStreak,
-## drawStreakTrail (20-ui/02b-serie-atletica.js).
+## Gli indicatori delle serie a livello del prato: la serie di lancio e' la STELLA sotto i piedi (arancione se positiva, azzurra se negativa), la serie atletica
+## sono solo le LINEETTE che si muovono dietro chi corre. Nella PWA per l'atletica c'e' anche, da fermi, un cerchio arancione: scelta voluta dell'app
+## (docs/DIFFERENZE-NOTE.md). Il resto viene da drawAthStreak, drawThrowStreak, drawStreakTrail (20-ui/02b-serie-atletica.js).
 
 const STREAK_RUN_SPEED: float = 1.4
 const STREAK_ATH: Array[String] = ["#763829", "#ff9650", "#ffe09a"]
-const STREAK_FREDDA: String = "#68dcff"
+const STREAK_STAR: Array = [[0, -7], [3, -2], [11, -2], [5, 1], [7, 6], [0, 3], [-7, 6], [-5, 1], [-11, -2], [-3, -2]]
 
 
 ## Quali indicatori ha un giocatore che non esulta e non e' il clone (null: nessuno): [serie atletica, lancio positivo, lancio negativo]. PWA: la condizione in drawPlayers.
@@ -33,11 +32,14 @@ static func atletica(p: Pittore, x: int, y: int, vx: float, vy: float, ph: float
 		_scia(p, x, y, vx / speed, vy / speed, ph)
 
 
-## Serie di lancio: il cerchio sotto i piedi, arancione se positiva e azzurro se negativa.
+## Serie di lancio: la stella sotto i piedi, arancione se positiva e azzurra se negativa. PWA: drawThrowStreak(x,y,hot).
 static func lancio(p: Pittore, x: int, y: int, calda: bool) -> void:
-	var colore: String = STREAK_ATH[1] if calda else STREAK_FREDDA
-	p.pring(x, y + 1, 14, 5, Pittore.OUT, 3)
-	p.pring(x, y + 1, 14, 5, colore, 1)
+	var colore: String = STREAK_ATH[1] if calda else "#68dcff"
+	for tratto in [[Pittore.OUT, 3], [colore, 1]]:
+		for i in STREAK_STAR.size():
+			var a: Array = STREAK_STAR[i]
+			var b: Array = STREAK_STAR[(i + 1) % STREAK_STAR.size()]
+			p.pline(x + a[0], y + 5 + a[1], x + b[0], y + 5 + b[1], tratto[0], tratto[1])
 
 
 static func _scia(p: Pittore, x: int, y: int, ux: float, uy: float, ph: float) -> void:
