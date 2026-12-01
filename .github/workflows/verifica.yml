@@ -29,26 +29,36 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      base: ${{ steps.c.outputs.base }}
       pwa: ${{ steps.c.outputs.pwa }}
       godot: ${{ steps.c.outputs.godot }}
+      parita: ${{ steps.c.outputs.parita }}
+      strumenti: ${{ steps.c.outputs.strumenti }}
+      workflow: ${{ steps.c.outputs.workflow }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2   # il commit di unione (pull request, coda di unione) o il commit su main, con i suoi genitori
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Aree toccate
         id: c
+        env:
+          BEFORE: ${{ github.event.before || github.event.merge_group.base_sha }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! git rev-parse --verify --quiet HEAD^1 >/dev/null; then
-            echo "pwa=true" >> "$GITHUB_OUTPUT"; echo "godot=true" >> "$GITHUB_OUTPUT"
-            echo "Avvio manuale o storia troppo corta: si eseguono tutte le aree."; exit 0
+          BASE=""
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) BASE=$(git rev-parse --verify --quiet HEAD^1 || true) ;;
+            push|merge_group) BASE="$BEFORE" ;;
+          esac
+          if [[ "$BASE" =~ ^[0-9a-f]{40}$ && ! "$BASE" =~ ^0+$ ]] && ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$BASE" || BASE=""
           fi
-          # nel commit di unione il primo genitore e' main: HEAD^1..HEAD sono le modifiche della pull request. Su main (unione «squash») e' il commit precedente.
-          FILES=$(git diff --name-only HEAD^1 HEAD)
-          pwa=false; godot=false
-          if echo "$FILES" | grep -qE '^legacy-pwa/'; then pwa=true; fi
-          if echo "$FILES" | grep -qE '^(project\.godot|export_presets\.cfg|\.godot-version|nucleo/|motore/|dominio/|dati/|servizi/|grafica/|interfaccia/|app/|assets/|tests/|tools/|\.github/workflows/)'; then godot=true; fi
-          echo "pwa=$pwa" >> "$GITHUB_OUTPUT"; echo "godot=$godot" >> "$GITHUB_OUTPUT"
-          echo "File cambiati: $(echo "$FILES" | wc -l) · PWA: $pwa · Godot: $godot"
+          PIANO=$(node tools/test.js --piano --base "$BASE")
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+          jq -r 'del(.motivo) | to_entries[] | "\(.key)=\(.value)"' <<< "$PIANO" >> "$GITHUB_OUTPUT"
+          { echo "### Aree della verifica"; echo; jq -r 'to_entries[] | "- \(.key): \(.value)"' <<< "$PIANO"; } >> "$GITHUB_STEP_SUMMARY"
 
   radice:
     name: Controlli di radice
@@ -60,6 +70,33 @@ jobs:
         with:
           node-version: 22
       - run: node tools/controlli-radice.js
+
+  infrastruttura:
+    name: Workflow e strumenti
+    needs: cambi
+    if: needs.cambi.outputs.strumenti == 'true' || needs.cambi.outputs.workflow == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: needs.cambi.outputs.strumenti == 'true'
+        with:
+          node-version: 22
+      - name: Test degli strumenti di export e distribuzione
+        if: needs.cambi.outputs.strumenti == 'true'
+        run: node tools/test-strumenti.js
+      - name: Controlla la sintassi dei workflow
+        if: needs.cambi.outputs.workflow == 'true'
+        run: |
+          ARCHIVIO=actionlint_1.7.11_linux_amd64.tar.gz
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/$ARCHIVIO" \
+            "https://github.com/rhysd/actionlint/releases/download/v1.7.11/$ARCHIVIO"
+          echo "900919a84f2229bac68ca9cd4103ea297abc35e9689ebb842c6e34a3d1b01b0a  $RUNNER_TEMP/$ARCHIVIO" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$ARCHIVIO" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -shellcheck=
 
   pwa:
     name: PWA
@@ -126,9 +163,6 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
           node tools/test-bilanci.js --se-serve FETCH_HEAD
-      - name: Riferimenti di parita' ancora uguali a cio' che la PWA produce
-        if: steps.gia.outputs.gia != 'si'
-        run: node tools/parita/genera.js --verifica
       - name: Costruzione del gioco
         if: steps.gia.outputs.gia != 'si'
         working-directory: legacy-pwa
@@ -144,22 +178,57 @@ jobs:
   godot:
     name: Godot
     needs: cambi
-    if: needs.cambi.outputs.godot == 'true'
+    if: needs.cambi.outputs.godot == 'true' || needs.cambi.outputs.parita == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    env:
+      BASE: ${{ needs.cambi.outputs.base }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Cerca una verifica della PR su file e base identici
+        id: riusa
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TREE=$(git rev-parse 'HEAD^{tree}')
+          PRS=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" 2>/dev/null || true)
+          PR_HEAD=$(jq -r --arg SHA "$GITHUB_SHA" \
+            '.[] | select(.merged_at != null and .base.ref == "main" and .merge_commit_sha == $SHA) | .head.sha' <<< "$PRS")
+          if [[ -z "$BASE" || ! "$PR_HEAD" =~ ^[a-f0-9]{40}$ ]]; then exit 0; fi
+          RUNS=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/verifica.yml/runs?event=pull_request&status=success&head_sha=$PR_HEAD&per_page=5" \
+            --jq '.workflow_runs[].id' 2>/dev/null || true)
+          for RUN in $RUNS; do
+            DEST=$(mktemp -d)
+            if gh run download "$RUN" --repo "$GITHUB_REPOSITORY" --name verifica-godot-tree --dir "$DEST" >/dev/null 2>&1 \
+              && [[ -f "$DEST/verifica-godot-tree.txt" ]] \
+              && printf '%s\n' "$BASE" "$TREE" | cmp -s - "$DEST/verifica-godot-tree.txt"; then
+              echo "gia=si" >> "$GITHUB_OUTPUT"
+              echo "### Godot e parità già verificati sulla stessa base e sugli stessi file (run $RUN)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
       - uses: actions/setup-node@v4
+        if: steps.riusa.outputs.gia != 'si'
         with:
           node-version: 22
       - name: Godot in cache (la versione e' fissata in .godot-version)
+        if: steps.riusa.outputs.gia != 'si' && needs.cambi.outputs.godot == 'true'
         uses: actions/cache@v4
         with:
           path: ~/.cache/pixel-ultimate
           key: godot-${{ runner.os }}-${{ hashFiles('.godot-version') }}
       - name: Scarica Godot (impronta SHA-512 verificata)
+        if: steps.riusa.outputs.gia != 'si' && needs.cambi.outputs.godot == 'true'
         run: node tools/godot-scarica.js
       - name: Browser per i riferimenti di parita' grafici
+        if: steps.riusa.outputs.gia != 'si' && needs.cambi.outputs.parita == 'true'
         # tools/parita/genera-grafica.js apre la PWA in Chromium: Playwright e' quello di legacy-pwa/ (stessa installazione del lavoro «PWA»)
         working-directory: legacy-pwa
         run: |
@@ -168,14 +237,24 @@ jobs:
           if ! node -e "require('playwright').chromium.launch().then(b=>b.close()).catch(e=>{console.error(e.message.split('\n')[0]);process.exit(1);})"; then
             timeout 240 npx playwright install-deps chromium
           fi
-      - name: Controlli statici, importazione e test di Godot
-        # livello «pr»: tutte le aree del progetto Godot (docs/TEST.md). Se il progetto non c'e' ancora lo dice e basta.
+      - name: Controlli Godot e riferimenti di parità
+        if: steps.riusa.outputs.gia != 'si'
         run: |
-          if [ ! -f project.godot ]; then
-            echo "::notice::Godot: project.godot non esiste: nessun controllo da eseguire."
-            echo "### Godot: progetto non presente" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          if [[ -n "$BASE" ]] && ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$BASE"
           fi
-          node tools/test.js --solo=godot,parita
+          node tools/test.js --solo=godot,parita --base "$BASE"
+      - name: Registra base e albero verificati
+        if: github.event_name == 'pull_request' && env.BASE != ''
+        run: printf '%s\n' "$BASE" "$(git rev-parse 'HEAD^{tree}')" > "$RUNNER_TEMP/verifica-godot-tree.txt"
+      - name: Conserva la verifica per il merge
+        if: github.event_name == 'pull_request' && env.BASE != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: verifica-godot-tree
+          path: ${{ runner.temp }}/verifica-godot-tree.txt
+          retention-days: 7
+          if-no-files-found: error
       - name: Rapporto dei test
         if: always() && hashFiles('test-results/godot.xml') != ''
         uses: actions/upload-artifact@v4
@@ -187,7 +266,7 @@ jobs:
   # Il controllo richiesto da main. Nome e identificativo NON si cambiano: il ruleset «Proteggi main» e tools/pr.js lo cercano cosi'.
   # Passa solo se ogni area e' «superata» oppure «saltata» perche' non toccata; un'area fallita o annullata lo fa fallire.
   verifica:
-    needs: [cambi, radice, pwa, godot]
+    needs: [cambi, radice, infrastruttura, pwa, godot]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -196,6 +275,7 @@ jobs:
         env:
           CAMBI: ${{ needs.cambi.result }}
           RADICE: ${{ needs.radice.result }}
+          INFRA: ${{ needs.infrastruttura.result }}
           PWA: ${{ needs.pwa.result }}
           GODOT: ${{ needs.godot.result }}
         run: |
