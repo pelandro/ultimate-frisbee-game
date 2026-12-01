@@ -5,6 +5,7 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Scheda del giocatore più completa (tappa M6)**: si può dare il **soprannome** (che vale in campo) e segnare fino a tre giocatori come **priorità di allenamento**, e si vedono premi e titoli e lo storico dell’Overall stagione per stagione. Mancano ancora le tre linguette, il confronto, i limiti di crescita e il rapporto dell’osservatore.
 - **Mercato: filtro e ordinamento (tappa M6)**: come nella versione web, «Solo chi posso prendere» (con il numero) nasconde chi non si può acquistare e «Ordina per» mette in fila per prezzo, Overall, potenziale, età o qualità/prezzo.
 - **Opzioni della carriera (tappa M6)**: dal menu in alto si apre la schermata della versione web con la difficoltà (si vede, non si cambia), la **durata delle partite** (7, 11 o 15 mete: nell’app non si poteva scegliere), le Impostazioni, gli slot e «Nuova carriera» con conferma. Mancano ancora Esporta, Importa e «Ripristina la copia precedente».
 - **Schermata iniziale come nella versione web (tappa M6)**: dietro c’è lo stadio pieno senza giocatori, in alto l’insegna con il disco che va avanti e indietro (fermo con «riduci animazioni»), in basso le quattro scelte con le icone. La coppa in alto a sinistra apre i Riconoscimenti; Guida, Guida passo passo (prima «Tutorial»), Allenamento, Musica, Impostazioni e Diagnostica stanno dietro «Altro». Manca il giocatore in tuffo della versione web.

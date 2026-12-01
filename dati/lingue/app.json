@@ -150,6 +150,8 @@
   "Lo sponsor paga durante il campionato. La lega premia ogni vittoria, di più nelle partite importanti.": ["The sponsor pays during the championship. The league rewards every win, more in important matches.", "Le sponsor paie pendant le championnat. La ligue récompense chaque victoire, davantage dans les matchs importants.", "Der Sponsor zahlt während der Meisterschaft. Die Liga belohnt jeden Sieg, in wichtigen Spielen stärker."]
  },
  "modelli": [
+  ["ora {#0}", "now {0}", "maintenant {0}", "jetzt {0}"],
+  ["massimo toccato {#0}", "peak reached {0}", "maximum atteint {0}", "Höchstwert {0}"],
   ["Ultimate Team · {0}", "Ultimate Team · {0}", "Ultimate Team · {0}", "Ultimate Team · {0}"],
   ["Lezioni superate: {#0}/{#1}", "Lessons passed: {0}/{1}", "Leçons réussies : {0}/{1}", "Lektionen bestanden: {0}/{1}"],
   ["Record {#0} · {1}", "Record {0} · {1}", "Record {0} · {1}", "Rekord {0} · {1}"],

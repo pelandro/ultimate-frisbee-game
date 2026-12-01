@@ -1,7 +1,8 @@
 class_name SchedaGiocatore
 extends RefCounted
 ## I pezzi della rosa a carte: la carta di un giocatore della carriera e il contenuto della sua scheda. PWA: cardHTML, cardPanel, detailHTML (50-schermate/01-cruscotto-rosa.js).
-## Della scheda ci sono per ora intestazione, attributi, partite e una riga sullo sviluppo; mancano le altre voci delle tre linguette.
+## Della scheda ci sono intestazione, attributi, partite, premi e storico (soprannome e priorita' di allenamento sono azioni della schermata); mancano le tre linguette, il confronto, i limiti
+## e il rapporto dell'osservatore.
 
 
 static func carta(sv: StatoCarriera, p: Dictionary) -> CartaGiocatore:
@@ -20,7 +21,7 @@ static func carta(sv: StatoCarriera, p: Dictionary) -> CartaGiocatore:
 		Ritratti.controllo(p, 46, sv.team))
 
 
-## Intestazione, attributi, partite e sviluppo (le azioni le aggiunge la schermata).
+## Intestazione, attributi, partite, premi e storico (le azioni le aggiunge la schermata).
 static func contenuto(sv: StatoCarriera, p: Dictionary) -> Array:
 	var out: Array = []
 	var testa: HBoxContainer = HBoxContainer.new()
@@ -75,4 +76,45 @@ static func contenuto(sv: StatoCarriera, p: Dictionary) -> Array:
 			for dato in [["Partite", "mp"], ["Mete", "g"], ["Assist", "a"], ["Difese", "b"]]:
 				l.add_child(TemaPixel.etichetta("%s: %d" % [Traduttore.tr_testo(dato[0]), int(x.get(dato[1], 0))], 15))
 			out.append(l)
+	out.append_array(_premi(p))
+	out.append_array(_storico(p))
+	return out
+
+
+## PWA: .medals e la riga «Premi» di detailHTML.
+static func _premi(p: Dictionary) -> Array:
+	var out: Array = [TemaPixel.intestazione("Premi", 16)]
+	var medaglie: Array = AzioniGiocatore.medals_of(p)
+	if medaglie.is_empty():
+		out.append(TemaPixel.etichetta("Ancora nessun premio o titolo.", 15, TemaPixel.MUTE))
+		return out
+	var r: HFlowContainer = HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 12)
+	for m in medaglie:
+		r.add_child(TemaPixel.etichetta("%s ×%d" % [Traduttore.tr_testo(m["lab"]), int(m["n"])], 15, Color(str(m["c"]))))
+	out.append(r)
+	return out
+
+
+## PWA: histHTML(p): l'Overall a fine di ogni stagione passata con te, e quello di adesso.
+static func _storico(p: Dictionary) -> Array:
+	var ora: int = Overall.ovr(p)
+	var h: Array = p.get("hist", []) if p.get("hist") is Array else []
+	var out: Array = [TemaPixel.intestazione("Storico", 16)]
+	if h.is_empty():
+		out.append(TemaPixel.etichetta("prima stagione con te (Overall %d)." % ora, 15, TemaPixel.MUTE))
+		return out
+	var r: HFlowContainer = HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 12)
+	var prima: int = int(h[0][1])
+	var massimo: int = ora
+	for x in h:
+		var v: int = int(x[1])
+		r.add_child(TemaPixel.etichetta("S%d %d" % [int(x[0]), v], 15, TemaPixel.GOOD if v > prima else (TemaPixel.BAD if v < prima else TemaPixel.INK)))
+		massimo = maxi(massimo, v)
+		prima = v
+	r.add_child(TemaPixel.etichetta("ora %d" % ora, 15, TemaPixel.GOOD if ora > prima else (TemaPixel.BAD if ora < prima else TemaPixel.ACCENT)))
+	if massimo > ora:
+		r.add_child(TemaPixel.etichetta("massimo toccato %d" % massimo, 15, TemaPixel.MUTE))
+	out.append(r)
 	return out

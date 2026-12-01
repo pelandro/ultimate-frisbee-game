@@ -115,11 +115,68 @@ func _scheda(sv: StatoCarriera, i: int) -> void:
 			chiudi_finestra()
 			_azione(sv, i, a[0]))
 		azioni.add_child(b)
+	var soprannome: Button = TemaPixel.pulsante("Soprannome", "sec")
+	soprannome.name = "soprannome"
+	soprannome.pressed.connect(_soprannome.bind(sv, i))
+	azioni.add_child(soprannome)
+	var priorita: Button = TemaPixel.pulsante("★ Priorità del programma" if Js.vero(p.get("pri")) else "Segna come priorità", "acceso" if Js.vero(p.get("pri")) else "sec")
+	priorita.name = "priorita"
+	priorita.tooltip_text = "il programma automatico gli riserva un lavoro individuale" if Js.vero(p.get("pri")) else "fino a 3 giocatori: il programma automatico allena prima loro"
+	priorita.pressed.connect(_priorita.bind(sv, i))
+	azioni.add_child(priorita)
 	var chiudi: Button = TemaPixel.pulsante("Chiudi", "go")
 	chiudi.pressed.connect(chiudi_finestra)
 	azioni.add_child(chiudi)
 	for nodo in pezzi:
 		col.add_child(nodo)
+
+
+## PWA: il gestore di data-pri (02-allenamenti.js): fino a tre priorita'.
+func _priorita(sv: StatoCarriera, i: int) -> void:
+	var p: Dictionary = sv.squad[i]
+	if Js.vero(p.get("pri")):
+		p["pri"] = 0
+	elif sv.squad.filter(func(q: Dictionary) -> bool: return Js.vero(q.get("pri"))).size() >= 3:
+		chiudi_finestra()
+		CarrieraApp.messaggio = "Le priorità di allenamento sono già 3: togline una prima di aggiungerne un’altra."
+		_mostra()
+		return
+	else:
+		p["pri"] = 1
+	CarrieraApp.salva()
+	_scheda(sv, i)
+
+
+## PWA: la riga del soprannome (nkIn) e il gestore di data-nkok. Nella finestra si scrive in alto: la tastiera del telefono copre la meta' bassa.
+func _soprannome(sv: StatoCarriera, i: int) -> void:
+	var p: Dictionary = sv.squad[i]
+	var col: VBoxContainer = finestra("Soprannome", str(p.get("label", p["name"])), 420.0)
+	var campo: LineEdit = LineEdit.new()
+	campo.name = "campo_soprannome"
+	campo.max_length = AzioniGiocatore.NICK_MAX
+	campo.text = str(p.get("nick", ""))
+	campo.placeholder_text = str(p.get("sur")) if Js.vero(p.get("sur")) else str(p["name"])
+	campo.custom_minimum_size = Vector2(0, 44)
+	col.add_child(campo)
+	var conferma_nome: Callable = func(_t: String = "") -> void:
+		AzioniGiocatore.set_nick(sv, p, campo.text)
+		var n: String = Notizie.pname(p)
+		CarrieraApp.messaggio = ("Da adesso %s è «%s» in campo." % [n, p["nick"]]) if Js.vero(p.get("nick")) else ("%s torna a chiamarsi per cognome." % n)
+		CarrieraApp.salva()
+		chiudi_finestra()
+		_mostra()
+	campo.text_submitted.connect(conferma_nome)
+	var r: HBoxContainer = HBoxContainer.new()
+	r.alignment = BoxContainer.ALIGNMENT_CENTER
+	r.add_theme_constant_override("separation", 10)
+	var annulla: Button = TemaPixel.pulsante("Annulla", "sec")
+	annulla.pressed.connect(_scheda.bind(sv, i))
+	r.add_child(annulla)
+	var ok: Button = TemaPixel.pulsante("OK", "go")
+	ok.name = "ok_soprannome"
+	ok.pressed.connect(func() -> void: conferma_nome.call())
+	r.add_child(ok)
+	col.add_child(r)
 
 
 func _riga(sv: StatoCarriera, i: int) -> Control:
