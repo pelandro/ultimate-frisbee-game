@@ -5,6 +5,7 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Mercato a carte (tappa M6)**: come nella versione web, ogni giocatore ha volto, Overall, potenziale, di quanto migliora il ruolo, stipendio e prezzo, con «Dettagli» (motivazione e osservazione) e «Acquista». Mancano l'ordinamento, «Solo chi posso prendere», il rapporto dell'osservatore e il confronto.
 - **Rosa a carte e scheda del giocatore (tappa M6)**: in Squadra, come nella versione web, ogni giocatore è una carta con volto, ruolo, Overall, stelle, condizione, umore e linee; toccandola si apre la scheda con linee, riposo, colloquio, vendita, attributi e partite. L'elenco resta nella vista «Tabella». Della scheda mancano ancora il confronto, i premi, lo storico, il soprannome e gli altri dettagli.
 - **Barra e colonna della carriera (tappa M6)**: come nella versione web, in alto stemma, club, serie e stagione, saldo, volto dell'allenatore e menu; a sinistra le sei sezioni (Partita, Squadra, Allena, Mercato, Lega, Società) con i segnalini di ciò che aspetta. Spariscono «Indietro» e la fila di pulsanti in fondo; la Posta si apre dalla schermata Partita. La voce «Opzioni» del menu non c'è ancora.
 - **Nuovo stile dei menu (tappa M6, primo passo)**: sfondo, pulsanti in rilievo, pannelli, titoli e intestazioni delle sezioni come nella versione web. Mancano la schermata iniziale e le carte dei giocatori.
