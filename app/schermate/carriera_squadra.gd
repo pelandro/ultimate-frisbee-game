@@ -285,16 +285,24 @@ func _avviso_generati() -> void:
 
 ## Una fila di linguette larghe uguali (PWA: .qtabs).
 func _linguette(col: Container, voci: Array, scelta: String, azione: Callable) -> void:
-	var g: GridContainer = _griglia(col, mini(voci.size(), _colonne(100.0, 8)))   # una riga sola di linguette basse e strette: si distinguono dalle schede delle squadre
-	g.add_theme_constant_override("h_separation", 4)
+	var g: GridContainer = _griglia(col, mini(voci.size(), _colonne(150.0, 8)))
 	for v in voci:
 		var b: Button = TemaPixel.pulsante(str(v[1]), "acceso" if v[0] == scelta else "sec")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.y = 32
-		b.clip_text = true
-		b.add_theme_font_size_override("font_size", 15)
+		b.add_theme_font_size_override("font_size", 18)
 		b.pressed.connect(azione.bind(v[0]))
 		g.add_child(b)
+
+
+## Il titolo di un livello di scelta («Conference», «Squadre»): i due livelli sono separati e ognuno ha il suo.
+func _livello(col: Container, testo: String) -> void:
+	var aria: Control = Control.new()   # un po' di aria sopra: i due livelli non si toccano
+	aria.custom_minimum_size.y = 6
+	col.add_child(aria)
+	var l: Label = TemaPixel.etichetta(testo, 16, TemaPixel.INTESTAZIONE, true)
+	l.uppercase = true
+	col.add_child(l)
+	col.add_child(HSeparator.new())
 
 
 func _mostra_squadre(col: Container) -> void:
@@ -304,6 +312,7 @@ func _mostra_squadre(col: Container) -> void:
 			_modo = m
 			_relief = ""
 			_mostra())
+	_livello(col, "Serie" if _lega == "IT" else ("Conference" if _lega == "US" or _lega == "UW" else "Livello"))
 	_linguette(col, _gruppi(_lega), _gruppo, func(g: String) -> void:
 		_gruppo = g
 		_relief = ""
@@ -312,6 +321,7 @@ func _mostra_squadre(col: Container) -> void:
 		_mostra_subentro(col)
 		return
 	var tr: Dictionary = {}
+	_livello(col, "Squadre")
 	if _lega == "IT":
 		_nota(col, str(FORMATO_IT[_gruppo]) + " Tocca una squadra per vederne la rosa. Il numero accanto al nome è la forza della squadra (contano soprattutto i 7 migliori, poi la panchina).")
 	elif _lega == "US" or _lega == "UW":
