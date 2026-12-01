@@ -321,8 +321,10 @@ func _etichetta_replay() -> void:
 func _barra() -> void:
 	var g: StatoPartita = sim.g
 	p.px(0, 0, cam.vw, cam.bar, "#000000")
+	# a sinistra c'e' il tasto «!» dell'HUD (PWA: #pt sta a 44 pixel da #bSeg)
+	var x: float = ceilf(54.0 / maxf(1.0, mira.pxs)) if g.in_match else 6.0
 	if not testi_barra.is_empty():
-		p.ptext(str(testi_barra[0]), 6, 2, {"f": "t", "a": "l", "c": "#dde6f1", "o": false})
+		p.ptext(str(testi_barra[0]), x, 2, {"f": "t", "a": "l", "c": "#dde6f1", "o": false})
 		p.ptext(str(testi_barra[1]), cam.vw / 2.0, 2, {"f": "t", "c": "#ffffff", "o": false})
 		return
 	var nb: String = str(g.my_name) if Js.vero(g.my_name) else "Blu"
@@ -331,7 +333,7 @@ func _barra() -> void:
 	var pt: String = "Meta %d" % int(g.point_no)
 	if g.target != Campo.MATCH_TARGET:
 		pt += (" · agli " if RegEx.create_from_string("^(8|11)").search(Js.stringa(g.target)) != null else " · ai ") + Js.stringa(g.target)
-	p.ptext(pt, 6, 2, {"f": "t", "a": "l", "c": "#dde6f1", "o": false})
+	p.ptext(pt, x, 2, {"f": "t", "a": "l", "c": "#dde6f1", "o": false})
 
 
 ## Il nodo che disegna sopra i giocatori (disco, effetti, mira, messaggi): figlio della vista dopo il contenitore dei giocatori.

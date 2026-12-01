@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Segnala un problema (tappa M6)**: come nella versione web, il tasto «!» in alto a sinistra (o la voce nella pausa) prepara un file con gli ultimi 15 secondi di partita e un piccolo filmato; su Android si apre il menu «Condividi». Si legge con `node legacy-pwa/tools/segnalazione.js`. La condivisione su iPhone manca ancora.
+- **Esporta e Importa i salvataggi (tappa M6)**: nelle Opzioni della carriera il file contiene gli slot e, a scelta, le altre modalità, per passare a un altro dispositivo. Prima di sostituire chiede conferma. I file della versione web non si importano. Su iPhone l'esportazione non si può ancora condividere.
 - **Riferimenti di carriera (per chi sviluppa)**: `tools/parita/genera-carriera.js --verifica` ora controlla tutti i casi fino in fondo; prima segnalava una differenza falsa su `carriera_simula` e si fermava a `mercato`. Ogni caso parte da una pagina pulita (`stagione` rifà prima quelli precedenti); i file di riferimento non sono cambiati.
 - **Partita veloce sui telefoni bassi**: il pulsante «Gioca» resta sempre in vista, senza dover scorrere le scelte.
 - **Vibrazione in partita (tappa M6)**: lanci, prese, stoppate e comandi fanno vibrare il telefono come nella versione web (da provare sul telefono).

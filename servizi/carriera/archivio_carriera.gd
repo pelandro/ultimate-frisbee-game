@@ -55,6 +55,15 @@ static func carica_copia(slot: int) -> Dictionary:
 	return _stato_da(r["contenuto"], "")
 
 
+## Una carriera arrivata da un file di backup (formato `v`): converte e controlla la forma, senza scrivere nulla.
+static func stato_da_file(contenuto: Variant, v: int) -> Dictionary:
+	for versione in range(v, StatoCarriera.SALVATAGGIO_V):
+		if not MIGRAZIONI.has(versione):
+			return {"ok": false, "stato": null, "avviso": "", "errore": "Manca la conversione del formato.", "futuro": false}
+		contenuto = (MIGRAZIONI[versione] as Callable).call(contenuto)
+	return _stato_da(contenuto, "")
+
+
 static func _stato_da(grezzo: Variant, avviso: String) -> Dictionary:
 	var contenuto: Variant = Js.interi(grezzo)
 	if not (contenuto is Dictionary) or not _forma_valida(contenuto):

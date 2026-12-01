@@ -7,6 +7,7 @@ extends Control
 
 signal esci_dalla_partita
 signal guida_chiesta      # la Guida sopra il campo
+signal segnala_chiesto    # «Segnala un problema» dalla pausa
 signal sospendi_chiesto   # carriera: «Sospendi e continua piu' tardi»
 
 const ARMA_ABBANDONO: String = "Conferma: il risultato non viene registrato"
@@ -16,6 +17,9 @@ var _aperto: Control = null
 var _da_timeout: bool = false
 var _forzato: bool = false
 var _arma: bool = false
+## L'esito di «Segnala un problema»: vale per una sola pausa.
+var _esito_segnala: Label = null
+var _testo_segnala: String = ""
 ## Solo in carriera: il pulsante «Sospendi» (la partita si salva e si riprende piu' tardi).
 var puo_sospendere: bool = false
 
@@ -97,6 +101,7 @@ func _punteggio() -> String:
 func apri_pausa() -> void:
 	if not ses.comando("pausa"):
 		return
+	_testo_segnala = ""
 	_ricostruisci_pausa()
 
 
@@ -123,6 +128,14 @@ func _ricostruisci_pausa() -> void:
 	var guida: Button = TemaPixel.pulsante("Guida", "sec")
 	guida.pressed.connect(func() -> void: guida_chiesta.emit())
 	col.add_child(guida)
+	var seg: Button = TemaPixel.pulsante("Segnala un problema", "sec")   # PWA: paSeg
+	seg.name = "segnala_problema"
+	seg.pressed.connect(func() -> void: segnala_chiesto.emit())
+	col.add_child(seg)
+	_esito_segnala = TemaPixel.etichetta(_testo_segnala, 16, TemaPixel.MUTE)
+	_esito_segnala.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_esito_segnala.visible = _testo_segnala != ""
+	col.add_child(_esito_segnala)
 	if puo_sospendere:   # PWA: paSusp
 		var sosp: Button = TemaPixel.pulsante("Sospendi e continua più tardi", "sec")
 		sosp.pressed.connect(func() -> void:
@@ -165,6 +178,16 @@ func _stat(nome: String, a: String, b: String) -> HBoxContainer:
 	r.add_child(m)
 	r.add_child(y)
 	return r
+
+
+## PWA: sgSay. Il messaggio sotto il pulsante, se la pausa e' aperta; falso altrimenti.
+func di_segnalazione(testo: String) -> bool:
+	if _aperto == null or not is_instance_valid(_esito_segnala) or not _aperto.is_ancestor_of(_esito_segnala):
+		return false
+	_testo_segnala = testo
+	_esito_segnala.text = testo
+	_esito_segnala.visible = true
+	return true
 
 
 # ---------------------------------------------------------------- intervallo

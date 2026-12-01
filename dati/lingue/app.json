@@ -1,6 +1,9 @@
 {
  "_nota": "Scritte che esistono solo nell'app (le altre vengono dai dizionari della PWA, dati/json/lingua_*.json). Ordine delle traduzioni: en, fr, de. Si corregge a mano.",
  "testi": {
+    "Backup pronto: scegli dove mandarlo o conservarlo.": ["Backup ready: choose where to send or keep it.", "Sauvegarde prête : choisis où l’envoyer ou la conserver.", "Sicherung bereit: Wähle, wohin du sie sendest oder speicherst."],
+    "Su questo dispositivo non si può scegliere un file.": ["You can’t pick a file on this device.", "Impossible de choisir un fichier sur cet appareil.", "Auf diesem Gerät kann keine Datei ausgewählt werden."],
+    "Import non riuscito. Controlla il file e lo spazio disponibile.": ["Import failed. Check the file and the free space.", "Échec de l’importation. Vérifie le fichier et l’espace disponible.", "Import fehlgeschlagen. Prüfe die Datei und den freien Speicher."],
     "ancora da scoprire. Osservalo (oppure tienilo in rosa: ogni stagione lo conosci meglio).": ["still to be discovered. Scout him (or keep him on the roster: every season you know him better).", "encore à découvrir. Observe-le (ou garde-le dans l’effectif : chaque saison tu le connais mieux).", "noch unbekannt. Beobachte ihn (oder behalte ihn im Kader: jede Saison lernst du ihn besser kennen)."],
     "al massimo": ["maxed", "au maximum", "ausgereizt"],
     "punti ancora raggiungibili": ["points still within reach", "points encore accessibles", "noch erreichbare Punkte"],
@@ -181,6 +184,7 @@
   "Lo sponsor paga durante il campionato. La lega premia ogni vittoria, di più nelle partite importanti.": ["The sponsor pays during the championship. The league rewards every win, more in important matches.", "Le sponsor paie pendant le championnat. La ligue récompense chaque victoire, davantage dans les matchs importants.", "Der Sponsor zahlt während der Meisterschaft. Die Liga belohnt jeden Sieg, in wichtigen Spielen stärker."]
  },
  "modelli": [
+    ["Su questo dispositivo la condivisione non è disponibile. File salvato in: {0}", "Sharing is not available on this device. File saved in: {0}", "Le partage n’est pas disponible sur cet appareil. Fichier enregistré dans : {0}", "Teilen ist auf diesem Gerät nicht verfügbar. Datei gespeichert in: {0}"],
     ["giocare almeno {#0} partite", "play at least {0} matches", "jouer au moins {0} matchs", "mindestens {0} Spiele machen"],
     ["segnare almeno {#0} mete", "score at least {0} goals", "marquer au moins {0} points", "mindestens {0} Punkte erzielen"],
     ["servire almeno {#0} assist", "give at least {0} assists", "faire au moins {0} passes décisives", "mindestens {0} Vorlagen geben"],

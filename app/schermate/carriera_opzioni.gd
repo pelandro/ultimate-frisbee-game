@@ -2,7 +2,7 @@ class_name SchermataCarrieraOpzioni
 extends GuscioCarriera
 ## Le opzioni della carriera (PWA: #opts, 08-avvisi-opzioni-pausa-fine.html e renderOpts in 05-avvisi-opzioni-guida-pausa.js): solo cio' che riguarda questa carriera.
 ## La difficolta' si vede ma non si cambia, la durata delle partite si cambia, si va alle Impostazioni del gioco o agli slot e si ricomincia.
-## «Ripristina la copia precedente» torna al salvataggio di prima; Esporta e Importa nell'app non ci sono ancora (serve decidere come passare il file).
+## «Ripristina la copia precedente» torna al salvataggio di prima; «Esporta su file» e «Importa da file» passano i salvataggi a un altro dispositivo (SalvataggioFile).
 
 
 var _esito: String = ""
@@ -79,12 +79,20 @@ func _mostra() -> void:
 	_riga_scelte(b_imp).add_child(imp)
 
 	var b_salva: VBoxContainer = _blocco(col, "Salvataggi")
-	_nota(b_salva, "la carriera si salva da sola")
+	_nota(b_salva, "la carriera si salva da sola; il file serve per cambiare dispositivo")
 	var slot: Button = TemaPixel.pulsante("Scegli lo slot", "sec")
 	slot.name = "slot"
 	slot.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_slot.tscn"))
 	var scelte: HFlowContainer = _riga_scelte(b_salva)
 	scelte.add_child(slot)
+	var esporta: Button = TemaPixel.pulsante("Esporta su file", "sec")
+	esporta.name = "esporta"
+	esporta.pressed.connect(_esporta)
+	scelte.add_child(esporta)
+	var importa: Button = TemaPixel.pulsante("Importa da file", "sec")
+	importa.name = "importa"
+	importa.pressed.connect(_importa)
+	scelte.add_child(importa)
 	var copia: Button = TemaPixel.pulsante("Ripristina la copia precedente", "sec")
 	copia.name = "ripristina"
 	copia.pressed.connect(_ripristina)
@@ -104,6 +112,74 @@ func _ripristina() -> void:
 		var errore: String = CarrieraApp.ripristina_copia()
 		_esito = errore if errore != "" else "Copia precedente ripristinata."
 		_mostra())
+
+
+## PWA: exportSave.
+func _esporta() -> void:
+	var percorso: String = Condivisione.prepara(SalvataggioFile.NOME)
+	var errore: String = "Esportazione non riuscita su questo dispositivo."
+	if SalvataggioFile.esporta(percorso) == OK:
+		var r: Dictionary = Condivisione.condividi(percorso, "Backup di Pixel Ultimate")
+		if r["condiviso"]:
+			errore = "Backup pronto: scegli dove mandarlo o conservarlo."
+		elif r["errore"] == "":
+			errore = "Su questo dispositivo la condivisione non è disponibile. File salvato in: %s" % r["percorso"]
+	_esito = errore
+	_mostra()
+
+
+func _importa() -> void:
+	if not Condivisione.scegli_file(_file_scelto):
+		_esito = "Su questo dispositivo non si può scegliere un file."
+		_mostra()
+
+
+## PWA: previewSaveImport: cosa c'e' nel file, dove metterlo e la conferma.
+func _file_scelto(percorso: String) -> void:
+	var backup: Dictionary = SalvataggioFile.leggi(percorso)
+	if not backup["ok"]:
+		_esito = str(backup["errore"])
+		_mostra()
+		return
+	var scelta: StatoCarriera = backup["slots"][backup["slot"]]
+	var righe: Array = [_riga_testo("%s · stagione %d" % [scelta.team, scelta.season])]
+	for n in backup["slots"]:
+		var c: StatoCarriera = backup["slots"][n]
+		righe.append(_riga_testo("Slot %d · %s · stagione %d" % [n, c.team, c.season]))
+	righe.append(_riga_testo("Destinazione"))
+	var destinazione: OptionButton = OptionButton.new()
+	destinazione.name = "destinazione"
+	var elenco: Array = ArchivioCarriera.elenco()
+	for n in range(1, ArchivioCarriera.SLOT + 1):
+		var info: Dictionary = elenco[n - 1]
+		destinazione.add_item("Slot %d · %s" % [n, str(info.get("team", "vuoto"))], n)
+	if backup["slots"].size() > 1:
+		destinazione.add_item("Tutti gli slot presenti nel file", 0)
+	destinazione.select(destinazione.get_item_index(CarrieraApp.slot))
+	righe.append(destinazione)
+	var altre: CheckBox = null
+	var nomi: Array = SalvataggioFile.nomi_altre(backup)
+	if not nomi.is_empty():
+		altre = CheckBox.new()
+		altre.name = "anche_altre"
+		altre.text = "Ripristina anche le altre modalità"
+		righe.append(altre)
+		righe.append(_riga_testo(", ".join(nomi.map(func(n: String) -> String: return tr(n)))))
+	conferma("Importare il salvataggio?", "Il file sostituisce la carriera negli slot selezionati.", "Importa", true, func() -> void:
+		var dove: int = destinazione.get_selected_id()
+		var errore: String = SalvataggioFile.importa(backup, dove, dove == 0, altre != null and altre.button_pressed)
+		if errore == "":
+			var sv: StatoCarriera = CarrieraApp.sv
+			_esito = "Carriera importata: %s · stagione %d." % [sv.team, sv.season]
+		else:
+			_esito = errore
+		_mostra(), righe)
+
+
+func _riga_testo(testo: String) -> Label:
+	var l: Label = TemaPixel.etichetta(testo, 16, TemaPixel.MUTE)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
 
 
 ## PWA: il gestore di «hNew». La carriera vecchia resta finche' non si comincia e si salva quella nuova.

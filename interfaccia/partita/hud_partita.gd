@@ -6,12 +6,14 @@ extends Control
 ## Ogni pulsante da' un comando alla sessione (SessioneMotore.comando): niente stato della partita si scrive da qui.
 
 signal pausa_chiesta
+signal segnala_chiesta   # «!»: salva gli ultimi secondi (PWA: bSeg)
 signal schemi_chiesti
 signal cambi_chiesti
 signal timeout_chiesto
 
 var ses: SessioneMotore
 var _pausa: Button
+var _segnala: Button
 var _ctrl: HBoxContainer
 var _schemi: Button
 var _cambi: Button
@@ -37,6 +39,12 @@ func _ready() -> void:
 	_pausa.add_theme_font_size_override("font_size", 18)
 	_pausa.pressed.connect(func() -> void: pausa_chiesta.emit())
 	add_child(_pausa)
+	_segnala = TemaPixel.pulsante("!")
+	_segnala.name = "segnala"
+	ancora(_segnala, 0.0, 0.0, 10, 3, 34, 22)
+	_segnala.add_theme_font_size_override("font_size", 18)
+	_segnala.pressed.connect(func() -> void: segnala_chiesta.emit())
+	add_child(_segnala)
 	_ctrl = HBoxContainer.new()
 	_ctrl.add_theme_constant_override("separation", 8)
 	ancora(_ctrl, 0.0, 1.0, 12, -44, 10, 34)
@@ -121,7 +129,7 @@ func _salta_scena() -> void:
 
 ## True se la posizione (in pixel logici della finestra) cade su un pulsante visibile: i gesti sul campo la ignorano.
 func copre(pos: Vector2) -> bool:
-	for c in [_pausa, _schemi, _cambi, _sim_meta, _timeout, _marcatura, _salta_dif, _tuffo, _blocca, _scatto, _salta]:
+	for c in [_pausa, _segnala, _schemi, _cambi, _sim_meta, _timeout, _marcatura, _salta_dif, _tuffo, _blocca, _scatto, _salta]:
 		var b: Control = c
 		if b.is_visible_in_tree() and b.get_global_rect().has_point(pos):
 			return true
@@ -137,6 +145,7 @@ func aggiorna() -> void:
 	var chiuso: bool = g.scheme_open or g.paused == true
 	var visibile: bool = gioco and not g.scheme_open
 	_pausa.visible = visibile and g.in_match
+	_segnala.visible = g.in_match
 	var in_scena: bool = g.mode == "cine" or ses.replay.on != null
 	_salta.visible = in_scena and g.primi != "catchDive"
 	if in_scena:

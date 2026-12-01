@@ -29,6 +29,7 @@ var scossa: Scossa = Scossa.new()
 var sessione: SessioneMotore
 var cam: CameraPartita = CameraPartita.new()
 var gesti: GestiPartita
+var segnalazione: SegnalazionePartita   # «Segnala un problema» (non nella misura C3)
 var vista: VistaPartita
 var viewport_gioco: SubViewport
 var contenitore: SubViewportContainer
@@ -306,6 +307,8 @@ func _crea_vista() -> void:
 	vista.prepara(sim, cam, sessione.comandi)
 	sessione.replay.cattura = func() -> Dictionary: return vista.omini.cattura(sim)
 	_crea_interfaccia()
+	if not misura:
+		segnalazione = SegnalazionePartita.new(self)
 	if alle != null:
 		_crea_allenamento_ui()
 	sessione.a_toast = func(t: Variant = null, b: Variant = null, ex: Variant = null) -> void: vista.messaggi.toast(sim.g, vista.look.get("pal", Stadio.PAL_BASE), "" if t == null else str(t), b, ex)
@@ -390,6 +393,8 @@ func _process(delta: float) -> void:
 	var t0: int = Time.get_ticks_usec()
 	if primi != null:
 		primi.fotogramma(not pannelli.aperto(), bool(_imp.ottieni("suggerimenti")))
+	if segnalazione != null:
+		segnalazione.fotogramma(dt)
 	sessione.fotogramma(dt, self)
 	if carriera and not _carriera_registrata:
 		Sospensione.controlla_punto(CarrieraApp.sv, sim)   # PWA: capturePointCheckpoint
@@ -627,6 +632,9 @@ func _exit_tree() -> void:
 		UtApp.online.on = false   # uscire prima della fine: il risultato non c'e', alla prossima apertura la partita conta come persa (UtOnline.regola_partita_lasciata)
 	if audio != null:
 		audio.ferma()
+	if segnalazione != null:
+		segnalazione.chiudi()
+		segnalazione = null
 	if sessione != null:
 		sessione.chiudi()   # contratto C4: la partita non resta in memoria
 		sessione = null
