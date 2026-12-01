@@ -46,7 +46,7 @@ Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema 
 | INP-02 | Tagli e chiamate rapide, isolamenti, clear | `20-ui/05-input-impostazioni` | `motore/comandi/comandi_giocatore.gd` (`quick_call`); gesti in `app/input/` | P5 | Verificato con la versione originale per la parte del motore (prova C2); gesti da fare |
 | INP-03 | Difesa automatica / manuale / saltata, cambio del difensore, sprint, handblock e tuffi a tempo | `20-ui/05`, `09-difesa-pull` | `motore/comandi/comandi_giocatore.gd` (difesa, `salta_difesa`, `tuffo_tocco`, `tieni`); gesti in `app/input/difesa.gd` | P5 | Verificato con la versione originale per la parte del motore (prova C2); gesti da fare |
 | INP-04 | Posizione e dimensione dei pulsanti (editor dei pulsanti) | `20-ui/05` | `interfaccia/schermate/posedit/` | P4, P5 | Da implementare |
-| INP-05 | Tastiera e controller | `20-ui/07-tastiera-controller` | `app/input/` | P5 | Da implementare |
+| INP-05 | Tastiera e controller | `20-ui/07-tastiera-controller` | `app/partita/comandi_fisici.gd`, `app/partita/gesti.gd` | P5 | Fatto: `test_comandi_fisici`; da provare con tastiera e controller veri |
 
 ## Grafica e audio della partita (area B)
 
@@ -128,7 +128,7 @@ Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema 
 
 | ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
 |---|---|---|---|---|---|
-| ALT-01 | Impostazioni a 4 schede, ingrandimento, colonna a destra/sinistra, riduci animazioni, suggerimenti | `20-ui/05`; `50-schermate/05` | `servizi/impostazioni/`, `interfaccia/schermate/impostazioni/` | Interfaccia | Parziale: quattro schede con lingua, difesa, meteo, scene, suggerimenti, colonna, audio, statistiche, sensibilità del lancio, dimensione e posizione dei pulsanti (`test_comandi_impostazioni`); **mancano** tastiera e controller (con le loro velocità di carica) e la dimensione dell’interfaccia |
+| ALT-01 | Impostazioni a 4 schede, ingrandimento, colonna a destra/sinistra, riduci animazioni, suggerimenti | `20-ui/05`; `50-schermate/05` | `servizi/impostazioni/`, `interfaccia/schermate/impostazioni/` | Interfaccia | Fatto: quattro schede con lingua, difesa, meteo, scene, suggerimenti, colonna, audio, statistiche, sensibilità del lancio, dimensione e posizione dei pulsanti, velocità di carica e rallentamento, dimensione dell’interfaccia (`test_comandi_impostazioni`, `test_comandi_fisici`) |
 | ALT-02 | Lingue italiano, inglese, tedesco, francese; testi al femminile; moneta al posto di «crediti» | `20-ui/14`, `19`, `30`, `31`, `32` | `nucleo/traduttore.gd`, `nucleo/femminile.gd`, `servizi/lingua/`, `assets/fonti/moneta.ttf`, `dati/json/lingua_*.json`, `dati/lingue/app.json` | test su tutte le frasi | In corso: le tre lingue con il traduttore della PWA (`test_lingue`), scelta in Impostazioni e al primo avvio, impaginazione in tedesco e francese; testi al femminile e moneta come nella PWA (`test_testi_donne`); manca la rilettura delle traduzioni nuove |
 | ALT-03 | Diagnostica e test sul dispositivo (motore, carriere, USA, leghe) | `10-sim/14`, `20-ui/11`, `35-usa/06`, `37-leghe/05` | `dominio/diagnostica/`, `motore/diagnostica/` | P3 | Da implementare |
 | ALT-04 | Segnala un problema (istantanee, filmato, condivisione) | `20-ui/29-segnala` | `servizi/segnalazione/`, `servizi/piattaforma/condivisione.gd`, `app/partita/segnalazione_partita.gd` | `tests/integrazione/test_segnalazione.gd`, formato letto da `legacy-pwa/tools/segnalazione.js` | Implementato; «Condividi» su Android da provare sul telefono, su iPhone da fare |

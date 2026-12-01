@@ -29,6 +29,7 @@ var scossa: Scossa = Scossa.new()
 var sessione: SessioneMotore
 var cam: CameraPartita = CameraPartita.new()
 var gesti: GestiPartita
+var fisici: ComandiFisici   # tastiera e controller
 var segnalazione: SegnalazionePartita   # «Segnala un problema» (non nella misura C3)
 var vista: VistaPartita
 var viewport_gioco: SubViewport
@@ -188,6 +189,11 @@ func _crea_partita() -> void:
 	var scelte: Node = null if misura else get_node_or_null("/root/Impostazioni")
 	if scelte != null:
 		gesti.sensibilita = clampi(int(scelte.ottieni("sensibilita")), 0, GestiPartita.SL_SENS.size() - 1)
+		gesti.velocita_carica = clampi(int(scelte.ottieni("carica_velocita")), 0, GestiPartita.CH_SPEEDS.size() - 1)
+		gesti.rallentamento = clampi(int(scelte.ottieni("carica_rallentamento")), 0, GestiPartita.CH_SLOWS.size() - 1)
+	fisici = ComandiFisici.new(sessione, gesti)
+	fisici.finestra_aperta = func() -> bool: return pannelli.aperto() or (primi != null and primi.spiega())
+	fisici.pausa = _tasto_pausa
 	audio = null if misura else get_node_or_null("/root/Audio") as ServizioAudio   # la misura C3 non suona (i tempi restano confrontabili con le precedenti); senza l'autoload (prove da riga di comando) neppure
 	if audio != null:
 		sim.ganci.sfx = audio.sfx
@@ -195,7 +201,7 @@ func _crea_partita() -> void:
 		audio.sincronizza("match", Stadio.vn_lv(venue) if g.drill == null else 0, float(venue.get("fill", 1.0)) if g.drill == null else 1.0)
 	sim.ganci.menu = func() -> void: cam.snap = true
 	sim.ganci.snap = func() -> void: cam.snap = true
-	sim.ganci.azzera_input = gesti.azzera
+	sim.ganci.azzera_input = _azzera_gesti
 	sessione.verso = func(q: GiocatoreSim) -> int: return int(vista.omini._a(q)["fc"]) if vista != null else 1
 
 
@@ -357,7 +363,7 @@ func _crea_primi() -> void:
 	add_child(pannello_primi)
 	move_child(pannello_primi, pannelli.get_index())   # sopra l'HUD, sotto le finestre della partita
 	primi.pulisci = func() -> void:
-		gesti.azzera()
+		_azzera_gesti()
 		vista.messaggi.toasts.clear()
 		vista.messaggi.floaters.clear()
 		vista.messaggi.band = null
@@ -425,6 +431,8 @@ func _process(delta: float) -> void:
 		primi.fotogramma(not pannelli.aperto(), bool(_imp.ottieni("suggerimenti")))
 	if segnalazione != null:
 		segnalazione.fotogramma(dt)
+	if not misura:
+		fisici.fotogramma(ComandiFisici.leggi_controller())
 	sessione.fotogramma(dt, self)
 	if carriera and not _carriera_registrata:
 		Sospensione.controlla_punto(CarrieraApp.sv, sim)   # PWA: capturePointCheckpoint
@@ -454,7 +462,7 @@ func _process(delta: float) -> void:
 	vista.aggancio = null
 	if dr != null and h != null and h.t == 0 and g.flight == null:
 		gesti.sync_aim_point()
-		vista.gesto_mira = {"o": dr["o"] * gesti.scala_buffer, "f": dr["f"] * gesti.scala_buffer, "dir_ok": dr["dir_ok"], "was": dr["was"], "x": dr["x"], "y": dr["y"], "fc": vista.omini._a(h)["fc"] if vista.omini._a(h)["fc"] != 0 else 1}
+		vista.gesto_mira = {"o": dr["o"] * gesti.scala_buffer, "f": dr["f"] * gesti.scala_buffer, "dir_ok": dr["dir_ok"], "was": dr["was"], "sl": dr["sl"], "x": dr["x"], "y": dr["y"], "fc": vista.omini._a(h)["fc"] if vista.omini._a(h)["fc"] != 0 else 1}
 		if dr["dir_ok"] and not g.xtr:   # aimAssist della PWA: l'aggancio del compagno si ricalcola a ogni disegno e scrive G.snapQ
 			var w: Vector2 = cam.to_world(dr["x"], dr["y"])
 			vista.aggancio = sim.lanci.aim_snap(h, w.x, w.y, Js.vero(g.high))
@@ -486,6 +494,10 @@ func attesa_zoom() -> bool:
 # ---------------------------------------------------------------- tocchi (anche il mouse, per le prove sul computer)
 
 func _input(evento: InputEvent) -> void:
+	if evento is InputEventKey:
+		if sessione != null and not (get_viewport().gui_get_focus_owner() is LineEdit or get_viewport().gui_get_focus_owner() is TextEdit) and fisici.tasto(evento):   # scrivendo, i tasti sono lettere
+			get_viewport().set_input_as_handled()
+		return
 	if sessione == null or pannelli.aperto() or (primi != null and primi.spiega()):
 		return
 	if (evento is InputEventMouse) and evento.device == InputEvent.DEVICE_ID_EMULATION:
@@ -513,6 +525,26 @@ func _input(evento: InputEvent) -> void:
 			gesti.su(100, m.position)
 	elif evento is InputEventMouseMotion and ((evento as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 		gesti.muovi(100, (evento as InputEventMouseMotion).position)
+
+
+## Il gesto in corso e i tasti tenuti si dimenticano (ganci.azzera_input).
+func _azzera_gesti() -> void:
+	gesti.azzera()
+	fisici.dimentica()
+
+
+## PWA: Esc o P. Toglie la pausa se e' aperta, altrimenti la mette durante il gioco.
+func _tasto_pausa() -> bool:
+	if get_children().any(func(c: Node) -> bool: return c is SchermataGuida):
+		return false
+	if pannelli.in_pausa():
+		pannelli.riprendi_da_pausa()
+		return true
+	if not pannelli.aperto() and not sim.g.scheme_open and (sim.g.mode == "play" or sim.g.mode == "ready"):
+		fisici.azzera()
+		pannelli.apri_pausa()
+		return true
+	return false
 
 
 func _su_un_pulsante(pos: Vector2) -> bool:
@@ -650,6 +682,8 @@ func _notification(what: int) -> void:
 		if Sospensione.salva_da_sola(CarrieraApp.sv, sim):   # PWA: autoSusp (visibilitychange, pagehide): se poi continui a giocare non cambia nulla
 			CarrieraApp.salva()
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if sessione != null and fisici != null:
+			fisici.azzera()
 		if sessione != null and pannelli != null and not pannelli.aperto() and sim.g.mode != "over":
 			pannelli.apri_pausa()
 

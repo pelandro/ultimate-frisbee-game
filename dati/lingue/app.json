@@ -1,6 +1,8 @@
 {
  "_nota": "Scritte che esistono solo nell'app (le altre vengono dai dizionari della PWA, dati/json/lingua_*.json). Ordine delle traduzioni: en, fr, de. Si corregge a mano.",
  "testi": {
+    "sparo": ["deep shot", "lancer long", "Weitwurf"],
+    "oltre 9 s": ["over 9 s", "plus de 9 s", "über 9 s"],
     "Vai all’EUCF": ["Go to the EUCF", "Aller à l’EUCF", "Zur EUCF"],
     "Da decidere": ["To decide", "À décider", "Zu entscheiden"],
     "conclusa": ["finished", "terminée", "beendet"],
@@ -325,6 +327,7 @@
   ["livello {#0}/{#1}", "level {0}/{1}", "niveau {0}/{1}", "Stufe {0}/{1}"],
   ["livello {#0} · {#1} anni", "level {0} · {1} years old", "niveau {0} · {1} ans", "Stufe {0} · {1} Jahre"],
   ["Saldo: {#0}", "Balance: {0}", "Solde : {0}", "Kontostand: {0}"],
-  ["Saldo: {#0}.", "Balance: {0}.", "Solde : {0}.", "Kontostand: {0}."]
+  ["Saldo: {#0}.", "Balance: {0}.", "Solde : {0}.", "Kontostand: {0}."],
+  ["20 m in {0} · 30 m in {1} · 40 m in {2} · 55 m in {3}", "20 m in {0} · 30 m in {1} · 40 m in {2} · 55 m in {3}", "20 m en {0} · 30 m en {1} · 40 m en {2} · 55 m en {3}", "20 m in {0} · 30 m in {1} · 40 m in {2} · 55 m in {3}"]
  ]
 }

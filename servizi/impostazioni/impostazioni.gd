@@ -2,7 +2,7 @@ class_name ServizioImpostazioni
 extends Node
 ## Le impostazioni del giocatore (autoload «Impostazioni»), salvate con il servizio Salvataggi in user://impostazioni.json. PWA: le chiavi di localStorage ultimate-audio, ultimate-effetti, ultimate-stacchi,
 ## ultimate-vento, ultimate-difesa (90-avvio/02-audio-ciclo.js, 20-ui/09-difesa-pull.js, 10-vento.js). Le chiavi e i nomi dei file della PWA non si riusano (regola dei salvataggi):
-## qui un file solo, con un valore predefinito per ogni campo (un campo nuovo non rompe un file vecchio). Tastiera e controller della PWA non ci sono ancora.
+## qui un file solo, con un valore predefinito per ogni campo (un campo nuovo non rompe un file vecchio).
 
 const PERCORSO: String = "user://impostazioni.json"
 const SALVATAGGIO_V: int = 1
@@ -13,6 +13,8 @@ const PREDEFINITE: Dictionary = {
 	"meteo": true,        # vento, pioggia e neve
 	"difesa": 0,          # 0 automatica, 1 manuale, 2 saltata
 	"sensibilita": 2,     # lancio a trascinamento: 0 molto bassa ... 3 alta (PWA: SETT.ds)
+	"carica_velocita": 2, # tastiera e controller, carica del lancio: 0 molto lenta ... 3 molto veloce (PWA: SETT.ci)
+	"carica_rallentamento": 1, # quanto rallenta oltre i 20 m: 0 minimo ... 3 massimo (PWA: SETT.cs)
 	"pulsanti": 2,        # dimensione dei pulsanti di gioco: 0 molto piccoli ... 4 molto grandi (PWA: SETT.bs)
 	"posizioni": {},      # centro dei pulsanti spostati, in frazioni dello schermo: {"throw"|"hammer"|"sprint": [x, y]} (PWA: SETT.pos)
 	"interfaccia": 1,     # grandezza di menu, pannelli e testi: 0 piu' piccola ... 3 molto piu' grande (PWA: SETT.uz)

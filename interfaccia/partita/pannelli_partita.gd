@@ -39,6 +39,14 @@ func aperto() -> bool:
 	return _aperto != null
 
 
+var _pausa: bool = false
+
+
+## true se il pannello aperto e' la pausa.
+func in_pausa() -> bool:
+	return _aperto != null and _pausa
+
+
 ## Un pannello a tutto schermo: velo scuro e un riquadro al centro con il contenuto. Restituisce il contenitore verticale del riquadro.
 func _apri(titolo: String, sottotitolo: String = "", largo: float = 520.0) -> VBoxContainer:
 	_chiudi()
@@ -113,6 +121,7 @@ func _chiudi() -> void:
 	if _aperto != null:
 		_aperto.queue_free()
 		_aperto = null
+	_pausa = false
 	_arma = false
 
 
@@ -143,6 +152,7 @@ func apri_pausa() -> void:
 func _ricostruisci_pausa() -> void:
 	var g: StatoPartita = _g()
 	var col: VBoxContainer = _apri("Pausa", "%s · meta %d" % [_punteggio(), int(g.point_no)], minf(660.0, get_viewport_rect().size.x - 28.0))
+	_pausa = true
 	var testa: Label = col.get_child(0)
 	testa.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_NUMERI))
 	testa.add_theme_font_size_override("font_size", 18)

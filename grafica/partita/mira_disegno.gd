@@ -51,7 +51,8 @@ func draw_aim(s: MatchSim, m: Variant, snap: Variant) -> void:
 	var h: GiocatoreSim = g.holder
 	if m == null or h == null or h.t != 0 or g.flight != null:
 		return
-	draw_sling(m["o"], m["f"], not m["dir_ok"] and m["was"])
+	if m.get("sl", true):   # l'elastico sta sotto il dito: con tastiera e controller non c'e'
+		draw_sling(m["o"], m["f"], not m["dir_ok"] and m["was"])
 	if not m["dir_ok"]:
 		return
 	var sc: float = cam.s

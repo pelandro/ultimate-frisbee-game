@@ -9,10 +9,17 @@ const SL_SENS: Array = [1.3, 1.14, 1.0, 0.86]    # sensibilita' (Impostazioni)
 const CH_MAX: float = 55.0                       # metri del lancio massimo
 const CH_D1: float = 20.0
 const HAM_WIN: float = 0.35
+const CH_DEAD: float = 12.0
+const PID_TASTI: int = 9001                      # PWA: VIN.pid, il «dito» della tastiera e del controller
+## PWA: CH_SPEEDS (velocita' iniziale, m/s, fino a 20 m) e CH_SLOWS (rallentamento oltre i 20 m: [a 20 m, a 55 m] come frazione dell'iniziale).
+const CH_SPEEDS: Array = [14.0, 18.0, 23.0, 28.0]
+const CH_SLOWS: Array = [[1.0, 0.93], [0.92, 0.72], [0.64, 0.1], [0.52, 0.07]]
 
 var ses: SessioneMotore
 var cam: CameraPartita
 var sensibilita: int = 2      # SETT.ds
+var velocita_carica: int = 2  # SETT.ci
+var rallentamento: int = 1    # SETT.cs
 var altezza_logica: float = 390.0   # CH della PWA
 var scala_buffer: float = 0.5       # pixel del buffer per pixel logico (DPR/PXS)
 var drag: Variant = null
@@ -107,7 +114,7 @@ func giu(id: int, pos: Vector2) -> void:
 	var h: GiocatoreSim = g.holder
 	if h != null and h.t == 0 and g.flight == null and drag == null:
 		aim_pid = id
-		drag = {"o": pos, "f": pos, "s": float(g.tick), "d": 0.0, "dir_ok": false, "ang": 0.0, "was": false, "iso": false, "multi": false,
+		drag = {"o": pos, "f": pos, "s": float(g.tick), "d": 0.0, "dir_ok": false, "ang": 0.0, "was": false, "iso": false, "multi": false, "sl": true,
 			"tw": _world(pos), "pids": {id: true}, "x": cam.sxw(h.x), "y": cam.syw(h.y), "btn": "throw"}
 		ses.comando("alto", [0])
 		if float(g.tick) - ham_t < HAM_WIN:   # doppio tocco: il secondo tocco, tenuto premuto, e' un lancio alto
@@ -184,9 +191,9 @@ func su(id: int, pos: Vector2) -> void:
 		sync_aim_point()
 		var d: Dictionary = drag
 		var w2: Vector2 = cam.to_world(d["x"], d["y"])
-		var exq: float = 1.18 if float(g.tick) - d["s"] < 0.22 else 1.0
+		var exq: float = 1.18 if d["sl"] and float(g.tick) - d["s"] < 0.22 else 1.0   # lancio affrettato: solo trascinando
 		var tap_w: Variant = null
-		if not d["was"] and not d["iso"] and not d["multi"] and float(g.tick) - d["s"] < 0.35:
+		if d["sl"] and not d["was"] and not d["iso"] and not d["multi"] and float(g.tick) - d["s"] < 0.35:
 			tap_w = [d["tw"].x, d["tw"].y]
 		drag = null
 		aim_pid = -1
@@ -212,13 +219,72 @@ func annulla(id: int) -> void:
 		ses.comando("alto", [false])
 
 
+## PWA: chargeDist(t, st). Metri caricati dopo `t` secondi tenendo premuto un tasto: alla velocita' iniziale fino a 20 m, poi sempre piu' piano fino a 55 m.
+static func distanza_carica(t: float, ci: int, cs: int) -> float:
+	var v1: float = CH_SPEEDS[ci]
+	var v2: float = v1 * CH_SLOWS[cs][0]
+	var v3: float = v1 * CH_SLOWS[cs][1]
+	var t1: float = CH_D1 / v1
+	if t <= t1:
+		return v1 * maxf(0.0, t)
+	var k: float = (v2 - v3) / (CH_MAX - CH_D1)
+	if k < 1e-6:
+		return minf(CH_MAX, CH_D1 + v2 * (t - t1))
+	return minf(CH_MAX, CH_D1 + (v2 / k) * (1.0 - exp(-k * (t - t1))))
+
+
+## PWA: timeTo(d). Secondi per caricare `d` metri; -1 se non bastano 9 secondi.
+static func tempo_carica(d: float, ci: int, cs: int) -> float:
+	var t: float = 0.0
+	while t < 9.0:
+		if distanza_carica(t, ci, cs) >= d - 0.01:
+			return t
+		t += 0.01
+	return -1.0
+
+
+## PWA: aimDown dei pulsanti, in attacco: comincia la carica a pressione (tastiera e controller). false se adesso non si puo' lanciare.
+func carica_giu(alto: bool) -> bool:
+	var g: StatoPartita = _g()
+	var h: GiocatoreSim = g.holder
+	if g.mode != "play" or g.freeze > 0.0 or g.zoom_hold == true or g.walk != null or g.flight != null or h == null or h.t != 0 or drag != null:
+		return false
+	aim_pid = PID_TASTI
+	drag = {"o": Vector2.ZERO, "f": Vector2.ZERO, "s": float(g.tick), "d": 0.0, "dir_ok": false, "ang": 0.0, "was": false, "iso": false, "multi": false, "sl": false,
+		"tw": Vector2.ZERO, "pids": {}, "x": cam.sxw(h.x), "y": cam.syw(h.y), "btn": "hammer" if alto else "throw"}
+	ses.comando("alto", [alto])
+	return true
+
+
+## PWA: aimMove per tastiera e controller: la direzione (radianti del campo) o null. Non si inverte, al contrario del trascinamento.
+func carica_direzione(angolo: Variant) -> void:
+	if drag == null or aim_pid != PID_TASTI:
+		return
+	drag["dir_ok"] = angolo != null
+	if angolo != null:
+		drag["ang"] = float(angolo)
+	sync_aim_point()
+
+
+## L'annullamento (Esc) della carica in corso.
+func carica_annulla() -> void:
+	if drag == null or aim_pid != PID_TASTI:
+		return
+	drag = null
+	aim_pid = -1
+	ses.comando("alto", [false])
+
+
 ## PWA: syncAimPoint(). Il punto mirato sul campo, agganciato ai pixel del buffer (la camera lo segue).
 func sync_aim_point() -> void:
 	var g: StatoPartita = _g()
 	var h: GiocatoreSim = g.holder
 	if drag == null or h == null:
 		return
+	if not drag["sl"]:
+		drag["d"] = distanza_carica(float(g.tick) - drag["s"], velocita_carica, rallentamento)
 	var d: float = drag["d"]
+	_soglie(d)
 	if drag["dir_ok"]:
 		var wx: float = clampf(h.x + cos(drag["ang"]) * d, 0.5, Campo.FIELD_L - 0.5)
 		var wy: float = clampf(h.y + sin(drag["ang"]) * d, 0.5, Campo.FIELD_W - 0.5)
@@ -231,10 +297,28 @@ func sync_aim_point() -> void:
 		drag["y"] = cam.syw(h.y)
 
 
+## PWA: i due scatti della carica (in syncAimPoint): a 20 m rallenta, da SPARO_D e' uno sparo. Trascinando si puo' tornare indietro: risuonano di nuovo.
+func _soglie(d: float) -> void:
+	if drag["sl"]:
+		if d < CH_D1 - 1.5:
+			drag["p20"] = false
+		if d < Campo.SPARO_D - 1.5:
+			drag["p30"] = false
+	if d >= Campo.SPARO_D and not drag.get("p30", false):
+		drag["p30"] = true
+		drag["p20"] = true
+		ses.sim.ganci.emetti("vibe", [14])
+		ses.sim.ganci.emetti("sfx", ["tick", 2])
+	elif d >= CH_D1 and not drag.get("p20", false):
+		drag["p20"] = true
+		ses.sim.ganci.emetti("vibe", [7])
+		ses.sim.ganci.emetti("sfx", ["tick", 1])
+
+
 ## La fase 2 del fotogramma: pressione lunga su un compagno = isolamento.
 func fase2() -> void:
 	var g: StatoPartita = _g()
-	if drag != null and not drag["was"] and not drag["iso"] and float(g.tick) - drag["s"] > 0.5:
+	if drag != null and drag["sl"] and not drag["was"] and not drag["iso"] and float(g.tick) - drag["s"] > 0.5:
 		drag["iso"] = true
 		ses.comando("chiamata", [drag["tw"].x, drag["tw"].y, true])
 

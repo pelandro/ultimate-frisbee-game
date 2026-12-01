@@ -1,7 +1,6 @@
 class_name SchermataImpostazioni
 extends GuscioSchermata
 ## Le impostazioni (PWA: schermata «settings», 02-menu-impostazioni.html, syncToggles): quattro schede piatte (Partita, Comandi, Schermo e audio, Avanzate) con i riquadri e gli interruttori.
-## Mancano ancora tastiera e controller (docs/MATRICE-PARITA-FUNZIONALE.md).
 
 const SCHEDE: Array = [["game", "Partita"], ["ctl", "Comandi"], ["scr", "Schermo e audio"], ["adv", "Avanzate"]]
 const DIFESA: Array = ["Automatica", "Manuale", "Saltata"]
@@ -121,7 +120,7 @@ func _partita(dove: Container) -> void:
 	_interruttore(esperienza, "suggerimenti", "Suggerimenti", "Fumetti alla prima visita e Primi passi nella prima partita", "Spenti: riaccendendoli si rivedono tutti")
 
 
-## PWA: la scheda «Comandi» (sDs, sBsz, sGoPos, sSumP). La colonna «Tastiera e controller» arrivera' insieme a quei comandi.
+## PWA: la scheda «Comandi» (sDs, sBsz, sGoPos, sSumP e la colonna «Tastiera e controller»: sSpd, sSlow, sTest, sPrev).
 func _comandi(blocchi: HBoxContainer) -> void:
 	var dove: VBoxContainer = VBoxContainer.new()
 	dove.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -157,6 +156,31 @@ func _comandi(blocchi: HBoxContainer) -> void:
 		add_child(editor))
 	sposta.add_child(vai)
 	_nota(sposta, "Posizione predefinita" if (_imp.ottieni("posizioni") as Dictionary).is_empty() else "Posizione personalizzata")
+	_tastiera(_blocco(blocchi, "Tastiera e controller", 1.0))
+
+
+func _tastiera(dove: VBoxContainer) -> void:
+	dove.add_child(TemaPixel.etichetta("Velocità di carica", 18, TemaPixel.INTESTAZIONE))
+	_nota(dove, "Regola la velocità all’inizio della carica.")
+	_scelte(dove, "carica_velocita", ["Molto lento", "Lento", "Veloce", "Molto veloce"], 2)
+	dove.add_child(TemaPixel.etichetta("Rallentamento", 18, TemaPixel.INTESTAZIONE))
+	_nota(dove, "Regola quanto rallenta sulle distanze lunghe.")
+	_scelte(dove, "carica_rallentamento", ["Minimo", "Basso", "Alto", "Massimo"], 2)
+	var prova: ProvaCarica = ProvaCarica.new(_imp)
+	prova.name = "prova_carica"
+	dove.add_child(prova)
+	var premi: Label = TemaPixel.etichetta("Tieni premuto", 16, TemaPixel.MUTE)
+	premi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dove.add_child(premi)
+	_nota(dove, anteprima_carica(int(_imp.ottieni("carica_velocita")), int(_imp.ottieni("carica_rallentamento"))))
+
+
+## PWA: sPrev. In quanto tempo si caricano 20, 30, 40 e 55 metri.
+static func anteprima_carica(ci: int, cs: int) -> String:
+	var tempi: Array = [20.0, 30.0, 40.0, 55.0].map(func(d: float) -> String:
+		var t: float = GestiPartita.tempo_carica(d, ci, cs)
+		return Traduttore.tr_testo("oltre 9 s") if t < 0.0 else ("%.1f" % t).replace(".", ",") + " s")
+	return "20 m in %s · 30 m in %s · 40 m in %s · 55 m in %s" % tempi
 
 
 ## Pulsanti affiancati per un'impostazione a numeri (0, 1, 2).

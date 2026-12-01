@@ -103,7 +103,7 @@ Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evol
 ## Impostazioni, «Comandi» (01/12/2026)
 
 - **Editor della posizione**: la web mostra ancora le vecchie icone dei pulsanti «Lancio» e «Hammer» (che non esistono più in partita); l'app mostra handblock e tuffo, come in partita e come dice il testo.
-- **Tastiera e controller** (velocità di carica, rallentamento e prova) non sono ancora portati nell'app: restano da fare (INP-05).
+- **Tastiera e controller** (INP-05): stessi tasti della PWA. Due differenze volute: mentre si scrive in una casella (segnalazione) i tasti restano lettere e non mettono o tolgono la pausa; il controller non è stato provato con un apparecchio vero.
 
 ## Dimensione dell’interfaccia (01/12/2026)
 
