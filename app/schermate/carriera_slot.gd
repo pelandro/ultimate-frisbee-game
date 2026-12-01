@@ -12,61 +12,88 @@ func _ready() -> void:
 
 func _mostra() -> void:
 	svuota()
-	_nota = TemaPixel.etichetta("", 17, TemaPixel.BAD)
-	_nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	corpo.add_child(_nota)
-	var scorri: ScrollContainer = ScrollContainer.new()   # con le righe a capo (altre lingue) l'elenco puo' superare lo schermo
+	var scorri: ScrollContainer = ScrollContainer.new()   # con le righe a capo (altre lingue) le schede possono superare lo schermo
 	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	corpo.add_child(scorri)
-	var lista: VBoxContainer = VBoxContainer.new()
-	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scorri.add_child(lista)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 8)
+	scorri.add_child(col)
+	var intro: Label = TemaPixel.etichetta("Tre carriere separate sullo stesso dispositivo. Continua quella che vuoi o iniziane una nuova in uno slot: le altre restano come sono. Si salvano da sole.", 18, TemaPixel.MUTE)
+	intro.add_theme_constant_override("line_spacing", -4)
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(intro)
+	_nota = TemaPixel.etichetta("", 17, TemaPixel.BAD)
+	_nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_nota)
+	var tre: GridContainer = GridContainer.new()
+	tre.columns = clampi(int(get_viewport_rect().size.x / 260.0), 1, 3)
+	tre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tre.add_theme_constant_override("h_separation", 8)
+	tre.add_theme_constant_override("v_separation", 8)
+	col.add_child(tre)
 	var elenco: Array = ArchivioCarriera.elenco()
 	for i in ArchivioCarriera.SLOT:
-		lista.add_child(_riga(i + 1, elenco[i]))
+		tre.add_child(_scheda(i + 1, elenco[i]))
 
 
-func _riga(n: int, info: Dictionary) -> Control:
-	var p: PanelContainer = TemaPixel.pannello()
-	# a capo quando le scritte (in altre lingue) non ci stanno in una riga
-	var r: HFlowContainer = HFlowContainer.new()
-	r.add_theme_constant_override("h_separation", 10)
-	r.add_theme_constant_override("v_separation", 6)
-	p.add_child(r)
-	var testi: VBoxContainer = VBoxContainer.new()
-	testi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	r.add_child(testi)
-	testi.add_child(TemaPixel.etichetta("Slot %d" % n, 18, TemaPixel.MUTE))
+## PWA: renderCareers(). Una scheda per slot (.ccard.csl).
+func _scheda(n: int, info: Dictionary) -> Control:
+	var p: PanelContainer = PanelContainer.new()
+	p.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#304564"), TemaPixel.BORDO, 2, Vector2(10, 8)))
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	p.add_child(col)
+	var numero: Label = TemaPixel.etichetta("Slot %d" % n, 13, TemaPixel.INTESTAZIONE, true)
+	numero.uppercase = true
+	col.add_child(numero)
+	var tasti: HFlowContainer = HFlowContainer.new()
+	tasti.add_theme_constant_override("h_separation", 8)
+	tasti.add_theme_constant_override("v_separation", 8)
 	if info.is_empty():
-		testi.add_child(TemaPixel.etichetta("Libero", 24, TemaPixel.INK))
-		var nuova: Button = TemaPixel.pulsante("Nuova carriera", "go")
-		nuova.pressed.connect(func() -> void:
-			CarrieraApp.slot = n
-			get_tree().change_scene_to_file("res://app/schermate/carriera_squadra.tscn"))
-		r.add_child(nuova)
+		col.add_child(TemaPixel.etichetta("Vuoto", 21))
+		var nuova: Button = TemaPixel.pulsante("Nuova carriera", "sec")
+		nuova.add_theme_font_size_override("font_size", 18)
+		nuova.pressed.connect(func() -> void: _nuova(n))
+		tasti.add_child(nuova)
 	elif info.has("errore"):
-		testi.add_child(TemaPixel.etichetta("Salvataggio non leggibile", 22, TemaPixel.BAD))
-		var e: Label = TemaPixel.etichetta(str(info["errore"]), 15, TemaPixel.MUTE)
+		col.add_child(TemaPixel.etichetta("Salvataggio non leggibile", 20, TemaPixel.BAD))
+		var e: Label = TemaPixel.etichetta(str(info["errore"]), 14, TemaPixel.MUTE)
 		e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		testi.add_child(e)
-		r.add_child(_elimina(n, "questa squadra"))
+		col.add_child(e)
+		tasti.add_child(_elimina(n, "questa squadra"))
 	else:
-		testi.add_child(StemmaClub.accanto(str(info["team"]), 30, TemaPixel.etichetta(str(info["team"]), 24, TemaPixel.INK)))
-		var quando: String = Time.get_datetime_string_from_unix_time(int(info["savedAt"]) / 1000).replace("T", " ") if int(info.get("savedAt", 0)) > 0 else ""
-		testi.add_child(TemaPixel.etichetta("%s · stagione %d%s%s" % [Campionato.SERIES_NAME.get(info["sr"], ""), int(info["season"]), " · conclusa" if info.get("done", false) else " · giornata %d" % (int(info["round"]) + 1), (" · " + quando) if quando != "" else ""], 16, TemaPixel.MUTE))
+		var nome: Label = TemaPixel.etichetta(str(info["team"]), 20)
+		nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_child(StemmaClub.accanto(str(info["team"]), 30, nome))
+		var stato: Label = TemaPixel.etichetta("%s · stagione %d%s" % [Campionato.SERIES_NAME.get(info["sr"], ""), int(info["season"]), " · conclusa" if info.get("done", false) else " · giornata %d" % (int(info["round"]) + 1)], 14, TemaPixel.MUTE)
+		stato.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(stato)
+		if int(info.get("savedAt", 0)) > 0:
+			var quando: String = Time.get_date_string_from_unix_time(int(info["savedAt"]) / 1000)
+			var s: Label = TemaPixel.etichetta("Ultimo salvataggio: %s/%s/%s" % [quando.substr(8, 2), quando.substr(5, 2), quando.substr(0, 4)], 13, TemaPixel.MUTE)
+			s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			col.add_child(s)
 		var cont: Button = TemaPixel.pulsante("Continua", "go")
 		cont.pressed.connect(func() -> void: _apri(n))
-		r.add_child(cont)
+		tasti.add_child(cont)
 		var altra: Button = TemaPixel.pulsante("Nuova carriera", "sec")
 		altra.name = "sostituisci_%d" % n
 		altra.pressed.connect(func() -> void:   # PWA: la carriera di prima resta finche' la nuova non e' iniziata e salvata
-			conferma("Sostituire la carriera nello slot %d?" % n, "La sostituzione avviene quando inizi e salvi la nuova carriera.", "Scegli la nuova squadra", true, func() -> void:
-				CarrieraApp.slot = n
-				get_tree().change_scene_to_file("res://app/schermate/carriera_squadra.tscn")))
-		r.add_child(altra)
-		r.add_child(_elimina(n, str(info["team"])))
+			conferma("Sostituire la carriera nello slot %d?" % n, "La sostituzione avviene quando inizi e salvi la nuova carriera.", "Scegli la nuova squadra", true, func() -> void: _nuova(n)))
+		tasti.add_child(altra)
+		tasti.add_child(_elimina(n, str(info["team"])))
+	col.add_child(tasti)
 	return p
+
+
+func _nuova(n: int) -> void:
+	CarrieraApp.slot = n
+	SchermataCarrieraSquadra.ripresa = {}
+	get_tree().change_scene_to_file("res://app/schermate/carriera_squadra.tscn")
 
 
 ## PWA: deleteCareerSlot(k) e la sua conferma (33-elimina-carriera.js).

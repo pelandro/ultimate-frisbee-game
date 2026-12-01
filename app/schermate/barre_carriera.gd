@@ -43,7 +43,7 @@ static func alta(sv: StatoCarriera, allenatore: Callable, menu: Callable) -> Con
 	nomi.add_theme_constant_override("separation", -2)
 	nomi.alignment = BoxContainer.ALIGNMENT_CENTER
 	r.add_child(nomi)
-	for l in [TemaPixel.titolo(sv.team, 11), TemaPixel.etichetta("%s · stagione %d" % [Campionato.SERIES_NAME.get(sv.sr, ""), sv.season], 14, TemaPixel.MUTE)]:
+	for l in [TemaPixel.titolo(sv.team, 11), TemaPixel.etichetta(info(sv), 14, TemaPixel.MUTE)]:
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
 		l.clip_text = true
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -71,9 +71,38 @@ static func alta(sv: StatoCarriera, allenatore: Callable, menu: Callable) -> Con
 	var m: Button = TemaPixel.pulsante("Menu", "sec")
 	m.name = "menu"
 	m.add_theme_font_size_override("font_size", 18)
+	for stato in ["normal", "hover", "pressed", "disabled"]:
+		m.get_theme_stylebox(stato).content_margin_left = 28   # il posto per le tre righe del disegno
+	var righe: IconaSezione = IconaSezione.new("menu", 16.0, TemaPixel.INK)
+	righe.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	righe.position = Vector2(8, -8)
+	righe.size = Vector2(16, 16)
+	m.add_child(righe)
 	m.pressed.connect(menu)
 	r.add_child(m)
 	return p
+
+
+## PWA: hInfo (24-guscio-carriera.js), usInfo, lnInfo. La riga sotto il nome del club: serie o fase, stagione e posto.
+static func info(sv: StatoCarriera) -> String:
+	var finita: bool = Js.vero(sv.d.get("done"))
+	var posto: String = " · %d° posto" % Campionato.my_rank(sv) if sv.round > 0 else ""
+	var serie: String = str(Campionato.SERIES_NAME.get(sv.sr, ""))
+	if Mondo.is_us(sv):
+		var U: Dictionary = sv.d["us"]
+		var conf: String = StagioneUsa.conf_name(U["cf"])
+		if finita:
+			return "%s · Stagione %d · conclusa" % [conf, sv.season]
+		if U["ph"] == "reg":
+			return "%s · Stagione %d%s" % [conf, sv.season, posto]
+		return "%s · Stagione %d" % [RiquadriCasa.TURNI_USA[U["ph"]], sv.season]
+	if Mondo.is_ln(sv):
+		if finita:
+			return "%s · Stagione %d · conclusa" % [serie, sv.season]
+		var coda: String = (" · %d° nel girone" % Campionato.my_rank(sv) if sv.round > 0 else "") if sv.d["ln"]["ph"] == "grp" else " · fase finale"
+		return "%s · Stagione %d%s" % [serie, sv.season, coda]
+	var dove: String = (" · conclusa" if finita else posto) if sv.event == "camp" else " · Campionato europeo"
+	return "%s · Stagione %d%s" % [serie, sv.season, dove]
 
 
 ## I segnalini delle sezioni: [testo, colore] o niente.

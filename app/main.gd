@@ -1,10 +1,11 @@
 extends Control
 ## La schermata del titolo (PWA: #title, 02-menu-impostazioni.html e 22-tema-azzurro.css): lo stadio vuoto, l'insegna al centro con il disco, le quattro scelte in basso,
-## i riconoscimenti in alto a sinistra e il resto dietro «Altro» in alto a destra. «Diagnostica» apre le prove di prestazioni e di costo usate sul telefono.
+## i riconoscimenti in alto a sinistra e il resto dietro «Altro» in alto a destra. Le prove di prestazioni e di costo usate sul telefono stanno in Impostazioni › Avanzate.
 ## Con i parametri --banco, --banco-motore, --misura-stadio, --misura-partita e --partita si salta il menu (prove da riga di comando).
 
 var _versione: Label
 var _altro: Button
+var _icona_altro: IconaSezione
 var _menu: Control
 
 
@@ -136,7 +137,8 @@ func _costruisci() -> void:
 	cima.add_child(spazio)
 	_altro = TemaPixel.pulsante("Altro", "sec")
 	_altro.name = "altro"
-	_altro.custom_minimum_size = Vector2(96, 36)
+	_icona_altro = _con_icona(_altro, "menu")
+	_altro.custom_minimum_size = Vector2(110, 36)
 	_altro.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_altro.pressed.connect(func() -> void: _apri_menu(not _menu.visible))
 	cima.add_child(_altro)
@@ -229,20 +231,31 @@ func _costruisci_menu() -> void:
 	var v: VBoxContainer = VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	pan.add_child(v)
-	var griglia: GridContainer = GridContainer.new()   # due colonne: sei voci ci stanno anche sugli schermi bassi
-	griglia.columns = 2
-	griglia.add_theme_constant_override("h_separation", 6)
-	griglia.add_theme_constant_override("v_separation", 6)
-	v.add_child(griglia)
-	for voce in [["Guida", "res://app/schermate/guida.tscn"], ["Guida passo passo", "res://app/schermate/tutorial.tscn"], ["Allenamento", "res://app/schermate/allenamento.tscn"], ["", ""], ["Impostazioni", "res://app/schermate/impostazioni.tscn"], ["Diagnostica", "res://app/schermate/diagnostica.tscn"]]:
+	# una voce per riga con la sua icona; «Allenamento» c'e' solo nell'app (nella web si arriva al campo di allenamento da altre strade)
+	for voce in [["Guida", "aiuto", "guida"], ["Guida passo passo", "libro", "tutorial"], ["Allenamento", "train", "allenamento"], ["", "musica", ""], ["Impostazioni", "ingranaggio", "impostazioni"]]:
 		var b: Button = _pulsante_musica() if voce[0] == "" else TemaPixel.pulsante(voce[0], "sec")
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, 40)
+		_con_icona(b, voce[1])
 		if voce[0] != "":
-			var scena: String = voce[1]
+			var scena: String = "res://app/schermate/%s.tscn" % voce[2]
 			b.pressed.connect(func() -> void: get_tree().change_scene_to_file(scena))
-			TemaPixel.stringi_se_tradotto(b)
-		griglia.add_child(b)
+		v.add_child(b)
+
+
+## Mette l'icona a sinistra della scritta di un pulsante (.ibtn della PWA); restituisce l'icona, per ricolorarla.
+func _con_icona(b: Button, nome: String) -> IconaSezione:
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	for stato in ["normal", "hover", "pressed", "focus", "disabled"]:
+		if b.has_theme_stylebox_override(stato):
+			b.get_theme_stylebox(stato).content_margin_left = 40.0   # ogni pulsante ha i suoi riquadri: non si toccano gli altri
+	var icona: IconaSezione = IconaSezione.new(nome, 20.0, TemaPixel.INK)
+	icona.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	icona.offset_left = 12
+	icona.offset_right = 32
+	icona.offset_top = -10
+	icona.offset_bottom = 10
+	b.add_child(icona)
+	return icona
 
 
 func _pulsante_musica() -> Button:
@@ -263,6 +276,10 @@ func _pulsante_musica() -> Button:
 func _apri_menu(aperto: bool) -> void:
 	_menu.visible = aperto
 	TemaPixel.stile_pulsante(_altro, "acceso" if aperto else "sec")
+	_icona_altro.get_parent().remove_child(_icona_altro)   # lo stile nuovo azzera il posto dell'icona: la si rimette
+	_icona_altro.queue_free()
+	_icona_altro = _con_icona(_altro, "menu")
+	_icona_altro.colore = _altro.get_theme_color("font_color")
 
 
 func _unhandled_key_input(evento: InputEvent) -> void:

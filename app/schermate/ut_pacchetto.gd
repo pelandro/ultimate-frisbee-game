@@ -24,12 +24,12 @@ func _ready() -> void:
 		return
 	costruisci("Pacchetto", "")
 	_zona = VBoxContainer.new()
-	_zona.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_zona.alignment = BoxContainer.ALIGNMENT_CENTER
-	_zona.add_theme_constant_override("separation", 8)
+	_zona.add_theme_constant_override("separation", 4)
 	corpo.add_child(_zona)
 	_bottone = TemaPixel.pulsante("Apri", "go")
 	_bottone.pressed.connect(_avanti)
+	_bottone.size_flags_horizontal = Control.SIZE_SHRINK_CENTER   # .pkbar: il pulsante sta al centro, sotto il disco
+	_bottone.custom_minimum_size = Vector2(70, 40)
 	corpo.add_child(_bottone)
 	_chiuso()
 
@@ -53,6 +53,7 @@ func _centro(c: Control) -> void:
 ## Il disco chiuso del primo pacchetto in attesa.
 func _chiuso() -> void:
 	_stato = "closed"
+	_zona.size_flags_vertical = Control.SIZE_FILL
 	_svuota_zona()
 	var ut: Dictionary = UtApp.ut
 	if (ut["packs"] as Array).is_empty():
@@ -69,7 +70,8 @@ func _chiuso() -> void:
 		_zona.add_child(big)
 	var disco: Button = Button.new()
 	disco.flat = true
-	disco.custom_minimum_size = Vector2(240, 150)
+	disco.name = "disco"
+	disco.custom_minimum_size = Vector2(150, 115)
 	var d: DiscoUt = DiscoUt.new(q, str(n), _distintivo(ruolo))
 	d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	disco.add_child(d)
@@ -81,6 +83,13 @@ func _chiuso() -> void:
 	var sug: Label = TemaPixel.etichetta(_suggerimento(_v), 15, TemaPixel.MUTE)
 	sug.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_zona.add_child(sug)
+	var tocca: Label = TemaPixel.etichetta("Tocca il disco per aprirlo", 15, TemaPixel.ACCENT)
+	tocca.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_zona.add_child(tocca)
+	if not Animazioni.ridotto():   # la scritta lampeggia (.pktap)
+		var lampo: Tween = tocca.create_tween().set_loops()
+		lampo.tween_property(tocca, "modulate:a", 0.45, 0.0).set_delay(0.5)
+		lampo.tween_property(tocca, "modulate:a", 1.0, 0.0).set_delay(0.5)
 	_bottone.text = "Apri"
 	_bottone.visible = true
 
@@ -114,7 +123,11 @@ func _suggerimento(v: int) -> String:
 		return "almeno un Epico garantito" if q >= 6 else ("almeno un Raro garantito" if q >= 3 else "accessori per tutta la squadra")
 	if ruolo != 0:
 		return "solo carte Handler" if ruolo == 1 else "solo carte Cutter"
-	return "almeno un Epico garantito" if q >= 6 else ("almeno un Raro garantito" if q >= 2 else "più sono forti, più sono rare")
+	if q >= 6:
+		return "almeno un Epico garantito"
+	if q >= 2:
+		return "almeno un Raro garantito"
+	return "questo contiene di sicuro un Epico" if int(UtApp.ut.get("pity", 0)) + 1 >= PacchettiUt.UT_PITY else "più sono forti, più sono rari"
 
 
 func _rarita_di(p: Dictionary) -> String:
@@ -138,7 +151,7 @@ func _apri() -> void:
 	_bottone.visible = false
 	_svuota_zona()
 	var d: DiscoUt = DiscoUt.new(q, "", _distintivo(CarteUt.ut_pk_role(_v)))
-	d.custom_minimum_size = Vector2(240, 150)
+	d.custom_minimum_size = Vector2(170, 130)
 	_centro(d)
 	var fermo: bool = Animazioni.ridotto()   # PWA: pkStill, niente carica del disco
 	if not fermo:
@@ -157,14 +170,21 @@ func _apri() -> void:
 func _scopri() -> void:
 	_stato = "open"
 	_salta = Animazioni.ridotto()   # PWA: reveal-all, le carte si vedono tutte subito
+	_zona.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_svuota_zona()
 	var primo: Dictionary = _carte[0] if not _carte.is_empty() else {}
 	imposta_titolo("Ecco i tuoi accessori" if Js.vero(primo.get("eq")) else ("Ecco i tuoi eroi" if primo.has("hk") else "Ecco i tuoi giocatori"))
-	var flusso: HFlowContainer = HFlowContainer.new()
-	flusso.alignment = FlowContainer.ALIGNMENT_CENTER
-	flusso.add_theme_constant_override("h_separation", 8)
-	flusso.add_theme_constant_override("v_separation", 8)
-	_zona.add_child(flusso)
+	# .ucards: cinque per riga; con tanti giocatori si scorre (il pulsante in fondo resta in vista)
+	var scorri: ScrollContainer = ScrollContainer.new()
+	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_zona.add_child(scorri)
+	var flusso: GridContainer = GridContainer.new()
+	flusso.columns = 5
+	flusso.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	flusso.add_theme_constant_override("h_separation", 7)
+	flusso.add_theme_constant_override("v_separation", 7)
+	scorri.add_child(flusso)
 	var q: int = CarteUt.ut_pk_q(_v)
 	var carte_ui: Array = []
 	for p in _carte:
@@ -176,10 +196,12 @@ func _scopri() -> void:
 		else:
 			c = CartaUt.giocatore(p)
 		c.faccia_giu(q)
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		flusso.add_child(c)
 		carte_ui.append(c)
-	var annuncio: Label = TemaPixel.etichetta("", 26, TemaPixel.ACCENT)
+	var annuncio: Label = TemaPixel.etichetta("", 20, TemaPixel.ACCENT)
 	annuncio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	annuncio.visible = false
 	_zona.add_child(annuncio)
 	var msg: String = str(UtApp.ut.get("eqMsg", ""))
 	if msg != "":
@@ -200,6 +222,7 @@ func _scopri() -> void:
 			return
 		carte_ui[i].gira()
 		if grande:
+			annuncio.visible = true
 			annuncio.text = "Leggenda!" if rc == "leg" else ("Nuovo eroe!" if (_carte[i].has("hk") and Js.vero(_carte[i].get("nw"))) else "Epico!")
 	_bottone.text = ("Prossimo pacchetto (%d)" % (UtApp.ut["packs"] as Array).size()) if not (UtApp.ut["packs"] as Array).is_empty() else "Continua"
 

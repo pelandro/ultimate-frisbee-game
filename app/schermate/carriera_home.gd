@@ -1,7 +1,7 @@
 class_name SchermataCarrieraHome
 extends GuscioCarriera
-## La schermata principale della carriera (PWA: «home» e «event», renderHome/renderEvent): la prossima partita, la classifica e i conti. Provvisoria (tappa M6): per ora si gioca la partita
-## e, a stagione chiusa, si apre la nuova; rosa, mercato, club, allenamenti e posta arrivano con le schermate seguenti di M8.
+## La schermata «Partita» della carriera (PWA: «home», renderHome): la prossima partita, le righe di classifica, le barre della squadra e i pulsanti; qui si aprono anche le scelte che aspettano
+## (sponsor, imprevisti, esonero, conferenza stampa). I riquadri li costruisce RiquadriCasa; premi e ripartenza a fine stagione stanno in Lega.
 
 var _stampa: Variant = null   # la conferenza stampa che aspetta, dopo una partita giocata
 
@@ -11,53 +11,121 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
 	costruisci("")
-	aiuto()
+	_testata.visible = false   # la schermata Partita non ha una testata: il club e' nella barra in alto, la Guida nel «Menu»
 	_stampa = CarrieraApp.stampa
 	CarrieraApp.stampa = null
 	_mostra()
 
 
+## PWA: renderHome. Due colonne: a sinistra la prossima partita, la classifica e le barre; a destra i pulsanti.
 func _mostra() -> void:
 	svuota()
 	var sv: StatoCarriera = CarrieraApp.sv
-	var vecchie: Node = _testata.get_node_or_null("azioni")
-	if vecchie != null:
-		_testata.remove_child(vecchie)
-		vecchie.queue_free()
-	var testata: HBoxContainer = HBoxContainer.new()
-	testata.name = "azioni"
-	testata.alignment = BoxContainer.ALIGNMENT_END
-	var posta: Button = TemaPixel.pulsante("Posta · %d" % Posta.posta_unread(sv), "sec")
-	posta.add_theme_font_size_override("font_size", 15)
-	posta.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_posta.tscn"))
-	testata.add_child(posta)
-	var consigliami: Button = TemaPixel.pulsante("Consiglio", "sec")
-	consigliami.add_theme_font_size_override("font_size", 15)
-	consigliami.pressed.connect(consiglio)
-	testata.add_child(consigliami)
-	var da_fare: Array = Cruscotto.da_fare(sv)
-	var settimana: Button = TemaPixel.pulsante("Questa settimana · %d" % da_fare.size() if not da_fare.is_empty() else "Questa settimana", "sec")
-	settimana.name = "settimana"
-	settimana.add_theme_font_size_override("font_size", 15)
-	if da_fare.any(func(x: Array) -> bool: return x[0] == "bad"):
-		settimana.add_theme_color_override("font_color", TemaPixel.BAD)
-	elif da_fare.any(func(x: Array) -> bool: return x[0] == "warn"):
-		settimana.add_theme_color_override("font_color", TemaPixel.ACCENT)
-	settimana.pressed.connect(_settimana.bind(sv))
-	testata.add_child(settimana)
-	_testata.add_child(testata)   # accanto al «?»: la schermata principale non ha un titolo (il club e' nella barra in alto)
-	_testata.move_child(testata, 1)
 	if CarrieraApp.messaggio != "":
-		var m: Label = TemaPixel.etichetta(CarrieraApp.messaggio, 17, TemaPixel.ACCENT)
-		m.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		corpo.add_child(m)
+		var avviso: Label = TemaPixel.etichetta(CarrieraApp.messaggio, 17, TemaPixel.ACCENT)
+		avviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		corpo.add_child(avviso)
+	var scorri: ScrollContainer = ScrollContainer.new()
+	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	corpo.add_child(scorri)
 	var riga: HBoxContainer = HBoxContainer.new()
+	riga.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	riga.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	riga.add_theme_constant_override("separation", 12)
-	corpo.add_child(riga)
-	riga.add_child(_colonna_partita(sv))
-	riga.add_child(_classifica(sv))
+	riga.add_theme_constant_override("separation", 18)
+	scorri.add_child(riga)
+	var m: Variant = GiroStagione.next_match(sv)
+	var sinistra: VBoxContainer = _mezza(riga)
+	sinistra.add_theme_constant_override("separation", 6)
+	sinistra.add_child(RiquadriCasa.prossima(sv, CarrieraApp.ctx, m, _meteo_acceso()))
+	var classifica: SchedaScelta = RiquadriCasa.classifica(sv, CarrieraApp.ctx)
+	classifica.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_campionato.tscn"))
+	sinistra.add_child(classifica)
+	sinistra.add_child(RiquadriCasa.barre(sv))
+	_pulsanti(_mezza(riga), sv, m)
 	_decisioni.call_deferred()
+
+
+func _mezza(riga: HBoxContainer) -> VBoxContainer:
+	var c: VBoxContainer = VBoxContainer.new()
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	riga.add_child(c)
+	return c
+
+
+func _meteo_acceso() -> bool:
+	var imp: Node = get_node_or_null("/root/Impostazioni")
+	return imp == null or bool(imp.ottieni("meteo"))
+
+
+## I pulsanti a destra: l'azione che serve adesso (con «Simula» accanto), poi «Questa settimana» e «Consiglio».
+func _pulsanti(col: VBoxContainer, sv: StatoCarriera, m: Variant) -> void:
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 12)
+	var sospesa: bool = m != null and Sospensione.valida(sv)
+	var testi: Array = _azione(sv, m, sospesa)
+	var alto: HBoxContainer = HBoxContainer.new()
+	alto.add_theme_constant_override("separation", 10)
+	col.add_child(alto)
+	var gioca: SchedaScelta = RiquadriCasa.tasto("gioca", "disco", testi[0], testi[1], true, false, 94.0)
+	gioca.size_flags_stretch_ratio = 1.9
+	gioca.pressed.connect(_avanti.bind(sv, sospesa))
+	alto.add_child(gioca)
+	if m != null and not sospesa:   # una partita sospesa si riprende, non si simula
+		var simula: SchedaScelta = RiquadriCasa.tasto("simula", "avanti", "Simula", "partita", false, true, 94.0)
+		simula.pressed.connect(_simula.bind(sv))
+		alto.add_child(simula)
+	var basso: HBoxContainer = HBoxContainer.new()
+	basso.add_theme_constant_override("separation", 10)
+	col.add_child(basso)
+	var righe: Array = Cruscotto.da_fare(sv)
+	var quante: String = "Tutto in ordine" if righe.is_empty() else ("1 cosa da vedere" if righe.size() == 1 else "%d cose da vedere" % righe.size())
+	var settimana: SchedaScelta = RiquadriCasa.tasto("settimana", "elenco", "Questa settimana", quante, false, false, 60.0)
+	settimana.pressed.connect(_settimana.bind(sv))
+	RiquadriCasa.segnalino(settimana, righe)
+	basso.add_child(settimana)
+	var consigliami: SchedaScelta = RiquadriCasa.tasto("consiglio", "lampadina", "Consiglio", "Un suggerimento", false, false, 60.0)
+	consigliami.pressed.connect(consiglio)
+	basso.add_child(consigliami)
+
+
+## PWA: hPlayT, hPlayS. [titolo, riga sotto] dell'azione principale.
+func _azione(sv: StatoCarriera, m: Variant, sospesa: bool) -> Array:
+	if sospesa:
+		var sc: Array = sv.d["susp"]["score"]
+		return ["Riprendi la partita", "Sospesa sul %d–%d contro %s" % [int(sc[0]), int(sc[1]), m["name"]]]
+	if m != null:
+		return ["Inizia partita", "Contro %s · %s · %s" % [m["name"], RiquadriCasa.CAMPO_BREVE[EconomiaPartita.venue_of(sv)], Forza.car_diff(sv)["name"]]]
+	if sv.event == "eu" and not Js.vero(sv.d.get("done")):
+		return ["Torna al campionato", "Giornata %d di %d" % [sv.round + 1, GiroStagione.total_rounds(sv)]]
+	if Eucf.eu_before_new_season(sv):
+		return ["Gioca l’EUCF", "Prima del prossimo campionato"]
+	return ["Nuova stagione", "Riepilogo, premi e ripartenza"]
+
+
+## PWA: il gestore di #hPlay: riprende, gioca, apre l'EUCF, torna al campionato oppure porta in Lega (premi e ripartenza).
+func _avanti(sv: StatoCarriera, sospesa: bool) -> void:
+	if GiroStagione.next_match(sv) != null:
+		PartitaApp.carriera_attiva = true
+		PartitaApp.riprendi_carriera = sospesa
+		PartitaApp.veloce = {}
+		PartitaApp.allenamento_cfg = {}
+		PartitaApp.torneo_attivo = false
+		PartitaApp.misura = false
+		PartitaApp.livello_stadio = -1
+		CarrieraApp.messaggio = ""
+		get_tree().change_scene_to_file("res://app/partita/partita.tscn")
+	elif Eucf.open_season_europe(sv, CarrieraApp.ctx):
+		CarrieraApp.salva()
+		_mostra()
+	elif sv.event == "eu" and not Js.vero(sv.d.get("done")):
+		sv.d["event"] = "camp"
+		CarrieraApp.salva()
+		_mostra()
+	else:
+		sv.d["event"] = "camp"
+		get_tree().change_scene_to_file("res://app/schermate/carriera_campionato.tscn")
 
 
 ## PWA: renderTodo. «Questa settimana»: cio' che serve adesso, ogni riga porta alla schermata giusta; in fondo notizie e archivio degli avvisi.
@@ -177,111 +245,6 @@ func _imprevisto(sv: StatoCarriera) -> void:
 		col.add_child(b)
 
 
-## PWA: endSeasonHTML(o) (50-schermate/25-fine-stagione.js). Com'e' andata la stagione: il titolo, poi le pastiglie (classifica, qualificazione, premio, sponsor, saldo, MVP) e i premi con la squadra ideale dietro un pulsante.
-func _scheda_fine_stagione(col: VBoxContainer, sv: StatoCarriera, nx: Dictionary, europa: bool) -> void:
-	var hx: Variant = (sv.d.get("hist", []) as Array)[0] if not (sv.d.get("hist", []) as Array).is_empty() else null
-	col.add_child(TemaPixel.etichetta("Stagione %d conclusa · %s" % [sv.season, Campionato.SERIES_NAME.get(sv.sr, "")], 16, TemaPixel.MUTE))
-	var titolo: Label = TemaPixel.etichetta(str(nx.get("short", "")).replace(" Per la prossima stagione si sblocca il Campionato europeo.", ""), 22, TemaPixel.ACCENT if Js.vero(nx.get("tit")) else TemaPixel.INK)
-	titolo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(titolo)
-	var pillole: Array = []
-	if Js.vero(nx.get("rank")):
-		pillole.append(["Classifica", "%d°" % int(nx["rank"]), TemaPixel.INK])
-	if Js.vero(nx.get("qual")):
-		pillole.append(["Qualificazione", "EUCF", TemaPixel.GOOD])
-	if nx.get("prize") != null:
-		pillole.append(["Premio", "+%d crediti" % int(nx["prize"]), TemaPixel.INK])
-		if sv.d.get("obj") is Dictionary:
-			pillole.append(["Sponsor", ("+%d crediti" % int(nx.get("objPay", sv.d["obj"]["reward"]))) if Js.vero(nx.get("objOk")) else "nessun bonus", TemaPixel.GOOD if Js.vero(nx.get("objOk")) else TemaPixel.BAD])
-	pillole.append(["Saldo attuale", "%d crediti" % int(Js.arrotonda(float(sv.cash))), TemaPixel.INK])
-	if hx is Dictionary and Js.vero(hx.get("mvp")):
-		pillole.append(["MVP", "%s (%s)" % [hx["mvp"], hx.get("mvpS", "")], TemaPixel.INK])
-	for x in pillole:
-		var r: HBoxContainer = HBoxContainer.new()
-		var k: Label = TemaPixel.etichetta(str(x[0]), 15, TemaPixel.MUTE)
-		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		r.add_child(k)
-		r.add_child(TemaPixel.etichetta(str(x[1]), 16, x[2]))
-		col.add_child(r)
-	if hx is Dictionary and not (hx.get("aw", []) as Array).is_empty():
-		var premi: Button = TemaPixel.pulsante("Premi e squadra ideale", "sec")
-		premi.pressed.connect(func() -> void:
-			var f: VBoxContainer = finestra("Premi della stagione · %s" % Campionato.SERIES_NAME.get(sv.sr, ""), "", 640.0)
-			for a in hx["aw"]:
-				f.add_child(BachecaCarriera.riga_premio(a))
-			var b7: Array = hx.get("best7", [])
-			if not b7.is_empty():
-				var t: Label = TemaPixel.etichetta("Squadra ideale: " + ", ".join(b7.map(func(q: Dictionary) -> String: return "%s (%s)" % [q["name"], q["pos"]])), 15, TemaPixel.INK)
-				t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				f.add_child(t)
-			var ok: Button = TemaPixel.pulsante("Chiudi", "go")
-			ok.pressed.connect(chiudi_finestra)
-			f.add_child(ok))
-		col.add_child(premi)
-	if not europa:
-		var n: Label = TemaPixel.etichetta("Tutti invecchiano di un anno. La rosa torna in piena forma; le giornate senza partita diventano allenamenti e in Posta trovi i maggiori progressi dell’estate.", 14, TemaPixel.MUTE)
-		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		col.add_child(n)
-	else:
-		col.add_child(TemaPixel.etichetta("Concludi l’EUCF per iniziare il prossimo campionato.", 14, TemaPixel.MUTE))
-
-
-func _colonna_partita(sv: StatoCarriera) -> Control:
-	var col: VBoxContainer = VBoxContainer.new()
-	col.custom_minimum_size = Vector2(330, 0)
-	col.add_theme_constant_override("separation", 4)   # con la linea delle giornate deve starci anche sugli schermi bassi
-	var m: Variant = GiroStagione.next_match(sv)
-	col.add_child(LineaGiornate.crea(Cruscotto.linea(sv, CarrieraApp.ctx)))
-	if m == null:
-		var europa: bool = Eucf.eu_before_new_season(sv)   # campionato chiuso e qualificati: si gioca l'EUCF prima della stagione nuova
-		var a_camp: bool = sv.event == "eu" and not bool(sv.d.get("done", false))
-		var nx: Variant = sv.d.get("next")
-		if nx is Dictionary and not a_camp:
-			_scheda_fine_stagione(col, sv, nx, europa)
-		else:
-			col.add_child(TemaPixel.etichetta("Qualificati per l'EUCF" if europa else ("Coppa conclusa" if a_camp else "Stagione conclusa"), 24, TemaPixel.ACCENT))
-		var avanti: Button = TemaPixel.pulsante("Gioca l'EUCF" if europa else ("Torna al campionato" if a_camp else "Inizia la nuova stagione"), "go")
-		avanti.pressed.connect(func() -> void:
-			if europa:
-				Eucf.open_season_europe(sv, CarrieraApp.ctx)
-			elif a_camp:
-				sv.d["event"] = "camp"
-			elif GiroStagione.new_season(sv, CarrieraApp.ctx):
-				CarrieraApp.messaggio = "Comincia la stagione %d." % sv.season
-			CarrieraApp.salva()
-			_mostra())
-		col.add_child(avanti)
-		return col
-	col.add_child(TemaPixel.etichetta(str(m["label"]), 20, TemaPixel.ACCENT))
-	var avversaria: Label = TemaPixel.etichetta("contro %s" % m["name"], 26, TemaPixel.INK)
-	avversaria.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_child(StemmaClub.accanto(str(m["name"]), 34, avversaria))
-	var sospesa: bool = Sospensione.valida(sv)
-	if sospesa:
-		var sc: Array = sv.d["susp"]["score"]
-		col.add_child(TemaPixel.etichetta("Sospesa sul %d–%d contro %s" % [int(sc[0]), int(sc[1]), m["name"]], 17, TemaPixel.GOOD))
-	col.add_child(TemaPixel.etichetta("forza: tu %d · loro %d" % [int(Js.arrotonda(Forza.squad_power(sv))), int(Js.arrotonda(EconomiaPartita.opp_pow_of(sv, m["name"])))], 17, TemaPixel.MUTE))
-	var pubblico: String = PartitaCarriera.crowd_txt(sv, CarrieraApp.ctx, m)
-	if pubblico != "":
-		col.add_child(TemaPixel.etichetta(pubblico, 16, TemaPixel.MUTE))
-	var gioca: Button = TemaPixel.pulsante("Riprendi la partita" if sospesa else "Gioca", "go")
-	gioca.pressed.connect(func() -> void:
-		PartitaApp.carriera_attiva = true
-		PartitaApp.riprendi_carriera = sospesa
-		PartitaApp.veloce = {}
-		PartitaApp.allenamento_cfg = {}
-		PartitaApp.torneo_attivo = false
-		PartitaApp.misura = false
-		PartitaApp.livello_stadio = -1
-		CarrieraApp.messaggio = ""
-		get_tree().change_scene_to_file("res://app/partita/partita.tscn"))
-	col.add_child(gioca)
-	var sim: Button = TemaPixel.pulsante("Simula", "sec")
-	sim.pressed.connect(func() -> void: _simula(sv))
-	col.add_child(sim)
-	return col
-
-
 ## PWA: simCareerMatch + showSim. La partita si gioca da sola con la potenza di oggi; poi il risultato e i conti.
 func _simula(sv: StatoCarriera) -> void:
 	StatisticheAnonime.istanza.conta("carriera", true)
@@ -318,31 +281,3 @@ func festa(titolo: Dictionary) -> SchermataCoppa:
 	coppa.chiusa.connect(_mostra)
 	add_child(coppa)
 	return coppa
-
-
-func _classifica(sv: StatoCarriera) -> Control:
-	var scorri: ScrollContainer = ScrollContainer.new()
-	scorri.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var g: GridContainer = GridContainer.new()
-	g.columns = 5
-	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	g.add_theme_constant_override("h_separation", 12)
-	scorri.add_child(g)
-	for t in ["", "Squadra", Traduttore.sigla("V"), "P" if Traduttore.lingua == "it" else Traduttore.sigla("S"), "Pt"]:
-		g.add_child(TemaPixel.etichetta(t, 15, TemaPixel.MUTE))
-	var nomi: Array = sv.d["mem"][sv.sr]
-	var ord: Array = Calendario.ranking(sv.d["tab"], nomi)
-	for i in ord.size():
-		var n: String = ord[i]
-		var t: Dictionary = sv.d["tab"][n]
-		var c: Color = TemaPixel.ACCENT if n == sv.team else TemaPixel.INK
-		g.add_child(TemaPixel.etichetta(str(i + 1), 16, c))
-		var nome: Label = TemaPixel.etichetta(n, 16, c)
-		nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nome.clip_text = true
-		g.add_child(StemmaClub.accanto(n, 15, nome))
-		g.add_child(TemaPixel.etichetta(str(int(t["w"])), 16, c))
-		g.add_child(TemaPixel.etichetta(str(int(t["l"])), 16, c))
-		g.add_child(TemaPixel.etichetta(str(int(t["pts"])), 16, c))
-	return scorri

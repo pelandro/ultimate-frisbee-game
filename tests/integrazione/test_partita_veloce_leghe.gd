@@ -20,33 +20,44 @@ func _pulsanti(radice: Node) -> Array[String]:
 
 func _premi(radice: Node, testo: String) -> void:
 	for e in radice.find_children("*", "Button", true, false):
-		if (e as Button).text == testo:
+		if (e as Button).text == testo or e.name == testo:
 			(e as Button).pressed.emit()
 			return
 
 
-func _voci(radice: Node) -> int:
-	var n: int = 0
-	for e in radice.find_children("*", "ItemList", true, false):
-		n = maxi(n, (e as ItemList).item_count)
-	return n
+func _squadre(radice: Node) -> Array:
+	return radice.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return b.has_meta("club")).map(func(b: Node) -> String: return b.get_meta("club"))
 
 
 func test_schermata_e_rose() -> void:
+	SchermataPartitaVeloce.scelte = {"div": "", "a": "", "b": "", "d": 0, "len": 7, "s": 1}
 	var sc: Control = (load("res://app/schermate/partita_veloce.tscn") as PackedScene).instantiate() as Control
 	albero.root.add_child(sc)
+	await albero.process_frame
+	ok("si parte con Grem contro un'altra squadra italiana, e attacca l'avversaria", SchermataPartitaVeloce.scelte["a"] == "Grem" and SchermataPartitaVeloce.lega_di(SchermataPartitaVeloce.scelte["b"]) == "IT" and SchermataPartitaVeloce.scelte["s"] == 1, str(SchermataPartitaVeloce.scelte))
+	var prima: String = SchermataPartitaVeloce.scelte["b"]
+	_premi(sc, "scambia")
+	uguale("lo scambio inverte le due squadre", [prima, "Grem"], [SchermataPartitaVeloce.scelte["a"], SchermataPartitaVeloce.scelte["b"]])
+	_premi(sc, "scegli_a")
 	await albero.process_frame
 	var b: Array[String] = _pulsanti(sc)
 	ok("la divisione maschile ha Italia, USA, Belgio, Francia, Germania e Regno Unito", ["Maschile", "Femminile", "Italia", "USA", "Belgio", "Francia", "Germania", "Regno Unito"].all(func(t: String) -> bool: return b.has(t)), "; ".join(b))
 	_premi(sc, "USA")
 	await albero.process_frame
-	ok("gli USA hanno le loro otto Conference", _pulsanti(sc).filter(func(t: String) -> bool: return t.ends_with("Conference")).size() == 8 and _voci(sc) == 6, "voci %d" % _voci(sc))
+	ok("gli USA hanno le loro otto Conference", _pulsanti(sc).filter(func(t: String) -> bool: return t.ends_with("Conference")).size() == 8 and _squadre(sc).size() == 6, "squadre %d" % _squadre(sc).size())
+	var scelta: String = _squadre(sc)[0]
+	(sc.find_children("*", "Button", true, false).filter(func(x: Node) -> bool: return x.has_meta("club"))[0] as Button).pressed.emit()
+	await albero.process_frame
+	uguale("toccando una squadra la si sceglie", scelta, SchermataPartitaVeloce.scelte["a"])
 	_premi(sc, "Femminile")
+	await albero.process_frame
+	_premi(sc, "scegli_a")
 	await albero.process_frame
 	var f: Array[String] = _pulsanti(sc)
 	ok("la divisione femminile ha i suoi campionati", ["Italia Women", "Regno Unito Women", "Belgio Women", "Francia Women", "Germania Women", "USA Women"].all(func(t: String) -> bool: return f.has(t)), "; ".join(f))
 	sc.queue_free()
 	await albero.process_frame
+	SchermataPartitaVeloce.scelte = {"div": "", "a": "", "b": "", "d": 0, "len": 7, "s": 1}
 	var male: Array[String] = []
 	for nome in ["New York PoNY", "Tchac", "M.U.C.", "Clapham Ultimate", "Mooncatchers", "BFD Shout", "Iceni", "Freezgo Women", "Heidees Women", ClubUsa.w_names()[2]]:
 		var r9: Array = SchermataPartitaVeloce.rosa(nome, 9)

@@ -1,33 +1,22 @@
 class_name SchermataPartitaVeloce
-extends Control
-## La scelta della partita veloce (PWA: schermata «quick», 03-ultimate-team-veloce.html, renderQuick, updateQuick): la tua squadra (blu), l'avversaria (rossa), difficolta', durata e chi
-## inizia in attacco; poi «Gioca». Provvisoria (tappa M6 la porta al tema e ai componenti definitivi). Le squadre sono quelle di tutti i campionati (PWA: qLgs, qDivAll): si sceglie la divisione
-## (maschile o femminile), il campionato e la categoria; le due squadre devono essere della stessa divisione. Le rose sono quelle di qRoster: la tua con 9 giocatori almeno, l'avversaria con 7,
-## con lo stesso seme «qm|club».
+extends GuscioSchermata
+## La partita veloce (PWA: schermata «quick», 03-ultimate-team-veloce.html, renderQuick, updateQuick, qDivSet): in alto la divisione, i riquadri della tua squadra (blu) e dell'avversaria
+## (rossa) con «Cambia» e lo scambio, poi difficolta', durata e chi inizia in attacco, e «Gioca». Le squadre sono quelle di tutti i campionati (PWA: qLgs, qDivAll, qGrps), le rose quelle di
+## qRoster: la tua con 9 giocatori almeno, l'avversaria con 7, con lo stesso seme «qm|club».
 
 const DIFFICOLTA: Array = ["Facile", "Medio", "Difficile", "Estrema"]
-const DURATE: Array = [[7, "Arcade · 7 mete"], [11, "Competitiva · 11 mete"], [15, "Lunga · 15 mete"]]
+const DURATE: Array = [[7, "Arcade · 7"], [11, "Competitiva · 11"], [15, "Lunga · 15"]]
 const NOTE_DIFFICOLTA: Array = ["", "Avversari con +2 a tutte le statistiche.", "Avversari con +4 a tutte le statistiche.", "Traiettoria del lancio solo all’inizio. Avversari con +6 a tutte le statistiche."]
 
 const LEGHE_ORDINE: Array = ["IT", "US", "BE", "FR", "DE", "UK", "IW", "UKW", "BEW", "FRW", "DEW", "UW"]   # come LEAGUES della PWA
 
-var _div: String = "m"           # divisione: m maschile, w femminile
-var _lega: String = "IT"
-var _gruppo: String = "A"
-var _forze: Dictionary = {}      # forza di ogni club (cache, come qPowCache)
-var _barra: VBoxContainer
-var _a: String = ""
-var _b: String = ""
-var _d: int = 0
-var _len: int = 7
-var _s: int = 0
-var _lista_a: ItemList
-var _lista_b: ItemList
-var _stemma_a: StemmaClub        # lo stemma del club scelto, sopra la sua lista
-var _stemma_b: StemmaClub
+## PWA: QM. Le scelte restano finche' il gioco e' aperto. {div, a, b, d, len, s}; s: chi inizia in attacco (0 = tua/blu, 1 = avversaria/rossa).
+static var scelte: Dictionary = {"div": "", "a": "", "b": "", "d": 0, "len": 7, "s": 1}
+static var _forze: Dictionary = {}      # forza di ogni club (cache, come qPowCache)
+
+var _col: VBoxContainer
 var _gioca: Button
-var _nota: Label
-var _scelte: Dictionary = {}     # nome del gruppo -> [pulsanti]
+var _div_tasti: HBoxContainer
 
 
 static func rosa(nome: String, minimo: int) -> Array:
@@ -39,78 +28,64 @@ static func rosa(nome: String, minimo: int) -> Array:
 	return GenerazioneRose.make_roster(float(Dati.italia()["team"][nome]["power"]), "qm|" + nome)
 
 
-func _ready() -> void:
-	ContestoTesti.dichiara(self, _div == "w")
-	add_child(SfondoSchermata.new())
-	var radice: MarginContainer = MarginContainer.new()
-	radice.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	Layout.applica(radice)
-	add_child(radice)
-	var colonna: VBoxContainer = VBoxContainer.new()
-	colonna.add_theme_constant_override("separation", 6)
-	radice.add_child(colonna)
-	var testa: HBoxContainer = HBoxContainer.new()
-	var indietro: Button = TemaPixel.pulsante("‹ Indietro", "sec")
-	indietro.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/main.tscn"))
-	testa.add_child(indietro)
-	var titolo: Label = TemaPixel.titolo("Partita veloce")
-	titolo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	testa.add_child(titolo)
-	colonna.add_child(testa)
-	_barra = VBoxContainer.new()   # divisione, campionato e categoria
-	_barra.add_theme_constant_override("separation", 4)
-	colonna.add_child(_barra)
-	var squadre: HBoxContainer = HBoxContainer.new()
-	squadre.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	squadre.add_theme_constant_override("separation", 10)
-	colonna.add_child(squadre)
-	_stemma_a = StemmaClub.new("", 30)
-	_stemma_b = StemmaClub.new("", 30)
-	_lista_a = _colonna_squadre(squadre, "La tua squadra · blu", Color("#8db5ff"), _stemma_a)
-	_lista_b = _colonna_squadre(squadre, "Avversaria · rossa", Color("#ff9a9a"), _stemma_b)
-	_lista_a.item_selected.connect(func(i: int) -> void: _scegli_a(_lista_a.get_item_metadata(i)))
-	_lista_b.item_selected.connect(func(i: int) -> void: _scegli_b(_lista_b.get_item_metadata(i)))
-	var terza: VBoxContainer = VBoxContainer.new()   # le scelte scorrono, «Gioca» resta sempre in vista sotto
-	terza.add_theme_constant_override("separation", 4)
-	squadre.add_child(terza)
-	var scorri_opz: ScrollContainer = ScrollContainer.new()   # sugli schermi bassi le scelte scorrono
-	scorri_opz.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scorri_opz.custom_minimum_size = Vector2(240, 0)
-	scorri_opz.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	terza.add_child(scorri_opz)
-	var opzioni: VBoxContainer = VBoxContainer.new()   # terza colonna: difficolta', durata e chi inizia
-	opzioni.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	opzioni.add_theme_constant_override("separation", 4)
-	scorri_opz.add_child(opzioni)
-	_riga_scelte(opzioni, "Difficoltà", "d", DIFFICOLTA, 2)
-	var durate: Array = []
-	for x in DURATE:
-		durate.append(str(x[0]))
-	_riga_scelte(opzioni, "Durata (mete): arcade, competitiva, lunga", "len", durate, 3)
-	_riga_scelte(opzioni, "Inizia in attacco", "s", ["Tua squadra", "Avversaria"], 2)
-	_nota = TemaPixel.etichetta("", 16, TemaPixel.MUTE)
-	_nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	opzioni.add_child(_nota)
-	_gioca = TemaPixel.pulsante("Gioca", "go")
-	_gioca.name = "gioca"
-	_gioca.pressed.connect(_avvia)
-	terza.add_child(_gioca)
-	var elenco: Array = _club_correnti()
-	_a = str(elenco[0]["nome"])
-	_b = str(elenco[1]["nome"])
-	_barra_e_liste()
-	var audio: Node = get_node_or_null("/root/Audio")
-	if audio != null:
-		audio.sincronizza("home")
+## PWA: qPower(n), con i decimali (serve a trovare l'avversaria piu' vicina).
+static func forza_vera(nome: String) -> float:
+	if not _forze.has(nome):
+		_forze[nome] = Potenza.roster_power(rosa(nome, 7))
+	return float(_forze[nome])
 
 
-func _donne(lk: String) -> bool:
-	return Mondo.lega_donne(lk)
+## La forza come si legge nelle schermate.
+static func forza(nome: String) -> int:
+	return int(Js.arrotonda(forza_vera(nome)))
+
+
+## PWA: qLgs(d). I campionati della divisione.
+static func leghe(div: String) -> Array:
+	return LEGHE_ORDINE.filter(func(lk: String) -> bool: return Mondo.lega_donne(lk) == (div == "w"))
+
+
+## PWA: LEAGUES[].clubs(), tutti o di una categoria.
+static func club(lk: String, gruppo: String = "") -> Array:
+	var tutti: Array
+	if lk == "IT":
+		tutti = Dati.italia()["serie"]["A"] + Dati.italia()["serie"]["B"] + Dati.italia()["serie"]["C"]
+	elif lk == "US" or lk == "UW":
+		tutti = ClubUsa.clubs(lk)
+	else:
+		tutti = Mondo.ln_clubs(lk)
+	return tutti if gruppo == "" else tutti.filter(func(n: String) -> bool: return gruppo_di(n) == gruppo)
+
+
+## PWA: qCatMap, qLgOf.
+static func lega_di(n: String) -> String:
+	for lk in LEGHE_ORDINE:
+		if club(lk).has(n):
+			return lk
+	return "IT"
+
+
+## PWA: qGrp(n). «Serie A», «N1», «Northeast Conference».
+static func gruppo_di(n: String) -> String:
+	var t: String = LegaIncrociata.club_league_txt(n)
+	var virgola: int = t.rfind(", ")
+	var punto: int = t.rfind(" · ")
+	var i: int = maxi(virgola + 2 if virgola >= 0 else 0, punto + 3 if punto >= 0 else 0)
+	return t.substr(i) if i > 0 else t
+
+
+## PWA: qGrps(l). Le categorie di un campionato, nell'ordine dei club.
+static func gruppi(lk: String) -> Array:
+	var out: Array = []
+	for n in club(lk):
+		var g: String = gruppo_di(n)
+		if not out.has(g):
+			out.append(g)
+	return out
 
 
 ## PWA: qLgTab. Il nome breve di un campionato nelle linguette.
-func _nome_lega(lk: String) -> String:
+static func linguetta(lk: String) -> String:
 	match lk:
 		"IT":
 			return "Italia"
@@ -122,226 +97,201 @@ func _nome_lega(lk: String) -> String:
 			return str(FormatiLeghe.def(lk)["cc"])
 
 
-## PWA: qGrps. Le categorie di un campionato: [chiave, nome].
-func _gruppi(lk: String) -> Array:
-	if lk == "IT":
-		return ["A", "B", "C"].map(func(g: String) -> Array: return [g, Campionato.SERIES_NAME[g]])
-	if lk == "US" or lk == "UW":
-		return StagioneUsa.ck().map(func(c: String) -> Array: return [c, StagioneUsa.conf_name(c)])
-	return (FormatiLeghe.def(lk)["tiers"] as Array).map(func(t: Dictionary) -> Array: return [t["id"], t["name"]])
-
-
-func _forza(nome: String) -> int:
-	if not _forze.has(nome):
-		_forze[nome] = int(Js.arrotonda(Potenza.roster_power(rosa(nome, 7))))
-	return int(_forze[nome])
-
-
-## I club del campionato e della categoria scelti, con la forza (rosterPower della rosa di qRoster, come la PWA: qPower).
-func _club_correnti() -> Array:
+static func _di_divisione(div: String) -> Array:
 	var out: Array = []
-	var nomi: Array = []
-	if _lega == "IT":
-		nomi = Dati.italia()["serie"][_gruppo]
-	elif _lega == "US" or _lega == "UW":
-		for n in ClubUsa.clubs(_lega):
-			if ClubUsa.team()[n]["conf"] == _gruppo:
-				nomi.append(n)
-	else:
-		for n in Mondo.ln_clubs(_lega):
-			if FormatiLeghe.by()[n]["t"] == _gruppo:
-				nomi.append(n)
-	for n in nomi:
-		out.append({"nome": n, "forza": _forza(n)})
+	for lk in leghe(div):
+		out.append_array(club(lk))
 	return out
 
 
-func _squadra_donne(n: String) -> bool:
-	return Mondo.club_donne(n)
+## PWA: qDivSet(d). Le due squadre devono essere della divisione: se non lo sono, la tua (carriera o Grem) e l'avversaria piu' vicina in forza, meglio se dello stesso campionato.
+static func prepara_divisione(div: String) -> void:
+	scelte["div"] = div
+	var tutti: Array = _di_divisione(div)
+	if not tutti.has(scelte["a"]):
+		var mia: String = CarrieraApp.sv.team if CarrieraApp.attiva() else ""
+		scelte["a"] = mia if tutti.has(mia) else (str(tutti[1]) if div == "w" else "Grem")
+	if not tutti.has(scelte["b"]) or scelte["b"] == scelte["a"]:
+		var potenza: float = forza_vera(scelte["a"])
+		var lega: String = lega_di(scelte["a"])
+		var altri: Array = tutti.filter(func(n: String) -> bool: return n != scelte["a"])
+		var vicini: Array = altri.filter(func(n: String) -> bool: return lega_di(n) == lega)
+		var da: Array = vicini if not vicini.is_empty() else altri
+		scelte["b"] = str(Js.ordina_stabile(da, func(x: String, y: String) -> float: return absf(forza_vera(x) - potenza) - absf(forza_vera(y) - potenza))[0])
 
 
-## Le linguette (divisione, campionato, categoria) e le due liste di club.
-func _barra_e_liste() -> void:
-	for f in _barra.get_children():
-		f.queue_free()
-	var riga_div: HBoxContainer = HBoxContainer.new()
-	riga_div.add_theme_constant_override("separation", 6)
-	for d in [["m", "Maschile"], ["w", "Femminile"]]:
-		var b: Button = TemaPixel.pulsante(str(d[1]), "acceso" if _div == d[0] else "sec")
-		b.add_theme_font_size_override("font_size", 17)
-		b.pressed.connect(func() -> void: _imposta_divisione(d[0]))
-		riga_div.add_child(b)
-	var leghe: HBoxContainer = HBoxContainer.new()
-	leghe.add_theme_constant_override("separation", 6)
-	for lk in LEGHE_ORDINE.filter(func(x: String) -> bool: return _donne(x) == (_div == "w")):
-		var b2: Button = TemaPixel.pulsante(_nome_lega(lk), "acceso" if _lega == lk else "sec")
-		b2.add_theme_font_size_override("font_size", 17)
-		b2.pressed.connect(func() -> void:
-			_lega = lk
-			_gruppo = _gruppi(lk)[0][0]
-			_barra_e_liste())
-		leghe.add_child(b2)
-	var riga_leghe: ScrollContainer = ScrollContainer.new()
-	riga_leghe.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	riga_leghe.custom_minimum_size = Vector2(0, 46)
-	riga_leghe.add_child(leghe)
-	var gruppi: Array = _gruppi(_lega)
-	var gr: HBoxContainer = HBoxContainer.new()
-	gr.add_theme_constant_override("separation", 6)
-	for g in gruppi:
-		var b3: Button = TemaPixel.pulsante(str(g[1]), "acceso" if _gruppo == g[0] else "sec")
-		b3.add_theme_font_size_override("font_size", 15)
-		b3.pressed.connect(func() -> void:
-			_gruppo = g[0]
-			_barra_e_liste())
-		gr.add_child(b3)
-	var riga_gruppi: ScrollContainer = ScrollContainer.new()
-	riga_gruppi.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	riga_gruppi.custom_minimum_size = Vector2(0, 42)
-	riga_gruppi.add_child(gr)
-	var riga_alto: HBoxContainer = HBoxContainer.new()
-	riga_alto.add_theme_constant_override("separation", 10)
-	riga_alto.add_child(riga_div)
-	riga_leghe.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	riga_alto.add_child(riga_leghe)
-	_barra.add_child(riga_alto)
-	if gruppi.size() > 1:
-		_barra.add_child(riga_gruppi)
-	_riempi(_lista_a)
-	_riempi(_lista_b)
-	_seleziona(_lista_a, _a)
-	_seleziona(_lista_b, _b)
-	_aggiorna_scelte()
+func _ready() -> void:
+	if scelte["div"] == "":
+		scelte["div"] = "w" if CarrieraApp.attiva() and Mondo.donne_ora(CarrieraApp.sv) else "m"
+	prepara_divisione(scelte["div"])
+	costruisci("Partita veloce")
+	_div_tasti = HBoxContainer.new()
+	_div_tasti.add_theme_constant_override("separation", 6)
+	in_testata(_div_tasti)
+	var scorri: ScrollContainer = ScrollContainer.new()   # sugli schermi bassi le scelte scorrono, «Gioca» resta sempre in vista sotto
+	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	corpo.add_child(scorri)
+	_col = VBoxContainer.new()
+	_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_col.add_theme_constant_override("separation", 8)
+	scorri.add_child(_col)
+	_gioca = TemaPixel.pulsante("Gioca", "go")
+	_gioca.name = "gioca"
+	_gioca.custom_minimum_size = Vector2(280, 0)
+	_gioca.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_gioca.pressed.connect(_avvia)
+	corpo.add_child(_gioca)
+	_disegna()
 
 
-## PWA: qDivSet(d). Cambiando divisione, le due squadre devono essere della nuova: se non lo sono, si prendono la prima e quella piu' vicina in forza.
+## PWA: qDivSet dal selettore in alto.
 func _imposta_divisione(d: String) -> void:
-	_div = d
-	ContestoTesti.dichiara(self, d == "w")
-	_lega = "IT" if d == "m" else "IW"
-	_gruppo = _gruppi(_lega)[0][0]
-	var tutti: Array = []
-	for lk in LEGHE_ORDINE.filter(func(x: String) -> bool: return _donne(x) == (d == "w")):
-		for g in _gruppi(lk):
-			var old_l: String = _lega
-			var old_g: String = _gruppo
-			_lega = lk
-			_gruppo = g[0]
-			for c in _club_correnti():
-				tutti.append(c["nome"])
-			_lega = old_l
-			_gruppo = old_g
-	if not tutti.has(_a):
-		_a = str(tutti[1] if d == "w" else tutti[0])
-	if not tutti.has(_b) or _b == _a:
-		var potenza: int = _forza(_a)
-		var altri: Array = tutti.filter(func(n: String) -> bool: return n != _a)
-		altri = Js.ordina_stabile(altri, func(x: String, y: String) -> float: return float(absi(_forza(x) - potenza) - absi(_forza(y) - potenza)))
-		_b = str(altri[0])
-	_barra_e_liste()
+	prepara_divisione(d)
+	_disegna()
 
 
-func _colonna_squadre(dove: HBoxContainer, titolo: String, colore: Color, stemma: StemmaClub) -> ItemList:
-	var v: VBoxContainer = VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var testa: HBoxContainer = HBoxContainer.new()
-	testa.add_theme_constant_override("separation", 6)
-	testa.add_child(stemma)
-	var nome: Label = TemaPixel.etichetta(titolo, 22, colore)
-	nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # in francese e tedesco il titolo va a capo accanto allo stemma
-	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	testa.add_child(nome)
-	v.add_child(testa)
-	var l: ItemList = ItemList.new()
-	l.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	l.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_TESTO))
-	l.add_theme_font_size_override("font_size", 22)
-	l.add_theme_color_override("font_color", TemaPixel.INK)
-	l.add_theme_color_override("font_selected_color", TemaPixel.ACCENT_INK)
-	l.add_theme_color_override("font_hovered_color", TemaPixel.INK)
-	l.add_theme_stylebox_override("panel", TemaPixel.riquadro(TemaPixel.PANEL, TemaPixel.LINE, 2, Vector2(4, 4)))
-	l.add_theme_stylebox_override("selected", TemaPixel.riquadro(TemaPixel.ACCENT, Color.BLACK, 0, Vector2(4, 2)))
-	l.add_theme_stylebox_override("selected_focus", TemaPixel.riquadro(TemaPixel.ACCENT, Color.BLACK, 0, Vector2(4, 2)))
-	l.add_theme_stylebox_override("hovered", TemaPixel.riquadro(TemaPixel.CHIP, TemaPixel.CHIP, 0, Vector2(4, 2)))
-	l.add_theme_constant_override("v_separation", 4)
-	v.add_child(l)
-	dove.add_child(v)
-	return l
+func _disegna() -> void:
+	ContestoTesti.dichiara(self, scelte["div"] == "w")
+	for c in _div_tasti.get_children():
+		_div_tasti.remove_child(c)
+		c.queue_free()
+	for d in [["m", "Maschile"], ["w", "Femminile"]]:
+		var b: Button = TemaPixel.pulsante(d[1], "acceso" if scelte["div"] == d[0] else "sec")
+		b.add_theme_font_size_override("font_size", 17)
+		b.pressed.connect(_imposta_divisione.bind(d[0]))
+		_div_tasti.add_child(b)
+	for c in _col.get_children():
+		_col.remove_child(c)
+		c.queue_free()
+	var squadre: HBoxContainer = HBoxContainer.new()
+	squadre.add_theme_constant_override("separation", 8)
+	_col.add_child(squadre)
+	_squadra(squadre, "a", "La tua squadra · blu", Color("#6fa8f0"))
+	var scambia: Button = TemaPixel.pulsante("⇄", "sec")
+	scambia.name = "scambia"
+	scambia.tooltip_text = "Scambia le squadre"
+	scambia.custom_minimum_size = Vector2(38, 38)
+	scambia.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	scambia.pressed.connect(func() -> void:
+		var a: String = scelte["a"]
+		scelte["a"] = scelte["b"]
+		scelte["b"] = a
+		_disegna())
+	squadre.add_child(scambia)
+	_squadra(squadre, "b", "Avversaria · rossa", Color("#ff6b70"))
+	var imp: VBoxContainer = _riquadro(_col, "Impostazioni della partita", TemaPixel.ACCENT)
+	_riga(imp, "Difficoltà", "d", DIFFICOLTA.map(func(t: String) -> Array: return [DIFFICOLTA.find(t), t]), NOTE_DIFFICOLTA[scelte["d"]])
+	_riga(imp, "Durata", "len", DURATE)
+	_riga(imp, "Inizia in attacco", "s", [[0, scelte["a"]], [1, scelte["b"]]])
+	_gioca.disabled = scelte["a"] == scelte["b"]
+	_gioca.text = "Scegli due squadre diverse" if scelte["a"] == scelte["b"] else "Gioca"
 
 
-func _riempi(l: ItemList) -> void:
-	l.clear()
-	for c in _club_correnti():
-		var k: int = l.add_item("%s · %d" % [c["nome"], int(c["forza"])])
-		l.set_item_metadata(k, c["nome"])
+## Un riquadro con la fascia del suo colore (PWA: .qpan). Ritorna la colonna del contenuto.
+func _riquadro(dove: Container, titolo: String, colore: Color) -> VBoxContainer:
+	var p: PanelContainer = PanelContainer.new()
+	p.add_theme_stylebox_override("panel", TemaPixel.riquadro(TemaPixel.PANEL, Color.BLACK, 3, Vector2(3, 3)))
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dove.add_child(p)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 0)
+	p.add_child(col)
+	var fascia: PanelContainer = PanelContainer.new()
+	fascia.add_theme_stylebox_override("panel", TemaPixel.riquadro(colore, colore, 0, Vector2(9, 3)))
+	col.add_child(fascia)
+	var t: Label = TemaPixel.etichetta(titolo, 9, Color("#14202f"), true)
+	t.uppercase = true
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fascia.add_child(t)
+	var m: MarginContainer = MarginContainer.new()
+	for lato in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + lato, 6)
+	col.add_child(m)
+	var dentro: VBoxContainer = VBoxContainer.new()
+	dentro.add_theme_constant_override("separation", 5)
+	m.add_child(dentro)
+	return dentro
 
 
-func _riga_scelte(dove: VBoxContainer, titolo: String, chiave: String, voci: Array, colonne: int) -> void:
-	dove.add_child(TemaPixel.etichetta(titolo, 17, TemaPixel.MUTE))
-	var r: GridContainer = GridContainer.new()
-	r.columns = colonne
-	r.add_theme_constant_override("h_separation", 4)
-	r.add_theme_constant_override("v_separation", 4)
-	var bs: Array = []
-	for i in voci.size():
-		var b: Button = TemaPixel.pulsante(String(voci[i]), "sec")
-		b.add_theme_font_size_override("font_size", 18)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.pressed.connect(func() -> void: _imposta(chiave, i))
-		r.add_child(b)
-		bs.append(b)
-	_scelte[chiave] = bs
+## Il pulsante di una squadra: stemma grande, nome, serie e forza, «Cambia» (PWA: .qpick).
+func _squadra(dove: Container, lato: String, titolo: String, colore: Color) -> void:
+	var dentro: VBoxContainer = _riquadro(dove, titolo, colore)
+	var nome: String = scelte[lato]
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 10)
+	var s: SchedaScelta = SchedaScelta.new(riga, "", Vector2(8, 4), 68.0)
+	s.name = "scegli_" + lato
+	riga.add_child(StemmaClub.new(nome, 56))
+	var testi: VBoxContainer = VBoxContainer.new()
+	testi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	testi.alignment = BoxContainer.ALIGNMENT_CENTER
+	testi.add_theme_constant_override("separation", 0)
+	riga.add_child(testi)
+	var n: Label = TemaPixel.etichetta(nome, 20)
+	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	n.add_theme_constant_override("line_spacing", -6)
+	n.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	testi.add_child(n)
+	var sotto: Label = TemaPixel.etichetta("%s · forza %d" % [LegaIncrociata.club_league_txt(nome), forza(nome)], 16, TemaPixel.MUTE)
+	sotto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sotto.add_theme_constant_override("line_spacing", -6)
+	testi.add_child(sotto)
+	var cambia: PanelContainer = PanelContainer.new()
+	cambia.add_theme_stylebox_override("panel", TemaPixel.riquadro(TemaPixel.PANEL, Color.BLACK, 2, Vector2(8, 2)))
+	cambia.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cambia.add_child(TemaPixel.etichetta("Cambia", 16))
+	riga.add_child(cambia)
+	for e in riga.find_children("*", "Control", true, false):
+		(e as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.pressed.connect(_scegli.bind(lato))
+	dentro.add_child(s)
+
+
+## PWA: openPick(side).
+func _scegli(lato: String) -> void:
+	var altro: String = "b" if lato == "a" else "a"
+	var f: SceltaSquadra = SceltaSquadra.new("Tua squadra (blu)" if lato == "a" else "Avversaria (rossa)", scelte["div"], scelte[lato], scelte[altro])
+	f.name = "scelta_squadra"
+	f.scelta.connect(func(n: String) -> void:
+		scelte[lato] = n
+		_disegna())
+	add_child(f)
+
+
+## Una scelta a pulsanti affiancati (PWA: .qrow, .qseg). `voci`: [[valore, testo], ...].
+func _riga(dove: Container, titolo: String, chiave: String, voci: Array, nota: String = "") -> void:
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 10)
 	dove.add_child(r)
-
-
-func _imposta(chiave: String, i: int) -> void:
-	match chiave:
-		"d":
-			_d = i
-		"len":
-			_len = int(DURATE[i][0])
-		"s":
-			_s = i
-	_aggiorna_scelte()
-
-
-func _aggiorna_scelte() -> void:
-	var attivi: Dictionary = {"d": _d, "len": DURATE.map(func(x: Array) -> int: return x[0]).find(_len), "s": _s}
-	for k in _scelte:
-		for i in (_scelte[k] as Array).size():
-			TemaPixel.stile_pulsante(_scelte[k][i], "acceso" if i == attivi[k] else "sec")
-			_scelte[k][i].add_theme_font_size_override("font_size", 18)
-	_stemma_a.imposta(_a)
-	_stemma_b.imposta(_b)
-	_nota.text = NOTE_DIFFICOLTA[_d]
-	_gioca.disabled = _a == _b
-	_gioca.text = "Scegli due squadre diverse" if _a == _b else "Gioca"
-
-
-func _seleziona(l: ItemList, nome: String) -> void:
-	for i in l.item_count:
-		if l.get_item_metadata(i) == nome:
-			l.select(i)
-			l.ensure_current_is_visible()
-			return
-
-
-func _scegli_a(nome: String) -> void:
-	_a = nome
-	_seleziona(_lista_a, nome)
-	_aggiorna_scelte()
-
-
-func _scegli_b(nome: String) -> void:
-	_b = nome
-	_seleziona(_lista_b, nome)
-	_aggiorna_scelte()
+	var l: Label = TemaPixel.etichetta(titolo, 18, TemaPixel.MUTE)
+	l.custom_minimum_size = Vector2(140, 0)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	r.add_child(l)
+	var tasti: HFlowContainer = HFlowContainer.new()
+	tasti.add_theme_constant_override("h_separation", 4)
+	tasti.add_theme_constant_override("v_separation", 4)
+	tasti.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.add_child(tasti)
+	for v in voci:
+		var b: Button = TemaPixel.pulsante(str(v[1]), "acceso" if scelte[chiave] == v[0] else "sec")
+		b.name = "%s_%d" % [chiave, v[0]]
+		b.add_theme_font_size_override("font_size", 17)
+		b.pressed.connect(func() -> void:
+			scelte[chiave] = v[0]
+			_disegna())
+		tasti.add_child(b)
+	if nota != "":
+		var n: Label = TemaPixel.etichetta(nota, 13, TemaPixel.MUTE)
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		n.custom_minimum_size = Vector2(220, 0)
+		tasti.add_child(n)
 
 
 func _avvia() -> void:
-	if _a == _b:
+	if scelte["a"] == scelte["b"]:
 		return
-	PartitaApp.veloce = {"a": _a, "b": _b, "rosa_a": rosa(_a, 9), "rosa_b": rosa(_b, 7), "d": _d, "len": _len, "s": _s}
+	PartitaApp.veloce = {"a": scelte["a"], "b": scelte["b"], "rosa_a": rosa(scelte["a"], 9), "rosa_b": rosa(scelte["b"], 7), "d": scelte["d"], "len": scelte["len"], "s": scelte["s"]}
 	PartitaApp.misura = false
 	PartitaApp.livello_stadio = -1
 	get_tree().change_scene_to_file("res://app/partita/partita.tscn")

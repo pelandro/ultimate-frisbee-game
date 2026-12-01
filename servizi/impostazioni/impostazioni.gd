@@ -17,6 +17,7 @@ const PREDEFINITE: Dictionary = {
 	"suggerimenti": true, # i Primi passi nella prima partita (PWA: ultimate-suggerimenti)
 	"statistiche": true,  # statistiche anonime d'uso (PWA: ultimate-stat-off al contrario)
 	"stat_avviso": false, # l'avviso delle statistiche anonime e' gia' stato mostrato
+	"cuore": {},          # la squadra del cuore di ogni campionato (PWA: ultimate-cuore): preferenza del dispositivo, non della carriera
 	"lingua": "it",       # it, en, fr, de (PWA: ultimate-lingua)
 	"lingua_chiedi": false, # primo avvio senza ancora una scelta: la finestra della lingua si ripropone (PWA: ultimate-lingua-chiedi)
 }

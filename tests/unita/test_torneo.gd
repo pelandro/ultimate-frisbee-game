@@ -33,6 +33,22 @@ func test_sorteggio() -> void:
 	Torneo.nuovo()
 
 
+## Le squadre di tutti i campionati: i filtri della creazione (PWA: catalogClubs) e le avversarie della stessa divisione (PWA: tnPools).
+func test_tutti_i_campionati() -> void:
+	var donne: Array = Torneo.catalogo("w")
+	var uomini: Array = Torneo.catalogo("m")
+	ok("le due divisioni insieme fanno tutti i club", donne.size() > 0 and donne.size() + uomini.size() == Torneo.club().size() and Torneo.club().size() > 300)
+	ok("la ricerca non guarda maiuscole", Torneo.catalogo("", "IT", "", "grem").has("Grem"))
+	var team: String = donne[0]
+	Torneo.percorso = "user://prova_torneo.json"
+	Torneo.crea(Rng.new(5), team, 16, "all", 0, 7)
+	ok("le femminili giocano solo tra loro", Torneo.turno_corrente().size() == 16 and Torneo.turno_corrente().all(func(n: String) -> bool: return donne.has(n)))
+	Torneo.attuale = {}
+	Torneo.carica()
+	uguale("un torneo di un altro campionato si rilegge", team, str(Torneo.attuale.get("team", "")))
+	Torneo.nuovo()
+
+
 func test_vittoria_e_sconfitta() -> void:
 	_inizio(4)
 	var rng: Rng = Rng.new(3)

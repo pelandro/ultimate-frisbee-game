@@ -13,20 +13,25 @@ const RISOLUZIONI: Array = [Vector2i(667, 375), Vector2i(844, 390), Vector2i(240
 static var forzati: Dictionary = {}
 
 
-## I margini sicuri in pixel dello schermo: {left, top, right, bottom}.
+## I margini sicuri nelle unita' dell'interfaccia (quelle della finestra logica, non i pixel del telefono): {left, top, right, bottom}.
 static func sicuri() -> Dictionary:
 	if not forzati.is_empty():
 		return forzati
 	var out: Dictionary = {"left": 0, "top": 0, "right": 0, "bottom": 0}
 	var area: Rect2i = DisplayServer.get_display_safe_area()
 	var schermo: Rect2i = DisplayServer.screen_get_usable_rect()
-	if area.size.x <= 0 or schermo.size.x <= 0:
+	var albero: SceneTree = Engine.get_main_loop() as SceneTree
+	if area.size.x <= 0 or schermo.size.x <= 0 or albero == null:
 		return out
-	out["left"] = maxi(0, area.position.x - schermo.position.x)
-	out["top"] = maxi(0, area.position.y - schermo.position.y)
-	out["right"] = maxi(0, (schermo.position.x + schermo.size.x) - (area.position.x + area.size.x))
-	out["bottom"] = maxi(0, (schermo.position.y + schermo.size.y) - (area.position.y + area.size.y))
-	return out
+	return in_unita(area, schermo, albero.root.get_visible_rect().size, Vector2(DisplayServer.window_get_size()))
+
+
+## Il calcolo, separato dal sistema per poterlo provare: l'area sicura e lo schermo sono in pixel fisici, la finestra logica e' ingrandita («canvas_items»),
+## quindi ogni margine va riportato nelle sue unita' (senza, su un telefono 2400x1080 risultava quasi tre volte piu' largo).
+static func in_unita(area: Rect2i, schermo: Rect2i, logica: Vector2, finestra: Vector2) -> Dictionary:
+	var scala: float = logica.x / finestra.x if finestra.x > 0.0 and logica.x > 0.0 else 1.0
+	return {"left": ceili(maxi(0, area.position.x - schermo.position.x) * scala), "top": ceili(maxi(0, area.position.y - schermo.position.y) * scala),
+		"right": ceili(maxi(0, schermo.end.x - area.end.x) * scala), "bottom": ceili(maxi(0, schermo.end.y - area.end.y) * scala)}
 
 
 ## Il margine di un lato di una schermata: quello minimo piu' la parte che il telefono si riserva.

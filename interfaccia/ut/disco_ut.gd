@@ -62,8 +62,8 @@ func _draw() -> void:
 	var c: Array = COLORI[qualita]
 	var nero: Color = Color.BLACK
 	_ellisse(Vector2(60, 82), 46, 6, Color(0, 0, 0, 0.35))
-	_ellisse(Vector2(60, 54), 54, 31, Color(c[0]), nero, 3.0)   # fianco (spessore del disco)
-	_ellisse(Vector2(60, 48), 54, 31, Color(c[1]), nero, 3.0)   # bordo superiore
+	_ellisse(Vector2(60, 54), 54, 31, Color(c[0]), nero, 4.0)   # fianco (spessore del disco)
+	_ellisse(Vector2(60, 48), 54, 31, Color(c[1]), nero, 4.0)   # bordo superiore
 	var sup: Color = Color(c[2])
 	if qualita == 6:
 		sup = Color("#ff9f1c")   # il super disco e' un arcobaleno: qui una superficie calda con anelli chiari
@@ -75,7 +75,11 @@ func _draw() -> void:
 			var a: float = TAU * float(j) / 40.0
 			pts.append(Vector2(60.0 + cos(a) * (45.0 - float(i) * 7.5), 48.0 + sin(a) * (25.0 - float(i) * 4.2)))
 		draw_polyline(pts, Color(c[4]), 2.0, true)
-	draw_arc(Vector2(60, 48), 40.0, deg_to_rad(200.0), deg_to_rad(250.0), 8, Color(c[3]), 3.0, true)   # riflesso
+	var riflesso: PackedVector2Array = PackedVector2Array()   # la curva M20 40 Q26 26 44 21
+	for i in 11:
+		var u: float = float(i) / 10.0
+		riflesso.append(Vector2(20, 40) * (1.0 - u) * (1.0 - u) + Vector2(26, 26) * 2.0 * u * (1.0 - u) + Vector2(44, 21) * u * u)
+	draw_polyline(riflesso, Color(c[3]), 3.0, true)
 	if qualita >= 4:
 		for p in [Vector2(16, 50), Vector2(104, 50), Vector2(34, 72), Vector2(86, 72)]:
 			_stella(p, 5.0 if qualita >= 6 else 4.0, Color(c[3]))
@@ -88,9 +92,9 @@ func _draw() -> void:
 		_stella(Vector2(100, 32), 3.0, Color.WHITE)
 	var f: Font = TemaPixel.font(TemaPixel.FONT_TESTO)
 	if numero != "":
-		var y: float = 47.0 if ruolo != "" else 53.0
-		draw_string_outline(f, Vector2(60 - 14, y + 9), numero, HORIZONTAL_ALIGNMENT_CENTER, 28, 26, 5, nero)
-		draw_string(f, Vector2(60 - 14, y + 9), numero, HORIZONTAL_ALIGNMENT_CENTER, 28, 26, Color.WHITE)
+		var y: float = 47.0 if ruolo != "" else 53.0   # la linea di base della scritta
+		draw_string_outline(f, Vector2(60 - 24, y), numero, HORIZONTAL_ALIGNMENT_CENTER, 48, 26, 5, nero)
+		draw_string(f, Vector2(60 - 24, y), numero, HORIZONTAL_ALIGNMENT_CENTER, 48, 26, Color.WHITE)
 	if ruolo == "S":
 		_ellisse(Vector2(60, 64), 10, 10, Color("#ffd23f"), nero, 2.0)
 		draw_colored_polygon(PackedVector2Array([Vector2(62, 56), Vector2(55, 65), Vector2(60, 65), Vector2(58, 72), Vector2(65, 63), Vector2(60, 63)]), nero)

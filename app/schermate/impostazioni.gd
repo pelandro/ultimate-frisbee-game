@@ -1,158 +1,194 @@
 class_name SchermataImpostazioni
-extends Control
-## Le impostazioni (PWA: schermata «settings», 02-menu-impostazioni.html): per ora le scelte che gia' cambiano la partita, cioe' musica, effetti, scene laterali, meteo e difesa. Provvisoria:
-## la tappa M6 porta tutte le schede (Partita, Comandi, Schermo e audio, Avanzate) al tema e ai componenti definitivi.
+extends GuscioSchermata
+## Le impostazioni (PWA: schermata «settings», 02-menu-impostazioni.html, syncToggles): quattro schede piatte (Partita, Comandi, Schermo e audio, Avanzate) con i riquadri e gli interruttori.
+## Mancano ancora le scelte sui comandi e la dimensione dell'interfaccia (docs/MATRICE-PARITA-FUNZIONALE.md).
 
+const SCHEDE: Array = [["game", "Partita"], ["ctl", "Comandi"], ["scr", "Schermo e audio"], ["adv", "Avanzate"]]
 const DIFESA: Array = ["Automatica", "Manuale", "Saltata"]
-
-var _imp: Node
-
+## PWA: DEF_TXT.
+const DIFESA_TXT: Array = ["i tuoi difendono da soli, restano pochi tuffi e salti a tempo", "guidi un difensore: handblock e tuffi a ogni occasione", "il possesso avversario si risolve in un istante"]
 
 ## Dove porta «Indietro»: chi apre le impostazioni da un'altra schermata lo scrive qui.
 static var ritorno: String = "res://app/main.tscn"
+## La scheda aperta (resta finche' il gioco e' aperto).
+static var scheda: String = "game"
+
+var _imp: Node
+var _col: VBoxContainer
+
 
 func _ready() -> void:
 	_imp = get_node_or_null("/root/Impostazioni")
-	add_child(SfondoSchermata.new())
-	var m: MarginContainer = MarginContainer.new()
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	Layout.applica(m)
-	add_child(m)
-	var col: VBoxContainer = VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	m.add_child(col)
-	var testa: HBoxContainer = HBoxContainer.new()
-	var indietro: Button = TemaPixel.pulsante("‹ Indietro", "sec")
-	indietro.pressed.connect(func() -> void:
+	senza_fascia = true
+	costruisci("Impostazioni", ritorno)
+	al_indietro = func() -> void:
 		var dove: String = ritorno
 		ritorno = "res://app/main.tscn"
-		get_tree().change_scene_to_file(dove))
-	testa.add_child(indietro)
-	var t: Label = TemaPixel.titolo("Impostazioni")
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	testa.add_child(t)
-	col.add_child(testa)
-	var scorri: ScrollContainer = ScrollContainer.new()   # le impostazioni sono tante: sugli schermi bassi si scorrono
+		scheda = "game"
+		get_tree().change_scene_to_file(dove)
+	_mostra()
+
+
+func _mostra() -> void:
+	svuota()
+	if _imp == null:
+		corpo.add_child(TemaPixel.etichetta("Le impostazioni non sono disponibili in questa esecuzione.", 20, TemaPixel.BAD))
+		return
+	var linguette: GridContainer = GridContainer.new()
+	linguette.columns = 4
+	linguette.add_theme_constant_override("h_separation", 6)
+	for s in SCHEDE:
+		var b: Button = TemaPixel.pulsante(s[1], "acceso" if scheda == s[0] else "sec")
+		b.name = "scheda_" + str(s[0])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 40)
+		b.add_theme_font_size_override("font_size", 18)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var quale: String = s[0]
+		b.pressed.connect(func() -> void:
+			scheda = quale
+			_mostra())
+		linguette.add_child(b)
+	corpo.add_child(linguette)
+	var scorri: ScrollContainer = ScrollContainer.new()   # sugli schermi bassi le schede si scorrono
 	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(scorri)
-	var interno: VBoxContainer = VBoxContainer.new()
-	interno.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	interno.add_theme_constant_override("separation", 8)
-	scorri.add_child(interno)
-	col = interno
-	if _imp == null:
-		col.add_child(TemaPixel.etichetta("Le impostazioni non sono disponibili in questa esecuzione.", 20, TemaPixel.BAD))
-		return
-	col.add_child(TemaPixel.etichetta("Schermo e audio", 22, TemaPixel.MUTE))
-	_interruttore(col, "musica", "Musica", "La musica del menu e della partita.")
-	_interruttore(col, "effetti", "Effetti e pubblico", "I suoni del gioco, il pubblico che tifa e il tifo dello stadio.")
-	_colonna(col)
-	col.add_child(TemaPixel.etichetta("Partita", 22, TemaPixel.MUTE))
-	_interruttore(col, "stacchi", "Salti, tuffi e replay", "Le scene laterali a tempo nei duelli in aria e nei tuffi.")
-	_interruttore(col, "meteo", "Meteo", "Vento, pioggia e neve.")
-	_interruttore(col, "suggerimenti", "Suggerimenti", "I Primi passi e i fumetti della carriera. Riaccesi, si rivedono da capo.")
+	corpo.add_child(scorri)
+	_col = VBoxContainer.new()
+	_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scorri.add_child(_col)
+	var blocchi: HBoxContainer = HBoxContainer.new()
+	blocchi.add_theme_constant_override("separation", 10)
+	_col.add_child(blocchi)
+	match scheda:
+		"game":
+			_partita(blocchi)
+		"ctl":
+			var c: VBoxContainer = _blocco(blocchi, "Comandi", 1.0)
+			_nota(c, "Le scelte sui comandi (sensibilità, dimensione e posizione dei pulsanti, tastiera e controller) nell’app non ci sono ancora.")
+		"scr":
+			_colonna(_blocco(blocchi, "Schermo", 1.25))
+			var audio: VBoxContainer = _blocco(blocchi, "Audio", 1.0)
+			_interruttore(audio, "musica", "Musica", "Musica di sottofondo", "Spento")
+			_interruttore(audio, "effetti", "Effetti sonori", "Suoni di gioco e pubblico", "Spento")
+		"adv":
+			var d: VBoxContainer = _blocco(blocchi, "Diagnostica", 1.25)
+			var vai: Button = TemaPixel.pulsante("Diagnostica", "sec")
+			vai.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			vai.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/diagnostica.tscn"))
+			d.add_child(vai)
+			_interruttore(_blocco(blocchi, "Privacy", 1.0), "statistiche", "Statistiche anonime", "Il gioco invia quante partite si giocano e con quali impostazioni, senza dati personali", "Spente: non viene inviato niente")
+
+
+## Un riquadro con il titolino oro (PWA: .scard, .sgh).
+func _blocco(dove: Container, titolo: String, quota: float) -> VBoxContainer:
+	var p: PanelContainer = PanelContainer.new()
+	p.add_theme_stylebox_override("panel", TemaPixel.riquadro(TemaPixel.PANEL, Color("#192a41"), 2, Vector2(12, 10)))
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	p.size_flags_stretch_ratio = quota
+	dove.add_child(p)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	p.add_child(col)
+	var t: Label = TemaPixel.etichetta(titolo, 10, TemaPixel.ACCENT, true)
+	t.uppercase = true
+	col.add_child(t)
+	var filo: ColorRect = ColorRect.new()
+	filo.color = Color("#4a6383")
+	filo.custom_minimum_size = Vector2(0, 2)
+	col.add_child(filo)
+	return col
+
+
+func _nota(dove: Container, testo: String) -> void:
+	var n: Label = TemaPixel.etichetta(testo, 16, TemaPixel.MUTE)
+	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dove.add_child(n)
+
+
+func _partita(dove: Container) -> void:
+	var controllo: VBoxContainer = _blocco(dove, "Controllo", 1.25)
+	_lingua(controllo)
+	controllo.add_child(TemaPixel.etichetta("Difesa", 18, TemaPixel.INTESTAZIONE))
+	var quale: int = int(_imp.ottieni("difesa"))
+	_nota(controllo, "%s: %s" % [Traduttore.tr_testo(DIFESA[quale]), Traduttore.tr_testo(DIFESA_TXT[quale])])
+	_scelte(controllo, "difesa", DIFESA)
+	var esperienza: VBoxContainer = _blocco(dove, "Esperienza di gioco", 1.0)
+	_interruttore(esperienza, "meteo", "Meteo", "Vento, pioggia e neve a ogni partita", "Sempre sereno e calmo")
+	_interruttore(esperienza, "stacchi", "Salti, tuffi e replay", "Primo piano con tocco a tempo sui salti e sui tuffi, replay delle mete spettacolari", "Spento: salti e tuffi si risolvono da soli")
+	_interruttore(esperienza, "suggerimenti", "Suggerimenti", "Fumetti alla prima visita e Primi passi nella prima partita", "Spenti: riaccendendoli si rivedono tutti")
+
+
+## Pulsanti affiancati per un'impostazione a numeri (0, 1, 2).
+func _scelte(dove: Container, chiave: String, voci: Array) -> void:
 	var r: HBoxContainer = HBoxContainer.new()
-	r.add_theme_constant_override("separation", 6)
-	var e: Label = TemaPixel.etichetta("Difesa", 22, TemaPixel.INK)
-	e.custom_minimum_size = Vector2(230 if Traduttore.lingua == "it" else 180, 0)
-	r.add_child(e)
-	var bs: Array = []
-	for i in DIFESA.size():
-		var b: Button = TemaPixel.pulsante(DIFESA[i], "sec")
+	r.add_theme_constant_override("separation", 4)
+	for i in voci.size():
+		var b: Button = TemaPixel.pulsante(voci[i], "acceso" if int(_imp.ottieni(chiave)) == i else "sec")
+		b.name = "%s_%d" % [chiave, i]
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 17)
 		b.pressed.connect(func() -> void:
-			_imp.imposta("difesa", i)
-			_colora_difesa(bs))
+			_imp.imposta(chiave, i)
+			_mostra())
 		r.add_child(b)
-		bs.append(b)
-	col.add_child(r)
-	_colora_difesa(bs)
-	_lingua(col)
-	col.add_child(TemaPixel.etichetta("Privacy", 22, TemaPixel.MUTE))
-	_interruttore(col, "statistiche", "Statistiche anonime", "Invia in forma anonima quante partite si giocano e con quali impostazioni: nessun nome, account o dato personale.")
-	var nota: Label = TemaPixel.etichetta("Le altre impostazioni (comandi, dimensione dei pulsanti) arrivano con la tappa M6.", 16, TemaPixel.MUTE)
-	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(nota)
+	dove.add_child(r)
 
 
 ## PWA: sRl. Da che lato sta la colonna della carriera.
 func _colonna(dove: VBoxContainer) -> void:
-	dove.add_child(TemaPixel.etichetta("Colonna della carriera", 22, TemaPixel.INK))
-	var spiega: Label = TemaPixel.etichetta("Scegli il lato del menu. In automatico si adatta al ritaglio dello schermo.", 15, TemaPixel.MUTE)
-	spiega.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dove.add_child(spiega)
-	var r: HBoxContainer = HBoxContainer.new()
-	r.add_theme_constant_override("separation", 6)
-	var bs: Array = []
-	var colora: Callable = func() -> void:
-		for x in bs:
-			TemaPixel.stile_pulsante(x[0], "acceso" if x[1] == int(_imp.ottieni("colonna")) else "sec")
-	for scelta in [[0, "Automatica"], [1, "A destra"], [2, "A sinistra"]]:
-		var b: Button = TemaPixel.pulsante(scelta[1], "sec")
-		b.name = "colonna_%d" % scelta[0]
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var valore: int = scelta[0]
-		b.pressed.connect(func() -> void:
-			_imp.imposta("colonna", valore)
-			colora.call())
-		r.add_child(b)
-		bs.append([b, valore])
-	colora.call()
-	dove.add_child(r)
+	dove.add_child(TemaPixel.etichetta("Colonna della carriera", 18, TemaPixel.INTESTAZIONE))
+	_nota(dove, "Scegli il lato del menu. In automatico si adatta al ritaglio dello schermo.")
+	_scelte(dove, "colonna", ["Automatica", "A destra", "A sinistra"])
 
 
-## PWA: lgSeg(). I nomi delle lingue sono sempre nella loro lingua, mai tradotti.
+## PWA: lgSeg(). Ogni tasto ha la bandiera della lingua dietro e il nome su una targhetta; i nomi sono sempre nella loro lingua.
 func _lingua(dove: VBoxContainer) -> void:
+	dove.add_child(TemaPixel.etichetta("Lingua", 18, TemaPixel.INTESTAZIONE))
 	var r: HBoxContainer = HBoxContainer.new()
-	r.add_theme_constant_override("separation", 6)
-	var e: Label = TemaPixel.etichetta("Lingua", 22, TemaPixel.INK)
-	e.custom_minimum_size = Vector2(150, 0)   # quattro lingue: l'etichetta lascia piu' posto che nelle altre righe
-	r.add_child(e)
-	var bs: Array = []
-	var colora: Callable = func() -> void:
-		for i in bs.size():
-			TemaPixel.stile_pulsante(bs[i], "acceso" if Traduttore.LINGUE[i][0] == str(_imp.ottieni("lingua")) else "sec")
+	r.add_theme_constant_override("separation", 8)
+	dove.add_child(r)
+	var bandiere: Dictionary = {"it": "IT", "en": "UK", "fr": "FR", "de": "DE"}
 	for l in Traduttore.LINGUE:
-		var b: Button = TemaPixel.pulsante(l[1], "sec")
-		b.name = "lingua_%s" % l[0]
-		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var codice: String = l[0]
+		var qui: bool = codice == str(_imp.ottieni("lingua"))
+		var b: Button = Button.new()
+		b.name = "lingua_%s" % codice
+		b.text = l[1]
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		b.focus_mode = Control.FOCUS_NONE
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 42)
+		b.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_TESTO))
+		b.add_theme_font_size_override("font_size", 17)
+		for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+			b.add_theme_color_override(k, TemaPixel.ACCENT if qui else Color.WHITE)
+		b.add_theme_color_override("font_outline_color", Color("#141e2e"))
+		b.add_theme_constant_override("outline_size", 10)
+		for stato in ["normal", "hover", "pressed"]:
+			b.add_theme_stylebox_override(stato, TemaPixel.riquadro(Color(0, 0, 0, 0), TemaPixel.ACCENT if qui else TemaPixel.BORDO, 3 if qui else 2))
+		var fondo: Control = Control.new()   # la bandiera sta dietro la scritta
+		fondo.show_behind_parent = true
+		fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var paese: String = bandiere.get(codice, "IT")
+		fondo.draw.connect(func() -> void: Bandiere.disegna(fondo, Rect2(Vector2(2, 2), fondo.size - Vector2(4, 4)), paese))
+		b.add_child(fondo)
 		b.pressed.connect(func() -> void:
 			_imp.imposta("lingua", codice)
 			_imp.imposta("lingua_chiedi", false)
 			ServizioLingua.applica(codice)
-			colora.call())
+			_mostra())
 		r.add_child(b)
-		bs.append(b)
-	colora.call()
-	dove.add_child(r)
 
 
-func _colora_difesa(bs: Array) -> void:
-	for i in bs.size():
-		TemaPixel.stile_pulsante(bs[i], "acceso" if i == int(_imp.ottieni("difesa")) else "sec")
-
-
-## Un interruttore: una riga col titolo, la spiegazione e un pulsante «Acceso/Spento» (PWA: .swr con role=switch).
-func _interruttore(dove: VBoxContainer, chiave: String, titolo: String, spiegazione: String) -> void:
-	var r: HBoxContainer = HBoxContainer.new()
-	var v: VBoxContainer = VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_child(TemaPixel.etichetta(titolo, 22, TemaPixel.INK))
-	var spiega: Label = TemaPixel.etichetta(spiegazione, 15, TemaPixel.MUTE)
-	spiega.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(spiega)
-	r.add_child(v)
-	var b: Button = TemaPixel.pulsante("", "sec")
-	b.custom_minimum_size = Vector2(120, 0)
-	var aggiorna: Callable = func() -> void:
-		var on: bool = bool(_imp.ottieni(chiave))
-		b.text = "Acceso" if on else "Spento"
-		TemaPixel.stile_pulsante(b, "acceso" if on else "sec")
-	b.pressed.connect(func() -> void:
+## PWA: sw(id, v, txt).
+func _interruttore(dove: VBoxContainer, chiave: String, titolo: String, testo_acceso: String, testo_spento: String) -> void:
+	var s: Interruttore = Interruttore.new(titolo, testo_acceso, testo_spento)
+	s.name = "interruttore_" + chiave
+	s.imposta(bool(_imp.ottieni(chiave)))
+	s.pressed.connect(func() -> void:
 		if chiave == "statistiche":
 			StatisticheAnonime.istanza.imposta(not bool(_imp.ottieni(chiave)))   # spegnendo si cancella anche quello che non e' ancora partito
 		else:
@@ -162,7 +198,5 @@ func _interruttore(dove: VBoxContainer, chiave: String, titolo: String, spiegazi
 				if CarrieraApp.attiva() and CarrieraApp.sv.d.get("tips") is Dictionary:   # PWA: SV.tips={}: i fumetti si rivedono
 					CarrieraApp.sv.d["tips"] = {}
 					CarrieraApp.salva()
-		aggiorna.call())
-	aggiorna.call()
-	r.add_child(b)
-	dove.add_child(r)
+		s.imposta(bool(_imp.ottieni(chiave))))
+	dove.add_child(s)

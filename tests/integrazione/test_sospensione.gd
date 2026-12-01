@@ -72,7 +72,7 @@ func test_sospendi_e_riprendi() -> void:
 	var testi: Array[String] = []
 	for e in casa.find_children("*", "Label", true, false):
 		testi.append((e as Label).text)
-	ok("la schermata principale dice «Sospesa sul 3–2» e offre «Riprendi la partita»", testi.any(func(t: String) -> bool: return t == "Sospesa sul 3–2 contro %s" % avversaria) and casa.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == "Riprendi la partita"), "; ".join(testi.slice(0, 6)))
+	ok("la schermata principale dice «Sospesa sul 3–2» e offre «Riprendi la partita»", testi.any(func(t: String) -> bool: return t == "Sospesa sul 3–2 contro %s" % avversaria) and testi.has("Riprendi la partita") and casa.find_child("simula", true, false) == null, "; ".join(testi.slice(0, 6)))
 	casa.queue_free()
 	await albero.process_frame
 	# la ripresa

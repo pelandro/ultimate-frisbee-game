@@ -17,6 +17,7 @@ var _fascia_centro: HBoxContainer = null
 ## In un campionato femminile le scritte della carriera sono al femminile (PWA: femNow). Si torna indietro con la colonna: niente «‹ Indietro».
 func costruisci(titolo: String, _indietro_a: String = "", musica: String = "home") -> void:
 	ContestoTesti.dichiara(self, CarrieraApp.attiva() and Mondo.donne_ora(CarrieraApp.sv))
+	senza_fascia = true   # nella carriera il titolo sta sullo sfondo, senza la striscia scura
 	super.costruisci(titolo, "", musica)
 	_titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 

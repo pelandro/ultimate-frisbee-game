@@ -6,22 +6,39 @@ extends Control
 var corpo: VBoxContainer
 var _titolo: Label
 var _testata: HBoxContainer
+## Se valida, «‹ Indietro» la chiama al posto di cambiare scena (schermate a piu' passi: si torna al passo prima).
+var al_indietro: Callable
+## Da mettere prima di `costruisci`: il titolo senza la fascia dietro (le Impostazioni, come nella web).
+var senza_fascia: bool = false
 
 
 func costruisci(titolo: String, indietro_a: String = "res://app/main.tscn", musica: String = "home") -> void:
 	add_child(SfondoSchermata.new())
 	var esterno: VBoxContainer = _telaio()
 	_testata = HBoxContainer.new()
+	_testata.add_theme_constant_override("separation", 12)
 	if indietro_a != "":
 		var indietro: Button = TemaPixel.pulsante("‹ Indietro", "sec")
-		indietro.pressed.connect(func() -> void: get_tree().change_scene_to_file(indietro_a))
+		indietro.pressed.connect(func() -> void:
+			if al_indietro.is_valid():
+				al_indietro.call()
+			else:
+				get_tree().change_scene_to_file(indietro_a))
 		_testata.add_child(indietro)
 	_titolo = TemaPixel.titolo(titolo)
 	_titolo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_titolo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_titolo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # un titolo lungo (altre lingue) va a capo invece di allargare la testata
 	_testata.add_child(_titolo)
-	esterno.add_child(_testata)
+	if senza_fascia:
+		esterno.add_child(_testata)
+	else:   # la fascia dietro titolo e «Indietro» (.shead)
+		var fascia: PanelContainer = PanelContainer.new()
+		var sfondo: StyleBoxFlat = StyleBoxFlat.new()
+		sfondo.bg_color = Color("#3d5779")
+		fascia.add_theme_stylebox_override("panel", sfondo)
+		fascia.add_child(_testata)
+		esterno.add_child(fascia)
 	corpo = VBoxContainer.new()
 	corpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	corpo.add_theme_constant_override("separation", 6)
@@ -41,6 +58,11 @@ func _telaio() -> VBoxContainer:
 	esterno.add_theme_constant_override("separation", 6)
 	m.add_child(esterno)
 	return esterno
+
+
+## Qualcosa in fondo alla testata, a destra (PWA: i passi, le scelte accanto al titolo).
+func in_testata(nodo: Control) -> void:
+	_testata.add_child(nodo)
 
 
 func imposta_titolo(t: String) -> void:

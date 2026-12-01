@@ -16,10 +16,17 @@ func _scena(percorso: String) -> Control:
 	return radice
 
 
+## Il testo di un pulsante; per una scheda a piu' righe, le sue scritte in fila.
+func _scritta(b: Button) -> String:
+	return b.text if b.text != "" else " · ".join(_testi(b))
+
+
 ## Preme il primo pulsante il cui testo comincia cosi'.
 func _premi(radice: Node, inizio: String) -> void:
-	for e in radice.find_children("*", "Button", true, false):
-		if (e as Button).text.begins_with(inizio):
+	# prima i pulsanti con il testo proprio; poi le schede, che hanno le scritte dentro (i pulsanti della colonna hanno anche loro un'etichetta dentro)
+	var tutti: Array = radice.find_children("*", "Button", true, false)
+	for e in tutti.filter(func(x: Button) -> bool: return x.text != "") + tutti.filter(func(x: Button) -> bool: return x.text == ""):
+		if _scritta(e as Button).begins_with(inizio):
 			(e as Button).pressed.emit()
 			return
 
@@ -34,7 +41,7 @@ func _testi(radice: Node) -> Array[String]:
 func _pulsanti(radice: Node) -> Array[String]:
 	var out: Array[String] = []
 	for e in radice.find_children("*", "Button", true, false):
-		out.append((e as Button).text)
+		out.append(_scritta(e as Button))
 	return out
 
 
@@ -59,16 +66,17 @@ func test_giro_della_carriera() -> void:
 	ok("poi il campionato: Italia, USA, Belgio, Francia, Germania e Regno Unito", ["Campionato italiano", "USA Men’s Club", "Belgio · BUOC", "Francia · Championnat", "Germania · DFV", "Regno Unito · UKU"].all(func(n: String) -> bool: return _pulsanti(squadra).any(func(t: String) -> bool: return t.begins_with(n))), "; ".join(_pulsanti(squadra)))
 	_premi(squadra, "Campionato italiano")
 	await albero.process_frame
-	ok("la Serie A ha i suoi club con la forza", _pulsanti(squadra).any(func(t: String) -> bool: return t.begins_with("BFD La Fotta Offence · forza ")))
-	ok("per l'Italia c'e' anche la partenza da subentrato", _pulsanti(squadra).has("Subentrato") and _pulsanti(squadra).has("Squadra del cuore"))
+	ok("la Serie A ha i suoi club con la forza", _pulsanti(squadra).any(func(t: String) -> bool: return t.begins_with("BFD La Fotta Offence · ") and t.get_slice(" · ", 1).is_valid_int()), "; ".join(_pulsanti(squadra)))
+	ok("per l'Italia c'e' anche la partenza da subentrato", _pulsanti(squadra).has("Subentrato") and _pulsanti(squadra).has("Scegli la squadra"))
 	_premi(squadra, "Subentrato")
 	await albero.process_frame
 	ok("il subentro propone una squadra debole con «Accetta» e «Un’altra squadra»", _pulsanti(squadra).has("Accetta") and _pulsanti(squadra).has("Un’altra squadra"), "; ".join(_pulsanti(squadra)))
-	_premi(squadra, "Squadra del cuore")
+	_premi(squadra, "Scegli la squadra")
 	await albero.process_frame
 	_premi(squadra, "BFD La Fotta Offence")
 	await albero.process_frame
-	_premi(squadra, "Inizia")
+	ok("toccando un club si vede la rosa prima di sceglierlo", _testi(squadra).has("Overall") and _testi(squadra).any(func(t: String) -> bool: return t.contains("età media")), "; ".join(_testi(squadra).slice(0, 8)))
+	_premi(squadra, "Allena questa squadra")
 	await albero.process_frame
 	await albero.process_frame
 	ok("scelta la squadra si passa all'allenatore con la bozza della carriera", not SchermataCarrieraAllenatore.bozza.is_empty() and SchermataCarrieraAllenatore.bozza["team"] == "BFD La Fotta Offence" and not SchermataCarrieraAllenatore.bozza["relief"], str(SchermataCarrieraAllenatore.bozza))
@@ -93,11 +101,13 @@ func test_giro_della_carriera() -> void:
 	var casa: Control = _scena("res://app/schermate/carriera_home.tscn")
 	await albero.process_frame
 	var t: Array[String] = _testi(casa)
-	ok("la schermata principale mostra la squadra e la prossima partita", t.any(func(x: String) -> bool: return x.begins_with("Giornata 1 di")) and t.any(func(x: String) -> bool: return x.begins_with("contro ")), "; ".join(t.slice(0, 6)))
-	ok("c'e' il pulsante Gioca", _pulsanti(casa).has("Gioca"))
+	var prossima: Dictionary = GiroStagione.next_match(CarrieraApp.sv)
+	ok("la schermata principale mostra l'avversaria e il pulsante per giocare con casa e difficolta'", t.has(str(prossima["name"])) and t.has("Inizia partita") and t.any(func(x: String) -> bool: return x.begins_with("Contro %s · " % prossima["name"])), "; ".join(t))
+	ok("ci sono la classifica con la tua riga e le tre barre", casa.find_child("classifica", true, false) != null and t.has("Classifica provvisoria") and t.has("Tifosi") and t.has("Morale") and t.has("Affiatamento"), "; ".join(t))
+	ok("ci sono «Simula», «Questa settimana» e «Consiglio»", ["gioca", "simula", "settimana", "consiglio"].all(func(n: String) -> bool: return casa.find_child(n, true, false) != null))
 	var linea: Node = casa.find_child("linea", true, false)
 	ok("la linea delle giornate ha l'ultima partita, quella di adesso e la prossima", linea != null and linea.get_child_count() == 3 and _testi(linea)[2].begins_with("G1 di "), str(_testi(linea) if linea != null else []))
-	_premi(casa, "Questa settimana")
+	(casa.find_child("settimana", true, false) as Button).pressed.emit()
 	await albero.process_frame
 	var righe: Array = Cruscotto.da_fare(CarrieraApp.sv).map(func(x: Array) -> String: return x[1])
 	ok("«Questa settimana» elenca cio' che serve e le notizie", not righe.is_empty() and righe.all(func(x: String) -> bool: return _pulsanti(casa).has(x)) and _pulsanti(casa).has("Notizie e archivio degli avvisi"), "; ".join(_pulsanti(casa)))
@@ -156,8 +166,17 @@ func test_rosa_e_decisioni() -> void:
 	SchermataCarrieraRosa.vista = "tabella"
 	var rosa: Control = _scena("res://app/schermate/carriera_rosa.tscn")
 	await albero.process_frame
-	var righe: int = _pulsanti(rosa).filter(func(t: String) -> bool: return t == "A").size()
+	var righe: int = _pulsanti(rosa).filter(func(t: String) -> bool: return t == "ATT").size()
 	uguale("una riga per giocatore, col pulsante della linea d'attacco", sv.squad.size(), righe)
+	var cambi: Button = rosa.find_child("cambi_intelligenti", true, false) as Button
+	var prima: bool = Js.vero(sv.d.get("autoSub"))
+	cambi.pressed.emit()
+	await albero.process_frame
+	ok("«Cambi intelligenti» si accende e si spegne e la testata riassume le due linee", Js.vero(sv.d.get("autoSub")) != prima and rosa.find_child("riassunto_lineO", true, false) != null and rosa.find_child("riassunto_lineD", true, false) != null)
+	_premi(rosa, "Linee consigliate")
+	await albero.process_frame
+	ok("le linee consigliate chiedono conferma dicendo chi entra e chi esce", _pulsanti(rosa).has("Applica linee") and _testi(rosa).any(func(t: String) -> bool: return t.begins_with("Entrano: ")), "; ".join(_testi(rosa).slice(-6)))
+	_premi(rosa, "Annulla")
 	SchermataCarrieraRosa.vista = "carte"
 	rosa.queue_free()
 	await albero.process_frame
@@ -165,6 +184,19 @@ func test_rosa_e_decisioni() -> void:
 	var allen: Control = _scena("res://app/schermate/carriera_allenamento.tscn")
 	await albero.process_frame
 	ok("l'allenamento propone gli indirizzi", _pulsanti(allen).any(func(t: String) -> bool: return t.begins_with("Recupero")) and _pulsanti(allen).any(func(t: String) -> bool: return t.begins_with("Lancio") or t.begins_with("Tecnic")), "; ".join(_pulsanti(allen).slice(0, 8)))
+	(allen.find_child("indirizzo_tec", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("scegliere un indirizzo mostra l'anteprima e chiede di avviare", allen.find_child("conferma_seduta", true, false) != null and _testi(allen).any(func(x: String) -> bool: return x.contains("punti attesi")) and _pulsanti(allen).has("Avvia") and _pulsanti(allen).has("Annulla") and not Js.vero(sv.d.get("tTeam")), "; ".join(_testi(allen).slice(0, 12)))
+	_premi(allen, "Annulla")
+	await albero.process_frame
+	ok("«Annulla» toglie la conferma", allen.find_child("conferma_seduta", true, false) == null)
+	(allen.find_child("giocatore0", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("toccare un giocatore apre i lavori individuali", _testi(allen).any(func(x: String) -> bool: return x.begins_with("Lavoro individuale")) and _testi(allen).any(func(x: String) -> bool: return x.begins_with("1 selezionato")), "; ".join(_testi(allen).slice(0, 12)))
+	var acceso_prima: bool = AllenamentiCarriera.prog_of(sv)["on"]
+	(allen.find_child("linguetta_squadra", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("la linguetta «Squadra» torna alla seduta di tutta la squadra, con il programma automatico", _testi(allen).has("Tutta la squadra") and allen.find_child("programma", true, false) != null and acceso_prima == AllenamentiCarriera.prog_of(sv)["on"])
 	allen.set("_scelta", "rec")
 	allen.call("_mostra")
 	await albero.process_frame

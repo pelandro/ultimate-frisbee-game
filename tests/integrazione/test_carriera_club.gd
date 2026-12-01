@@ -114,8 +114,15 @@ func test_fine_stagione() -> void:
 	albero.root.add_child(casa)
 	await albero.process_frame
 	var testi: Array[String] = _testi(casa)
-	ok("la scheda di fine stagione dice com'e' andata", testi.any(func(t: String) -> bool: return t.begins_with("Stagione 1 conclusa")) and testi.any(func(t: String) -> bool: return t == "Classifica") and testi.any(func(t: String) -> bool: return t == "Saldo attuale"), "; ".join(testi.slice(0, 12)))
-	ok("c'e' il pulsante per la stagione nuova", casa.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == "Inizia la nuova stagione" or b.text == "Gioca l'EUCF"))
+	ok("a stagione chiusa la schermata Partita porta in Lega (o all'EUCF), senza «Simula»", (testi.has("Nuova stagione") or testi.has("Gioca l’EUCF")) and casa.find_child("simula", true, false) == null, "; ".join(testi))
+	casa.queue_free()
+	await albero.process_frame
+	casa = (load("res://app/schermate/carriera_campionato.tscn") as PackedScene).instantiate() as Control
+	albero.root.add_child(casa)
+	await albero.process_frame
+	testi = _testi(casa)
+	ok("la scheda di fine stagione in Lega dice com'e' andata", testi.any(func(t: String) -> bool: return t.begins_with("Stagione 1 conclusa")) and testi.any(func(t: String) -> bool: return t == "Classifica") and testi.any(func(t: String) -> bool: return t == "Saldo attuale"), "; ".join(testi.slice(0, 12)))
+	ok("c'e' il pulsante per la stagione nuova", casa.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text in ["Inizia la nuova stagione", "Gioca l’EUCF", "Vai all’EUCF"]))
 	if _premi(casa, "Premi e squadra ideale"):
 		await albero.process_frame
 		ok("i premi si aprono in una finestra con la squadra ideale", _testi(casa).any(func(t: String) -> bool: return t.begins_with("Squadra ideale")), "; ".join(_testi(casa).slice(-6)))

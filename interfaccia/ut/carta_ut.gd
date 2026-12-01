@@ -17,24 +17,25 @@ static func giocatore(p: Dictionary) -> CartaUt:
 	c.rarita = rar[1]
 	var col: VBoxContainer = VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 0)
-	col.add_child(TemaPixel.etichetta(str(p["ovr"]), 34, COLORI_RARITA[c.rarita], true))
-	var nome: Label = TemaPixel.etichetta(str(p["n"]), 15, TemaPixel.INK)
+	col.add_theme_constant_override("separation", -3)
+	col.add_child(TemaPixel.etichetta(str(p["ovr"]), 20, COLORI_RARITA[c.rarita], true))
+	(col.get_child(0) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var nome: Label = TemaPixel.etichetta(str(p["n"]), 13, TemaPixel.INK)
 	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nome.clip_text = true
 	col.add_child(nome)
 	var ruolo: String = Overall.POS_NAME[Overall.pos_of(p)]
-	var r: Label = TemaPixel.etichetta("%s · %s" % [ruolo, rar[0]], 13, TemaPixel.MUTE)
+	var r: Label = TemaPixel.etichetta("%s · %s" % [ruolo, rar[0]], 11, TemaPixel.MUTE)
 	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(r)
 	if Js.vero(p.get("cl")):
-		var cl: Label = TemaPixel.etichetta(str(p["cl"]), 12, TemaPixel.MUTE)
+		var cl: Label = TemaPixel.etichetta(str(p["cl"]), 11, TemaPixel.MUTE)
 		cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cl.clip_text = true
 		col.add_child(cl)
 	var tr: String = str(p.get("trait", "")) if p.get("trait") != null else ""
 	if tr != "" and Tratti.TRAITS.has(tr):
-		var t: Label = TemaPixel.etichetta(str(Tratti.TRAITS[tr][0]), 13, Color("#e0b3ff"))
+		var t: Label = TemaPixel.etichetta(str(Tratti.TRAITS[tr][0]), 11, Color("#e0b3ff"))
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(t)
 	c._imposta(col)
@@ -91,8 +92,8 @@ static func eroe(o: Dictionary) -> CartaUt:
 
 
 func _imposta(contenuto: Control) -> void:
-	custom_minimum_size = Vector2(120, 112)
-	add_theme_stylebox_override("panel", TemaPixel.riquadro(TemaPixel.PANEL, COLORI_RARITA[rarita], 3, Vector2(6, 6)))
+	custom_minimum_size = Vector2(100, 84)
+	add_theme_stylebox_override("panel", TemaPixel.riquadro(TemaPixel.PANEL, COLORI_RARITA[rarita], 3, Vector2(4, 5)))
 	_fronte = contenuto
 	add_child(_fronte)
 
@@ -101,7 +102,7 @@ func _imposta(contenuto: Control) -> void:
 func faccia_giu(qualita: int) -> void:
 	_fronte.visible = false
 	_dorso = DiscoUt.new(qualita, "")
-	_dorso.custom_minimum_size = Vector2(100, 80)
+	_dorso.custom_minimum_size = Vector2(80, 64)
 	add_child(_dorso)
 
 

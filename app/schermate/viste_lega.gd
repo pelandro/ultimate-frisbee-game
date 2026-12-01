@@ -257,13 +257,34 @@ static func playoff_italia(sv: StatoCarriera) -> Control:
 
 # ---- leghe europee ----
 
+## PWA: lnMoveTxt(tr, lk). Chi sale, chi scende e chi va all'EUCF da un livello (per la scelta della squadra).
+static func movimenti_txt(lk: String, tr: Dictionary) -> String:
+	var d: Dictionary = FormatiLeghe.def(lk)
+	var livelli: Array = d["tiers"]
+	var i: int = _indice_livello(livelli, tr)
+	if i < 0:
+		return ""
+	var fin: Array = tr["fin"]
+	var f: Variant = fin[0] if not fin.is_empty() else null
+	var mv: Array = d["mv"]
+	var out: Array = []
+	if i > 0 and not (f is Dictionary and int(f.get("f", 0)) > 1):
+		out.append("Salgono le 2 finaliste." if f is Dictionary and f["m"] == "c4" else "Promosse le prime %d." % int(mv[i - 1]))
+	if i < livelli.size() - 1:
+		out.append("Retrocedono le ultime %d." % int(mv[i]))
+	if i == 0 and Js.vero(d.get("eu")):
+		out.append("Prime %d all’EUCF." % int(d["eu"]))
+	return " ".join(out.map(func(f_: String) -> String: return Traduttore.tr_testo(f_)))
+
+
 ## PWA: lnFormatTxt(tr). Il formato del livello a parole.
 static func formato_txt(lk: String, tr: Dictionary) -> String:
 	var partite: Dictionary = PartiteMinime.tier_games(lk, tr)
 	var giri: int = int(Js.arrotonda(float(partite["g"]) / float(partite["one"]))) if Js.vero(partite.get("one")) else 1
 	var pools: int = int(tr.get("pools", 1))
-	var testo: String = ("%d gironi%s" % [pools, " geografici (ovest ed est)" if Js.vero(tr.get("geo")) else ""]) if pools > 1 else "girone unico"
-	testo += ", " + ("andata e ritorno" if giri > 1 else "sola andata") + " (%d partite)" % int(partite["g"])
+	# a pezzi, come la PWA (lgTr): la frase intera cambia con la lega e il dizionario non la conosce
+	var testo: String = Traduttore.tr_testo(("%d gironi%s" % [pools, " geografici (ovest ed est)" if Js.vero(tr.get("geo")) else ""]) if pools > 1 else "girone unico")
+	testo += ", " + Traduttore.tr_testo("andata e ritorno" if giri > 1 else "sola andata") + " " + Traduttore.tr_testo("(%d partite)" % int(partite["g"]))
 	var fin: Array = tr["fin"]
 	var f: Variant = fin[0] if not fin.is_empty() else null
 	var m: Dictionary = {"c4": "playoff promozione fra le prime 2 di ogni girone" if pools > 1 else "playoff fra le prime 4", "b6": "playoff fra le prime 6", "c8": "playoff fra le prime 8",
@@ -272,10 +293,12 @@ static func formato_txt(lk: String, tr: Dictionary) -> String:
 	var voci: Array = []
 	for x in fin:
 		var v: String = (str(x["tag"]) + (" (andata e ritorno)" if int(x.get("legs", 0)) == 2 else "")) if x["m"] == "rr" and Js.vero(x.get("tag")) else str(m.get(x["m"], ""))
+		v = Traduttore.tr_testo(v)
 		if not voci.has(v):
 			voci.append(v)
 	var comps: int = int(tr.get("comps", 1))
-	return ("%d competizioni, " % comps if comps > 1 else "") + testo + (("; " + " e ".join(voci)) if not fin.is_empty() else "")
+	var e: String = str({"en": "and", "fr": "et", "de": "und"}.get(Traduttore.lingua, "e"))
+	return (Traduttore.tr_testo("%d competizioni" % comps) + ", " if comps > 1 else "") + testo + (("; " + (" %s " % e).join(voci)) if not fin.is_empty() else "")
 
 
 ## PWA: lnZone(r,tr,n). Il colore del posto `r` (da 1): "up" playoff o promozione, "pi" spareggio, "dn" retrocessione.

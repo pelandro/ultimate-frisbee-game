@@ -35,7 +35,7 @@ class Prato:
 	extends Control
 	## L'ombra a pixel del giocatore e, a presa fatta, la luce dietro il disco: stanno nel campo, sotto il velo.
 
-	var pxs: int = 1
+	var pxs: float = 1.0
 	var ombra: Variant = null     # [x, y, raggio x, raggio y]
 	var luce: Variant = null      # [x, y, raggio]
 	var _alone: GradientTexture2D
@@ -95,9 +95,20 @@ static func posa_volo(tuffo: bool) -> Dictionary:
 	return d
 
 
+## Quante unita' dell'interfaccia e' grande un pixel del gioco (PWA: tdK = PXS / DPR). L'ingrandimento intero si decide sui pixel veri dello schermo, non sulle unita' logiche:
+## altrimenti sui telefoni il giocatore e il disco vengono piu' grandi e il disco gli copre la testa.
+func pixel_di_gioco() -> float:
+	if size.y < 1.0:
+		return 1.0
+	var scala: float = get_viewport().get_final_transform().get_scale().y if is_inside_tree() else 1.0
+	if scala <= 0.0:
+		scala = 1.0
+	return float(SchermoPixel.calcola(int(size.x * scala), int(size.y * scala))["pxs"]) / scala
+
+
 ## PWA: drawTitleDive(dt). Un passo della scena: calcola dove stanno giocatore e disco.
 func avanza(dt: float) -> void:
-	var pxs: int = SchermoPixel.calcola(int(size.x), int(size.y))["pxs"] if size.y >= 1.0 else 1
+	var pxs: float = pixel_di_gioco()
 	_prato.pxs = pxs
 	var y0: float = (_insegna.global_position.y + _insegna.fondo_targa()) / pxs
 	var y1: float = _sotto.global_position.y / pxs
@@ -207,7 +218,7 @@ static func _sagoma(img: Image) -> Image:
 func _draw() -> void:
 	if _figura.is_empty():
 		return
-	var pxs: int = _figura["pxs"]
+	var pxs: float = _figura["pxs"]
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(pxs, pxs))
 	var linee: Variant = _figura["linee"]
 	if linee != null:   # linee di velocita' dietro al giocatore (tdLines)

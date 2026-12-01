@@ -69,8 +69,8 @@ static func _salva() -> void:
 static func bbcode(html: String) -> String:
 	var t: String = html.replace("[", "[lb]")
 	t = t.replace("<span class=\"cr\"><i class=\"coin\" role=\"img\" aria-label=\"Moneta\"></i></span>", TraduzioneGioco.MONETA)
-	t = t.replace("<b>", "[color=#%s]" % TemaPixel.ACCENT.to_html(false)).replace("</b>", "[/color]")
-	t = t.replace("<i>", "[color=#9fd0ff]").replace("</i>", "[/color]")
+	t = t.replace("<b>", "[b]").replace("</b>", "[/b]")
+	t = t.replace("<i>", "[i]").replace("</i>", "[/i]")
 	return t
 
 
@@ -84,7 +84,17 @@ static func testo_ricco(html: String, dimensione: int = 18, colore: Color = Tema
 	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.mouse_filter = Control.MOUSE_FILTER_PASS
 	r.add_theme_font_override("normal_font", TemaPixel.font(TemaPixel.FONT_TESTO))
-	r.add_theme_font_size_override("normal_font_size", dimensione)
+	# grassetto e corsivo si ricavano dal carattere del testo, come fa il browser nella PWA
+	var grassetto: FontVariation = FontVariation.new()
+	grassetto.base_font = TemaPixel.font(TemaPixel.FONT_TESTO)
+	grassetto.variation_embolden = 0.7
+	var corsivo: FontVariation = FontVariation.new()
+	corsivo.base_font = TemaPixel.font(TemaPixel.FONT_TESTO)
+	corsivo.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(0.2, 1.0), Vector2.ZERO)
+	r.add_theme_font_override("bold_font", grassetto)
+	r.add_theme_font_override("italics_font", corsivo)
+	for tipo in ["normal_font_size", "bold_font_size", "italics_font_size"]:
+		r.add_theme_font_size_override(tipo, dimensione)
 	r.add_theme_color_override("default_color", colore)
 	r.text = bbcode(html)
 	return r

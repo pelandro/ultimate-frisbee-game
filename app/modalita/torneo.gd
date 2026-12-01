@@ -1,7 +1,7 @@
 class_name Torneo
 extends RefCounted
 ## Il torneo personalizzato: eliminazione diretta a 4, 8 o 16 squadre vere scelte da te. PWA: 40-modalita/03-torneo.js. Le tue partite le giochi (o le simuli), le altre si simulano con
-## PartiteSimulate. Il tabellone si salva con il servizio Salvataggi in user://salvataggi/torneo.json. Per ora i club sono quelli italiani (Serie A, B e C): gli altri campionati arrivano con la tappa M9.
+## PartiteSimulate. Il tabellone si salva con il servizio Salvataggi in user://salvataggi/torneo.json. Le squadre sono quelle di tutti i campionati.
 ## Il caso del sorteggio e delle partite simulate e' quello dell'interfaccia (un Rng a parte), non quello della simulazione di gioco.
 
 const PERCORSO: String = "user://salvataggi/torneo.json"
@@ -11,7 +11,6 @@ const DIMENSIONI: Array = [4, 8, 16]
 ## Il torneo in corso: {team, size, d, len, rounds: [[club...]], res: [[[a, b]...]], st: play, won o out, champ}; vuoto = nessuno.
 static var attuale: Dictionary = {}
 static var percorso: String = PERCORSO
-static var _forze: Dictionary = {}
 ## Il messaggio dell'ultima partita registrata (lo mostra il tabellone).
 static var messaggio: String = ""
 
@@ -20,32 +19,50 @@ static func nome_turno(n: int) -> String:
 	return "Ottavi di finale" if n >= 16 else ("Quarti di finale" if n >= 8 else ("Semifinale" if n >= 4 else "Finale"))
 
 
-## Tutti i club (per ora quelli italiani) e la serie di ognuno.
+## Tutti i club di tutti i campionati (PWA: LEAGUES[].clubs()).
 static func club() -> Array:
-	var it: Dictionary = Dati.italia()
-	return it["serie"]["A"] + it["serie"]["B"] + it["serie"]["C"]
+	var out: Array = []
+	for lk in SchermataPartitaVeloce.LEGHE_ORDINE:
+		out.append_array(SchermataPartitaVeloce.club(lk))
+	return out
 
 
+## PWA: qGrp(n). La serie o il livello di un club.
 static func serie_di(nome: String) -> String:
-	return str(Dati.italia()["team"][nome]["series"])
+	return SchermataPartitaVeloce.gruppo_di(nome)
 
 
-## PWA: qPower(n). La forza di un club, come la vede la partita veloce.
+## PWA: qPower(n) senza arrotondamento (serve ai conti del torneo).
 static func forza(nome: String) -> float:
-	if not _forze.has(nome):
-		_forze[nome] = Potenza.roster_power(SchermataPartitaVeloce.rosa(nome, 7))
-	return _forze[nome]
+	return SchermataPartitaVeloce.forza_vera(nome)
 
 
-## PWA: tnPools(team, kind). Da dove arrivano le avversarie, in ordine: [[club, etichetta], ...]. kind: «lg» il campionato, «grp» la serie, «all» tutti.
+## PWA: catalogClubs({division, league, group, search}). I club che passano i filtri della creazione ("" = tutti).
+static func catalogo(divisione: String = "", lega: String = "", gruppo: String = "", cerca: String = "") -> Array:
+	var cercato: String = IdentitaClub.chiave(cerca)
+	var out: Array = []
+	for lk in SchermataPartitaVeloce.LEGHE_ORDINE:
+		if (lega != "" and lk != lega) or (divisione != "" and Mondo.lega_donne(lk) != (divisione == "w")):
+			continue
+		for n in SchermataPartitaVeloce.club(lk, gruppo):
+			if cercato == "" or IdentitaClub.chiave(n).contains(cercato):
+				out.append(n)
+	return out
+
+
+## PWA: tnPools(team, kind). Da dove arrivano le avversarie, in ordine: [[club, etichetta], ...]. kind: «lg» il campionato, «grp» la serie, «all» tutta la divisione.
+## Le squadre femminili giocano solo tra loro.
 static func gruppi(team: String, tipo: String) -> Array:
-	var tutti: Array = club().filter(func(n: String) -> bool: return n != team)
-	var serie: Array = tutti.filter(func(n: String) -> bool: return serie_di(n) == serie_di(team))
+	var lk: String = SchermataPartitaVeloce.lega_di(team)
+	var campionato: Array = SchermataPartitaVeloce.club(lk).filter(func(n: String) -> bool: return n != team)
+	var divisione: Array = catalogo("w" if Mondo.lega_donne(lk) else "m").filter(func(n: String) -> bool: return n != team)
 	if tipo == "all":
-		return [[tutti, "di tutti i campionati"]]
+		return [[divisione, "della divisione"]]
+	var altri: Array = [divisione.filter(func(n: String) -> bool: return not campionato.has(n)), "di altri campionati"]
 	if tipo == "lg":
-		return [[tutti, "del campionato"]]
-	return [[serie, "della serie"], [tutti.filter(func(n: String) -> bool: return not serie.has(n)), "di altre serie"]]
+		return [[campionato, "del campionato"], altri]
+	var serie: Array = campionato.filter(func(n: String) -> bool: return serie_di(n) == serie_di(team))
+	return [[serie, "della serie"], [campionato.filter(func(n: String) -> bool: return not serie.has(n)), "di altre serie"], altri]
 
 
 static func _mescola(rng: Rng, a: Array) -> Array:

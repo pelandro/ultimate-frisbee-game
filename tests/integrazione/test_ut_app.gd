@@ -41,8 +41,11 @@ func test_giro_di_ultimate_team() -> void:
 	# la scelta della modalita'
 	var mod: Control = _scena("res://app/schermate/ut_modalita.tscn")
 	await albero.process_frame
-	ok("tre modalita' attive: Computer, Real player e Superpoteri", _pulsanti(mod).size() >= 4 and ["Computer", "Real player", "Superpoteri"].all(func(n: String) -> bool: return _pulsanti(mod).any(func(t: String) -> bool: return t.begins_with(n) and not t.contains("in arrivo"))))
-	_premi(mod, "Computer")
+	var voci: Array = ["mod_computer", "mod_online", "mod_eroi"].map(func(n: String) -> Button: return mod.find_child(n, true, false) as Button)
+	var titoli: Array = mod.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	ok("tre modalita' attive: torneo contro l'IA, Sfide online e Superpoteri", voci.all(func(b: Button) -> bool: return b != null and not b.disabled) and ["Torneo contro l’IA", "Sfide online", "Superpoteri"].all(func(t: String) -> bool: return titoli.has(t)), str(titoli))
+	if voci[0] != null:
+		(voci[0] as Button).pressed.emit()
 	ok("entrando si crea la squadra con il primo pacchetto in attesa", UtApp.caricata() and (UtApp.ut["packs"] as Array).size() == 1, str(UtApp.ut.get("packs")))
 	mod.queue_free()
 	await albero.process_frame

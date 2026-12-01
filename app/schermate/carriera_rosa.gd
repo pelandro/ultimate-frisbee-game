@@ -6,8 +6,9 @@ extends GuscioCarriera
 ## La vista scelta: «carte» o «tabella». Resta quella finche' l'app e' aperta (PWA: rView).
 static var vista: String = "carte"
 
-var _nota: Label
-var _ordine: String = "ovr"
+var _nota: String = ""
+var _ordine: String = "ovr"   # PWA: rSort
+var _info: bool = false   # le spiegazioni dietro la «i»
 
 
 func _ready() -> void:
@@ -21,74 +22,122 @@ func _ready() -> void:
 	fumetto.call_deferred("roster")
 
 
-func _ovr(p: Dictionary) -> float:
-	return Overall.ovr_x(p)
-
-
 func _mostra() -> void:
 	svuota()
 	var sv: StatoCarriera = CarrieraApp.sv
 	RosaLinee.fix_lines(sv)
-	var sup: Label = TemaPixel.etichetta(("Forza %d · attacco %d/7 · difesa %d/7 · tocca una carta per la scheda" if vista == "carte" else "Forza %d · attacco %d/7 · difesa %d/7 · tocca A o D per mettere o togliere un giocatore dalla linea") % [int(Js.arrotonda(Forza.squad_power(sv))), (sv.d["lineO"] as Array).size(), (sv.d["lineD"] as Array).size()], 16, TemaPixel.MUTE)
-	sup.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	corpo.add_child(sup)
-	_nota = TemaPixel.etichetta(CarrieraApp.messaggio, 16, TemaPixel.ACCENT)
+	_nota = CarrieraApp.messaggio
 	CarrieraApp.messaggio = ""
-	corpo.add_child(_nota)
-	var barra: HFlowContainer = HFlowContainer.new()   # accanto alla colonna, con le parole lunghe va a capo
-	barra.add_theme_constant_override("h_separation", 6)
-	for w in [["carte", "Carte"], ["tabella", "Tabella"]]:
-		var bv: Button = TemaPixel.pulsante(w[1], "acceso" if vista == w[0] else "sec")
-		bv.pressed.connect(func() -> void:
-			vista = w[0]
-			_mostra())
-		barra.add_child(bv)
-	var aut: Button = TemaPixel.pulsante("Linee consigliate", "sec")
-	aut.pressed.connect(func() -> void:
-		RosaLinee.auto_lines(sv)
-		CarrieraApp.salva()
-		_mostra())
-	barra.add_child(aut)
-	for o in [["ovr", "Per forza"], ["ruolo", "Per ruolo"], ["eta", "Per età"]]:
-		var b: Button = TemaPixel.pulsante(o[1], "acceso" if _ordine == o[0] else "sec")
-		b.pressed.connect(func() -> void:
-			_ordine = o[0]
-			_mostra())
-		barra.add_child(b)
-	corpo.add_child(barra)
 	var scorri: ScrollContainer = ScrollContainer.new()
 	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	corpo.add_child(scorri)
 	var lista: VBoxContainer = VBoxContainer.new()
 	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lista.add_theme_constant_override("separation", 3)
+	lista.add_theme_constant_override("separation", 6)
 	scorri.add_child(lista)
-	var ordine: Array = range(sv.squad.size())
-	ordine = Js.ordina_stabile(ordine, func(a: int, b: int) -> float:
-		var pa: Dictionary = sv.squad[a]
-		var pb: Dictionary = sv.squad[b]
-		match _ordine:
-			"ruolo":
-				var d: float = (0.0 if pa["role"] == "H" else 1.0) - (0.0 if pb["role"] == "H" else 1.0)
-				return d if d != 0.0 else _ovr(pb) - _ovr(pa)
-			"eta":
-				return float(pa["age"]) - float(pb["age"])
-		return _ovr(pb) - _ovr(pa))
+	lista.add_child(_testata_rosa(sv))
+	if _info:
+		for paragrafo in TestataRosa.INFO:
+			lista.add_child(TestiManuale.testo_ricco(Traduttore.tr_testo(paragrafo), 16, TemaPixel.MUTE))
+	var testo: String = _nota if _nota != "" else TestataRosa.avviso(sv)
+	if testo != "":
+		lista.add_child(TestataRosa.riga_avviso(testo))
+	lista.add_child(_barra_viste())
+	var ordine: Array = TestataRosa.ordinati(sv, _ordine)
 	if vista == "tabella":
+		lista.add_child(_intestazione_tabella())
 		for i in ordine:
 			lista.add_child(_riga(sv, i))
 		return
-	var griglia: HFlowContainer = HFlowContainer.new()
-	griglia.add_theme_constant_override("h_separation", 8)
-	griglia.add_theme_constant_override("v_separation", 9)
+	var griglia: HFlowContainer = HFlowContainer.new()   # tante carte per riga quante ce ne stanno, anche con i margini del notch
+	griglia.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	griglia.add_theme_constant_override("h_separation", 6)
+	griglia.add_theme_constant_override("v_separation", 8)
 	lista.add_child(griglia)
 	for i in ordine:
 		var c: CartaGiocatore = SchedaGiocatore.carta(sv, sv.squad[i])
-		c.size_flags_horizontal = Control.SIZE_FILL
 		c.name = "carta%d" % i
+		c.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		c.pressed.connect(_scheda.bind(sv, i))
 		griglia.add_child(c)
+
+
+## PWA: .rtop. La «i», quanti in rosa, le due linee e le due azioni sulle linee.
+func _testata_rosa(sv: StatoCarriera) -> Control:
+	var riga: HFlowContainer = HFlowContainer.new()
+	riga.add_theme_constant_override("h_separation", 8)
+	riga.add_theme_constant_override("v_separation", 4)
+	var info: Button = TemaPixel.pulsante("i", "acceso" if _info else "sec")
+	info.name = "informazioni"
+	info.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_NUMERI))
+	info.add_theme_font_size_override("font_size", 9)
+	info.custom_minimum_size = Vector2(26, 26)
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	info.pressed.connect(func() -> void:
+		_info = not _info
+		_mostra())
+	riga.add_child(info)
+	for pezzo in ["Rosa", "%d/%d" % [sv.squad.size(), RosaLinee.SQ_MAX]]:
+		var quanti: Label = TemaPixel.etichetta(pezzo, 16, TemaPixel.INK)
+		quanti.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		riga.add_child(quanti)
+	riga.add_child(TestataRosa.linea(sv, "lineO", "Attacco"))
+	riga.add_child(TestataRosa.linea(sv, "lineD", "Difesa"))
+	var spazio: Control = Control.new()
+	spazio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	riga.add_child(spazio)
+	var consigliate: Button = TemaPixel.pulsante("Linee consigliate", "sec")
+	consigliate.add_theme_font_size_override("font_size", 16)
+	consigliate.pressed.connect(func() -> void:
+		var nuove: Dictionary = RosaLinee.suggested_lines(sv)
+		conferma("Applicare le linee consigliate?", "", "Applica linee", false, func() -> void:
+			for k in nuove:
+				sv.d[k] = nuove[k]
+			RosaLinee.fix_lines(sv)
+			CarrieraApp.salva()
+			CarrieraApp.messaggio = "Linee aggiornate."
+			_mostra(), TestataRosa.cambi(sv, nuove)))
+	riga.add_child(consigliate)
+	var cambi: Button = TemaPixel.pulsante("Cambi intelligenti: sì" if Js.vero(sv.d.get("autoSub")) else "Cambi intelligenti: no", "sec")
+	cambi.name = "cambi_intelligenti"
+	cambi.add_theme_font_size_override("font_size", 16)
+	cambi.pressed.connect(func() -> void:
+		sv.d["autoSub"] = not Js.vero(sv.d.get("autoSub"))
+		CarrieraApp.salva()
+		_mostra())
+	riga.add_child(cambi)
+	return riga
+
+
+## PWA: .rbar. «Carte» o «Tabella» e «Ordina per».
+func _barra_viste() -> Control:
+	var barra: HBoxContainer = HBoxContainer.new()
+	barra.add_theme_constant_override("separation", 4)
+	for w in [["carte", "Carte"], ["tabella", "Tabella"]]:
+		var bv: Button = TemaPixel.pulsante(w[1], "acceso" if vista == w[0] else "sec")
+		bv.add_theme_font_size_override("font_size", 17)
+		bv.custom_minimum_size = Vector2(70, 32)
+		bv.pressed.connect(func() -> void:
+			vista = w[0]
+			_mostra())
+		barra.add_child(bv)
+	var spazio: Control = Control.new()
+	spazio.custom_minimum_size = Vector2(8, 0)
+	barra.add_child(spazio)
+	var l: Label = TemaPixel.etichetta("Ordina per", 16, RiquadriCasa.SCRITTA)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	barra.add_child(l)
+	var scelta: Tendina = Tendina.new()
+	scelta.name = "ordina"
+	scelta.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	scelta.custom_minimum_size = Vector2(130, 32)
+	scelta.riempi(TestataRosa.ORDINI, _ordine)
+	scelta.scelta.connect(func(v: Variant) -> void:
+		_ordine = str(v)
+		_mostra())
+	barra.add_child(scelta)
+	return barra
 
 
 ## PWA: cardPanel(p). La scheda del giocatore, con le linee e le azioni.
@@ -216,38 +265,62 @@ func _soprannome(sv: StatoCarriera, i: int) -> void:
 	col.add_child(r)
 
 
+## Le colonne della tabella (PWA: .rt): Giocatore, OVR, POT, Cond, Linee e il pulsante della scheda.
+const COLONNE: Array = [["OVR", 38.0], ["POT", 56.0], ["Cond", 52.0], ["Linee", 96.0], ["", 34.0]]
+
+
+func _intestazione_tabella() -> Control:
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 6)
+	var g: Label = TemaPixel.etichetta("Giocatore", 15, TemaPixel.MUTE)
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.add_child(g)
+	for c in COLONNE:
+		var l: Label = _cella(c[0], c[1], TemaPixel.MUTE)
+		r.add_child(l)
+	return r
+
+
 func _riga(sv: StatoCarriera, i: int) -> Control:
 	var p: Dictionary = sv.squad[i]
 	var r: HBoxContainer = HBoxContainer.new()
 	r.add_theme_constant_override("separation", 6)
+	r.add_child(Ritratti.controllo(p, 30, sv.team))
+	r.add_child(SegniGiocatore.umore(Tifosi.mood_key(sv, p)))
+	var nomi: VBoxContainer = VBoxContainer.new()
+	nomi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nomi.add_theme_constant_override("separation", -3)
+	r.add_child(nomi)
 	var inj: int = int(p.get("inj", 0))
-	var colore: Color = TemaPixel.BAD if inj > 0 else TemaPixel.INK
-	var nome: Label = TemaPixel.etichetta("%s%s" % [str(p.get("label", p["name"])), " (%d)" % inj if inj > 0 else ""], 17, colore)
-	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nome.clip_text = true
-	nome.custom_minimum_size = Vector2(150, 0)
-	r.add_child(nome)
-	r.add_child(_cella("H" if p["role"] == "H" else "C", 24, TemaPixel.MUTE))
-	r.add_child(_cella("%d" % int(p["age"]), 30, TemaPixel.MUTE))
-	r.add_child(_cella("%d" % int(Js.arrotonda(_ovr(p))), 34, TemaPixel.ACCENT))
-	var cond: float = float(p.get("cond", 100))
-	r.add_child(_cella("%d%%" % int(Js.arrotonda(cond)), 46, TemaPixel.GOOD if cond >= 70.0 else (TemaPixel.ACCENT if cond >= 40.0 else TemaPixel.BAD)))
-	for k in [["lineO", "A"], ["lineD", "D"]]:
+	var nome: Label = TemaPixel.etichetta(str(p.get("label", p["name"])) + (" «%s»" % p["nick"] if Js.vero(p.get("nick")) else ""), 17, TemaPixel.INK)
+	var sotto: String = "%d anni · %s" % [int(p["age"]), Overall.POS_NAME[Overall.pos_of(p)]]
+	if inj > 0:
+		sotto += " · %s %d %s" % ["indisponibile" if Js.vero(p.get("abs")) else "infortunato", inj, "partite" if inj > 1 else "partita"]
+	for l in [nome, TemaPixel.etichetta(sotto, 14, TemaPixel.BAD if inj > 0 else TemaPixel.MUTE)]:
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		nomi.add_child(l)
+	var voto: CenterContainer = CenterContainer.new()
+	voto.custom_minimum_size = Vector2(COLONNE[0][1], 0)
+	voto.add_child(CartaGiocatore.bollo_ovr(Overall.ovr(p), 10))
+	r.add_child(voto)
+	var pot: Array = Progressione.pot_range(p)
+	r.add_child(_cella(str(int(pot[0])) if pot[0] == pot[1] else "%d–%d" % [int(pot[0]), int(pot[1])], COLONNE[1][1], TemaPixel.INK))
+	var cond: SegniGiocatore = SegniGiocatore.barra(float(p.get("cond", 100)), COLONNE[2][1], 8.0)
+	r.add_child(cond)
+	for k in [["lineO", "ATT"], ["lineD", "DIF"]]:
 		var dentro: bool = (sv.d[k[0]] as Array).has(p["full"])
 		var b: Button = TemaPixel.pulsante(k[1], "acceso" if dentro else "sec")
-		b.custom_minimum_size = Vector2(38, 0)
+		b.add_theme_font_size_override("font_size", 16)
+		b.custom_minimum_size = Vector2((COLONNE[3][1] - 6.0) / 2.0, 0)
 		b.pressed.connect(func() -> void: _linea(sv, k[0], p, dentro))
 		r.add_child(b)
-	var az: MenuButton = MenuButton.new()
-	az.text = "…"
-	az.flat = false
-	var pop: PopupMenu = az.get_popup()
-	pop.add_item("Riposo", 0)
-	pop.add_item("Colloquio", 1)
-	pop.add_item("Vendi", 2)
-	pop.id_pressed.connect(func(id: int) -> void: _azione(sv, i, id))
-	TemaPixel.stile_pulsante(az, "sec")
-	r.add_child(az)
+	var apri: Button = TemaPixel.pulsante("▾", "sec")
+	apri.name = "apri%d" % i
+	apri.custom_minimum_size = Vector2(COLONNE[4][1], 0)
+	apri.pressed.connect(_scheda.bind(sv, i))
+	r.add_child(apri)
 	return r
 
 

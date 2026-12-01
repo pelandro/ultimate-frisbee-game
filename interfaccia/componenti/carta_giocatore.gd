@@ -3,7 +3,7 @@ extends Button
 ## La carta di un giocatore nella rosa (PWA: cardHTML e .pcard): ruolo colorato e Overall, ritratto, nome, stelle, condizione, umore, le due linee e l'eventuale avviso. Si tocca per aprire la scheda.
 ## Riceve tutto gia' pronto da chi la crea: qui non si legge lo stato della carriera.
 
-const MISURA: Vector2 = Vector2(104, 132)
+const MISURA: Vector2 = Vector2(88, 142)
 const COL_RUOLO: Dictionary = {"H": "#1f9e8f", "C": "#e8a020", "D": "#8a52d6"}
 const ABB_RUOLO: Dictionary = {"H": "HAN", "C": "CUT", "D": "DEF"}
 const FONDO: Color = Color("#374f70")
@@ -12,7 +12,7 @@ const FONDO_IN_LINEA: Color = Color("#3e587b")
 
 ## PWA: ovrCls(v). Il colore del riquadro dell'Overall.
 static func colore_ovr(v: int) -> Color:
-	return Color("#ff8a5c") if v >= 80 else (Color("#ffd23f") if v >= 70 else (Color("#5ac8ff") if v >= 60 else (Color("#8fd6a0") if v >= 50 else Color("#d0d6de"))))
+	return Color("#ff8a5c") if v >= 80 else (Color("#ffd23f") if v >= 70 else (Color("#5ac8ff") if v >= 60 else (Color("#8fd6a0") if v >= 50 else Color("#c99b72"))))
 
 
 static func bollo_ovr(v: int, dimensione: int = 10) -> Label:
@@ -50,8 +50,12 @@ func _init(d: Dictionary, volto: Control) -> void:
 	sigla.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.add_child(sigla)
 	r.add_child(bollo_ovr(int(d["ovr"])))
-	volto.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	v.add_child(volto)
+	var cornice: PanelContainer = PanelContainer.new()   # .pcav: il ritratto in un riquadro scuro col bordo nero
+	cornice.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#1a2234"), Color.BLACK, 3, Vector2(3, 3)))
+	cornice.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	volto.custom_minimum_size = Vector2(42, 42)
+	cornice.add_child(volto)
+	v.add_child(cornice)
 	var nome: Label = TemaPixel.etichetta(str(d["nome"]), 16, Color.WHITE)
 	nome.autowrap_mode = TextServer.AUTOWRAP_OFF
 	nome.clip_text = true
@@ -63,8 +67,9 @@ func _init(d: Dictionary, volto: Control) -> void:
 	cond.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(cond)
 	var sotto: HBoxContainer = HBoxContainer.new()
+	sotto.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sotto.alignment = BoxContainer.ALIGNMENT_CENTER
-	sotto.add_theme_constant_override("separation", 3)
+	sotto.add_theme_constant_override("separation", 4)
 	v.add_child(sotto)
 	sotto.add_child(SegniGiocatore.umore(str(d["umore"])))
 	sotto.add_child(_segno("A", Color("#6985ad") if d["attacco"] else Color("#3d587a")))
@@ -76,7 +81,7 @@ func _init(d: Dictionary, volto: Control) -> void:
 
 func _segno(testo: String, fondo: Color) -> Label:
 	var l: Label = TemaPixel.etichetta(testo, 8, Color.WHITE, true)
-	l.add_theme_stylebox_override("normal", TemaPixel.riquadro(fondo, Color.BLACK, 2, Vector2(4, 2)))
+	l.add_theme_stylebox_override("normal", TemaPixel.riquadro(fondo, Color.BLACK, 2, Vector2(6, 5)))
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return l
 

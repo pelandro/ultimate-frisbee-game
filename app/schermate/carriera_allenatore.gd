@@ -10,7 +10,7 @@ static var bozza: Dictionary = {}
 var _n: LineEdit
 var _s: LineEdit
 var _anteprima: Control
-var _facce: HFlowContainer
+var _facce: GridContainer
 var _nome_coach: Label
 var _diff_box: VBoxContainer
 var _msg: Label
@@ -39,9 +39,8 @@ func _ready() -> void:
 		perche = ("%s ti ha scelto come nuovo allenatore. Come ti chiami?" % bozza["team"]) if bozza["relief"] else ("Stai per allenare %s. Come ti chiami e che faccia hai?" % bozza["team"])
 	else:
 		perche = "Cambia nome o volto quando vuoi: compari nella schermata Partita, nelle notizie e nella Hall of Fame."
-	var w: Label = TemaPixel.etichetta(perche, 16, TemaPixel.MUTE)
-	w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	corpo.add_child(w)
+	if nuova:
+		in_testata(Passi.new(3))
 	var scorri: ScrollContainer = ScrollContainer.new()
 	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -50,38 +49,50 @@ func _ready() -> void:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 8)
 	scorri.add_child(col)
-	var riga: HBoxContainer = HBoxContainer.new()
-	riga.add_theme_constant_override("separation", 10)
-	col.add_child(riga)
-	var anteprima_col: VBoxContainer = VBoxContainer.new()
+	var w: Label = TemaPixel.etichetta(perche, 18, TemaPixel.MUTE)
+	w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(w)
+	_msg = TemaPixel.etichetta("", 15, TemaPixel.BAD)
+	col.add_child(_msg)
+	if nuova:   # la difficolta' si sceglie in cima, dopo la squadra (PWA: .codiff)
+		_diff_box = VBoxContainer.new()
+		col.add_child(_diff_box)
+	var due: HBoxContainer = HBoxContainer.new()   # PWA: .coedit, a sinistra l'anteprima coi nomi, a destra i volti
+	due.add_theme_constant_override("separation", 14)
+	col.add_child(due)
+	var lato: PanelContainer = PanelContainer.new()
+	lato.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#304564"), Color.BLACK, 3, Vector2(10, 8)))
+	lato.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lato.size_flags_stretch_ratio = 0.8
+	lato.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	due.add_child(lato)
+	var campi: VBoxContainer = VBoxContainer.new()
+	campi.add_theme_constant_override("separation", 6)
+	lato.add_child(campi)
 	_anteprima = Control.new()
 	_anteprima.custom_minimum_size = Vector2(96, 96)
-	anteprima_col.add_child(_anteprima)
+	_anteprima.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	campi.add_child(_anteprima)
 	_nome_coach = TemaPixel.etichetta("", 15, TemaPixel.ACCENT)
-	anteprima_col.add_child(_nome_coach)
-	riga.add_child(anteprima_col)
-	var campi: VBoxContainer = VBoxContainer.new()
-	campi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	campi.add_theme_constant_override("separation", 6)
-	riga.add_child(campi)
-	_n = LineEdit.new()
-	_n.max_length = Allenatore.COACH_N
-	_n.placeholder_text = "Nome"
-	_n.custom_minimum_size = Vector2(0, 44)
-	_n.text = bozza["n"]
-	_n.text_changed.connect(func(t: String) -> void:
-		bozza["n"] = t
-		_aggiorna_nome())
-	campi.add_child(_n)
-	_s = LineEdit.new()
-	_s.max_length = Allenatore.COACH_S
-	_s.placeholder_text = "Cognome"
-	_s.custom_minimum_size = Vector2(0, 44)
-	_s.text = bozza["s"]
-	_s.text_changed.connect(func(t: String) -> void:
-		bozza["s"] = t
-		_aggiorna_nome())
-	campi.add_child(_s)
+	_nome_coach.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_nome_coach.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	campi.add_child(_nome_coach)
+	_n = _campo(campi, "Nome", "n", Allenatore.COACH_N)
+	_s = _campo(campi, "Cognome", "s", Allenatore.COACH_S)
+	var destra: VBoxContainer = VBoxContainer.new()
+	destra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	destra.size_flags_stretch_ratio = 1.6
+	destra.add_theme_constant_override("separation", 10)
+	due.add_child(destra)
+	_facce = GridContainer.new()
+	_facce.columns = 6 if get_viewport_rect().size.x >= 820 else 4
+	_facce.add_theme_constant_override("h_separation", 8)
+	_facce.add_theme_constant_override("v_separation", 8)
+	destra.add_child(_facce)
+	var tasti: HFlowContainer = HFlowContainer.new()
+	tasti.add_theme_constant_override("h_separation", 10)
+	tasti.add_theme_constant_override("v_separation", 8)
+	destra.add_child(tasti)
 	var casuale: Button = TemaPixel.pulsante("Personaggio casuale", "sec")
 	casuale.pressed.connect(func() -> void:
 		var r: Dictionary = Allenatore.random(func() -> float: return UtApp.rng().prossimo())
@@ -91,21 +102,27 @@ func _ready() -> void:
 		_n.text = r["n"]
 		_s.text = r["s"]
 		_disegna())
-	campi.add_child(casuale)
-	_facce = HFlowContainer.new()
-	_facce.add_theme_constant_override("h_separation", 4)
-	_facce.add_theme_constant_override("v_separation", 4)
-	col.add_child(_facce)
-	if nuova:
-		col.add_child(TemaPixel.intestazione("Difficoltà", 18))
-		_diff_box = VBoxContainer.new()
-		col.add_child(_diff_box)
-	_msg = TemaPixel.etichetta("", 15, TemaPixel.BAD)
-	col.add_child(_msg)
+	tasti.add_child(casuale)
 	var vai: Button = TemaPixel.pulsante("Inizia la carriera" if nuova else "Salva", "go")
 	vai.pressed.connect(_conferma)
-	corpo.add_child(vai)
+	tasti.add_child(vai)
 	_disegna()
+
+
+func _campo(dove: Container, nome: String, chiave: String, massimo: int) -> LineEdit:
+	dove.add_child(TemaPixel.etichetta(nome, 15, TemaPixel.MUTE))
+	var l: LineEdit = LineEdit.new()
+	l.max_length = massimo
+	l.custom_minimum_size = Vector2(0, 40)
+	l.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_TESTO))
+	l.add_theme_font_size_override("font_size", 20)
+	l.add_theme_stylebox_override("normal", TemaPixel.riquadro(Color("#273852"), Color.BLACK, 3, Vector2(7, 4)))
+	l.text = bozza[chiave]
+	l.text_changed.connect(func(t: String) -> void:
+		bozza[chiave] = t
+		_aggiorna_nome())
+	dove.add_child(l)
+	return l
 
 
 func _aggiorna_nome() -> void:
@@ -126,12 +143,16 @@ func _disegna() -> void:
 	var facce: Array = Allenatore.facce()
 	for i in facce.size():
 		var b: Button = Button.new()
-		b.custom_minimum_size = Vector2(58, 58)
+		b.custom_minimum_size = Vector2(70, 70)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_stylebox_override("normal", TemaPixel.riquadro(Color("#18253a"), Color.BLACK, 3))
+		b.add_theme_stylebox_override("hover", TemaPixel.riquadro(Color("#18253a"), Color.BLACK, 3))
+		b.add_theme_stylebox_override("pressed", TemaPixel.riquadro(Color("#18253a"), TemaPixel.ACCENT, 3))
 		b.toggle_mode = true
 		b.button_pressed = i == sel
 		b.tooltip_text = "Volto %d" % (i + 1)
-		var t: TextureRect = Ritratti.controllo({"look": facce[i]}, 46)
-		t.custom_minimum_size = Vector2(46, 46)
+		var t: TextureRect = Ritratti.controllo({"look": facce[i]}, 56)
+		t.custom_minimum_size = Vector2(56, 56)
 		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var cc: CenterContainer = CenterContainer.new()
 		cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -145,19 +166,23 @@ func _disegna() -> void:
 	if _diff_box != null:
 		for c in _diff_box.get_children():
 			c.queue_free()
-		var riga: HBoxContainer = HBoxContainer.new()
-		riga.add_theme_constant_override("separation", 6)
+		var riga: HFlowContainer = HFlowContainer.new()
+		riga.add_theme_constant_override("h_separation", 8)
+		riga.add_theme_constant_override("v_separation", 4)
+		riga.add_child(TemaPixel.etichetta("Difficoltà", 16, TemaPixel.MUTE))
 		for k in Forza.CAR_DIFF_ORDINE:
 			var bd: Button = TemaPixel.pulsante(str(Forza.CAR_DIFF[k]["name"]), "acceso" if bozza["diff"] == k else "sec")
-			bd.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			bd.add_theme_font_size_override("font_size", 17)
 			bd.pressed.connect(func() -> void:
 				bozza["diff"] = k
 				_disegna())
 			riga.add_child(bd)
-		_diff_box.add_child(riga)
-		var nota: Label = TemaPixel.etichetta(str(Forza.CAR_DIFF[bozza["diff"]]["txt"]) + " Non potrai cambiarla durante la carriera.", 15, TemaPixel.MUTE)
+		var nota: Label = TemaPixel.etichetta(str(Forza.CAR_DIFF[bozza["diff"]]["txt"]) + " Non potrai cambiarla durante la carriera.", 13, TemaPixel.MUTE)
 		nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_diff_box.add_child(nota)
+		nota.custom_minimum_size = Vector2(220, 0)
+		nota.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		riga.add_child(nota)
+		_diff_box.add_child(riga)
 
 
 ## PWA: il gestore di «coGo».

@@ -60,7 +60,15 @@ func _mostra() -> void:
 	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	corpo.add_child(scorri)
-	scorri.add_child(_pagina(sv))
+	var dentro: VBoxContainer = VBoxContainer.new()
+	dentro.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dentro.add_theme_constant_override("separation", 8)
+	scorri.add_child(dentro)
+	if sv.event == "camp" and Js.vero(sv.d.get("done")) and sv.d.get("next") is Dictionary:   # a stagione conclusa il riepilogo e il tasto per ripartire stanno in cima
+		dentro.add_child(SchedaFineStagione.crea(self, sv, _mostra))
+	var pagina: Control = _pagina(sv)
+	pagina.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dentro.add_child(pagina)
 
 
 ## La seconda fila della Classifica: la serie italiana, il girone europeo o la Conference.
