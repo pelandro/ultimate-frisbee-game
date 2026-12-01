@@ -12,6 +12,14 @@ func livello() -> String:
 
 
 ## I testi in vista: dopo il cambio di linguetta i nodi di prima aspettano di essere liberati e non contano.
+## La squadra della riga evidenziata della classifica (quella ancora viva sullo schermo).
+func _mia(radice: Node) -> String:
+	for r in radice.find_children("mia", "HBoxContainer", true, false):
+		if not r.is_queued_for_deletion() and r.find_child("nome", false, false) != null:
+			return (r.find_child("nome", false, false) as Label).text
+	return ""
+
+
 func _testi(radice: Node) -> Array[String]:
 	var out: Array[String] = []
 	for e in radice.find_children("*", "Label", true, false):
@@ -87,10 +95,10 @@ func test_conference_nationals_e_ranking() -> void:
 	var camp: Control = _apri()
 	await albero.process_frame
 	var testi: Array[String] = _testi(camp)
-	ok("la tua Conference con i posti ai Nationals", testi.any(func(t: String) -> bool: return t.contains("ai Nationals")) and testi.any(func(t: String) -> bool: return t.begins_with("▶ New York PoNY  ")), "; ".join(testi.slice(0, 14)))
+	ok("la tua Conference con i posti ai Nationals", testi.any(func(t: String) -> bool: return t.contains("ai Nationals")) and _mia(camp) == "New York PoNY", "; ".join(testi.slice(0, 14)))
 	var altra: String = StagioneUsa.ck().filter(func(c: String) -> bool: return c != U["cf"])[0]
 	testi = _scheda(camp, altra)
-	ok("le altre Conference si guardano", testi.any(func(t: String) -> bool: return t.begins_with(StagioneUsa.conf_name(altra) + ", stagione 1")) and testi.any(func(t: String) -> bool: return t.begins_with(str(U["conf"][altra][0]) + "  ")))
+	ok("le altre Conference si guardano", testi.any(func(t: String) -> bool: return t.begins_with(StagioneUsa.conf_name(altra) + ", stagione 1")) and testi.has(str(U["conf"][altra][0])))
 	testi = _scheda(camp, "nat")
 	ok("prima della fine non si conoscono i qualificati", testi.has("I qualificati si conoscono alla fine della stagione regolare."))
 	testi = _scheda(camp, "rank")
@@ -153,7 +161,7 @@ func test_lega_europea() -> void:
 	var sv: StatoCarriera = _nuova("Mooncatchers")
 	var camp: Control = _apri()
 	await albero.process_frame
-	ok("il tuo girone con la spiegazione del formato", _testi(camp).any(func(t: String) -> bool: return t.begins_with("▶ Mooncatchers  ")) and camp.find_child("info", true, false) != null)
+	ok("il tuo girone con la spiegazione del formato", _mia(camp) == "Mooncatchers" and camp.find_child("info", true, false) != null)
 	var testi: Array[String] = _scheda(camp, "liv")
 	ok("i livelli con la forza dei club", testi.any(func(t: String) -> bool: return t.ends_with(" · il tuo livello")) and testi.any(func(t: String) -> bool: return t.begins_with("▶ Mooncatchers  ")))
 	await _chiudi(camp)

@@ -80,20 +80,21 @@ static func righe_osservatore(sv: StatoCarriera, o: Dictionary) -> Array:
 	return out
 
 
-## PWA: compareHTML(a,b,la,lb). Statistiche una per una con la differenza, poi stipendio e valore.
-static func confronto(a: Dictionary, b: Dictionary, nome_a: String, nome_b: String) -> GridContainer:
+## PWA: compareHTML(a,b,la,lb). Statistiche una per una con la differenza, poi stipendio e valore. `stretto`: dentro una carta del mercato.
+static func confronto(a: Dictionary, b: Dictionary, nome_a: String, nome_b: String, stretto: bool = false) -> GridContainer:
 	var g: GridContainer = GridContainer.new()
 	g.name = "confronto"
 	g.columns = 4
-	g.add_theme_constant_override("h_separation", 16)
+	g.add_theme_constant_override("h_separation", 6 if stretto else 16)
 	g.add_theme_constant_override("v_separation", 1)
 	var cella: Callable = func(testo: String, colore: Color, destra: bool) -> void:
-		var l: Label = TemaPixel.etichetta(testo, 16, colore)
+		var l: Label = TemaPixel.etichetta(testo, 13 if stretto else 16, colore)
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
 		if destra:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		g.add_child(l)
-	var taglia: Callable = func(s: String) -> String: return s.left(13) + "…" if s.length() > 14 else s
+	var lungo: int = 8 if stretto else 14
+	var taglia: Callable = func(s: String) -> String: return s.left(lungo - 1) + "…" if s.length() > lungo else s
 	var numero: Callable = func(nome: String, x: int, y: int) -> void:
 		var d: int = x - y
 		cella.call(nome, TemaPixel.MUTE, false)

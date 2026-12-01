@@ -37,14 +37,28 @@ func test_filtro_e_ordine() -> void:
 	sv.cash = 0
 	SchermataCarrieraMercato.solo_possibili = true
 	ok("senza soldi resta solo chi si puo' prendere", s.righe(sv, mercato).all(func(i: int) -> bool: return Mercato.can_sign(sv, mercato[i]) == ""))
-	(s.find_child("ordine_scelto", true, false) as Button).pressed.emit()
-	await albero.process_frame
-	ok("l'ordine si sceglie da una finestra del gioco", s.finestra_aperta() and s.find_child("per_val", true, false) != null)
-	(s.find_child("per_age", true, false) as Button).pressed.emit()
+	var menu: Tendina = s.find_child("ordina", true, false) as Tendina
+	ok("l'ordine si sceglie da un menu del gioco, con tutte le chiavi", menu != null and menu.item_count == SchermataCarrieraMercato.ORDINI.size())
+	for i in menu.item_count:
+		if menu.get_item_metadata(i) == "age":
+			menu.item_selected.emit(i)
+			break
 	await albero.process_frame
 	uguale("la scelta resta", "age", SchermataCarrieraMercato.ordine)
 	SchermataCarrieraMercato.ordine = "def"
 	SchermataCarrieraMercato.solo_possibili = false
+	var spunta: Button = s.find_child("solo_possibili", true, false) as Button
+	spunta.pressed.emit()
+	await albero.process_frame
+	ok("la casella «Solo chi posso prendere» si accende", SchermataCarrieraMercato.solo_possibili)
+	(s.find_child("solo_possibili", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("e si spegne", not SchermataCarrieraMercato.solo_possibili)
+	var nomi: int = SchermataCarrieraMercato.aperti.size()
+	(s.find_child("dettagli", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("«Dettagli» si apre dentro la carta, con il confronto e l'osservazione", SchermataCarrieraMercato.aperti.size() == nomi + 1 and s.find_child("aperti", true, false) != null and s.find_child("osserva", true, false) != null)
+	SchermataCarrieraMercato.aperti.clear()
 	s.queue_free()
 	await albero.process_frame
 	CarrieraApp.chiudi()

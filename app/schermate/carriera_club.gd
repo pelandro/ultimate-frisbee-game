@@ -1,6 +1,6 @@
 class_name SchermataCarrieraClub
 extends GuscioCarriera
-## Il club (PWA: schermata «club», renderClub in 50-schermate/04-club.js e 13-staff.js e 23-conti-club.js): quattro schede. Societa' (stadio, sponsor e obiettivo, sfida della dirigenza, conti delle ultime partite,
+## Il club (PWA: schermata «club», renderClub in 50-schermate/04-club.js e 13-staff.js e 23-conti-club.js): quattro schede. Conti (saldo, barre, sponsor e obiettivo, sfida della dirigenza, conti delle ultime partite,
 ## avviso del rosso, obiettivi dei giocatori, bilancio previsionale), Strutture (Centro sportivo, Vivaio, Tribune), Staff (preparatore, fisioterapista, analista con i candidati) e Bacheca (trofei, albo d'oro,
 ## stagioni, traguardi, record e Hall of Fame: `BachecaCarriera`). Provvisoria (tappa M6): mancano i volti.
 
@@ -28,9 +28,11 @@ func _mostra() -> void:
 		corpo.add_child(TemaPixel.etichetta(_nota, 18, TemaPixel.ACCENT))
 	var tabs: HBoxContainer = HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 6)
-	for t in [["man", "Società"], ["str", "Strutture"], ["stf", "Staff"], ["hon", "Bacheca"]]:
+	for t in [["man", "Conti"], ["str", "Strutture"], ["stf", "Staff"], ["hon", "Bacheca"]]:
 		var b: Button = TemaPixel.pulsante(t[1], "acceso" if scheda == t[0] else "sec")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 34)
+		b.add_theme_font_size_override("font_size", 16)
 		b.pressed.connect(func() -> void:
 			scheda = t[0]
 			_mostra())
@@ -48,18 +50,9 @@ func _mostra() -> void:
 		"man":
 			_societa(col, sv)
 		"str":
-			col.add_child(TemaPixel.etichetta("Strutture", 22, TemaPixel.INK))
-			for k in Economia.FAC:
-				col.add_child(_struttura(sv, k))
-			var man: int = Economia.fac_upkeep(sv)
-			if man > 0:
-				col.add_child(TemaPixel.etichetta("Manutenzione %d %s a partita." % [man, "credito" if man == 1 else "crediti"], 15, TemaPixel.MUTE))
-			_bilancio(col, sv)
+			_strutture(col, sv)
 		"stf":
-			_titolo_con_info(col, "Staff tecnico", "stf", ["Il contratto resta attivo finché lo rescindi o cambi persona. Paghi gli stipendi durante il campionato."])
-			for k in Staff.STAFF_ORDINE:
-				col.add_child(_ruolo(sv, k))
-			col.add_child(_riga("Stipendi dello staff", "%d crediti a stagione" % Staff.season_wage(sv)))
+			_staff(col, sv)
 		"hon":
 			var sub: HBoxContainer = HBoxContainer.new()
 			sub.add_theme_constant_override("separation", 6)
@@ -85,10 +78,14 @@ func _mostra() -> void:
 func _titolo_con_info(col: VBoxContainer, titolo: String, chiave: String, testi: Array) -> void:
 	var r: HBoxContainer = HBoxContainer.new()
 	r.add_theme_constant_override("separation", 10)
-	r.add_child(TemaPixel.etichetta(titolo, 22, TemaPixel.INK))
+	var l: Label = PezziClub.titolo_pixel(titolo)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.add_child(l)
 	var i: Button = TemaPixel.pulsante("i", "acceso" if spiegazioni.has(chiave) else "sec")
+	i.add_theme_font_size_override("font_size", 15)
 	i.name = "info_" + chiave
-	i.custom_minimum_size = Vector2(44, 0)
+	i.custom_minimum_size = Vector2(34, 30)
 	i.pressed.connect(func() -> void:
 		if not spiegazioni.erase(chiave):
 			spiegazioni[chiave] = true
@@ -100,7 +97,7 @@ func _titolo_con_info(col: VBoxContainer, titolo: String, chiave: String, testi:
 			_testo(col, str(t), TemaPixel.MUTE, 14)
 
 
-## PWA: la card «Societa'» di renderClub: il saldo e le barre di tifosi, reputazione, morale (con l'umore dello spogliatoio) e affiatamento.
+## PWA: la card «Societa'» di renderClub: il saldo e le barre di tifosi, reputazione, morale (con la faccina dello spogliatoio) e affiatamento.
 func _stato_club(col: VBoxContainer, sv: StatoCarriera) -> void:
 	var ctx: ContestoCarriera = CarrieraApp.ctx
 	var manutenzione: int = Economia.fac_upkeep(sv)
@@ -112,62 +109,70 @@ func _stato_club(col: VBoxContainer, sv: StatoCarriera) -> void:
 			"Uscite",
 			"Gli stipendi costano %d a partita%s." % [Economia.wage_bill(sv), ", la manutenzione delle strutture %d" % manutenzione if manutenzione > 0 else ""],
 			"La reputazione decide chi accetta di venire; morale e affiatamento spostano un poco la forma dei tuoi in partita."])
-	_testo(col, "Saldo: %d" % sv.cash, TemaPixel.BAD if sv.cash < 0 else TemaPixel.ACCENT, 18)
+	var cassa: HBoxContainer = HBoxContainer.new()
+	cassa.add_theme_constant_override("separation", 12)
+	cassa.add_child(PezziClub.valore("Saldo"))
+	var quanto: Label = PezziClub.valore("%d %s" % [sv.cash, TraduzioneGioco.MONETA])
+	quanto.add_theme_font_size_override("font_size", 20)
+	quanto.add_theme_color_override("font_color", TemaPixel.BAD if sv.cash < 0 else TemaPixel.ACCENT)
+	cassa.add_child(quanto)
+	col.add_child(cassa)
 	var tifosi: float = Tifosi.fans_of(sv)
-	col.add_child(_valore("Tifosi", tifosi, Color("#ff9a3a"), "%d%%" % int(Js.arrotonda(tifosi))))
-	col.add_child(_valore("Reputazione", float(sv.rep), Color("#ffd23f"), "%d" % int(Js.arrotonda(float(sv.rep)))))
-	col.add_child(_valore("Morale", float(sv.mor), Color("#4fe58f"), str(Tifosi.MOOD_TXT[Tifosi.team_mood_key(sv)])))
-	col.add_child(_valore("Affiatamento", float(sv.chem), Color("#5ac8ff"), "%d" % int(Js.arrotonda(float(sv.chem)))))
+	col.add_child(PezziClub.barra("Tifosi", tifosi, Color("#ff9a3a"), PezziClub.valore("%d%%" % int(Js.arrotonda(tifosi)))))
+	col.add_child(PezziClub.barra("Reputazione", float(sv.rep), Color("#ffd23f"), PezziClub.valore("%d" % int(Js.arrotonda(float(sv.rep))))))
+	var faccia: SegniGiocatore = SegniGiocatore.umore(Tifosi.team_mood_key(sv))
+	faccia.tooltip_text = str(Tifosi.MOOD_TXT[Tifosi.team_mood_key(sv)])
+	col.add_child(PezziClub.barra("Morale", float(sv.mor), Color("#4fe58f"), faccia))
+	col.add_child(PezziClub.barra("Affiatamento", float(sv.chem), Color("#5ac8ff"), PezziClub.valore("%d" % int(Js.arrotonda(float(sv.chem))))))
 
 
-## PWA: statBar(l,v,c,u). Nome, barra colorata e valore.
-func _valore(nome: String, quanto: float, colore: Color, scritta: String) -> Control:
-	var r: HBoxContainer = HBoxContainer.new()
-	r.add_theme_constant_override("separation", 10)
-	var l: Label = TemaPixel.etichetta(nome, 15, TemaPixel.INK)
-	l.custom_minimum_size = Vector2(170, 0)
-	r.add_child(l)
-	var b: ProgressBar = ProgressBar.new()
-	b.show_percentage = false
-	b.value = Js.arrotonda(quanto)
-	b.custom_minimum_size = Vector2(80, 12)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var pieno: StyleBoxFlat = StyleBoxFlat.new()
-	pieno.bg_color = colore
-	b.add_theme_stylebox_override("fill", pieno)
-	r.add_child(b)
-	var v: Label = TemaPixel.etichetta(scritta, 15, TemaPixel.INK)
-	v.custom_minimum_size = Vector2(110, 0)
-	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	r.add_child(v)
-	return r
+## PWA: la pagina «Strutture» di renderClub: la card delle tre strutture e, accanto, il bilancio previsionale.
+func _strutture(pagina: VBoxContainer, sv: StatoCarriera) -> void:
+	var griglia: GridContainer = _griglia(pagina)
+	var col: VBoxContainer = PezziClub.scheda("Strutture")
+	griglia.add_child(col.get_parent())
+	var prima: bool = true
+	for k in Economia.FAC:
+		if not prima:
+			var linea: ColorRect = ColorRect.new()
+			linea.color = Color(0, 0, 0, 0.35)
+			linea.custom_minimum_size = Vector2(0, 2)
+			col.add_child(linea)
+		prima = false
+		col.add_child(_struttura(sv, k))
+	var man: int = Economia.fac_upkeep(sv)
+	if man > 0:
+		_testo(col, "Manutenzione %d %s a partita." % [man, "credito" if man == 1 else "crediti"], TemaPixel.MUTE, 14)
+	var bil: VBoxContainer = PezziClub.scheda("Bilancio previsionale")
+	griglia.add_child(bil.get_parent())
+	_bilancio(bil, sv)
 
 
+## PWA: .fbar. Nome, tacche del livello e «Migliora», sotto la descrizione.
 func _struttura(sv: StatoCarriera, k: String) -> Control:
-	var p: PanelContainer = TemaPixel.pannello()
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
 	var r: HBoxContainer = HBoxContainer.new()
 	r.add_theme_constant_override("separation", 10)
-	p.add_child(r)
-	var t: VBoxContainer = VBoxContainer.new()
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	r.add_child(t)
-	var lv: int = sv.fac_lv(k)
-	var nome: HBoxContainer = HBoxContainer.new()
-	nome.add_theme_constant_override("separation", 12)
-	nome.add_child(TemaPixel.etichetta(str(Economia.FAC[k][0]), 19, TemaPixel.INK))
-	nome.add_child(TemaPixel.etichetta("livello %d/%d" % [lv, Economia.FAC_MAX], 17, TemaPixel.MUTE))
-	t.add_child(nome)
-	_testo(t, str(Economia.FAC[k][1]) + ".", TemaPixel.MUTE, 15)
-	if k == "stad":
-		_testo(t, "%d posti" % EconomiaPartita.stad_cap(sv, CarrieraApp.ctx), TemaPixel.INK, 15)
+	v.add_child(r)
+	var nome: Label = TemaPixel.etichetta(str(Economia.FAC[k][0]), 17, TemaPixel.INK)
+	nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nome.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	r.add_child(nome)
+	r.add_child(PezziClub.tacche(sv.fac_lv(k), Economia.FAC_MAX))
 	var costo: int = Economia.fac_cost(sv, k)
-	var b: Button = TemaPixel.pulsante("Migliora · %d" % costo if costo > 0 else "Al massimo", "go" if costo > 0 else "sec")
+	var b: Button = TemaPixel.pulsante("Migliora · %d" % costo if costo > 0 else "Massimo", "sec")
 	b.name = "migliora_" + str(k)
+	b.custom_minimum_size = Vector2(96, 36)
+	b.add_theme_font_size_override("font_size", 15)
 	b.disabled = costo == 0 or sv.cash < costo
 	b.pressed.connect(func() -> void: _chiedi_miglioria(sv, k))
 	r.add_child(b)
-	return p
+	_testo(v, str(Economia.FAC[k][1]) + ".", TemaPixel.MUTE, 14)
+	if k == "stad":
+		_testo(v, "%d posti." % EconomiaPartita.stad_cap(sv, CarrieraApp.ctx), TemaPixel.INK, 14)
+	return v
 
 
 ## PWA: la conferma di una struttura (data-fac): livello, costo, saldo dopo e che cosa cambia.
@@ -189,42 +194,86 @@ func _chiedi_miglioria(sv: StatoCarriera, k: String) -> void:
 		_mostra(), righe)
 
 
+## PWA: staffHTML(inf). Una card sola con i tre ruoli affiancati.
+func _staff(pagina: VBoxContainer, sv: StatoCarriera) -> void:
+	var col: VBoxContainer = PezziClub.scheda("")
+	pagina.add_child(col.get_parent())
+	_titolo_con_info(col, "Staff tecnico", "stf", ["Il contratto resta attivo finché lo rescindi o cambi persona. Paghi gli stipendi durante il campionato."])
+	var griglia: HBoxContainer = HBoxContainer.new()
+	griglia.add_theme_constant_override("separation", 8)
+	col.add_child(griglia)
+	for k in Staff.STAFF_ORDINE:
+		griglia.add_child(_ruolo(sv, k))
+	_testo(col, "Stipendi dello staff · %d crediti a stagione" % Staff.season_wage(sv), TemaPixel.MUTE, 14)
+
+
+## PWA: staffCardHTML(k). Posto vacante col bordo smorzato, oppure la persona con volto, tacche, effetto, specialita' e i due tasti.
 func _ruolo(sv: StatoCarriera, k: String) -> Control:
-	var p: PanelContainer = TemaPixel.pannello()
-	var r: HBoxContainer = HBoxContainer.new()
-	r.add_theme_constant_override("separation", 10)
-	p.add_child(r)
-	var t: VBoxContainer = VBoxContainer.new()
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	r.add_child(t)
 	var s: Variant = Staff.person(sv, k)
 	var lv: int = sv.staff_lv(k)
 	var occupato: bool = s != null and lv >= 1
-	t.add_child(TemaPixel.etichetta(str(Staff.STAFF[k]["n"]), 19, TemaPixel.INK))
-	if occupato:
-		_testo(t, str(s["n"]), TemaPixel.INK, 16)
-		_testo(t, "livello %d · %d anni" % [lv, int(s["a"])], TemaPixel.INK, 15)
-		t.add_child(_riga(str(Staff.STAFF[k]["steps"][lv - 1]), "%d crediti a stagione" % Staff.annual(sv, k), TemaPixel.MUTE))
-		if Staff.vecchio_stipendio(sv, k) != 0:
-			_testo(t, "Il vecchio stipendio vale fino a fine stagione.", TemaPixel.MUTE, 14)
+	var v: VBoxContainer = PezziClub.scheda_persona(occupato)
+	var testa: HBoxContainer = HBoxContainer.new()
+	testa.add_theme_constant_override("separation", 8)
+	v.add_child(testa)
+	testa.add_child(PezziClub.volto((s as Dictionary).get("lk") if occupato else null))
+	var nomi: VBoxContainer = VBoxContainer.new()
+	nomi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nomi.add_theme_constant_override("separation", 2)
+	testa.add_child(nomi)
+	_testo(nomi, str(s["n"]) if occupato else str(Staff.STAFF[k]["n"]), TemaPixel.INK, 16)
+	if not occupato:
+		_testo(nomi, "Posto vacante", TemaPixel.MUTE, 14)
+		_testo(v, str(Staff.STAFF[k]["d"]), TemaPixel.MUTE, 14)
+	else:
+		var ruolo: HFlowContainer = HFlowContainer.new()
+		for t in [str(Staff.STAFF[k]["n"]), "%d anni" % int(s["a"])]:
+			ruolo.add_child(PezziClub.valore(t))
+			(ruolo.get_child(-1) as Label).add_theme_font_size_override("font_size", 13)
+		nomi.add_child(ruolo)
+		var aperto: bool = spiegazioni.has("s" + k)
+		var info: Button = TemaPixel.pulsante("i", "acceso" if aperto else "sec")
+		info.name = "info_s" + k
+		info.custom_minimum_size = Vector2(30, 28)
+		info.add_theme_font_size_override("font_size", 14)
+		info.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		info.pressed.connect(func() -> void:
+			if not spiegazioni.erase("s" + k):
+				spiegazioni["s" + k] = true
+			_mostra())
+		testa.add_child(info)
+		var livello: HBoxContainer = HBoxContainer.new()
+		livello.add_theme_constant_override("separation", 8)
+		livello.add_child(PezziClub.tacche(lv, Staff.STAFF_MAX))
+		livello.add_child(PezziClub.valore("Livello %d" % lv))
+		livello.add_child(SegniGiocatore.umore(Staff.mood_key(sv)))
+		v.add_child(livello)
+		# una frase sola, come nel paragrafo della web: cosi' si traduce intera
+		var vecchio: String = " Il vecchio stipendio vale fino a fine stagione." if Staff.vecchio_stipendio(sv, k) != 0 else ""
+		_testo(v, "%s. %d crediti a stagione.%s" % [Staff.STAFF[k]["steps"][lv - 1], Staff.annual(sv, k), vecchio], TemaPixel.MUTE, 14)
 		var tr: String = str(s.get("tr", ""))
 		if tr != "":
-			t.add_child(_riga("Specialità", str(Staff.STAFF_TR[tr]["n"]), TemaPixel.ACCENT))
-			_testo(t, str(Staff.STAFF_TR[tr]["d"]), TemaPixel.ACCENT, 14)
-	else:
-		_testo(t, "Posto vacante", TemaPixel.MUTE, 15)
-		_testo(t, str(Staff.STAFF[k]["d"]), TemaPixel.MUTE, 15)
-	var bottoni: VBoxContainer = VBoxContainer.new()
-	bottoni.add_theme_constant_override("separation", 4)
-	r.add_child(bottoni)
-	var b: Button = TemaPixel.pulsante("Cambia" if occupato else "Assumi", "sec" if occupato else "go")
-	b.pressed.connect(func() -> void: _candidati(sv, k))
-	bottoni.add_child(b)
-	if occupato:
-		var via: Button = TemaPixel.pulsante("Rescindi", "sec")
-		via.pressed.connect(func() -> void: _chiedi_rescissione(sv, k))
-		bottoni.add_child(via)
-	return p
+			_testo(v, "Specialità", TemaPixel.INTESTAZIONE, 13)
+			_testo(v, str(Staff.STAFF_TR[tr]["n"]), TemaPixel.ACCENT, 15)
+			_testo(v, str(Staff.STAFF_TR[tr]["d"]) + ".", TemaPixel.ACCENT, 13)
+		if aperto:
+			for passo in (Staff.STAFF[k]["steps"] as Array).slice(0, lv):
+				_testo(v, str(passo) + ".", TemaPixel.MUTE, 13)
+	var spazio: Control = Control.new()
+	spazio.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(spazio)
+	var bottoni: HBoxContainer = HBoxContainer.new()
+	bottoni.add_theme_constant_override("separation", 6)
+	v.add_child(bottoni)
+	var scelte: Array = [["Cambia", func() -> void: _candidati(sv, k)], ["Rescindi", func() -> void: _chiedi_rescissione(sv, k)]] if occupato else [["Scegli chi assumere", func() -> void: _candidati(sv, k)]]
+	for x in scelte:
+		var b: Button = TemaPixel.pulsante(x[0], "sec")
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 36)
+		b.add_theme_font_size_override("font_size", 15)
+		b.pressed.connect(x[1])
+		bottoni.add_child(b)
+	return v.get_parent()
 
 
 ## Una riga di tabella: la voce a sinistra, il valore a destra.
@@ -332,15 +381,39 @@ func _testo(col: VBoxContainer, t: String, colore: Color = TemaPixel.INK, dim: i
 	return l
 
 
-## La scheda «Societa'»: stadio, sponsor e obiettivo, sfida della dirigenza, conti delle partite, avviso del rosso e obiettivi dei giocatori.
-func _societa(col: VBoxContainer, sv: StatoCarriera) -> void:
+## PWA: .cgrid, due colonne di riquadri.
+func _griglia(pagina: VBoxContainer) -> GridContainer:
+	var griglia: GridContainer = GridContainer.new()
+	griglia.columns = 2
+	griglia.add_theme_constant_override("h_separation", 10)
+	griglia.add_theme_constant_override("v_separation", 10)
+	pagina.add_child(griglia)
+	return griglia
+
+
+## La scheda «Conti»: saldo e barre, sponsor e obiettivo, sfida della dirigenza, conti delle partite, avviso del rosso e obiettivi dei giocatori.
+func _societa(pagina: VBoxContainer, sv: StatoCarriera) -> void:
+	var griglia: GridContainer = _griglia(pagina)
+	var col: VBoxContainer = PezziClub.scheda("")
+	griglia.add_child(col.get_parent())
 	_stato_club(col, sv)
+	# avviso del rosso (PWA: redNoteHTML)
+	if sv.cash < 0:
+		var volte: int = int((sv.d.get("red", {}) as Dictionary).get("n", 0)) if sv.d.get("red") is Dictionary else 0
+		var resta: int = maxi(0, EconomiaPartita.red_limit(sv) - volte)
+		var tempo: String = "La dirigenza può intervenire alla prossima verifica." if resta == 0 else ("Resta una partita prima dell’esonero." if resta == 1 else "Restano %d partite prima dell’esonero." % resta)
+		_testo(col, "Saldo in rosso di %d crediti. %s Per rientrare puoi cedere dalla rosa o incassare con le prossime partite." % [absi(sv.cash), tempo], TemaPixel.BAD, 15)
+		var rosa: Button = TemaPixel.pulsante("Apri la rosa", "sec")
+		rosa.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_rosa.tscn"))
+		col.add_child(rosa)
 	# sponsor e obiettivo (PWA: sponsorCardHTML)
-	col.add_child(TemaPixel.intestazione("Sponsor e obiettivo"))
+	col = PezziClub.scheda("Sponsor e obiettivo")
+	griglia.add_child(col.get_parent())
 	var sp: Variant = sv.d.get("sp")
 	var ob: Variant = sv.d.get("obj")
 	if sp is Dictionary and sp.get("k"):
-		_testo(col, "%s · bonus: %d %s a partita di campionato" % [Sponsor.sp_txt(sv), int(sp["fix"]), "credito" if int(sp["fix"]) == 1 else "crediti"])
+		col.add_child(PezziClub.striscia_sponsor(str(sp.get("name", ""))))
+		_testo(col, "Bonus: %d %s a partita di campionato" % [int(sp["fix"]), "credito" if int(sp["fix"]) == 1 else "crediti"])
 		if ob is Dictionary:
 			_testo(col, "Obiettivo del contratto: %s (%d crediti)%s" % [ob["txt"], int(ob["reward"]), (" · Titolo (%d crediti)" % int(ob["titleReward"])) if Js.vero(ob.get("titleReward")) else ""])
 	else:
@@ -351,11 +424,12 @@ func _societa(col: VBoxContainer, sv: StatoCarriera) -> void:
 			col.add_child(b)
 	var chal: Variant = sv.d.get("chal")
 	if chal is Dictionary:
-		col.add_child(TemaPixel.intestazione("Sfida della dirigenza"))
+		col.add_child(PezziClub.titolo_pixel("Sfida della dirigenza"))
 		_testo(col, Dinamica.chal_txt(sv))
 		_testo(col, ("Riuscita: premio incassato." if Js.vero(chal.get("won")) else "Non riuscita in questa stagione.") if Js.vero(chal.get("done")) else "Facoltativa: %d crediti e reputazione se riesce, niente se non riesce." % int(chal.get("reward", 0)), TemaPixel.MUTE, 14)
 	# conti delle partite (PWA: ledgerHTML)
-	col.add_child(TemaPixel.intestazione("Conti delle partite"))
+	col = PezziClub.scheda("Conti delle partite")
+	griglia.add_child(col.get_parent())
 	var fin: Array = (sv.d.get("fin", []) as Array).slice(0, 8)
 	if fin.is_empty():
 		_testo(col, "Dopo la prima partita qui compaiono i conti di ogni giornata.", TemaPixel.MUTE, 15)
@@ -376,17 +450,9 @@ func _societa(col: VBoxContainer, sv: StatoCarriera) -> void:
 		rt.add_child(lt)
 		rt.add_child(TemaPixel.etichetta("%+d" % tot, 16, TemaPixel.GOOD if tot >= 0 else TemaPixel.BAD))
 		col.add_child(rt)
-	# avviso del rosso (PWA: redNoteHTML)
-	if sv.cash < 0:
-		var n: int = int((sv.d.get("red", {}) as Dictionary).get("n", 0)) if sv.d.get("red") is Dictionary else 0
-		var resta: int = maxi(0, EconomiaPartita.red_limit(sv) - n)
-		var tempo: String = "La dirigenza può intervenire alla prossima verifica." if resta == 0 else ("Resta una partita prima dell’esonero." if resta == 1 else "Restano %d partite prima dell’esonero." % resta)
-		_testo(col, "Saldo in rosso di %d crediti. %s Per rientrare puoi cedere dalla rosa o incassare con le prossime partite." % [absi(sv.cash), tempo], TemaPixel.BAD)
-		var rosa: Button = TemaPixel.pulsante("Apri la rosa", "sec")
-		rosa.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_rosa.tscn"))
-		col.add_child(rosa)
 	# obiettivi dei giocatori (PWA: goalsHTML)
-	col.add_child(TemaPixel.intestazione("Obiettivi dei giocatori"))
+	col = PezziClub.scheda("Obiettivi dei giocatori")
+	griglia.add_child(col.get_parent())
 	var con_obiettivo: Array = sv.squad.filter(func(p: Dictionary) -> bool: return p.get("goal") is Dictionary and int(p["goal"].get("s", -1)) == sv.season)
 	if con_obiettivo.is_empty():
 		_testo(col, "Nessun obiettivo in questa stagione.", TemaPixel.MUTE, 15)
@@ -399,7 +465,6 @@ func _societa(col: VBoxContainer, sv: StatoCarriera) -> void:
 
 ## PWA: budgetHTML(). Che cosa succede ai conti da qui alla fine del campionato.
 func _bilancio(col: VBoxContainer, sv: StatoCarriera) -> void:
-	col.add_child(TemaPixel.intestazione("Bilancio previsionale"))
 	var f: Dictionary = Bilancio.budget_forecast(sv, CarrieraApp.ctx)
 	if int(f["left"]) == 0:
 		_testo(col, "Si calcola durante il campionato." if sv.event == "eu" else ("Stagione regolare conclusa: restano i Play-in e i Nationals." if (Mondo.is_us(sv) and not Js.vero(sv.d.get("done"))) else ("Gironi conclusi: restano le fasi finali." if (Mondo.is_ln(sv) and not Js.vero(sv.d.get("done"))) else "Campionato concluso: i conti ripartono con la nuova stagione.")), TemaPixel.MUTE, 15)

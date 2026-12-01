@@ -58,17 +58,17 @@ static func _griglia(colonne: Array) -> GridContainer:
 	return g
 
 
-## PWA: usRow/usHead. «Squadra e forza», giocate, vinte, perse, differenza mete. `colori` ha il colore della zona per posizione; la tua squadra ha il segno ▶.
+## PWA: usRow/usHead. «Squadra e forza», giocate, vinte, perse, differenza mete. `colori` ha il colore della zona per posizione (INK: nessuna zona).
 static func tabella(sv: StatoCarriera, nomi: Array, tab: Dictionary, colori: Array) -> Control:
-	var g: GridContainer = _griglia(["Squadra e forza", Traduttore.sigla("G"), Traduttore.sigla("V"), Traduttore.sigla("S"), "Diff"])
+	var g: TabellaClassifica = TabellaClassifica.new(["Squadra e forza", Traduttore.sigla("G"), Traduttore.sigla("V"), Traduttore.sigla("S"), "Diff"])
 	for i in nomi.size():
 		var n: String = nomi[i]
 		var t: Dictionary = tab[n]
 		var c: Color = colori[i] if i < colori.size() else TemaPixel.INK
+		var mia: bool = n == sv.team
+		var zona: bool = c != TemaPixel.INK and not (mia and c == TemaPixel.ACCENT)
 		var diff: int = int(t["pf"]) - int(t["pa"])
-		_cella(g, "%s%s  %d" % ["▶ " if n == sv.team else "", n, int(Js.arrotonda(EconomiaPartita.opp_pow_of(sv, n)))], c, true, n)
-		for x in [str(int(t["w"]) + int(t["l"])), str(int(t["w"])), str(int(t["l"])), ("+%d" % diff) if diff > 0 else str(diff)]:
-			_cella(g, x, c)
+		g.riga(i + 1, n, int(Js.arrotonda(EconomiaPartita.opp_pow_of(sv, n))), [int(t["w"]) + int(t["l"]), int(t["w"]), int(t["l"]), ("+%d" % diff) if diff > 0 else str(diff)], c if zona else Color.TRANSPARENT, mia)
 	return g
 
 

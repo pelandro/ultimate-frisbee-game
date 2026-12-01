@@ -185,24 +185,20 @@ static func _ultima_giornata(sv: StatoCarriera, col: VBoxContainer, partite: Arr
 
 # ---- Italia ----
 
-## PWA: standingsHTML(sr). In verde chi sale (B e C), in rosso chi scende (A e B).
+## PWA: standingsHTML(sr). Il filo verde su chi sale (B e C), rosso su chi scende (A e B).
 static func _tabella_italia(sv: StatoCarriera, serie: String, tab: Dictionary) -> Control:
 	var nomi: Array = sv.d["mem"][serie]
 	var ord: Array = Calendario.ranking(tab, nomi)
-	var g: GridContainer = VisteTorneo._griglia(["Squadra e forza", Traduttore.sigla("G"), Traduttore.sigla("V"), Traduttore.sigla("S"), "Diff", "Pt"])
+	var g: TabellaClassifica = TabellaClassifica.new(["Squadra e forza", Traduttore.sigla("G"), Traduttore.sigla("V"), Traduttore.sigla("S"), "Diff", "Pt"])
 	for i in ord.size():
 		var n: String = ord[i]
 		var t: Dictionary = tab[n]
-		var c: Color = TemaPixel.INK
+		var barra: Color = Color.TRANSPARENT
 		if serie != "A" and i < Campionato.PROMO:
-			c = TemaPixel.GOOD
+			barra = TemaPixel.GOOD
 		elif serie != "C" and i >= ord.size() - Campionato.PROMO:
-			c = TemaPixel.BAD
-		elif n == sv.team:
-			c = TemaPixel.ACCENT
-		VisteTorneo._cella(g, "%s%d. %s  %d" % ["▶ " if n == sv.team else "", i + 1, n, int(Js.arrotonda(EconomiaPartita.opp_pow_of(sv, n)))], c, true, n)
-		for x in [int(t["w"]) + int(t["l"]), int(t["w"]), int(t["l"]), int(t["pf"]) - int(t["pa"]), int(t["pts"])]:
-			VisteTorneo._cella(g, str(x), c)
+			barra = TemaPixel.BAD
+		g.riga(i + 1, n, int(Js.arrotonda(EconomiaPartita.opp_pow_of(sv, n))), [int(t["w"]) + int(t["l"]), int(t["w"]), int(t["l"]), int(t["pf"]) - int(t["pa"]), int(t["pts"])], barra, n == sv.team)
 	return g
 
 
@@ -212,6 +208,10 @@ static func classifica_italia(sv: StatoCarriera, serie: String) -> Control:
 	var L: Variant = (sv.d.get("lg") as Dictionary).get(serie) if serie != sv.sr and sv.d.get("lg") is Dictionary else null
 	var zone: String = (", in verde chi sale" if serie != "A" else "") + (((" e in rosso" if serie != "A" else ", in rosso") + " chi scende") if serie != "C" else "")
 	VisteTorneo.nota(col, "%s, stagione %d%s%s" % [Campionato.SERIES_NAME[serie], sv.season, zone, (" · giornata %d di %d" % [int(L["round"]), (L["sched"] as Array).size()]) if L is Dictionary else ""])
+	var estat: Label = col.get_child(col.get_child_count() - 1) as Label
+	if estat != null:
+		estat.add_theme_font_size_override("font_size", 17)
+		estat.add_theme_color_override("font_color", TemaPixel.INK)
 	var tab: Variant = sv.d.get("tab") if serie == sv.sr else Campionato.lg_tab(sv, serie)
 	if tab is Dictionary:
 		col.add_child(_tabella_italia(sv, serie, tab))

@@ -209,10 +209,10 @@ func test_rosa_e_decisioni() -> void:
 	sv.d["cash"] = 5000
 	var club: Control = _scena("res://app/schermate/carriera_club.tscn")
 	await albero.process_frame
-	ok("il club ha le quattro schede", ["Società", "Strutture", "Staff", "Bacheca"].all(func(n: String) -> bool: return _pulsanti(club).has(n)), "; ".join(_pulsanti(club)))
+	ok("il club ha le quattro schede", ["Conti", "Strutture", "Staff", "Bacheca"].all(func(n: String) -> bool: return _pulsanti(club).has(n)), "; ".join(_pulsanti(club)))
 	_premi(club, "Staff")
 	await albero.process_frame
-	ok("la scheda Staff mostra i tre ruoli con «Assumi» o «Cambia»", _pulsanti(club).filter(func(t: String) -> bool: return t == "Assumi" or t == "Cambia").size() == 3, "; ".join(_pulsanti(club)))
+	ok("la scheda Staff mostra i tre ruoli con «Scegli chi assumere» o «Cambia»", _pulsanti(club).filter(func(t: String) -> bool: return t == "Scegli chi assumere" or t == "Cambia").size() == 3, "; ".join(_pulsanti(club)))
 	_premi(club, "Strutture")
 	await albero.process_frame
 	ok("la scheda Strutture mostra le tre strutture da migliorare", _pulsanti(club).filter(func(t: String) -> bool: return t.begins_with("Migliora")).size() == 3, "; ".join(_pulsanti(club)))
@@ -242,9 +242,9 @@ func test_rosa_e_decisioni() -> void:
 	(club.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Rescindi").back() as Button).pressed.emit()
 	await albero.process_frame
 	ok("confermando, il ruolo resta vacante", sv.staff_lv("fit") == 0)
-	_premi(club, "Società")
+	_premi(club, "Conti")
 	await albero.process_frame
-	ok("la scheda Società ha saldo, tifosi, reputazione, morale e affiatamento", ["Tifosi", "Reputazione", "Morale", "Affiatamento"].all(func(n: String) -> bool: return club.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == n)))
+	ok("la scheda Conti ha saldo, tifosi, reputazione, morale e affiatamento", ["Tifosi", "Reputazione", "Morale", "Affiatamento"].all(func(n: String) -> bool: return club.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == n)))
 	SchermataCarrieraClub.scheda = "man"
 	club.queue_free()
 	await albero.process_frame
@@ -285,7 +285,8 @@ func test_rosa_e_decisioni() -> void:
 	var camp: Control = _scena("res://app/schermate/carriera_campionato.tscn")
 	await albero.process_frame
 	ok("il campionato mostra le tre serie, il calendario e le statistiche", _pulsanti(camp).has("Serie A (tua)") != _pulsanti(camp).has("Serie A") and (_pulsanti(camp).has("Serie C") or _pulsanti(camp).has("Serie C (tua)")) and _pulsanti(camp).has("Calendario") and _pulsanti(camp).has("Statistiche"))
-	ok("la classifica ha una riga per ogni squadra della serie", (sv.d["mem"][sv.sr] as Array).all(func(n: String) -> bool: return _testi(camp).any(func(t: String) -> bool: return t.contains(". %s  " % n))))
+	ok("la classifica ha una riga per ogni squadra della serie", (sv.d["mem"][sv.sr] as Array).all(func(n: String) -> bool: return _testi(camp).has(n)) and camp.find_child("mia", true, false) != null)
+	ok("in cima ci sono il campionato e la coppa europea, chiusa finche' non ci si qualifica", camp.find_child("competizione_camp", true, false) != null and (camp.find_child("competizione_eu", true, false) as Button).disabled == not Js.vero(sv.d.get("euUnlocked")))
 	camp.set("_serie", "B")
 	camp.call("_mostra")
 	await albero.process_frame

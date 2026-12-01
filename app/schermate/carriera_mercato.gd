@@ -2,7 +2,7 @@ class_name SchermataCarrieraMercato
 extends GuscioCarriera
 ## Il mercato (PWA: schermata «market», renderMarket in 50-schermate/03-mercato.js): giovani promesse, club alla tua portata, internazionali veri, svincolati. Per ognuno forza, eta', potenziale (che si
 ## stringe osservando il giocatore), prezzo, motivazione e perche' non si puo' comprare; acquisto con riepilogo e conferma. Carte come nella web (volto, Overall,
-## chi sostituirebbe, stipendio). Si ordina e si filtra come nella web; «Dettagli» ha il rapporto dell'osservatore e il confronto con il titolare.
+## chi sostituirebbe, stipendio). Si ordina e si filtra come nella web; «Dettagli» apre dentro la carta il rapporto dell'osservatore e il confronto con il titolare (PezziMercato).
 
 const SCHEDE: Array = [["all", "Tutti"], ["int", "Internazionali"], ["you", "Giovani"], ["free", "Svincolati"], ["sale", "In vendita"]]
 
@@ -12,8 +12,14 @@ const ORDINI: Array = [["def", "Categoria"], ["price", "Prezzo"], ["ovr", "Overa
 static var ordine: String = "def"
 static var solo_possibili: bool = false
 
+## PWA: mkOpen. Le carte con i dettagli aperti (per nome), finche' l'app e' aperta.
+static var aperti: Array = []
+
 var _scheda: String = "all"
 var _nota: String = ""
+var _info: bool = false
+var _novita: bool = false   # la riga delle notizie di mercato aperta (PWA: details.mknews)
+var _scorri: ScrollContainer
 
 
 func _ready() -> void:
@@ -56,50 +62,132 @@ func _breve(perche: String) -> String:
 	return "Poca reputazione"
 
 
+## PWA: renderMarket.
 func _mostra() -> void:
+	var dove: int = _scorri.scroll_vertical if _scorri != null and is_instance_valid(_scorri) else 0
 	svuota()
 	var sv: StatoCarriera = CarrieraApp.sv
 	Tifosi.mk_reprice(sv)
 	var mercato: Array = sv.d.get("market", [])
-	corpo.add_child(TemaPixel.etichetta("Rosa %d/%d · reputazione %d: firmano giocatori fino a OVR %d%s" % [sv.squad.size(), RosaLinee.SQ_MAX, int(Js.arrotonda(sv.rep)), int(floorf(Economia.rep_cap(sv))), "  ·  " + _nota if _nota != "" else ""], 16, TemaPixel.ACCENT))
+	var scorri: ScrollContainer = ScrollContainer.new()
+	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	corpo.add_child(scorri)
+	_scorri = scorri
+	var colonna: VBoxContainer = VBoxContainer.new()
+	colonna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colonna.add_theme_constant_override("separation", 8)
+	scorri.add_child(colonna)
+	colonna.add_child(_testata_mercato(sv))
+	colonna.add_child(_linguette(mercato))
+	if _info:
+		for testo in PezziMercato.INFO:
+			colonna.add_child(_riga_testo(testo, 15, RiquadriCasa.SCRITTA))
+	var notizie: Control = _notizie(sv)
+	if notizie != null:
+		colonna.add_child(notizie)
+	if _nota != "":
+		colonna.add_child(TestataRosa.riga_avviso(_nota))
+	colonna.add_child(_barra_scelte(sv, mercato))
+	var griglia: GridContainer = GridContainer.new()
+	griglia.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	griglia.add_theme_constant_override("h_separation", 8)
+	griglia.add_theme_constant_override("v_separation", 8)
+	var colonne: Callable = func() -> void: griglia.columns = maxi(1, int((scorri.size.x - 14.0 + 8.0) / (PezziMercato.LARGA + 8.0)))
+	scorri.resized.connect(colonne)
+	var visibili: Array = righe(sv, mercato)
+	for i in visibili:
+		griglia.add_child(_carta(sv, i))
+	colonna.add_child(griglia)
+	colonne.call_deferred()
+	if visibili.is_empty():
+		var vuoto: String = "Nessun giocatore in questa categoria: il mercato si rinnova ogni 5 giornate."
+		if solo_possibili:
+			vuoto = "Nessun acquisto disponibile con questi filtri. Prova un’altra categoria o togli «Solo chi posso prendere»."
+		colonna.add_child(_riga_testo(vuoto, 16, TemaPixel.MUTE))
+	_torna.call_deferred(dove)
+
+
+func _torna(dove: int) -> void:
+	await get_tree().process_frame
+	if _scorri != null and is_instance_valid(_scorri):
+		_scorri.scroll_vertical = dove
+
+
+## PWA: .rtop del mercato: la «i», quanti in rosa e fin dove arriva la reputazione (scritte separate, come i nodi di testo del web).
+func _testata_mercato(sv: StatoCarriera) -> Control:
+	var r: HFlowContainer = HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 5)
+	var info: Button = TemaPixel.pulsante("i", "acceso" if _info else "sec")
+	info.name = "informazioni"
+	info.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_NUMERI))
+	info.add_theme_font_size_override("font_size", 9)
+	info.custom_minimum_size = Vector2(26, 26)
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	info.pressed.connect(func() -> void:
+		_info = not _info
+		_mostra())
+	r.add_child(info)
+	var pezzi: Array = [["Rosa", RiquadriCasa.SCRITTA], ["%d/%d" % [sv.squad.size(), RosaLinee.SQ_MAX], TemaPixel.INK], ["Reputazione", RiquadriCasa.SCRITTA],
+		[str(int(Js.arrotonda(sv.rep))), TemaPixel.INK], [": firmano giocatori fino a OVR", RiquadriCasa.SCRITTA], [str(int(floorf(Economia.rep_cap(sv)))), TemaPixel.INK]]
+	var attaccate: HBoxContainer = HBoxContainer.new()   # il numero e i due punti stanno attaccati
+	attaccate.add_theme_constant_override("separation", 0)
+	for k in pezzi.size():
+		var l: Label = TemaPixel.etichetta(pezzi[k][0], 17, pezzi[k][1])
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if k == 3:
+			r.add_child(attaccate)
+		(attaccate if k == 3 or k == 4 else r).add_child(l)
+	return r
+
+
+## PWA: mkTabs. Le cinque categorie con quanti giocatori hanno.
+func _linguette(mercato: Array) -> Control:
 	var tab: HBoxContainer = HBoxContainer.new()
-	tab.add_theme_constant_override("separation", 4)
+	tab.add_theme_constant_override("separation", 5)
 	for s in SCHEDE:
 		var n: int = mercato.size() if s[0] == "all" else mercato.filter(func(m: Dictionary) -> bool: return _categoria(m) == s[0]).size()
 		var b: Button = TemaPixel.pulsante("%s %d" % [s[1], n], "acceso" if _scheda == s[0] else "sec")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 15)
+		b.custom_minimum_size = Vector2(0, 34)
+		b.add_theme_font_size_override("font_size", 16)
 		b.pressed.connect(func() -> void:
 			_scheda = s[0]
 			_nota = ""
 			_mostra())
 		tab.add_child(b)
-	corpo.add_child(tab)
-	var scorri: ScrollContainer = ScrollContainer.new()
-	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	corpo.add_child(scorri)
-	var lista: HFlowContainer = HFlowContainer.new()   # due carte affiancate quando ci stanno
-	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lista.add_theme_constant_override("h_separation", 8)
-	lista.add_theme_constant_override("v_separation", 8)
-	var colonna: VBoxContainer = VBoxContainer.new()
-	colonna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	colonna.add_theme_constant_override("separation", 8)
-	scorri.add_child(colonna)
-	colonna.add_child(_barra_scelte(sv, mercato))   # in cima, a tutta larghezza; scorre con le carte
-	colonna.add_child(lista)
-	var visibili: Array = righe(sv, mercato)
-	for i in visibili:
-		lista.add_child(_carta(sv, i))
-	if visibili.is_empty():
-		var vuoto: String = "Nessun giocatore in questa categoria." if not mercato.is_empty() else "Il mercato si apre dalla prossima giornata."
-		if solo_possibili and not mercato.is_empty():
-			vuoto = "Nessun acquisto disponibile con questi filtri. Prova un’altra categoria o togli «Solo chi posso prendere»."
-		var l: Label = TemaPixel.etichetta(vuoto, 17, TemaPixel.MUTE)
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(320, 0)
-		lista.add_child(l)
+	return tab
+
+
+## PWA: mkNewsHTML. Che cosa ha fatto il mercato delle altre squadre in questa stagione: una riga che si apre.
+func _notizie(sv: StatoCarriera) -> Control:
+	var trovate: Array = (sv.d.get("alerts", []) as Array).filter(func(x: Dictionary) -> bool: return x.get("k") == "mkt" and x.get("s") == sv.season)
+	if trovate.is_empty():
+		return null
+	var a: Dictionary = trovate[0]
+	var p: PanelContainer = PanelContainer.new()
+	p.name = "notizie_mercato"
+	p.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color(0, 0, 0, 0.25), Color.BLACK, 2, Vector2(10, 4)))
+	var v: VBoxContainer = VBoxContainer.new()
+	p.add_child(v)
+	var titolo: Button = Button.new()
+	titolo.flat = true
+	titolo.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	titolo.focus_mode = Control.FOCUS_NONE
+	titolo.clip_text = true
+	titolo.text = "%s %s" % ["▾" if _novita else "▸", Posta.al_short(a)]
+	titolo.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_TESTO))
+	titolo.add_theme_font_size_override("font_size", 16)
+	titolo.pressed.connect(func() -> void:
+		_novita = not _novita
+		_mostra())
+	v.add_child(titolo)
+	if _novita:
+		var dati: Variant = a.get("data")
+		for t in ((dati as Dictionary).get("mv", []) if dati is Dictionary else []):
+			v.add_child(_riga_testo("• %s" % str(t), 15, RiquadriCasa.SCRITTA))
+	return p
 
 
 ## PWA: le righe di renderMarket: gli indici del mercato nella categoria scelta, filtrati e ordinati.
@@ -129,137 +217,61 @@ func _confronta(a: Dictionary, b: Dictionary) -> float:
 	return 0.0
 
 
-## PWA: .rbar: «Solo chi posso prendere» e «Ordina per».
+## PWA: .rbar: «Solo chi posso prendere» (la casella) e «Ordina per» (la tendina).
 func _barra_scelte(sv: StatoCarriera, mercato: Array) -> Control:
 	var r: HFlowContainer = HFlowContainer.new()
-	r.add_theme_constant_override("h_separation", 8)
+	r.add_theme_constant_override("h_separation", 12)
 	var possibili: int = mercato.filter(func(m: Dictionary) -> bool: return (_scheda == "all" or _categoria(m) == _scheda) and Mercato.can_sign(sv, m) == "").size()
-	var solo: Button = TemaPixel.pulsante("Solo chi posso prendere (%d)" % possibili, "acceso" if solo_possibili else "sec")
+	var solo: Button = PezziMercato.casella("Solo chi posso prendere (%d)" % possibili, solo_possibili)
 	solo.name = "solo_possibili"
 	solo.pressed.connect(func() -> void:
 		solo_possibili = not solo_possibili
 		_mostra())
 	r.add_child(solo)
-	var per: Button = TemaPixel.pulsante("Ordina per", "sec")
-	per.name = "ordina"
-	per.pressed.connect(_scegli_ordine)
-	var quale: Button = TemaPixel.pulsante(str(ORDINI.filter(func(o: Array) -> bool: return o[0] == ordine)[0][1]), "sec")
-	quale.name = "ordine_scelto"
-	quale.pressed.connect(_scegli_ordine)
-	for b in [solo, per, quale]:
-		b.add_theme_font_size_override("font_size", 16)
+	var per: Label = TemaPixel.etichetta("Ordina per", 16, RiquadriCasa.SCRITTA)
+	per.autowrap_mode = TextServer.AUTOWRAP_OFF
+	per.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	r.add_child(per)
-	r.add_child(quale)
+	var scelta: Tendina = Tendina.new()
+	scelta.name = "ordina"
+	scelta.custom_minimum_size = Vector2(130, 34)
+	scelta.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	scelta.riempi(ORDINI, ordine)
+	scelta.scelta.connect(func(v: Variant) -> void:
+		ordine = str(v)
+		_mostra.call_deferred())
+	r.add_child(scelta)
 	return r
-
-
-func _scegli_ordine() -> void:
-	var col: VBoxContainer = finestra("Ordina per", "", 300.0)
-	var g: GridContainer = GridContainer.new()
-	g.columns = 2
-	g.add_theme_constant_override("h_separation", 6)
-	g.add_theme_constant_override("v_separation", 6)
-	col.add_child(g)
-	for o in ORDINI:
-		var chiave: String = o[0]
-		var b: Button = TemaPixel.pulsante(str(o[1]), "acceso" if ordine == chiave else "sec")
-		b.name = "per_%s" % chiave
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.pressed.connect(func() -> void:
-			ordine = chiave
-			chiudi_finestra()
-			_mostra())
-		g.add_child(b)
 
 
 ## PWA: la carta di renderMarket (.mcard).
 func _carta(sv: StatoCarriera, i: int) -> Control:
 	var m: Dictionary = sv.d["market"][i]
 	var o: Dictionary = m["o"]
+	var chiave: String = str(o["full"] if Js.vero(o.get("full")) else o.get("n"))
 	var perche: String = Mercato.can_sign(sv, m)
-	var pos: String = Overall.pos_of(o)
-	var p: PanelContainer = PanelContainer.new()
-	p.name = "carta%d" % i
-	p.custom_minimum_size = Vector2(320, 0)
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.add_theme_stylebox_override("panel", TemaPixel.riquadro(TemaPixel.PANEL, TemaPixel.ACCENT if m.get("star") else Color(CartaGiocatore.COL_RUOLO.get(pos, "#2f7bff")), 2, Vector2(8, 6)))
-	var v: VBoxContainer = VBoxContainer.new()
-	v.add_theme_constant_override("separation", 3)
-	p.add_child(v)
-	var testa: HBoxContainer = HBoxContainer.new()
-	testa.add_theme_constant_override("separation", 8)
-	v.add_child(testa)
-	var volto: TextureRect = Ritratti.controllo(_per_ritratto(m), 40, sv.team)
-	volto.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	testa.add_child(volto)
-	var t: VBoxContainer = VBoxContainer.new()
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t.add_theme_constant_override("separation", 0)
-	testa.add_child(t)
-	var nome: String = "%s%s" % [str(o.get("label", o.get("n"))), "  ★" if m.get("star") else ""]
-	t.add_child(_riga_testo(nome, 18, TemaPixel.INK))
-	var origine: String = (" (%s)" % m["from"]) if Js.vero(m.get("from")) else ((" · %s" % m["nat"]) if Js.vero(m.get("nat")) else "")
-	t.add_child(_riga_testo("%s · %d anni · %s%s" % [Overall.POS_NAME[pos], int(o["age"]), m["kind"], origine], 14, TemaPixel.MUTE))
-	if Js.vero(m.get("mot")) and Tifosi.MOT.has(m["mot"]):
-		var blocco: String = Mercato.mot_block(sv, m)
-		t.add_child(_riga_testo("%s%s" % [Tifosi.MOT[m["mot"]][0], (": " + blocco.to_lower()) if blocco != "" else ""], 13, TemaPixel.BAD if blocco != "" else TemaPixel.INTESTAZIONE))
-	testa.add_child(CartaGiocatore.bollo_ovr(Overall.ovr(o), 14))
-	var dati: HFlowContainer = HFlowContainer.new()
-	dati.add_theme_constant_override("h_separation", 10)
-	v.add_child(dati)
-	dati.add_child(TemaPixel.etichetta("Pot. %s" % _pot_txt(o), 14, TemaPixel.MUTE))
-	var stessi: Array = _stesso_ruolo(sv, pos)
+	var c: Dictionary = {"m": m, "sv": sv, "volto": _per_ritratto(m), "perche": _breve(perche) if perche != "" else "", "pot": _pot_txt(o), "aperta": aperti.has(chiave)}
+	var stessi: Array = _stesso_ruolo(sv, Overall.pos_of(o))
 	if not stessi.is_empty():   # chi sostituirebbe: il piu' debole del suo ruolo
-		var d: int = Overall.ovr(o) - Overall.ovr(stessi[0])
-		dati.add_child(TemaPixel.etichetta("%s %s%d su %s" % ["▲" if d > 0 else ("▼" if d < 0 else "="), "+" if d > 0 else "", d, _nome_breve(stessi[0])], 14, TemaPixel.GOOD if d > 0 else (TemaPixel.BAD if d < 0 else TemaPixel.MUTE)))
-	dati.add_child(TemaPixel.etichetta("stip. %s/partita" % Js.stringa(Js.arrotonda(Economia.wage_of(o) / 1.5) / 10.0).replace(".", ","), 14, TemaPixel.MUTE))
-	dati.add_child(TemaPixel.etichetta("%d %s" % [int(m["price"]), TraduzioneGioco.MONETA], 16, TemaPixel.ACCENT))
-	var azioni: HBoxContainer = HBoxContainer.new()
-	azioni.add_theme_constant_override("separation", 8)
-	v.add_child(azioni)
-	var dettagli: Button = TemaPixel.pulsante("Dettagli", "sec")
-	dettagli.pressed.connect(func() -> void: _dettagli(sv, m))
-	var compra: Button = TemaPixel.pulsante("Acquista" if perche == "" else _breve(perche), "go" if perche == "" else "sec")
-	compra.disabled = perche != ""
-	compra.pressed.connect(func() -> void: _riepilogo(sv, m))
-	for b in [dettagli, compra]:
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 16)
-		azioni.add_child(b)
+		c["scarto"] = Overall.ovr(o) - Overall.ovr(stessi[0])
+		c["al_posto_di"] = _nome_breve(stessi[0])
+	var p: PanelContainer = PezziMercato.carta(c)
+	p.name = "carta%d" % i
+	(p.find_child("dettagli", true, false) as Button).pressed.connect(func() -> void:
+		if aperti.has(chiave):
+			aperti.erase(chiave)
+		else:
+			aperti.append(chiave)
+		_mostra())
+	(p.find_child("compra", true, false) as Button).pressed.connect(func() -> void: _riepilogo(sv, m))
+	var osserva: Button = p.find_child("osserva", true, false) as Button
+	if osserva != null:
+		osserva.pressed.connect(func() -> void:
+			if Mercato.scout_player(sv, o):
+				_nota = "Osservato %s: potenziale %s." % [str(o.get("label", o.get("n"))), _pot_txt(o)]
+				CarrieraApp.salva()
+			_mostra())
 	return p
-
-
-## PWA: «Dettagli»: la motivazione e l'osservazione, che restringe l'incertezza sul potenziale.
-func _dettagli(sv: StatoCarriera, m: Dictionary) -> void:
-	var o: Dictionary = m["o"]
-	var col: VBoxContainer = finestra(str(o.get("label", o.get("n"))), "Ogni osservazione riduce l’incertezza sul potenziale.", 520.0)
-	col.add_child(TemaPixel.etichetta("Pot. %s" % _pot_txt(o), 18, TemaPixel.ACCENT))
-	if Js.vero(m.get("mot")) and Tifosi.MOT.has(m["mot"]):
-		col.add_child(_riga_testo("Motivazione: %s." % str(Tifosi.MOT[m["mot"]][0]).to_lower(), 16, TemaPixel.MUTE))
-	col.add_child(_riga_testo("%s: %s." % [Traduttore.tr_testo("Compatibilità tattica"), Traduttore.tr_testo(RapportoGiocatore.FIT_TXT[Mercato.fit_of(sv, o)])], 16, TemaPixel.MUTE))
-	for riga in RapportoGiocatore.righe_osservatore(sv, o):
-		col.add_child(RapportoGiocatore.riga(riga))
-	var r: HBoxContainer = HBoxContainer.new()
-	r.alignment = BoxContainer.ALIGNMENT_CENTER
-	r.add_theme_constant_override("separation", 10)
-	col.add_child(r)
-	var al_massimo: bool = int(o.get("sk", 0)) >= 3
-	var osserva: Button = TemaPixel.pulsante("Osservato al massimo" if al_massimo else "Osserva · %d crediti" % Mercato.scout_cost(sv, o), "sec")
-	osserva.disabled = al_massimo or sv.cash < Mercato.scout_cost(sv, o)
-	osserva.pressed.connect(func() -> void:
-		if Mercato.scout_player(sv, o):
-			_nota = "Osservato %s: potenziale %s." % [str(o.get("label", o.get("n"))), _pot_txt(o)]
-			CarrieraApp.salva()
-		_mostra()
-		_dettagli(sv, m))
-	r.add_child(osserva)
-	var chiudi: Button = TemaPixel.pulsante("Chiudi", "go")
-	chiudi.pressed.connect(chiudi_finestra)
-	r.add_child(chiudi)
-	var titolare: Variant = ProgressioneClub.cmp_target(sv, o)
-	if titolare != null:
-		col.add_child(_riga_testo("%s %s, %s" % [Traduttore.tr_testo("Confronto con"), Notizie.pname(titolare), Traduttore.tr_testo("il titolare più debole nel ruolo")], 16, TemaPixel.ACCENT))
-		col.add_child(RapportoGiocatore.confronto(o, titolare, str(o.get("label", o.get("n"))), Notizie.pname(titolare)))
 
 
 func _riga_testo(testo: String, dimensione: int, colore: Color) -> Label:
@@ -290,7 +302,10 @@ func _riepilogo(sv: StatoCarriera, m: Dictionary) -> void:
 	var pos: String = Overall.pos_of(o)
 	var stessi: Array = _stesso_ruolo(sv, pos)
 	var dopo: int = sv.cash - int(m["price"])
-	var testo: String = "%s · %s · %d anni · OVR %d · pot. %s\nPrezzo %d, ti restano %d crediti.\nRosa %d → %d su %d." % [str(o.get("label", o.get("n"))), Overall.POS_NAME[pos], int(o["age"]), Overall.ovr(o), _pot_txt(o), int(m["price"]), dopo, sv.squad.size(), sv.squad.size() + 1, RosaLinee.SQ_MAX]
+	var prima: float = Economia.wage_season(sv.squad) / 15.0
+	var con_lui: float = Economia.wage_season(sv.squad + [o]) / 15.0
+	var testo: String = "%s · %s · %d anni · OVR %d · pot. %s\nPrezzo %d, ti restano %d crediti.\nStipendi a partita: %d → %d crediti (+%s).\nRosa %d → %d su %d." % [str(o.get("label", o.get("n"))), Overall.POS_NAME[pos], int(o["age"]), Overall.ovr(o), _pot_txt(o), int(m["price"]), dopo,
+		int(Js.arrotonda(prima)), int(Js.arrotonda(con_lui)), Js.stringa(Js.arrotonda((con_lui - prima) * 10.0) / 10.0).replace(".", ","), sv.squad.size(), sv.squad.size() + 1, RosaLinee.SQ_MAX]
 	if not stessi.is_empty():
 		var d: int = Overall.ovr(o) - Overall.ovr(stessi[0])
 		testo += "\nNel suo ruolo: %s%d sul più debole (%s)." % ["+" if d > 0 else "", d, _nome_breve(stessi[0])]
@@ -299,6 +314,6 @@ func _riepilogo(sv: StatoCarriera, m: Dictionary) -> void:
 	conferma("Confermi l’acquisto?", testo, "Acquista per %d" % int(m["price"]), false, func() -> void:
 		var k: int = (sv.d["market"] as Array).find(m)
 		if k >= 0 and Mercato.sign_player(sv, CarrieraApp.ctx, k):
-			_nota = "%s entra in rosa. Assegna una linea da Rosa." % str(o.get("label", o.get("n")))
+			_nota = "%s entra in rosa. Assegna una linea da Squadra." % str(o.get("label", o.get("n")))
 			CarrieraApp.salva()
 		_mostra())
