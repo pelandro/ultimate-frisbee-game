@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Allenatore e scelta squadra più chiari, niente barre di scorrimento**: «Il tuo allenatore» sta in una sola schermata (volto e campi affiancati, spiegazione della difficoltà più grande). Nella scelta della squadra i gruppi (Conference, serie) sono linguette basse in una sola riga e le squadre sono schede più grandi, così non si confondono. Le barre grigie di scorrimento sono sparite ovunque: si scorre con il dito e la pagina guadagna spazio.
+
 - **Schermate che usano tutto lo spazio**: gli slot della Carriera, «Scegli la divisione», «Scegli il campionato» e la Partita veloce non restano più schiacciati in alto ma riempiono o centrano l’altezza. «Scegli la divisione» ha due schede grandi con l’elenco dei campionati e le loro bandierine. **Ultimate Team** ha tre schede grandi affiancate (icona, titolo, spiegazione, dove si gioca) e «Torneo contro l’IA» non è più gialla se non è selezionata.
 
 - **Serie più chiare (scelta dell’app)**: la serie di lancio resta la **stella** sotto i piedi (arancione se positiva, azzurra se negativa); la serie atletica sono solo le **lineette arancioni che si muovono** dietro chi corre (da fermi non si vede niente: prima c’era un cerchio arancione, che si confondeva con gli altri anelli). Aggiornati i Primi passi («Le serie», con le lineette animate), il Tutorial e la Guida, anche in inglese, francese e tedesco.

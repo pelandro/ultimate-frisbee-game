@@ -285,11 +285,14 @@ func _avviso_generati() -> void:
 
 ## Una fila di linguette larghe uguali (PWA: .qtabs).
 func _linguette(col: Container, voci: Array, scelta: String, azione: Callable) -> void:
-	var g: GridContainer = _griglia(col, mini(voci.size(), _colonne(150.0, 8)))
+	var g: GridContainer = _griglia(col, mini(voci.size(), _colonne(100.0, 8)))   # una riga sola di linguette basse e strette: si distinguono dalle schede delle squadre
+	g.add_theme_constant_override("h_separation", 4)
 	for v in voci:
 		var b: Button = TemaPixel.pulsante(str(v[1]), "acceso" if v[0] == scelta else "sec")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 18)
+		b.custom_minimum_size.y = 32
+		b.clip_text = true
+		b.add_theme_font_size_override("font_size", 15)
 		b.pressed.connect(azione.bind(v[0]))
 		g.add_child(b)
 
@@ -318,7 +321,7 @@ func _mostra_squadre(col: Container) -> void:
 			if t["id"] == _gruppo:
 				tr = t
 		_nota(col, "%s: %s. %s" % [tr["name"], VisteLega.formato_txt(_lega, tr), VisteLega.movimenti_txt(_lega, tr)])
-	var g: GridContainer = _griglia(col, maxi(2, _colonne(200.0, 4)))
+	var g: GridContainer = _griglia(col, clampi(_colonne(250.0, 4), 2, 3))
 	var club: Array = _club(_lega, _gruppo)
 	for i in club.size():
 		var n: String = club[i]
@@ -334,26 +337,26 @@ func _mostra_squadre(col: Container) -> void:
 func _scheda_club(n: String, sotto: String) -> SchedaScelta:
 	var riga: HBoxContainer = HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 6)
-	var s: SchedaScelta = SchedaScelta.new(riga, "", Vector2(8, 3), 42.0)
+	var s: SchedaScelta = SchedaScelta.new(riga, "", Vector2(10, 6), 66.0)
 	s.name = "club"
 	s.set_meta("club", n)
-	riga.add_child(StemmaClub.new(n, 22))
+	riga.add_child(StemmaClub.new(n, 36))
 	var testi: VBoxContainer = VBoxContainer.new()
 	testi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	testi.alignment = BoxContainer.ALIGNMENT_CENTER
 	testi.add_theme_constant_override("separation", 0)
 	testi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	riga.add_child(testi)
-	var nome: Label = TemaPixel.etichetta(("★ " if n == _cuore(_lega) else "") + n, 17)
+	var nome: Label = TemaPixel.etichetta(("★ " if n == _cuore(_lega) else "") + n, 20)
 	nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nome.add_theme_constant_override("line_spacing", -6)
 	nome.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	testi.add_child(nome)
 	if sotto != "":
-		var c: Label = TemaPixel.etichetta(sotto, 12, TemaPixel.MUTE)
+		var c: Label = TemaPixel.etichetta(sotto, 14, TemaPixel.MUTE)
 		c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		testi.add_child(c)
-	var forza: Label = TemaPixel.etichetta(str(_forza(_lega, n)), 17, TemaPixel.ACCENT)
+	var forza: Label = TemaPixel.etichetta(str(_forza(_lega, n)), 26, TemaPixel.ACCENT)
 	forza.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	riga.add_child(forza)
 	for e in riga.find_children("*", "Control", true, false):
