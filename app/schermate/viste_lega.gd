@@ -149,27 +149,35 @@ static func statistiche(sv: StatoCarriera) -> Control:
 	riga.add_theme_constant_override("separation", 10)
 	col.add_child(riga)
 	for x in [["g", "Mete"], ["a", "Assist"], ["b", "Difese"]]:
-		var p: PanelContainer = RiquadriCasa.riquadro()
+		var p: PanelContainer = PanelContainer.new()
+		p.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#304564"), Color("#3f5a7f"), 2, Vector2(10, 8)))   # PWA: .ccard
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		riga.add_child(p)
 		var v: VBoxContainer = VBoxContainer.new()
 		p.add_child(v)
-		VisteTorneo.titolo(v, x[1])
+		var testa: Label = TemaPixel.etichetta(x[1], 11, TemaPixel.INTESTAZIONE, true)   # PWA: .ccard h3
+		testa.uppercase = true
+		v.add_child(testa)
 		var primi: Array = migliori(tutti, x[0])
 		if primi.is_empty():
 			VisteTorneo.nota(v, "Ancora nessun dato.")
-		for q in primi:
+		for i in primi.size():
+			var q: Dictionary = primi[i]
 			var r: HBoxContainer = HBoxContainer.new()
+			var posto: Label = TemaPixel.etichetta("%d." % (i + 1), 16, Color("#dde6f1"))
+			posto.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			posto.custom_minimum_size.x = 18
+			r.add_child(posto)
 			var nomi: VBoxContainer = VBoxContainer.new()
 			nomi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			nomi.add_theme_constant_override("separation", 0)
-			for t in [[str(q["name"]), 15, TemaPixel.ACCENT if q["mine"] else TemaPixel.INK], [str(q["team"]), 12, TemaPixel.MUTE]]:
+			nomi.add_theme_constant_override("separation", -4)
+			for t in [[str(q["name"]), 18, TemaPixel.ACCENT if q["mine"] else TemaPixel.INK], [str(q["team"]), 14, TemaPixel.ACCENT if q["mine"] else Color("#8fb4de")]]:
 				var l: Label = TemaPixel.etichetta(t[0], t[1], t[2])
 				l.autowrap_mode = TextServer.AUTOWRAP_OFF
 				l.clip_text = true
 				nomi.add_child(l)
 			r.add_child(nomi)
-			r.add_child(TemaPixel.etichetta(str(int(q[x[0]])), 17, TemaPixel.INK))
+			r.add_child(TemaPixel.etichetta(str(int(q[x[0]])), 18, TemaPixel.INK))
 			v.add_child(r)
 	return col
 

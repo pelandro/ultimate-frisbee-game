@@ -68,7 +68,7 @@ static func tabella(sv: StatoCarriera, nomi: Array, tab: Dictionary, colori: Arr
 		var mia: bool = n == sv.team
 		var zona: bool = c != TemaPixel.INK and not (mia and c == TemaPixel.ACCENT)
 		var diff: int = int(t["pf"]) - int(t["pa"])
-		g.riga(i + 1, n, int(Js.arrotonda(EconomiaPartita.opp_pow_of(sv, n))), [int(t["w"]) + int(t["l"]), int(t["w"]), int(t["l"]), ("+%d" % diff) if diff > 0 else str(diff)], c if zona else Color.TRANSPARENT, mia)
+		g.riga(0, n, int(Js.arrotonda(EconomiaPartita.opp_pow_of(sv, n))), [int(t["w"]) + int(t["l"]), int(t["w"]), int(t["l"]), ("+%d" % diff) if diff > 0 else str(diff)], c if zona else Color.TRANSPARENT, mia)
 	return g
 
 
@@ -158,6 +158,38 @@ static func _posti(sv: StatoCarriera, c: String) -> Array:
 	return [b, breve + (" · definitivi" if Js.vero(U.get("bids")) else ""), lungo]
 
 
+## PWA: la testa di usConfView. Il titolo con la «i» accanto, poi i posti ai Nationals e la legenda dei tre colori.
+static func _testa_conference(col: Container, titolo_conf: String, posti: String, spiegazione: String) -> void:
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 10)
+	col.add_child(riga)
+	var t: Label = TemaPixel.etichetta(titolo_conf, 17, TemaPixel.INK)
+	t.autowrap_mode = TextServer.AUTOWRAP_OFF
+	riga.add_child(t)
+	var i: Button = TemaPixel.pulsante("i", "sec")
+	i.name = "info"
+	i.add_theme_font_size_override("font_size", 14)
+	i.custom_minimum_size = Vector2(26, 0)
+	riga.add_child(i)
+	var legenda: HFlowContainer = HFlowContainer.new()
+	legenda.add_theme_constant_override("h_separation", 12)
+	col.add_child(legenda)
+	legenda.add_child(TemaPixel.etichetta(posti, 17, TemaPixel.ACCENT))
+	for voce in [[TemaPixel.GOOD, "Nationals"], [TemaPixel.ACCENT, "Play-in"], [TemaPixel.BAD, "fuori"]]:
+		var coppia: HBoxContainer = HBoxContainer.new()
+		coppia.add_theme_constant_override("separation", 5)
+		var q: Panel = Panel.new()
+		q.add_theme_stylebox_override("panel", TemaPixel.riquadro(voce[0], Color.BLACK, 2))
+		q.custom_minimum_size = Vector2(11, 11)
+		q.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		coppia.add_child(q)
+		coppia.add_child(TemaPixel.etichetta(voce[1], 15, Color("#dde6f1")))
+		legenda.add_child(coppia)
+	var testo: Label = nota(col, spiegazione)
+	testo.visible = false
+	i.pressed.connect(func() -> void: testo.visible = not testo.visible)
+
+
 ## PWA: usPinHTML(c).
 static func _play_in(sv: StatoCarriera, col: Container, c: String) -> void:
 	var pin: Variant = sv.d["us"].get("pin")
@@ -182,10 +214,9 @@ static func conference(sv: StatoCarriera, c: String) -> Control:
 	var U: Dictionary = sv.d["us"]
 	var col: VBoxContainer = colonna()
 	var L: Variant = (sv.d.get("lg") as Dictionary).get(c) if c != U["cf"] and sv.d.get("lg") is Dictionary else null
-	nota(col, "%s, stagione %d%s" % [StagioneUsa.conf_name(c), sv.season, (" · giornata %d di %d" % [int(L["round"]), (L["sched"] as Array).size()]) if L is Dictionary else ""])
 	var posti: Array = _posti(sv, c)
-	nota(col, "%s   ·   verde: Nationals · giallo: Play-in · rosso: fuori" % posti[1])
-	info(col, "%s\n\nVerde: Nationals diretti · Giallo: Play-in (gare secche, chi vince va ai Nationals) · Rosso: eliminate. A parità di vittorie contano gli scontri diretti, poi la differenza mete." % posti[2])
+	_testa_conference(col, "%s, stagione %d%s" % [StagioneUsa.conf_name(c), sv.season, (" · giornata %d di %d" % [int(L["round"]), (L["sched"] as Array).size()]) if L is Dictionary else ""], str(posti[1]),
+			"%s\n\nVerde: Nationals diretti · Giallo: Play-in (gare secche, chi vince va ai Nationals) · Rosso: eliminate. A parità di vittorie contano gli scontri diretti, poi la differenza mete." % posti[2])
 	var t: Variant = StagioneUsa.tab(sv, c)
 	if t is Dictionary:
 		var ord: Array = StagioneUsa.conf_order(sv, c)

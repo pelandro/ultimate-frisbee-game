@@ -23,7 +23,8 @@ func riga(posto: int, club: String, forza: int, valori: Array, barra: Color, mia
 	r.add_theme_constant_override("separation", 6)
 	if mia:
 		r.name = "mia"
-	r.add_child(_scritta("%d." % posto, 17, TemaPixel.INK))
+	if posto > 0:   # le tabelle americane ed europee non numerano le righe (PWA: usRow)
+		r.add_child(_scritta("%d." % posto, 17, TemaPixel.INK))
 	r.add_child(StemmaClub.new(club, 15))
 	var nome: Label = _scritta(club, 17, TemaPixel.INK)
 	nome.name = "nome"

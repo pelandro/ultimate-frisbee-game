@@ -53,7 +53,11 @@ func _mostra() -> void:
 	var dentro: VBoxContainer = VBoxContainer.new()
 	dentro.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dentro.add_theme_constant_override("separation", 8)
-	scorri.add_child(dentro)
+	var aria: MarginContainer = MarginContainer.new()   # un filo d'aria a destra: la barra di scorrimento non copre l'ultima colonna
+	aria.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	aria.add_theme_constant_override("margin_right", 8)
+	scorri.add_child(aria)
+	aria.add_child(dentro)
 	var schede: Control = _schede_competizioni(sv)
 	if schede != null:
 		dentro.add_child(schede)
@@ -122,7 +126,7 @@ func _scelta_girone(sv: StatoCarriera) -> Control:
 		var U: Dictionary = sv.d["us"]
 		if not U["conf"].has(_conf):
 			_conf = U["cf"]
-		return _linguette(StagioneUsa.ck().map(func(c: String) -> Array: return [c, StagioneUsa.conf_name(c) + (" (tua)" if c == U["cf"] else "")]), _conf, func(k: String) -> void: _conf = k, true)
+		return _linguette(StagioneUsa.ck().map(func(c: String) -> Array: return [c, StagioneUsa.conf_name(c).trim_suffix(" Conference") + (" (tua)" if c == U["cf"] else "")]), _conf, func(k: String) -> void: _conf = k, true)
 	if Mondo.is_ln(sv):
 		var pools: Array = StagioneLega.comp(sv)["pools"]
 		var mio: int = int(sv.d["ln"]["pi"])
@@ -158,7 +162,10 @@ func _pagina(sv: StatoCarriera) -> Control:
 				CarrieraApp.salva()   # il sorteggio si fa la prima volta che si guarda (come nella web)
 			return vista
 	if Mondo.is_us(sv):
-		return VisteTorneo.conference(sv, _conf)
+		var conference: Control = VisteTorneo.conference(sv, _conf)
+		if _conf == sv.d["us"]["cf"] and Statistiche.ls_live(sv) and not Statistiche.ls_all(sv).is_empty():   # PWA: i migliori anche sotto la tua Conference
+			conference.add_child(VisteLega.statistiche(sv))
+		return conference
 	if Mondo.is_ln(sv):
 		return VisteLega.girone_lega(sv, _girone)
 	return VisteLega.classifica_italia(sv, _serie)
@@ -179,6 +186,12 @@ func _linguette(voci: Array, attiva: String, scelta: Callable, piccole: bool = f
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, 34)
 		b.add_theme_font_size_override("font_size", 14 if piccole and voci.size() > 4 else 16)
+		if piccole and voci.size() > 6:   # le otto Conference stanno in una fila (PWA: #usConfs, scritte piccole e strette)
+			b.add_theme_font_size_override("font_size", 13)
+			for stato in ["normal", "hover", "pressed"]:   # ogni pulsante ha i suoi riquadri: si stringono solo i margini ai lati
+				var stile: StyleBox = b.get_theme_stylebox(stato)
+				stile.content_margin_left = 3
+				stile.content_margin_right = 3
 		var chiave: String = v[0]
 		b.pressed.connect(func() -> void:
 			scelta.call(chiave)
