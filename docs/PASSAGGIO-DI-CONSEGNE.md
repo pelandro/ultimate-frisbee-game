@@ -4,6 +4,8 @@ Documento per chi riprende il lavoro (un'altra sessione di Claude Code, un altro
 
 ## 1. Dove siamo
 
+**Aggiornamento 01/12/2026:** il proprietario ha provato l'APK, ha provato le Sfide online sul database vero (funzionano) e ha chiesto di **unire in `main`**. La revisione di Opus su salvataggi, carriera e online **non è stata fatta**: si consiglia prima di distribuire l'app. Il resto di questo documento descrive la situazione al 30/11.
+
 - Ramo di lavoro: **`claude/upbeat-allen-afuydj`** (129 commit avanti a `main`, tutto salvato e inviato su GitHub; l'ultimo commit è «Piano di migrazione: stato delle tappe M6-M12»). **Non è stato unito in `main`**: la migrazione non si unisce senza la revisione e l'autorizzazione del proprietario.
 - Ultima verifica completa: `node tools/test.js --solo=godot` → **VERIFICA SUPERATA** (exit 0; circa 325 controlli nell'area `app` più tutte le aree di parità).
 - Progetto: migrazione della PWA «Pixel Ultimate» (`legacy-pwa/`, congelata) a **Godot 4.7.2** (Android e iOS). Regola d'oro: **parità con la PWA** (stessi nomi, costanti, ordine dei calcoli e delle estrazioni casuali). Rispondere sempre in italiano, in modo semplice ma completo.
@@ -51,9 +53,9 @@ Documento per chi riprende il lavoro (un'altra sessione di Claude Code, un altro
 
 ## 5. Da chiedere al proprietario (tutte insieme, a lavoro finito)
 
-- Autorizzazione a unire la migrazione in `main` (e alla revisione finale).
+- ~~Autorizzazione a unire la migrazione in `main`~~: data il 01/12/2026. Resta la revisione finale.
 - Distribuzione ai tester (Firebase App Distribution), build/APK, negozi.
-- Prova di **Real player sul database Firebase vero** con un profilo di prova, e verifica delle regole del database (non modificarle senza chiedere; il database e i percorsi `ut/…`, `uh/…` sono quelli della PWA).
+- Real player sul database Firebase vero: provato dal proprietario il 01/12/2026. Resta la verifica delle regole del database (non modificarle senza chiedere; il database e i percorsi `ut/…`, `uh/…` sono quelli della PWA).
 - Prova sul telefono di «Condividi», selettore file e segnalazione, revisione Opus del cancello M8, comportamento del difetto del blasone (annotato in `docs/DIFFERENZE-NOTE.md`).
 
 ## 6. Trappole già incontrate (per non ricaderci)
