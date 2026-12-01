@@ -70,11 +70,11 @@ I riferimenti (`tests/riferimenti/`) si generano dal motore e dal dominio della 
 
 ## Selezione dei controlli in CI
 
-La verifica calcola il diff sulla base dell’evento. Usa il primo genitore del merge di prova per le pull request, la base della coda di unione per `merge_group` e il commit precedente al push su `main`. Un avvio manuale, una base indisponibile o modifiche al pianificatore, alla mappa delle aree o al workflow di verifica attivano tutti gli ambiti a livello PR.
+La verifica calcola il diff sulla base dell’evento. Usa il primo genitore del merge di prova per le pull request, la base della coda di unione per `merge_group` e il commit precedente al push su `main`. Un avvio manuale o una base indisponibile attivano tutti gli ambiti a livello PR. Se cambiano il pianificatore, la mappa delle aree o il workflow di verifica, partono i test del pianificatore e tutte le aree Godot.
 
 - I controlli di radice partono sempre. I workflow toccati richiedono `actionlint`. Preset e strumenti di esportazione o distribuzione attivano i test dedicati.
 - Godot importa il progetto e testa le aree coinvolte con le loro dipendenze. Cambi trasversali o senza corrispondenza nella mappa attivano tutte le aree Godot. Le prove continuano a usare i riferimenti di parità salvati.
-- I generatori di parità e il relativo Chromium partono quando cambiano gli input PWA, i generatori o i riferimenti. La suite PWA parte per modifiche in `legacy-pwa/`.
+- I generatori di parità e il relativo Chromium partono quando cambiano gli input PWA, i generatori o i riferimenti. La suite PWA parte per modifiche in `legacy-pwa/` o al job PWA in `.github/workflows/verifica.yml`. I test del pianificatore verificano questa regola con commit di prova.
 - Su `main`, Godot e parità possono riusare l’esito di una PR riuscita solo se l’artefatto della verifica attesta **la stessa base Git e lo stesso albero di file**. Se l’attestazione non coincide o non è disponibile, vengono eseguiti i controlli calcolati per il push.
 
 ## Regressioni e conflitti logici

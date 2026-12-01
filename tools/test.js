@@ -26,17 +26,36 @@ const SCOPO_PARITA=/^(legacy-pwa\/(src\/|package(?:-lock)?\.json$|tools\/build\.
 const SCOPO_GODOT=/^(project\.godot|export_presets\.cfg|\.godot-version|nucleo|motore|dominio|dati|servizi|grafica|interfaccia|app|assets|tests)(\/|$)|^tools\/(controlli|godot-scarica|prepara-export|test)\.js$|^tools\/parita\//;
 const SCOPO_WORKFLOW=/^\.github\/workflows\//;
 
+const WORKFLOW_VERIFICA='.github/workflows/verifica.yml';
+const SCOPO_SELEZIONE=/^(\.github\/workflows\/verifica\.yml|tools\/test\.js|tests\/aree\.json)$/;
+const SCOPO_PWA=/^legacy-pwa\//;
+
+function jobPwa(revisione){
+  try{
+    const righe=git('show',`${revisione}:${WORKFLOW_VERIFICA}`).split('\n');
+    const inizio=righe.findIndex(riga=>/^  pwa:\s*(#.*)?$/.test(riga));
+    if(inizio<0)return null;
+    const fine=righe.findIndex((riga,i)=>i>inizio&&/^ {0,2}[^\s#]/.test(riga));
+    return righe.slice(inizio,fine<0?righe.length:fine).join('\n').trimEnd();
+  }catch(e){return null;}
+}
+
 // In CI il confronto usa la base effettiva dell'evento, anche se il
 // workflow gira sul commit di merge sintetico della pull request.
 let cambiati=null,motivoTutto='';
+let pwaInCi;
+let pianoModificato=false;
 if(livello==='completo')motivoTutto='livello completo: si esegue tutto';
 else if(baseI>=0){
   try{
     if(!/^[a-f0-9]{40}$/.test(base||'')||/^0+$/.test(base))throw new Error('base non disponibile');
     cambiati=git('diff','--name-only','--no-renames','-z',base,'HEAD','--').split('\0').filter(Boolean);
-    if(cambiati.some(f=>['.github/workflows/verifica.yml','tools/test.js','tests/aree.json'].includes(f))){
-      cambiati=null;motivoTutto='cambia la verifica di CI: si esegue tutto';
+    pwaInCi=cambiati.some(f=>SCOPO_PWA.test(f));
+    if(!pwaInCi&&cambiati.includes(WORKFLOW_VERIFICA)){
+      const prima=jobPwa(base),dopo=jobPwa('HEAD');
+      pwaInCi=prima===null||dopo===null||prima!==dopo;
     }
+    pianoModificato=cambiati.some(f=>SCOPO_SELEZIONE.test(f));
   }catch(e){motivoTutto='base CI non disponibile: si esegue tutto';}
 }else if(solo)motivoTutto='richiesto con --solo: si esegue tutto per quelle aree';
 else{
@@ -49,9 +68,10 @@ else{
 const tocca=re=>cambiati===null||cambiati.some(f=>re.test(f));
 if(flag('--piano')){
   console.log(JSON.stringify({
-    godot:tocca(SCOPO_GODOT),
+    godot:pianoModificato||tocca(SCOPO_GODOT),
     parita:tocca(SCOPO_PARITA),
-    pwa:tocca(/^legacy-pwa\//),
+    pwa:pwaInCi??tocca(SCOPO_PWA),
+    piano:tocca(SCOPO_SELEZIONE)||tocca(/^tools\/test-piano-ci\.js$/),
     strumenti:tocca(SCOPO_STRUMENTI),
     workflow:tocca(SCOPO_WORKFLOW),
     motivo:motivoTutto||`${cambiati.length} file cambiati`
@@ -97,13 +117,17 @@ else salta('Parità','né la PWA né i riferimenti sono cambiati');
 
 // PWA
 if(!richiesta('pwa'))salta('PWA (legacy-pwa/)',NON_RICHIESTA);
-else if(tocca(/^legacy-pwa\//))esegui('PWA (legacy-pwa/)',cambiati===null?motivoTutto||'tutto':'cambiati file in legacy-pwa/',process.execPath,['tools/test.js'].concat(livello==='rapido'?['--rapido']:[]),path.join(ROOT,'legacy-pwa'));
+else if(pwaInCi??tocca(SCOPO_PWA)){
+  const motivo=cambiati===null?motivoTutto:(tocca(SCOPO_PWA)?'cambiati file in legacy-pwa/':'cambiato il job PWA');
+  esegui('PWA (legacy-pwa/)',motivo,process.execPath,['tools/test.js'].concat(livello==='rapido'?['--rapido']:[]),path.join(ROOT,'legacy-pwa'));
+}
 else salta('PWA (legacy-pwa/)','nessun file di legacy-pwa/ è cambiato');
 
 // Godot
 // aree di test da eseguire: quelle che toccano i file cambiati, piu' le collegate (dipendenze incrociate). Un file non mappato fa eseguire tutto.
 function areeDaProvare(){
   if(cambiati===null)return {tutte:true,perche:motivoTutto};
+  if(pianoModificato)return {tutte:true,perche:'cambia la selezione CI: si eseguono tutte le aree Godot'};
   if(cambiati.some(f=>/^(project\.godot$|\.godot-version$)/.test(f)))return {tutte:true,perche:'cambia il progetto o la versione del motore'};
   const A=JSON.parse(fs.readFileSync(path.join(ROOT,'tests/aree.json'),'utf8')),scelte=new Set(),toccati=cambiati.filter(f=>SCOPO_GODOT.test(f));
   for(const f of toccati){
@@ -117,7 +141,7 @@ function areeDaProvare(){
 }
 if(!richiesta('godot'))salta('Godot',NON_RICHIESTA);
 else if(!fs.existsSync(path.join(ROOT,'project.godot')))salta('Godot','il progetto Godot non esiste ancora');
-else if(cambiati!==null&&!cambiati.some(f=>SCOPO_GODOT.test(f)))salta('Godot','nessun file del progetto Godot e\' cambiato');
+else if(!pianoModificato&&!tocca(SCOPO_GODOT))salta('Godot','nessun file del progetto Godot e\' cambiato');
 else{
   const sc=areeDaProvare();
   if(esegui('Godot: controlli statici',sc.perche,process.execPath,['tools/controlli.js'],ROOT)){
