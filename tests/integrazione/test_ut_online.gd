@@ -220,7 +220,7 @@ func test_schermata_real_player() -> void:
 	var sc: Control = _scena("res://app/schermate/ut_real.tscn")
 	await albero.process_frame
 	var campo: LineEdit = sc.find_children("*", "LineEdit", true, false)[0] as LineEdit
-	ok("senza nome si chiede il nome e «Inizia partita» e' spento", campo != null and sc.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text.begins_with("Inizia partita") and b.disabled))
+	ok("senza nome si chiede il nome e «Inizia partita» e' spento", campo != null and sc.find_child("gioca", true, false) != null and (sc.find_child("gioca", true, false) as Button).disabled)
 	campo.text = "X"
 	_premi(sc, "Conferma")
 	await albero.process_frame
@@ -232,8 +232,8 @@ func test_schermata_real_player() -> void:
 	await albero.process_frame
 	ok("il nome e' salvato, con la squadra online", not mio.p.is_empty() and mio.p["name"] == "Carla" and db.radice["ut"]["teams"].has(mio.p["id"]) and mio.msg == "Nome salvato: Carla.", mio.msg)
 	ok("ora si vedono punti, divisione e i traguardi", _testi(sc).any(func(x: String) -> bool: return x.begins_with("Carla · Divisione 10 · Punti: 1000")) and _testi(sc).any(func(x: String) -> bool: return x == "Traguardi"), "; ".join(_testi(sc).slice(0, 4)))
-	ok("«Inizia partita» e' attivo", sc.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text.begins_with("Inizia partita") and not b.disabled))
-	_premi(sc, "Inizia partita")
+	ok("«Inizia partita» e' attivo", sc.find_child("gioca", true, false) != null and not (sc.find_child("gioca", true, false) as Button).disabled)
+	(sc.find_child("gioca", true, false) as Button).pressed.emit()
 	await albero.process_frame
 	await albero.process_frame
 	await albero.process_frame

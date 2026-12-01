@@ -1,13 +1,13 @@
 class_name SchermataUtReal
 extends GuscioSchermata
 ## Real player e Superpoteri (PWA: schermata «utReal», renderUtReal, 04-ut-online.js): il nome (si sceglie una volta sola), i punti e la divisione, la stagione del mese, «Inizia partita» (cerca un avversario con punti
-## vicini, scarica la sua squadra e la fa giocare all'IA), la squadra, gli eroi (Superpoteri), l'equipaggiamento, la classifica, il Negozio, gli obiettivi e i traguardi di punti. Provvisoria (tappa M6).
+## vicini, scarica la sua squadra e la fa giocare all'IA), la squadra, gli eroi (Superpoteri), l'equipaggiamento, la classifica, il Negozio, gli obiettivi e i traguardi di punti.
 ## Senza connessione il resto del gioco funziona come sempre; i risultati restano in coda e partono al ritorno della rete.
 
 static var _ultimo_riallineamento: int = 0
 var _versione_ricerca: int = 0
 var _nome: LineEdit
-var _corpo_scroll: VBoxContainer
+var _sinistra: VBoxContainer
 
 
 func _ready() -> void:
@@ -67,12 +67,12 @@ func _mostra() -> void:
 			info += " · Gettoni: %d" % int(ut["coins"])
 	else:
 		info = "Scegli il tuo nome per cominciare: lo vedranno gli altri giocatori. Si sceglie una volta sola."
-	_etichetta(info, 17, TemaPixel.INK)
+	_etichetta(info, 16, TemaPixel.INK)
 	if not p.is_empty() and onl.stagioni_attive() and str(p["s"]) != "":
 		var sg: int = int(p["sg"])
 		var resta: int = onl_giorni_alla_fine()
 		_etichetta("Stagione: %s · finisce %s · partite della stagione: %d%s · record: %d punti" % [ClassificaUt.uto_season_name(p["s"]), "oggi" if resta <= 1 else "tra %d giorni" % resta, sg,
-				(" (ne servono %d per la classifica)" % ClassificaUt.UTO_SEASON_G) if sg < ClassificaUt.UTO_SEASON_G else "", maxi(int(p["b"]), int(p["p"]))], 15, TemaPixel.MUTE)
+				(" (ne servono %d per la classifica)" % ClassificaUt.UTO_SEASON_G) if sg < ClassificaUt.UTO_SEASON_G else "", maxi(int(p["b"]), int(p["p"]))], 15, Color("#c9d6ea"))
 	if p.is_empty() and not spento:
 		var riga: HBoxContainer = HBoxContainer.new()
 		riga.add_theme_constant_override("separation", 8)
@@ -92,35 +92,41 @@ func _mostra() -> void:
 	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	corpo.add_child(scorri)
-	_corpo_scroll = VBoxContainer.new()
-	_corpo_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_corpo_scroll.add_theme_constant_override("separation", 6)
-	scorri.add_child(_corpo_scroll)
-	var gioca: Button = TemaPixel.pulsante("Inizia partita\n%s" % ("Serve internet" if rete_ko else ((("Gioca con la squadra di Sfide online: prima completala lì (7 titolari)" if onl.hm else "Prima completa la tua squadra (7 titolari)") if not ha else "Contro un giocatore con punti simili ai tuoi"))), "go")
-	gioca.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var colonne: HFlowContainer = HFlowContainer.new()   # PWA: .urcols, i pulsanti a sinistra e i traguardi a destra
+	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colonne.add_theme_constant_override("h_separation", 14)
+	scorri.add_child(colonne)
+	_sinistra = VBoxContainer.new()
+	_sinistra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sinistra.custom_minimum_size.x = 300
+	_sinistra.add_theme_constant_override("separation", 5)
+	colonne.add_child(_sinistra)
+	var gioca: SchedaScelta = _tasto("gioca", "disco", "Inizia partita", "Serve internet" if rete_ko else ((("Gioca con la squadra di Sfide online: prima completala lì (7 titolari)" if onl.hm else "Prima completa la tua squadra (7 titolari)") if not ha else "Contro un giocatore con punti simili ai tuoi")), true)
 	gioca.disabled = spento or p.is_empty() or not ha or onl.busy or rete_ko
 	gioca.pressed.connect(_inizia)
-	_corpo_scroll.add_child(gioca)
-	var righe: HFlowContainer = HFlowContainer.new()
-	righe.add_theme_constant_override("h_separation", 6)
-	righe.add_theme_constant_override("v_separation", 6)
-	_corpo_scroll.add_child(righe)
-	if not (ut["col"] as Array).is_empty():
-		righe.add_child(_vai("La tua squadra\n%d giocatori · titolari %d/7" % [(ut["col"] as Array).size(), (ut["sel"] as Array).size()], "res://app/schermate/ut_squadra.tscn"))
+	var ha_carte: bool = not (ut["col"] as Array).is_empty()
+	if ha_carte:
+		_vai("squadra", "roster", "La tua squadra", "%d giocatori · titolari %d/7" % [(ut["col"] as Array).size(), (ut["sel"] as Array).size()], "res://app/schermate/ut_squadra.tscn")
 		if onl.hm:
-			righe.add_child(_vai("Eroi\n%s" % EroiUt.ut_hero_sub(ut), "res://app/schermate/ut_eroi.tscn"))
-		righe.add_child(_vai("Equipaggiamento\n%d accessori" % _accessori(ut), "res://app/schermate/ut_equipaggiamento.tscn"))
-		righe.add_child(_vai("Negozio", "res://app/schermate/ut_negozio.tscn"))
-	var cl: Button = _vai("Classifica\nI migliori giocatori", "res://app/schermate/ut_classifica.tscn")
+			_vai("eroi", "fulmine", "Eroi", EroiUt.ut_hero_sub(ut), "res://app/schermate/ut_eroi.tscn")
+		var n_acc: int = _accessori(ut)
+		_vai("equipaggiamento", "maglia", "Equipaggiamento", ("%d accessori" % n_acc) if n_acc > 0 else "Accessori e divisa", "res://app/schermate/ut_equipaggiamento.tscn")
+	var cl: SchedaScelta = _vai("classifica", "coppa", "Classifica", "I migliori giocatori online", "res://app/schermate/ut_classifica.tscn")
 	cl.disabled = spento or rete_ko
-	righe.add_child(cl)
+	if ha_carte:
+		var negozio: Button = TemaPixel.pulsante("Negozio", "sec")
+		negozio.name = "negozio"
+		negozio.add_theme_font_size_override("font_size", 17)
+		negozio.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		negozio.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/ut_negozio.tscn"))
+		_sinistra.add_child(negozio)
 	if not p.is_empty() and not onl.hm and not spento:
 		_obiettivi()
-	if not (ut["col"] as Array).is_empty():
+	if ha_carte:
 		var g: Label = TemaPixel.etichetta("Vittoria %d gettoni (fino a +%d se l’avversario ha più punti), sconfitta %d." % [ClassificaUt.UTO_COIN_W, int(ClassificaUt.UTO_UPSET[0][1]), ClassificaUt.UTO_COIN_L], 15, TemaPixel.MUTE)
 		g.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_corpo_scroll.add_child(g)
-	_traguardi()
+		_sinistra.add_child(g)
+	_traguardi(colonne)
 	var testo: String = "Nessuna connessione: %s ha bisogno di internet. Il resto del gioco funziona anche offline." % onl.modo() if (rete_ko and onl.msg == "") else (onl.msg if onl.msg != "" else ("Risultato in attesa di sincronizzazione." if (not p.is_empty() and p["dirty"]) else ""))
 	if testo != "":
 		_etichetta(testo, 16, TemaPixel.ACCENT)
@@ -151,11 +157,15 @@ func _accessori(ut: Dictionary) -> int:
 	return n
 
 
-func _vai(testo: String, scena: String) -> Button:
-	var b: Button = TemaPixel.pulsante(testo, "sec")
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_size_override("font_size", 15)
-	b.custom_minimum_size = Vector2(250, 0)
+## I pulsanti grandi con il disegno (PWA: .hbtn).
+func _tasto(nome: String, disegno: String, titolo: String, sotto: String, principale: bool) -> SchedaScelta:
+	var t: SchedaScelta = RiquadriCasa.tasto(nome, disegno, titolo, sotto, principale, false, 46.0)
+	_sinistra.add_child(t)
+	return t
+
+
+func _vai(nome: String, disegno: String, titolo: String, sotto: String, scena: String) -> SchedaScelta:
+	var b: SchedaScelta = _tasto(nome, disegno, titolo, sotto, false)
 	b.pressed.connect(func() -> void: get_tree().change_scene_to_file(scena))
 	return b
 
@@ -164,7 +174,7 @@ func _vai(testo: String, scena: String) -> Button:
 func _obiettivi() -> void:
 	var st: Dictionary = UtApp.online.obiettivi_aggiornati()
 	for per in [["d", "Obiettivi di oggi"], ["w", "Della settimana"]]:
-		_corpo_scroll.add_child(TemaPixel.etichetta(per[1], 17, TemaPixel.ACCENT))
+		_sinistra.add_child(_intestazione_pixel(per[1]))
 		for o in ClassificaUt.UTO_OBJ:
 			if o[1] != per[0]:
 				continue
@@ -174,26 +184,55 @@ func _obiettivi() -> void:
 			var t: Label = TemaPixel.etichetta(str(o[5]), 15, TemaPixel.GOOD if fatto else TemaPixel.INK)
 			t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			r.add_child(t)
+			var barra: ProgressBar = ProgressBar.new()   # la barretta del progresso
+			barra.show_percentage = false
+			barra.custom_minimum_size = Vector2(64, 8)
+			barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			barra.max_value = int(o[3])
+			barra.value = int(o[3]) if fatto else v
+			barra.add_theme_stylebox_override("background", TemaPixel.riquadro(Color(1, 1, 1, 0.14), Color.BLACK, 0, Vector2.ZERO))
+			barra.add_theme_stylebox_override("fill", TemaPixel.riquadro(TemaPixel.GOOD, TemaPixel.GOOD, 0, Vector2.ZERO))
+			r.add_child(barra)
 			r.add_child(TemaPixel.etichetta("✓" if fatto else "%d/%d" % [v, int(o[3])], 15, TemaPixel.GOOD if fatto else TemaPixel.MUTE))
 			r.add_child(TemaPixel.etichetta("  +%d" % int(o[4]), 15, TemaPixel.ACCENT))
-			_corpo_scroll.add_child(r)
+			_sinistra.add_child(r)
 
 
-## PWA: renderMiles. I traguardi di punti, dal piu' alto in cima; il segno «Tu» sta tra l'ultimo raggiunto e il prossimo.
-func _traguardi() -> void:
+func _intestazione_pixel(testo: String) -> Label:
+	var l: Label = TemaPixel.etichetta(testo, 10, TemaPixel.ACCENT, true)
+	l.uppercase = true
+	return l
+
+
+## PWA: renderMiles. Il riquadro dei traguardi di punti, dal piu' alto in cima; il segno «Tu» sta tra l'ultimo raggiunto e il prossimo.
+func _traguardi(dove: Container) -> void:
 	var onl: UtOnline = UtApp.online
 	var ut: Dictionary = UtApp.ut
 	var pt: int = int(onl.p["p"]) if not onl.p.is_empty() else ClassificaUt.UTO_START
 	var presi: int = int(ut.get("ms", 0))
 	var N: int = ClassificaUt.UTO_MILE_PK.size()
 	var prossimo: int = presi + 1
-	_corpo_scroll.add_child(TemaPixel.etichetta("Traguardi", 18, TemaPixel.ACCENT))
+	var riquadro: PanelContainer = PanelContainer.new()   # PWA: .urm
+	riquadro.name = "traguardi"
+	var stile: StyleBoxFlat = TemaPixel.riquadro(Color("#304564"), Color.WHITE, 3, Vector2(8, 5))
+	stile.shadow_color = Color.BLACK
+	stile.shadow_size = 1
+	stile.shadow_offset = Vector2(4, 4)
+	riquadro.add_theme_stylebox_override("panel", stile)
+	riquadro.custom_minimum_size.x = 300
+	riquadro.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	riquadro.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	dove.add_child(riquadro)
+	var lista: VBoxContainer = VBoxContainer.new()
+	lista.add_theme_constant_override("separation", 1)
+	riquadro.add_child(lista)
+	lista.add_child(_intestazione_pixel("Traguardi"))
 	var io: bool = false
 	for i in range(N, 0, -1):
 		var punti: int = ClassificaUt.uto_mile_pts(i)
 		if not io and pt >= punti:
 			io = true
-			_corpo_scroll.add_child(TemaPixel.etichetta("Tu: %d punti" % pt, 16, TemaPixel.GOOD))
+			lista.add_child(_segno_tu(pt))
 		var disco: DiscoUt
 		var testo: String
 		if onl.hm:
@@ -205,23 +244,61 @@ func _traguardi() -> void:
 			var q: int = CarteUt.ut_pk_q(pk)
 			disco = DiscoUt.new(q, str(CarteUt.ut_pack_size(pk, false)), "")
 			testo = "%s · %d giocatori + %d accessori%s" % ["Super pacchetto" if q == 6 else PacchettiUt.UT_PQN[q], CarteUt.ut_pack_size(pk, false), CarteUt.ut_pack_size(ClassificaUt.uto_mile_eq(i), false), " · potenziamenti" if i == 1 else ""]
-		disco.custom_minimum_size = Vector2(54, 34)
-		var r: HBoxContainer = HBoxContainer.new()
-		r.add_theme_constant_override("separation", 8)
-		r.add_child(disco)
-		var colonna: VBoxContainer = VBoxContainer.new()
-		colonna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		colonna.add_child(TemaPixel.etichetta("%d punti" % punti, 16, TemaPixel.GOOD if i <= presi else (TemaPixel.ACCENT if i == prossimo else TemaPixel.INK)))
-		var det: Label = TemaPixel.etichetta(testo, 13, TemaPixel.MUTE)
-		det.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		colonna.add_child(det)
-		r.add_child(colonna)
-		r.add_child(TemaPixel.etichetta("✓ ottenuto" if i <= presi else ("mancano %d" % maxi(0, punti - pt) if i == prossimo else ""), 14, TemaPixel.MUTE))
-		_corpo_scroll.add_child(r)
+		lista.add_child(_traguardo(disco, punti, testo, "done" if i <= presi else ("next" if i == prossimo else ""), maxi(0, punti - pt)))
 	if not io:
-		_corpo_scroll.add_child(TemaPixel.etichetta("Tu: %d punti" % pt, 16, TemaPixel.GOOD))
+		lista.add_child(_segno_tu(pt))
 	if presi >= N:
-		_corpo_scroll.add_child(TemaPixel.etichetta("Poi un %s ogni %d punti: il prossimo a %d." % [EroiUt.ut_hero_pack_name(EroiUt.ut_hero_mile(presi + 1)) if onl.hm else "Super pacchetto", ClassificaUt.UTO_MILE, ClassificaUt.uto_mile_pts(presi + 1)], 14, TemaPixel.MUTE))
+		var poi: Label = TemaPixel.etichetta("Poi un %s ogni %d punti: il prossimo a %d." % [EroiUt.ut_hero_pack_name(EroiUt.ut_hero_mile(presi + 1)) if onl.hm else "Super pacchetto", ClassificaUt.UTO_MILE, ClassificaUt.uto_mile_pts(presi + 1)], 13, TemaPixel.MUTE)
+		poi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lista.add_child(poi)
+
+
+## PWA: .urmr. `stato`: "done" ottenuto, "next" il prossimo, "" lontano.
+func _traguardo(disco: DiscoUt, punti: int, testo: String, stato: String, mancano: int) -> PanelContainer:
+	var p: PanelContainer = PanelContainer.new()
+	p.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color(1.0, 214 / 255.0, 64 / 255.0, 0.12) if stato == "next" else Color(0, 0, 0, 0), TemaPixel.ACCENT if stato == "next" else Color(0, 0, 0, 0), 3, Vector2(6, 1)))
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 8)
+	p.add_child(r)
+	disco.custom_minimum_size = Vector2(46, 29)
+	disco.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.add_child(disco)
+	var colonna: VBoxContainer = VBoxContainer.new()
+	colonna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colonna.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	colonna.add_theme_constant_override("separation", -4)
+	r.add_child(colonna)
+	colonna.add_child(TemaPixel.etichetta("%d punti" % punti, 16, TemaPixel.INK))
+	var det: Label = TemaPixel.etichetta(testo, 13, Color("#dde6f1"))
+	det.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	det.add_theme_constant_override("line_spacing", -4)
+	colonna.add_child(det)
+	if stato != "":
+		var segno: Label = TemaPixel.etichetta("✓ ottenuto" if stato == "done" else "mancano %d" % mancano, 14, Color("#3ddc97") if stato == "done" else TemaPixel.ACCENT)
+		segno.autowrap_mode = TextServer.AUTOWRAP_OFF
+		r.add_child(segno)
+	else:
+		p.modulate.a = 0.5
+	return p
+
+
+## PWA: .urmy, la riga «Tu» tra le due sbarrette.
+func _segno_tu(pt: int) -> HBoxContainer:
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 6)
+	var testo: Label = TemaPixel.etichetta("Tu: %d punti" % pt, 14, TemaPixel.ACCENT)
+	testo.autowrap_mode = TextServer.AUTOWRAP_OFF
+	for i in 2:
+		var barra: ColorRect = ColorRect.new()
+		barra.color = TemaPixel.ACCENT
+		barra.custom_minimum_size = Vector2(14, 3)
+		barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if i == 1:
+			barra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(barra)
+		if i == 0:
+			r.add_child(testo)
+	return r
 
 
 ## PWA: il gestore di «urNameOk».

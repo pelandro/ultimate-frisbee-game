@@ -74,7 +74,9 @@ static func eroe(o: Dictionary) -> CartaUt:
 	var col: VBoxContainer = VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 0)
-	col.add_child(TemaPixel.etichetta("⚡", 30, COLORI_RARITA[c.rarita]))
+	var icona: IconaEroe = IconaEroe.new(str(o["hk"]), Vector2(44, 36))
+	icona.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(icona)
 	var n: Label = TemaPixel.etichetta(str(Superpoteri.HERO[o["hk"]]["n"]), 15, TemaPixel.INK)
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	n.clip_text = true
