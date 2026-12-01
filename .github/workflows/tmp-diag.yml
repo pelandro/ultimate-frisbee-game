@@ -1,0 +1,24 @@
+name: Diagnosi temporanea
+on:
+  push:
+    branches: [claude/upbeat-allen-afuydj]
+    paths: [.github/workflows/tmp-diag.yml]
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: legacy-pwa
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install chromium
+      - run: |
+          for c in 1:63 12:79 23:67 23:68 34:82 45:75 56:113; do
+            s=${c%:*}; b=${c#*:}
+            echo "=== s$s blocco $b"
+            node tools/parita/genera-grafica.js --cel=s$s | sed -n "$((b*25+1)),$((b*25+25))p"
+          done
