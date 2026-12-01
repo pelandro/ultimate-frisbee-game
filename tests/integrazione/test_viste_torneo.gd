@@ -210,3 +210,37 @@ func test_eucf() -> void:
 	for s in range(1, ArchivioCarriera.SLOT + 1):
 		ArchivioCarriera.elimina(s)
 	ArchivioCarriera.cartella = ArchivioCarriera.CARTELLA
+
+
+## PWA: renderEvent. Ai playoff il tabellone sta sopra la classifica della tua serie; a europeo finito si torna al campionato.
+func test_playoff_in_classifica_e_fine_europeo() -> void:
+	var sv: StatoCarriera = _nuova("BFD La Fotta Offence")
+	var n: int = 0
+	while n < 60 and GiroStagione.next_match(sv) != null and not (sv.d.get("po") is Dictionary and Js.vero(sv.d["po"].get("on"))):
+		sv.d["evt"] = null
+		PartitaCarriera.simula(sv, CarrieraApp.ctx)
+		n += 1
+	ok("la stagione regolare porta ai playoff", sv.d.get("po") is Dictionary and Js.vero(sv.d["po"].get("on")), str(n))
+	var camp: Control = _apri()
+	await albero.process_frame
+	ok("il tabellone sta sopra la classifica", camp.find_child("tabellone", true, false) != null and _mia(camp) == sv.team)
+	await _chiudi(camp)
+	while n < 70 and GiroStagione.next_match(sv) != null:
+		sv.d["evt"] = null
+		PartitaCarriera.simula(sv, CarrieraApp.ctx)
+		n += 1
+	ok("la prima della classifica si qualifica all'europeo", Eucf.open_season_europe(sv, CarrieraApp.ctx))
+	while n < 90 and GiroStagione.next_match(sv) != null:
+		sv.d["evt"] = null
+		PartitaCarriera.simula(sv, CarrieraApp.ctx)
+		n += 1
+	camp = _apri()
+	await albero.process_frame
+	var torna: Button = camp.find_child("torna_campionato", true, false) as Button
+	ok("a europeo finito c'e' «Torna al campionato»", torna != null, str(sv.d["eu"].get("state")))
+	if torna != null:
+		torna.pressed.emit()
+		await albero.process_frame
+		await albero.process_frame
+		ok("e riporta al campionato", sv.event == "camp")
+	await _chiudi(camp)

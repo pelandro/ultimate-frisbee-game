@@ -183,8 +183,14 @@ static func _le_tue(sv: StatoCarriera, col: VBoxContainer, storie: bool = true) 
 	var m: Variant = null if Js.vero(sv.d.get("done")) else GiroStagione.next_match(sv)
 	if m != null:
 		col.add_child(VisteTorneo.riga_esito("%s contro %s" % [m["label"], m["name"]], "Prossima", RiquadriCasa.PICCOLA, true))
+	if storie:
+		_dal_campionato(sv, col)
+
+
+## PWA: «Dal campionato», le ultime sei notizie.
+static func _dal_campionato(sv: StatoCarriera, col: VBoxContainer) -> void:
 	var dal: Array = sv.d.get("story", [])
-	if storie and not dal.is_empty():
+	if not dal.is_empty():
 		VisteTorneo.titolo(col, "Dal campionato")
 		for x in dal.slice(0, 6):
 			col.add_child(VisteTorneo.riga_esito(str(x["txt"]), "S%d·G%d" % [int(x["s"]), int(x["r"])]))
@@ -228,14 +234,25 @@ static func classifica_italia(sv: StatoCarriera, serie: String) -> Control:
 	if estat != null:
 		estat.add_theme_font_size_override("font_size", 17)
 		estat.add_theme_color_override("font_color", TemaPixel.INK)
+	if serie == sv.sr and playoff_in_vista(sv):   # PWA: il tabellone sta sopra la classifica della tua serie
+		col.add_child(playoff_italia(sv))
 	var tab: Variant = sv.d.get("tab") if serie == sv.sr else Campionato.lg_tab(sv, serie)
 	if tab is Dictionary:
 		col.add_child(_tabella_italia(sv, serie, tab))
 	if L is Dictionary:
 		_ultima_giornata(sv, col, L.get("last", []), "Ultima giornata in %s" % Campionato.SERIES_NAME[serie])
 	if serie == sv.sr:
-		_le_tue(sv, col)
+		if derby_txt(sv) != "":
+			VisteTorneo.nota(col, derby_txt(sv) + ".")
+		_dal_campionato(sv, col)
 	return col
+
+
+## PWA: SV.po.on || SV.next.po. C'e' un tabellone da mostrare?
+static func playoff_in_vista(sv: StatoCarriera) -> bool:
+	var po: Variant = sv.d.get("po")
+	var next: Variant = sv.d.get("next")
+	return (po is Dictionary and Js.vero(po.get("on"))) or (Js.vero(sv.d.get("done")) and next is Dictionary and next.get("po") is Dictionary)
 
 
 ## PWA: poBracketHTML(po,res). Semifinali (1ª-4ª e 2ª-3ª), finale e, per lo scudetto, il 3° posto. Con `esito` il tabellone e' quello concluso.

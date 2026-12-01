@@ -121,13 +121,15 @@ func test_fine_stagione() -> void:
 	albero.root.add_child(casa)
 	await albero.process_frame
 	testi = _testi(casa)
-	ok("la scheda di fine stagione in Lega dice com'e' andata", testi.any(func(t: String) -> bool: return t.begins_with("Stagione 1 conclusa")) and testi.any(func(t: String) -> bool: return t == "Classifica") and testi.any(func(t: String) -> bool: return t == "Saldo attuale"), "; ".join(testi.slice(0, 12)))
+	ok("la scheda di fine stagione in Lega dice com'e' andata", testi.any(func(t: String) -> bool: return t.begins_with("Stagione 1 conclusa")) and testi.any(func(t: String) -> bool: return t == "Classifica" or t == "Conference") and testi.any(func(t: String) -> bool: return t == "Saldo attuale"), "; ".join(testi.slice(0, 12)))
 	ok("c'e' il pulsante per la stagione nuova", casa.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text in ["Inizia la nuova stagione", "Gioca l’EUCF", "Vai all’EUCF"]))
 	if _premi(casa, "Premi e squadra ideale"):
 		await albero.process_frame
-		ok("i premi si aprono in una finestra con la squadra ideale", _testi(casa).any(func(t: String) -> bool: return t.begins_with("Squadra ideale")), "; ".join(_testi(casa).slice(-6)))
-		_premi(casa, "Chiudi")
+		var ideale: Callable = func() -> bool: return casa.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.begins_with("Squadra ideale") and l.is_visible_in_tree())
+		ok("i premi si aprono sul posto con la squadra ideale", ideale.call(), "; ".join(_testi(casa).slice(-6)))
+		_premi(casa, "Premi e squadra ideale")
 		await albero.process_frame
+		ok("e si richiudono", not ideale.call())
 	casa.queue_free()
 	await albero.process_frame
 	CarrieraApp.chiudi()

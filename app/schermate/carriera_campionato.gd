@@ -65,7 +65,7 @@ func _mostra() -> void:
 	if europa:
 		_scheda = "eu"
 	elif sv.event == "camp" and Js.vero(sv.d.get("done")) and sv.d.get("next") is Dictionary:   # a stagione conclusa il riepilogo e il tasto per ripartire stanno in cima
-		dentro.add_child(SchedaFineStagione.crea(self, sv, _mostra))
+		dentro.add_child(SchedaFineStagione.crea(sv, _mostra))
 	if not europa:
 		var voci: Array = _voci(sv)
 		if not voci.any(func(v: Array) -> bool: return v[0] == _scheda):
@@ -160,6 +160,13 @@ func _pagina(sv: StatoCarriera) -> Control:
 			var vista: Control = VisteTorneo.eucf(sv, CarrieraApp.ctx)
 			if nuovo:
 				CarrieraApp.salva()   # il sorteggio si fa la prima volta che si guarda (come nella web)
+			var torna: Button = vista.find_child("torna_campionato", true, false) as Button
+			if torna != null:   # PWA: #eCamp
+				torna.pressed.connect(func() -> void:
+					sv.d["event"] = "camp"
+					_scheda = ""
+					CarrieraApp.salva()
+					_mostra.call_deferred())
 			return vista
 	if Mondo.is_us(sv):
 		var conference: Control = VisteTorneo.conference(sv, _conf)

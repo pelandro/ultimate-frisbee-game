@@ -94,7 +94,7 @@ static func girone(sv: StatoCarriera, col: Container, N: Dictionary, p: int) -> 
 			partita(sv, col, m)
 
 
-## PWA: usBracketHTML(N,champTxt). Prequarti, quarti, semifinali e finale in colonne; nella colonna della finale la seconda partita e' il 3° posto (solo EUCF).
+## PWA: usBracketHTML(N,champTxt) e poBracketHTML. Prequarti, quarti, semifinali e finale in colonne larghe uguali; nella colonna della finale la seconda partita e' il 3° posto.
 static func tabellone(sv: StatoCarriera, col: Container, N: Dictionary, testo_campione: String, turni: Array = TURNI, col_terzo: int = 3) -> void:
 	var scorri: ScrollContainer = ScrollContainer.new()
 	scorri.name = "tabellone"
@@ -102,39 +102,57 @@ static func tabellone(sv: StatoCarriera, col: Container, N: Dictionary, testo_ca
 	scorri.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_child(scorri)
 	var riga: HBoxContainer = HBoxContainer.new()
-	riga.add_theme_constant_override("separation", 8)
+	riga.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	riga.add_theme_constant_override("separation", 10)
 	scorri.add_child(riga)
 	var ko: Array = N["ko"]
 	for i in ko.size():
 		if ko[i] == null:
 			continue
 		var c: VBoxContainer = VBoxContainer.new()
-		c.custom_minimum_size = Vector2(190, 0)
-		c.alignment = BoxContainer.ALIGNMENT_CENTER
+		c.custom_minimum_size = Vector2(200, 0)
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		c.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		c.add_theme_constant_override("separation", 5)
 		riga.add_child(c)
-		titolo(c, turni[i])
+		_testa_turno(c, turni[i])
 		for k in (ko[i] as Array).size():
 			if i == col_terzo and k == 1:
-				titolo(c, "3° posto")
-			var m: Array = ko[i][k]
-			var p: PanelContainer = TemaPixel.pannello()
-			var v: VBoxContainer = VBoxContainer.new()
-			p.add_child(v)
-			for lato in 2:
-				var n: String = str(m[lato]) if m[lato] != null else "?"
-				var r: HBoxContainer = HBoxContainer.new()
-				var vince: bool = m.size() > 4 and m[4] != null and m[4] == m[lato]
-				var colore: Color = TemaPixel.ACCENT if n == sv.team else (TemaPixel.INK if vince or m[2] == null else TemaPixel.MUTE)
-				var nl: Label = TemaPixel.etichetta(n, 14, colore)
-				nl.autowrap_mode = TextServer.AUTOWRAP_OFF
-				nl.clip_text = true
-				nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				r.add_child(nl if m[lato] == null else StemmaClub.accanto(n, 13, nl))
-				r.add_child(TemaPixel.etichetta("" if m[2 + lato] == null else str(int(m[2 + lato])), 14, colore))
-				v.add_child(r)
-			c.add_child(p)
+				_testa_turno(c, "3° posto")
+			c.add_child(_incontro(sv, ko[i][k]))
 	if Js.vero(N.get("champ")):
 		nota(col, "%s: %s" % [testo_campione, N["champ"]], TemaPixel.ACCENT)
+
+
+## PWA: .tncol h3. Il nome del turno, piccolo, a pixel e oro.
+static func _testa_turno(col: Container, testo: String) -> void:
+	var t: Label = TemaPixel.etichetta(testo, 9, TemaPixel.ACCENT, true)
+	t.uppercase = true
+	col.add_child(t)
+
+
+## PWA: .tnm. Un incontro [a, b, mete a, mete b, vincente]: bordo oro se e' ancora da giocare, bianco chi ha vinto, oro il nome della tua squadra.
+static func _incontro(sv: StatoCarriera, m: Array) -> PanelContainer:
+	var p: PanelContainer = PanelContainer.new()
+	p.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#304564"), TemaPixel.ACCENT if m[2] == null else Color.BLACK, 2, Vector2(7, 4)))
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	p.add_child(v)
+	for lato in 2:
+		var n: String = str(m[lato]) if m[lato] != null else "?"
+		var vince: bool = m.size() > 4 and m[4] != null and m[4] == m[lato]
+		var colore: Color = Color.WHITE if vince else Color("#dde6f1")
+		var r: HBoxContainer = HBoxContainer.new()
+		r.add_theme_constant_override("separation", 6)
+		var nl: Label = TemaPixel.etichetta(n, 17, TemaPixel.ACCENT if n == sv.team else colore)
+		nl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		nl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		nl.clip_text = true
+		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(nl if m[lato] == null else StemmaClub.accanto(n, 13, nl))
+		r.add_child(TemaPixel.etichetta("" if m[2 + lato] == null else str(int(m[2 + lato])), 17, colore))
+		v.add_child(r)
+	return p
 
 
 ## PWA: usBidsShort/usBidsTxt. I posti ai Nationals della regione (provvisori fino alla fine della stagione regolare, con il confronto con prima).
@@ -348,6 +366,36 @@ static func eucf(sv: StatoCarriera, ctx: ContestoCarriera) -> Control:
 		tabellone(sv, col, N, "Campionessa d’Europa" if Mondo.donne_ora(sv) else "Campione d’Europa")
 	for p in 4:
 		girone(sv, col, N, p)
-	if E["state"] != "on" and int(E.get("cash", 0)) != 0:
-		nota(col, "Premi del torneo: %d crediti" % int(E["cash"]))
+	if E["state"] != "on":
+		if int(E.get("cash", 0)) != 0:
+			nota(col, "Premi del torneo: %d crediti" % int(E["cash"]))
+		var serie: String = str(FormatiLeghe.def(str(sv.d["lk"]))["tiers"][0]["name"]) if Mondo.is_ln(sv) else "la Serie A"
+		nota(col, "Per giocare la prossima edizione, chiudete %s tra le prime 3 della classifica finale, o quarti ma più forti delle quarte degli altri campionati." % serie)
+		var torna: Button = TemaPixel.pulsante("Torna al campionato", "go")
+		torna.name = "torna_campionato"
+		torna.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		col.add_child(torna)
+	else:
+		_premi_europei(col)
 	return col
+
+
+## PWA: infoB('eupr'). La «i» con quanto vale ogni turno.
+static func _premi_europei(col: Container) -> void:
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 8)
+	col.add_child(riga)
+	var i: Button = TemaPixel.pulsante("i", "sec")
+	i.name = "info_premi"
+	i.add_theme_font_size_override("font_size", 14)
+	i.custom_minimum_size = Vector2(26, 0)
+	riga.add_child(i)
+	riga.add_child(TemaPixel.etichetta("Premi del torneo", 16, TemaPixel.MUTE))
+	var k: float = float(Economia.SR_K["A"])
+	var voci: Array = []
+	var turni: Array = ["qualificazione ai quarti", "prequarti", "quarti", "semifinale", "finale"]
+	for n in Eucf.EU_PRIZE.size():
+		voci.append("%d crediti (%s)" % [int(Js.arrotonda(float(Eucf.EU_PRIZE[n]) * k)), turni[n]])
+	var spiegazione: Label = nota(col, "%s, %d crediti (finale per il 3° posto). Una sola edizione a stagione." % [", ".join(voci), int(Js.arrotonda(float(Eucf.EU_BRONZE) * k))])
+	spiegazione.visible = false
+	i.pressed.connect(func() -> void: spiegazione.visible = not spiegazione.visible)
