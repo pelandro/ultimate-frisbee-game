@@ -98,13 +98,31 @@ static func calendario(sv: StatoCarriera) -> Control:
 	if righe.is_empty():
 		VisteTorneo.nota(col, "Il calendario comparirà quando inizierà il campionato.")
 	for r in righe:
-		var punteggio: String = "Prossima" if r["prossima"] else "Da giocare"
-		var c: Color = TemaPixel.ACCENT if r["prossima"] else TemaPixel.INK
-		if r["su"] != null:
-			punteggio = "%d – %d" % [r["su"], r["so"]]
-			c = TemaPixel.GOOD if r["su"] > r["so"] else TemaPixel.BAD
-		VisteTorneo.nota(col, "%s · %s    %s" % [r["etichetta"], r["avversaria"], punteggio], c)
+		col.add_child(_riga_calendario(r))
 	return col
+
+
+## PWA: .elist li. Giornata e avversaria a sinistra, risultato a destra (verde se vinta, rosso se persa); la prossima ha il bordo giallo.
+static func _riga_calendario(r: Dictionary) -> Control:
+	var p: PanelContainer = PanelContainer.new()
+	p.add_to_group("riga_calendario")
+	p.add_theme_stylebox_override("panel", TemaPixel.riquadro(RiquadriCasa.FONDO, TemaPixel.ACCENT if r["prossima"] else Color.BLACK, 2, Vector2(10, 5)))
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 10)
+	p.add_child(riga)
+	var chi: Label = TemaPixel.etichetta("%s · %s" % [r["etichetta"], r["avversaria"]], 16, TemaPixel.INK)
+	chi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	chi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	riga.add_child(chi)
+	var punteggio: String = "Prossima" if r["prossima"] else "Da giocare"
+	var c: Color = RiquadriCasa.PICCOLA
+	if r["su"] != null:
+		punteggio = "%d – %d" % [r["su"], r["so"]]
+		c = Color("#8dffbd") if r["su"] > r["so"] else Color("#ff9a9a")
+	var esito: Label = TemaPixel.etichetta(punteggio, 16, c)
+	esito.autowrap_mode = TextServer.AUTOWRAP_OFF
+	riga.add_child(esito)
+	return p
 
 
 ## PWA: le colonne di leadersHTML(). I primi cinque per mete ("g"), assist ("a") o difese ("b"): a parita' chi ha giocato meno partite, poi il nome.
@@ -131,7 +149,7 @@ static func statistiche(sv: StatoCarriera) -> Control:
 	riga.add_theme_constant_override("separation", 10)
 	col.add_child(riga)
 	for x in [["g", "Mete"], ["a", "Assist"], ["b", "Difese"]]:
-		var p: PanelContainer = TemaPixel.pannello()
+		var p: PanelContainer = RiquadriCasa.riquadro()
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		riga.add_child(p)
 		var v: VBoxContainer = VBoxContainer.new()

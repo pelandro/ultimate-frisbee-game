@@ -109,11 +109,9 @@ func _schede_competizioni(sv: StatoCarriera) -> Control:
 			CarrieraApp.salva()
 			_mostra.call_deferred())
 		if not v[2]:
-			# il lucchetto sta a parte: attaccato al nome non si tradurrebbe piu'
-			var lucchetto: Label = TemaPixel.etichetta("🔒", 14, TemaPixel.MUTE)
-			lucchetto.autowrap_mode = TextServer.AUTOWRAP_OFF
-			lucchetto.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
-			b.add_child(lucchetto)
+			# il lucchetto segue il nome: qui la traduzione si fa a mano, o il disegno attaccato non la farebbe trovare
+			b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			b.text = tr(str(v[1])) + "  🔒"
 		r.add_child(b)
 	return r
 

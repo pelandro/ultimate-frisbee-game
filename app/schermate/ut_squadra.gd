@@ -1,7 +1,7 @@
 class_name SchermataUtSquadra
 extends GuscioSchermata
 ## La tua squadra di Ultimate Team (PWA: schermata «utTeam», renderTeamUT): le carte dalla piu' forte, i 7 titolari (tocca per metterli o toglierli), i potenziamenti specializzati e gli scarti per recuperare gettoni.
-## Tre modalita': Titolari, Potenzia e Scarta. «Auto» rimette i migliori 7. Provvisoria (tappa M6).
+## Tre modalita': Titolari, Potenzia e Scarta. «Migliori 7» rimette i migliori. Provvisoria (tappa M6).
 
 var _modo: String = "sel"
 var _su: int = -1
@@ -13,6 +13,15 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred("res://app/schermate/ut_modalita.tscn")
 		return
 	costruisci("La tua squadra", UtApp.casa())
+	var migliori: Button = TemaPixel.pulsante("Migliori 7", "sec")
+	migliori.name = "migliori"
+	migliori.add_theme_font_size_override("font_size", 15)
+	migliori.pressed.connect(func() -> void:
+		UtApp.ut["manual"] = false
+		UltimateTeam.auto(UtApp.ut)
+		UtApp.salva()
+		_mostra())
+	_testata.add_child(migliori)
 	_mostra()
 
 
@@ -34,13 +43,6 @@ func _mostra() -> void:
 			_su = -1
 			_mostra())
 		barra.add_child(b)
-	var auto: Button = TemaPixel.pulsante("Auto", "sec")
-	auto.pressed.connect(func() -> void:
-		ut["manual"] = false
-		UltimateTeam.auto(ut)
-		UtApp.salva()
-		_mostra())
-	barra.add_child(auto)
 	corpo.add_child(barra)
 	var tip: String = {"sel": "tocca un giocatore per metterlo o toglierlo dai titolari", "up": "tocca una carta e scegli il potenziamento: ogni carta ne ha al massimo 4 (2 per linea), il prezzo è accanto al nome", "del": "tocca una riserva per scartarla e recuperare gettoni (i titolari non si scartano)"}[_modo]
 	var info: Label = TemaPixel.etichetta("Titolari: %d/7 · Forza: %d · Gettoni: %d — %s" % [(ut["sel"] as Array).size(), UltimateTeam.power(ut), int(ut["coins"]), _msg if _msg != "" else tip], 15, TemaPixel.MUTE)
@@ -56,6 +58,7 @@ func _mostra() -> void:
 	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lista.add_theme_constant_override("separation", 3)
 	scorri.add_child(lista)
+	lista.add_child(_intestazione())
 	var idx: Array = []
 	for i in col.size():
 		idx.append(i)
@@ -67,20 +70,81 @@ func _mostra() -> void:
 	UtApp.salva()
 
 
+## PWA: .urow.hd. Giocatore e le dodici sigle delle statistiche.
+func _intestazione() -> Control:
+	var m: MarginContainer = MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 6)
+	m.add_theme_constant_override("margin_right", 6)
+	var r: HBoxContainer = _colonne("", "Giocatore", "", Overall.SHOW.map(func(k: String) -> String: return k.to_upper()), RiquadriCasa.PICCOLA, 10)
+	m.add_child(r)
+	return m
+
+
+## Le colonne di una riga: Overall, nome (che prende lo spazio), ruolo e le dodici statistiche.
+func _colonne(ovr: String, nome: String, ruolo: String, valori: Array, colore: Color, dimensione: int) -> HBoxContainer:
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 2)
+	r.add_child(_cella(ovr, 28, colore, dimensione + 2))
+	var chi: HBoxContainer = HBoxContainer.new()
+	chi.name = "chi"
+	chi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chi.add_theme_constant_override("separation", 5)
+	chi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chi.clip_contents = true
+	chi.custom_minimum_size = Vector2(60, 0)
+	chi.add_child(_cella(nome, 0, colore, dimensione))
+	r.add_child(chi)
+	r.add_child(_cella(ruolo, 18, RiquadriCasa.PICCOLA, 11))
+	for v in valori:
+		var c: Label = _cella(str(v), 22, colore, dimensione)
+		c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		r.add_child(c)
+	return r
+
+
+func _cella(testo: String, larga: int, colore: Color, dimensione: int) -> Label:
+	var l: Label = TemaPixel.etichetta(testo, dimensione, colore)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if larga > 0:
+		l.custom_minimum_size = Vector2(larga, 0)
+		l.clip_text = true
+	return l
+
+
+## PWA: .urow. Una carta della collezione: bordo giallo ai titolari, «NEW», potenziamenti e, in «Potenzia» e «Scarta», il prezzo.
 func _riga(ut: Dictionary, i: int) -> Control:
 	var p: Dictionary = ut["col"][i]
 	var rar: Array = CarteUt.ut_rar(int(p["ovr"]))
 	var titolare: bool = (ut["sel"] as Array).has(i)
+	var scelta: bool = _modo == "up" and _su == i
 	var extra: String = ""
 	if _modo == "up":
 		extra = "max" if int(p.get("up", 0)) >= PacchettiUt.UT_UP_MAX else "%dg" % PacchettiUt.ut_up_cost(p)
 	elif _modo == "del" and not titolare:
 		extra = "+%dg" % int(UltimateTeam.UT_SELL[rar[1]])
-	var testo: String = "%s%d  %s  %s · %s%s%s%s" % ["★ " if titolare else "", int(p["ovr"]), str(p["n"]), Overall.POS_NAME[Overall.pos_of(p)], rar[0], "  NEW" if Js.vero(p.get("isNew")) else "", ("  +%d" % int(p["up"])) if int(p.get("up", 0)) > 0 else "", ("   " + extra) if extra != "" else ""]
-	var b: Button = TemaPixel.pulsante(testo, "acceso" if (titolare and _modo == "sel") or (_modo == "up" and _su == i) else "sec")
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_size_override("font_size", 16)
-	b.add_theme_color_override("font_color", CartaUt.COLORI_RARITA[rar[1]] if not titolare else TemaPixel.ACCENT_INK)
+	var valori: Array = Overall.SHOW.map(func(k: String) -> int: return int(p["s"][k]))
+	var interno: HBoxContainer = _colonne(str(int(p["ovr"])), str(p["n"]), Overall.pos_of(p) + ("*" if Js.vero(p.get("trait")) else ""), valori, TemaPixel.INK, 15)
+	(interno.get_child(0) as Label).add_theme_color_override("font_color", CartaUt.COLORI_RARITA[rar[1]])
+	var chi: HBoxContainer = interno.get_node("chi") as HBoxContainer
+	if Js.vero(p.get("isNew")):
+		var nuovo: Label = _cella("NEW", 0, Color.WHITE, 9)
+		var fondo: StyleBoxFlat = StyleBoxFlat.new()
+		fondo.bg_color = Color("#ff6b70")
+		fondo.set_content_margin_all(2)
+		nuovo.add_theme_stylebox_override("normal", fondo)
+		nuovo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		chi.add_child(nuovo)
+	if int(p.get("up", 0)) > 0:
+		chi.add_child(_cella("+%d" % int(p["up"]), 0, TemaPixel.GOOD, 10))
+	if extra != "":
+		chi.add_child(_cella(extra, 0, TemaPixel.ACCENT, 11))
+	var b: SchedaScelta = SchedaScelta.new(interno, "", Vector2(6, 3), 26.0)
+	b.name = "carta_%d" % i
+	var evidente: bool = (titolare and _modo == "sel") or scelta
+	var stile: StyleBoxFlat = TemaPixel.riquadro(Color("#425e86") if titolare or scelta else Color("#3f5a80"), TemaPixel.ACCENT if titolare or scelta else Color.BLACK, 3 if evidente else 2, Vector2.ZERO)
+	for stato in ["normal", "hover", "pressed", "focus", "disabled"]:
+		b.add_theme_stylebox_override(stato, stile)
 	b.pressed.connect(func() -> void:
 		_msg = ""
 		if _modo == "up":

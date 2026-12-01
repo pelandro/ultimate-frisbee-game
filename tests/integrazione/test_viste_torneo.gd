@@ -127,13 +127,23 @@ func _gioca(sv: StatoCarriera, massimo: int) -> void:
 		n += 1
 
 
+## Ogni riga del calendario come una frase: «giornata · avversaria» e il risultato a destra.
+func _righe_calendario(radice: Node) -> Array[String]:
+	var out: Array[String] = []
+	for p in radice.get_tree().get_nodes_in_group("riga_calendario"):
+		if radice.is_ancestor_of(p) and not p.is_queued_for_deletion():
+			out.append(" ".join(p.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)))
+	return out
+
+
 ## PWA: eventCalendar, leadersHTML, standingsHTML, poBracketHTML.
 func test_italia_calendario_statistiche_e_playoff() -> void:
 	var sv: StatoCarriera = _nuova("BFD La Fotta Offence")
 	var turni: int = (sv.d["sched"] as Array).size()
 	var camp: Control = _apri()
 	await albero.process_frame
-	var testi: Array[String] = _scheda(camp, "cal")
+	_scheda(camp, "cal")
+	var testi: Array[String] = _righe_calendario(camp)
 	ok("il calendario ha tutte le giornate, la prima in arrivo", testi.filter(func(t: String) -> bool: return t.begins_with("Giornata ")).size() == turni and testi.any(func(t: String) -> bool: return t.begins_with("Giornata 1 · ") and t.ends_with("Prossima")), "; ".join(testi.slice(0, 8)))
 	ok("senza partite non ci sono statistiche ne' tabellone", _scheda(camp, "stat").has("Le statistiche compariranno dopo le prime partite.") and _scheda(camp, "fin").has("Il tabellone sarà disponibile dopo la stagione regolare."))
 	await _chiudi(camp)
@@ -144,7 +154,8 @@ func test_italia_calendario_statistiche_e_playoff() -> void:
 	ok("le statistiche mostrano i migliori del campionato", testi.has("I migliori di Serie A") and testi.has("Mete") and testi.has("Assist") and testi.has("Difese"), "; ".join(testi.slice(0, 8)))
 	var primi: Array = VisteLega.migliori(Statistiche.ls_all(sv), "g")
 	ok("al massimo cinque, in ordine di mete", primi.size() <= 5 and primi.size() > 0 and int(primi[0]["g"]) >= int(primi[-1]["g"]))
-	testi = _scheda(camp, "cal")
+	_scheda(camp, "cal")
+	testi = _righe_calendario(camp)
 	ok("il calendario ha i risultati", testi.filter(func(t: String) -> bool: return t.begins_with("Giornata ") and t.contains(" – ")).size() == 4)
 	await _chiudi(camp)
 	_gioca(sv, 40)
