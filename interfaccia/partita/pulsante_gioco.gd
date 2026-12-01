@@ -31,9 +31,23 @@ func _init(nome: String, percorso: String, fondo: Color) -> void:
 	button_up.connect(queue_redraw)
 
 
-## PWA: tbPx(): clamp(46px, 15.5vh, 54px), «medi».
-static func lato(alto_vista: float) -> float:
-	return roundf(clampf(alto_vista * 0.155, 46.0, 54.0))
+## PWA: BSCALE: cinque dimensioni, differenze di circa il 7%.
+const BSCALE: Array = [0.86, 0.93, 1.0, 1.07, 1.14]
+
+
+## PWA: tbPx(): clamp(46px, 15.5vh, 54px) per la dimensione scelta (2 = «medi»).
+static func lato(alto_vista: float, taglia: int = 2) -> float:
+	return roundf(clampf(alto_vista * 0.155, 46.0, 54.0) * BSCALE[clampi(taglia, 0, BSCALE.size() - 1)])
+
+
+## PWA: defCenter, btnCenter, placeBtn. Il centro di un pulsante: quello scelto (frazioni dello schermo) o il predefinito in basso a destra
+## (scatto nell'angolo, handblock e tuffo alla sua sinistra). Resta sempre dentro lo schermo.
+static func centro(nome: String, vista: Vector2, tb: float, posizioni: Dictionary) -> Vector2:
+	var q: Variant = posizioni.get(nome)
+	var c: Vector2 = Vector2(vista.x - 24.0 - tb / 2.0 - float({"sprint": 0.0, "throw": tb + 12.0, "hammer": 2.0 * tb + 22.0}[nome]), vista.y - 12.0 - tb / 2.0)
+	if q is Array and (q as Array).size() == 2:
+		c = Vector2(float(q[0]), float(q[1])) * vista
+	return Vector2(clampf(c.x, 2.0 + tb / 2.0, maxf(2.0 + tb / 2.0, vista.x - 2.0 - tb / 2.0)), clampf(c.y, 2.0 + tb / 2.0, maxf(2.0 + tb / 2.0, vista.y - 2.0 - tb / 2.0)))
 
 
 ## `acceso`: giallo (e' il momento di premere, o si sta scattando).

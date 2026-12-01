@@ -59,11 +59,13 @@ func _ready() -> void:
 	_salta_dif = _bottone("Salta ▸▸", func() -> void: ses.comando("salta_difesa"))
 	for b in [_schemi, _cambi, _sim_meta, _timeout, _marcatura, _salta_dif]:
 		_ombra(b, Color("#3f5a80") if (b == _sim_meta or b == _salta_dif) else Color.BLACK)
-	# in basso a destra, da sinistra: tuffo, handblock e scatto (nell'angolo); le posizioni sono quelle di defCenter
-	var tb: float = PulsanteGioco.lato(get_viewport_rect().size.y)
-	_tuffo = _gioco("Tuffo", PulsanteGioco.TUFFO, PulsanteGioco.ROSSO, tb, 2.0 * tb + 22.0, func() -> void: ses.comando("pulsante_difesa", [true]))
-	_blocca = _gioco("Handblock", PulsanteGioco.MANO, PulsanteGioco.ROSSO, tb, tb + 12.0, func() -> void: ses.comando("pulsante_difesa", [false]))
-	_scatto = _gioco("Scatto", PulsanteGioco.FULMINE, PulsanteGioco.SCURO, tb, 0.0, Callable())
+	# in basso a destra, da sinistra: tuffo, handblock e scatto (nell'angolo), oppure dove li ha messi il giocatore (Impostazioni, «Comandi»)
+	var imp: Node = get_node_or_null("/root/Impostazioni")
+	var tb: float = PulsanteGioco.lato(get_viewport_rect().size.y, int(imp.ottieni("pulsanti")) if imp != null else 2)
+	var posti: Dictionary = imp.ottieni("posizioni") if imp != null else {}
+	_tuffo = _gioco("Tuffo", PulsanteGioco.TUFFO, PulsanteGioco.ROSSO, tb, "hammer", posti, func() -> void: ses.comando("pulsante_difesa", [true]))
+	_blocca = _gioco("Handblock", PulsanteGioco.MANO, PulsanteGioco.ROSSO, tb, "throw", posti, func() -> void: ses.comando("pulsante_difesa", [false]))
+	_scatto = _gioco("Scatto", PulsanteGioco.FULMINE, PulsanteGioco.SCURO, tb, "sprint", posti, Callable())
 	_scatto.button_down.connect(func() -> void:
 		_scatto_giu = true
 		ses.comando("tieni", [true]))
@@ -146,10 +148,16 @@ func _bottone(testo: String, azione: Callable, percorso: String = "", piena: boo
 	return b
 
 
-## `da_destra`: quanto sta a sinistra del posto nell'angolo (24 px dal bordo destro, 12 dal basso).
-func _gioco(nome: String, disegno: String, fondo: Color, tb: float, da_destra: float, azione: Callable) -> PulsanteGioco:
+## `posto`: "sprint", "throw" o "hammer" (PWA: placeBtn). Quelli non spostati restano ancorati all'angolo in basso a destra.
+func _gioco(nome: String, disegno: String, fondo: Color, tb: float, posto: String, posizioni: Dictionary, azione: Callable) -> PulsanteGioco:
 	var b: PulsanteGioco = PulsanteGioco.new(nome, disegno, fondo)
-	ancora(b, 1.0, 1.0, -24.0 - tb - da_destra, -12.0 - tb, tb, tb)
+	var vista: Vector2 = get_viewport_rect().size
+	var c: Vector2 = PulsanteGioco.centro(posto, vista, tb, posizioni)
+	var angolo: Vector2 = c - Vector2(tb, tb) / 2.0
+	if posizioni.get(posto) is Array:
+		ancora(b, c.x / vista.x, c.y / vista.y, -tb / 2.0, -tb / 2.0, tb, tb)
+	else:
+		ancora(b, 1.0, 1.0, angolo.x - vista.x, angolo.y - vista.y, tb, tb)
 	b.pivot_offset = Vector2(tb, tb) / 2.0
 	if azione.is_valid():
 		b.button_down.connect(azione)

@@ -99,3 +99,8 @@ Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evol
 ## Scritte non tradotte nelle finestre della carriera (01/12/2026)
 
 - **Difetto della PWA riportato**: il testo dell'esonero («I conti sono rimasti in rosso…») e la parola «contro» del cartello di presentazione non hanno una traduzione: nelle altre lingue restano in italiano anche sul web. L’app fa lo stesso; da tradurre con una modifica a parte.
+
+## Impostazioni, «Comandi» (01/12/2026)
+
+- **Editor della posizione**: la web mostra ancora le vecchie icone dei pulsanti «Lancio» e «Hammer» (che non esistono più in partita); l'app mostra handblock e tuffo, come in partita e come dice il testo.
+- **Tastiera e controller** (velocità di carica, rallentamento e prova) non sono ancora portati nell'app: restano da fare (INP-05).

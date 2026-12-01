@@ -185,6 +185,9 @@ func _crea_partita() -> void:
 	if not misura:
 		sim.ganci.vibe = func(ms: int) -> void: Input.vibrate_handheld(ms)   # PWA: HOOKS.vibe (su computer non fa niente)
 	gesti = GestiPartita.new(sessione, cam)
+	var scelte: Node = null if misura else get_node_or_null("/root/Impostazioni")
+	if scelte != null:
+		gesti.sensibilita = clampi(int(scelte.ottieni("sensibilita")), 0, GestiPartita.SL_SENS.size() - 1)
 	audio = null if misura else get_node_or_null("/root/Audio") as ServizioAudio   # la misura C3 non suona (i tempi restano confrontabili con le precedenti); senza l'autoload (prove da riga di comando) neppure
 	if audio != null:
 		sim.ganci.sfx = audio.sfx

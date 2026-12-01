@@ -1,7 +1,7 @@
 class_name SchermataImpostazioni
 extends GuscioSchermata
 ## Le impostazioni (PWA: schermata «settings», 02-menu-impostazioni.html, syncToggles): quattro schede piatte (Partita, Comandi, Schermo e audio, Avanzate) con i riquadri e gli interruttori.
-## Mancano ancora le scelte sui comandi e la dimensione dell'interfaccia (docs/MATRICE-PARITA-FUNZIONALE.md).
+## Mancano ancora tastiera e controller e la dimensione dell'interfaccia (docs/MATRICE-PARITA-FUNZIONALE.md).
 
 const SCHEDE: Array = [["game", "Partita"], ["ctl", "Comandi"], ["scr", "Schermo e audio"], ["adv", "Avanzate"]]
 const DIFESA: Array = ["Automatica", "Manuale", "Saltata"]
@@ -64,8 +64,7 @@ func _mostra() -> void:
 		"game":
 			_partita(blocchi)
 		"ctl":
-			var c: VBoxContainer = _blocco(blocchi, "Comandi", 1.0)
-			_nota(c, "Le scelte sui comandi (sensibilità, dimensione e posizione dei pulsanti, tastiera e controller) nell’app non ci sono ancora.")
+			_comandi(blocchi)
 		"scr":
 			_colonna(_blocco(blocchi, "Schermo", 1.25))
 			var audio: VBoxContainer = _blocco(blocchi, "Audio", 1.0)
@@ -120,10 +119,50 @@ func _partita(dove: Container) -> void:
 	_interruttore(esperienza, "suggerimenti", "Suggerimenti", "Fumetti alla prima visita e Primi passi nella prima partita", "Spenti: riaccendendoli si rivedono tutti")
 
 
+## PWA: la scheda «Comandi» (sDs, sBsz, sGoPos, sSumP). La colonna «Tastiera e controller» arrivera' insieme a quei comandi.
+func _comandi(blocchi: HBoxContainer) -> void:
+	var dove: VBoxContainer = VBoxContainer.new()
+	dove.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dove.add_theme_constant_override("separation", 10)
+	blocchi.add_child(dove)
+	var lancio: VBoxContainer = _blocco(dove, "Lancio con il dito", 1.0)
+	lancio.add_child(TemaPixel.etichetta("Sensibilità del trascinamento", 18, TemaPixel.INTESTAZIONE))
+	_nota(lancio, "Aumentala per lanciare lontano con un gesto più corto.")
+	_scelte(lancio, "sensibilita", ["Molto bassa", "Bassa", "Media", "Alta"])
+	var pulsanti: VBoxContainer = _blocco(dove, "Pulsanti di gioco", 1.25)
+	pulsanti.add_child(TemaPixel.etichetta("Dimensione", 18, TemaPixel.INTESTAZIONE))
+	_nota(pulsanti, "Handblock, tuffo e scatto: compaiono in difesa e sui lanci lunghi")
+	_scelte(pulsanti, "pulsanti", ["Molto piccoli", "Piccoli", "Medi", "Grandi", "Molto grandi"], 5)
+	var prova: HBoxContainer = HBoxContainer.new()
+	prova.add_theme_constant_override("separation", 12)
+	pulsanti.add_child(prova)
+	var tb: float = PulsanteGioco.lato(get_viewport_rect().size.y, int(_imp.ottieni("pulsanti")))
+	for v in [["Handblock", PulsanteGioco.MANO, PulsanteGioco.ROSSO], ["Tuffo", PulsanteGioco.TUFFO, PulsanteGioco.ROSSO], ["Scatto", PulsanteGioco.FULMINE, PulsanteGioco.SCURO]]:
+		var b: PulsanteGioco = PulsanteGioco.new(v[0], v[1], v[2])
+		b.custom_minimum_size = Vector2(tb, tb)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		prova.add_child(b)
+	var sposta: VBoxContainer = VBoxContainer.new()
+	sposta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	prova.add_child(sposta)
+	var vai: Button = TemaPixel.pulsante("Sposta i pulsanti", "sec")
+	vai.name = "sposta_pulsanti"
+	vai.pressed.connect(func() -> void:
+		var editor: EditorPulsanti = EditorPulsanti.new(_imp)
+		editor.name = "editor_pulsanti"
+		editor.chiuso.connect(_mostra)
+		add_child(editor))
+	sposta.add_child(vai)
+	_nota(sposta, "Posizione predefinita" if (_imp.ottieni("posizioni") as Dictionary).is_empty() else "Posizione personalizzata")
+
+
 ## Pulsanti affiancati per un'impostazione a numeri (0, 1, 2).
-func _scelte(dove: Container, chiave: String, voci: Array) -> void:
-	var r: HBoxContainer = HBoxContainer.new()
-	r.add_theme_constant_override("separation", 4)
+func _scelte(dove: Container, chiave: String, voci: Array, per_riga: int = 4) -> void:
+	var r: GridContainer = GridContainer.new()
+	r.columns = mini(per_riga, voci.size())
+	r.add_theme_constant_override("h_separation", 4)
+	r.add_theme_constant_override("v_separation", 4)
 	for i in voci.size():
 		var b: Button = TemaPixel.pulsante(voci[i], "acceso" if int(_imp.ottieni(chiave)) == i else "sec")
 		b.name = "%s_%d" % [chiave, i]
