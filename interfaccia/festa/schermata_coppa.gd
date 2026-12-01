@@ -76,7 +76,7 @@ func _ready() -> void:
 
 
 func _scritta(testo: String, colore: Color) -> Label:
-	var l: Label = TemaPixel.etichetta(testo, 22, colore)
+	var l: Label = TemaPixel.etichetta(testo, 14, colore, true)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -88,8 +88,8 @@ func _scritta(testo: String, colore: Color) -> Label:
 func _adatta() -> void:
 	larghezza = ScenaCoppa.larghezza(size.x, size.y)
 	_vista.size = Vector2i(larghezza, ScenaCoppa.ALTO)
-	_titolo.add_theme_font_size_override("font_size", int(clampf(size.y * 0.075, 20.0, 40.0)))
-	_squadra.add_theme_font_size_override("font_size", int(clampf(size.y * 0.045, 15.0, 24.0)))
+	_titolo.add_theme_font_size_override("font_size", int(clampf(size.y * 0.036, 10.0, 20.0)))   # il carattere a pixel e' largo: circa 0,7 dei px della web
+	_squadra.add_theme_font_size_override("font_size", int(clampf(size.y * 0.021, 7.0, 11.0)))
 	_tela.queue_redraw()
 
 

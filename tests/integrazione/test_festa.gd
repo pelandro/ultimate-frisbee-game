@@ -59,7 +59,7 @@ func test_festa_dopo_la_simulazione() -> void:
 		casa._simula(sv)
 		giocate += 1
 		await albero.process_frame
-		var avanti: Button = _pulsante(casa, "Ok")
+		var avanti: Button = _pulsante(casa, "Continua")
 		if avanti == null:
 			break
 		avanti.pressed.emit()

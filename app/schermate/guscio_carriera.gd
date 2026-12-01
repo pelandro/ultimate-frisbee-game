@@ -198,20 +198,43 @@ func conferenza(contesto: Dictionary, dopo: Callable = Callable()) -> bool:
 	if not CarrieraApp.attiva() or finestra_aperta() or not ConferenzaStampa.merita(contesto):
 		return false
 	var pr: Dictionary = ConferenzaStampa.domanda(CarrieraApp.sv, contesto)
-	var col: VBoxContainer = finestra("Conferenza stampa", "«%s»" % pr["q"], 600.0)
-	for o in pr["opts"]:
-		var b: Button = TemaPixel.pulsante("%s\n%s" % [o["tag"], o["t"]], "sec")
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.add_theme_font_size_override("font_size", 16)
+	var col: VBoxContainer = _stampa_aperta()
+	var domanda: Label = TemaPixel.etichetta("«%s»" % pr["q"], 19, Color.WHITE)
+	domanda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	domanda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(domanda)
+	for i in (pr["opts"] as Array).size():
+		var o: Dictionary = pr["opts"][i]
+		var b: SchedaScelta = FinestreEventi.risposta(str(o["tag"]), str(o["t"]))
+		b.name = "risposta_%d" % i
 		b.pressed.connect(func() -> void:
 			var effetto: String = ConferenzaStampa.applica(CarrieraApp.sv, o)
 			CarrieraApp.salva()
-			var esito: VBoxContainer = finestra("Conferenza stampa", effetto if effetto != "" else "Nessun effetto", 600.0)
+			var esito: VBoxContainer = _stampa_aperta()
+			var detto: Label = TemaPixel.etichetta("«%s»" % pr["q"], 19, Color.WHITE)
+			detto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			detto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			esito.add_child(detto)
+			var r: Label = TemaPixel.etichetta(effetto if effetto != "" else "Nessun effetto", 20, TemaPixel.GOOD)
+			r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			esito.add_child(r)
 			_riga_pulsanti(esito).add_child(_chiusura("OK", "go", dopo)))
 		col.add_child(b)
-	_riga_pulsanti(col).add_child(_chiusura("Salta", "sec", dopo))
+	var salta: HBoxContainer = _riga_pulsanti(col)
+	salta.alignment = BoxContainer.ALIGNMENT_BEGIN
+	salta.add_child(_chiusura("Salta", "sec", dopo))
 	return true
+
+
+## PWA: .presspanel. La finestra della conferenza stampa: titoletto giallo al centro.
+func _stampa_aperta() -> VBoxContainer:
+	var col: VBoxContainer = finestra("", "", minf(560.0, get_viewport_rect().size.x - 60.0))
+	var t: Label = TemaPixel.etichetta("Conferenza stampa", 17, TemaPixel.ACCENT)
+	t.uppercase = true
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(t)
+	return col
 
 
 func _chiusura(testo: String, tipo: String, dopo: Callable) -> Button:

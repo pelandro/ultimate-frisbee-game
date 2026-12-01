@@ -95,3 +95,7 @@ Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evol
 ## Colore dei risultati nel calendario della Lega (01/12/2026)
 
 - **Difetto della PWA riportato**: il foglio di stile colora di verde le vittorie e di rosso le sconfitte solo se il risultato è in uno `span` finale, ma il calendario lo scrive in uno `strong`: sul web i risultati sono tutti chiari. L’app fa lo stesso; da correggere in entrambe, se lo si vuole, con una modifica a parte.
+
+## Scritte non tradotte nelle finestre della carriera (01/12/2026)
+
+- **Difetto della PWA riportato**: il testo dell'esonero («I conti sono rimasti in rosso…») e la parola «contro» del cartello di presentazione non hanno una traduzione: nelle altre lingue restano in italiano anche sul web. L’app fa lo stesso; da tradurre con una modifica a parte.

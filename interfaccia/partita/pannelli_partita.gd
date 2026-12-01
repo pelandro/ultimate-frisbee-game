@@ -239,11 +239,19 @@ func apri_timeout() -> void:
 # ---------------------------------------------------------------- schemi
 
 ## PWA: openSchemes(first, fromHome). A inizio meta si sceglie solo lo schema che serve: se difendi (tiri tu il pull) quello difensivo, se attacchi quello d'attacco.
-func apri_schemi(da_timeout: bool) -> void:
+func apri_schemi(da_timeout: bool, prima_partita: bool = false) -> void:
 	_da_timeout = da_timeout
 	if not da_timeout:
 		ses.comando("apri_finestra")
-	PannelloSchemi.costruisci(self, da_timeout, schemi_carriera and _g().in_match and _g().drill == null)
+	PannelloSchemi.costruisci(self, da_timeout, schemi_carriera and _g().in_match and _g().drill == null, prima_partita)
+
+
+# ---------------------------------------------------------------- presentazione
+
+## PWA: showIntro(m). Nelle partite che contano, un cartello prima del pull; il campo aspetta come con gli schemi aperti.
+func apri_presentazione(mia: String, avversaria: String, cartello: Dictionary) -> void:
+	ses.comando("apri_finestra")
+	PannelloPresentazione.costruisci(self, mia, avversaria, cartello)
 
 
 # ---------------------------------------------------------------- cambi

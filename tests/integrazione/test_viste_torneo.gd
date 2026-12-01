@@ -67,7 +67,7 @@ func test_slot_ed_esonero() -> void:
 	await albero.process_frame
 	await albero.process_frame
 	var offerta: String = sv.d["fired"]["offers"][0]
-	ok("l'esonero dice chi ti manda via e la forza dei club offerti", _testi(casa).has("%s ti ha esonerato" % sv.team) and casa.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text.begins_with(offerta + " · ") and b.text.contains("· forza ")), "; ".join(_testi(casa)))
+	ok("l'esonero dice chi ti manda via e la forza dei club offerti", _testi(casa).has("%s ti ha esonerato" % sv.team) and _testi(casa).has(offerta) and _testi(casa).any(func(t: String) -> bool: return t.contains(" · forza ")), "; ".join(_testi(casa)))
 	await _chiudi(casa)
 	var slot: SchermataCarrieraSlot = (load("res://app/schermate/carriera_slot.tscn") as PackedScene).instantiate() as SchermataCarrieraSlot
 	albero.root.add_child(slot)

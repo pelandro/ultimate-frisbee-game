@@ -9,7 +9,7 @@ const SPAZIO: float = 6.0
 
 
 ## `carriera`: gli schemi si sbloccano con l'analista e la scelta resta nel salvataggio (PWA: career = !QM.on && !G.drill && G.inMatch).
-static func costruisci(p: PannelliPartita, da_timeout: bool, carriera: bool) -> void:
+static func costruisci(p: PannelliPartita, da_timeout: bool, carriera: bool, prima_partita: bool = false) -> void:
 	var g: StatoPartita = p.ses.sim.g
 	var ruolo: String = "both"
 	if da_timeout:
@@ -65,6 +65,8 @@ static func costruisci(p: PannelliPartita, da_timeout: bool, carriera: bool) -> 
 				for k in carte:
 					_stile(carte[k], k == id))
 			griglia.add_child(b)
+	if prima_partita:   # PWA: #mTip
+		col.add_child(_nota("Nella prima partita trovi i Primi passi. Apri la guida dal menu di pausa (II)."))
 	var piede: HBoxContainer = HBoxContainer.new()
 	piede.alignment = BoxContainer.ALIGNMENT_END
 	var fatto: Button = TemaPixel.pulsante("Fatto", "go")

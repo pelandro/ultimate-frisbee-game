@@ -148,6 +148,7 @@ func finestra(titolo: String, testo: String, larghezza: float = 460.0) -> VBoxCo
 	add_child(velo)
 	_finestra = velo
 	_limita.call_deferred(scorri, col)
+	col.minimum_size_changed.connect(func() -> void: _limita.call_deferred(scorri, col))   # le righe a capo sanno l'altezza solo dopo l'impaginazione
 	return col
 
 

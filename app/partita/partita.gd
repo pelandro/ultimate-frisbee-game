@@ -52,6 +52,7 @@ var online: bool = false   # la partita di Ultimate Team e' una sfida online (Re
 var _ut_registrato: bool = false
 var carriera: bool = false
 var _carriera_registrata: bool = false
+var _avvio_carriera: Dictionary = {}   # cio' che PartitaCarriera.avvia ha risposto, per quello che si apre prima del pull
 var _coach: RiquadroAllenatore
 var _fine_velo: Control
 var _fine_testi: Array[Label] = []
@@ -66,6 +67,21 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_ridimensiona)
 	_ridimensiona()
 	cam.snap = true
+	_prima_del_pull()
+
+
+## PWA: le ultime righe di startMatch. Nella primissima partita della carriera gli schemi (se non partono i Primi passi);
+## poi, nelle partite che contano, il cartello di presentazione. Una partita ripresa non si presenta.
+func _prima_del_pull() -> void:
+	if _avvio_carriera.is_empty():
+		return
+	if bool(_avvio_carriera["prima"]):
+		if _imp == null or not PrimiPassi.da_fare(bool(_imp.ottieni("suggerimenti"))):
+			pannelli.apri_schemi(false, true)
+	elif bool(_avvio_carriera["presenta"]):
+		var cartello: Variant = Presentazioni.match_stakes(CarrieraApp.sv, _avvio_carriera["m"])
+		if cartello != null:
+			pannelli.apri_presentazione(str(sim.g.my_name), str(sim.g.opp_name), cartello)
 
 
 ## PWA: femNow (in partita): mai in allenamento e in Ultimate Team; in carriera conta il campionato, nella partita veloce e nel torneo la tua squadra.
@@ -101,6 +117,8 @@ func _crea_partita() -> void:
 		riprendi_carriera = false
 		var avvio: Dictionary = PartitaCarriera.avvia(CarrieraApp.sv, CarrieraApp.ctx, sim, riprende)
 		carriera = bool(avvio["pronta"])
+		if carriera:
+			_avvio_carriera = avvio
 		Sospensione.punto = null
 		if carriera and riprende:
 			Sospensione.riprendi(CarrieraApp.sv, sim)   # PWA: resumeMatch: punteggio, energie, statistiche, schemi e infortuni di prima

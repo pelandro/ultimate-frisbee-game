@@ -58,10 +58,11 @@ func test_fumetti_consiglio_e_conferenza() -> void:
 	# la schermata principale: prima il fumetto, poi lo sponsor
 	var home: Control = await _apri(HOME)
 	ok("alla prima visita c'e' il fumetto, con «Scopri di più» e «OK»", _scritto(home, "Tocca «Inizia partita»") and _pulsante(home, "Scopri di più") != null and _pulsante(home, "OK") != null)
-	ok("la scelta dello sponsor aspetta", not _scritto(home, "Il tuo sponsor"))
+	ok("la scelta dello sponsor aspetta", not _scritto(home, "Gli sponsor della stagione"))
 	_premi(home, "OK")
 	await albero.process_frame
-	ok("chiuso il fumetto arriva lo sponsor", _scritto(home, "Il tuo sponsor"))
+	ok("chiuso il fumetto arriva lo sponsor", _scritto(home, "Gli sponsor della stagione"))
+	ok("tre contratti, ognuno col suo cartellone", home.find_children("sponsor_*", "Button", true, false).size() == 3 and home.find_children("striscia_sponsor*", "PanelContainer", true, false).size() == 3)
 	await _chiudi(home)
 	sv.d["sp"] = null
 	sv.d["evt"] = null
@@ -81,8 +82,8 @@ func test_fumetti_consiglio_e_conferenza() -> void:
 	CarrieraApp.stampa = ConferenzaStampa.contesto(sv, true, 7, 1, rivale)
 	sv.mor = 60.0
 	home = await _apri(HOME)
-	ok("al ritorno dalla partita c'e' la conferenza stampa con tre risposte e «Salta»", _scritto(home, "Conferenza stampa") and _pulsante(home, "Squadra\n") != null and _pulsante(home, "Tifosi\n") != null and _pulsante(home, "Giocatore\n") != null and _pulsante(home, "Salta") != null)
-	_premi(home, "Squadra\n")
+	ok("al ritorno dalla partita c'e' la conferenza stampa con tre risposte e «Salta»", _scritto(home, "Conferenza stampa") and ["Squadra", "Tifosi", "Giocatore"].all(func(t: String) -> bool: return _scritto(home, t)) and home.find_children("risposta_*", "Button", true, false).size() == 3 and _pulsante(home, "Salta") != null)
+	(home.find_child("risposta_0", true, false) as Button).pressed.emit()
 	await albero.process_frame
 	ok("la risposta ha il suo effetto", sv.mor == 62.0 and _scritto(home, "Morale +2"), str(sv.mor))
 	uguale("ed e' salvata nello slot", 62.0, (ArchivioCarriera.carica(1)["stato"] as StatoCarriera).mor)
@@ -108,6 +109,39 @@ func test_fumetti_consiglio_e_conferenza() -> void:
 	uguale("i fumetti visti restano nella carriera", 6, (sv.d["tips"] as Dictionary).size())
 	CarrieraApp.chiudi()
 	ArchivioCarriera.elimina(1)
+
+
+## PWA: le ultime righe di startMatch. Gli schemi nella primissima partita (senza Primi passi), il cartello nelle partite che contano.
+func test_schemi_e_presentazione_prima_del_pull() -> void:
+	ArchivioCarriera.cartella = "user://prova_pull/"
+	ArchivioCarriera.elimina(1)
+	CarrieraApp.chiudi()
+	CarrieraApp.slot = 1
+	CarrieraApp.nuova("BFD La Fotta Offence", 1)
+	var sv: StatoCarriera = CarrieraApp.sv
+	fumetti_gia_visti(sv)
+	var imp: Node = albero.root.get_node("Impostazioni")
+	var prima_di_noi: bool = bool(imp.ottieni("suggerimenti"))
+	imp.imposta("suggerimenti", false)
+	var partita: Control = await _partita()
+	ok("nella primissima partita si aprono gli schemi con il rimando alla guida", _scritto(partita, "Nella prima partita trovi i Primi passi"))
+	await _chiudi(partita)
+	sv.d["riv"] = GiroStagione.next_match(sv)["name"]
+	partita = await _partita()
+	ok("il derby si presenta con il cartello", _scritto(partita, "Derby") and partita.find_child("si_gioca", true, false) != null and bool(partita.get("sim").g.scheme_open))
+	(partita.find_child("si_gioca", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("«Si gioca» toglie il cartello e fa partire il campo", partita.find_child("presentazione", true, false) == null and not bool(partita.get("sim").g.scheme_open))
+	await _chiudi(partita)
+	imp.imposta("suggerimenti", prima_di_noi)
+	CarrieraApp.chiudi()
+	ArchivioCarriera.elimina(1)
+	ArchivioCarriera.cartella = ArchivioCarriera.CARTELLA
+
+
+func _partita() -> Control:
+	PartitaApp.carriera_attiva = true
+	return await _apri("res://app/partita/partita.tscn")
 
 
 ## Il tasto «?» delle schermate della carriera (nella schermata Partita la voce «Guida» del «Menu») apre la Guida (scheda Carriera) al punto che riguarda la schermata, senza lasciarla.

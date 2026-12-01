@@ -147,7 +147,7 @@ func test_rosa_e_decisioni() -> void:
 	var casa: Control = _scena("res://app/schermate/carriera_home.tscn")
 	await albero.process_frame
 	await albero.process_frame
-	ok("a inizio stagione si chiede di scegliere lo sponsor", _pulsanti(casa).any(func(t: String) -> bool: return t.contains("crediti a partita")), "; ".join(_pulsanti(casa).slice(0, 4)))
+	ok("a inizio stagione si chiede di scegliere lo sponsor", casa.find_children("sponsor_*", "Button", true, false).size() == 3 and _testi(casa).any(func(t: String) -> bool: return t.contains(" a partita, bonus ")), "; ".join(_testi(casa).slice(0, 8)))
 	Sponsor.sp_choose(sv, 1)
 	casa.queue_free()
 	await albero.process_frame

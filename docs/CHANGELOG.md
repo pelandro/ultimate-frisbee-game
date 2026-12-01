@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Finestre della carriera come nella versione web**: sponsor di inizio stagione (con i cartelloni delle tre aziende e l'esito), imprevisti, esonero, conferenza stampa, risultato di «Simula» (con i conti della giornata) e scritte della festa della coppa.
+- **Mancavano nell'app**: il cartello di presentazione prima di derby, finali e ultima giornata che conta («Si gioca»), e gli schemi che si aprono da soli nella primissima partita della carriera.
 - **Scheda del giocatore in carriera come nella versione web (parità)**: testata nel colore del ruolo con ritratto, tratto e Overall; frecce per passare al giocatore vicino; linee ATT e DIF in alto e azioni in fondo («Cedi» con il prezzo).
 - **Campo di gioco come nella versione web (correzione)**: i pixel di gioco si calcolano sui pixel veri dello schermo. Prima in partita si vedeva meno campo, i giocatori erano più grandi e sui telefoni i pixel venivano irregolari. Da rimisurare la fluidità su un telefono: il campo visibile è più grande.
 - **Allenamento come nella versione web (parità)**: il riquadro dell’allenatore è nero col bordo bianco, largo quanto il testo; la barra in alto mostra il tipo di prova e i punti.

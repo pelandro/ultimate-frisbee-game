@@ -29,7 +29,7 @@ static func costruisci(p: PannelliPartita) -> void:
 	if str(fin.get("msg", "")) != "":
 		col.add_child(_testo(str(fin["msg"]), 19, Color.WHITE))
 	if fin.get("mny") is Dictionary and CarrieraApp.attiva():
-		col.add_child(_conti(fin["mny"]))
+		col.add_child(conti(fin["mny"]))
 	if not g.st.is_empty():
 		col.add_child(_statistiche(g, mio, loro))
 	_dettagli(p, col, g, migliori)
@@ -136,7 +136,8 @@ static func _riga_conto(nome: String, importo: int, totale: bool = false) -> HBo
 	return r
 
 
-static func _conti(mny: Dictionary) -> PanelContainer:
+## PWA: moneyHTML. Il riquadro dei conti della giornata (fine partita e «Simula»).
+static func conti(mny: Dictionary) -> PanelContainer:
 	var box: PanelContainer = PanelContainer.new()
 	box.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color(1, 1, 1, 0.07), Color.TRANSPARENT, 0, Vector2(10, 6)))
 	var v: VBoxContainer = VBoxContainer.new()

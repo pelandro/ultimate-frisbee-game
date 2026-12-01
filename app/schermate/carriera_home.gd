@@ -3,6 +3,8 @@ extends GuscioCarriera
 ## La schermata «Partita» della carriera (PWA: «home», renderHome): la prossima partita, le righe di classifica, le barre della squadra e i pulsanti; qui si aprono anche le scelte che aspettano
 ## (sponsor, imprevisti, esonero, conferenza stampa). I riquadri li costruisce RiquadriCasa; premi e ripartenza a fine stagione stanno in Lega.
 
+const TESTO_SPONSOR: String = "Tre aziende vogliono il loro marchio sui cartelloni del tuo campo. Scegli il contratto: la quota fissa si paga durante il campionato. I bonus dipendono dai risultati di fine stagione."
+
 var _stampa: Variant = null   # la conferenza stampa che aspetta, dopo una partita giocata
 
 
@@ -194,11 +196,10 @@ func _esonero(sv: StatoCarriera) -> void:
 	var f: Dictionary = sv.d["fired"]
 	var offerte: Array = f.get("offers", [])
 	var testo: String = "I conti sono rimasti in rosso troppo a lungo e la dirigenza ha perso la pazienza. " + ("La carriera continua, ma da un club meno forte: scegli quale. Storico, trofei e traguardi restano tuoi; la reputazione scende." if not offerte.is_empty() else "La carriera finisce qui; lo slot resta salvato.")
-	var col: VBoxContainer = finestra("%s ti ha esonerato" % f["team"], testo, 640.0)
+	var col: VBoxContainer = FinestreEventi.apri(self, "ESONERATO", "%s ti ha esonerato" % f["team"], testo)
 	for club in offerte:   # PWA: openFired/firedAccept: si riparte da un altro club, in qualunque lega
-		var bo: Button = TemaPixel.pulsante("%s · %s · forza %d" % [club, LegaIncrociata.club_league_txt(club), int(Js.arrotonda(EconomiaPartita.q_pow_of(club)))], "sec")
-		bo.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		bo.add_theme_font_size_override("font_size", 17)
+		var bo: SchedaScelta = FinestreEventi.scelta_club(str(club), "%s · forza %d" % [LegaIncrociata.club_league_txt(club), int(Js.arrotonda(EconomiaPartita.q_pow_of(club)))])
+		bo.name = "offerta_%d" % offerte.find(club)
 		bo.pressed.connect(func() -> void:
 			var r: Dictionary = EconomiaPartita.fired_accept(sv, CarrieraApp.ctx, club)
 			if r["sv"] != sv:
@@ -206,57 +207,57 @@ func _esonero(sv: StatoCarriera) -> void:
 				CarrieraApp.messaggio = str(r["msg"])
 				chiudi_finestra()
 				_mostra())
-		bo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.add_child(StemmaClub.accanto(str(club), 22, bo))
-	var b: Button = TemaPixel.pulsante("Torna al titolo", "go" if offerte.is_empty() else "sec")
-	b.pressed.connect(func() -> void:
-		CarrieraApp.chiudi()
-		get_tree().change_scene_to_file("res://app/main.tscn"))
-	col.add_child(b)
-
-
-## PWA: spOffer/spChoose. Tre contratti: finche' non scegli vale quello equilibrato.
-func _sponsor(sv: StatoCarriera, sp: Dictionary) -> void:
-	var col: VBoxContainer = finestra("Il tuo sponsor", "Scegli il contratto della stagione: ogni partita porta i crediti fissi, a fine stagione il bonus se raggiungi l'obiettivo.", 640.0)
-	for i in (sp["off"] as Array).size():
-		var o: Dictionary = sp["off"][i]
-		var kind: Dictionary = Sponsor.SP_KIND[o["k"]]
-		var b: Button = TemaPixel.pulsante("%s · %s\n%d crediti a partita, %s" % [o["name"], kind["n"], int(o["fix"]), Sponsor.sp_bonus_txt(o["obj"])], "go" if o["k"] == "bal" else "sec")
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_font_size_override("font_size", 17)
+		col.add_child(bo)
+	if offerte.is_empty():   # senza offerte la finestra non avrebbe uscita
+		var b: Button = FinestreEventi.scelta("Torna al titolo", true)
 		b.pressed.connect(func() -> void:
-			Sponsor.sp_choose(sv, i)
-			CarrieraApp.salva()
-			chiudi_finestra()
-			_mostra())
+			CarrieraApp.chiudi()
+			get_tree().change_scene_to_file("res://app/main.tscn"))
 		col.add_child(b)
-		var d: Label = TemaPixel.etichetta(str(Sponsor.SP_DESCR[o["k"]]), 15, TemaPixel.MUTE)
-		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		col.add_child(d)
+
+
+## PWA: spOffer/spChoose con il riquadro degli imprevisti (EVT.spons). Tre contratti: finche' non scegli vale quello equilibrato.
+func _sponsor(sv: StatoCarriera, sp: Dictionary) -> void:
+	var titolo: String = "Gli sponsor della stagione"
+	var col: VBoxContainer = FinestreEventi.apri(self, "Imprevisto", titolo, TESTO_SPONSOR)
+	for i in (sp["off"] as Array).size():
+		var b: SchedaScelta = FinestreEventi.scelta_sponsor(sp["off"][i], i == 0)
+		b.pressed.connect(func() -> void:
+			var res: String = Sponsor.sp_choose(sv, i)
+			if res == "":
+				return
+			CarrieraApp.salva()
+			_esito_imprevisto(titolo, TESTO_SPONSOR, res))
+		col.add_child(b)
 
 
 ## PWA: openEvt/evtAnswer. Un imprevisto: le scelte, poi l'esito.
 func _imprevisto(sv: StatoCarriera) -> void:
 	var e: Dictionary = sv.d["evt"]
 	var t: Array = Dinamica.evt_testo(sv, e["id"], e["a"])
-	var col: VBoxContainer = finestra(str(t[0]), str(t[1]), 560.0)
+	var col: VBoxContainer = FinestreEventi.apri(self, "Imprevisto", str(t[0]), str(t[1]))
 	var ops: Array = Dinamica.evt_opzioni(sv, e["id"], e["a"])
 	for i in ops.size():
-		var b: Button = TemaPixel.pulsante(str(ops[i]["t"]), "go" if i == 0 else "sec")
+		var b: Button = FinestreEventi.scelta(str(ops[i]["t"]) if ops[i]["ok"] else "%s · fondi insufficienti" % ops[i]["t"], i == 0)
 		b.disabled = not ops[i]["ok"]
-		b.add_theme_font_size_override("font_size", 17)
 		b.pressed.connect(func() -> void:
 			var res: String = Dinamica.evt_answer(sv, CarrieraApp.ctx, i)
 			if res == "":
 				return
 			CarrieraApp.salva()
-			var col2: VBoxContainer = finestra(str(t[0]), res, 560.0)
-			var ok: Button = TemaPixel.pulsante("Ok", "go")
-			ok.pressed.connect(func() -> void:
-				chiudi_finestra()
-				_mostra())
-			col2.add_child(ok))
+			_esito_imprevisto(str(t[0]), str(t[1]), res))
 		col.add_child(b)
+
+
+## Lo stesso riquadro, con l'esito al posto delle scelte e «Continua» (PWA: #evRes, #evOk).
+func _esito_imprevisto(titolo: String, testo: String, risultato: String) -> void:
+	var col: VBoxContainer = FinestreEventi.apri(self, "Imprevisto", titolo, testo)
+	col.add_child(FinestreEventi.esito(risultato))
+	var ok: Button = FinestreEventi.scelta("Continua", true)
+	ok.pressed.connect(func() -> void:
+		chiudi_finestra()
+		_mostra())
+	col.add_child(ok)
 
 
 ## PWA: simCareerMatch + showSim. La partita si gioca da sola con la potenza di oggi; poi il risultato e i conti.
@@ -266,20 +267,25 @@ func _simula(sv: StatoCarriera) -> void:
 	if r.is_empty():
 		return
 	CarrieraApp.salva()
-	var col: VBoxContainer = finestra("Vittoria!" if r["win"] else "Sconfitta", "%s %d – %d %s\n%s" % [sv.team, r["su"], r["so"], r["m"]["name"], r["msg"]], 560.0)
-	if r["title"] is Dictionary:
-		col.add_child(TemaPixel.etichetta(str(r["title"]["text"]), 24, TemaPixel.ACCENT))
+	var col: VBoxContainer = finestra("", "", minf(452.0, get_viewport_rect().size.x - 60.0))
+	var titolo: Label = TemaPixel.titolo(str(r["title"]["text"]) if r["title"] is Dictionary else ("Vittoria!" if r["win"] else "Sconfitta"), 17)
+	titolo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(titolo)
+	var punteggio: Label = TemaPixel.etichetta("%s %d – %d %s" % [sv.team, r["su"], r["so"], r["m"]["name"]], 16, TemaPixel.MUTE)
+	punteggio.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	punteggio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(punteggio)
+	var detto: Label = TemaPixel.etichetta(str(r["msg"]), 16, TemaPixel.MUTE)
+	detto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(detto)
 	var mny: Variant = sv.d.get("lastMoney")
 	if mny is Dictionary:
-		for riga in EconomiaPartita.money_rows(sv, mny):
-			var rr: HBoxContainer = HBoxContainer.new()
-			var l: Label = TemaPixel.etichetta(str(riga[0]), 16, TemaPixel.MUTE)
-			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			rr.add_child(l)
-			rr.add_child(TemaPixel.etichetta("%+d" % int(riga[1]), 16, TemaPixel.GOOD if int(riga[1]) >= 0 else TemaPixel.BAD))
-			col.add_child(rr)
-		col.add_child(TemaPixel.etichetta("Saldo %+d" % int(mny["net"]), 18, TemaPixel.GOOD if int(mny["net"]) >= 0 else TemaPixel.BAD))
-	var ok: Button = TemaPixel.pulsante("Ok", "go")
+		col.add_child(PannelloFine.conti(mny))
+	var nota: Label = TemaPixel.etichetta("Partita simulata in base alle statistiche delle due squadre.", 16, TemaPixel.MUTE)
+	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(nota)
+	var ok: Button = TemaPixel.pulsante("Continua", "go")
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	ok.pressed.connect(func() -> void:
 		chiudi_finestra()
 		if r["title"] is Dictionary:   # PWA: simAfter = openCupScene(title, after)
