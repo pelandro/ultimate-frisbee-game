@@ -294,17 +294,6 @@ func _linguette(col: Container, voci: Array, scelta: String, azione: Callable) -
 		g.add_child(b)
 
 
-## Il titolo di un livello di scelta («Conference», «Squadre»): i due livelli sono separati e ognuno ha il suo.
-func _livello(col: Container, testo: String) -> void:
-	var aria: Control = Control.new()   # un po' di aria sopra: i due livelli non si toccano
-	aria.custom_minimum_size.y = 6
-	col.add_child(aria)
-	var l: Label = TemaPixel.etichetta(testo, 16, TemaPixel.INTESTAZIONE, true)
-	l.uppercase = true
-	col.add_child(l)
-	col.add_child(HSeparator.new())
-
-
 func _mostra_squadre(col: Container) -> void:
 	col.add_child(TemaPixel.etichetta(_nome_lega(_lega), 19))
 	if _lega == "IT":   # «Scegli la squadra» o «Subentrato» (una squadra in crisi ti chiama a una giornata dalla fine)
@@ -312,7 +301,6 @@ func _mostra_squadre(col: Container) -> void:
 			_modo = m
 			_relief = ""
 			_mostra())
-	_livello(col, "Serie" if _lega == "IT" else ("Conference" if _lega == "US" or _lega == "UW" else "Livello"))
 	_linguette(col, _gruppi(_lega), _gruppo, func(g: String) -> void:
 		_gruppo = g
 		_relief = ""
@@ -321,7 +309,6 @@ func _mostra_squadre(col: Container) -> void:
 		_mostra_subentro(col)
 		return
 	var tr: Dictionary = {}
-	_livello(col, "Squadre")
 	if _lega == "IT":
 		_nota(col, str(FORMATO_IT[_gruppo]) + " Tocca una squadra per vederne la rosa. Il numero accanto al nome è la forza della squadra (contano soprattutto i 7 migliori, poi la panchina).")
 	elif _lega == "US" or _lega == "UW":
