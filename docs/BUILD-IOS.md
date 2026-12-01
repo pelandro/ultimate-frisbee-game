@@ -18,9 +18,9 @@ I file `.p12`, `.mobileprovision`, `.p8` non vanno mai nel repository (il reposi
 
 ## Cosa fa il workflow
 
-**Actions › Build iOS › Run workflow**, con l'opzione `firma`:
+**Actions › iOS manuale · Xcode / firma Apple › Run workflow**, con l'opzione `firma`:
 
-- **Spenta** (predefinita, e quella delle pull request che toccano l'esportazione): Godot esporta il progetto Xcode e `xcodebuild` lo compila **senza firma**. Verifica che l'app compili; non produce un IPA installabile. Se mancano `APP_BUNDLE_ID_IOS` e `APPLE_TEAM_ID` usa valori **segnaposto** (`org.example.pixelultimate`, `ABCDE12XYZ`), validi solo per questo controllo.
+- **Spenta** (predefinita): Godot esporta il progetto Xcode e `xcodebuild` lo compila **senza firma**. Verifica che l'app compili; non produce un IPA installabile. Se mancano `APP_BUNDLE_ID_IOS` e `APPLE_TEAM_ID` usa valori **segnaposto** (`org.example.pixelultimate`, `ABCDE12XYZ`), validi solo per questo controllo.
 - **Accesa**: importa certificato e profilo in un portachiavi temporaneo, fa produrre a Godot l'IPA firmato (metodo ad hoc), controlla `Info.plist` e conserva l'IPA 30 giorni. Se manca anche un solo valore, **si ferma e scrive quale**; a fine lavoro cancella portachiavi e profili.
 
 Il numero di build è il numero di commit, uguale a quello di Android. La versione di Xcode è quella dell'immagine `macos-15` di GitHub (da fissare in modo esplicito se serve una versione precisa).
@@ -32,7 +32,7 @@ Un IPA ad hoc si installa **solo sui dispositivi i cui UDID sono nel profilo**.
 1. Il tester accetta l'invito di Firebase App Distribution e acconsente a condividere l'identificativo del dispositivo; Firebase ti manda l'UDID per email. In alternativa lo trovi collegando l'iPhone a un Mac (Finder › clic sul numero di serie) o con il tool di cui si fidano.
 2. Sul portale Apple: Devices › registra l'UDID; poi modifica il profilo ad hoc e aggiungi il dispositivo.
 3. Scarica il profilo aggiornato, convertilo in base64 e sostituisci il secret `IOS_PROVISIONING_PROFILE_BASE64`.
-4. Rilancia la distribuzione. Se ricostruisci solo per aggiungere un dispositivo non serve cambiare il numero di versione (documentazione Firebase).
+4. Rilancia manualmente la build ad hoc e condividi l’IPA firmata con i tester autorizzati. Per il flusso ShipThis demo vedi [MOBILE_CI.md](MOBILE_CI.md).
 
 ## Da fare nelle tappe successive
 
