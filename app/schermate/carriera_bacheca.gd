@@ -15,7 +15,7 @@ static func roman(n: int) -> String:
 
 
 static func _titolo(t: String) -> Label:
-	return TemaPixel.etichetta(t, 20, TemaPixel.ACCENT)
+	return TemaPixel.intestazione(t)
 
 
 static func _nota(t: String, colore: Color = TemaPixel.MUTE, dim: int = 15) -> Label:

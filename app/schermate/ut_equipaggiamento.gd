@@ -98,7 +98,7 @@ func _mostra() -> void:
 			_mostra())
 		col.add_child(off)
 	# la divisa
-	col.add_child(TemaPixel.etichetta("Divisa", 18, TemaPixel.ACCENT))
+	col.add_child(TemaPixel.intestazione("Divisa", 18))
 	if Js.vero(premi.get("k")):   # PWA: premiEqRow: chi ha la divisa la toglie o la rimette anche da qui
 		var addosso: bool = man.oro
 		col.add_child(TemaPixel.etichetta("Divisa Oro Nero", 14, TemaPixel.MUTE))

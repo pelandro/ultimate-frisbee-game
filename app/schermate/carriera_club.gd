@@ -334,7 +334,7 @@ func _testo(col: VBoxContainer, t: String, colore: Color = TemaPixel.INK, dim: i
 func _societa(col: VBoxContainer, sv: StatoCarriera) -> void:
 	_stato_club(col, sv)
 	# sponsor e obiettivo (PWA: sponsorCardHTML)
-	col.add_child(TemaPixel.etichetta("Sponsor e obiettivo", 20, TemaPixel.ACCENT))
+	col.add_child(TemaPixel.intestazione("Sponsor e obiettivo"))
 	var sp: Variant = sv.d.get("sp")
 	var ob: Variant = sv.d.get("obj")
 	if sp is Dictionary and sp.get("k"):
@@ -349,11 +349,11 @@ func _societa(col: VBoxContainer, sv: StatoCarriera) -> void:
 			col.add_child(b)
 	var chal: Variant = sv.d.get("chal")
 	if chal is Dictionary:
-		col.add_child(TemaPixel.etichetta("Sfida della dirigenza", 20, TemaPixel.ACCENT))
+		col.add_child(TemaPixel.intestazione("Sfida della dirigenza"))
 		_testo(col, Dinamica.chal_txt(sv))
 		_testo(col, ("Riuscita: premio incassato." if Js.vero(chal.get("won")) else "Non riuscita in questa stagione.") if Js.vero(chal.get("done")) else "Facoltativa: %d crediti e reputazione se riesce, niente se non riesce." % int(chal.get("reward", 0)), TemaPixel.MUTE, 14)
 	# conti delle partite (PWA: ledgerHTML)
-	col.add_child(TemaPixel.etichetta("Conti delle partite", 20, TemaPixel.ACCENT))
+	col.add_child(TemaPixel.intestazione("Conti delle partite"))
 	var fin: Array = (sv.d.get("fin", []) as Array).slice(0, 8)
 	if fin.is_empty():
 		_testo(col, "Dopo la prima partita qui compaiono i conti di ogni giornata.", TemaPixel.MUTE, 15)
@@ -384,7 +384,7 @@ func _societa(col: VBoxContainer, sv: StatoCarriera) -> void:
 		rosa.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_rosa.tscn"))
 		col.add_child(rosa)
 	# obiettivi dei giocatori (PWA: goalsHTML)
-	col.add_child(TemaPixel.etichetta("Obiettivi dei giocatori", 20, TemaPixel.ACCENT))
+	col.add_child(TemaPixel.intestazione("Obiettivi dei giocatori"))
 	var con_obiettivo: Array = sv.squad.filter(func(p: Dictionary) -> bool: return p.get("goal") is Dictionary and int(p["goal"].get("s", -1)) == sv.season)
 	if con_obiettivo.is_empty():
 		_testo(col, "Nessun obiettivo in questa stagione.", TemaPixel.MUTE, 15)
@@ -397,7 +397,7 @@ func _societa(col: VBoxContainer, sv: StatoCarriera) -> void:
 
 ## PWA: budgetHTML(). Che cosa succede ai conti da qui alla fine del campionato.
 func _bilancio(col: VBoxContainer, sv: StatoCarriera) -> void:
-	col.add_child(TemaPixel.etichetta("Bilancio previsionale", 20, TemaPixel.ACCENT))
+	col.add_child(TemaPixel.intestazione("Bilancio previsionale"))
 	var f: Dictionary = Bilancio.budget_forecast(sv, CarrieraApp.ctx)
 	if int(f["left"]) == 0:
 		_testo(col, "Si calcola durante il campionato." if sv.event == "eu" else ("Stagione regolare conclusa: restano i Play-in e i Nationals." if (Mondo.is_us(sv) and not Js.vero(sv.d.get("done"))) else ("Gironi conclusi: restano le fasi finali." if (Mondo.is_ln(sv) and not Js.vero(sv.d.get("done"))) else "Campionato concluso: i conti ripartono con la nuova stagione.")), TemaPixel.MUTE, 15)

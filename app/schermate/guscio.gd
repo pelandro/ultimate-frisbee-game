@@ -1,6 +1,6 @@
 class_name GuscioSchermata
 extends Control
-## L'ossatura comune delle schermate provvisorie (sfondo, margini, barra in alto con «Indietro» e titolo, corpo): le schermate della carriera la riempiono. Dai componenti definitivi (tappa M6) verra' sostituita.
+## L'ossatura comune delle schermate (sfondo, margini, barra in alto con «Indietro» e titolo, corpo): le schermate della carriera la riempiono.
 ## `indietro_a`: la scena a cui torna «Indietro» (vuoto = nessun pulsante).
 
 var corpo: VBoxContainer
@@ -9,10 +9,7 @@ var _testata: HBoxContainer
 
 
 func costruisci(titolo: String, indietro_a: String = "res://app/main.tscn", musica: String = "home") -> void:
-	var sfondo: ColorRect = ColorRect.new()
-	sfondo.color = TemaPixel.BG
-	sfondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(sfondo)
+	add_child(SfondoSchermata.new())
 	var m: MarginContainer = MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Layout.applica(m)   # i margini sicuri del telefono (notch, indicatore Home) arrivano da Layout
@@ -25,7 +22,8 @@ func costruisci(titolo: String, indietro_a: String = "res://app/main.tscn", musi
 		var indietro: Button = TemaPixel.pulsante("‹ Indietro", "sec")
 		indietro.pressed.connect(func() -> void: get_tree().change_scene_to_file(indietro_a))
 		_testata.add_child(indietro)
-	_titolo = TemaPixel.etichetta(titolo, 30, TemaPixel.ACCENT)
+	_titolo = TemaPixel.titolo(titolo)
+	_titolo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_titolo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_testata.add_child(_titolo)

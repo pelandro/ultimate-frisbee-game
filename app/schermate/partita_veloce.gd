@@ -41,10 +41,7 @@ static func rosa(nome: String, minimo: int) -> Array:
 
 func _ready() -> void:
 	ContestoTesti.dichiara(self, _div == "w")
-	var sfondo: ColorRect = ColorRect.new()
-	sfondo.color = TemaPixel.BG
-	sfondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(sfondo)
+	add_child(SfondoSchermata.new())
 	var radice: MarginContainer = MarginContainer.new()
 	radice.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Layout.applica(radice)
@@ -56,7 +53,7 @@ func _ready() -> void:
 	var indietro: Button = TemaPixel.pulsante("‹ Indietro", "sec")
 	indietro.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/main.tscn"))
 	testa.add_child(indietro)
-	var titolo: Label = TemaPixel.etichetta("Partita veloce", 30, TemaPixel.ACCENT)
+	var titolo: Label = TemaPixel.titolo("Partita veloce")
 	titolo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	testa.add_child(titolo)

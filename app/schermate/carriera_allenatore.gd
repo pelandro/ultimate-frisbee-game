@@ -97,7 +97,7 @@ func _ready() -> void:
 	_facce.add_theme_constant_override("v_separation", 4)
 	col.add_child(_facce)
 	if nuova:
-		col.add_child(TemaPixel.etichetta("Difficoltà", 18, TemaPixel.ACCENT))
+		col.add_child(TemaPixel.intestazione("Difficoltà", 18))
 		_diff_box = VBoxContainer.new()
 		col.add_child(_diff_box)
 	_msg = TemaPixel.etichetta("", 15, TemaPixel.BAD)

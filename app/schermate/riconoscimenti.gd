@@ -146,7 +146,7 @@ func _blocco(titolo: String, comps: Array) -> void:
 	g.add_theme_constant_override("h_separation", 2)
 	g.add_theme_constant_override("v_separation", 2)
 	g.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	g.add_child(TemaPixel.etichetta(titolo, 15, TemaPixel.ACCENT))
+	g.add_child(TemaPixel.intestazione(titolo, 15))
 	for d in Riconoscimenti.DIFFICOLTA:
 		var t: Label = TemaPixel.etichetta(str(Forza.CAR_DIFF[d]["name"]), 13, TemaPixel.MUTE)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -209,13 +209,13 @@ func _mostra_altro() -> void:
 	riga.add_child(man)
 	var col: VBoxContainer = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
-	col.add_child(TemaPixel.etichetta("Divisa Oro Nero", 17, TemaPixel.ACCENT))
+	col.add_child(TemaPixel.intestazione("Divisa Oro Nero", 17))
 	if Js.vero(premi.get("k")):
 		var addosso: bool = Premi.indossa_divisa(premi)
 		col.add_child(_interruttore("indossa_oro", "Indossata" if addosso else "Indossa", addosso, func() -> void: PremiApp.vesti(not addosso)))
 	else:
 		col.add_child(TemaPixel.etichetta("Per i sostenitori", 14, TemaPixel.MUTE))
-	col.add_child(TemaPixel.etichetta("Stadio d'Oro", 17, TemaPixel.ACCENT))
+	col.add_child(TemaPixel.intestazione("Stadio d'Oro", 17))
 	if Js.vero(premi.get("d")):
 		var acceso: bool = Premi.stadio_acceso(premi)
 		col.add_child(_interruttore("stadio_oro", "Acceso" if acceso else "Spento", acceso, func() -> void: PremiApp.accendi_stadio(not acceso)))

@@ -1,7 +1,7 @@
 class_name TemaPixel
 extends RefCounted
-## Il tema pixel dell'interfaccia: colori, font e riquadri della PWA (10-css/03-tema-retro.css, 02-base.css). Provvisorio nella tappa M5 (serve ai pannelli
-## della partita); la tappa M6 lo completa con tutti i componenti (docs/PIANO-MIGRAZIONE-GODOT.md, sezione 3.6). Niente angoli tondi, niente sfumature.
+## Il tema pixel dell'interfaccia: colori, font e riquadri della PWA (10-css/03-tema-retro.css, 13-sistema-ui.css, 15-gerarchia.css, 22-tema-azzurro.css).
+## Componenti del piano (docs/PIANO-MIGRAZIONE-GODOT.md, sezione 3.6). Niente angoli tondi; le sfumature sono solo quelle leggere del tema azzurro.
 
 const BG: Color = Color("#3d5779")
 const PANEL: Color = Color("#2e4361")
@@ -10,7 +10,10 @@ const MUTE: Color = Color("#d4deea")
 const LINE: Color = Color("#6985ad")
 const CHIP: Color = Color("#3f5a80")
 const ACCENT: Color = Color("#ffd23f")
-const ACCENT_INK: Color = Color("#2e4361")
+const ACCENT_INK: Color = Color("#1a1c2c")
+const BORDO: Color = Color("#1b283b")   # --E: bordi e spessori di pulsanti e pannelli
+const INTESTAZIONE: Color = Color("#a9c8ff")   # --hd: i titoli delle sezioni
+const AVVISO: Color = Color("#ffb15c")   # --warn
 const GOOD: Color = Color("#4fe58f")
 const BAD: Color = Color("#ff6b70")
 const SCRIM: Color = Color(22 / 255.0, 31 / 255.0, 45 / 255.0, 0.78)
@@ -51,37 +54,61 @@ static func riquadro(fondo: Color, bordo: Color, spessore: int = 2, margine: Vec
 	return s
 
 
-## Un pulsante in un certo stile («hud»: nero con bordo bianco; «go»: giallo; «sec»: grigio-azzurro; «pericolo»: rosso).
+## Un blocco della PWA: vedi StileBlocco.
+static func blocco(fondo: Color, bordo: Color, margine: Vector2, base: int = 0, luce: float = 0.0, filo: float = 0.0, ombra_dentro: float = 0.0, giu: int = 0) -> StileBlocco:
+	var b: StileBlocco = StileBlocco.new()
+	b.fondo = fondo
+	b.bordo = bordo
+	b.base = base
+	b.colore_base = BORDO
+	b.luce = luce
+	b.filo = filo
+	b.ombra_dentro = ombra_dentro
+	b.giu = giu
+	b.margini(margine)
+	return b
+
+
+## Un pulsante in un certo stile («hud»: nero con bordo bianco, in partita; «go»: giallo, l'azione principale; «sec»: azzurro grigio; «pericolo»: rosso scuro; «acceso»: scelto).
 static func stile_pulsante(b: Button, tipo: String) -> void:
+	var m: Vector2 = Vector2(16, 5) if tipo == "go" else Vector2(10, 3)
 	var fondo: Color = Color.BLACK
-	var bordo: Color = Color.WHITE
 	var testo: Color = Color.WHITE
+	var stati: Dictionary = {}
 	match tipo:
 		"go":
 			fondo = ACCENT
-			bordo = Color.BLACK
 			testo = ACCENT_INK
+			stati["normal"] = blocco(fondo, BORDO, m, 4, 0.0, 0.5, 0.12)
 		"sec":
 			fondo = CHIP
-			bordo = LINE
 			testo = INK
+			stati["normal"] = blocco(fondo, BORDO, m, 4, 0.10, 0.18)
 		"pericolo":
-			fondo = CHIP
-			bordo = BAD
-			testo = BAD
+			fondo = Color("#7a1f2b")
+			stati["normal"] = blocco(fondo, Color.BLACK, m, 4, 0.08, 0.14)
 		"acceso":
 			fondo = ACCENT
-			bordo = Color.BLACK
 			testo = ACCENT_INK
-	var m: Vector2 = Vector2(16, 5) if tipo == "go" else Vector2(10, 3)
-	b.add_theme_stylebox_override("normal", riquadro(fondo, bordo, 2, m))
-	b.add_theme_stylebox_override("hover", riquadro(fondo.lightened(0.08), bordo, 2, m))
-	b.add_theme_stylebox_override("pressed", riquadro(fondo.darkened(0.12), bordo, 2, m))
-	b.add_theme_stylebox_override("disabled", riquadro(fondo.darkened(0.4), bordo.darkened(0.4), 2, m))
-	b.add_theme_stylebox_override("focus", riquadro(Color(0, 0, 0, 0), ACCENT, 2, m))
+			stati["normal"] = blocco(fondo, BORDO, m, 0, 0.0, 0.0, 0.28)
+		_:
+			stati["normal"] = riquadro(fondo, Color.WHITE, 2, m)
+	if tipo in ["go", "sec", "pericolo", "acceso"]:
+		var n: StileBlocco = stati["normal"]
+		stati["hover"] = blocco(fondo.lightened(0.08), n.bordo, m, n.base, n.luce, n.filo, n.ombra_dentro)
+		stati["pressed"] = blocco(fondo.darkened(0.12), n.bordo, m, 1 if n.base > 0 else 0, 0.0, 0.0, 0.0, 3 if n.base > 0 else 0)
+		var spento: StileBlocco = blocco(fondo.lerp(PANEL, 0.55), n.bordo.lerp(PANEL, 0.4), m)
+		stati["disabled"] = spento
+	else:
+		stati["hover"] = riquadro(fondo.lightened(0.08), Color.WHITE, 2, m)
+		stati["pressed"] = riquadro(fondo.darkened(0.12), Color.WHITE, 2, m)
+		stati["disabled"] = riquadro(fondo.darkened(0.4), Color.WHITE.darkened(0.4), 2, m)
+	stati["focus"] = riquadro(Color(0, 0, 0, 0), ACCENT, 2, m)
+	for k in stati:
+		b.add_theme_stylebox_override(k, stati[k])
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(k, testo)
-	b.add_theme_color_override("font_disabled_color", testo.darkened(0.4))
+	b.add_theme_color_override("font_disabled_color", Color(testo, 0.55) if tipo != "go" else Color(INK, 0.55))
 	b.add_theme_font_override("font", font(FONT_TESTO))
 	b.add_theme_font_size_override("font_size", 24 if tipo == "go" else 22)
 	b.focus_mode = Control.FOCUS_NONE
@@ -107,16 +134,34 @@ static func etichetta(testo: String, dimensione: int = 24, colore: Color = INK, 
 	return l
 
 
+## L'intestazione di una sezione dentro una schermata: azzurro chiaro (il giallo resta all'azione principale e alla scelta).
+static func intestazione(testo: String, dimensione: int = 20) -> Label:
+	return etichetta(testo, dimensione, INTESTAZIONE)
+
+
 ## Nelle righe fitte di pulsanti le altre lingue hanno parole piu' lunghe: carattere piu' piccolo perche' la riga stia nello schermo.
 static func stringi_se_tradotto(b: Button, dimensione: int = 18) -> void:
 	if Traduttore.lingua != "it":
 		b.add_theme_font_size_override("font_size", dimensione)
 
 
-## Un pannello (come .panel della PWA): fondo, bordo e margini.
+## Il titolo di una schermata (.shead h2): carattere largo, oro, con l'ombra.
+static func titolo(testo: String, dimensione: int = 18) -> Label:
+	var l: Label = etichetta(testo, dimensione, ACCENT, true)
+	l.uppercase = true
+	l.add_theme_color_override("font_shadow_color", BORDO)
+	l.add_theme_constant_override("shadow_offset_x", 3)
+	l.add_theme_constant_override("shadow_offset_y", 3)
+	return l
+
+
+## Un pannello (come .panel della PWA): fondo, bordo chiaro, contorno scuro e ombra.
 static func pannello() -> PanelContainer:
 	var p: PanelContainer = PanelContainer.new()
-	p.add_theme_stylebox_override("panel", riquadro(PANEL, LINE, 2, Vector2(14, 8)))
+	var s: StileBlocco = blocco(PANEL, Color(1, 1, 1, 0.85), Vector2(14, 8))
+	s.alone = 3
+	s.ombra = 8
+	p.add_theme_stylebox_override("panel", s)
 	return p
 
 

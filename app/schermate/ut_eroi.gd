@@ -60,7 +60,7 @@ func _mostra() -> void:
 			_msg = ""
 			_mostra())
 		colonna.add_child(b)
-	colonna.add_child(TemaPixel.etichetta("Titolari", 18, TemaPixel.ACCENT))
+	colonna.add_child(TemaPixel.intestazione("Titolari", 18))
 	if (ut["sel"] as Array).size() < 7:
 		colonna.add_child(TemaPixel.etichetta("Scegli prima i 7 titolari nella tua squadra.", 15, TemaPixel.MUTE))
 	else:

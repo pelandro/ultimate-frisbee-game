@@ -6,10 +6,7 @@ extends Control
 
 func _ready() -> void:
 	Allenamento.carica()
-	var sfondo: ColorRect = ColorRect.new()
-	sfondo.color = TemaPixel.BG
-	sfondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(sfondo)
+	add_child(SfondoSchermata.new())
 	var m: MarginContainer = MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Layout.applica(m)
@@ -21,7 +18,7 @@ func _ready() -> void:
 	var indietro: Button = TemaPixel.pulsante("‹ Indietro", "sec")
 	indietro.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/main.tscn"))
 	testa.add_child(indietro)
-	var t: Label = TemaPixel.etichetta("Allenamento", 30, TemaPixel.ACCENT)
+	var t: Label = TemaPixel.titolo("Allenamento")
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	testa.add_child(t)
@@ -46,7 +43,7 @@ func _scheda(dove: VBoxContainer, titolo: String, testo: String) -> VBoxContaine
 	var v: VBoxContainer = VBoxContainer.new()
 	v.add_theme_constant_override("separation", 5)
 	p.add_child(v)
-	v.add_child(TemaPixel.etichetta(titolo, 24, TemaPixel.ACCENT))
+	v.add_child(TemaPixel.intestazione(titolo, 24))
 	if testo != "":
 		var l: Label = TemaPixel.etichetta(testo, 16, TemaPixel.MUTE)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
