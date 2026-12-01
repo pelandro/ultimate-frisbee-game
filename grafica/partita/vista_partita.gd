@@ -43,6 +43,7 @@ var cine: Variant = null
 ## Dall'allenamento: i testi della barra in alto ([sinistra, centro]); vuoto = il punteggio e il numero della meta.
 var testi_barra: Array = []
 var strato_stacco: StratoStacco
+var strato_stacco_fondo: StratoStaccoFondo
 var _stacco: DisegnoStacco
 var _scena_stacco: Scena
 var _paralleli: AtletiInParallelo = AtletiInParallelo.new()
@@ -115,6 +116,9 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 	sopra = Sopra.new()
 	sopra.vista = self
 	add_child(sopra)
+	strato_stacco_fondo = StratoStaccoFondo.new()   # lo sfondo della scena laterale, sotto gli omini
+	strato_stacco_fondo.visible = false
+	add_child(strato_stacco_fondo)
 	strato_stacco = StratoStacco.new()   # la scena laterale: sopra a tutto, copre il campo (e gli altri strati si nascondono)
 	strato_stacco.vista = self
 	strato_stacco.visible = false
@@ -199,10 +203,13 @@ func _aggiorna_cine() -> bool:
 	if attiva != _cine_attivo:
 		_cine_attivo = attiva
 		for n in get_children():
-			if n != strato_stacco:
+			if n != strato_stacco and n != strato_stacco_fondo:
 				(n as CanvasItem).visible = not attiva
 		strato_stacco.visible = attiva
+		strato_stacco_fondo.visible = attiva
+		strato_stacco_fondo.azzera()
 		if not attiva:
+			_paralleli.chiudi()
 			cam.snap = true
 	if not attiva:
 		return false
@@ -228,6 +235,8 @@ func _prepara_stacco() -> void:
 		var cart: Cartelloni = Cartelloni.new(_scena_stacco)
 		_stacco = DisegnoStacco.new(p, _scena_stacco, TribuneStacco.new(_scena_stacco, pub, trib, cart), cam, effetti)
 		_stacco.fornitore = _paralleli
+		strato_stacco_fondo.disegno = _stacco
+		_stacco.sfondo_a_parte = strato_stacco_fondo.chiedi
 	var s: Scena = _scena_stacco
 	s.g = g
 	s.pal = look["pal"]
