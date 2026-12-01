@@ -60,7 +60,7 @@ func test_scritte_dell_app() -> void:
 	var l: Label = Label.new()
 	var casi: Array = [
 		["Torna al titolo", "Back to title"],
-		["Crediti 188 · rosa 14/28 · reputazione 60: firmano giocatori fino a OVR 78", "Credits 188 · roster 14/28 · reputation 60: players up to OVR 78 will sign"],
+		["Rosa 14/28 · reputazione 60: firmano giocatori fino a OVR 78", "Roster 14/28 · reputation 60: players up to OVR 78 will sign"],
 		["Serie A, stagione 1, in rosso chi scende", "Serie A, season 1, red = relegation"],
 		["Tutti 15", "All 15"],
 	]

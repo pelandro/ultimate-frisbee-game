@@ -30,6 +30,9 @@ func _initialize() -> void:
 	for voce in [["titolo", "main"], ["home", "schermate/carriera_home"], ["rosa", "schermate/carriera_rosa"], ["mercato", "schermate/carriera_mercato"], ["club", "schermate/carriera_club"], ["allena", "schermate/carriera_allenamento"], ["lega", "schermate/carriera_campionato"], ["veloce", "schermate/partita_veloce"], ["impostazioni", "schermate/impostazioni"]]:
 		var sc: Node = _apri(voce[1])
 		await _foto(str(voce[0]), dove)
+		if voce[0] == "rosa":
+			(sc.find_child("carta0", true, false) as Button).pressed.emit()
+			await _foto("scheda", dove)
 		if voce[0] == "club":
 			sc.conferma("Elimina carriera", "La carriera di questo slot si perde per sempre.", "Elimina", true, func() -> void: pass)
 			await _foto("conferma", dove)

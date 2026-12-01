@@ -1,7 +1,10 @@
 class_name SchermataCarrieraRosa
 extends GuscioCarriera
 ## La rosa della carriera (PWA: schermata «roster», renderRoster): i giocatori con forza, condizione e infortuni, le due linee (attacco e difesa) da modificare, e le azioni sul singolo (riposo, colloquio,
-## vendita con conferma). Provvisoria (tappa M6): mancano le schede con le statistiche, i soprannomi, gli obiettivi personali e i rinnovi.
+## vendita con conferma). Due viste come nella web: «Carte» (si tocca una carta per la scheda) e «Tabella». Mancano i soprannomi, gli obiettivi personali, i rinnovi e parte della scheda (SchedaGiocatore).
+
+## La vista scelta: «carte» o «tabella». Resta quella finche' l'app e' aperta (PWA: rView).
+static var vista: String = "carte"
 
 var _nota: Label
 var _ordine: String = "ovr"
@@ -26,7 +29,7 @@ func _mostra() -> void:
 	svuota()
 	var sv: StatoCarriera = CarrieraApp.sv
 	RosaLinee.fix_lines(sv)
-	var sup: Label = TemaPixel.etichetta("Forza %d · attacco %d/7 · difesa %d/7 · tocca A o D per mettere o togliere un giocatore dalla linea" % [int(Js.arrotonda(Forza.squad_power(sv))), (sv.d["lineO"] as Array).size(), (sv.d["lineD"] as Array).size()], 16, TemaPixel.MUTE)
+	var sup: Label = TemaPixel.etichetta(("Forza %d · attacco %d/7 · difesa %d/7 · tocca una carta per la scheda" if vista == "carte" else "Forza %d · attacco %d/7 · difesa %d/7 · tocca A o D per mettere o togliere un giocatore dalla linea") % [int(Js.arrotonda(Forza.squad_power(sv))), (sv.d["lineO"] as Array).size(), (sv.d["lineD"] as Array).size()], 16, TemaPixel.MUTE)
 	sup.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	corpo.add_child(sup)
 	_nota = TemaPixel.etichetta(CarrieraApp.messaggio, 16, TemaPixel.ACCENT)
@@ -34,6 +37,12 @@ func _mostra() -> void:
 	corpo.add_child(_nota)
 	var barra: HFlowContainer = HFlowContainer.new()   # accanto alla colonna, con le parole lunghe va a capo
 	barra.add_theme_constant_override("h_separation", 6)
+	for w in [["carte", "Carte"], ["tabella", "Tabella"]]:
+		var bv: Button = TemaPixel.pulsante(w[1], "acceso" if vista == w[0] else "sec")
+		bv.pressed.connect(func() -> void:
+			vista = w[0]
+			_mostra())
+		barra.add_child(bv)
 	var aut: Button = TemaPixel.pulsante("Linee consigliate", "sec")
 	aut.pressed.connect(func() -> void:
 		RosaLinee.auto_lines(sv)
@@ -66,8 +75,51 @@ func _mostra() -> void:
 			"eta":
 				return float(pa["age"]) - float(pb["age"])
 		return _ovr(pb) - _ovr(pa))
+	if vista == "tabella":
+		for i in ordine:
+			lista.add_child(_riga(sv, i))
+		return
+	var griglia: HFlowContainer = HFlowContainer.new()
+	griglia.add_theme_constant_override("h_separation", 8)
+	griglia.add_theme_constant_override("v_separation", 9)
+	lista.add_child(griglia)
 	for i in ordine:
-		lista.add_child(_riga(sv, i))
+		var c: CartaGiocatore = SchedaGiocatore.carta(sv, sv.squad[i])
+		c.size_flags_horizontal = Control.SIZE_FILL
+		c.name = "carta%d" % i
+		c.pressed.connect(_scheda.bind(sv, i))
+		griglia.add_child(c)
+
+
+## PWA: cardPanel(p). La scheda del giocatore, con le linee e le azioni.
+func _scheda(sv: StatoCarriera, i: int) -> void:
+	var p: Dictionary = sv.squad[i]
+	var col: VBoxContainer = finestra(str(p.get("label", p["name"])), "", 600.0)
+	var pezzi: Array = SchedaGiocatore.contenuto(sv, p)
+	col.add_child(pezzi.pop_front())   # intestazione; le azioni vengono subito dopo, senza dover scorrere
+	var azioni: HFlowContainer = HFlowContainer.new()
+	azioni.alignment = FlowContainer.ALIGNMENT_CENTER
+	azioni.add_theme_constant_override("h_separation", 8)
+	azioni.add_theme_constant_override("v_separation", 8)
+	col.add_child(azioni)
+	for k in [["lineO", "ATT"], ["lineD", "DIF"]]:
+		var dentro: bool = (sv.d[k[0]] as Array).has(p["full"])
+		var b: Button = TemaPixel.pulsante(k[1], "acceso" if dentro else "sec")
+		b.pressed.connect(func() -> void:
+			chiudi_finestra()
+			_linea(sv, k[0], p, dentro))
+		azioni.add_child(b)
+	for a in [[0, "Riposo", "sec"], [1, "Colloquio", "sec"], [2, "Vendi", "pericolo"]]:
+		var b: Button = TemaPixel.pulsante(a[1], a[2])
+		b.pressed.connect(func() -> void:
+			chiudi_finestra()
+			_azione(sv, i, a[0]))
+		azioni.add_child(b)
+	var chiudi: Button = TemaPixel.pulsante("Chiudi", "go")
+	chiudi.pressed.connect(chiudi_finestra)
+	azioni.add_child(chiudi)
+	for nodo in pezzi:
+		col.add_child(nodo)
 
 
 func _riga(sv: StatoCarriera, i: int) -> Control:

@@ -125,7 +125,12 @@ static func colonna(sv: StatoCarriera, attiva: String, vai: Callable) -> Control
 		if not segno.is_empty():
 			var bollo: Control = _bollo(segno[0], segno[1])
 			b.add_child(bollo)
-			bollo.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 1)
+			bollo.anchor_left = 1.0
+			bollo.anchor_right = 1.0
+			bollo.offset_left = -bollo.custom_minimum_size.x - 1.0
+			bollo.offset_right = -1.0
+			bollo.offset_top = 1.0
+			bollo.offset_bottom = 1.0 + bollo.custom_minimum_size.y
 		b.pressed.connect(vai.bind(x[0]))
 		v.add_child(b)
 	return p

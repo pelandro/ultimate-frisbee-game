@@ -141,11 +141,24 @@ func test_rosa_e_decisioni() -> void:
 	Sponsor.sp_choose(sv, 1)
 	casa.queue_free()
 	await albero.process_frame
-	# la rosa
+	# la rosa a carte: una carta per giocatore, e toccandola si apre la scheda con le azioni
+	SchermataCarrieraRosa.vista = "carte"
+	var carte: Control = _scena("res://app/schermate/carriera_rosa.tscn")
+	await albero.process_frame
+	var quante: Array = carte.find_children("carta*", "Button", true, false)
+	uguale("nella vista a carte c'e' una carta per giocatore", sv.squad.size(), quante.size())
+	(quante[0] as Button).pressed.emit()
+	await albero.process_frame
+	ok("la scheda ha le due linee, riposo, colloquio e vendita", ["ATT", "DIF", "Riposo", "Colloquio", "Vendi", "Chiudi"].all(func(t: String) -> bool: return _pulsanti(carte).has(t)), "; ".join(_pulsanti(carte).slice(-8)))
+	carte.queue_free()
+	await albero.process_frame
+	# la rosa in tabella
+	SchermataCarrieraRosa.vista = "tabella"
 	var rosa: Control = _scena("res://app/schermate/carriera_rosa.tscn")
 	await albero.process_frame
 	var righe: int = _pulsanti(rosa).filter(func(t: String) -> bool: return t == "A").size()
 	uguale("una riga per giocatore, col pulsante della linea d'attacco", sv.squad.size(), righe)
+	SchermataCarrieraRosa.vista = "carte"
 	rosa.queue_free()
 	await albero.process_frame
 	# l'allenamento: una seduta di squadra riesce e si segna
