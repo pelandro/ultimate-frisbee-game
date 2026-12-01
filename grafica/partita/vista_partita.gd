@@ -10,6 +10,7 @@ var p: Pittore
 var campo: DisegnoCampo
 var omini: DisegnoOmini
 var effetti: Effetti = Effetti.new()
+var eroi: EroiEffetti   ## fumo, onde, combo dei Superpoteri
 var messaggi: MessaggiPartita
 var mira: MiraDisegno
 var comandi: ComandiGiocatore
@@ -100,6 +101,7 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 	strato_tagli.vista = self
 	add_child(strato_tagli)
 	omini = DisegnoOmini.new(p, cam, effetti)
+	eroi = EroiEffetti.new(effetti, cam)
 	strato_replay = StratoReplay.new()
 	strato_replay.vista = self
 	add_child(strato_replay)
@@ -285,6 +287,7 @@ func disegna_sopra(tela: CanvasItem) -> void:
 		omini.esultanze.sopra(p, g)   # stelline, maglia che gira e fumetto del grido (celOverlay: prima dei nomi)
 		omini.disegna_nomi(sim, ingresso)
 		omini.disegna_disco(sim)
+	eroi.disegna(p, sim)
 	effetti.update_fx(dt)
 	effetti.draw_fx(p, cam, pal)
 	meteo.pal = pal
@@ -321,15 +324,13 @@ func _etichetta_replay() -> void:
 ## al centro le sigle colorate con i numeri grandi e, accanto, chi ha il disco. «!» e pausa sono pulsanti dell'HUD.
 func _barra() -> void:
 	var g: StatoPartita = sim.g
+	if g.scheme_open or not (g.mode == "play" or g.mode == "banner" or g.mode == "ready"):
+		return   # PWA: updateHUD nasconde tutta la barra sotto pannelli, intervallo e scene
 	p.px(0, 0, cam.vw, cam.bar, "#000000")
 	# a sinistra c'e' il tasto «!» dell'HUD (PWA: #pt sta a 44 pixel da #bSeg)
 	var scala: float = maxf(1.0, mira.pxs)
 	var x: float = ceilf(54.0 / scala) if g.in_match else 6.0
 	var y: int = int((cam.bar - 8) / 2.0)
-	if not testi_barra.is_empty():
-		p.ptext(str(testi_barra[0]), x, y, {"f": "t", "a": "l", "c": "#dde6f1", "o": false})
-		p.ptext(str(testi_barra[1]), cam.vw / 2.0, y, {"f": "t", "c": "#ffffff", "o": false})
-		return
 	var pt: String = "Meta %d" % int(g.point_no)
 	if g.target != Campo.MATCH_TARGET:
 		pt += (" · agli " if RegEx.create_from_string("^(8|11)").search(Js.stringa(g.target)) != null else " · ai ") + Js.stringa(g.target)
@@ -339,9 +340,14 @@ func _barra() -> void:
 	var s1: String = str(int(g.score[1]))
 	var fase: String = fase_possesso(g)
 	var vuoto: int = maxi(2, roundi(7.0 / scala))
+	if not testi_barra.is_empty():   # allenamento: al posto di sigle e punteggio quello che conta nella prova
+		pt = str(testi_barra[0])
 	# [testo, font, colore, larghezza minima]
 	var pezzi: Array = [[IdentitaClub.sigla(g.my_name if Js.vero(g.my_name) else "Blu"), "p", "#8db5ff", 0], [s0, "P", "#ffffff", 16], ["–", "p", "#c4cfda", 0],
 		[s1, "P", "#ffffff", 16], [IdentitaClub.sigla(g.opp_name if Js.vero(g.opp_name) else "Rossi"), "p", "#ff9a9a", 0]]
+	if not testi_barra.is_empty():
+		pezzi = [[str(testi_barra[1]), "p", "#8db5ff", 0], [str(testi_barra[2]), "P", "#ffffff", 16], ["–", "p", "#c4cfda", 0], [str(testi_barra[3]), "P", "#ffffff", 16], [str(testi_barra[4]), "p", "#ff9a9a", 0]]
+		fase = ""
 	if fase != "":
 		pezzi.append([fase, "t", "#b9c6dd", 0])
 	var largo: int = vuoto * (pezzi.size() - 1)
@@ -350,6 +356,7 @@ func _barra() -> void:
 	var da: int = int((cam.vw - largo) / 2.0)
 	# l'etichetta di sinistra si taglia in fondo se arriverebbe sul punteggio
 	var posto: int = da - int(x) - vuoto
+	pt = Traduttore.campo(pt)   # prima di tagliare: una scritta tagliata non si traduce piu'
 	if Pittore.ptw(pt, "t") > posto:
 		while pt.length() > 1 and Pittore.ptw(pt + "…", "t") > posto:
 			pt = pt.left(pt.length() - 1)

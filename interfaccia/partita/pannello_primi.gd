@@ -43,26 +43,40 @@ func mostra(contatore: String, titolo: String, testo: String, nota: String, test
 	if _radice != null:
 		remove_child(_radice)
 		_radice.queue_free()
-	var pan: PanelContainer = TemaPixel.pannello()
+	var pan: PanelContainer = PanelContainer.new()
+	pan.add_theme_stylebox_override("panel", _stile(barra))
 	var testi: VBoxContainer = VBoxContainer.new()
 	testi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	testi.add_theme_constant_override("separation", 3)
-	testi.add_child(_riga(contatore, 15, TemaPixel.MUTE))
-	testi.add_child(_riga(titolo, 20 if barra else 26, TemaPixel.ACCENT))
-	testi.add_child(_riga(testo, 17 if barra else 19, TemaPixel.INK))
+	testi.add_theme_constant_override("separation", 5)
+	testi.add_child(_riga_pixel(contatore, 6, Color("#c5d1df")))
+	testi.add_child(_riga_pixel(titolo, 8, Color("#7fd8ff") if barra else TemaPixel.ACCENT))
+	var corpo_testo: Label = _riga(testo, 17 if barra else 18, Color("#ecf1f7"))
+	if barra:   # PWA: .pp-bar: il titolo sta sulla stessa riga del testo
+		var linea: HBoxContainer = HBoxContainer.new()
+		linea.add_theme_constant_override("separation", 6)
+		var nome: Label = testi.get_child(testi.get_child_count() - 1)
+		testi.remove_child(nome)
+		nome.autowrap_mode = TextServer.AUTOWRAP_OFF
+		nome.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		linea.add_child(nome)
+		corpo_testo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		linea.add_child(corpo_testo)
+		testi.add_child(linea)
+	else:
+		testi.add_child(corpo_testo)
 	if nota != "":
 		testi.add_child(_riga(nota, 18, TemaPixel.GOOD))
 	_ok = TemaPixel.pulsante(testo_ok, "sec" if barra else "go")
 	_ok.pressed.connect(func() -> void: azione_chiesta.emit())
 	_esci = TemaPixel.pulsante("Esci dal tutorial", "sec")
 	_esci.pressed.connect(func() -> void: uscita_chiesta.emit())
-	var bottoni: BoxContainer = VBoxContainer.new() if barra else HBoxContainer.new()
-	bottoni.alignment = BoxContainer.ALIGNMENT_CENTER
+	var bottoni: BoxContainer = HBoxContainer.new()
+	bottoni.alignment = BoxContainer.ALIGNMENT_CENTER if barra else BoxContainer.ALIGNMENT_BEGIN
 	bottoni.add_theme_constant_override("separation", 6)
 	bottoni.add_child(_ok)
 	bottoni.add_child(_esci)
 	var corpo: BoxContainer = HBoxContainer.new() if barra else VBoxContainer.new()
-	corpo.add_theme_constant_override("separation", 12)
+	corpo.add_theme_constant_override("separation", 12 if not barra else 8)
 	corpo.add_child(testi)
 	if not figure.is_empty():
 		var fila: HBoxContainer = HBoxContainer.new()
@@ -86,20 +100,22 @@ func mostra(contatore: String, titolo: String, testo: String, nota: String, test
 		var m: MarginContainer = MarginContainer.new()
 		m.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 		m.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		m.add_theme_constant_override("margin_left", Layout.margine("left"))
-		m.add_theme_constant_override("margin_right", Layout.margine("right"))
+		m.add_theme_constant_override("margin_left", int(Layout.sicuri().get("left", 0)))
+		m.add_theme_constant_override("margin_right", int(Layout.sicuri().get("right", 0)))
 		m.add_theme_constant_override("margin_bottom", int(Layout.sicuri().get("bottom", 0)))
 		m.add_child(pan)
 		_radice.add_child(m)
 		m.resized.connect(func() -> void: _imposta_spazio(m.size.y))
 		add_child(_radice)
+		for b in [_ok, _esci]:
+			_basso(b)   # nell'albero: lo stile del tema e' gia' quello vero
 		_imposta_spazio.call_deferred(m.get_combined_minimum_size().y)
 	else:
 		_radice.mouse_filter = Control.MOUSE_FILTER_STOP
 		_radice.add_child(TemaPixel.velo())
 		var centro: CenterContainer = CenterContainer.new()
 		centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		pan.custom_minimum_size = Vector2(560, 0)
+		pan.custom_minimum_size = Vector2(500, 0)
 		centro.add_child(pan)
 		_radice.add_child(centro)
 		add_child(_radice)
@@ -110,3 +126,41 @@ func _riga(testo: String, dimensione: int, colore: Color) -> Label:
 	var l: Label = TemaPixel.etichetta(testo, dimensione, colore)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
+
+
+func _riga_pixel(testo: String, dimensione: int, colore: Color) -> Label:
+	var l: Label = TemaPixel.etichetta(testo, dimensione, colore, true)
+	l.uppercase = true
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+## PWA: .pp-bar .sec: pulsanti bassi (la barra ruba spazio al campo).
+func _basso(b: Button) -> void:
+	b.add_theme_font_size_override("font_size", 16)
+	b.custom_minimum_size.y = 28.0
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var m: Vector2 = Vector2(8, 2)   # lo stesso blocco dei secondari, con meno imbottitura
+	b.add_theme_stylebox_override("normal", TemaPixel.blocco(TemaPixel.CHIP, TemaPixel.BORDO, m, 4, 0.10, 0.18))
+	b.add_theme_stylebox_override("hover", TemaPixel.blocco(TemaPixel.CHIP.lightened(0.08), TemaPixel.BORDO, m, 4, 0.10, 0.18))
+	b.add_theme_stylebox_override("pressed", TemaPixel.blocco(TemaPixel.CHIP.darkened(0.12), TemaPixel.BORDO, m, 1, 0.0, 0.0, 0.0, 3))
+
+
+## PWA: .ppc: riquadro con il bordo giallo; in barra solo il filo azzurro in alto.
+func _stile(barra: bool) -> StyleBoxFlat:
+	var st: StyleBoxFlat = StyleBoxFlat.new()
+	st.bg_color = Color("#273852")
+	if barra:
+		st.border_color = Color("#7fd8ff")
+		st.border_width_top = 2
+	else:
+		st.border_color = TemaPixel.ACCENT
+		st.set_border_width_all(3)
+		st.shadow_color = Color.BLACK
+		st.shadow_size = 1
+		st.shadow_offset = Vector2(0, 4)
+	st.content_margin_left = 14.0
+	st.content_margin_right = 14.0
+	st.content_margin_top = 6.0 if barra else 9.0
+	st.content_margin_bottom = 4.0 if barra else 10.0
+	return st

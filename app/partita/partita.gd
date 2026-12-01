@@ -33,7 +33,7 @@ var segnalazione: SegnalazionePartita   # «Segnala un problema» (non nella mis
 var vista: VistaPartita
 var viewport_gioco: SubViewport
 var contenitore: SubViewportContainer
-var _pxs: int = 2
+var _pxs: float = 2.0
 var hud: HudPartita
 var pannelli: PannelliPartita
 ## I Primi passi (solo nelle partite giocate): la logica e il suo riquadro.
@@ -52,8 +52,7 @@ var online: bool = false   # la partita di Ultimate Team e' una sfida online (Re
 var _ut_registrato: bool = false
 var carriera: bool = false
 var _carriera_registrata: bool = false
-var _coach: PanelContainer
-var _coach_testi: Array[Label] = []
+var _coach: RiquadroAllenatore
 var _fine_velo: Control
 var _fine_testi: Array[Label] = []
 var _fine_riprova: Button
@@ -195,6 +194,7 @@ func _crea_interfaccia() -> void:
 	hud.timeout_chiesto.connect(pannelli.apri_timeout)
 	pannelli.esci_dalla_partita.connect(_dopo_la_partita)
 	pannelli.puo_sospendere = carriera
+	pannelli.schemi_carriera = carriera or ut or torneo
 	pannelli.sospendi_chiesto.connect(_sospendi)
 	pannelli.guida_chiesta.connect(_apri_guida)
 	sim.ganci.half = pannelli.apri_intervallo
@@ -230,20 +230,7 @@ func _crea_interfaccia() -> void:
 
 ## Il riquadro dell'allenatore, i testi della barra e il riquadro finale dell'allenamento (PWA: #coach, drHud, #drEnd).
 func _crea_allenamento_ui() -> void:
-	_coach = TemaPixel.pannello()
-	_coach.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_coach.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_coach.custom_minimum_size = Vector2(560, 0)
-	_coach.position = Vector2(-280, 36)
-	var v: VBoxContainer = VBoxContainer.new()
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_coach.add_child(v)
-	for i in 3:
-		var l: Label = TemaPixel.etichetta("", [20, 15, 17][i], [TemaPixel.ACCENT, TemaPixel.INK, TemaPixel.GOOD][i])
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(l)
-		_coach_testi.append(l)
+	_coach = RiquadroAllenatore.new()
 	_coach.visible = false
 	add_child(_coach)
 	_fine_velo = Control.new()
@@ -281,11 +268,7 @@ func _aggiorna_allenamento() -> void:
 	var q: Dictionary = alle.riquadro()
 	_coach.visible = not q.is_empty() and alle.fine == null
 	if _coach.visible:
-		_coach_testi[0].text = str(q["titolo"])
-		_coach_testi[1].text = str(q["testo"])
-		_coach_testi[1].visible = str(q["testo"]) != ""
-		_coach_testi[2].text = str(q["nota"])
-		_coach_testi[2].visible = str(q["nota"]) != ""
+		_coach.mostra([q["titolo"], q["testo"], q["nota"]], size.x)
 	vista.testi_barra = alle.barra()
 	var f: Variant = alle.fine
 	_fine_velo.visible = f != null
@@ -316,6 +299,30 @@ func _crea_vista() -> void:
 	sessione.a_toast = func(t: Variant = null, b: Variant = null, ex: Variant = null) -> void: vista.messaggi.toast(sim.g, vista.look.get("pal", Stadio.PAL_BASE), "" if t == null else str(t), b, ex)
 	sim.ganci.band = func(txt: String, durata: float, colore: String) -> void: vista.messaggi.fascia(txt, durata, colore, vista.look.get("pal", Stadio.PAL_BASE))
 	sim.ganci.floater = func(txt: String, x: float, y: float, c: String, f: String) -> void: vista.messaggi.add_floater(txt, x, y, vista.look.get("pal", {}).get(c, c), f)
+	sim.ganci.hero = _eroe_trasformato
+	sim.ganci.combo = _combo_riuscita
+	hud.combo_mancata.connect(func() -> void: sessione.a_toast.call("Combo mancata: tocca quando l’anello arriva sul pulsante"))
+
+
+## PWA: HOOKS.hero (superpoteri): la nuvola, la scossa, il suono e il nome dell'eroe.
+func _eroe_trasformato(p: GiocatoreSim, k: String, acceso: bool) -> void:
+	vista.eroi.trasformazione(sim.g, p, k, acceso)
+	if not acceso:
+		sim.ganci.emetti("sfx", ["poof", 0])
+		return
+	sim.ganci.emetti("shake", [3])
+	sim.ganci.emetti("sfx", ["poof", 1])
+	if k == "ghiaccio":
+		vista.eroi.gelo(sim.t[1 - p.t])
+	if p.t == 0 or sim.g.auto:
+		sessione.a_toast.call(str(Superpoteri.HERO[k]["n"]) + "!")
+
+
+## PWA: HOOKS.combo.
+func _combo_riuscita(squadra: int, k: String, p: GiocatoreSim) -> void:
+	vista.eroi.combo_partita(sim, squadra, k, p)
+	sim.ganci.emetti("shake", [6])
+	sim.ganci.emetti("sfx", ["goal"])
 
 
 ## I Primi passi partono nella prima partita giocata, se i Suggerimenti sono accesi (PWA: ppTick).
@@ -371,13 +378,13 @@ func _apri_guida() -> void:
 	add_child(guida)
 
 
-## PWA: resize(). Circa 224 pixel di gioco in altezza, ingrandimento intero. In Godot la finestra ha sempre un'altezza logica fissa (390,
-## project.godot, «canvas_items»): l'ingrandimento si calcola su quella, la vista si ingrandisce con una scala intera senza sfumature.
+## PWA: resize(). Circa 224 pixel di gioco in altezza, ingrandimento intero sui pixel veri dello schermo (non sulle unita' logiche di Godot,
+## altrimenti si vede meno campo che nella web e i pixel vengono irregolari). `_pxs` = unita' dell'interfaccia per pixel di gioco.
 func _ridimensiona() -> void:
 	var sz: Vector2 = get_viewport_rect().size
 	sz.y -= _spazio_primi   # la barra dei Primi passi sta sotto il campo
-	var dim: Dictionary = SchermoPixel.calcola(int(sz.x), int(sz.y))
-	_pxs = dim["pxs"]
+	var dim: Dictionary = SchermoPixel.per_riquadro(sz, get_viewport().get_final_transform().get_scale().y)
+	_pxs = dim["k"]
 	contenitore.stretch = false
 	viewport_gioco.size = Vector2i(dim["vw"], dim["vh"])
 	contenitore.size = Vector2(dim["vw"], dim["vh"])

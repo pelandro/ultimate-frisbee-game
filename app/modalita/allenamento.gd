@@ -370,9 +370,11 @@ func riquadro() -> Dictionary:
 	return {"titolo": c["name"], "testo": "", "nota": ultima if fresca else "Prova %d di %d" % [mini(int(c["tries"]), tries + 1), int(c["tries"])]}
 
 
-## I testi della barra in alto durante l'allenamento (PWA: drHud): a sinistra e al centro.
+## La barra in alto durante l'allenamento (PWA: drHud e matchLabel): [a sinistra, nome blu, numero, numero, nome rosso].
 func barra() -> Array:
 	if kind == "ch":
 		var c: Dictionary = SFIDE[ch]
-		return ["%s · %d" % [c["unit"] + " rimasti", maxi(0, int(c["tries"]) - tries)], "%s: %d punti" % [c["name"], score]]
-	return ["Tutorial" if kind == "tut" else "Allenamento", ""]
+		return ["Sfida · %s" % str(c["name"]), "Punti", str(score), str(maxi(0, int(c["tries"]) - tries)), "%s rimasti" % str(c["unit"])]
+	if kind == "tut":
+		return ["Tutorial", "Tutorial", "", "", ""]
+	return ["Allenamento libero", "Allenamento", "", "", ""]

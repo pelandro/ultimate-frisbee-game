@@ -91,8 +91,8 @@ func sul_campo(nodo: Control) -> void:
 func _ridimensiona() -> void:
 	if size.x < 1.0 or size.y < 1.0:
 		return
-	var dim: Dictionary = SchermoPixel.calcola(int(size.x), int(size.y))
-	var pxs: int = dim["pxs"]
+	var dim: Dictionary = SchermoPixel.per_riquadro(size, get_viewport().get_final_transform().get_scale().y)
+	var pxs: float = dim["k"]
 	_vp.size = Vector2i(dim["vw"], dim["vh"])
 	_contenitore.size = Vector2(dim["vw"], dim["vh"])
 	_contenitore.scale = Vector2(pxs, pxs)

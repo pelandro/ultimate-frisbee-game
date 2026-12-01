@@ -3,8 +3,7 @@ extends RefCounted
 ## Gli omini a pixel e il disco. PWA: puppet, puppetDive, diveProg, diveAir, poseOf, drawPlayers, drawDisc, pdiscSprite (20-ui/02-pixel-art.js).
 ## Nella PWA il disegno scrive nei giocatori i suoi dati di animazione (p.ph, p.fc, p.armT, p.turnT, p.landT, p._hx...); qui stanno in `an`, una tabella
 ## per giocatore che vive nella grafica: lo stato del motore non cambia (docs/DIFFERENZE-NOTE.md, D-02).
-## Mancano ancora (tappe successive di M5): esultanze (celFrame), superpoteri (testa degli animali, clone trasparente, ghiaccio), maglie a motivi di
-## Ultimate Team e divisa Oro. Le scie di chi e' in serie sono in serie_a_terra.gd.
+## Gli eroi dei Superpoteri sono in grafica/superpoteri/ (aspetto, teste, effetti). Le scie di chi e' in serie sono in serie_a_terra.gd.
 
 const DEF_LOOK: Dictionary = Aspetto.DEF_LOOK
 ## Corsa a 6 fotogrammi (mezzo ciclo = 3): [piede d'appoggio, piede in volo, alzata del piede in volo, molleggio del corpo].
@@ -192,19 +191,31 @@ func _disegna_posa(q: GiocatoreSim, x: int, y: int, dvp: float, ddir: int, ghost
 		p.parrow(x, y - PH - 16 - pc, 1, Pittore.OUT, 5)
 		p.parrow(x, y - PH - 15 - pc, 1, pal["sky"], 4)
 	var un: Dictionary = uni[q.t]
+	var lk: Dictionary = EroiAspetto.aspetto(g, q, look_of(q))
 	if cel != null and Js.vero(cel.get("bare")):   # senza maglia (esultanza dell'universe)
 		un = un.duplicate()
-		un["shirt"] = look_of(q)["skin"]
+		un["shirt"] = lk["skin"]
 		un["shirtB"] = ""
 		un["pat"] = ""
+	var prima: int = reg.rett.size()
+	if g.hero_on:
+		ex = ex.duplicate()
+		ex["hero"] = q.hero if (ghost or EroiAspetto.visibile(g, q)) else null
+		ex["sc"] = EroiAspetto.scala(g, q)
 	if cel != null and cel.has("dive"):
-		puppet_dive(x, y, un, look_of(q), int(cel["dive"]["dir"]), float(cel["dive"]["lift"]))
+		puppet_dive(x, y, un, lk, int(cel["dive"]["dir"]), float(cel["dive"]["lift"]))
 		nodo.mano = Vector2i.ZERO
 	elif dvp > 0.45:
-		puppet_dive(x + ddir * 6 * dvp, y, un, look_of(q), ddir, 2.0 + 7.0 * air)
+		puppet_dive(x + ddir * 6 * dvp, y, un, lk, ddir, 2.0 + 7.0 * air)
 		nodo.mano = Vector2i.ZERO
 	else:
-		nodo.mano = puppet(x, y, un, look_of(q), fp, pp, a_ph_corrente, run, arm, ex) - Vector2i(x, y)
+		nodo.mano = puppet(x, y, un, lk, fp, pp, a_ph_corrente, run, arm, ex) - Vector2i(x, y)
+	if g.hero_on:
+		if ghost:   # la copia del tuo clone la vedi con un velo azzurro (trasparente la rende il nodo)
+			for i in range(prima, reg.colori.size()):
+				var c: Color = reg.colori[i]
+				reg.colori[i] = Color(c.lerp(Color(160 / 255.0, 230 / 255.0, 1.0), 0.5), c.a)
+		EroiEffetti.brina(p, q, x, y)
 	if (en & 3) == 1:   # barretta sotto i tuoi quando calano; goccia di sudore sugli avversari sfiniti
 		p.px(x - 5, y + 3, 11, 3, Pittore.OUT)
 		p.px(x - 4, y + 4, (en >> 2) & 15, 1, [pal["red"], "#ff9a3a", pal["gold"]][(en >> 6) & 3])
@@ -244,7 +255,7 @@ func cattura(s: MatchSim) -> Dictionary:
 		if q == g.holder:
 			holder = i
 		var a: Dictionary = _a(q)
-		lista.append({"team": q.t, "look": look_of(q), "x": q.x, "y": q.y, "face": a["fc"] if a["fc"] != 0 else int(g.dir[q.t]), "speed": Vector2(q.vx, q.vy).length(),
+		lista.append({"team": q.t, "look": EroiAspetto.aspetto(g, q, look_of(q)), "hero": q.hero if EroiAspetto.visibile(g, q) else null, "scale": EroiAspetto.scala(g, q), "x": q.x, "y": q.y, "face": a["fc"] if a["fc"] != 0 else int(g.dir[q.t]), "speed": Vector2(q.vx, q.vy).length(),
 			"phase": a["ph"], "pose": pose_of(g, q, {}), "dive": dive_prog(g, q), "dir": int(q.dv["dir"]) if q.dv != null else 1, "air": dive_air(g, q) if q.dv != null else 0.0})
 	var d: Dictionary = g.disc
 	return {"p": lista, "d": [d["x"], d["y"], d["z"]], "h": holder, "kind": g.flight["kind"] if g.flight != null else null}
@@ -267,7 +278,7 @@ func disegna_replay(frame: Dictionary, look: Dictionary) -> void:
 		if q["dive"] > 0.45:
 			puppet_dive(x + q["dir"] * 6 * q["dive"], y, uni[q["team"]], q["look"], q["dir"], 2.0 + 7.0 * q["air"])
 		else:
-			puppet(x, y, uni[q["team"]], q["look"], q["face"], q["pose"], q["phase"], minf(1.0, q["speed"] / 6.0), 0.0, {})
+			puppet(x, y, uni[q["team"]], q["look"], q["face"], q["pose"], q["phase"], minf(1.0, q["speed"] / 6.0), 0.0, {"hero": q.get("hero"), "sc": q.get("scale", 1.0)})
 	var d: Array = frame["d"]
 	var lift: float = d[2] * cam.s * 0.5
 	p.pell(cam.sxw(d[0]), cam.syw(d[1]), 3, 1, "rgba(10,30,10,.28)")
@@ -490,48 +501,50 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 	var bk: int = hx0 if f > 0 else hx0 + 4
 	var style: int = int(lk.get("style", 0))
 	var bald: bool = style == 4
-	rr.call(hx0 + 1, t_top, 4, 1, skin)
-	rr.call(hx0, t_top + 1, 6, 4, skin)
-	rr.call(hx0 + 1, t_top + 5, 4, 1, skin)
-	if view == 1:
-		if bald:
-			rr.call(hx0 + 1, t_top, 4, 1, skin2)
-			rr.call(hx0, t_top + 1, 6, 3, skin2)
-		else:
-			rr.call(hx0 + 1, t_top, 4, 1, hair)
-			rr.call(hx0, t_top + 1, 6, 4, hair)
-			if style == 2:
-				rr.call(hx0, t_top + 5, 6, 1, hair)
-			if style == 3:
-				rr.call(hx0 + 2, t_top + 5, 2, 3, hair)
-		if Js.vero(lk.get("band")):
-			rr.call(hx0, t_top + 2, 6, 1, lk["band"])
-	else:
-		if bald:
-			rr.call(hx0 + 1, t_top, 4, 1, skin2)
-			if view == 0:
-				rr.call(bk, t_top + 1, 2, 1, skin2)
-		else:
-			rr.call(hx0 + 1, t_top, 4, 1, hair)
-			rr.call(hx0, t_top + 1, 6, 1, hair)
-			if view == 0:
-				rr.call(bk, t_top + 2, 2, 1 if style == 0 else (3 if style == 1 else (6 if style == 2 else 2)), hair)
+	var eroe: String = str(ex["hero"]) if Js.vero(ex.get("hero")) else ""   # superpoteri: testa, collo, coda o tentacoli dell'animale
+	if eroe == "" or not TesteEroi.disegna(eroe, rr, {"x": x, "by": by, "sy": sy, "T": t_top, "hx0": hx0, "f": f, "view": view, "lean": lean, "skin": skin, "skin2": skin2, "t": _tick}):
+		rr.call(hx0 + 1, t_top, 4, 1, skin)
+		rr.call(hx0, t_top + 1, 6, 4, skin)
+		rr.call(hx0 + 1, t_top + 5, 4, 1, skin)
+		if view == 1:
+			if bald:
+				rr.call(hx0 + 1, t_top, 4, 1, skin2)
+				rr.call(hx0, t_top + 1, 6, 3, skin2)
+			else:
+				rr.call(hx0 + 1, t_top, 4, 1, hair)
+				rr.call(hx0, t_top + 1, 6, 4, hair)
+				if style == 2:
+					rr.call(hx0, t_top + 5, 6, 1, hair)
 				if style == 3:
-					rr.call(hx0 - 2 if f > 0 else hx0 + 6, t_top + 2 + (1 if (fast and sin(ph) > 0.0) else 0), 2, 3, hair)
-			elif style >= 1:
-				rr.call(hx0, t_top + 2, 1, 4 if style == 2 else 2, hair)
-				rr.call(hx0 + 5, t_top + 2, 1, 4 if style == 2 else 2, hair)
-		if Js.vero(lk.get("band")):
-			rr.call(hx0, t_top + 1, 6, 1, lk["band"])
-		if Js.vero(lk.get("beard")):
-			var bc: String = Pittore.shade(hair, -0.15)
-			rr.call(hx0 + 1, t_top + 5, 4, 1, bc)
-			rr.call((hx0 + 3 if f > 0 else hx0) if view == 0 else hx0 + 1, t_top + 4, 3 if view == 0 else 4, 1, bc)
-		if view == 0:
-			rr.call(hx0 + 4 if f > 0 else hx0 + 1, t_top + 3, 1, 1, Pittore.OUT)
+					rr.call(hx0 + 2, t_top + 5, 2, 3, hair)
+			if Js.vero(lk.get("band")):
+				rr.call(hx0, t_top + 2, 6, 1, lk["band"])
 		else:
-			rr.call(hx0 + 1, t_top + 3, 1, 1, Pittore.OUT)
-			rr.call(hx0 + 4, t_top + 3, 1, 1, Pittore.OUT)
+			if bald:
+				rr.call(hx0 + 1, t_top, 4, 1, skin2)
+				if view == 0:
+					rr.call(bk, t_top + 1, 2, 1, skin2)
+			else:
+				rr.call(hx0 + 1, t_top, 4, 1, hair)
+				rr.call(hx0, t_top + 1, 6, 1, hair)
+				if view == 0:
+					rr.call(bk, t_top + 2, 2, 1 if style == 0 else (3 if style == 1 else (6 if style == 2 else 2)), hair)
+					if style == 3:
+						rr.call(hx0 - 2 if f > 0 else hx0 + 6, t_top + 2 + (1 if (fast and sin(ph) > 0.0) else 0), 2, 3, hair)
+				elif style >= 1:
+					rr.call(hx0, t_top + 2, 1, 4 if style == 2 else 2, hair)
+					rr.call(hx0 + 5, t_top + 2, 1, 4 if style == 2 else 2, hair)
+			if Js.vero(lk.get("band")):
+				rr.call(hx0, t_top + 1, 6, 1, lk["band"])
+			if Js.vero(lk.get("beard")):
+				var bc: String = Pittore.shade(hair, -0.15)
+				rr.call(hx0 + 1, t_top + 5, 4, 1, bc)
+				rr.call((hx0 + 3 if f > 0 else hx0) if view == 0 else hx0 + 1, t_top + 4, 3 if view == 0 else 4, 1, bc)
+			if view == 0:
+				rr.call(hx0 + 4 if f > 0 else hx0 + 1, t_top + 3, 1, 1, Pittore.OUT)
+			else:
+				rr.call(hx0 + 1, t_top + 3, 1, 1, Pittore.OUT)
+				rr.call(hx0 + 4, t_top + 3, 1, 1, Pittore.OUT)
 	# braccio vicino (davanti al busto): dove passa sulla maglia ha una linea scura dietro e un tono piu' scuro davanti
 	h = hand.call(1)
 	var tx0: int = x - 3 + lean
@@ -552,6 +565,18 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 				if ec[0] >= tx0 and ec[0] <= tx1 and ey >= sy and ey <= sy + 5:
 					rr.call(ec[0], ey, 1, 1, ec[1])
 	lm.call(shx, sy + 1, h.x, h.y, un["man"] if Js.vero(un.get("man")) else Pittore.shade(shirt, 0.14), skin, 0.45)   # manica un tono piu' chiara della maglia
+	var k_sc: float = float(ex.get("sc", 1.0))
+	if k_sc != 1.0:   # eroi piu' grandi: i rettangoli si allargano attorno ai piedi, i pixel restano netti
+		for o in ops:
+			var ax2: int = _ri(x + (o[0] - x) * k_sc)
+			var ay2: int = _ri(y + (o[1] - y) * k_sc)
+			var bx2: int = _ri(x + (o[0] + o[2] - x) * k_sc)
+			var by3: int = _ri(y + (o[1] + o[3] - y) * k_sc)
+			o[0] = ax2
+			o[1] = ay2
+			o[2] = maxi(1, bx2 - ax2)
+			o[3] = maxi(1, by3 - ay2)
+		h = Vector2i(_ri(x + (h.x - x) * k_sc), _ri(y + (h.y - y) * k_sc))
 	if Js.vero(un.get("man")) and not Js.vero(ex.get("hero")):
 		rr.call(hx0, t_top + 1, 6, 1, un["man"])   # divisa Oro Nero: la fascia dorata in testa
 	# contorno scuro attorno a tutta la sagoma, poi i colori
@@ -648,37 +673,9 @@ func _passo_oro(q: GiocatoreSim) -> int:
 	return 0 if u < 0.0 else int(Js.arrotonda(u * 10.0)) + 1
 
 
-## PWA: puppetDive(x,y,un,lk,d,lift). Omino in tuffo: disteso in orizzontale, braccia tese in avanti.
+## PWA: puppetDive: il disegno sta in omino_in_tuffo.gd.
 func puppet_dive(xf: float, yf: float, un: Dictionary, lk: Dictionary, d: int, lift: float) -> void:
-	var x: int = _ri(xf)
-	var y: int = _ri(yf) - _ri(lift)
-	var ops: Array = []
-	var rr: Callable = func(a: int, w: int, b: int, h: int, c: String) -> void: ops.append([x + a if d > 0 else x - a - w, y + b, w, h, c])
-	var skin: String = lk["skin"]
-	rr.call(-11, 5, -4, 2, skin)
-	rr.call(-13, 3, -4, 2, un["shoe"])
-	rr.call(-10, 4, -2, 2, skin)
-	rr.call(-12, 3, -2, 2, un["shoe"])
-	rr.call(-6, 4, -6, 4, un["shorts"])
-	rr.call(-2, 7, -6, 4, un["shirt"])
-	if Js.vero(un.get("pat")):   # a motivi: il busto e' disteso
-		for j in 4:
-			for i in 7:
-				if EquipaggiamentoUt.eq_pat_hit(un["pat"], (j + 0.5) / 4.0, (6.5 - i) / 7.0):
-					rr.call(-2 + i, 1, -6 + j, 1, un["shirtB"])
-	rr.call(-2, 7, -3, 1, Pittore.shade(un["shirt"], -0.22))
-	rr.call(5, 5, -7, 5, skin)
-	rr.call(5, 5, -8, 2, Pittore.shade(skin, -0.16) if int(lk.get("style", 0)) == 4 else lk["hair"])
-	rr.call(9, 1, -5, 1, Pittore.OUT)
-	if Js.vero(un.get("man")):
-		rr.call(8, 1, -8, 4, un["man"])
-	rr.call(7, 6, -3, 2, skin)
-	rr.call(8, 5, -5, 2, skin)
-	var out: Color = Pittore.colore(Pittore.OUT)
-	for o in ops:
-		p.rett(o[0] - 1, o[1] - 1, o[2] + 2, o[3] + 2, out)
-	for o in ops:
-		p.rett(o[0], o[1], o[2], o[3], Pittore.colore(o[4]))
+	OminoInTuffo.disegna(p, xf, yf, un, lk, d, lift)
 
 
 # ---------------------------------------------------------------- giocatori in campo
@@ -814,6 +811,7 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 				chiave = "%s|oro%d" % [str(chiave), _passo_oro(q)]
 		elif not dva:
 			chiave = _chiave_puppet(x, fp, pp, a["ph"], run, arm, view, brk, kind, ca, lungo, pow_v, land, int(look_of(q).get("style", 0))) | (int(ghost) << 43) | (q.t << 44) | (an << 45) | (en << 50) | (_passo_oro(q) << 58)
+		var vivo_eroe: bool = EroiAspetto.animato(g, q)
 		var in_serie: Variant = SerieATerra.stato(s, q) if (C == null and not ghost) else null
 		if in_serie != null:
 			chiave = "serie"
@@ -825,8 +823,8 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 			dati_posa = _ex(brk, view, kind, ca, lungo, pow_v, land)
 			if in_serie != null:
 				dati_posa["serie"] = in_serie
-		if dva or in_serie != null or typeof(chiave) != typeof(nodo.chiave) or chiave != nodo.chiave:   # (testo e intero non si confrontano: la chiave di chi esulta e' un testo)
-			var vive: bool = dva or in_serie != null   # pose che cambiano a ogni fotogramma: si ridisegnano sempre
+		if dva or in_serie != null or vivo_eroe or typeof(chiave) != typeof(nodo.chiave) or chiave != nodo.chiave:   # (testo e intero non si confrontano: la chiave di chi esulta e' un testo)
+			var vive: bool = dva or in_serie != null or vivo_eroe   # pose che cambiano a ogni fotogramma: si ridisegnano sempre
 			var in_cache: bool = not vive and nodo.mostra_posa(chiave)
 			if in_cache:
 				nodo.chiave = chiave
@@ -838,8 +836,11 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 				_registra(nodo, q, chiave if not vive else null, x, y, dvp, ddir, ghost, an, en, air, fp, pp, run, arm, dati_posa, dva, g)
 			# altrimenti la posa nuova aspetta il fotogramma dopo: per non fare in uno solo il lavoro di tante pose (picchi), al massimo
 			# MAX_REGISTRAZIONI pose nuove a fotogramma; chi aspetta tiene la posa di un fotogramma prima per 1/60 di secondo
+		if vivo_eroe:
+			nodo.chiave = null   # finito il potere la posa di sempre va rimessa
 		nodo.position = Vector2(x, y)
 		nodo.visible = true
+		nodo.self_modulate.a = 0.5 + 0.12 * sin(_tick * 9.0) if (ghost and g.hero_on) else 1.0
 		visti[q] = true
 		contenitore.move_child(nodo, -1)   # ordine di disegno: dall'alto in basso dello schermo, come nella PWA
 		if dvp <= 0.45 and not (C != null and C.has("dive")):
@@ -867,7 +868,7 @@ func disegna_nomi(s: MatchSim, _ing: Dictionary) -> void:
 	# i giocatori simbolo (stelle e chi ha vinto premi) hanno il nome dorato
 	for q in nomi:
 		var oro: bool = Js.vero(q.star) or (q.aw is Array and not (q.aw as Array).is_empty()) or (q.ro is Dictionary and Js.vero(q.ro.get("star")))
-		p.ptext(q.name, cam.sxw(q.x), cam.syw(q.y) - PH - 10 - (4 if dv_attivo(g, q) else 0), {"f": "t", "c": pal["gold"] if oro else ("#ffffff" if q.t == 0 else "#ffd9d9")})
+		p.ptext(q.name, cam.sxw(q.x), cam.syw(q.y) - _ri(PH * EroiAspetto.scala(g, q)) - 10 - (4 if dv_attivo(g, q) else 0) - EroiAspetto.sopra(g, q), {"f": "t", "c": pal["gold"] if oro else ("#ffffff" if q.t == 0 else "#ffd9d9")})
 	# etichetta della situazione sopra chi ha il disco (stall da 6 e ultimo lancio)
 	var hh: GiocatoreSim = g.holder
 	if hh != null and g.flight == null and g.mode == "play":
@@ -897,28 +898,9 @@ func _name_key(g: StatoPartita, q: GiocatoreSim, ing: Dictionary) -> bool:
 
 # ---------------------------------------------------------------- disco
 
-## PWA: pdiscSprite(x,y,spin,sz,tl,inv). Disco a pixel: sz 0 in mano, 1 in volo basso, 2 in volo alto; tl inclinazione; inv capovolto (hammer).
+## PWA: pdiscSprite: il disegno sta in disco_pixel.gd.
 func pdisc_sprite(xf: float, yf: float, spin: float, sz: int, tl: int, inv: bool) -> void:
-	var x: int = _ri(xf)
-	var y: int = _ri(yf)
-	var w: int = 11 if sz == 2 else (9 if sz == 1 else 7)
-	var h: int = 4 if sz == 2 else 3
-	var h0: int = -(h >> 1)
-	var rows: Array = []
-	for r in h:
-		var sh: int = (tl if r < 2 else -tl) if h == 4 else (tl if r == 0 else (-tl if r == h - 1 else 0))
-		rows.append([x - (w >> 1) + sh, y + h0 + r, w])
-	if sz != 0:
-		p.span_grow(rows, 2, "rgba(22,26,43,.42)")
-	p.span_grow(rows, 1, Pittore.OUT)
-	var top: String = "#b9c6d8" if inv else "#ffffff"
-	var bot: String = "#ffffff" if inv else "#b9c6d8"
-	for i in rows.size():
-		var rw: Array = rows[i]
-		p.px(rw[0], rw[1], rw[2], 1, bot if i == h - 1 else "#f6f8f4")
-	p.px(rows[0][0] + 1, rows[0][1], w - 2, 1, top)
-	var m: Array = rows[h >> 1]
-	p.px(m[0] + posmod(int(spin) % (w - 2) + (w - 2), w - 2), m[1], 2, 1, "#7f9bd0")
+	DiscoPixel.disegna(p, xf, yf, spin, sz, tl, inv)
 
 
 ## PWA: drawDisc(). Disco in mano (segue la mano), in volo (traiettoria, punto d'arrivo, scia, ombra e altezza) o a terra.

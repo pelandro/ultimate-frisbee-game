@@ -1,0 +1,124 @@
+class_name PannelloCambi
+extends RefCounted
+## Il pannello «Cambi» (anche quello obbligato dopo un infortunio): chi e' in campo e la panchina, a carte. Tocca un giocatore in campo e uno in panchina: si scambiano.
+## PWA: #subs e renderLineupBox (50-schermate/01-cruscotto-rosa.js).
+
+
+static func costruisci(p: PannelliPartita, infortunati: Array) -> void:
+	var s: MatchSim = p.ses.sim
+	var g: StatoPartita = s.g
+	var largo: float = minf(800.0, p.get_viewport_rect().size.x - 28.0)
+	var col: VBoxContainer = p._apri("", "", largo)
+	var in_campo: Array = []
+	for q in s.t[0]:
+		in_campo.append(q.id)
+	var ha_inf: bool = s.t[0].any(func(q: GiocatoreSim) -> bool: return q.inj > 0.0)
+	# cambio obbligato: finche' c'e' un infortunato in campo e in panchina c'e' qualcuno che puo' entrare (mustSub)
+	var deve: bool = p._forzato and ha_inf and s.sq.any(func(q: GiocatoreSim) -> bool: return not (q.inj > 0.0) and not in_campo.has(q.id))
+	col.add_child(_testata(p, infortunati, ha_inf, deve))
+	if g.lines != null and not p._forzato:
+		col.add_child(_nota("Linea %s: i cambi che fai valgono anche per le prossime mete di questa linea." % ("d'attacco" if str(g.line_k) == "o" else "di difesa")))
+	elif p._forzato:
+		col.add_child(_nota("Infortunio: scegli chi entra in campo."))
+	var scelto: Variant = p.ses.comandi.swap_sel
+	if scelto != null:
+		for q in s.sq:
+			if q.id == int(scelto):
+				col.add_child(_nota("%s · scegli chi inserire al suo posto" % q.name))
+	var titolo_campo: HBoxContainer = HBoxContainer.new()
+	var qui: Label = TemaPixel.etichetta("In campo", 18, TemaPixel.INK)
+	qui.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titolo_campo.add_child(qui)
+	if s.rose.block_ids(p.ses.comandi.block_def()) != null:
+		var tutti: Button = TemaPixel.pulsante("Cambia tutti e 7", "sec")
+		tutti.add_theme_font_size_override("font_size", 17)
+		tutti.pressed.connect(func() -> void:
+			p.ses.comando("cambia_tutti")
+			p._ricostruisci_cambi(infortunati))
+		titolo_campo.add_child(tutti)
+	col.add_child(titolo_campo)
+	var difensori: Array = _migliori_in_difesa(s)
+	var prima: Array = []
+	for q in s.t[0]:
+		prima.append(q)
+	var panchina: Array = s.sq.filter(func(q: GiocatoreSim) -> bool: return not in_campo.has(q.id))
+	for gruppo in [prima, panchina]:
+		if gruppo == panchina:
+			col.add_child(TemaPixel.etichetta("Panchina", 18, TemaPixel.INK))
+		var fila: HFlowContainer = HFlowContainer.new()
+		fila.add_theme_constant_override("h_separation", 5)
+		fila.add_theme_constant_override("v_separation", 5)
+		col.add_child(fila)
+		for q in gruppo:
+			fila.add_child(_carta(p, q, in_campo, scelto, difensori, infortunati))
+
+
+static func _testata(p: PannelliPartita, infortunati: Array, ha_inf: bool, deve: bool) -> HFlowContainer:
+	var testa: HFlowContainer = HFlowContainer.new()
+	testa.add_theme_constant_override("h_separation", 10)
+	var t: Label = TemaPixel.titolo("Infortunio" if p._forzato else "Cambi", 20)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	testa.add_child(t)
+	if ha_inf:
+		var auto: Button = TemaPixel.pulsante("Cambio automatico", "sec")
+		auto.add_theme_font_size_override("font_size", 17)
+		auto.pressed.connect(func() -> void:
+			p.ses.comando("cambio_automatico")
+			p._ricostruisci_cambi(infortunati))
+		testa.add_child(auto)
+	var fatto: Button = TemaPixel.pulsante("Fatto", "go")
+	fatto.add_theme_font_size_override("font_size", 18)
+	fatto.custom_minimum_size = Vector2(80, 34)
+	fatto.disabled = deve
+	fatto.pressed.connect(func() -> void:
+		if deve:
+			return
+		p._forzato = false
+		p.ses.comando("chiudi_finestra")
+		if p.ses.sim.g.mode == "half":
+			p.apri_intervallo()
+		else:
+			p._chiudi())
+	testa.add_child(fatto)
+	return testa
+
+
+static func _nota(testo: String) -> Label:
+	var l: Label = TemaPixel.etichetta(testo, 17, TemaPixel.MUTE)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+## PWA: dTop. I 7 migliori in difesa della rosa (valutazione di ruolo D, senza la forma del giorno).
+static func _migliori_in_difesa(s: MatchSim) -> Array:
+	var sani: Array = s.sq.filter(func(q: GiocatoreSim) -> bool: return not (q.inj > 0.0))
+	sani = Js.ordina_stabile(sani, func(a: GiocatoreSim, b: GiocatoreSim) -> float: return Overall.rate(_vere(b), "D") - Overall.rate(_vere(a), "D"))
+	return sani.slice(0, 7).map(func(q: GiocatoreSim) -> int: return q.id)
+
+
+## Le statistiche vere, senza la forma del giorno (PWA: p.b||p.s).
+static func _vere(q: GiocatoreSim) -> Dictionary:
+	return q.b if q.b is Dictionary else q.s
+
+
+static func _carta(p: PannelliPartita, q: GiocatoreSim, in_campo: Array, scelto: Variant, difensori: Array, infortunati: Array) -> CartaCambio:
+	var campo: bool = in_campo.has(q.id)
+	var inj: bool = q.inj > 0.0
+	var stato: String = ""   # PWA: swapRole: 'sel' scelto, 'tgt' si puo' scambiare con lui, 'dim' non c'entra
+	if scelto != null:
+		if int(scelto) == q.id:
+			stato = "sel"
+		else:
+			stato = "tgt" if in_campo.has(int(scelto)) != campo and (campo or not inj) else "dim"
+	var sotto: String = "handler" if q.role == "H" else "cutter"
+	if inj:
+		var stato_assenza: String = "indisponibile" if Js.vero(q.abs) else ("infortunata" if q.f else "infortunato")
+		sotto = "%s, %d %s" % [stato_assenza, int(q.inj), "partite" if q.inj > 1.0 else "partita"]
+	var volto: TextureRect = Ritratti.controllo({"look": q.look if not q.look.is_empty() else null, "label": q.label, "full": q.full, "name": q.name, "gen": q.gen, "f": q.f}, 26, str(p.ses.sim.g.my_name))
+	var c: CartaCambio = CartaCambio.new({"nome": q.name, "sotto": sotto, "ovr": Overall.ovr({"s": _vere(q), "role": q.role}), "energia": q.st, "difensore": difensori.has(q.id), "stato": stato, "in_campo": campo, "infortunato": inj}, volto)
+	c.disabled = inj and not campo
+	var id: int = q.id
+	c.pressed.connect(func() -> void:
+		p.ses.comando("cambio", [id])
+		p._ricostruisci_cambi(infortunati))
+	return c

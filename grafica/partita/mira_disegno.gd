@@ -15,7 +15,7 @@ var pal: Dictionary = {}
 var aim_kind: String = "backhand"
 var aim_f: float = 0.0
 var aim_tgt: GiocatoreSim = null
-var pxs: int = 2   # pixel logici per pixel di gioco (PXS/DPR della PWA): le misure dei pulsanti in basso sono in pixel logici
+var pxs: float = 2.0   # pixel logici per pixel di gioco (PXS/DPR della PWA): le misure dei pulsanti in basso sono in pixel logici
 var _hb_fx: Variant = null
 
 

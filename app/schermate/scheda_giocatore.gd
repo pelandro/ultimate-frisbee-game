@@ -26,31 +26,59 @@ static func carta(sv: StatoCarriera, p: Dictionary) -> CartaGiocatore:
 		Ritratti.controllo(p, 46, sv.team))
 
 
-## Volto, ruolo, eta', umore, stelle, Overall, potenziale e condizione.
-static func testata(sv: StatoCarriera, p: Dictionary) -> Control:
-	var testa: HBoxContainer = HBoxContainer.new()
-	testa.add_theme_constant_override("separation", 10)
-	testa.add_child(Ritratti.controllo(p, 54, sv.team))
+## PWA: .pcph: volto, nome col tratto, «ruolo · eta' · umore», stelle, Overall e potenziale (la testata e' nel colore del ruolo).
+static func testata(sv: StatoCarriera, p: Dictionary) -> Array:
+	var cornice: PanelContainer = PanelContainer.new()
+	cornice.add_theme_stylebox_override("panel", _riquadro(Color(0, 0, 0, 0.25), 3, Vector2(0, 0)))
+	cornice.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cornice.add_child(Ritratti.controllo(p, 54, sv.team))
 	var dati: VBoxContainer = VBoxContainer.new()
 	dati.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dati.add_theme_constant_override("separation", 2)
-	testa.add_child(dati)
+	dati.add_theme_constant_override("separation", 1)
+	var nome: HFlowContainer = HFlowContainer.new()
+	nome.add_theme_constant_override("h_separation", 8)
+	var n: Label = TemaPixel.etichetta(str(p.get("label", p["name"])), 24, Color.WHITE)
+	n.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	nome.add_child(n)
+	if Js.vero(p.get("nick")):
+		var soprannome: Label = TemaPixel.etichetta("«%s»" % str(p["nick"]), 18, Color("#ffe9a8"))
+		soprannome.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		nome.add_child(soprannome)
+	var tratto: String = str(p.get("trait", "")) if Js.vero(p.get("trait")) else ""
+	if Tratti.TRAITS.has(tratto):
+		var targa: PanelContainer = PanelContainer.new()
+		targa.add_theme_stylebox_override("panel", _riquadro(Color("#5b2a86"), 2, Vector2(5, 1)))
+		targa.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		targa.add_child(TemaPixel.etichetta(str(Tratti.TRAITS[tratto][0]), 15, Color.WHITE))
+		nome.add_child(targa)
+	dati.add_child(nome)
 	var umore: String = Tifosi.mood_key(sv, p)
 	var riga: HBoxContainer = HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 6)
-	riga.add_child(TemaPixel.etichetta("%s · %d anni" % [Overall.POS_NAME[Overall.pos_of(p)], int(p["age"])], 16))
+	riga.add_child(TemaPixel.etichetta("%s · %d anni ·" % [Overall.POS_NAME[Overall.pos_of(p)], int(p["age"])], 18, Color.WHITE))
 	riga.add_child(SegniGiocatore.umore(umore))
-	riga.add_child(TemaPixel.etichetta(SegniGiocatore.TESTO_UMORE[umore], 16, TemaPixel.MUTE))
+	riga.add_child(TemaPixel.etichetta(SegniGiocatore.TESTO_UMORE[umore], 18, Color.WHITE))
 	dati.add_child(riga)
 	var voto: HBoxContainer = HBoxContainer.new()
 	voto.add_theme_constant_override("separation", 8)
 	voto.add_child(SegniGiocatore.stelle(Tifosi.stars_of(Overall.ovr(p))))
 	voto.add_child(CartaGiocatore.bollo_ovr(Overall.ovr(p), 14))
 	var pot: Array = Progressione.pot_range(p)
-	voto.add_child(TemaPixel.etichetta("pot. %s" % (str(int(pot[0])) if pot[0] == pot[1] else "%d–%d" % [int(pot[0]), int(pot[1])]), 16, TemaPixel.ACCENT))
-	voto.add_child(TemaPixel.etichetta("Condizione %d" % int(Js.arrotonda(float(p.get("cond", 100)))), 16, TemaPixel.MUTE))
+	voto.add_child(TemaPixel.etichetta("pot. %s" % (str(int(pot[0])) if pot[0] == pot[1] else "%d–%d" % [int(pot[0]), int(pot[1])]), 18, Color("#ffe9a8")))
 	dati.add_child(voto)
-	return testa
+	return [cornice, dati]
+
+
+static func _riquadro(fondo: Color, spessore: int, margine: Vector2) -> StyleBoxFlat:
+	var st: StyleBoxFlat = StyleBoxFlat.new()
+	st.bg_color = fondo
+	st.border_color = Color.BLACK
+	st.set_border_width_all(spessore)
+	st.content_margin_left = margine.x + spessore
+	st.content_margin_right = margine.x + spessore
+	st.content_margin_top = margine.y + spessore
+	st.content_margin_bottom = margine.y + spessore
+	return st
 
 
 static func scelta(p: Dictionary) -> String:
@@ -63,9 +91,13 @@ static func attributi(sv: StatoCarriera, p: Dictionary, cambiato: Callable) -> A
 	var sicuro: bool = int(p.get("sk", 0)) >= 3
 	var out: Array = []
 	var ruoli: HFlowContainer = HFlowContainer.new()
-	ruoli.add_theme_constant_override("h_separation", 14)
+	ruoli.add_theme_constant_override("h_separation", 6)
 	for r in ["H", "C", "D"]:
-		ruoli.add_child(TemaPixel.etichetta("%s %d" % [Overall.POS_NAME[r], int(Js.arrotonda(Overall.rate(p["s"], r)))], 16, TemaPixel.ACCENT if Overall.pos_of(p) == r else TemaPixel.MUTE))
+		var mio: bool = Overall.pos_of(p) == r
+		var casella: PanelContainer = PanelContainer.new()
+		casella.add_theme_stylebox_override("panel", _riquadro(TemaPixel.ACCENT if mio else TemaPixel.CHIP, 2, Vector2(8, 2)))
+		casella.add_child(TemaPixel.etichetta("%s %d" % [Overall.POS_NAME[r], int(Js.arrotonda(Overall.rate(p["s"], r)))], 18, TemaPixel.PANEL if mio else Color("#dde6f1")))
+		ruoli.add_child(casella)
 	out.append(ruoli)
 	var tr: String = RapportoGiocatore._tratto(p)
 	if tr != "":
@@ -80,8 +112,8 @@ static func attributi(sv: StatoCarriera, p: Dictionary, cambiato: Callable) -> A
 		v.add_theme_constant_override("separation", 0)
 		var titolo: HBoxContainer = HBoxContainer.new()
 		titolo.add_theme_constant_override("separation", 8)
-		titolo.add_child(TemaPixel.intestazione(c["name"], 16))
-		titolo.add_child(TemaPixel.etichetta(str(int(Js.arrotonda(Allenamenti.cat_level(p, c)))), 16, TemaPixel.ACCENT))
+		titolo.add_child(TemaPixel.etichetta(c["name"], 18, TemaPixel.ACCENT))
+		titolo.add_child(TemaPixel.etichetta(str(int(Js.arrotonda(Allenamenti.cat_level(p, c)))), 18, Color.WHITE))
 		v.add_child(titolo)
 		for k in c["keys"]:
 			v.add_child(_attributo(p, k, Progressione.cap_x(p, k) if sicuro else 0.0))
@@ -93,14 +125,14 @@ static func attributi(sv: StatoCarriera, p: Dictionary, cambiato: Callable) -> A
 
 static func _attributo(p: Dictionary, k: String, limite: float) -> Control:
 	var a: HBoxContainer = HBoxContainer.new()
-	var n: Label = TemaPixel.etichetta(Overall.LBL[k], 16, TemaPixel.MUTE)
-	n.custom_minimum_size = Vector2(96, 0)
+	var n: Label = TemaPixel.etichetta(Overall.LBL[k], 18, Color.WHITE)
+	n.custom_minimum_size = Vector2(80, 0)
 	a.add_child(n)
 	var b: SegniGiocatore = SegniGiocatore.barra(float(p["s"][k]))
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.limite = limite
 	a.add_child(b)
-	var v: Label = TemaPixel.etichetta(str(int(p["s"][k])), 16)
+	var v: Label = TemaPixel.etichetta(str(int(p["s"][k])), 18, TemaPixel.MUTE)
 	v.custom_minimum_size = Vector2(26, 0)
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	a.add_child(v)

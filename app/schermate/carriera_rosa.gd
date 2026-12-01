@@ -140,56 +140,43 @@ func _barra_viste() -> Control:
 	return barra
 
 
-## PWA: cardPanel(p). La scheda del giocatore, con le linee e le azioni.
-func _scheda(sv: StatoCarriera, i: int) -> void:
+## PWA: cardPanel(p). La scheda del giocatore: testata con le linee, le tre parti e, in fondo, le azioni. `nota`: l'esito dell'ultima azione.
+func _scheda(sv: StatoCarriera, i: int, nota: String = "") -> void:
 	var p: Dictionary = sv.squad[i]
-	var col: VBoxContainer = finestra(str(p.get("label", p["name"])), "", 600.0)
-	col.add_child(SchedaGiocatore.testata(sv, p))   # le azioni vengono subito dopo, senza dover scorrere
-	var azioni: HFlowContainer = HFlowContainer.new()
-	azioni.alignment = FlowContainer.ALIGNMENT_CENTER
-	azioni.add_theme_constant_override("h_separation", 8)
-	azioni.add_theme_constant_override("v_separation", 8)
-	col.add_child(azioni)
-	for k in [["lineO", "ATT"], ["lineD", "DIF"]]:
+	chiudi_finestra()
+	var contenuto: Control = corpo.get_parent() as Control   # titolo compreso: restano visibili la barra in alto e le sezioni
+	var area: Rect2 = Rect2(contenuto.global_position - global_position, contenuto.size)
+	var f: FinestraGiocatore = FinestraGiocatore.new(area, Color(str(CartaGiocatore.COL_RUOLO.get(Overall.pos_of(p), "#2f7bff"))))
+	f.chiusa.connect(chiudi_finestra)
+	f.vicino.connect(_vicino.bind(sv, i))
+	for pezzo in SchedaGiocatore.testata(sv, p):
+		f.testata.add_child(pezzo)
+	for k in [["lineO", "ATT", Color("#2f7bff")], ["lineD", "DIF", Color("#d1423f")]]:
 		var dentro: bool = (sv.d[k[0]] as Array).has(p["full"])
-		var b: Button = TemaPixel.pulsante(k[1], "acceso" if dentro else "sec")
+		var b: Button = TemaPixel.pulsante(k[1], "hud")
+		b.name = str(k[0])
+		b.custom_minimum_size = Vector2(50, 34)
+		b.add_theme_font_size_override("font_size", 18)
+		for stato in ["normal", "hover", "pressed"]:
+			b.add_theme_stylebox_override(stato, TemaPixel.riquadro(k[2] if dentro else Color("#304564"), Color.BLACK, 2, Vector2(6, 3)))
 		b.pressed.connect(func() -> void:
-			chiudi_finestra()
-			_linea(sv, k[0], p, dentro))
-		azioni.add_child(b)
-	for a in [[0, "Riposo", "sec"], [1, "Colloquio", "sec"], [2, "Vendi", "pericolo"]]:
-		var b: Button = TemaPixel.pulsante(a[1], a[2])
-		b.pressed.connect(func() -> void:
-			chiudi_finestra()
-			_azione(sv, i, a[0]))
-		azioni.add_child(b)
-	var soprannome: Button = TemaPixel.pulsante("Soprannome", "sec")
-	soprannome.name = "soprannome"
-	soprannome.pressed.connect(_soprannome.bind(sv, i))
-	azioni.add_child(soprannome)
-	if int(p.get("sk", 0)) < 3:
-		var osserva: Button = TemaPixel.pulsante("Osserva (%d crediti)" % Mercato.scout_cost(sv, p), "sec")
-		osserva.name = "osserva"
-		osserva.disabled = sv.cash < Mercato.scout_cost(sv, p)
-		osserva.pressed.connect(func() -> void:
-			if Mercato.scout_player(sv, p):
-				CarrieraApp.salva()
-			_mostra()
-			_scheda(sv, i))
-		azioni.add_child(osserva)
-	var chiudi: Button = TemaPixel.pulsante("Chiudi", "go")
-	chiudi.pressed.connect(chiudi_finestra)
-	azioni.add_child(chiudi)
+			_linea(sv, k[0], p, dentro)
+			_scheda(sv, i, _nota))
+		f.comandi.add_child(b)
+	var col: VBoxContainer = f.corpo
+	if nota != "":
+		col.add_child(TestataRosa.riga_avviso(nota))
 	var parti: HBoxContainer = HBoxContainer.new()
-	parti.add_theme_constant_override("separation", 4)
+	parti.add_theme_constant_override("separation", 6)
 	col.add_child(parti)
 	var aperta: String = SchedaGiocatore.scelta(p)
 	for l in SchedaGiocatore.LINGUETTE:
 		var chiave: String = l[0]
 		var b: Button = TemaPixel.pulsante(l[1], "acceso" if aperta == chiave else "sec")
 		b.name = "linguetta_%s" % chiave
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		TemaPixel.stringi_se_tradotto(b, 16)
+		b.custom_minimum_size = Vector2(134, 32)
+		b.add_theme_font_size_override("font_size", 18)
+		TemaPixel.stringi_se_tradotto(b, 15)
 		b.pressed.connect(func() -> void:
 			SchedaGiocatore.linguetta[p["full"]] = chiave
 			_scheda(sv, i))
@@ -203,11 +190,11 @@ func _scheda(sv: StatoCarriera, i: int) -> void:
 				CarrieraApp.messaggio = Staff.set_spec(sv, p, id)
 				CarrieraApp.salva()
 				_mostra()
-				_scheda(sv, i))
+				_scheda(sv, i, _nota))
 			var priorita: Button = TemaPixel.pulsante("★ Priorità del programma" if Js.vero(p.get("pri")) else "Segna come priorità", "acceso" if Js.vero(p.get("pri")) else "sec")
 			priorita.name = "priorita"
 			priorita.tooltip_text = "il programma automatico gli riserva un lavoro individuale" if Js.vero(p.get("pri")) else "fino a 3 giocatori: il programma automatico allena prima loro"
-			priorita.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			priorita.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			priorita.pressed.connect(_priorita.bind(sv, i))
 			pezzi.append(priorita)
 			pezzi.append(RapportoGiocatore.riga(Traduttore.tr_testo("fino a 3 giocatori: il programma automatico allena prima loro"), TemaPixel.MUTE))
@@ -215,6 +202,48 @@ func _scheda(sv: StatoCarriera, i: int) -> void:
 			pezzi = SchedaGiocatore.attributi(sv, p, _scheda.bind(sv, i))
 	for nodo in pezzi:
 		col.add_child(nodo)
+	col.add_child(_azioni_scheda(sv, i))
+	aggiungi_finestra(f)
+
+
+## PWA: .dact: le azioni sul giocatore, in fondo alla scheda.
+func _azioni_scheda(sv: StatoCarriera, i: int) -> Control:
+	var p: Dictionary = sv.squad[i]
+	var azioni: HFlowContainer = HFlowContainer.new()
+	azioni.add_theme_constant_override("h_separation", 8)
+	azioni.add_theme_constant_override("v_separation", 6)
+	var voce: Callable = func(nome: String, testo: String, azione: Callable, spenta: bool = false) -> Button:
+		var b: Button = TemaPixel.pulsante(testo, "sec")
+		b.name = nome
+		b.disabled = spenta
+		b.custom_minimum_size.y = 34.0
+		b.add_theme_font_size_override("font_size", 18)
+		b.pressed.connect(azione)
+		azioni.add_child(b)
+		return b
+	var resta_aperta: Callable = func(id: int) -> void:
+		_azione(sv, i, id)
+		_scheda(sv, i, _nota)
+	voce.call("riposo", "Riposo", resta_aperta.bind(0), Js.vero(p.get("inj")) or float(p.get("cond", 100)) >= 95.0)
+	var inutile: bool = not Js.vero(p.get("mood")) and int(p.get("idle", 0)) < 2 and float(sv.d.get("mor", 0)) >= 40.0
+	voce.call("colloquio", "Colloquio · %d" % AzioniGiocatore.TALK_COST, resta_aperta.bind(1), inutile or sv.cash < AzioniGiocatore.TALK_COST)
+	voce.call("soprannome", "Soprannome", _soprannome.bind(sv, i))
+	if int(p.get("sk", 0)) < 3:
+		voce.call("osserva", "Osserva (%d crediti)" % Mercato.scout_cost(sv, p), func() -> void:
+			if Mercato.scout_player(sv, p):
+				CarrieraApp.salva()
+			_mostra()
+			_scheda(sv, i), sv.cash < Mercato.scout_cost(sv, p))
+	voce.call("cedi", "Cedi (+%d)" % Economia.sell_value(sv, p), func() -> void:
+		chiudi_finestra()
+		_azione(sv, i, 2), sv.squad.size() <= RosaLinee.SQ_MIN)
+	return azioni
+
+
+## PWA: data-pcn: le frecce scorrono i giocatori nell'ordine in cui li vedi.
+func _vicino(passo: int, sv: StatoCarriera, i: int) -> void:
+	var ordine: Array = TestataRosa.ordinati(sv, _ordine)
+	_scheda(sv, ordine[posmod(maxi(0, ordine.find(i)) + passo, ordine.size())])
 
 
 ## PWA: il gestore di data-pri (02-allenamenti.js): fino a tre priorita'.

@@ -22,6 +22,8 @@ var _esito_segnala: Label = null
 var _testo_segnala: String = ""
 ## Solo in carriera: il pulsante «Sospendi» (la partita si salva e si riprende piu' tardi).
 var puo_sospendere: bool = false
+## Carriera, torneo e Ultimate Team: gli schemi si sbloccano con l'analista e la scelta resta nel salvataggio.
+var schemi_carriera: bool = false
 
 
 func _ready() -> void:
@@ -60,7 +62,9 @@ func _apri(titolo: String, sottotitolo: String = "", largo: float = 520.0) -> VB
 	col.add_theme_constant_override("separation", 8)
 	scorri.add_child(col)
 	_limita_altezza.call_deferred(scorri, col)
-	col.add_child(TemaPixel.etichetta(titolo, 28, TemaPixel.INK))
+	col.minimum_size_changed.connect(func() -> void: _limita_altezza.call_deferred(scorri, col))   # le carte e le righe a capo sanno l'altezza solo dopo l'impaginazione
+	if titolo != "":
+		col.add_child(TemaPixel.etichetta(titolo, 28, TemaPixel.INK))
 	if sottotitolo != "":
 		col.add_child(TemaPixel.etichetta(sottotitolo, 18, TemaPixel.MUTE))
 	add_child(radice)
@@ -187,31 +191,6 @@ func riga_segnalazione(dove: Container) -> void:
 
 
 ## Una voce dei conti della giornata: etichetta a sinistra, importo con segno (verde se entra, rosso se esce).
-func _riga_conto(nome: String, importo: int) -> HBoxContainer:
-	var r: HBoxContainer = HBoxContainer.new()
-	var m: Label = TemaPixel.etichetta(nome, 18, TemaPixel.MUTE)
-	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	r.add_child(m)
-	r.add_child(TemaPixel.etichetta("%+d" % importo, 18, TemaPixel.GOOD if importo >= 0 else TemaPixel.BAD))
-	return r
-
-
-func _stat(nome: String, a: String, b: String) -> HBoxContainer:
-	var r: HBoxContainer = HBoxContainer.new()
-	var x: Label = TemaPixel.etichetta(a, 20, TemaPixel.GOOD)
-	x.custom_minimum_size = Vector2(70, 0)
-	var y: Label = TemaPixel.etichetta(b, 20, TemaPixel.BAD)
-	y.custom_minimum_size = Vector2(70, 0)
-	y.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var m: Label = TemaPixel.etichetta(nome, 20, TemaPixel.MUTE)
-	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	m.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	r.add_child(x)
-	r.add_child(m)
-	r.add_child(y)
-	return r
-
-
 ## PWA: sgSay. Il messaggio sotto il pulsante, se la pausa e' aperta; falso altrimenti.
 func di_segnalazione(testo: String) -> bool:
 	if _aperto == null or not is_instance_valid(_esito_segnala) or not _aperto.is_ancestor_of(_esito_segnala):
@@ -252,6 +231,8 @@ func apri_timeout() -> void:
 	go.pressed.connect(func() -> void:
 		ses.comando("fine_timeout")
 		_chiudi())
+	for b in [sch, go]:
+		b.custom_minimum_size.y = 44.0   # PWA: .hbs, pulsanti alti
 	_riga(col, [sch, go]).alignment = BoxContainer.ALIGNMENT_CENTER
 
 
@@ -259,55 +240,10 @@ func apri_timeout() -> void:
 
 ## PWA: openSchemes(first, fromHome). A inizio meta si sceglie solo lo schema che serve: se difendi (tiri tu il pull) quello difensivo, se attacchi quello d'attacco.
 func apri_schemi(da_timeout: bool) -> void:
-	var g: StatoPartita = _g()
 	_da_timeout = da_timeout
 	if not da_timeout:
 		ses.comando("apri_finestra")
-	var ruolo: String = "both"
-	if da_timeout:
-		ruolo = "att"   # il timeout cambia solo lo schema d'attacco
-	elif g.in_match and g.mode == "ready":
-		ruolo = "def" if int(g.pull_team) == 0 else "att"
-	var sotto: String = "Timeout: il nuovo schema d'attacco vale da subito." if da_timeout else ("In questa meta difendi: scegli lo schema difensivo." if ruolo == "def" else ("In questa meta attacchi: scegli lo schema d'attacco." if ruolo == "att" else "Restano quelli scelti finché non li cambi."))
-	var col: VBoxContainer = _apri("Schemi", "%s\n%s" % [_punteggio(), sotto], 760.0)
-	var tab: Dictionary = Dati.tabella("grafica")
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 150)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var lista: VBoxContainer = VBoxContainer.new()
-	lista.add_theme_constant_override("separation", 6)
-	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(lista)
-	col.add_child(scroll)
-	var bottoni: Dictionary = {}
-	for lato in ["att", "def"]:
-		if ruolo != "both" and ruolo != lato:
-			continue
-		lista.add_child(TemaPixel.etichetta("Attacco" if lato == "att" else "Difesa", 22, TemaPixel.ACCENT))
-		for o in tab["schemi_att" if lato == "att" else "schemi_def"]:
-			var b: Button = TemaPixel.pulsante("%s — %s" % [o["name"], o["desc"]], "acceso" if g.sch[lato] == o["id"] else "sec")
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			b.clip_text = false
-			b.custom_minimum_size = Vector2(700, 0)
-			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b.add_theme_font_size_override("font_size", 17)
-			bottoni[b] = [lato, o["id"]]
-			b.pressed.connect(func() -> void:
-				ses.comando("schema", [lato, o["id"]])
-				for k in bottoni:
-					if bottoni[k][0] == lato:
-						TemaPixel.stile_pulsante(k, "acceso" if bottoni[k][1] == o["id"] else "sec")
-						k.add_theme_font_size_override("font_size", 17))
-			lista.add_child(b)
-	var fatto: Button = TemaPixel.pulsante("Fatto", "go")
-	fatto.pressed.connect(func() -> void:
-		if _da_timeout:
-			ses.comando("fine_timeout")
-		else:
-			ses.comando("chiudi_finestra")
-		_chiudi())
-	_riga(col, [fatto])
+	PannelloSchemi.costruisci(self, da_timeout, schemi_carriera and _g().in_match and _g().drill == null)
 
 
 # ---------------------------------------------------------------- cambi
@@ -321,121 +257,11 @@ func apri_cambi(forzato: bool, infortunati: Array = []) -> void:
 
 
 func _ricostruisci_cambi(infortunati: Array = []) -> void:
-	var s: MatchSim = ses.sim
-	var g: StatoPartita = s.g
-	var sub: String = "Infortunio: scegli chi entra in campo." if _forzato else ("Linea %s: i cambi che fai valgono anche per le prossime mete di questa linea." % ("d'attacco" if str(g.line_k) == "o" else "di difesa") if g.lines != null else "")
-	var col: VBoxContainer = _apri("Infortunio" if _forzato else "Cambi", sub, 720.0)
-	var in_campo: Array = []
-	for q in s.t[0]:
-		in_campo.append(q.id)
-	var scelto: Variant = ses.comandi.swap_sel
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 150)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var lista: VBoxContainer = VBoxContainer.new()
-	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lista.add_theme_constant_override("separation", 4)
-	scroll.add_child(lista)
-	col.add_child(scroll)
-	for gruppo in [["In campo", true], ["Panchina", false]]:
-		lista.add_child(TemaPixel.etichetta(gruppo[0], 20, TemaPixel.ACCENT))
-		var griglia: GridContainer = GridContainer.new()
-		griglia.columns = 2
-		griglia.add_theme_constant_override("h_separation", 6)
-		griglia.add_theme_constant_override("v_separation", 4)
-		lista.add_child(griglia)
-		for q in s.sq:
-			if in_campo.has(q.id) != gruppo[1]:
-				continue
-			var inj: bool = q.inj > 0.0
-			var testo: String = "%s · %s · %d%s" % [q.name, "handler" if q.role == "H" else "cutter", int(Js.arrotonda(s.rose.ovr_x(q))), (" · infortunato (%d)" % int(q.inj)) if inj else ""]
-			var stile: String = "acceso" if scelto != null and int(scelto) == q.id else "sec"
-			var b: Button = TemaPixel.pulsante(testo, "pericolo" if (inj and not gruppo[1]) else stile)
-			b.custom_minimum_size = Vector2(330, 0)
-			b.add_theme_font_size_override("font_size", 17)
-			b.disabled = inj and not gruppo[1]
-			var id: int = q.id
-			b.pressed.connect(func() -> void:
-				ses.comando("cambio", [id])
-				_ricostruisci_cambi(infortunati))
-			griglia.add_child(b)
-	var azioni: Array = []
-	var blocco: Variant = s.rose.block_ids(ses.comandi.block_def())
-	if blocco != null:
-		var tutti: Button = TemaPixel.pulsante("Cambia tutti e 7", "sec")
-		tutti.pressed.connect(func() -> void:
-			ses.comando("cambia_tutti")
-			_ricostruisci_cambi(infortunati))
-		azioni.append(tutti)
-	var ha_inf: bool = false
-	for q in s.t[0]:
-		if q.inj > 0.0:
-			ha_inf = true
-	if ha_inf:
-		var auto: Button = TemaPixel.pulsante("Cambio automatico", "sec")
-		auto.pressed.connect(func() -> void:
-			ses.comando("cambio_automatico")
-			_ricostruisci_cambi(infortunati))
-		azioni.append(auto)
-	# cambio obbligato: finche' c'e' un infortunato in campo e in panchina c'e' qualcuno che puo' entrare (mustSub)
-	var deve: bool = false
-	if _forzato and ha_inf:
-		for q in s.sq:
-			if not (q.inj > 0.0) and not in_campo.has(q.id):
-				deve = true
-	var fatto: Button = TemaPixel.pulsante("Fatto", "go")
-	fatto.disabled = deve
-	fatto.pressed.connect(func() -> void:
-		if deve:
-			return
-		_forzato = false
-		ses.comando("chiudi_finestra")
-		if g.mode == "half":
-			apri_intervallo()
-		else:
-			_chiudi())
-	azioni.append(fatto)
-	_riga(col, azioni)
+	PannelloCambi.costruisci(self, infortunati)
 
 
 # ---------------------------------------------------------------- fine partita
 
-## HOOKS.over (showOver): il risultato, il messaggio della modalita' e il confronto delle statistiche. La carriera, le crescite e i conti: tappe M7-M8.
+## HOOKS.over (showOver).
 func apri_fine() -> void:
-	var g: StatoPartita = _g()
-	var vinto: bool = g.score[0] > g.score[1]
-	var titolo: String = "Vittoria!" if vinto else ("Sconfitta a tavolino" if g.forfeit == true else "Sconfitta")
-	var col: VBoxContainer = _apri(titolo, _punteggio(), 520.0)
-	var fin: Variant = g.finish
-	if fin is Dictionary and fin.get("title") is Dictionary:
-		col.add_child(TemaPixel.etichetta(str(fin["title"]["text"]), 26, TemaPixel.ACCENT))
-	if fin is Dictionary and str(fin.get("msg", "")) != "":
-		col.add_child(TemaPixel.etichetta(str(fin["msg"]), 18, TemaPixel.MUTE))
-	var cont: Button = TemaPixel.pulsante("Continua", "go")
-	cont.pressed.connect(func() -> void:
-		_chiudi()
-		esci_dalla_partita.emit())
-	col.add_child(cont)
-	if fin is Dictionary and fin.get("grow") is Array and not (fin["grow"] as Array).is_empty():
-		col.add_child(TemaPixel.etichetta("Crescita in partita", 18, TemaPixel.ACCENT))
-		var per_giocatore: Dictionary = {}
-		for c in fin["grow"]:
-			if not per_giocatore.has(c["name"]):
-				per_giocatore[c["name"]] = []
-			per_giocatore[c["name"]].append("%s %d→%d" % [Overall.LBL.get(c["k"], c["k"]), int(c["from"]), int(c["to"])])
-		for nome in per_giocatore:
-			col.add_child(TemaPixel.etichetta("%s: %s" % [nome, ", ".join(per_giocatore[nome])], 16, TemaPixel.MUTE))
-	if fin is Dictionary and fin.get("hurt") is Array and not (fin["hurt"] as Array).is_empty():
-		col.add_child(TemaPixel.etichetta("Infortuni: " + ", ".join((fin["hurt"] as Array).map(func(h: Dictionary) -> String: return "%s (%d %s di stop)" % [h["name"], h["inj"], "partite" if h["inj"] > 1 else "partita"])) + ".", 16, TemaPixel.BAD))
-	if fin is Dictionary and fin.get("mny") is Dictionary and CarrieraApp.attiva():
-		var mny: Dictionary = fin["mny"]
-		col.add_child(TemaPixel.etichetta("Conti della giornata", 18, TemaPixel.ACCENT))
-		for riga in EconomiaPartita.money_rows(CarrieraApp.sv, mny):
-			col.add_child(_riga_conto(str(riga[0]), int(riga[1])))
-		col.add_child(_riga_conto("Saldo", int(mny["net"])))
-	if not g.st.is_empty():
-		var pct: Callable = func(t: int) -> String: return "%d%%" % int(Js.arrotonda(g.st["cmp"][t] / g.st["thr"][t] * 100.0)) if g.st["thr"][t] != 0 else "–"
-		for r in [["Lanci riusciti", pct.call(0), pct.call(1)], ["Turnover causati", str(int(g.st["to"][1])), str(int(g.st["to"][0]))], ["Salti vinti", str(int(g.st["jump"][0])), str(int(g.st["jump"][1]))],
-				["Tuffi riusciti", str(int(g.st["dive"][0])), str(int(g.st["dive"][1]))], ["Handblock", str(int(g.st["hb"][0])), str(int(g.st["hb"][1]))], ["Prese mancate", str(int(g.st["drop"][0])), str(int(g.st["drop"][1]))]]:
-			col.add_child(_stat(r[0], r[1], r[2]))
-
+	PannelloFine.costruisci(self)

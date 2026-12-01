@@ -1,0 +1,77 @@
+class_name PulsanteGioco
+extends Button
+## I pulsanti di gioco a gradini con il disegno: tuffo e handblock (rossi, gialli quando e' il momento) e scatto con l'anello dell'energia.
+## PWA: .tbtn (03-tema-retro.css), le icone di 01-campo-hud.html, placeBtn e tbPx (20-ui/05-input-impostazioni.js).
+
+const FULMINE: String = "<path d='M19 3L8 18h7l-2 11 12-16h-7z'/>"
+const TUFFO: String = "<circle cx='24' cy='9' r='3'/><path d='M21 12L10 19M21 12l7 3M10 19L3 17M10 19l-5 6M8 27h16'/>"
+const MANO: String = "<path d='M9 16V8M14 15V5M19 15V6M24 16v-4M9 16v5a7 7 0 007 7h1a7 7 0 007-7v-5M9 21l-4-4'/>"
+const SCURO: Color = Color("#233148")
+const ROSSO: Color = Color("#b02632")
+## .tbtn::before: il quadrato con gli angoli a due gradini, in frazioni del lato.
+const GRADINI: Array = [0, 14, 7, 14, 7, 7, 14, 7, 14, 0, 86, 0, 86, 7, 93, 7, 93, 14, 100, 14, 100, 86, 93, 86, 93, 93, 86, 93, 86, 100, 14, 100, 14, 93, 7, 93, 7, 86, 0, 86]
+
+var _disegno: Texture2D
+var _fondo: Color
+var _acceso: bool = false
+var _anello: float = -1.0   ## la parte di anello piena (0-1); meno di 0 = niente anello
+var _colore_anello: Color = Color.WHITE
+
+
+func _init(nome: String, percorso: String, fondo: Color) -> void:
+	tooltip_text = nome
+	_fondo = fondo
+	focus_mode = Control.FOCUS_NONE
+	var img: Image = Image.new()
+	if img.load_svg_from_string("<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='square' stroke-linejoin='miter'>%s</svg>" % percorso, 4.0) == OK:
+		_disegno = ImageTexture.create_from_image(img)
+	for k in ["normal", "hover", "pressed", "disabled", "focus"]:
+		add_theme_stylebox_override(k, StyleBoxEmpty.new())
+	button_down.connect(queue_redraw)
+	button_up.connect(queue_redraw)
+
+
+## PWA: tbPx(): clamp(46px, 15.5vh, 54px), «medi».
+static func lato(alto_vista: float) -> float:
+	return roundf(clampf(alto_vista * 0.155, 46.0, 54.0))
+
+
+## `acceso`: giallo (e' il momento di premere, o si sta scattando).
+func stato(acceso: bool) -> void:
+	if acceso != _acceso:
+		_acceso = acceso
+		queue_redraw()
+
+
+func anello(parte: float, colore: Color) -> void:
+	if not is_equal_approx(parte, _anello) or colore != _colore_anello:
+		_anello = parte
+		_colore_anello = colore
+		queue_redraw()
+
+
+func acceso() -> bool:
+	return _acceso
+
+
+func _forma(r: Rect2) -> PackedVector2Array:
+	var p: PackedVector2Array = PackedVector2Array()
+	for i in range(0, GRADINI.size(), 2):
+		p.append(r.position + Vector2(GRADINI[i], GRADINI[i + 1]) / 100.0 * r.size)
+	return p
+
+
+func _draw() -> void:
+	var giu: Vector2 = Vector2(0, 2) if button_pressed or is_pressed() else Vector2.ZERO
+	var r: Rect2 = Rect2(giu, size)
+	draw_colored_polygon(_forma(r), Color.BLACK if _acceso else Color.WHITE)
+	draw_colored_polygon(_forma(r.grow(-3.0)), TemaPixel.ACCENT if _acceso else _fondo)
+	if _disegno != null:
+		var d: Vector2 = size * 0.58
+		draw_texture_rect(_disegno, Rect2(giu + (size - d) / 2.0, d), false, TemaPixel.PANEL if _acceso else Color.WHITE)
+	if _anello >= 0.0:   # .ring: 18 px piu' largo del pulsante, raggio 44 su 100
+		var k: float = (size.x + 18.0) / 100.0
+		var centro: Vector2 = giu + size / 2.0
+		draw_arc(centro, 44.0 * k, 0.0, TAU, 48, Color(0, 0, 0, 0.55), 12.0 * k)
+		if _anello > 0.0:
+			draw_arc(centro, 44.0 * k, -PI / 2.0, -PI / 2.0 + TAU * clampf(_anello, 0.0, 1.0), 48, _colore_anello, 9.0 * k)

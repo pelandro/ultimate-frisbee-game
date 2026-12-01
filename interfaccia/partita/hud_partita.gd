@@ -10,6 +10,7 @@ signal segnala_chiesta   # «!»: salva gli ultimi secondi (PWA: bSeg)
 signal schemi_chiesti
 signal cambi_chiesti
 signal timeout_chiesto
+signal combo_mancata   # superpoteri: il tocco non era a tempo
 
 var ses: SessioneMotore
 var _pausa: Button
@@ -21,13 +22,14 @@ var _sim_meta: Button
 var _timeout: Button
 var _marcatura: Button
 var _salta_dif: Button
-var _tuffo: Button
-var _blocca: Button
-var _scatto: Button
+var _tuffo: PulsanteGioco
+var _blocca: PulsanteGioco
+var _scatto: PulsanteGioco
 var _salta: Button
 var _hint: Label
 var _stall: Label
 var _scatto_giu: bool = false
+var _eroi: PulsantiEroi
 var _stili: Dictionary = {}   # l'ultimo stile dato a ogni pulsante: lo stile si rifa' solo quando cambia (rifarlo a ogni fotogramma costava molto)
 
 
@@ -57,16 +59,21 @@ func _ready() -> void:
 	_salta_dif = _bottone("Salta ▸▸", func() -> void: ses.comando("salta_difesa"))
 	for b in [_schemi, _cambi, _sim_meta, _timeout, _marcatura, _salta_dif]:
 		_ombra(b, Color("#3f5a80") if (b == _sim_meta or b == _salta_dif) else Color.BLACK)
-	# difesa: a sinistra il tuffo, a destra l'handblock (i pulsanti rotondi della PWA; qui quadrati a gradini, provvisori)
-	_tuffo = _gioco("TUFFO", Vector2(-190, -78), func() -> void: ses.comando("pulsante_difesa", [true]))
-	_blocca = _gioco("BLOCCA", Vector2(-118, -78), func() -> void: ses.comando("pulsante_difesa", [false]))
-	_scatto = _gioco("SCATTO", Vector2(-62, -78), Callable())
+	# in basso a destra, da sinistra: tuffo, handblock e scatto (nell'angolo); le posizioni sono quelle di defCenter
+	var tb: float = PulsanteGioco.lato(get_viewport_rect().size.y)
+	_tuffo = _gioco("Tuffo", PulsanteGioco.TUFFO, PulsanteGioco.ROSSO, tb, 2.0 * tb + 22.0, func() -> void: ses.comando("pulsante_difesa", [true]))
+	_blocca = _gioco("Handblock", PulsanteGioco.MANO, PulsanteGioco.ROSSO, tb, tb + 12.0, func() -> void: ses.comando("pulsante_difesa", [false]))
+	_scatto = _gioco("Scatto", PulsanteGioco.FULMINE, PulsanteGioco.SCURO, tb, 0.0, Callable())
 	_scatto.button_down.connect(func() -> void:
 		_scatto_giu = true
 		ses.comando("tieni", [true]))
 	_scatto.button_up.connect(func() -> void:
 		_scatto_giu = false
 		ses.comando("tieni", [false]))
+	_eroi = PulsantiEroi.new(ses)
+	ancora(_eroi, 0.0, 0.5, 10, -96, 54, 192)
+	_eroi.combo_mancata.connect(func() -> void: combo_mancata.emit())
+	add_child(_eroi)
 	_salta = TemaPixel.pulsante("Salta")
 	ancora(_salta, 1.0, 0.0, -150, 34, 140, 28)
 	_salta.pressed.connect(_salta_scena)
@@ -139,14 +146,22 @@ func _bottone(testo: String, azione: Callable, percorso: String = "", piena: boo
 	return b
 
 
-func _gioco(testo: String, pos: Vector2, azione: Callable) -> Button:
-	var b: Button = TemaPixel.pulsante(testo)
-	ancora(b, 1.0, 1.0, pos.x, pos.y, 66, 50)
-	b.add_theme_font_size_override("font_size", 18)
+## `da_destra`: quanto sta a sinistra del posto nell'angolo (24 px dal bordo destro, 12 dal basso).
+func _gioco(nome: String, disegno: String, fondo: Color, tb: float, da_destra: float, azione: Callable) -> PulsanteGioco:
+	var b: PulsanteGioco = PulsanteGioco.new(nome, disegno, fondo)
+	ancora(b, 1.0, 1.0, -24.0 - tb - da_destra, -12.0 - tb, tb, tb)
+	b.pivot_offset = Vector2(tb, tb) / 2.0
 	if azione.is_valid():
 		b.button_down.connect(azione)
 	add_child(b)
 	return b
+
+
+## Giallo e, per i pulsanti di difesa, il battito di «e' il momento» (PWA: tpulse .3s steps(2)).
+func _pronto(b: PulsanteGioco, si: bool) -> void:
+	b.stato(si)
+	var grande: bool = si and not Animazioni.ridotto() and (Time.get_ticks_msec() / 300) % 2 == 1
+	b.scale = Vector2(1.12, 1.12) if grande else Vector2.ONE
 
 
 ## Cambia lo stile di un pulsante solo se e' diverso da quello che ha gia'.
@@ -176,7 +191,7 @@ func copre(pos: Vector2) -> bool:
 		var b: Control = c
 		if b.is_visible_in_tree() and b.get_global_rect().has_point(pos):
 			return true
-	return false
+	return _eroi.copre(pos)
 
 
 ## PWA: updateHUD(dt), la parte dei pulsanti e dei messaggi.
@@ -188,7 +203,7 @@ func aggiorna() -> void:
 	var chiuso: bool = g.scheme_open or g.paused == true
 	var visibile: bool = gioco and not g.scheme_open
 	_pausa.visible = visibile and g.in_match
-	_segnala.visible = g.in_match
+	_segnala.visible = g.in_match and visibile
 	var in_scena: bool = g.mode == "cine" or ses.replay.on != null
 	_salta.visible = in_scena and g.primi != "catchDive"
 	if in_scena:
@@ -209,14 +224,17 @@ func aggiorna() -> void:
 	_stile(_marcatura, "acceso" if int(g.dmode[0]) == 1 else "hud")
 	_tuffo.visible = visibile and difesa and (man or tuffo_pronto)
 	_blocca.visible = visibile and difesa and man
-	_stile(_tuffo, "acceso" if tuffo_pronto else "hud")
-	_stile(_blocca, "acceso" if hb_pronto else "hud")
+	_pronto(_tuffo, tuffo_pronto)
+	_pronto(_blocca, hb_pronto)
 	var spr: bool = g.mode == "play" and g.flight != null and Js.vero(g.flight.get("sparo")) and g.sprint != null and g.pull == null   # scatto: solo sui lanci lunghi
 	_scatto.visible = visibile and spr
 	if spr:
-		_stile(_scatto, "acceso" if (g.hold and g.sprint["p"].st > 3.0) else "hud")
+		var energia: float = g.sprint["p"].st
+		_scatto.stato(g.hold and energia > 3.0)
+		_scatto.anello(energia / 100.0, SegniGiocatore.colore_barra(energia))
 	elif _scatto_giu:
 		_scatto_giu = false
+	_eroi.aggiorna()
 	# messaggi di stato: solo il conto alla rovescia e il disco da raccogliere
 	var hint: String = ""
 	if g.mode == "ready" and int(g.pull_team) == 1 and not g.scheme_open:

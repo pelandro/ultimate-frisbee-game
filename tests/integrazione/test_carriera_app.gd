@@ -122,7 +122,7 @@ func test_giro_della_carriera() -> void:
 	partita.sessione.a_over.call()
 	await albero.process_frame
 	uguale("la partita e' stata registrata: giornata avanti", 1, CarrieraApp.sv.round)
-	ok("il riquadro finale mostra i conti della giornata", _testi(partita).has("Conti della giornata"))
+	ok("il riquadro finale mostra i conti della giornata", _testi(partita).any(func(t: String) -> bool: return t.begins_with("Conti della giornata · ")))
 	partita.queue_free()
 	await albero.process_frame
 	# riapertura dello slot
@@ -159,7 +159,8 @@ func test_rosa_e_decisioni() -> void:
 	uguale("nella vista a carte c'e' una carta per giocatore", sv.squad.size(), quante.size())
 	(quante[0] as Button).pressed.emit()
 	await albero.process_frame
-	ok("la scheda ha le due linee, riposo, colloquio e vendita", ["ATT", "DIF", "Riposo", "Colloquio", "Vendi", "Chiudi"].all(func(t: String) -> bool: return _pulsanti(carte).has(t)), "; ".join(_pulsanti(carte).slice(-8)))
+	var scheda: Array[String] = _pulsanti(carte)
+	ok("la scheda ha le due linee, riposo, colloquio, cessione e la chiusura", ["ATT", "DIF", "Riposo"].all(func(t: String) -> bool: return scheda.has(t)) and ["Colloquio · ", "Cedi (+"].all(func(t: String) -> bool: return scheda.any(func(s: String) -> bool: return s.begins_with(t))) and carte.find_child("chiudi_scheda", true, false) != null, "; ".join(scheda.slice(-10)))
 	carte.queue_free()
 	await albero.process_frame
 	# la rosa in tabella

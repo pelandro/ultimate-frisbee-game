@@ -57,6 +57,7 @@ func _init(d: Dictionary, volto: Control) -> void:
 	cornice.add_child(volto)
 	v.add_child(cornice)
 	var nome: Label = TemaPixel.etichetta(str(d["nome"]), 16, Color.WHITE)
+	nome.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # un cognome non si traduce
 	nome.autowrap_mode = TextServer.AUTOWRAP_OFF
 	nome.clip_text = true
 	nome.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

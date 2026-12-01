@@ -156,6 +156,12 @@ func _limita(scorri: ScrollContainer, col: Control) -> void:
 		scorri.custom_minimum_size.y = minf(col.get_combined_minimum_size().y, get_viewport_rect().size.y - 40.0)
 
 
+## Una finestra gia' costruita (es. la scheda del giocatore): si chiude come le altre.
+func aggiungi_finestra(f: Control) -> void:
+	add_child(f)
+	_finestra = f
+
+
 func finestra_aperta() -> bool:
 	return _finestra != null and is_instance_valid(_finestra)
 

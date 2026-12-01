@@ -19,6 +19,7 @@ var drag: Variant = null
 var ddrag: Variant = null
 var aim_pid: int = -1
 var ham_t: float = -9.0
+var tk_pid: int = -1   # superpoteri: il dito che guida il disco del telecinetico
 
 
 func _init(sessione: SessioneMotore, camera: CameraPartita) -> void:
@@ -35,6 +36,18 @@ func azzera() -> void:
 	drag = null
 	ddrag = null
 	aim_pid = -1
+	tk_pid = -1
+
+
+## PWA: tkOk(). Il telecinetico e' trasformato e il tuo disco e' in volo: il dito sul campo indica dove guidarlo.
+func tk_ok() -> bool:
+	var g: StatoPartita = _g()
+	return g.hero_on and not g.auto and g.mode == "play" and g.flight != null and int(g.flight["team"]) == 0 and g.pull == null and ses.sim.eroi.hero_on(ses.sim.eroi.hero_of(0, "tele"), "tele")
+
+
+func _tele(pos: Vector2) -> void:
+	var w: Vector2 = _world(pos)
+	ses.comando("tele", [w.x, w.y])
 
 
 func _buf(pos: Vector2) -> Vector2:
@@ -59,6 +72,10 @@ func sl_dist(l: float) -> float:
 ## PWA: pointerdown sul campo.
 func giu(id: int, pos: Vector2) -> void:
 	var g: StatoPartita = _g()
+	if tk_ok():
+		tk_pid = id
+		_tele(pos)
+		return
 	if ses.replay.on != null:
 		ses.comando("salta_replay")   # un tocco salta il replay
 		return
@@ -114,6 +131,13 @@ func _finger_add(id: int) -> void:
 
 ## PWA: pointermove.
 func muovi(id: int, pos: Vector2) -> void:
+	if id == tk_pid:
+		if tk_ok():
+			_tele(pos)
+		else:
+			tk_pid = -1
+			ses.comando("tele", [null])
+		return
 	if ddrag != null and id == ddrag["pid"]:
 		ddrag["f"] = pos
 		var v: Vector2 = pos - ddrag["o"]
@@ -142,6 +166,10 @@ func muovi(id: int, pos: Vector2) -> void:
 ## PWA: pointerup (e aimUp).
 func su(id: int, pos: Vector2) -> void:
 	var g: StatoPartita = _g()
+	if id == tk_pid:
+		tk_pid = -1
+		ses.comando("tele", [null])
+		return
 	if drag != null and id != aim_pid:
 		drag["pids"].erase(id)
 	ses.comando("tieni", [false])
@@ -169,6 +197,10 @@ func su(id: int, pos: Vector2) -> void:
 
 ## PWA: pointercancel.
 func annulla(id: int) -> void:
+	if id == tk_pid:
+		tk_pid = -1
+		ses.comando("tele", [null])
+		return
 	if drag != null and id != aim_pid:
 		drag["pids"].erase(id)
 	ddrag = null
