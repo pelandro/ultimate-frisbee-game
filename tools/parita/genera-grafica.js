@@ -261,6 +261,16 @@ const CODICE=`(function(){
   }finally{delete ctx.fillStyle;ctx.fillRect=o.fillRect;ctx.drawImage=o.drawImage;ptext=o.ptext;crestPx=o.crestPx;patFill=o.patFill;tuftPattern=o.tuftPattern;ctx.rect=o.rect;ctx.restore=o.restore;ctx.save=o.save;ctx.beginPath=o.beginPath;ctx.clip=o.clip;[G.vn,G.myName,G.oppName,G.inMatch,G.wx,G.mode,G.banner,G.tick]=salva;[S,CX,OYi,VW,VH,BAR]=salvaCam;[G.dir,G.score,G.flight,G.holder,G.disc,G.drill]=salvaG;bsKey='';bsSeq=null;}
   return out;
 })()`;
+// Quando la verifica fallisce dice DOVE: i primi punti diversi fra il riferimento salvato e quello appena prodotto (in CI si ha solo il registro).
+function differenze(a,b){
+  const viste=[];
+  (function giu(x,y,dove){
+    if(viste.length>=12||x===y)return;
+    if(x&&y&&typeof x==='object'&&typeof y==='object'){for(const k of new Set([...Object.keys(x),...Object.keys(y)]))giu(x[k],y[k],dove+'.'+k);return;}
+    viste.push(`${dove}: salvato ${JSON.stringify(x)} · adesso ${JSON.stringify(y)}`.slice(0,300));
+  })(a,b,'');
+  for(const v of viste)console.log('  '+v);
+}
 (async()=>{
   const verifica=process.argv.includes('--verifica'),pwa=await apri(),d=await pwa.ev(CODICE);await pwa.chiudi();
   const det=process.argv.find(a=>a.startsWith('--dettaglio='));if(det){const i=+det.split('=')[1];console.log(JSON.stringify(d.bordo[i].par)+'\n'+d.dett[i].join('\n'));process.exit(0);}
@@ -270,6 +280,6 @@ const CODICE=`(function(){
   const f=path.join(ROOT,'tests','riferimenti','grafica_cartelloni.json');
   const t=JSON.stringify({origine:{pwa_src:versionePwa(),generato_da:'tools/parita/genera-grafica.js',nota:'non modificare a mano: si rigenera'},dati:codifica(d)})+'\n';
   const vecchio=fs.existsSync(f)?fs.readFileSync(f,'utf8'):null;
-  if(verifica){if(vecchio!==t){console.log('DIVERSO: '+path.relative(ROOT,f));process.exit(1);}console.log('ok: '+path.relative(ROOT,f));}
+  if(verifica){if(vecchio!==t){console.log('DIVERSO: '+path.relative(ROOT,f));if(vecchio)differenze(JSON.parse(vecchio),JSON.parse(t));process.exit(1);}console.log('ok: '+path.relative(ROOT,f));}
   else{fs.writeFileSync(f,t);console.log(`${vecchio===t?'invariato':'scritto'}: ${path.relative(ROOT,f)} (${(t.length/1024).toFixed(0)} KB)`);}
 })().catch(e=>{console.error(e);process.exit(1);});
