@@ -5,6 +5,7 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Campionati esteri, europeo e liste delle partite come nella versione web (parità)**: legende con i quadratini colorati e la «i», partite, giornate precedenti e notizie del campionato in riquadri con il risultato a destra; righe delle classifiche un po’ più fitte.
 - **Correzione, Posta in tedesco**: con una decisione aperta il pulsante «Segna tutto come letto» andava a capo lettera per lettera e il riquadro usciva dallo schermo.
 - **Lega americana: calendario, Nationals e ranking come nella versione web (parità)**: titoli bianchi con la «i» accanto, ranking con posizione, stemma e riga sottile sotto ogni club; nel calendario i risultati sono chiari come sul web.
 - **Lega: Statistiche e Conference americane come nella versione web (parità)**: i migliori hanno la posizione, nomi più grandi e la tua squadra in giallo; le otto Conference stanno in una fila con i nomi corti, poi i posti ai Nationals e la legenda dei colori (con la «i» per la spiegazione); sotto la tua Conference ci sono i migliori; le classifiche americane ed europee non numerano le righe, come nel web. La barra di scorrimento non copre più l’ultima colonna.

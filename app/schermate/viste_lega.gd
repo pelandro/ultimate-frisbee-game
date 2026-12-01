@@ -104,24 +104,13 @@ static func calendario(sv: StatoCarriera) -> Control:
 
 ## PWA: .elist li. Giornata e avversaria a sinistra, risultato a destra (sempre chiaro: nel web il colore di vinta e persa non prende, vedi docs/DIFFERENZE-NOTE.md); la prossima ha il bordo giallo.
 static func _riga_calendario(r: Dictionary) -> Control:
-	var p: PanelContainer = PanelContainer.new()
-	p.add_to_group("riga_calendario")
-	p.add_theme_stylebox_override("panel", TemaPixel.riquadro(RiquadriCasa.FONDO, TemaPixel.ACCENT if r["prossima"] else Color.BLACK, 2, Vector2(10, 5)))
-	var riga: HBoxContainer = HBoxContainer.new()
-	riga.add_theme_constant_override("separation", 10)
-	p.add_child(riga)
-	var chi: Label = TemaPixel.etichetta("%s · %s" % [r["etichetta"], r["avversaria"]], 16, TemaPixel.INK)
-	chi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	chi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	riga.add_child(chi)
 	var punteggio: String = "Prossima" if r["prossima"] else "Da giocare"
 	var c: Color = RiquadriCasa.PICCOLA
 	if r["su"] != null:
 		punteggio = "%d – %d" % [r["su"], r["so"]]
 		c = TemaPixel.INK
-	var esito: Label = TemaPixel.etichetta(punteggio, 16, c)
-	esito.autowrap_mode = TextServer.AUTOWRAP_OFF
-	riga.add_child(esito)
+	var p: PanelContainer = VisteTorneo.riga_esito("%s · %s" % [r["etichetta"], r["avversaria"]], punteggio, c, r["prossima"])
+	p.add_to_group("riga_calendario")
 	return p
 
 
@@ -190,23 +179,24 @@ static func _le_tue(sv: StatoCarriera, col: VBoxContainer, storie: bool = true) 
 	var ultime: Array = res.slice(-7)
 	for i in ultime.size():
 		var r: Dictionary = ultime[i]
-		VisteTorneo.nota(col, "Giornata %d contro %s    %d – %d" % [res.size() - ultime.size() + i + 1, r["opp"], int(r["su"]), int(r["so"])], TemaPixel.GOOD if int(r["su"]) > int(r["so"]) else TemaPixel.BAD)
+		col.add_child(VisteTorneo.riga_esito("Giornata %d contro %s" % [res.size() - ultime.size() + i + 1, r["opp"]], "%d – %d" % [int(r["su"]), int(r["so"])], VisteTorneo.VINTA if int(r["su"]) > int(r["so"]) else VisteTorneo.PERSA))
 	var m: Variant = null if Js.vero(sv.d.get("done")) else GiroStagione.next_match(sv)
 	if m != null:
-		VisteTorneo.nota(col, "%s contro %s    Prossima" % [m["label"], m["name"]], TemaPixel.ACCENT)
+		col.add_child(VisteTorneo.riga_esito("%s contro %s" % [m["label"], m["name"]], "Prossima", RiquadriCasa.PICCOLA, true))
 	var dal: Array = sv.d.get("story", [])
 	if storie and not dal.is_empty():
 		VisteTorneo.titolo(col, "Dal campionato")
 		for x in dal.slice(0, 6):
-			VisteTorneo.nota(col, "%s   S%d·G%d" % [x["txt"], int(x["s"]), int(x["r"])])
+			col.add_child(VisteTorneo.riga_esito(str(x["txt"]), "S%d·G%d" % [int(x["s"]), int(x["r"])]))
 
 
+## Le partite delle altre: il colore guarda la prima delle due (PWA: elist, w se vince la squadra di sinistra).
 static func _ultima_giornata(sv: StatoCarriera, col: VBoxContainer, partite: Array, titolo: String) -> void:
 	if partite.is_empty():
 		return
 	VisteTorneo.titolo(col, titolo)
 	for m in partite:
-		VisteTorneo.partita(sv, col, [m[0], m[1], m[2], m[3], m[0] if int(m[2]) > int(m[3]) else m[1]])
+		col.add_child(VisteTorneo.riga_esito("%s – %s" % [m[0], m[1]], "%d – %d" % [int(m[2]), int(m[3])], VisteTorneo.VINTA if int(m[2]) > int(m[3]) else VisteTorneo.PERSA))
 
 
 # ---- Italia ----
@@ -387,12 +377,10 @@ static func girone_lega(sv: StatoCarriera, i: int) -> Control:
 	var giornata: String = "giornata %d di %d" % [int(L["round"]), (L["sched"] as Array).size()] if L is Dictionary else ""
 	if gruppo != "" or giornata != "":
 		VisteTorneo.nota(col, " · ".join([gruppo, giornata].filter(func(x: String) -> bool: return x != "")))
-	var colori_nomi: Dictionary = {"up": "verde", "pi": "giallo", "dn": "rosso"}
-	var legende: Array = legenda(sv, tr).map(func(x: Array) -> String: return "%s: %s" % [colori_nomi[x[0]], x[1]])
-	if not legende.is_empty():
-		VisteTorneo.nota(col, " · ".join(legende))
+	var colori_zona: Dictionary = {"up": TemaPixel.GOOD, "pi": TemaPixel.ACCENT, "dn": TemaPixel.BAD}
+	var fila: HFlowContainer = VisteTorneo.legenda(col, legenda(sv, tr).map(func(x: Array) -> Array: return [colori_zona[x[0]], x[1]]))
 	var formato: String = formato_txt(str(sv.d["lk"]), tr)
-	VisteTorneo.info(col, formato.left(1).to_upper() + formato.substr(1) + ". A parità di vittorie contano gli scontri diretti, poi la differenza mete.")
+	VisteTorneo.con_i_in_fila(col, fila, formato.left(1).to_upper() + formato.substr(1) + ". A parità di vittorie contano gli scontri diretti, poi la differenza mete.")
 	var tab: Variant = StagioneLega.pool_tab(sv, i)
 	if tab is Dictionary:
 		var ord: Array = TabelleUsa.ranking(tab, nomi)

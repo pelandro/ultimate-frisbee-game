@@ -194,7 +194,7 @@ func test_eucf() -> void:
 	var camp: Control = _apri()
 	await albero.process_frame
 	var testi: Array[String] = _testi(camp)
-	ok("l'EUCF si apre sui suoi quattro gironi", testi.has("EUCF · stagione 1") and testi.has("Girone A") and testi.has("Girone D"), "; ".join(testi.slice(0, 14)))
+	ok("l'EUCF si apre sui suoi quattro gironi", testi.any(func(t: String) -> bool: return t.begins_with("EUCF · stagione 1 · ")) and testi.has("Girone A") and testi.has("Girone D"), "; ".join(testi.slice(0, 14)))
 	ok("e il sorteggio resta salvato", sv.d["eu"].get("nat") is Dictionary)
 	var n: int = 0
 	while sv.d["eu"]["state"] == "on" and n < 12:

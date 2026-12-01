@@ -52,22 +52,35 @@ static func tabella(sv: StatoCarriera, nomi: Array, tab: Dictionary, colori: Arr
 	return g
 
 
-## Una partita [a, b, mete a, mete b, vincente] (mete null = da giocare), con il colore delle tue.
+const VINTA: Color = Color("#8dffbd")   # PWA: .elist li.w
+const PERSA: Color = Color("#ff9a9a")   # PWA: .elist li.l
+
+
+## PWA: .elist li. Una riga a riquadro: a sinistra che cos'e', a destra il risultato o lo stato; la prossima ha il filo giallo.
+static func riga_esito(sinistra: String, destra: String, colore: Color = RiquadriCasa.PICCOLA, prossima: bool = false) -> PanelContainer:
+	var p: PanelContainer = PanelContainer.new()
+	p.add_theme_stylebox_override("panel", TemaPixel.riquadro(RiquadriCasa.FONDO, TemaPixel.ACCENT if prossima else Color.BLACK, 2, Vector2(10, 5)))
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 10)
+	p.add_child(riga)
+	var chi: Label = TemaPixel.etichetta(sinistra, 16, TemaPixel.INK)
+	chi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	chi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	riga.add_child(chi)
+	var esito: Label = TemaPixel.etichetta(destra, 16, colore)
+	esito.autowrap_mode = TextServer.AUTOWRAP_OFF
+	riga.add_child(esito)
+	return p
+
+
+## Una partita [a, b, mete a, mete b, vincente] (mete null = da giocare): verde se l'hai vinta, rossa se l'hai persa (PWA: usMatchRow).
 static func partita(sv: StatoCarriera, col: Container, m: Array, prima: String = "", da_fare: String = "da giocare") -> void:
 	var mia: bool = m[0] == sv.team or m[1] == sv.team
 	var giocata: bool = m.size() > 2 and m[2] != null
-	var c: Color = TemaPixel.INK
+	var c: Color = RiquadriCasa.PICCOLA
 	if giocata and mia:
-		c = TemaPixel.GOOD if m[4] == sv.team else TemaPixel.BAD
-	elif mia:
-		c = TemaPixel.ACCENT
-	# i due stemmi davanti alla riga, nell'ordine dei nomi: la scritta resta intera, cosi' i modelli di traduzione valgono ancora
-	var r: HBoxContainer = HBoxContainer.new()
-	r.add_theme_constant_override("separation", 4)
-	for k in 2:
-		r.add_child(StemmaClub.new(str(m[k]), 13))
-	nota(r, "%s%s – %s    %s" % [prima, m[0], m[1], ("%d – %d" % [int(m[2]), int(m[3])]) if giocata else da_fare], c)
-	col.add_child(r)
+		c = VINTA if m[4] == sv.team else PERSA
+	col.add_child(riga_esito("%s%s – %s" % [prima, m[0], m[1]], ("%d – %d" % [int(m[2]), int(m[3])]) if giocata else da_fare, c, mia and not giocata))
 
 
 ## PWA: usPoolHTML(p,N). Un girone del torneo a 16: la classifica (1ª ai quarti, 2ª e 3ª ai prequarti, 4ª fuori) e le partite.
@@ -141,11 +154,18 @@ static func _posti(sv: StatoCarriera, c: String) -> Array:
 ## PWA: la testa di usConfView. Il titolo con la «i» accanto, poi i posti ai Nationals e la legenda dei tre colori.
 static func _testa_conference(col: Container, titolo_conf: String, posti: String, spiegazione: String) -> void:
 	var riga: HBoxContainer = _titolo_con_i(col, titolo_conf)
-	var legenda: HFlowContainer = HFlowContainer.new()
-	legenda.add_theme_constant_override("h_separation", 12)
-	col.add_child(legenda)
-	legenda.add_child(TemaPixel.etichetta(posti, 17, TemaPixel.ACCENT))
-	for voce in [[TemaPixel.GOOD, "Nationals"], [TemaPixel.ACCENT, "Play-in"], [TemaPixel.BAD, "fuori"]]:
+	legenda(col, [[TemaPixel.GOOD, "Nationals"], [TemaPixel.ACCENT, "Play-in"], [TemaPixel.BAD, "fuori"]], posti)
+	_spiegazione(col, riga, spiegazione)
+
+
+## PWA: .legrow. I quadratini di colore con il loro significato, dopo una eventuale scritta in giallo.
+static func legenda(col: Container, voci: Array, davanti: String = "") -> HFlowContainer:
+	var fila: HFlowContainer = HFlowContainer.new()
+	fila.add_theme_constant_override("h_separation", 12)
+	col.add_child(fila)
+	if davanti != "":
+		fila.add_child(TemaPixel.etichetta(davanti, 17, TemaPixel.ACCENT))
+	for voce in voci:
 		var coppia: HBoxContainer = HBoxContainer.new()
 		coppia.add_theme_constant_override("separation", 5)
 		var q: Panel = Panel.new()
@@ -154,8 +174,8 @@ static func _testa_conference(col: Container, titolo_conf: String, posti: String
 		q.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		coppia.add_child(q)
 		coppia.add_child(TemaPixel.etichetta(voce[1], 15, Color("#dde6f1")))
-		legenda.add_child(coppia)
-	_spiegazione(col, riga, spiegazione)
+		fila.add_child(coppia)
+	return fila
 
 
 ## PWA: .estat con infoB. Il titolo della pagina in bianco con la «i» accanto.
@@ -220,7 +240,7 @@ static func conference(sv: StatoCarriera, c: String) -> Control:
 	if L is Dictionary and not (L.get("last", []) as Array).is_empty():
 		titolo(col, "Ultima giornata in %s" % StagioneUsa.conf_name(c))
 		for m in L["last"]:
-			partita(sv, col, [m[0], m[1], m[2], m[3], m[0] if int(m[2]) > int(m[3]) else m[1]])
+			col.add_child(riga_esito("%s – %s" % [m[0], m[1]], "%d – %d" % [int(m[2]), int(m[3])], VINTA if int(m[2]) > int(m[3]) else PERSA))
 	if c != U["cf"]:
 		return col
 	var xl: Array = U.get("xl", [])
@@ -228,15 +248,15 @@ static func conference(sv: StatoCarriera, c: String) -> Control:
 	if (U["ph"] == "reg" or not xl.is_empty()) and (not xl.is_empty() or attesa):
 		titolo(col, "Interregionali (7 a stagione, contano per il ranking)")
 		for x in xl:
-			nota(col, "Interregionale %s contro %s (%s)    %d – %d" % [str(int(x["r"])), x["opp"], StagioneUsa.conf_name(str(StagioneUsa.conf_of(x["opp"]))), int(x["su"]), int(x["so"])], TemaPixel.GOOD if int(x["su"]) > int(x["so"]) else TemaPixel.BAD)
+			col.add_child(riga_esito("Interregionale %s contro %s (%s)" % [str(int(x["r"])), x["opp"], StagioneUsa.conf_name(str(StagioneUsa.conf_of(x["opp"])))], "%d – %d" % [int(x["su"]), int(x["so"])], VINTA if int(x["su"]) > int(x["so"]) else PERSA))
 		if attesa:
 			var m: Dictionary = StagioneUsa.cross_match(sv)
-			nota(col, "%s contro %s    Prossima" % [m["label"], m["name"]], TemaPixel.ACCENT)
+			col.add_child(riga_esito("%s contro %s" % [m["label"], m["name"]], "Prossima", RiquadriCasa.PICCOLA, true))
 	var storie: Array = sv.d.get("story", [])
 	if not storie.is_empty():
 		titolo(col, "Dal campionato")
 		for x in storie.slice(0, 6):
-			nota(col, "%s   S%d·G%d" % [x["txt"], int(x["s"]), int(x["r"])])
+			col.add_child(riga_esito(str(x["txt"]), "S%d·G%d" % [int(x["s"]), int(x["r"])]))
 	return col
 
 
@@ -294,6 +314,18 @@ static func ranking(sv: StatoCarriera) -> Control:
 	return col
 
 
+## La «i» in coda a una legenda, con la sua spiegazione sotto.
+static func con_i_in_fila(col: Container, fila: Container, testo: String) -> void:
+	var i: Button = TemaPixel.pulsante("i", "sec")
+	i.name = "info"
+	i.add_theme_font_size_override("font_size", 14)
+	i.custom_minimum_size = Vector2(26, 0)
+	fila.add_child(i)
+	var l: Label = nota(col, testo)
+	l.visible = false
+	i.pressed.connect(func() -> void: l.visible = not l.visible)
+
+
 ## PWA: euView(). L'EUCF: stato, tabellone, gironi e premi. Prepara il sorteggio se non c'e' ancora (euEnsure, come la web).
 static func eucf(sv: StatoCarriera, ctx: ContestoCarriera) -> Control:
 	var col: VBoxContainer = colonna()
@@ -306,11 +338,12 @@ static func eucf(sv: StatoCarriera, ctx: ContestoCarriera) -> Control:
 		stato = Eucf.EU_PLACE_TXT[Eucf.eu_place(N, sv.team)] if int(N["rd"]) >= 7 else "Eliminati."
 	elif E.get("cur") is Dictionary:
 		stato = "%s: %s." % [E["cur"]["label"], E["cur"]["opp"]]
-	titolo(col, "EUCF · stagione %d" % int(E["s"]))
-	nota(col, stato, TemaPixel.INK)
-	nota(col, "verde: quarti · giallo: prequarti · rosso: fuori")
+	var testa: Label = TemaPixel.etichetta("EUCF · stagione %d · %s" % [int(E["s"]), stato], 17, TemaPixel.INK)
+	testa.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(testa)
+	var fila: HFlowContainer = legenda(col, [[TemaPixel.GOOD, "quarti"], [TemaPixel.ACCENT, "prequarti"], [TemaPixel.BAD, "fuori"]])
 	var come: String = "16 club in 4 gironi da 4 (fasce del ranking europeo): tre partite a girone, le prime vanno ai quarti, le seconde e le terze ai prequarti (2ª contro 3ª di un altro girone), le quarte sono fuori. Poi quarti, semifinali, finale e finale per il 3° posto fra chi perde la semifinale. " if E["state"] == "on" else ""
-	info(col, come + (EU_WHO_TXT if E.get("it") is Array and (E["it"] as Array).size() >= 16 else "Edizione con il vecchio campo: 11 club veri e 5 club europei inventati."))
+	con_i_in_fila(col, fila, come + (EU_WHO_TXT if E.get("it") is Array and (E["it"] as Array).size() >= 16 else "Edizione con il vecchio campo: 11 club veri e 5 club europei inventati."))
 	if not (N["ko"] as Array).is_empty():
 		tabellone(sv, col, N, "Campionessa d’Europa" if Mondo.donne_ora(sv) else "Campione d’Europa")
 	for p in 4:
