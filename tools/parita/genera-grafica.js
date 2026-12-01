@@ -8,6 +8,10 @@ const {versionePwa,codifica,ROOT}=require('./pwa');
 const {apri}=require('./pwa-browser');
 const CODICE=`(function(){
   const out={};
+  // Il font grande misurato a 16 e 32 px: il Chromium dei riferimenti da' 16,00003 px a carattere (ceil() = un pixel in piu', riportato in Pittore.ptw),
+  // quelli piu' nuovi danno 16 esatti. Qui si fissa il primo comportamento, cosi' il riferimento non dipende dalla versione del browser.
+  const misura=ctx.measureText.bind(ctx);
+  ctx.measureText=t=>{const w=misura(t).width;return {width:/(16|32)px/.test(ctx.font)&&w>0?Math.round(w)+0.001:w};};
   // ---- club
   const nomi=Object.keys(TEAM).concat(['BFD La Fotta Defense (A)','Cotarica Runners','Ünïcödé Köln 1899','Hamburg ß Üb','','1. FC Köln','L\\'Aquila 2000','Flying Disc Open the of','Pixel FC','Ospiti','Discobolo','ONE TRIBE','Zürich Ø Æ Łódź','CUS Torino Ultimate (B)','AB','X Y Z W V U','12 34 56 78 90','Mérignac Ultimate Club']);
   out.club=nomi.map(n=>{const a=clubIcon(n);let s=0,i=0;for(const r of a.r)for(const v of r)s=(s*31+v+(++i))%2147483647;return {n,chiave:clubKey(n),sigla:clubAbbr(n),lato:a.n,colori:a.p,corse:a.r.reduce((x,r)=>x+r.length,0),somma:s};});
@@ -259,6 +263,7 @@ const CODICE=`(function(){
     }
     for(const [si,lista] of [[0,sA],[1,sB]])lista.forEach((it,ii)=>{for(const [w,h] of [[80,20],[120,28],[60,14]])out.cine.push({s:si,i:ii,w,h,calls:rec(()=>cineBoard(10,10,w,h,it))});});
   }finally{delete ctx.fillStyle;ctx.fillRect=o.fillRect;ctx.drawImage=o.drawImage;ptext=o.ptext;crestPx=o.crestPx;patFill=o.patFill;tuftPattern=o.tuftPattern;ctx.rect=o.rect;ctx.restore=o.restore;ctx.save=o.save;ctx.beginPath=o.beginPath;ctx.clip=o.clip;[G.vn,G.myName,G.oppName,G.inMatch,G.wx,G.mode,G.banner,G.tick]=salva;[S,CX,OYi,VW,VH,BAR]=salvaCam;[G.dir,G.score,G.flight,G.holder,G.disc,G.drill]=salvaG;bsKey='';bsSeq=null;}
+  ctx.measureText=misura;
   return out;
 })()`;
 // Quando la verifica fallisce dice DOVE: i primi punti diversi fra il riferimento salvato e quello appena prodotto (in CI si ha solo il registro).
