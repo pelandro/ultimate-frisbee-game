@@ -1,11 +1,11 @@
-name: Build iOS
+name: iOS manuale · Xcode / firma Apple
 # Costruisce l'app iOS su un computer macOS di GitHub (iOS si compila solo con macOS e Xcode).
 #   senza firma (predefinito)  Godot esporta il progetto Xcode e xcodebuild lo compila SENZA firma: verifica che l'app compili. Non produce un IPA installabile.
 #                              Se mancano APP_BUNDLE_ID_IOS o APPLE_TEAM_ID usa valori SEGNAPOSTO (tools/prepara-export.js): vanno bene solo per questa verifica.
 #   con firma (firma: true)    importa certificato e profilo di provisioning AD HOC dai Secret, fa produrre a Godot l'IPA firmato e lo conserva come artefatto.
 #                              Se manca un valore il workflow si ferma e scrive ESATTAMENTE cosa manca: non finge mai di aver firmato.
 # Un IPA ad hoc si installa solo sui dispositivi i cui UDID sono nel profilo (docs/BUILD-IOS.md, «Aggiungere un tester»).
-# Sulle pull request parte solo se cambiano esportazione, progetto o strumenti di build.
+# Solo avvio esplicito da Actions. Questo flusso usa Xcode su GitHub e le credenziali Apple del proprietario.
 # STATO: scritto secondo la documentazione di Godot 4.7 e di Apple, ma NON ancora eseguito (serve un account Apple e il primo avvio su GitHub): vedi docs/BUILD-IOS.md.
 on:
   workflow_dispatch:
@@ -14,30 +14,6 @@ on:
         description: "Firma e produci l'IPA (servono certificato e profilo nei Secret). Spento: solo verifica di compilazione senza firma"
         type: boolean
         default: false
-  workflow_call:
-    inputs:
-      firma:
-        type: boolean
-        default: false
-    outputs:
-      artefatto:
-        description: Nome dell'artefatto con l'IPA
-        value: ${{ jobs.ios.outputs.artefatto }}
-      file:
-        description: Nome del file IPA
-        value: ${{ jobs.ios.outputs.file }}
-      build:
-        description: Numero di build
-        value: ${{ jobs.ios.outputs.build }}
-  pull_request:
-    paths:
-      - export_presets.cfg
-      - project.godot
-      - .godot-version
-      - tools/godot-scarica.js
-      - tools/prepara-export.js
-      - tools/build-info.js
-      - .github/workflows/ios.yml
 concurrency:
   group: ios-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -45,15 +21,12 @@ permissions:
   contents: read
 jobs:
   ios:
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'branch'
     name: iOS
     runs-on: macos-15
     timeout-minutes: 60
     env:
       FIRMA: ${{ inputs.firma && 'si' || 'no' }}
-    outputs:
-      artefatto: ${{ steps.esito.outputs.artefatto }}
-      file: ${{ steps.esito.outputs.file }}
-      build: ${{ steps.esito.outputs.build }}
     steps:
       - name: Credenziali e valori necessari per la firma
         if: env.FIRMA == 'si'
@@ -77,6 +50,7 @@ jobs:
           fi
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           fetch-depth: 0   # il numero di build e' il numero di commit
       - uses: actions/setup-node@v4
         with:
@@ -145,26 +119,25 @@ jobs:
         run: |
           test -d build/ios/PixelUltimate.xcodeproj || { echo "::error::Godot non ha esportato il progetto Xcode"; find build/ios | head -30; exit 1; }
           xcodebuild -list -project build/ios/PixelUltimate.xcodeproj
+          set -o pipefail
           xcodebuild -project build/ios/PixelUltimate.xcodeproj -scheme PixelUltimate -configuration Release \
             -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build | tail -30
           { echo "### iOS: il progetto Xcode compila senza firma"; echo; echo "Non e' un IPA installabile: per quello serve una build firmata (docs/BUILD-IOS.md)."; } >> "$GITHUB_STEP_SUMMARY"
       - name: Controllo dell'IPA (solo con firma)
         if: env.FIRMA == 'si'
+        env:
+          BUNDLE: ${{ vars.APP_BUNDLE_ID_IOS }}
         run: |
           test -s build/ios/PixelUltimate.ipa || { echo "::error::Godot non ha prodotto l'IPA"; exit 1; }
           unzip -p build/ios/PixelUltimate.ipa 'Payload/*.app/Info.plist' > "$RUNNER_TEMP/Info.plist"
+          test "$(plutil -extract CFBundleIdentifier raw -o - "$RUNNER_TEMP/Info.plist")" = "$BUNDLE" || {
+            echo "::error::Il bundle identifier dell'IPA non corrisponde a APP_BUNDLE_ID_IOS."
+            exit 1
+          }
           plutil -p "$RUNNER_TEMP/Info.plist" | grep -E "CFBundleIdentifier|CFBundleVersion|CFBundleShortVersionString|UISupportedInterfaceOrientations"
           VERSIONE=$(node -e "console.log(require('./tools/build-info').versioneProgetto())")
           cp build/ios/PixelUltimate.ipa "build/PixelUltimate-$VERSIONE-$NUMERO_BUILD-ios.ipa"
           echo "FILE_IPA=PixelUltimate-$VERSIONE-$NUMERO_BUILD-ios.ipa" >> "$GITHUB_ENV"
-      - name: Esito
-        id: esito
-        run: |
-          {
-            echo "artefatto=$([ "$FIRMA" = "si" ] && echo ipa || echo progetto-xcode)"
-            echo "file=${FILE_IPA:-}"
-            echo "build=$NUMERO_BUILD"
-          } >> "$GITHUB_OUTPUT"
       - name: Artefatto IPA firmato
         if: env.FIRMA == 'si'
         uses: actions/upload-artifact@v4

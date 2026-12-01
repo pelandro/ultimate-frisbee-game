@@ -1,5 +1,5 @@
 name: Build Android
-# Costruisce l'APK dell'app Godot, lo controlla e lo conserva come artefatto. Non distribuisce nulla: la distribuzione ai tester e' il workflow «Distribuzione ai tester».
+# Costruisce l'APK dell'app Godot, lo controlla e lo conserva come artefatto. Non distribuisce nulla: la distribuzione ai tester passa da android-build-distribute.yml.
 #   prova    APK firmato con la chiave di DEBUG. Con il Secret ANDROID_DEBUG_KEYSTORE_BASE64 la firma e' sempre la stessa e i tester possono aggiornare senza
 #            disinstallare; senza, si crea una chiave usa e getta (ogni build ha una firma diversa: si deve disinstallare la versione precedente).
 #   release  APK firmato con la chiave di RELEASE (Secret ANDROID_KEYSTORE_*). Serve la variabile APP_ID_ANDROID. Se manca qualcosa il workflow si ferma
@@ -19,7 +19,23 @@ on:
       tipo:
         type: string
         default: prova
+    secrets:
+      ANDROID_DEBUG_KEYSTORE_BASE64:
+        required: false
+      ANDROID_DEBUG_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_DEBUG_KEY_ALIAS:
+        required: false
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
     outputs:
+      firma_stabile:
+        description: APK con identificativo configurato e chiave persistente
+        value: ${{ jobs.apk.outputs.firma_stabile }}
       artefatto:
         description: Nome dell'artefatto con l'APK
         value: ${{ jobs.apk.outputs.artefatto }}
@@ -39,9 +55,6 @@ on:
       - tools/prepara-export.js
       - tools/build-info.js
       - .github/workflows/android.yml
-concurrency:
-  group: android-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -49,9 +62,13 @@ jobs:
     name: APK
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    concurrency:
+      group: android-apk-${{ github.sha }}-${{ inputs.tipo || 'prova' }}
+      cancel-in-progress: false
     env:
       TIPO: ${{ inputs.tipo || 'prova' }}
     outputs:
+      firma_stabile: ${{ steps.esito.outputs.firma_stabile }}
       artefatto: ${{ steps.esito.outputs.artefatto }}
       file: ${{ steps.esito.outputs.file }}
       build: ${{ steps.esito.outputs.build }}
@@ -80,6 +97,7 @@ jobs:
           fi
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           fetch-depth: 0   # il numero di build e' il numero di commit
       - uses: actions/setup-node@v4
         with:
@@ -101,6 +119,7 @@ jobs:
         run: node tools/android-sdk.js
       - name: Chiave di firma
         env:
+          APP_ID: ${{ vars.APP_ID_ANDROID }}
           KS_DEBUG: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
           KS_DEBUG_PASS: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASSWORD }}
           KS_DEBUG_ALIAS: ${{ secrets.ANDROID_DEBUG_KEY_ALIAS }}
@@ -110,7 +129,10 @@ jobs:
         run: |
           # Godot legge queste variabili da solo (docs.godotengine.org, «Android export environment variables»). Con la chiave di release
           # impostata NON si impostano quelle di debug: Godot 4 fallisce se ci sono entrambe (godotengine/godot#109551).
+          umask 077
+          STABILE=false
           if [ "$TIPO" = "release" ]; then
+            STABILE=true
             echo "$KS_REL" | base64 --decode > "$RUNNER_TEMP/release.keystore"
             echo "::add-mask::$KS_REL_PASS"
             {
@@ -122,6 +144,7 @@ jobs:
             if [ -n "$KS_DEBUG" ]; then
               echo "$KS_DEBUG" | base64 --decode > "$RUNNER_TEMP/debug.keystore"
               ALIAS="${KS_DEBUG_ALIAS:-androiddebugkey}"; PASS="${KS_DEBUG_PASS:-android}"
+              if [ -n "$APP_ID" ]; then STABILE=true; fi
             else
               echo "::warning::ANDROID_DEBUG_KEYSTORE_BASE64 non impostato: creo una chiave di debug usa e getta. I tester dovranno disinstallare la versione precedente a ogni aggiornamento."
               ALIAS=androiddebugkey; PASS=android
@@ -135,6 +158,7 @@ jobs:
               echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=$PASS"
             } >> "$GITHUB_ENV"
           fi
+          echo "FIRMA_STABILE=$STABILE" >> "$GITHUB_ENV"
       - name: Preset di esportazione e identità della build
         env:
           APP_ID_ANDROID: ${{ vars.APP_ID_ANDROID }}
@@ -166,20 +190,21 @@ jobs:
         run: |
           BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           "$BT/apksigner" verify --print-certs "build/$FILE"
-          "$BT/aapt2" dump badging "build/$FILE" > badging.txt
-          grep -E "^package:" badging.txt
-          grep -q "versionCode='$NUMERO_BUILD'" badging.txt || { echo "::error::version code diverso da $NUMERO_BUILD"; exit 1; }
+          "$BT/aapt2" dump badging "build/$FILE" > "$RUNNER_TEMP/badging.txt"
+          grep -E "^package:" "$RUNNER_TEMP/badging.txt"
+          grep -q "versionCode='$NUMERO_BUILD'" "$RUNNER_TEMP/badging.txt" || { echo "::error::version code diverso da $NUMERO_BUILD"; exit 1; }
           ATTESO="${APP_ID:-com.example.pixelultimate}"
-          grep -q "package: name='$ATTESO'" badging.txt || { echo "::error::identificativo dell'app diverso da $ATTESO"; exit 1; }
+          grep -Fq "package: name='$ATTESO'" "$RUNNER_TEMP/badging.txt" || { echo "::error::identificativo dell'app diverso da $ATTESO"; exit 1; }
           # orientamento: deve essere orizzontale (0 landscape, 6 sensorLandscape, 8 reverseLandscape, 11 userLandscape: quello che Godot scrive per
           # «Sensor Landscape»). aapt2 lo stampa in decimale («=11», visto sul primo APK vero); si accetta anche la forma esadecimale delle versioni vecchie
-          "$BT/aapt2" dump xmltree --file AndroidManifest.xml "build/$FILE" | grep -i "screenOrientation" | tee orientamento.txt
-          grep -Eq "screenOrientation.*=((\(type 0x[0-9a-f]+\))?0x(0|6|8|b)|0|6|8|11)$" orientamento.txt || { echo "::error::orientamento non orizzontale"; exit 1; }
-          { echo "### APK $FILE"; echo; echo '```'; grep -E "^package:|sdkVersion|targetSdkVersion" badging.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml "build/$FILE" | grep -i "screenOrientation" | tee "$RUNNER_TEMP/orientamento.txt"
+          grep -Eq "screenOrientation.*=((\(type 0x[0-9a-f]+\))?0x(0|6|8|b)|0|6|8|11)$" "$RUNNER_TEMP/orientamento.txt" || { echo "::error::orientamento non orizzontale"; exit 1; }
+          { echo "### APK $FILE"; echo; echo '```'; grep -E "^package:|sdkVersion|targetSdkVersion" "$RUNNER_TEMP/badging.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Esito
         id: esito
         run: |
           {
+            echo "firma_stabile=$FIRMA_STABILE"
             echo "artefatto=apk-$TIPO"
             echo "file=$FILE"
             echo "build=$NUMERO_BUILD"

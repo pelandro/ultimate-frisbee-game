@@ -1,0 +1,56 @@
+name: Android · build e distribuzione (testing)
+on:
+  push:
+    branches: [testing]
+  workflow_dispatch:
+    inputs:
+      note:
+        description: Note di versione aggiuntive per i tester
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+# Serializza anche commit diversi per evitare che la distribuzione di una build
+# precedente superi quella di una build più recente.
+concurrency:
+  group: android-mobile-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ramo:
+    name: Verifica il ramo selezionato
+    if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/testing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "::error::Seleziona il ramo testing nel menu Run workflow di Android."
+          exit 1
+
+  apk:
+    if: github.ref == 'refs/heads/testing'
+    uses: ./.github/workflows/android.yml
+    with:
+      tipo: prova
+    secrets:
+      ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+      ANDROID_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASSWORD }}
+      ANDROID_DEBUG_KEY_ALIAS: ${{ secrets.ANDROID_DEBUG_KEY_ALIAS }}
+
+  firebase:
+    name: Distribuzione facoltativa
+    needs: apk
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/distribuzione.yml
+    with:
+      artefatto: ${{ needs.apk.outputs.artefatto }}
+      file: ${{ needs.apk.outputs.file }}
+      build: ${{ needs.apk.outputs.build }}
+      firma_stabile: ${{ needs.apk.outputs.firma_stabile }}
+      note: ${{ inputs.note || '' }}
+    secrets:
+      FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
