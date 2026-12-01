@@ -4,13 +4,17 @@ Pixel Ultimate usa il progetto Godot in radice, con i preset `Android` e `iOS` i
 
 | Workflow GitHub Actions | Avvio | Risultato |
 |---|---|---|
-| **Android · build e distribuzione (testing)** | Push su `testing` oppure **Run workflow** scegliendo `testing` | APK in `apk-prova` per 30 giorni. Firebase è un passaggio facoltativo dopo l'upload dell'artefatto. |
+| **Android · build e distribuzione (testing)** | Dopo la verifica su `main` se cambia il gioco Android. Supporta anche il push o l’avvio manuale su `testing` | APK in `apk-prova` per 30 giorni. Firebase è un passaggio facoltativo dopo l'upload dell'artefatto. |
 | **iOS manuale · ShipThis (consuma un utilizzo)** | **Run workflow**, seleziona un ramo e spunta la conferma | Un utilizzo ShipThis per un'IPA demo in `ios-ipa-demo` per 30 giorni. |
 | **iOS manuale · Xcode / firma Apple** | **Run workflow** esplicito, su macOS GitHub | Progetto Xcode compilato senza firma, oppure IPA ad hoc con le credenziali Apple del proprietario. |
 
 Il flusso Android riusa `android.yml` per compilare e `distribuzione.yml` per Firebase. Rimane disponibile il workflow **Build Android** per gli export manuali di debug o release e per le verifiche di export sulle pull request. Queste esecuzioni producono solo artefatti. I due workflow iOS accettano solo `workflow_dispatch` e nessun altro workflow li richiama.
 
-Per rendere disponibili i nuovi pulsanti **Run workflow**, GitHub richiede che i file dei workflow siano presenti sul ramo predefinito. Dopo l'approvazione e l'integrazione, porta gli stessi file su `testing`. Usa push in avanti su quel ramo: il numero di commit del checkout diventa il `versionCode` Android. Mantieni quel numero crescente rispetto agli APK già consegnati. GitHub Actions serializza le esecuzioni Android su `testing`. Se arrivano più aggiornamenti durante una build, GitHub può sostituire l'esecuzione in attesa con quella più recente.
+Dopo una verifica riuscita su `main`, **Aggiorna testing da main** confronta il codice verificato con l’ultima versione su `testing`. Se cambiano il gioco, le risorse o gli strumenti di export Android, avanza `testing` e avvia la pipeline Android per quel commit. Le modifiche alla sola documentazione o ai controlli CI resteranno in attesa della prossima modifica Android. Gli invii a Firebase richiedono `MOBILE_FIREBASE_ENABLED=true` e la configurazione descritta sotto.
+
+Il ramo `testing` segue `main` senza riscrivere la cronologia. Se ha commit propri, il workflow si ferma e segnala il problema. Il numero di commit del checkout diventa il `versionCode` Android. GitHub Actions serializza le esecuzioni Android sul ramo. Se arrivano più aggiornamenti durante una build, GitHub può sostituire l'esecuzione in attesa con quella più recente.
+
+Per un rilascio manuale scegli `testing` in **Run workflow**. Lascia vuoto il campo **Commit atteso**, che l’automazione usa per verificare che la build corrisponda esattamente al commit approvato.
 
 ## Android
 

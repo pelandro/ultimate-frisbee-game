@@ -1,0 +1,63 @@
+name: Aggiorna testing da main
+on:
+  workflow_run:
+    workflows: [Verifica]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: promuovi-testing
+  cancel-in-progress: false
+
+jobs:
+  promuovi:
+    name: Promuovi la versione Android verificata
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Aggiorna testing e avvia Android
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFICATO: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main refs/heads/testing:refs/remotes/origin/testing
+          MAIN=$(git rev-parse origin/main)
+          TESTING=$(git rev-parse origin/testing)
+          if [[ "$VERIFICATO" != "$MAIN" ]]; then
+            echo "main è avanzato. Attendo la verifica del commit più recente."
+            exit 0
+          fi
+          if [[ "$TESTING" == "$VERIFICATO" ]]; then
+            echo "testing contiene già il commit verificato."
+            exit 0
+          fi
+          if ! git merge-base --is-ancestor "$TESTING" "$VERIFICATO"; then
+            echo "::error::testing contiene commit propri. Riallinea il ramo preservando le modifiche."
+            exit 1
+          fi
+          FILES=$(git diff --no-renames --name-only "$TESTING" "$VERIFICATO")
+          if ! grep -Eq '^(project\.godot$|export_presets\.cfg$|\.godot-version$|app/|assets/|dati/|dominio/|grafica/|interfaccia/|motore/|nucleo/|servizi/|tools/(android-sdk|build-info|godot-scarica|prepara-export)\.js$)' <<< "$FILES"; then
+            echo "Nessuna modifica agli input del gioco o dell'export Android da distribuire."
+            exit 0
+          fi
+
+          git push origin "$VERIFICATO:refs/heads/testing"
+          # I push con GITHUB_TOKEN non avviano altri workflow. Il dispatch
+          # esplicito avvia Android sul ramo appena aggiornato.
+          if ! gh workflow run android-build-distribute.yml --repo "$GITHUB_REPOSITORY" \
+            --ref testing --field "commit_atteso=$VERIFICATO"; then
+            echo "::error::testing è aggiornato. Controlla se è apparso un run Android per questo commit prima di avviarlo manualmente."
+            exit 1
+          fi
