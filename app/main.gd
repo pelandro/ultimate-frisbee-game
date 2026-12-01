@@ -137,7 +137,7 @@ func _costruisci() -> void:
 	cima.add_child(spazio)
 	_altro = TemaPixel.pulsante("Altro", "sec")
 	_altro.name = "altro"
-	_icona_altro = _con_icona(_altro, "menu")
+	_icona_altro = IconaSezione.su_pulsante(_altro, "menu")
 	_altro.custom_minimum_size = Vector2(110, 36)
 	_altro.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_altro.pressed.connect(func() -> void: _apri_menu(not _menu.visible))
@@ -235,27 +235,11 @@ func _costruisci_menu() -> void:
 	for voce in [["Guida", "aiuto", "guida"], ["Guida passo passo", "libro", "tutorial"], ["Allenamento", "train", "allenamento"], ["", "musica", ""], ["Impostazioni", "ingranaggio", "impostazioni"]]:
 		var b: Button = _pulsante_musica() if voce[0] == "" else TemaPixel.pulsante(voce[0], "sec")
 		b.custom_minimum_size = Vector2(0, 40)
-		_con_icona(b, voce[1])
+		IconaSezione.su_pulsante(b, voce[1])
 		if voce[0] != "":
 			var scena: String = "res://app/schermate/%s.tscn" % voce[2]
 			b.pressed.connect(func() -> void: get_tree().change_scene_to_file(scena))
 		v.add_child(b)
-
-
-## Mette l'icona a sinistra della scritta di un pulsante (.ibtn della PWA); restituisce l'icona, per ricolorarla.
-func _con_icona(b: Button, nome: String) -> IconaSezione:
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	for stato in ["normal", "hover", "pressed", "focus", "disabled"]:
-		if b.has_theme_stylebox_override(stato):
-			b.get_theme_stylebox(stato).content_margin_left = 40.0   # ogni pulsante ha i suoi riquadri: non si toccano gli altri
-	var icona: IconaSezione = IconaSezione.new(nome, 20.0, TemaPixel.INK)
-	icona.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	icona.offset_left = 12
-	icona.offset_right = 32
-	icona.offset_top = -10
-	icona.offset_bottom = 10
-	b.add_child(icona)
-	return icona
 
 
 func _pulsante_musica() -> Button:
@@ -278,7 +262,7 @@ func _apri_menu(aperto: bool) -> void:
 	TemaPixel.stile_pulsante(_altro, "acceso" if aperto else "sec")
 	_icona_altro.get_parent().remove_child(_icona_altro)   # lo stile nuovo azzera il posto dell'icona: la si rimette
 	_icona_altro.queue_free()
-	_icona_altro = _con_icona(_altro, "menu")
+	_icona_altro = IconaSezione.su_pulsante(_altro, "menu")
 	_icona_altro.colore = _altro.get_theme_color("font_color")
 
 

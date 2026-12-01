@@ -64,7 +64,11 @@ func test_giro_di_ultimate_team() -> void:
 	# il torneo
 	var com: Control = _scena("res://app/schermate/ut_computer.tscn")
 	await albero.process_frame
-	ok("il torneo ha «Gioca» e «Simula» attivi", _pulsanti(com).any(func(t: String) -> bool: return t == "Gioca") and _pulsanti(com).any(func(t: String) -> bool: return t == "Simula"), "; ".join(_pulsanti(com)))
+	var gioca: Button = com.find_child("gioca", true, false) as Button
+	var simula: Button = com.find_child("simula", true, false) as Button
+	ok("il torneo ha «Gioca» e «Simula» attivi", gioca != null and not gioca.disabled and simula != null and not simula.disabled)
+	var scritte: Array = com.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	ok("gli obiettivi si leggono, con avanzamento e premio", scritte.has(str(UltimateTeam.UT_OBJ[0]["txt"])) and scritte.any(func(t: String) -> bool: return t.ends_with("gettoni") and t.contains("premio")), str(scritte))
 	com.queue_free()
 	await albero.process_frame
 	# la squadra, il Negozio
@@ -80,11 +84,12 @@ func test_giro_di_ultimate_team() -> void:
 	ok("trovato, l'accessorio si equipaggia da solo", eq["on"].get("boot") == 0, str(eq["on"]))
 	var sc: Control = _scena("res://app/schermate/ut_equipaggiamento.tscn")
 	await albero.process_frame
-	ok("l'equipaggiamento mostra i sei posti", _pulsanti(sc).filter(func(t: String) -> bool: return t.contains("vuoto") or t.contains("+")).size() >= 6, "; ".join(_pulsanti(sc)))
+	var posti: Array = EquipaggiamentoUt.EQ_ITEMS.filter(func(it: Dictionary) -> bool: return sc.find_child("posto_%s" % it["k"], true, false) != null)
+	uguale("l'equipaggiamento mostra i sei posti", 6, posti.size())
 	_premi(sc, "Togli")
 	await albero.process_frame
 	ok("«Togli» lo toglie e salva", not eq["on"].has("boot") and not (ArchivioUt.carica(false, false, Rng.new(1))["eq"]["on"] as Dictionary).has("boot"))
-	_premi(sc, "Comune")
+	(sc.find_child("rarita_0", true, false) as Button).pressed.emit()
 	await albero.process_frame
 	ok("scegliendo la rarita' l'accessorio si indossa di nuovo", eq["on"].get("boot") == 0, str(eq["on"]))
 	sc.queue_free()

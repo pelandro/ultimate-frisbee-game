@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Ultimate Team: hub ed equipaggiamento come nella versione web (parità e correzione)**: nel torneo contro l’IA i testi dei tre obiettivi sparivano e restavano solo i pulsanti; ora la pagina ha due colonne con i pulsanti grandi, il Negozio, gli obiettivi e la difficoltà. Nell’equipaggiamento i sei posti stanno attorno al manichino con le icone a pixel.
+- **Opzioni della carriera e menu come nella versione web (parità)**: in Opzioni sezioni con i titoli gialli e scelte a tutta larghezza; «Menu» apre una tendina in alto a destra con le icone, che si chiude toccando fuori.
 - **Società come nella versione web (parità)**: la prima linguetta ora è «Conti», con le card a due colonne, le barre di Tifosi, Reputazione, Morale e Affiatamento e il cartellone dello sponsor; in «Strutture» le tre strutture stanno in una card con le tacche del livello, accanto al bilancio previsionale; in «Staff» tre schede affiancate con il volto e «Scegli chi assumere».
 - **Lega come nella versione web (parità)**: in cima le due schede «Campionato» e «Campionato europeo» (chiusa finché non ci si qualifica; non c’è più la linguetta «EUCF»), linguette a tutta larghezza, classifica con le righe, il filo verde o rosso delle zone e la tua squadra evidenziata.
 - **Mercato come nella versione web (parità)**: la riga con «i», rosa e reputazione, le notizie di mercato che si aprono, la casella «Solo chi posso prendere» e il menu «Ordina per», le carte a griglia con volto, tratto e prezzo; «Dettagli» si apre dentro la carta. Nel riepilogo dell’acquisto c’è anche quanto cambiano gli stipendi a partita.

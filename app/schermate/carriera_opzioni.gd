@@ -33,19 +33,21 @@ func _mostra() -> void:
 	col.add_theme_constant_override("separation", 8)
 	scorri.add_child(col)
 	var chi: HFlowContainer = HFlowContainer.new()
-	chi.add_theme_constant_override("h_separation", 8)
-	for pezzo in [sv.team, str(Campionato.SERIES_NAME.get(sv.sr, "")), "stagione %d" % sv.season]:
+	chi.add_theme_constant_override("h_separation", 5)
+	for pezzo in [sv.team, "·", str(Campionato.SERIES_NAME.get(sv.sr, "")), "·", "stagione %d" % sv.season]:
 		chi.add_child(TemaPixel.etichetta(pezzo, 16, TemaPixel.MUTE))
 	col.add_child(chi)
 
 	# difficolta': scelta all'inizio della carriera, non si cambia piu'
 	var diff: String = str(sv.d.get("diff")) if Js.vero(sv.d.get("diff")) else "easy"
 	var b_diff: VBoxContainer = _blocco(col, "Difficoltà")
-	var r_diff: HFlowContainer = _riga_scelte(b_diff)
+	var r_diff: HBoxContainer = _scelta_larga(b_diff)
 	for k in Forza.CAR_DIFF_ORDINE:
 		var b: Button = TemaPixel.pulsante(str(Forza.CAR_DIFF[k]["name"]), "acceso" if k == diff else "sec")
 		b.name = "diff_%s" % k
 		b.disabled = true
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 36)
 		r_diff.add_child(b)
 	_nota(b_diff, str(Forza.CAR_DIFF[diff]["txt"]))
 	_nota(b_diff, "Si sceglie all’inizio della carriera e non si può cambiare.")
@@ -53,7 +55,7 @@ func _mostra() -> void:
 	# durata delle partite: vale dalla prossima
 	var lungo: int = Forza.car_len(sv)
 	var b_len: VBoxContainer = _blocco(col, "Durata delle partite")
-	var r_len: HFlowContainer = _riga_scelte(b_len)
+	var r_len: HBoxContainer = _scelta_larga(b_len)
 	var testo_len: String = ""
 	for o in Durata.LEN_OPTS:
 		var n: int = o["n"]
@@ -65,6 +67,8 @@ func _mostra() -> void:
 			CarrieraApp.sv.d["len"] = Durata.len_ok(n)
 			CarrieraApp.salva()
 			_mostra())
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 36)
 		r_len.add_child(b)
 	_nota(b_len, testo_len)
 	_nota(b_len, "Vale dalla prossima partita, anche per quelle simulate e per le altre squadre; l’esperienza di una partita resta la stessa.")
@@ -188,14 +192,28 @@ func _ricomincia() -> void:
 		get_tree().change_scene_to_file("res://app/schermate/carriera_squadra.tscn"))
 
 
+## PWA: una sezione di #opts: la riga di separazione, il titolo giallo a pixel e sotto il contenuto.
 func _blocco(dove: VBoxContainer, titolo: String) -> VBoxContainer:
-	var pan: PanelContainer = TemaPixel.pannello()
-	dove.add_child(pan)
 	var v: VBoxContainer = VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
-	pan.add_child(v)
-	v.add_child(TemaPixel.intestazione(titolo))
+	dove.add_child(v)
+	var linea: ColorRect = ColorRect.new()
+	linea.color = Color("#1c2a40")
+	linea.custom_minimum_size = Vector2(0, 2)
+	v.add_child(linea)
+	var t: Label = TemaPixel.etichetta(titolo, 10, TemaPixel.ACCENT)
+	t.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_NUMERI))
+	t.uppercase = true
+	v.add_child(t)
 	return v
+
+
+## Le scelte a tutta larghezza (difficolta' e durata).
+func _scelta_larga(dove: VBoxContainer) -> HBoxContainer:
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 8)
+	dove.add_child(r)
+	return r
 
 
 func _riga_scelte(dove: VBoxContainer) -> HFlowContainer:

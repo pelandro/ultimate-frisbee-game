@@ -80,20 +80,42 @@ func _allenatore() -> void:
 	get_tree().change_scene_to_file("res://app/schermate/carriera_allenatore.tscn")
 
 
-## PWA: hMenu. Guida, Impostazioni, Opzioni della carriera e ritorno al titolo.
+## PWA: hMenu. La tendina sotto «Menu»: Guida, Impostazioni, Opzioni della carriera e ritorno al titolo; toccando fuori si chiude.
 func _menu() -> void:
-	var col: VBoxContainer = finestra("Menu", "", 300.0)
-	for voce in [["Guida", func() -> void:
+	chiudi_finestra()
+	var velo: Control = Control.new()
+	velo.name = "tendina_menu"
+	velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	velo.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed:
+			chiudi_finestra())
+	var pan: PanelContainer = PanelContainer.new()
+	pan.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#2a3d5b"), Color.BLACK, 3, Vector2(8, 8)))
+	var col: VBoxContainer = VBoxContainer.new()
+	col.custom_minimum_size = Vector2(180, 0)
+	col.add_theme_constant_override("separation", 5)
+	pan.add_child(col)
+	for voce in [["Guida", "aiuto", func() -> void:
 				chiudi_finestra()
-				apri_aiuto("")], ["Impostazioni", func() -> void:
+				apri_aiuto("")], ["Impostazioni", "ingranaggio", func() -> void:
 				SchermataImpostazioni.ritorno = scene_file_path
-				get_tree().change_scene_to_file("res://app/schermate/impostazioni.tscn")], ["Opzioni", func() -> void:
-				get_tree().change_scene_to_file("res://app/schermate/carriera_opzioni.tscn")], ["Menu principale", func() -> void:
+				get_tree().change_scene_to_file("res://app/schermate/impostazioni.tscn")], ["Opzioni", "elenco", func() -> void:
+				get_tree().change_scene_to_file("res://app/schermate/carriera_opzioni.tscn")], ["Menu principale", "esci", func() -> void:
 				get_tree().change_scene_to_file("res://app/main.tscn")]]:
 		var b: Button = TemaPixel.pulsante(voce[0], "sec")
-		b.pressed.connect(voce[1])
+		b.custom_minimum_size = Vector2(0, 40)
+		b.add_theme_font_size_override("font_size", 16)
+		IconaSezione.su_pulsante(b, voce[1])
+		b.pressed.connect(voce[2])
 		col.add_child(b)
-	col.add_child(_chiusura("Chiudi", "go", Callable()))
+	add_child(velo)
+	velo.add_child(pan)
+	# in alto a destra, sotto il tasto «Menu», dentro i margini sicuri
+	pan.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
+	pan.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	pan.offset_right = -(float(Layout.margine("right")) + 6.0)
+	pan.offset_top = float(Layout.margine("top")) + 42.0
+	_finestra = velo
 
 
 ## I suggerimenti sono accesi (Impostazioni). Nelle prove senza autoload valgono accesi.

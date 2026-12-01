@@ -3,6 +3,8 @@ extends GuscioSchermata
 ## L'equipaggiamento di Ultimate Team (PWA: schermata «utEquip», renderEquip): il manichino con gli accessori, i sei posti (tocchi un posto e scegli quale rarita' indossare, o lo togli) e i colori della divisa, che la
 ## tua squadra veste nelle partite di Ultimate Team. Provvisoria (tappa M6).
 
+const EQ_SIDE: Array = [["coach", "band", "glove"], ["prep", "drink", "boot"]]   # a sinistra e a destra del manichino
+const FONDO_POSTO: Color = Color("#3a5374")
 const COLORI_NOMI: Dictionary = {"#2f7bff": "blu", "#e8383d": "rosso", "#ff8a1f": "arancione", "#2fbf5a": "verde", "#9be22d": "verde lime", "#ffd23f": "giallo", "#8a4dff": "viola", "#f2f5fa": "bianco", "#8d97ab": "grigio", "#101827": "nero"}
 
 var _sel: String = "boot"
@@ -35,70 +37,48 @@ func _mostra() -> void:
 	corpo.add_child(scorri)
 	var riga: HBoxContainer = HBoxContainer.new()
 	riga.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	riga.add_theme_constant_override("separation", 12)
+	riga.add_theme_constant_override("separation", 10)
 	scorri.add_child(riga)
+	# il manichino con i sei posti attorno (.eqdoll)
+	var manichino: PanelContainer = _riquadro()
+	manichino.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	riga.add_child(manichino)
+	var attorno: HBoxContainer = HBoxContainer.new()
+	attorno.add_theme_constant_override("separation", 8)
+	manichino.add_child(attorno)
 	var man: ManichinoUt = ManichinoUt.new()
 	man.kit = e["kit"]
 	man.on = e["on"]
 	var premi: Dictionary = PremiApp.stato()
 	man.oro = Premi.indossa_divisa(premi)
-	man.custom_minimum_size = Vector2(140, 240)
-	riga.add_child(man)
-	var col: VBoxContainer = VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 6)
-	riga.add_child(col)
-	# i sei posti
-	var posti: GridContainer = GridContainer.new()
-	posti.columns = 2
-	posti.add_theme_constant_override("h_separation", 4)
-	posti.add_theme_constant_override("v_separation", 4)
-	for it in EquipaggiamentoUt.EQ_ITEMS:
-		var k: String = it["k"]
-		var r: Variant = e["on"].get(k)
-		var testo: String = "%s\n%s" % [it["n"], ("+%d %s" % [int(EquipaggiamentoUt.EQ_PLUS[int(r)]), Overall.LBL[it["st"]]]) if r != null else ("%s · vuoto" % Overall.LBL[it["st"]])]
-		var bt: Button = TemaPixel.pulsante(testo, "acceso" if k == _sel else "sec")
-		bt.add_theme_font_size_override("font_size", 14)
-		bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if r != null:
-			bt.add_theme_color_override("font_color", Color(CartaUt.COLORI_RARITA[EquipaggiamentoUt.EQ_RAR[int(r)][1]]) if k != _sel else TemaPixel.ACCENT_INK)
-		bt.pressed.connect(func() -> void:
-			_sel = k
-			_msg = ""
-			_mostra())
-		posti.add_child(bt)
-	col.add_child(posti)
-	# la rarita' da indossare per il posto scelto
+	man.custom_minimum_size = Vector2(112, 224)
+	attorno.add_child(_posti(e, EQ_SIDE[0]))
+	attorno.add_child(man)
+	attorno.add_child(_posti(e, EQ_SIDE[1]))
+	var lato: VBoxContainer = VBoxContainer.new()
+	lato.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lato.add_theme_constant_override("separation", 10)
+	riga.add_child(lato)
+	# la rarita' da indossare per il posto scelto (.eqpick)
 	var it_s: Dictionary = EquipaggiamentoUt.eq_item(_sel)
-	col.add_child(TemaPixel.etichetta("%s · %s" % [it_s["n"], Overall.LBL[it_s["st"]]], 18, TemaPixel.ACCENT))
-	var rs: HBoxContainer = HBoxContainer.new()
-	rs.add_theme_constant_override("separation", 4)
+	var col: VBoxContainer = _blocco(lato, "%s · %s" % [it_s["n"], Overall.LBL[it_s["st"]]])
+	var rs: HFlowContainer = HFlowContainer.new()
+	rs.add_theme_constant_override("h_separation", 8)
+	rs.add_theme_constant_override("v_separation", 6)
+	col.add_child(rs)
 	var cur: Variant = e["on"].get(_sel)
 	for r in 3:
-		var ha: bool = EquipaggiamentoUt.eq_has(e, _sel, r)
-		var rar: Array = EquipaggiamentoUt.EQ_RAR[r]
-		var w: bool = cur != null and int(cur) == r
-		var br: Button = TemaPixel.pulsante("%s\n+%d · %s" % [rar[0], int(EquipaggiamentoUt.EQ_PLUS[r]), "indossato" if w else ("equipaggia" if ha else "da trovare")], "acceso" if w else "sec")
-		br.add_theme_font_size_override("font_size", 14)
-		br.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		br.disabled = not ha
-		br.pressed.connect(func() -> void:
-			e["on"][_sel] = r
-			_msg = "%s %s: +%d %s a tutta la squadra." % [it_s["n"], str(rar[0]).to_lower(), int(EquipaggiamentoUt.EQ_PLUS[r]), Overall.LBL[it_s["st"]]]
-			UtApp.salva()
-			_mostra())
-		rs.add_child(br)
-	col.add_child(rs)
+		rs.add_child(_rarita(e, it_s, r, cur != null and int(cur) == r))
 	if cur != null:
 		var off: Button = TemaPixel.pulsante("Togli", "sec")
+		off.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		off.pressed.connect(func() -> void:
 			e["on"].erase(_sel)
 			_msg = "Hai tolto: %s." % it_s["n"]
 			UtApp.salva()
 			_mostra())
 		col.add_child(off)
-	# la divisa
-	col.add_child(TemaPixel.intestazione("Divisa", 18))
+	col = _blocco(lato, "Divisa")
 	if Js.vero(premi.get("k")):   # PWA: premiEqRow: chi ha la divisa la toglie o la rimette anche da qui
 		var addosso: bool = man.oro
 		col.add_child(TemaPixel.etichetta("Divisa Oro Nero", 14, TemaPixel.MUTE))
@@ -135,7 +115,94 @@ func _mostra() -> void:
 	if _msg != "":
 		var m2: Label = TemaPixel.etichetta(_msg, 15, TemaPixel.GOOD)
 		m2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		col.add_child(m2)
+		corpo.add_child(m2)
+
+
+func _riquadro() -> PanelContainer:
+	var p: PanelContainer = PanelContainer.new()
+	p.add_theme_stylebox_override("panel", TemaPixel.riquadro(RiquadriCasa.FONDO, Color.BLACK, 3, Vector2(8, 8)))
+	return p
+
+
+## PWA: .eqpick e .eqkit, col titolo giallo a pixel (.eqph).
+func _blocco(dove: VBoxContainer, titolo: String) -> VBoxContainer:
+	var p: PanelContainer = _riquadro()
+	dove.add_child(p)
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	p.add_child(v)
+	var t: Label = TemaPixel.etichetta(titolo, 10, TemaPixel.ACCENT)
+	t.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_NUMERI))
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.uppercase = true
+	v.add_child(t)
+	return v
+
+
+## Una scheda con icona, nome e riga sotto (un posto o una rarita'); il bordo e' del colore della rarita', quella scelta ha il bordo giallo.
+func _scheda(nome: String, icona: IconaAccessorio, titolo: String, sotto: String, bordo: Color, scelta: bool, altezza: float) -> SchedaScelta:
+	var interno: HBoxContainer = HBoxContainer.new()
+	interno.add_theme_constant_override("separation", 6)
+	var b: SchedaScelta = SchedaScelta.new(interno, "", Vector2(6, 5), altezza)
+	b.name = nome
+	var fondo: Color = Color("#425e86") if scelta else FONDO_POSTO
+	for stato in ["normal", "hover", "pressed", "focus", "disabled"]:
+		b.add_theme_stylebox_override(stato, TemaPixel.riquadro(fondo, TemaPixel.ACCENT if scelta else bordo, 3, Vector2.ZERO))
+	interno.add_child(icona)
+	var testi: VBoxContainer = VBoxContainer.new()
+	testi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	testi.alignment = BoxContainer.ALIGNMENT_CENTER
+	testi.add_theme_constant_override("separation", -2)
+	testi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	interno.add_child(testi)
+	for pezzo in [[titolo, 15, TemaPixel.INK], [sotto, 12, RiquadriCasa.PICCOLA]]:
+		var l: Label = TemaPixel.etichetta(pezzo[0], pezzo[1], pezzo[2])
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_constant_override("line_spacing", -4)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		testi.add_child(l)
+	return b
+
+
+## Una colonna di tre posti accanto al manichino (.eqslots).
+func _posti(e: Dictionary, chiavi: Array) -> VBoxContainer:
+	var v: VBoxContainer = VBoxContainer.new()
+	v.custom_minimum_size = Vector2(122, 0)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 8)
+	for k in chiavi:
+		var it: Dictionary = EquipaggiamentoUt.eq_item(k)
+		var r: Variant = e["on"].get(k)
+		var rar: int = int(r) if r != null else -1
+		var sotto: String = ("+%d %s" % [int(EquipaggiamentoUt.EQ_PLUS[rar]), Overall.LBL[it["st"]]]) if rar >= 0 else ("%s · vuoto" % Overall.LBL[it["st"]])
+		var bordo: Color = Color(str(ManichinoUt.COLORI_RARITA[rar])) if rar >= 0 else Color("#405b82")
+		var b: SchedaScelta = _scheda("posto_%s" % k, IconaAccessorio.new(k, rar, 30.0), str(it["n"]), sotto, bordo, k == _sel, 58.0)
+		var chiave: String = k
+		b.pressed.connect(func() -> void:
+			_sel = chiave
+			_msg = ""
+			_mostra())
+		v.add_child(b)
+	return v
+
+
+## Una delle tre rarita' del posto scelto (.eqr): indossata, da equipaggiare o ancora da trovare.
+func _rarita(e: Dictionary, it: Dictionary, r: int, indossata: bool) -> SchedaScelta:
+	var ha: bool = EquipaggiamentoUt.eq_has(e, _sel, r)
+	var rar: Array = EquipaggiamentoUt.EQ_RAR[r]
+	var sotto: String = "+%d · %s" % [int(EquipaggiamentoUt.EQ_PLUS[r]), "indossato" if indossata else ("equipaggia" if ha else "da trovare")]
+	var b: SchedaScelta = _scheda("rarita_%d" % r, IconaAccessorio.new(_sel, r if ha else -1, 24.0), str(rar[0]), sotto, Color(str(ManichinoUt.COLORI_RARITA[r])) if ha else Color("#405b82"), indossata, 46.0)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size.x = 98.0
+	b.disabled = not ha
+	if not ha:
+		b.modulate.a = 0.45
+	b.pressed.connect(func() -> void:
+		e["on"][_sel] = r
+		_msg = "%s %s: +%d %s a tutta la squadra." % [it["n"], str(rar[0]).to_lower(), int(EquipaggiamentoUt.EQ_PLUS[r]), Overall.LBL[it["st"]]]
+		UtApp.salva()
+		_mostra())
+	return b
 
 
 func _riga_colori(e: Dictionary, z: String, nome: String) -> Control:
@@ -146,7 +213,7 @@ func _riga_colori(e: Dictionary, z: String, nome: String) -> Control:
 	r.add_theme_constant_override("v_separation", 4)
 	for c in EquipaggiamentoUt.EQ_KIT_COL:
 		var b: Button = Button.new()
-		b.custom_minimum_size = Vector2(34, 34)
+		b.custom_minimum_size = Vector2(29, 28)
 		b.tooltip_text = str(COLORI_NOMI.get(c, ""))
 		var sb: StyleBoxFlat = StyleBoxFlat.new()
 		sb.bg_color = Color(c)

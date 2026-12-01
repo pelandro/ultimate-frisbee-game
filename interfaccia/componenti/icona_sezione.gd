@@ -23,6 +23,8 @@ const DISEGNI: Dictionary = {
 	"avanti": {"s": [[5, 8, 14, 16, 5, 24, 5, 8], [17, 8, 26, 16, 17, 24, 17, 8]], "a": []},
 	"elenco": {"s": [[6, 5, 26, 5, 26, 28, 6, 28, 6, 5], [11, 12, 21, 12], [11, 17, 21, 17], [11, 22, 17, 22]], "a": []},
 	"lampadina": {"s": [[12, 20, 12, 24, 20, 24, 20, 20], [13, 28, 19, 28]], "a": [[16, 12.5, 8.5, 118, 422]]},
+	"maglia": {"s": [[11, 4, 21, 4, 27, 9, 24, 14, 21, 12, 21, 28, 11, 28, 11, 12, 8, 14, 5, 9, 11, 4]], "a": [[16, 4, 3, 0, 180]]},
+	"esci": {"s": [[13, 6, 5, 6, 5, 26, 13, 26], [12, 16, 27, 16], [21, 10, 27, 16, 21, 22]], "a": []},
 	"fulmine": {"s": [[18, 3, 7, 18, 15, 18, 13, 29, 25, 13, 17, 13, 18, 3]], "a": []},
 	# le voci di «Altro» (stessa schermata): guida, guida passo passo, musica e impostazioni
 	"aiuto": {"s": [[18.8, 17.2, 16, 19, 16, 21], [16, 25.5, 16, 28]], "a": [[16, 12, 6, 180, 420]]},
@@ -42,6 +44,22 @@ func _init(quale: String, lato: float, tinta: Color) -> void:
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Mette l'icona a sinistra della scritta di un pulsante (.ibtn della PWA); restituisce l'icona, per ricolorarla.
+static func su_pulsante(b: Button, quale: String) -> IconaSezione:
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	for stato in ["normal", "hover", "pressed", "focus", "disabled"]:
+		if b.has_theme_stylebox_override(stato):
+			b.get_theme_stylebox(stato).content_margin_left = 40.0   # ogni pulsante ha i suoi riquadri: non si toccano gli altri
+	var icona: IconaSezione = IconaSezione.new(quale, 20.0, TemaPixel.INK)
+	icona.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	icona.offset_left = 12
+	icona.offset_right = 32
+	icona.offset_top = -10
+	icona.offset_bottom = 10
+	b.add_child(icona)
+	return icona
 
 
 func _draw() -> void:
