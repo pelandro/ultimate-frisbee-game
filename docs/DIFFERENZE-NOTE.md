@@ -109,3 +109,7 @@ Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evol
 
 - **Telefono**: la web con «Più grande» e «Molto più grande» passa a disposizioni compatte; l’app non le ha, quindi ingrandisce solo finché restano almeno 675×305 unità (sul telefono 20:9 «Molto più grande» vale circa 1,28 invece di 1,5). Su tablet e schermi grandi i valori sono quelli della web.
 - **Rotazione automatica** e **Schermo intero**: sono opzioni del browser, nell’app non servono.
+
+## Misura del font grande nei browser nuovi (01/12/2026)
+
+- Con Chromium 159 il testo a 16 e 32 px della PWA misura un pixel in meno che con il Chromium usato per i riferimenti (per esempio il riquadro «PERFETTO!» delle scene laterali). L’app tiene la misura precedente (`Pittore.ptw`) e `tools/parita/genera-grafica.js` la fissa, così la verifica non dipende dal browser.
