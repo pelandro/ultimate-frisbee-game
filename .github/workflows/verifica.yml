@@ -31,6 +31,7 @@ jobs:
     outputs:
       base: ${{ steps.c.outputs.base }}
       pwa: ${{ steps.c.outputs.pwa }}
+      piano: ${{ steps.c.outputs.piano }}
       godot: ${{ steps.c.outputs.godot }}
       parita: ${{ steps.c.outputs.parita }}
       strumenti: ${{ steps.c.outputs.strumenti }}
@@ -74,7 +75,7 @@ jobs:
   infrastruttura:
     name: Workflow e strumenti
     needs: cambi
-    if: needs.cambi.outputs.strumenti == 'true' || needs.cambi.outputs.workflow == 'true'
+    if: needs.cambi.outputs.strumenti == 'true' || needs.cambi.outputs.workflow == 'true' || needs.cambi.outputs.piano == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -82,9 +83,12 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
-        if: needs.cambi.outputs.strumenti == 'true'
+        if: needs.cambi.outputs.strumenti == 'true' || needs.cambi.outputs.piano == 'true'
         with:
           node-version: 22
+      - name: Test della selezione CI
+        if: needs.cambi.outputs.piano == 'true'
+        run: node tools/test-piano-ci.js
       - name: Test degli strumenti di export e distribuzione
         if: needs.cambi.outputs.strumenti == 'true'
         run: node tools/test-strumenti.js
