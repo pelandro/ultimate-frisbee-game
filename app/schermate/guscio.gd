@@ -48,6 +48,47 @@ func costruisci(titolo: String, indietro_a: String = "res://app/main.tscn", musi
 		audio.sincronizza(musica)
 
 
+## La schermata fatta a finestra (PWA: .overlay con .gpanel): titolo e «Chiudi» in alto su uno sfondo velato, `corpo` riempie il resto.
+## Ritorna la colonna sotto il titolo, per il sottotitolo.
+func costruisci_finestra(titolo: String, chiudi_verso: String, larghezza: float = 900.0, musica: String = "home") -> VBoxContainer:
+	add_child(SfondoSchermata.new())
+	add_child(TemaPixel.velo())
+	var esterno: VBoxContainer = _telaio()
+	var pannello: PanelContainer = TemaPixel.pannello()
+	pannello.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if get_viewport_rect().size.x - Layout.margine("left") - Layout.margine("right") - 24.0 > larghezza:
+		pannello.custom_minimum_size.x = larghezza
+		pannello.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	esterno.add_child(pannello)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	pannello.add_child(col)
+	_testata = HBoxContainer.new()
+	_testata.add_theme_constant_override("separation", 10)
+	col.add_child(_testata)
+	var testi: VBoxContainer = VBoxContainer.new()
+	testi.add_theme_constant_override("separation", 0)
+	testi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_testata.add_child(testi)
+	_titolo = TemaPixel.titolo(titolo, 23)
+	_titolo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	testi.add_child(_titolo)
+	var chiudi: Button = TemaPixel.pulsante("Chiudi", "go")
+	chiudi.name = "chiudi"
+	chiudi.add_theme_font_size_override("font_size", 22)
+	chiudi.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chiudi.pressed.connect(func() -> void: get_tree().change_scene_to_file(chiudi_verso))
+	_testata.add_child(chiudi)
+	corpo = VBoxContainer.new()
+	corpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	corpo.add_theme_constant_override("separation", 4)
+	col.add_child(corpo)
+	var audio: Node = get_node_or_null("/root/Audio")
+	if audio != null and musica != "":
+		audio.sincronizza(musica)
+	return testi
+
+
 ## La colonna dove stanno testata e corpo, dentro i margini sicuri.
 func _telaio() -> VBoxContainer:
 	var m: MarginContainer = MarginContainer.new()

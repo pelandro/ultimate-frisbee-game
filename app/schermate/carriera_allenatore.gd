@@ -69,11 +69,15 @@ func _ready() -> void:
 	var campi: VBoxContainer = VBoxContainer.new()
 	campi.add_theme_constant_override("separation", 6)
 	lato.add_child(campi)
+	var cornice: PanelContainer = PanelContainer.new()   # PWA: .coprev, il bordo oro attorno al volto
+	cornice.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#273852"), TemaPixel.ACCENT, 3, Vector2(4, 4)))
+	cornice.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	campi.add_child(cornice)
 	_anteprima = Control.new()
 	_anteprima.custom_minimum_size = Vector2(96, 96)
-	_anteprima.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	campi.add_child(_anteprima)
-	_nome_coach = TemaPixel.etichetta("", 15, TemaPixel.ACCENT)
+	cornice.add_child(_anteprima)
+	_nome_coach = TemaPixel.etichetta("", 8, TemaPixel.ACCENT, true)
+	_nome_coach.uppercase = true
 	_nome_coach.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_nome_coach.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	campi.add_child(_nome_coach)

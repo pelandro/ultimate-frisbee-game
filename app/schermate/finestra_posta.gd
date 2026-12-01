@@ -277,8 +277,8 @@ func _riga(sv: StatoCarriera, g: Array) -> Control:
 		vai.pressed.connect(_vai.bind(g, dove))
 		azioni = [vai]
 	if not azioni.is_empty():
-		var pulsanti: BoxContainer = HFlowContainer.new() if _stretto else HBoxContainer.new()
-		pulsanti.add_theme_constant_override("separation" if not _stretto else "h_separation", 8)
+		var pulsanti: Container = HFlowContainer.new() if _stretto else HBoxContainer.new()
+		pulsanti.add_theme_constant_override("h_separation" if _stretto else "separation", 8)
 		for b in azioni:
 			pulsanti.add_child(b)
 		pulsanti.size_flags_vertical = Control.SIZE_SHRINK_CENTER

@@ -6,7 +6,7 @@ extends GuscioSchermata
 ## Dove aprire la schermata (vale una volta): id del capitolo e della lezione; vuoti = l'indice dei capitoli.
 static var apri_capitolo: String = ""
 static var apri_lezione: String = ""
-## La schermata a cui torna «Indietro» (vale una volta); vuoto = il titolo.
+## La schermata a cui torna «Chiudi» (vale una volta); vuoto = il titolo.
 static var ritorno: String = ""
 
 var capitolo: String = ""
@@ -23,7 +23,7 @@ func _ready() -> void:
 	lezione = apri_lezione
 	apri_capitolo = ""
 	apri_lezione = ""
-	costruisci("Tutorial completo", ritorno if ritorno != "" else "res://app/main.tscn")
+	costruisci_finestra("Tutorial completo", ritorno if ritorno != "" else "res://app/main.tscn", 780.0)
 	ritorno = ""
 	_scorri = ScrollContainer.new()
 	_scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -34,7 +34,6 @@ func _ready() -> void:
 	_lista.add_theme_constant_override("separation", 8)
 	_scorri.add_child(_lista)
 	_piede = HBoxContainer.new()
-	_piede.alignment = BoxContainer.ALIGNMENT_CENTER
 	_piede.add_theme_constant_override("separation", 10)
 	corpo.add_child(_piede)
 	mostra(capitolo, lezione)
@@ -72,6 +71,7 @@ func mostra(ch: String = "", ls: String = "") -> void:
 
 func _bottone(testo: String, tipo: String, azione: Callable) -> Button:
 	var b: Button = TemaPixel.pulsante(testo, tipo)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(azione)
 	_piede.add_child(b)
 	return b
@@ -150,16 +150,39 @@ func _pagina_indice() -> void:
 	barra.add_theme_stylebox_override("background", TemaPixel.riquadro(TemaPixel.PANEL, TemaPixel.LINE, 1, Vector2.ZERO))
 	barra.add_theme_stylebox_override("fill", TemaPixel.riquadro(TemaPixel.GOOD, TemaPixel.GOOD, 0, Vector2.ZERO))
 	_lista.add_child(barra)
+	var griglia: GridContainer = GridContainer.new()   # PWA: .tuchs, schede affiancate
+	griglia.columns = clampi(int((get_viewport_rect().size.x - 60.0) / 250.0), 1, 3)
+	griglia.add_theme_constant_override("h_separation", 8)
+	griglia.add_theme_constant_override("v_separation", 8)
+	_lista.add_child(griglia)
 	for c in TestiManuale.capitoli():
-		var lette: int = TestiManuale.lette_nel(c)
-		var n: int = (c["les"] as Array).size()
-		_voce("%s — %s\n%s%d di %d lezioni" % [c["t"], c["sub"], "✓ " if lette == n else "", lette, n], "sec", func() -> void: mostra(c["id"]))
+		griglia.add_child(_scheda_capitolo(c))
 	if prossima != null:
 		_bottone("Continua da dove eri" if fatte > 0 else "Comincia", "go", func() -> void: mostra(prossima["c"]["id"], prossima["l"]["id"]))
 	_bottone("Guida", "sec", func() -> void: get_tree().change_scene_to_file("res://app/schermate/guida.tscn"))
 	if fatte > 0:
 		var z: Button = _bottone("Azzera i progressi", "sec", Callable(self, "_azzera"))
 		z.name = "Azzera"
+
+
+## PWA: .tuc, la scheda di un capitolo: titolo oro, di che cosa parla e quante lezioni hai letto.
+func _scheda_capitolo(c: Dictionary) -> SchedaScelta:
+	var lette: int = TestiManuale.lette_nel(c)
+	var n: int = (c["les"] as Array).size()
+	var s: SchedaScelta = SchedaScelta.new(null, "", Vector2(11, 8))
+	for stato in ["normal", "hover", "pressed"]:
+		s.add_theme_stylebox_override(stato, TemaPixel.riquadro(Color("#304564"), Color.BLACK, 3))
+	s.name = "capitolo_" + str(c["id"])
+	s.mouse_filter = Control.MOUSE_FILTER_PASS
+	s.contenuto.add_theme_constant_override("separation", 2)
+	s.riga(str(c["t"]), 21, TemaPixel.ACCENT)
+	s.riga(str(c["sub"]), 18, Color("#dde6f1"))
+	var quante: Label = s.riga("%d di %d lezioni" % [lette, n], 17, TemaPixel.GOOD)
+	if lette == n:
+		quante.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		quante.text = "✓ " + tr("%d di %d lezioni" % [lette, n])
+	s.pressed.connect(func() -> void: mostra(str(c["id"])))
+	return s
 
 
 ## Due tocchi: niente finestre di sistema.

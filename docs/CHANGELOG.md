@@ -5,6 +5,7 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Riconoscimenti e Tutorial come nella versione web (parità)**: sono finestre con il titolo e «Chiudi» in alto; nel Tutorial i capitoli sono schede affiancate. Nella scelta dell’allenatore il volto ha la cornice gialla. Corretta la Posta sugli schermi stretti e nelle altre lingue (i pulsanti non comparivano).
 - **Posta come nella versione web (parità)**: è un riquadro sopra la schermata Partita con «Segna tutto come letto» e «Chiudi», le linguette Posta e Notizie, i gruppi «Da decidere», «Avvisi» e Archivio, un’etichetta colorata per ogni avviso, il testo intero al tocco e il pulsante che porta dove si sistema. Si apre da sola per decisioni ed emergenze; i messaggi risultano letti solo quando li tocchi o rispondi.
 - **«La tua squadra» e «Negozio» di Ultimate Team come nella versione web (parità)**: la squadra è una tabella con Overall, ruolo e le dodici statistiche, i titolari col bordo giallo e «Migliori 7» in alto; nel Negozio i pacchetti sono carte affiancate.
 - **Calendario della Lega come nella versione web (parità)**: ogni giornata è una riga con l’avversaria a sinistra e il risultato a destra; la prossima ha il bordo giallo.

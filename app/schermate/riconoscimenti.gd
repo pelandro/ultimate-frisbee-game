@@ -3,7 +3,7 @@ extends GuscioSchermata
 ## I Riconoscimenti dal titolo: a sinistra il campionato scelto nelle linguette (all'apertura quello della carriera in corso), a destra il podio dell'EUCF; colonne: la
 ## difficolta' della carriera. Poi Ultimate Team (primi 10 del mese) e Altro (assegnati dall'amministratore). PWA: renderRic, ricOpen, ricClose (34-riconoscimenti.js).
 
-const LATO: int = 50   # il badge a schermo
+const LATO: int = 54   # il badge a schermo (PWA: 54px sugli schermi bassi)
 
 var scheda: String = "IT"
 var scelto: String = ""
@@ -16,15 +16,14 @@ var _info: Label
 
 
 func _ready() -> void:
-	costruisci("Riconoscimenti")
 	registro = RegistroRiconoscimenti.carica()
 	premi = PremiApp.stato()
 	var lk: Variant = CarrieraApp.sv.d.get("lk") if CarrieraApp.attiva() else null
 	scheda = str(lk) if Riconoscimenti.campionati().any(func(l: Dictionary) -> bool: return l["k"] == lk) else "IT"
-	_sotto = TemaPixel.etichetta("", 15, TemaPixel.MUTE)
+	var testi: VBoxContainer = costruisci_finestra("Riconoscimenti", "res://app/main.tscn")
+	_sotto = TemaPixel.etichetta("", 17, TemaPixel.MUTE)
 	_sotto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_sotto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	corpo.add_child(_sotto)
+	testi.add_child(_sotto)
 	_linguette = HFlowContainer.new()
 	_linguette.add_theme_constant_override("h_separation", 3)
 	_linguette.add_theme_constant_override("v_separation", 3)
@@ -38,9 +37,8 @@ func _ready() -> void:
 	_griglia.alignment = FlowContainer.ALIGNMENT_CENTER
 	_griglia.add_theme_constant_override("h_separation", 18)
 	scorri.add_child(_griglia)
-	_info = TemaPixel.etichetta("", 16)
+	_info = TemaPixel.etichetta("", 16, Color("#c9d6ea"))
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_info.custom_minimum_size = Vector2(0, 40)
 	corpo.add_child(_info)
 	mostra()
@@ -107,6 +105,7 @@ func mostra() -> void:
 		var n: int = _contati(l)
 		var b: Button = TemaPixel.pulsante(str(l["name"]) + (" %d" % n if n > 0 else ""), "acceso" if l["k"] == scheda else "sec")
 		b.add_theme_font_size_override("font_size", 16)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var k: String = l["k"]
 		b.pressed.connect(func() -> void: apri_scheda(k))
 		_linguette.add_child(b)
@@ -146,14 +145,16 @@ func _blocco(titolo: String, comps: Array) -> void:
 	g.add_theme_constant_override("h_separation", 2)
 	g.add_theme_constant_override("v_separation", 2)
 	g.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	g.add_child(TemaPixel.intestazione(titolo, 15))
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_child(TemaPixel.etichetta(titolo, 18, TemaPixel.ACCENT))
 	for d in Riconoscimenti.DIFFICOLTA:
-		var t: Label = TemaPixel.etichetta(str(Forza.CAR_DIFF[d]["name"]), 13, TemaPixel.MUTE)
+		var t: Label = TemaPixel.etichetta(str(Forza.CAR_DIFF[d]["name"]), 15, TemaPixel.INTESTAZIONE)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		g.add_child(t)
 	for c in comps:
-		var nome: Label = TemaPixel.etichetta(str(c["short"]), 15)
-		nome.custom_minimum_size = Vector2(62, 0)
+		var nome: Label = TemaPixel.etichetta(str(c["short"]), 17)
+		nome.custom_minimum_size = Vector2(70, 0)
 		g.add_child(nome)
 		for d in Riconoscimenti.DIFFICOLTA:
 			var id: String = c["k"] + ":" + d
