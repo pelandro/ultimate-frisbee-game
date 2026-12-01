@@ -62,3 +62,25 @@ func test_scheda_comandi() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://prova_comandi.json"))
 	imp.percorso = dove
 	imp.valori = prima
+
+
+## PWA: UZ_STEP. La grandezza dell'interfaccia: quattro scelte, senza far uscire le schermate dallo schermo.
+func test_dimensione_dell_interfaccia() -> void:
+	var tablet: Vector2 = Vector2(1100, 600)
+	var telefono: Vector2 = Vector2(866, 390)
+	ok("piu' piccola e automatica ovunque", ServizioImpostazioni.ingrandimento(0, telefono) == 0.75 and ServizioImpostazioni.ingrandimento(1, telefono) == 1.0)
+	ok("su uno schermo grande si ingrandisce quanto scelto", ServizioImpostazioni.ingrandimento(2, tablet) == 1.25 and ServizioImpostazioni.ingrandimento(3, tablet) == 1.5)
+	var molto: float = ServizioImpostazioni.ingrandimento(3, telefono)
+	ok("sul telefono «molto piu' grande» si ferma dove le schermate stanno ancora", molto > 1.25 and molto < 1.3 and telefono.y / molto >= 304.9, str(molto))
+	ok("uno schermo gia' stretto non si rimpicciolisce", ServizioImpostazioni.ingrandimento(2, Vector2(600, 300)) == 1.0)
+	var imp: Node = albero.root.get_node("Impostazioni")
+	var prima: Dictionary = (imp.valori as Dictionary).duplicate(true)
+	var dove: String = imp.percorso
+	imp.percorso = "user://prova_comandi.json"
+	imp.imposta("interfaccia", 0)
+	ok("la scelta si applica subito", is_equal_approx(albero.root.content_scale_factor, 0.75), str(albero.root.content_scale_factor))
+	imp.imposta("interfaccia", 1)
+	ok("e si torna indietro", is_equal_approx(albero.root.content_scale_factor, 1.0))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://prova_comandi.json"))
+	imp.percorso = dove
+	imp.valori = prima

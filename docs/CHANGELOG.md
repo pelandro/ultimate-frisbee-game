@@ -5,6 +5,7 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Dimensione dell’interfaccia** (Impostazioni › Schermo e audio), come sul web: più piccola, automatica, più grande, molto più grande. Sul telefono l’ultima si ferma dove le schermate stanno ancora intere.
 - **Si scorre con il dito ovunque**, come sul web: anche partendo da un pulsante o da un riquadro, senza dover usare la barra (e senza premere per sbaglio).
 - **Scene laterali più fluide**: salto e tuffo andavano a scatti e rallentati sui telefoni di fascia media. Ora le immagini dei giocatori si riusano e si calcolano senza fermare il gioco, e il pubblico dello sfondo si ridisegna solo quando serve.
 - **Impostazioni, scheda «Comandi» (parità)**: sensibilità del lancio a trascinamento, dimensione dei pulsanti di gioco e «Sposta i pulsanti» (si trascinano dove si vuole, «Ripristina» torna al posto di partenza). Tastiera e controller non ci sono ancora.

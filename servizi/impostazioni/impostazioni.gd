@@ -15,6 +15,7 @@ const PREDEFINITE: Dictionary = {
 	"sensibilita": 2,     # lancio a trascinamento: 0 molto bassa ... 3 alta (PWA: SETT.ds)
 	"pulsanti": 2,        # dimensione dei pulsanti di gioco: 0 molto piccoli ... 4 molto grandi (PWA: SETT.bs)
 	"posizioni": {},      # centro dei pulsanti spostati, in frazioni dello schermo: {"throw"|"hammer"|"sprint": [x, y]} (PWA: SETT.pos)
+	"interfaccia": 1,     # grandezza di menu, pannelli e testi: 0 piu' piccola ... 3 molto piu' grande (PWA: SETT.uz)
 	"colonna": 0,         # la colonna della carriera: 0 automatica (dal lato opposto al ritaglio dello schermo), 1 a destra, 2 a sinistra (PWA: SETT.rl)
 	"suggerimenti": true, # i Primi passi nella prima partita (PWA: ultimate-suggerimenti)
 	"statistiche": true,  # statistiche anonime d'uso (PWA: ultimate-stat-off al contrario)
@@ -23,6 +24,11 @@ const PREDEFINITE: Dictionary = {
 	"lingua": "it",       # it, en, fr, de (PWA: ultimate-lingua)
 	"lingua_chiedi": false, # primo avvio senza ancora una scelta: la finestra della lingua si ripropone (PWA: ultimate-lingua-chiedi)
 }
+
+## PWA: UZ_STEP: passi di un quarto rispetto alla grandezza automatica.
+const INGRANDIMENTI: Array = [0.75, 1.0, 1.25, 1.5]
+## Lo spazio minimo, in unita' dell'interfaccia, in cui le schermate stanno ancora intere: ingrandendo non si scende sotto.
+const SPAZIO_MINIMO: Vector2 = Vector2(675, 305)
 
 signal cambiata(nome: String)
 
@@ -38,6 +44,8 @@ func _ready() -> void:
 	primo_avvio = not FileAccess.file_exists(percorso)
 	carica()
 	ServizioLingua.applica(str(ottieni("lingua")))
+	get_tree().root.size_changed.connect(applica_interfaccia)
+	applica_interfaccia.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -60,6 +68,24 @@ func salva() -> void:
 	Salvataggi.scrivi("impostazioni", percorso, valori, SALVATAGGIO_V)
 
 
+## Quanto ingrandire: la scelta del giocatore, senza far uscire le schermate da `vista` (lo spazio a grandezza automatica).
+static func ingrandimento(scelta: int, vista: Vector2) -> float:
+	var f: float = INGRANDIMENTI[clampi(scelta, 0, INGRANDIMENTI.size() - 1)]
+	if f <= 1.0:
+		return f
+	return minf(f, maxf(1.0, minf(vista.x / SPAZIO_MINIMO.x, vista.y / SPAZIO_MINIMO.y)))
+
+
+## PWA: resize(), la parte di UIZ. Il campo non cambia: si calcola sui pixel veri.
+func applica_interfaccia() -> void:
+	if not is_inside_tree():
+		return
+	var radice: Window = get_tree().root
+	var f: float = ingrandimento(int(ottieni("interfaccia")), radice.get_visible_rect().size * radice.content_scale_factor)
+	if absf(f - radice.content_scale_factor) > 0.001:
+		radice.content_scale_factor = f
+
+
 func ottieni(nome: String) -> Variant:
 	return valori.get(nome, PREDEFINITE.get(nome))
 
@@ -70,6 +96,8 @@ func imposta(nome: String, v: Variant) -> void:
 	valori[nome] = v
 	salva()
 	cambiata.emit(nome)
+	if nome == "interfaccia":
+		applica_interfaccia()
 	var audio: Node = get_node_or_null("/root/Audio") if is_inside_tree() else null
 	if audio != null:
 		if nome == "musica":

@@ -123,7 +123,7 @@ func _costruisci() -> void:
 	var m: MarginContainer = MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for lato in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + lato, Layout.margine(lato) + 8)
+		m.add_theme_constant_override("margin_" + lato, Layout.margine(lato) + (8 if get_viewport_rect().size.y >= 340.0 else 2))
 	add_child(m)
 	var utile: Vector2 = get_viewport_rect().size - Vector2(Layout.margine("left") + Layout.margine("right"), Layout.margine("top") + Layout.margine("bottom"))
 	var col: VBoxContainer = VBoxContainer.new()
@@ -274,7 +274,7 @@ func _unhandled_key_input(evento: InputEvent) -> void:
 ## Una scelta del menu: l'icona, il titolo e la riga di spiegazione.
 func _voce(dove: GridContainer, icona: String, titolo: String, sotto: String, azione: Callable) -> void:
 	var b: Button = Button.new()
-	b.custom_minimum_size = Vector2(0, 54)
+	b.custom_minimum_size = Vector2(0, 54 if get_viewport_rect().size.y >= 340.0 else 46)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	TemaPixel.stile_pulsante(b, "sec")
 	var riga: HBoxContainer = HBoxContainer.new()

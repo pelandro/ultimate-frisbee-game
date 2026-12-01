@@ -67,7 +67,7 @@ func test_impaginazione() -> void:
 		ServizioLingua.applica(lingua)
 		for notch in [false, true]:
 			Layout.forzati = {"left": 48, "top": 0, "right": 48, "bottom": 20} if notch else {}
-			for ris in Layout.RISOLUZIONI if lingua == "it" else [Layout.RISOLUZIONI[0]]:
+			for ris in Layout.RISOLUZIONI if lingua == "it" else [Layout.RISOLUZIONI[0], Layout.RISOLUZIONI[-1]]:
 				if notch and ris.x < 800 and lingua == "it":
 					continue
 				for percorso in _scene():

@@ -1,7 +1,7 @@
 class_name SchermataImpostazioni
 extends GuscioSchermata
 ## Le impostazioni (PWA: schermata «settings», 02-menu-impostazioni.html, syncToggles): quattro schede piatte (Partita, Comandi, Schermo e audio, Avanzate) con i riquadri e gli interruttori.
-## Mancano ancora tastiera e controller e la dimensione dell'interfaccia (docs/MATRICE-PARITA-FUNZIONALE.md).
+## Mancano ancora tastiera e controller (docs/MATRICE-PARITA-FUNZIONALE.md).
 
 const SCHEDE: Array = [["game", "Partita"], ["ctl", "Comandi"], ["scr", "Schermo e audio"], ["adv", "Avanzate"]]
 const DIFESA: Array = ["Automatica", "Manuale", "Saltata"]
@@ -66,7 +66,9 @@ func _mostra() -> void:
 		"ctl":
 			_comandi(blocchi)
 		"scr":
-			_colonna(_blocco(blocchi, "Schermo", 1.25))
+			var schermo: VBoxContainer = _blocco(blocchi, "Schermo", 1.25)
+			_grandezza(schermo)
+			_colonna(schermo)
 			var audio: VBoxContainer = _blocco(blocchi, "Audio", 1.0)
 			_interruttore(audio, "musica", "Musica", "Musica di sottofondo", "Spento")
 			_interruttore(audio, "effetti", "Effetti sonori", "Suoni di gioco e pubblico", "Spento")
@@ -158,7 +160,7 @@ func _comandi(blocchi: HBoxContainer) -> void:
 
 
 ## Pulsanti affiancati per un'impostazione a numeri (0, 1, 2).
-func _scelte(dove: Container, chiave: String, voci: Array, per_riga: int = 4) -> void:
+func _scelte(dove: Container, chiave: String, voci: Array, per_riga: int = 4, dopo: Callable = Callable()) -> void:
 	var r: GridContainer = GridContainer.new()
 	r.columns = mini(per_riga, voci.size())
 	r.add_theme_constant_override("h_separation", 4)
@@ -170,9 +172,20 @@ func _scelte(dove: Container, chiave: String, voci: Array, per_riga: int = 4) ->
 		b.add_theme_font_size_override("font_size", 17)
 		b.pressed.connect(func() -> void:
 			_imp.imposta(chiave, i)
-			_mostra())
+			_mostra()
+			if dopo.is_valid():
+				dopo.call_deferred())
 		r.add_child(b)
 	dove.add_child(r)
+
+
+## PWA: sUz. Cambiando, la schermata si rifa' alla nuova misura.
+func _grandezza(dove: VBoxContainer) -> void:
+	dove.add_child(TemaPixel.etichetta("Dimensione dell’interfaccia", 18, TemaPixel.INTESTAZIONE))
+	_nota(dove, "Ingrandisci o riduci menu, pannelli e testi.")
+	_scelte(dove, "interfaccia", ["Più piccola", "Automatica", "Più grande", "Molto più grande"], 2, func() -> void:
+		if get_tree().current_scene == self:
+			get_tree().reload_current_scene())
 
 
 ## PWA: sRl. Da che lato sta la colonna della carriera.

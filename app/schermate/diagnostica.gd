@@ -20,19 +20,27 @@ func _ready() -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	testa.add_child(t)
 	col.add_child(testa)
-	_pulsante(col, "Prova prestazioni grafiche", func() -> void: get_tree().change_scene_to_file("res://app/diagnostica/banco_prestazioni.tscn"))
-	_pulsante(col, "Prova costo del motore", func() -> void: get_tree().change_scene_to_file("res://app/diagnostica/banco_motore.tscn"))
-	_pulsante(col, "Partita di prova (rose generate)", func() -> void:
+	var scorri: ScrollContainer = ScrollContainer.new()   # sugli schermi bassi le prove scorrono
+	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scorri)
+	var prove: VBoxContainer = VBoxContainer.new()
+	prove.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	prove.add_theme_constant_override("separation", 6)
+	scorri.add_child(prove)
+	_pulsante(prove, "Prova prestazioni grafiche", func() -> void: get_tree().change_scene_to_file("res://app/diagnostica/banco_prestazioni.tscn"))
+	_pulsante(prove, "Prova costo del motore", func() -> void: get_tree().change_scene_to_file("res://app/diagnostica/banco_motore.tscn"))
+	_pulsante(prove, "Partita di prova (rose generate)", func() -> void:
 		PartitaApp.veloce = {}
 		PartitaApp.misura = false
 		PartitaApp.livello_stadio = -1
 		get_tree().change_scene_to_file("res://app/partita/partita.tscn"))
-	_pulsante(col, "Misura partita (motore e grafica)", func() -> void:
+	_pulsante(prove, "Misura partita (motore e grafica)", func() -> void:
 		PartitaApp.veloce = {}
 		PartitaApp.misura = true
 		PartitaApp.livello_stadio = -1
 		get_tree().change_scene_to_file("res://app/partita/partita.tscn"))
-	_pulsante(col, "Misura partita (stadio grande)", func() -> void:
+	_pulsante(prove, "Misura partita (stadio grande)", func() -> void:
 		PartitaApp.veloce = {}
 		PartitaApp.misura = true
 		PartitaApp.livello_stadio = 5

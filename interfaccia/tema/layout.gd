@@ -6,8 +6,8 @@ extends RefCounted
 
 ## Il margine minimo dei contenuti dal bordo dello schermo.
 const MARGINE: int = 12
-## Le risoluzioni di prova (orizzontale: il gioco e' solo a schermo largo): telefono piccolo (iPhone 8), telefono 16:9, telefono lungo (20:9), tablet 4:3, computer.
-const RISOLUZIONI: Array = [Vector2i(667, 375), Vector2i(844, 390), Vector2i(2400, 1080), Vector2i(1024, 768), Vector2i(1280, 720)]
+## Le risoluzioni di prova (orizzontale: il gioco e' solo a schermo largo): telefono piccolo (iPhone 8), telefono 16:9, telefono lungo (20:9), tablet 4:3, computer, telefono con l'interfaccia ingrandita.
+const RISOLUZIONI: Array = [Vector2i(667, 375), Vector2i(844, 390), Vector2i(2400, 1080), Vector2i(1024, 768), Vector2i(1280, 720), Vector2i(675, 305)]
 
 ## Per le prove: margini finti al posto di quelli del sistema (vuoto = quelli veri).
 static var forzati: Dictionary = {}

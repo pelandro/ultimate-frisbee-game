@@ -104,3 +104,8 @@ Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evol
 
 - **Editor della posizione**: la web mostra ancora le vecchie icone dei pulsanti «Lancio» e «Hammer» (che non esistono più in partita); l'app mostra handblock e tuffo, come in partita e come dice il testo.
 - **Tastiera e controller** (velocità di carica, rallentamento e prova) non sono ancora portati nell'app: restano da fare (INP-05).
+
+## Dimensione dell’interfaccia (01/12/2026)
+
+- **Telefono**: la web con «Più grande» e «Molto più grande» passa a disposizioni compatte; l’app non le ha, quindi ingrandisce solo finché restano almeno 675×305 unità (sul telefono 20:9 «Molto più grande» vale circa 1,28 invece di 1,5). Su tablet e schermi grandi i valori sono quelli della web.
+- **Rotazione automatica** e **Schermo intero**: sono opzioni del browser, nell’app non servono.

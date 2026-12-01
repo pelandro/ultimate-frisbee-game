@@ -26,7 +26,7 @@ func _init(schermo: Vector2) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_corpo = int(clampf(schermo.y * 0.095, 22.0, 46.0))
 	_corpo = mini(_corpo, int((schermo.x - 90.0) / 15.0))
-	_disco_l = clampf(schermo.y * 0.16, 60.0, 96.0)
+	_disco_l = clampf(schermo.y * 0.16, 60.0 if schermo.y >= 320.0 else 36.0, 96.0)
 	var f: FontFile = TemaPixel.font(TemaPixel.FONT_NUMERI)
 	var larga: float = f.get_string_size("PIXEL ULTIMATE", HORIZONTAL_ALIGNMENT_LEFT, -1, _corpo).x
 	_targa = Vector2(larga + clampf(schermo.x * 0.06, 32.0, 60.0), _corpo + 2.0 * clampf(schermo.y * 0.035, 10.0, 18.0))
