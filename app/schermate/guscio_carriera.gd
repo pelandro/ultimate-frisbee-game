@@ -1,0 +1,254 @@
+class_name GuscioCarriera
+extends GuscioSchermata
+## L'ossatura delle schermate della carriera: in piu' del guscio comune ha la barra in alto e la colonna delle sezioni (BarreCarriera), i fumetti di primo accesso, la finestra «Consiglio» e la conferenza stampa.
+## PWA: 50-schermate/09-consigli-fumetti.js (tipOnce, «Un altro»), 10-conferenza-stampa.js (openPress, pressApply), 21-tutorial.js («Scopri di più»).
+
+static var salto_consiglio: int = 0   # PWA: tipSkip
+
+
+## La sezione della colonna in cui si trova la schermata (la scrive ciascuna prima di `costruisci`).
+var sezione: String = "home"
+var _barra: Control = null
+var _colonna: Control = null
+var _sopra: VBoxContainer = null
+var _fascia_centro: HBoxContainer = null
+
+
+## In un campionato femminile le scritte della carriera sono al femminile (PWA: femNow). Si torna indietro con la colonna: niente «‹ Indietro».
+func costruisci(titolo: String, _indietro_a: String = "", musica: String = "home") -> void:
+	ContestoTesti.dichiara(self, CarrieraApp.attiva() and Mondo.donne_ora(CarrieraApp.sv))
+	senza_fascia = true   # nella carriera il titolo sta sullo sfondo, senza la striscia scura
+	super.costruisci(titolo, "", musica)
+	_titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+
+
+## Barra in alto, colonna di lato e, nello spazio che resta, testata e corpo.
+func _telaio() -> VBoxContainer:
+	_sopra = VBoxContainer.new()
+	_sopra.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sopra.add_theme_constant_override("separation", 0)
+	add_child(_sopra)
+	_fascia_centro = HBoxContainer.new()
+	_fascia_centro.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_fascia_centro.add_theme_constant_override("separation", 0)
+	_sopra.add_child(_fascia_centro)
+	var m: MarginContainer = MarginContainer.new()
+	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var destra: bool = BarreCarriera.a_destra()
+	m.add_theme_constant_override("margin_left", Layout.margine("left") if destra else 10)
+	m.add_theme_constant_override("margin_top", 6)
+	m.add_theme_constant_override("margin_right", 10 if destra else Layout.margine("right"))
+	m.add_theme_constant_override("margin_bottom", Layout.margine("bottom"))
+	_fascia_centro.add_child(m)
+	var esterno: VBoxContainer = VBoxContainer.new()
+	esterno.add_theme_constant_override("separation", 6)
+	m.add_child(esterno)
+	aggiorna_barre()
+	return esterno
+
+
+## Rifa' la barra e la colonna con il saldo e i segnalini di adesso.
+func aggiorna_barre() -> void:
+	if not CarrieraApp.attiva() or _sopra == null:
+		return
+	for vecchio in [_barra, _colonna]:
+		if vecchio != null:
+			vecchio.get_parent().remove_child(vecchio)
+			vecchio.queue_free()
+	_barra = BarreCarriera.alta(CarrieraApp.sv, _allenatore, _menu)
+	_sopra.add_child(_barra)
+	_sopra.move_child(_barra, 0)
+	_colonna = BarreCarriera.colonna(CarrieraApp.sv, sezione, _vai_sezione)
+	_fascia_centro.add_child(_colonna)
+	if not BarreCarriera.a_destra():
+		_fascia_centro.move_child(_colonna, 0)
+
+
+func svuota() -> void:
+	super.svuota()
+	aggiorna_barre.call_deferred()   # chi ridisegna il corpo ha di solito appena cambiato qualcosa
+
+
+func _vai_sezione(s: String) -> void:
+	if s != sezione:
+		get_tree().change_scene_to_file(BarreCarriera.scena(s))
+
+
+## PWA: hCoach. Il volto in alto: si tocca per cambiare nome o volto.
+func _allenatore() -> void:
+	SchermataCarrieraAllenatore.apri_modifica(CarrieraApp.sv)
+	get_tree().change_scene_to_file("res://app/schermate/carriera_allenatore.tscn")
+
+
+## PWA: hMenu. La tendina sotto «Menu»: Guida, Impostazioni, Opzioni della carriera e ritorno al titolo; toccando fuori si chiude.
+func _menu() -> void:
+	chiudi_finestra()
+	var velo: Control = Control.new()
+	velo.name = "tendina_menu"
+	velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	velo.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed:
+			chiudi_finestra())
+	var pan: PanelContainer = PanelContainer.new()
+	pan.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#2a3d5b"), Color.BLACK, 3, Vector2(8, 8)))
+	var col: VBoxContainer = VBoxContainer.new()
+	col.custom_minimum_size = Vector2(180, 0)
+	col.add_theme_constant_override("separation", 5)
+	pan.add_child(col)
+	for voce in [["Guida", "aiuto", func() -> void:
+				chiudi_finestra()
+				apri_aiuto("")], ["Impostazioni", "ingranaggio", func() -> void:
+				SchermataImpostazioni.ritorno = scene_file_path
+				get_tree().change_scene_to_file("res://app/schermate/impostazioni.tscn")], ["Opzioni", "elenco", func() -> void:
+				get_tree().change_scene_to_file("res://app/schermate/carriera_opzioni.tscn")], ["Menu principale", "esci", func() -> void:
+				get_tree().change_scene_to_file("res://app/main.tscn")]]:
+		var b: Button = TemaPixel.pulsante(voce[0], "sec")
+		b.custom_minimum_size = Vector2(0, 40)
+		b.add_theme_font_size_override("font_size", 16)
+		IconaSezione.su_pulsante(b, voce[1])
+		b.pressed.connect(voce[2])
+		col.add_child(b)
+	add_child(velo)
+	velo.add_child(pan)
+	# in alto a destra, sotto il tasto «Menu», dentro i margini sicuri
+	pan.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
+	pan.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	pan.offset_right = -(float(Layout.margine("right")) + 6.0)
+	pan.offset_top = float(Layout.margine("top")) + 42.0
+	_finestra = velo
+
+
+## I suggerimenti sono accesi (Impostazioni). Nelle prove senza autoload valgono accesi.
+func _suggerimenti() -> bool:
+	var imp: Node = get_node_or_null("/root/Impostazioni")
+	return imp == null or bool(imp.ottieni("suggerimenti"))
+
+
+## Il tasto «?» in alto a destra: apre la Guida (scheda Carriera) sopra la schermata, al punto che la riguarda. PWA: .shelp e hHelp, openGuide(5,null,chiave).
+func aiuto(chiave: String = "") -> void:
+	var b: Button = TemaPixel.pulsante("?", "sec")
+	b.name = "aiuto"
+	b.custom_minimum_size = Vector2(44, 0)
+	b.pressed.connect(func() -> void: apri_aiuto(chiave))
+	_testata.add_child(b)
+
+
+func apri_aiuto(chiave: String) -> void:
+	if finestra_aperta() or get_node_or_null("Guida") != null:
+		return
+	SchermataGuida.apri_scheda = 5
+	var g: SchermataGuida = (load("res://app/schermate/guida.tscn") as PackedScene).instantiate()
+	g.name = "Guida"
+	g.sovrapposta = true
+	g.chiave = chiave
+	add_child(g)
+
+
+## PWA: tipOnce(key, after). La prima volta che si apre una schermata, un riquadro dice a che cosa serve; non copre mai un'altra finestra.
+## `dopo`: che cosa fare quando si chiude con «OK». Ritorna true se il fumetto si e' aperto.
+func fumetto(chiave: String, dopo: Callable = Callable()) -> bool:
+	if not CarrieraApp.attiva() or finestra_aperta() or not _suggerimenti():
+		return false
+	var testo: String = Consigli.prendi_fumetto(CarrieraApp.sv, chiave)
+	if testo == "":
+		return false
+	CarrieraApp.salva()
+	var col: VBoxContainer = finestra("", testo, 560.0)
+	var r: HBoxContainer = _riga_pulsanti(col)
+	var di_piu: Button = TemaPixel.pulsante("Scopri di più", "sec")
+	di_piu.pressed.connect(func() -> void: _apri_lezione(str(Consigli.TIP_LES.get(chiave, ""))))
+	r.add_child(di_piu)
+	var ok: Button = TemaPixel.pulsante("OK", "go")
+	ok.pressed.connect(func() -> void:
+		chiudi_finestra()
+		if dopo.is_valid():
+			dopo.call())
+	r.add_child(ok)
+	return true
+
+
+## PWA: openTutLesson(id, back). La lezione della schermata; «Indietro» riporta qui.
+func _apri_lezione(id: String) -> void:
+	TestiManuale.carica()
+	for x in TestiManuale.lezioni():
+		if x["l"]["id"] == id:
+			SchermataTutorial.apri_capitolo = str(x["c"]["id"])
+			SchermataTutorial.apri_lezione = id
+	SchermataTutorial.ritorno = scene_file_path
+	get_tree().change_scene_to_file("res://app/schermate/tutorial.tscn")
+
+
+## La finestra «Consiglio»: la cosa piu' utile adesso; «Un altro» passa alla seguente.
+func consiglio() -> void:
+	var col: VBoxContainer = finestra("Consiglio", Consigli.testo(CarrieraApp.sv, salto_consiglio), 560.0)
+	var r: HBoxContainer = _riga_pulsanti(col)
+	var altro: Button = TemaPixel.pulsante("Un altro", "sec")
+	altro.pressed.connect(func() -> void:
+		salto_consiglio += 1
+		consiglio())
+	r.add_child(altro)
+	var ok: Button = TemaPixel.pulsante("OK", "go")
+	ok.pressed.connect(chiudi_finestra)
+	r.add_child(ok)
+
+
+## PWA: openPress(c). La conferenza stampa, se la partita ha una storia e non c'e' un'altra finestra aperta. «Salta» non cambia niente.
+## `dopo`: che cosa fare alla chiusura. Ritorna true se si e' aperta.
+func conferenza(contesto: Dictionary, dopo: Callable = Callable()) -> bool:
+	if not CarrieraApp.attiva() or finestra_aperta() or not ConferenzaStampa.merita(contesto):
+		return false
+	var pr: Dictionary = ConferenzaStampa.domanda(CarrieraApp.sv, contesto)
+	var col: VBoxContainer = _stampa_aperta()
+	var domanda: Label = TemaPixel.etichetta("«%s»" % pr["q"], 19, Color.WHITE)
+	domanda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	domanda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(domanda)
+	for i in (pr["opts"] as Array).size():
+		var o: Dictionary = pr["opts"][i]
+		var b: SchedaScelta = FinestreEventi.risposta(str(o["tag"]), str(o["t"]))
+		b.name = "risposta_%d" % i
+		b.pressed.connect(func() -> void:
+			var effetto: String = ConferenzaStampa.applica(CarrieraApp.sv, o)
+			CarrieraApp.salva()
+			var esito: VBoxContainer = _stampa_aperta()
+			var detto: Label = TemaPixel.etichetta("«%s»" % pr["q"], 19, Color.WHITE)
+			detto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			detto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			esito.add_child(detto)
+			var r: Label = TemaPixel.etichetta(effetto if effetto != "" else "Nessun effetto", 20, TemaPixel.GOOD)
+			r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			esito.add_child(r)
+			_riga_pulsanti(esito).add_child(_chiusura("OK", "go", dopo)))
+		col.add_child(b)
+	var salta: HBoxContainer = _riga_pulsanti(col)
+	salta.alignment = BoxContainer.ALIGNMENT_BEGIN
+	salta.add_child(_chiusura("Salta", "sec", dopo))
+	return true
+
+
+## PWA: .presspanel. La finestra della conferenza stampa: titoletto giallo al centro.
+func _stampa_aperta() -> VBoxContainer:
+	var col: VBoxContainer = finestra("", "", minf(560.0, get_viewport_rect().size.x - 60.0))
+	var t: Label = TemaPixel.etichetta("Conferenza stampa", 17, TemaPixel.ACCENT)
+	t.uppercase = true
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(t)
+	return col
+
+
+func _chiusura(testo: String, tipo: String, dopo: Callable) -> Button:
+	var b: Button = TemaPixel.pulsante(testo, tipo)
+	b.pressed.connect(func() -> void:
+		chiudi_finestra()
+		if dopo.is_valid():
+			dopo.call())
+	return b
+
+
+func _riga_pulsanti(col: VBoxContainer) -> HBoxContainer:
+	var r: HBoxContainer = HBoxContainer.new()
+	r.alignment = BoxContainer.ALIGNMENT_CENTER
+	r.add_theme_constant_override("separation", 10)
+	col.add_child(r)
+	return r

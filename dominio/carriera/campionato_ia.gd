@@ -1,0 +1,245 @@
+class_name CampionatoIA
+extends RefCounted
+## L'evoluzione delle squadre del computer e gli svincolati. PWA: leagueAnchors, histFloor, CLUB_POL, clubPol, aiNeed, evolveLeague (30-carriera/08-evoluzione-campionato.js); MK_FA_*, faAdd, faYear, MK_KEEP*,
+## mkMine, mkClubPool, mkTake, mkTakeR (30-carriera/33-mercato-veri.js); clubLvl (35-usa/05-lega-incrociata.js); agePlayers (30-carriera/03-calendario-stagione.js).
+## Solo il campionato italiano. Il «blasone» di ogni club (`SV.hist[n]` nella PWA) sta qui in `sv.blasone`: nella PWA e' una proprieta' di `SV.hist`, che e' anche l'elenco delle stagioni (un array),
+## e quindi non finisce nel salvataggio (docs/DIFFERENZE-NOTE.md): dopo un ricaricamento il blasone riparte dal livello di quel momento. Nella stessa sessione i risultati sono identici.
+
+const TAL_AI: float = 94.0   # fin dove la spinta verso il livello storico alza il talento di un giocatore del computer
+const CLUB_POL: Array = [["giovani", "punta sul vivaio"], ["equilibrio", "rosa equilibrata"], ["esperienza", "punta sui veterani"]]
+const MK_YOUNG: int = 21
+const MK_KEEP: int = 3
+const MK_KEEP_RIV: int = 7
+const MK_FA_MAX: int = 40
+const MK_FA_AGE: int = 34
+const MK_FA_YRS: int = 2
+
+
+## PWA: clubLvl(n). Quanto e' prestigioso il club nella sua lega (0..1).
+static func club_lvl(n: String) -> float:
+	return Mondo.club_lvl(n)
+
+
+## PWA: clubPol(n). La politica del club (fissa per squadra).
+static func club_pol(n: String) -> Array:
+	return CLUB_POL[Js.hash_str("pol|" + n) % 3]
+
+
+static func _blasone(sv: StatoCarriera) -> Dictionary:
+	if not (sv.d.get("blasone") is Dictionary):
+		sv.d["blasone"] = {}
+	return sv.d["blasone"]
+
+
+## PWA: histFloor(n). Quanto puo' scendere al massimo il livello di un club rispetto al suo blasone.
+static func hist_floor(sv: StatoCarriera, n: String) -> float:
+	var b: Dictionary = _blasone(sv)
+	return float(b[n]) - 4.0 - (1.0 - club_lvl(n)) * 8.0 if b.has(n) else 0.0
+
+
+## PWA: leagueAnchors(). Livello storico di ogni squadra (quello di inizio carriera) e ciclo: annate buone e anni di ricostruzione.
+static func league_anchors(sv: StatoCarriera) -> void:
+	if not (sv.d.get("anc") is Dictionary):
+		sv.d["anc"] = {}
+	if not (sv.d.get("cyc") is Dictionary):
+		sv.d["cyc"] = {}
+	var anc: Dictionary = sv.d["anc"]
+	var rost: Dictionary = sv.d.get("rost", {})
+	var team: Dictionary = Dati.italia()["team"]
+	for n in rost:
+		if not anc.has(n) and rost[n] is Array and not (rost[n] as Array).is_empty():
+			var t: Variant = team.get(n)
+			var sr: String = t["series"] if t != null else "C"
+			if sv.season <= 1:
+				anc[n] = Js.arrotonda(Potenza.roster_level(rost[n]) * 10.0) / 10.0
+			else:
+				anc[n] = float(t["power"]) if (t != null and sr != "C") else minf(Potenza.roster_level(rost[n]), 62.0)
+	var b: Dictionary = _blasone(sv)
+	for n in anc:
+		if not b.has(n):
+			b[n] = anc[n]
+
+
+## PWA: aiNeed(ro,o). Quanto un giocatore servirebbe a una rosa: differenza tra lui e il titolare piu' debole nel suo ruolo.
+static func ai_need(ro: Array, o: Dictionary) -> float:
+	var pos: String = "H" if Overall.pos_of(o) == "H" else "C"
+	var same: Array = Js.ordina_stabile(ro.filter(func(x: Dictionary) -> bool: return ("H" if Overall.pos_of(x) == "H" else "C") == pos), func(a: Dictionary, b: Dictionary) -> float: return Overall.ovr_x(b) - Overall.ovr_x(a))
+	var slot: int = 3 if pos == "H" else 4
+	if same.is_empty():
+		return 12.0
+	var w: Dictionary = same[mini(slot, same.size()) - 1]
+	return Overall.ovr_x(o) - Overall.ovr_x(w)
+
+
+static func _indice(ro: Array, o: Dictionary) -> int:
+	for i in ro.size():
+		if is_same(ro[i], o):
+			return i
+	return -1
+
+
+## PWA: faAdd(o,club). Un giocatore lasciato libero da un club entra tra gli svincolati (i piu' forti, se sono troppi).
+static func fa_add(sv: StatoCarriera, o: Dictionary, club: String = "") -> void:
+	if int(o.get("ret", 0)) == 1 or int(o["age"]) > MK_FA_AGE or Mondo.donne_ora(sv) != Js.vero(o.get("f")):
+		return
+	var fa: Array = sv.d.get("fa", [])
+	sv.d["fa"] = fa
+	for x in fa:
+		if x["full"] == o["full"]:
+			return
+	o["faS"] = sv.season
+	o["faC"] = club
+	o["inj"] = 0
+	fa.append(o)
+	if fa.size() > MK_FA_MAX:
+		# si riordina e si accorcia la stessa lista (come sort + length nella PWA): chi la sta scorrendo, per esempio il mercato d'estate, deve vedere la stessa
+		fa.assign(Js.ordina_stabile(fa, func(a: Dictionary, b: Dictionary) -> float: return Overall.ovr_x(b) - Overall.ovr_x(a)).slice(0, MK_FA_MAX))
+
+
+## PWA: faYear(). Ogni estate gli svincolati invecchiano come tutti; chi e' libero da troppo o e' troppo anziano smette.
+static func fa_year(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
+	var fa: Array = sv.d.get("fa", [])
+	for o in fa:
+		Progressione.age_player(ctx.rng, o)
+	sv.d["fa"] = fa.filter(func(o: Dictionary) -> bool: return o["age"] <= MK_FA_AGE + 1 and sv.season - int(o.get("faS", 0)) <= MK_FA_YRS)
+
+
+## PWA: agePlayers(). Nuova stagione: tutti i giocatori (anche i tuoi) invecchiano di un anno e le statistiche cambiano di conseguenza.
+static func age_players(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
+	var rost: Dictionary = sv.d.get("rost", {})
+	for n in rost:
+		for o in rost[n]:
+			Progressione.age_player(ctx.rng, o)
+	for p in sv.squad:
+		Progressione.age_player(ctx.rng, p)
+
+
+## PWA: evolveLeague(). Tutte le altre squadre crescono, invecchiano, perdono i veterani, lanciano giovani e si scambiano giocatori.
+static func evolve_league(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
+	var R: Callable = func() -> float: return ctx.rng.prossimo()
+	var ret: Array = []
+	var moves: int = 0
+	var up: Array = []
+	var dn: Array = []
+	league_anchors(sv)
+	var rost: Dictionary = sv.d["rost"]
+	var by_ovr_desc: Callable = func(a: Dictionary, b: Dictionary) -> float: return Overall.ovr_x(b) - Overall.ovr_x(a)
+	for n in rost:
+		var ro: Array = rost[n]
+		if ro.is_empty():
+			continue
+		var top: Array = Js.ordina_stabile(ro, by_ovr_desc)
+		var starters: Array = top.slice(0, 9)
+		for o in ro:
+			var parts: Dictionary = ctx.scala_xp(Progressione.sim_parts(ctx.rng, o, 1.0 if _indice(starters, o) >= 0 else 0.4))
+			for k in parts:
+				parts[k] *= 14.0
+			Progressione.grow_by(ctx.rng, o, parts, Progressione.XP_ROLE[Overall.pos_of(o)])
+		var out: int = 0
+		var pw: float = Potenza.roster_level(ro)
+		for o in Js.ordina_stabile(ro, func(a: Dictionary, b: Dictionary) -> float: return float(b["age"] - a["age"])):
+			if out >= 2 or ro.size() <= 10:
+				break
+			var sc: float = VitaGiocatori.ai_ret_score(o, pw, _indice(starters, o) >= 0)
+			if o.get("ret") or (sc > 0.0 and ctx.rng.prossimo() < clampf(0.3 + sc * 0.3, 0.0, 0.95)):
+				ro.remove_at(_indice(ro, o))
+				out += 1
+				if Overall.ovr(o) >= pw - 3.0:
+					ret.append("%s (%s, %d anni)" % [o.get("label") if o.get("label") else o.get("n"), n, o["age"]])
+	var names: Array = rost.keys().filter(func(n: String) -> bool: return not (rost[n] as Array).is_empty() and rost[n].size() > 12)
+	var i: int = 0
+	while i < 14 and names.size() > 2:
+		i += 1
+		var a: String = names[int(floorf(R.call() * names.size()))]
+		if rost[a].size() <= 12:
+			continue
+		var ro2: Array = Js.ordina_stabile(rost[a], by_ovr_desc)
+		var o2: Dictionary = ro2[5 + int(floorf(R.call() * maxf(1.0, float(ro2.size() - 5))))]   # le rose in gioco hanno piu' di 12 giocatori: l'indice e' sempre valido
+		var b: Variant = null
+		var bn: float = -99.0
+		for k in 3:
+			var c: String = names[int(floorf(R.call() * names.size()))]
+			if c == a or absf(Forza.team_pow(sv, a) - Forza.team_pow(sv, c)) > 12.0 or rost[c].size() >= 22:
+				continue
+			var nd: float = ai_need(rost[c], o2)
+			if nd > bn:
+				bn = nd
+				b = c
+		if b == null:
+			continue
+		rost[a].remove_at(_indice(rost[a], o2))
+		rost[b].append(o2)
+		moves += 1
+	var anc: Dictionary = sv.d["anc"]
+	var cyc: Dictionary = sv.d["cyc"]
+	var blas: Dictionary = _blasone(sv)
+	for n in rost:
+		var ro3: Array = rost[n]
+		if ro3.is_empty():
+			continue
+		var acad: float = 0.5 + float(Js.hash_str("%s|acad|%d" % [n, sv.season]) % 100) / 100.0
+		var lvl: float = Potenza.roster_level(ro3)
+		var hl: float = maxf(0.0, hist_floor(sv, n) + 4.0 - lvl) if blas.has(n) else 0.0
+		var pol: String = club_pol(n)[0]
+		var ny: int = 3 if pol == "giovani" else (1 if pol == "esperienza" else 2)
+		var pk: float = 1.2 if pol == "giovani" else (0.85 if pol == "esperienza" else 1.0)
+		var j: int = 0
+		while j < ny or ro3.size() < 14:
+			if ro3.size() >= 22:
+				break
+			var livello: float = lvl - 9.0 + R.call() * 5.0
+			var eta: int = 16 + int(floorf(R.call() * 4.0))
+			var dp: Dictionary = Potenziali.pot_draw("mkt", lvl + 2.0 + 0.5 * hl, R, (acad * pk - 1.0) * 4.0)
+			ro3.append(GiocatoriGenerati.gen_player(livello, eta, "%s|yo|%s|%d|%d" % [Js.stringa(sv.d.get("seed")), n, sv.season, j], Potenziali.pot_b(dp["p"]), str(sv.d.get("lk", ""))))
+			j += 1
+		while ro3.size() > 20:
+			var w: Dictionary = Js.ordina_stabile(ro3, func(a2: Dictionary, b2: Dictionary) -> float: return Overall.ovr_x(a2) - Overall.ovr_x(b2))[0]
+			ro3.remove_at(_indice(ro3, w))
+			fa_add(sv, w, n)
+		var prev: float = float(cyc.get(n, 0.0)) if cyc.get(n) else 0.0
+		cyc[n] = clampf(prev * 0.75 + (R.call() * 2.0 - 1.0) * 2.6, -7.0, 7.0)
+		var gap: float = clampf(float(anc[n]) + float(cyc[n]) + Dinamica.dom_boost(sv, n) - Potenza.roster_level(ro3), -3.0, 3.0) * 0.8
+		var best: Array = Js.ordina_stabile(ro3, by_ovr_desc).slice(0, 11)
+		if absf(gap) > 0.3:
+			for o in best:
+				if gap > 0.0 and o["age"] > 29:
+					continue
+				if gap < 0.0 and o["age"] < 24 and R.call() < 0.4:
+					continue
+				var g: float = gap * (1.5 if gap > 0.0 else 1.7)
+				if gap > 0.0:
+					o["tl"] = int(maxf(o["tl"], minf(TAL_AI, maxf(maxf(o["s"]["lan"], o["s"]["buc"]), o["s"]["spa"]) + 3.0)))
+					o["tv"] = int(maxf(o["tv"], minf(TAL_AI, float(o["s"]["vis"]) + 3.0)))
+					var mx: float = -1.0e9
+					for k in ["dif", "sal", "sca", "tuf", "vel", "res", "pre", "agi"]:
+						mx = maxf(mx, float(o["s"][k]))
+					o["tf"] = int(maxf(o["tf"], minf(TAL_AI, mx + 3.0)))
+				for k in Overall.KEYS:
+					var d: int = int(g) + (int(signf(g)) if R.call() < absf(fmod(g, 1.0)) else 0)
+					if d != 0:
+						o["s"][k] = int(clampf(float(o["s"][k] + d), 25.0, maxf(float(o["s"][k]), Progressione.cap_x(o, k)) if d > 0 else 99.0))
+		if cyc[n] - prev > 2.2:
+			up.append(n)
+		elif cyc[n] - prev < -2.2:
+			dn.append(n)
+		anc[n] = clampf(maxf(float(anc[n]) + (Potenza.roster_level(ro3) - Dinamica.dom_boost(sv, n) - float(anc[n])) * 0.18 + (R.call() * 2.0 - 1.0) * 0.5, hist_floor(sv, n)), 36.0, 94.0)
+	if not ret.is_empty():
+		Notizie.news(sv, "Si ritirano: %s%s." % [", ".join(ret.slice(0, 4)), " e altri" if ret.size() > 4 else ""])
+	var mine: Array = sv.d["mem"][sv.sr]
+	var u: Array = up.filter(func(n: String) -> bool: return mine.has(n)).slice(0, 2)
+	var dd: Array = dn.filter(func(n: String) -> bool: return mine.has(n)).slice(0, 2)
+	if not u.is_empty() or not dd.is_empty():
+		Notizie.news(sv, "Voci dal campionato: %s%s%s." % [(" e ".join(u) + " in crescita") if not u.is_empty() else "", "; " if (not u.is_empty() and not dd.is_empty()) else "", (" e ".join(dd) + " in fase di ricostruzione") if not dd.is_empty() else ""])
+	Notizie.news(sv, "Mercato delle altre squadre: %d trasferimenti, nuovi giovani in ogni rosa." % moves)
+
+
+## PWA: abroadAdd(o). Chi arriva dall'estero non gioca piu' nel suo club straniero.
+static func abroad_add(sv: StatoCarriera, o: Dictionary) -> void:
+	if not o.get("full"):
+		return
+	var ab: Array = sv.d.get("abroad", [])
+	sv.d["abroad"] = ab
+	if not ab.has(o["full"]):
+		ab.append(o["full"])
+	if ab.size() > 300:
+		ab.pop_front()

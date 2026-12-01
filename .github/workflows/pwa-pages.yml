@@ -1,0 +1,84 @@
+name: Pubblica la PWA
+# La pagina <https://pelandro.github.io/ultimate-frisbee-game/> mostra la PWA che sta in legacy-pwa/, sempre allo stesso indirizzo.
+# Regole (le stesse di prima della riorganizzazione):
+#   - parte solo dopo una verifica VERDE su main (workflow «Verifica»), oppure a mano da Actions > Pubblica la PWA > Run workflow (solo da main);
+#   - pubblica sempre l'ULTIMO commit di main: una versione vecchia non puo' coprirne una nuova;
+#   - una pubblicazione alla volta; una piu' recente prende il posto di quella in attesa, ma non ne interrompe una in corso;
+#   - se il commit non ha toccato legacy-pwa/ (per esempio una modifica solo al progetto Godot) non ripubblica: la pagina e la sua versione restano quelle di prima.
+# L'app Godot ha build e distribuzione indipendenti (android.yml, ios.yml, distribuzione.yml dalla tappa M2): questo workflow non le tocca.
+on:
+  workflow_run:
+    workflows: [Verifica]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pubblica:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pagine
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}   # in workflow_run github.sha e' l'ultimo commit di main, non quello provato: si usa quello provato
+    steps:
+      - name: Si puo' pubblicare?
+        id: vai
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          R="${{ github.repository }}"
+          if ! gh api "repos/$R/pages" >/dev/null 2>&1; then
+            echo "::notice::Pubblicazione saltata: attiva Settings > Pages > Source: GitHub Actions, poi rilancia questo workflow."; exit 0
+          fi
+          ULTIMO=$(gh api "repos/$R/commits/main" --jq .sha)
+          if [ "$ULTIMO" != "$SHA" ]; then
+            echo "::notice::Questo commit non e' piu' l'ultimo di main ($ULTIMO): lo pubblichera' l'esecuzione piu' recente. Salto, cosi' una versione vecchia non copre quella nuova."; exit 0
+          fi
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            PWA=$(gh api "repos/$R/commits/$SHA" --jq '[.files[].filename | select(startswith("legacy-pwa/"))] | length')
+            if [ "${PWA:-0}" -eq 0 ]; then
+              echo "::notice::Pubblicazione saltata: questo commit non ha toccato legacy-pwa/. La pagina resta com'e'."; exit 0
+            fi
+          fi
+          echo "vai=si" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.vai.outputs.vai == 'si'
+        with:
+          ref: ${{ env.SHA }}
+      - uses: actions/setup-node@v4
+        if: steps.vai.outputs.vai == 'si'
+        with:
+          node-version: 22
+      - name: Controlli statici della PWA
+        if: steps.vai.outputs.vai == 'si'
+        working-directory: legacy-pwa
+        run: node tools/check.js
+      - name: Costruzione con la versione
+        if: steps.vai.outputs.vai == 'si'
+        working-directory: legacy-pwa
+        run: |
+          UF_BUILD="$(TZ=Europe/Rome date +'%d/%m/%Y %H:%M') · ${SHA::7}"
+          export UF_BUILD
+          UF_PAGES=1 npm run build
+          mkdir -p ../_site && cp dist/ultimate-frisbee.html ../_site/index.html && cp dist/*.png dist/manifest.webmanifest dist/offline-worker.js ../_site/   # icona dell'app e manifest (scorciatoia sulla Home)
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.vai.outputs.vai == 'si'
+        with:
+          path: _site
+      - name: Pubblicazione
+        id: deploy
+        if: steps.vai.outputs.vai == 'si'
+        uses: actions/deploy-pages@v4

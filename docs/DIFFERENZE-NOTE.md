@@ -1,0 +1,115 @@
+# Differenze note tra la PWA e il gioco Godot
+
+Qui si annotano i punti in cui Godot **non** fa esattamente come la PWA, con il motivo e chi l'ha deciso, e i difetti della PWA trovati durante il porting
+(che si correggono dopo, con una pull request a parte: regola «Parità» di `CLAUDE.md`). Una riga per differenza; chi la cambia aggiorna anche la data.
+
+## Differenze volute
+
+| # | Dove | PWA | Godot | Perché, decisione | Data |
+|---|---|---|---|---|---|
+| D-01 | Partita giocata: caso della grafica | Polvere, scintille, fumo dei superpoteri, scossa dello schermo e la polvere dell'atterraggio dal tuffo (`burst`, `catchPop`, `heroSmoke`, `diveAir`, `render`) usano `Math.random`, lo **stesso** generatore della simulazione: la partita giocata cambia a seconda di cosa si disegna (e di quanti fotogrammi disegna lo schermo). | La grafica ha un suo `Rng` e non sposta mai la simulazione. La partita giocata in Godot è identica alla PWA **senza** grafica (la prova C2 lo verifica). Le probabilità e il gameplay non cambiano: cambia solo quale sequenza di numeri esce. | Regola «Caso» di `CLAUDE.md` e piano §3 (architettura decisa); verificato in M5 (`tests/parita/test_comandi.gd`). | 29/11/2026 |
+| D-02 | Partita giocata: dati scritti dal disegno | Il disegno degli omini scrive nei giocatori la fase della corsa, il verso, il braccio del lancio, girate e atterraggi (`p.ph`, `p.fc`, `p.armT`, `p.turnT`, `p.landT`, `p._hx`...), `diveAir` segna `p.dv.landedFx` e `diveProg` azzera `p.dv` quando il giocatore si e' rialzato; il primo disegno scrive anche lo stadio (`G.vn`, `venueNow`). | La grafica tiene questi valori per sé e non scrive nello stato (`grafica` legge il motore e non lo modifica). Il motore non li legge mai (verificato: `p.ph` viene solo azzerato, `p.fc` e `landedFx` mai letti), quindi la partita non cambia. Il verso del tuffo dopo una presa (`p.fc||1`) lo chiede `SessioneMotore.verso` alla grafica. Un tuffo finito resta in `p.dv` (con `end`): la grafica lo considera concluso come se fosse azzerato; il motore lo azzera al punto dopo. Conseguenza visibile (rara, da rivedere con il confronto P4): se lo stesso giocatore prende di nuovo in tuffo nello stesso punto, `HOOKS.toast` non gli rimette la caduta perche' trova ancora `p.dv`. Lo stadio (`G.vn`) lo calcola l'avvio della partita con la stessa funzione, prima del primo disegno, quindi `G.vn` e' uguale. | Architettura (livelli, `docs/ARCHITETTURA.md`). | 29/11/2026 |
+
+## Difetti della PWA da correggere dopo il porting
+
+| # | Dove | Difetto | Come si vede | In Godot oggi |
+|---|---|---|---|---|
+| P-01 | `catchPop` (20-ui/01-base-camera.js) e `drawFx` | La particella «pop» (anello quadrato attorno alle mani dopo una presa) nasce senza `vx`, `vy`, `vz`: al primo `updateFx` la sua posizione diventa `NaN` e non si disegna mai. | L'effetto della presa non c'e' (restano le due scintille). | Uguale alla PWA (non si disegna), per parita'. Correzione: dare velocita' zero alla particella, in una pull request a parte. |
+
+## Differenze volute di disegno della scenografia (tribune e pubblico, M5)
+
+| Dove | Differenza | Perche' |
+|---|---|---|
+| Nuvole | Con lo strato del cielo separato non seguono lo scorrimento orizzontale della camera (`CX`): il cielo si ridisegna con camera ferma | Costo: il cielo non va ridisegnato a ogni passo della camera |
+| Cartelloni LED | Il cambio di scritta dei LED (la vecchia esce in alto, la nuova entra dal basso, ritagliata al cartellone con `ctx.clip` nella PWA) si disegna in nodi con il ritaglio acceso (`NodoRitaglio`), uno per cartellone che scorre, perche' Godot ritaglia un intero elemento e non una parte. Le chiamate di disegno sono uguali alla PWA (test) | Godot non ha un ritaglio parziale dentro un `_draw()` |
+| Bordocampo | Le persone e gli oggetti a bordo campo (sprite con le ombre a 16 bit) si calcolano una volta e diventano texture; le righe del fondo campo (rete, sentiero, siepe) si disegnano nello strato, che copre tutta l'altezza del campo: la PWA le limita alle righe sullo schermo. Per questo il disegno e' uguale ma la fase delle righe a due pixel (a passo 2 a partire dalla prima riga visibile) puo' differire di un pixel quando il bordo del campo e' tagliato dallo schermo | Strati trattenuti (costo sul telefono) |
+| Tifosi (disegno) | Il pubblico seduto non e' disegnato dallo script: ogni tifoso diverso sta una volta in un atlante (`AtlanteTifosi`, disegnato con il codice della PWA) e una MultiMesh (`PubblicoGpu`) lo mette in scena con uno shader. Saltelli, ola, esultanza alla meta, bandiere e corridoi si calcolano nello shader con le formule di `crowdRow`, a ogni fotogramma (60 Hz come nella PWA). I pixel sono gli stessi: `tools/grafica/confronto-pubblico.gd` confronta la GPU con il disegno diretto, 0 pixel diversi a riposo, nei saltelli, nell'ola e nell'esultanza | Migliaia di rettangoli a ogni ridisegno costavano troppo sul telefono (condizione C3); cosi' lo zoom non ridisegna piu' nulla |
+| Tifosi (lampi) | I lampi delle macchine fotografiche alla meta (livelli 4-5) alla GPU usano un altro generatore casuale (hash a virgola mobile nello shader, un tifoso su 97 ogni nono di secondo): in ogni istante lampeggiano altri tifosi, con la stessa frequenza | `ihash` e' un hash intero a 32 bit, ma Godot salva i dati delle istanze a mezza precisione |
+| Tifosi (decimali) | Saltelli e ola usano la fase `h mod 2*pi` (mezza precisione) e `sin` a 32 bit: un tifoso puo' saltare qualche millisecondo prima o dopo della PWA | Limite della GPU; non si vede |
+| Audio | Gli stessi suoni della PWA, resi una volta in file OGG (`tools/audio/rendi-audio.js`) invece che sintetizzati in tempo reale. Differenze: potenze del pubblico e distanze del lancio a fasce (la presa si scala col volume); niente fischi periodici del pubblico (la PWA li fa ogni 7-14 battute con una scelta casuale: restano quelli della meta avversaria); il tifo dei livelli 2-5 usa un giro di 8 battute reso una volta, con le sorti dei tamburi e delle trombe sempre uguali; le trombette e i battimani ogni tanto sono estratti dal servizio, non dal generatore | Costo sul telefono: sintetizzare in tempo reale in GDScript non e' pensabile (piano, sezione 3.7); le differenze sono di varieta', non di suono |
+| Scene a tempo | I calcoli degli omini a pixel (qualche millisecondo ciascuno, fino a otto per fotogramma con le scie) si fanno su piu' processori prima del disegno (`AtletiInParallelo`, WorkerThreadPool): il risultato e' identico al calcolo diretto (provato), solo piu' veloce. Maglie a motivi e divisa Oro Nero: portate (30/11/2026, `test_divise`). Anche cielo e tetto dello Stadio d'Oro sono portati | Costo sul telefono |
+| Stadio d'Oro | I riflessi e i fari sono poligoni e sfumature di Godot (nella web tracciati del canvas); le torce dei telefoni disegnate dalla GPU lampeggiano con un caso proprio dello shader; i coriandoli cadono su pixel interi; manca ancora il fotogramma fermo di «Riduci animazioni» (l'impostazione non esiste ancora) | Strumenti di disegno diversi |
+| Larghezza dei testi grandi | `ptw` per i caratteri grandi («P» 16 px e «B» 32 px) vale un pixel in piu', come in Chromium: il carattere misura 16,00003 px e `ceil()` arrotonda per eccesso. Non e' una differenza dalla PWA: e' il comportamento della PWA riprodotto | Parita' dei testi centrati |
+| Cambi di zoom | Durante la transizione di zoom il campo si ridisegna solo se la scala cambia di oltre il 3% e al piu' ogni 6 fotogrammi, e la scenografia (alberi, rete, corridoi, tetto: non i tifosi, che sono alla GPU) solo se la scala cambia di oltre il 4% e al piu' ogni 9 fotogrammi; nel frattempo il nodo si adatta in larghezza (al piu' un pixel di scarto ogni 25). A zoom fermo i pixel sono identici | Costo sul telefono (C3) |
+| P-02 | `pradoSprite` (20-ui/25-prato-dettagli.js) | La memoria degli sprite del prato ha come chiave tipo, misure, seme e colore dell'erba, ma non se la pozzanghera e' fangosa ne' il colore dei ciuffi. Con la stessa squadra di casa le pozzanghere hanno lo stesso seme: se si cambia campo (livello o cura diversi) nella stessa sessione, la pozzanghera mostra lo sprite fangoso (o pulito) del campo di prima. | Una pozzanghera di colore sbagliato dopo un cambio di campo, solo con la pioggia. | Corretto in Godot (la chiave comprende «fangoso» e il colore dei ciuffi): il disegno e' quello giusto per ogni campo. La PWA resta com'e' (congelata). |
+| P-03 | `puppet` (20-ui/02-pixel-art.js), scarpa della gamba lontana | Il riflesso della scarpa e' `shade(sh,0.2)` con `sh` gia' `shade(scarpa,0.12)`, cioe' una stringa «rgb(...)»: `shade` legge solo «#rrggbb» (`parseInt(hex.slice(1),16)`), con «rgb(...)» da' NaN e il riflesso viene grigio scuro (51,51,51) invece di una variante della scarpa. | Un pixel grigio sulla scarpa della gamba lontana di ogni giocatore. | **Riprodotto uguale in Godot** (`Pittore.shade` fa lo stesso con un colore non esadecimale): parita' di pixel. Si correggera' dopo, con una pull request a parte, in PWA e Godot insieme. |
+
+## Errori di porting trovati e corretti (per memoria)
+
+| Dove | Errore | Trovato da |
+|---|---|---|
+| `Prese` (duello in salto vinto) | il segno sul volo si chiamava `duel` invece di `_duel`: gioco uguale, stato diverso | prova densa C2 (M5) |
+| `Preparazione.restore_form` | a fine partita `p.b` diventava `{}` invece di `null`: gioco uguale, stato diverso | prova C2 (M5) |
+| `IaAttacco` (chiamata di un compagno) | errore nel percorso di chi gioca | `SuiteMotore` (M4) |
+
+## Testi di Guida e Tutorial pensati per il web (da rivedere)
+
+I testi sono quelli della PWA, esportati senza ritocchi (parita'). Alcuni descrivono cose che nell'app non ci sono o non ancora: «Aggiungi a schermata Home», tastiera e controller, scelta della lingua, dimensione dei pulsanti, colonna della carriera, Riconoscimenti. Il corsivo e il grassetto diventano colori (il font a pixel non li ha) e la moneta diventa la parola «monete». Decisione da prendere con il proprietario: quando riscrivere le voci che riguardano solo il web.
+
+Fumetti della carriera: il testo della schermata principale cita «Inizia partita» (nell'app il pulsante provvisorio è «Gioca»). Si allinea con la schermata definitiva.
+
+## Mescolamenti con comparatore casuale (`sort(()=>Math.random()-0.5)`)
+
+La PWA mescola alcune liste (statistiche che calano dopo un infortunio serio, statistiche dei giovani che «esplodono») con `sort(()=>Math.random()-0.5)`. Il risultato di un ordinamento con comparatore casuale **dipende dal motore JavaScript**: Chromium 158 e Node 22 (V8 12.4) danno mescolamenti diversi con lo stesso seme. Non esiste quindi un «comportamento della PWA» unico da riprodurre. Godot usa `Js.ordina_v8`, che rifa l'algoritmo di V8 12.4 (riconoscimento della prima sequenza e inserzione binaria, per le liste sotto i 64 elementi); i riferimenti di parita' (`tools/parita/genera-carriera.js`) installano nella pagina lo stesso algoritmo, cosi' non cambiano con la versione del browser. Per il giocatore l'effetto e' lo stesso (un mescolamento equo).
+
+## Il blasone dei club non si salva (difetto della PWA, da correggere dopo)
+
+Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evoluzione-campionato.js) e' una proprieta' di `SV.hist`, che e' anche l'elenco delle stagioni giocate (un array). Le proprieta' con nome di un array non entrano nel JSON del salvataggio: dopo un ricaricamento il blasone riparte dal livello che il club ha in quel momento (`anc`), e quindi un club in declino «perde» il suo passato. In Godot il blasone sta in `sv.blasone` (un dizionario) e si salva: nella stessa sessione i risultati sono identici alla PWA (provato in `test_evoluzione_campionato.gd`); dopo un ricaricamento Godot ricorda il vero blasone. Decisione da prendere con il proprietario: tenere cosi' (e' l'intenzione del codice) oppure riprodurre il difetto.
+
+## Festa del titolo: differenze volute o ancora aperte
+
+- **Scritte sulla tela (da decidere con il proprietario)**: nella PWA la tela della festa sta nella pagina ed eredita i CSS del corpo (`font-size-adjust: 0.5`, `letter-spacing: .02em`): le scritte grandi del carattere a pixel escono più piccole (circa due terzi) e le altre un poco spaziate, e quindi cambiano anche le larghezze degli striscioni e quali nomi stanno sui cartelloni. La partita non ha questo effetto. In Godot le scritte hanno la grandezza normale, come in partita; il confronto pixel per pixel toglie quei due CSS (`tools/parita/genera-coppa.js`).
+- **Premi**: portata la divisa Oro Nero (30/11/2026).
+- **Audio**: la canzoncina e il pubblico sono registrati dal codice originale (OGG), non sintetizzati al momento.
+- **«Riduci animazioni»**: come nella PWA segue l'impostazione del sistema (`servizi/accessibilita/animazioni.gd`). Godot la riferisce solo su Windows e macOS; su Android si legge `animator_duration_scale` (da provare su telefono); su iOS non c'è modo senza un componente nativo, quindi resta spenta.
+
+## Riconoscimenti
+
+- **Difetto della PWA riportato com'è**: `ricComp` taglia la chiave all'ultimo «:»; senza «:» toglie l'ultimo carattere, quindi «UT10» è letto come «UT1»: il badge «Primi 10» conta come un badge di carriera in «N su M» e vale 1 nel numero del titolo. Da correggere dopo, con una pull request a parte.
+- Mancano l'alone e le scintille che si muovono sui badge più rari (effetti CSS); i badge nuovi lampeggiano.
+
+## Premi (30/11/2026)
+
+- **Manichino Oro Nero**: nella PWA il filetto dorato dei pantaloncini viene disegnato prima dei pantaloncini, che lo coprono. Portato com'è (parità).
+- **Ordine dei nomi nell'amministratore**: la PWA ordina con `localeCompare` (regole della lingua del browser), Godot con il confronto naturale senza maiuscole: con nomi accentati l'ordine può differire di poco.
+- **Premi letti all'apertura dei Riconoscimenti**: come nella PWA, si leggono solo aprendo quella schermata (al massimo ogni 30 secondi).
+
+## Viste del Campionato (30/11/2026)
+
+- **«Nationals in corso» anche da campioni**: la riga di stato dice «conclusi» solo se la tua squadra è stata eliminata; se vinci resta «in corso» (il campione è scritto sotto il tabellone). Portato com'è dalla PWA.
+- **Non ancora portati**: gli stemmi dei club nelle tabelle; la legenda a quadratini colorati è scritta a parole; le spiegazioni dietro la «i» sono un pulsante «Come funziona».
+- **Parità a pari merito nelle statistiche**: l'ultimo criterio (il nome) usa il confronto di Godot invece di `localeCompare`.
+
+## Lingue (30/11/2026)
+
+- **Dove avviene la traduzione**: `docs/ARCHITETTURA.md` e `docs/CONTRATTI.md` prevedono un `Testi.prepara()` (femminile → traduzione → moneta), che non esiste ancora. La traduzione passa dal `TranslationServer` di Godot (`servizi/lingua/traduzione_gioco.gd`), così ogni etichetta e pulsante è tradotto senza cambiare le schermate; le scritte dipinte nel campo passano da `Traduttore.campo`. Nello stesso punto ci sono ora il femminile (`nucleo/femminile.gd`; chi lo accende è la schermata, con `ContestoTesti.dichiara`) e la moneta (un carattere a colori, `assets/fonti/moneta.ttf`). I due documenti non sono stati aggiornati: **da confermare con il proprietario**.
+- **Difetto della PWA non riportato (moneta nelle altre lingue)**: in inglese, francese e tedesco la PWA mette la moneta prima di tradurre, e le frasi con «crediti» restano in tutto o in parte in italiano. L’app traduce prima (ordine di `docs/ARCHITETTURA.md`) e le frasi escono tradotte, con la parola «credits», «crédits»... al posto della moneta. Anche il femminile, nella PWA applicato prima della traduzione, nell’app vale solo in italiano. **Da far confermare al proprietario**.
+- **Scritte dell'app**: `dati/lingue/app.json` contiene le traduzioni delle scritte che la PWA non ha, preparate durante il porting e non ancora rilette da chi parla le lingue. I loro modelli che cominciano con un testo fisso o un numero vengono provati prima di quelli della PWA, gli altri dopo.
+- **Righe fitte**: nelle altre lingue alcuni pulsanti hanno il carattere più piccolo (schermata principale, titolo) e qualche colonna è più stretta; in italiano non cambia nulla, salvo la terza colonna della Partita veloce (30 pixel in meno) e l'etichetta «Lingua» nelle Impostazioni.
+- **Diagnostica**: le schermate per le misure sul telefono restano in italiano.
+
+## Punti fissi dell'economia (30/11/2026)
+
+- **Soglia E5 e seme**: con il seme riseminato di `genera-bilanci.js`, Wall City con la rosa ridotta a 16 guadagna 362 crediti a stagione più della rosa intera (la soglia della PWA è 300). Succede uguale nella PWA, perché le carriere sono identiche: non è una differenza di Godot. La soglia è tarata sul seme della prova originale, che non è stata rilanciata; **da far vedere a chi cura il bilanciamento**.
+
+## Colore dei risultati nel calendario della Lega (01/12/2026)
+
+- **Difetto della PWA riportato**: il foglio di stile colora di verde le vittorie e di rosso le sconfitte solo se il risultato è in uno `span` finale, ma il calendario lo scrive in uno `strong`: sul web i risultati sono tutti chiari. L’app fa lo stesso; da correggere in entrambe, se lo si vuole, con una modifica a parte.
+
+## Scritte non tradotte nelle finestre della carriera (01/12/2026)
+
+- **Difetto della PWA riportato**: il testo dell'esonero («I conti sono rimasti in rosso…») e la parola «contro» del cartello di presentazione non hanno una traduzione: nelle altre lingue restano in italiano anche sul web. L’app fa lo stesso; da tradurre con una modifica a parte.
+
+## Impostazioni, «Comandi» (01/12/2026)
+
+- **Editor della posizione**: la web mostra ancora le vecchie icone dei pulsanti «Lancio» e «Hammer» (che non esistono più in partita); l'app mostra handblock e tuffo, come in partita e come dice il testo.
+- **Tastiera e controller** (INP-05): stessi tasti della PWA. Due differenze volute: mentre si scrive in una casella (segnalazione) i tasti restano lettere e non mettono o tolgono la pausa; il controller non è stato provato con un apparecchio vero.
+
+## Dimensione dell’interfaccia (01/12/2026)
+
+- **Telefono**: la web con «Più grande» e «Molto più grande» passa a disposizioni compatte; l’app non le ha, quindi ingrandisce solo finché restano almeno 675×305 unità (sul telefono 20:9 «Molto più grande» vale circa 1,28 invece di 1,5). Su tablet e schermi grandi i valori sono quelli della web.
+- **Rotazione automatica** e **Schermo intero**: sono opzioni del browser, nell’app non servono.
+
+## Misura del font grande nei browser nuovi (01/12/2026)
+
+- Con Chromium 159 il testo a 16 e 32 px della PWA misura un pixel in meno che con il Chromium usato per i riferimenti (per esempio il riquadro «PERFETTO!» delle scene laterali). L’app tiene la misura precedente (`Pittore.ptw`) e `tools/parita/genera-grafica.js` la fissa, così la verifica non dipende dal browser.

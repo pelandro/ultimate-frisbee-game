@@ -1,0 +1,155 @@
+class_name PezziMercato
+extends RefCounted
+## I pezzi grafici del Mercato (PWA: .mcard, .rchk e i dettagli .mdt di renderMarket): disegnano, non decidono nulla. I pulsanti `dettagli`, `compra` e
+## `osserva` si collegano da chi li chiede.
+
+const LARGA: float = 240.0   # PWA: .mgrid, colonne di almeno 250px
+const FONDO: Color = Color("#374f70")
+
+## PWA: MK_INFO.
+const INFO: Array[String] = [
+	"Tutti giocatori veri, presi dalle rose: giovani promesse e giocatori in vendita dalle altre squadre del tuo campionato (costano il 20% in più: chi compri lascia la sua squadra), svincolati lasciati liberi dai club e internazionali (le stelle e giocatori dei club stranieri). Del potenziale vedi solo un intervallo: ogni osservazione lo stringe. I più forti arrivano solo con abbastanza reputazione.",
+	"L’elenco si rinnova ogni 5 giornate. Per cedere un giocatore apri la sua scheda in Squadra."]
+
+
+## `c`: {m, sv, volto, perche (vuoto = si puo' comprare), pot, aperta, scarto, al_posto_di}.
+static func carta(c: Dictionary) -> PanelContainer:
+	var m: Dictionary = c["m"]
+	var o: Dictionary = m["o"]
+	var sv: StatoCarriera = c["sv"]
+	var pos: String = Overall.pos_of(o)
+	var p: PanelContainer = PanelContainer.new()
+	p.custom_minimum_size = Vector2(LARGA, 0)
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var stile: StyleBoxFlat = TemaPixel.riquadro(FONDO, Color(CartaGiocatore.COL_RUOLO.get(pos, "#2f7bff")), 2, Vector2(8, 7))
+	stile.shadow_color = Color.BLACK
+	stile.shadow_size = 1
+	stile.shadow_offset = Vector2(0, 3)
+	p.add_theme_stylebox_override("panel", stile)
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 5)
+	p.add_child(v)
+	var testa: HBoxContainer = HBoxContainer.new()
+	testa.add_theme_constant_override("separation", 8)
+	v.add_child(testa)
+	var cornice: PanelContainer = PanelContainer.new()
+	cornice.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color(0, 0, 0, 0.25), Color.BLACK, 2, Vector2.ZERO))
+	cornice.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cornice.add_child(Ritratti.controllo(c["volto"], 56, sv.team))
+	testa.add_child(cornice)
+	var t: VBoxContainer = VBoxContainer.new()
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.add_theme_constant_override("separation", -3)
+	testa.add_child(t)
+	var tratto: String = str(Tratti.TRAITS[o["trait"]][0]) if Js.vero(o.get("trait")) and Tratti.TRAITS.has(o["trait"]) else ""
+	t.add_child(_due_righe("%s%s" % [str(o.get("label", o.get("n"))), "  ★" if m.get("star") else ""], 19, TemaPixel.INK))
+	if tratto != "":
+		t.add_child(_due_righe(tratto, 13, TemaPixel.ACCENT))
+	var origine: String = (" (%s)" % m["from"]) if Js.vero(m.get("from")) else ((" · %s" % m["nat"]) if Js.vero(m.get("nat")) else "")
+	t.add_child(_due_righe("%s · %d anni · %s%s" % [Overall.POS_NAME[pos], int(o["age"]), m["kind"], origine], 14, Color("#d1deec")))
+	if Js.vero(m.get("mot")) and Tifosi.MOT.has(m["mot"]):
+		var blocco: String = Mercato.mot_block(sv, m)
+		t.add_child(_due_righe("%s%s" % [Tifosi.MOT[m["mot"]][0], (": " + blocco.to_lower()) if blocco != "" else ""], 14, Color("#ff9a8a") if blocco != "" else Color("#7fd8ff")))
+	testa.add_child(CartaGiocatore.bollo_ovr(Overall.ovr(o), 18))
+	var dati: HFlowContainer = HFlowContainer.new()
+	dati.add_theme_constant_override("h_separation", 10)
+	v.add_child(dati)
+	dati.add_child(_fisso("Pot.", 15, RiquadriCasa.SCRITTA))
+	dati.add_child(_fisso(str(c["pot"]), 15, TemaPixel.ACCENT))
+	if c.has("scarto"):
+		var d: int = c["scarto"]
+		var cambio: Label = _fisso("%s %s%d su %s" % ["▲" if d > 0 else ("▼" if d < 0 else "="), "+" if d > 0 else "", d, c["al_posto_di"]], 14, Color("#8cf0a8") if d > 0 else (Color("#ff8a8d") if d < 0 else TemaPixel.INK))
+		cambio.add_theme_stylebox_override("normal", TemaPixel.riquadro(Color("#1d293c"), Color.BLACK, 2, Vector2(6, 1)))
+		dati.add_child(cambio)
+	var soldi: HBoxContainer = HBoxContainer.new()
+	v.add_child(soldi)
+	var paga: Label = _fisso("stip. %s/partita" % Js.stringa(Js.arrotonda(Economia.wage_of(o) / 1.5) / 10.0).replace(".", ","), 13, Color("#d1deec"))
+	paga.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	soldi.add_child(paga)
+	soldi.add_child(_fisso("%d %s" % [int(m["price"]), TraduzioneGioco.MONETA], 19, TemaPixel.ACCENT))
+	var azioni: HBoxContainer = HBoxContainer.new()
+	azioni.add_theme_constant_override("separation", 6)
+	v.add_child(azioni)
+	var dettagli: Button = TemaPixel.pulsante("Chiudi" if c["aperta"] else "Dettagli", "sec")
+	dettagli.name = "dettagli"
+	var perche: String = c["perche"]
+	var compra: Button = TemaPixel.pulsante("Acquista" if perche == "" else perche, "go" if perche == "" else "sec")
+	compra.name = "compra"
+	compra.disabled = perche != ""
+	for b in [dettagli, compra]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 36)
+		b.add_theme_font_size_override("font_size", 16)
+		azioni.add_child(b)
+	if c["aperta"]:
+		v.add_child(_dettagli(sv, m))
+	return p
+
+
+## PWA: .mdt. Compatibilita' tattica, motivazione, rapporto dell'osservatore e confronto con il titolare piu' debole.
+static func _dettagli(sv: StatoCarriera, m: Dictionary) -> Control:
+	var o: Dictionary = m["o"]
+	var col: VBoxContainer = VBoxContainer.new()
+	col.name = "aperti"
+	col.add_child(_testo("%s: %s." % [Traduttore.tr_testo("Compatibilità tattica"), Traduttore.tr_testo(RapportoGiocatore.FIT_TXT[Mercato.fit_of(sv, o)])], 15, RiquadriCasa.SCRITTA))
+	if Js.vero(m.get("mot")) and Tifosi.MOT.has(m["mot"]):
+		col.add_child(_testo("%s: %s (%s)." % [Traduttore.tr_testo("Motivazione"), Traduttore.tr_testo(Tifosi.MOT[m["mot"]][0]).to_lower(), Traduttore.tr_testo(Tifosi.MOT[m["mot"]][1])], 15, RiquadriCasa.SCRITTA))
+	for riga in RapportoGiocatore.righe_osservatore(sv, o):
+		col.add_child(RapportoGiocatore.riga(riga, TemaPixel.INK, 15))
+	var al_massimo: bool = int(o.get("sk", 0)) >= 3
+	var osserva: Button = TemaPixel.pulsante("Osservato al massimo" if al_massimo else "Osserva · %d crediti" % Mercato.scout_cost(sv, o), "sec")
+	osserva.name = "osserva"
+	osserva.disabled = al_massimo or sv.cash < Mercato.scout_cost(sv, o)
+	osserva.add_theme_font_size_override("font_size", 15)
+	col.add_child(osserva)
+	col.add_child(_testo("Ogni osservazione riduce l’incertezza sul potenziale.", 13, RiquadriCasa.PICCOLA))
+	for riga in col.get_children():
+		if riga is Label:
+			(riga as Label).add_theme_constant_override("line_spacing", -4)
+	var titolare: Variant = ProgressioneClub.cmp_target(sv, o)
+	if titolare != null:
+		col.add_child(_testo("%s %s, %s" % [Traduttore.tr_testo("Confronto con"), Notizie.pname(titolare), Traduttore.tr_testo("il titolare più debole nel ruolo")], 15, TemaPixel.ACCENT))
+		col.add_child(RapportoGiocatore.confronto(o, titolare, str(o.get("label", o.get("n"))), Notizie.pname(titolare), true))
+	return col
+
+
+## PWA: .rchk. La casella con la scritta accanto, tutta da toccare.
+static func casella(testo: String, spuntata: bool) -> Button:
+	var b: Button = Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.text = testo
+	b.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_TESTO))
+	b.add_theme_font_size_override("font_size", 16)
+	var spazio: StyleBoxEmpty = StyleBoxEmpty.new()
+	spazio.content_margin_left = 30.0
+	for stato in ["normal", "hover", "pressed", "focus", "disabled"]:
+		b.add_theme_stylebox_override(stato, spazio)
+	b.custom_minimum_size = Vector2(0, 34)
+	b.draw.connect(func() -> void:
+		var r: Rect2 = Rect2(0, (b.size.y - 20.0) / 2.0, 20, 20)
+		b.draw_rect(r, TemaPixel.ACCENT if spuntata else Color.WHITE)
+		if spuntata:
+			b.draw_polyline(PackedVector2Array([r.position + Vector2(4, 10), r.position + Vector2(8, 14), r.position + Vector2(16, 6)]), Color("#1d1700"), 3.0))
+	return b
+
+
+static func _testo(s: String, dimensione: int, colore: Color) -> Label:
+	var l: Label = TemaPixel.etichetta(s, dimensione, colore)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+## PWA: .mn b, .mn small: al massimo due righe.
+static func _due_righe(s: String, dimensione: int, colore: Color) -> Label:
+	var l: Label = _testo(s, dimensione, colore)
+	l.max_lines_visible = 2
+	l.add_theme_constant_override("line_spacing", -3)
+	return l
+
+
+static func _fisso(s: String, dimensione: int, colore: Color) -> Label:
+	var l: Label = TemaPixel.etichetta(s, dimensione, colore)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return l

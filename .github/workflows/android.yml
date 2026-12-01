@@ -1,0 +1,192 @@
+name: Build Android
+# Costruisce l'APK dell'app Godot, lo controlla e lo conserva come artefatto. Non distribuisce nulla: la distribuzione ai tester e' il workflow «Distribuzione ai tester».
+#   prova    APK firmato con la chiave di DEBUG. Con il Secret ANDROID_DEBUG_KEYSTORE_BASE64 la firma e' sempre la stessa e i tester possono aggiornare senza
+#            disinstallare; senza, si crea una chiave usa e getta (ogni build ha una firma diversa: si deve disinstallare la versione precedente).
+#   release  APK firmato con la chiave di RELEASE (Secret ANDROID_KEYSTORE_*). Serve la variabile APP_ID_ANDROID. Se manca qualcosa il workflow si ferma
+#            e scrive ESATTAMENTE cosa manca: non produce mai un risultato finto.
+# Sulle pull request parte solo se cambiano esportazione, progetto o strumenti di build (non a ogni modifica: docs/TEST.md). Usa SDK e JDK dell'immagine di GitHub
+# (licenze Android gia' accettate da GitHub: tools/android-sdk.js non le accetta mai al posto di nessuno). Istruzioni e valori da fornire: docs/BUILD-ANDROID.md.
+on:
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: "prova = firma di debug · release = firma di release (serve il keystore nei Secret)"
+        type: choice
+        options: [prova, release]
+        default: prova
+  workflow_call:
+    inputs:
+      tipo:
+        type: string
+        default: prova
+    outputs:
+      artefatto:
+        description: Nome dell'artefatto con l'APK
+        value: ${{ jobs.apk.outputs.artefatto }}
+      file:
+        description: Nome del file APK
+        value: ${{ jobs.apk.outputs.file }}
+      build:
+        description: Numero di build (version code)
+        value: ${{ jobs.apk.outputs.build }}
+  pull_request:
+    paths:
+      - export_presets.cfg
+      - project.godot
+      - .godot-version
+      - tools/godot-scarica.js
+      - tools/android-sdk.js
+      - tools/prepara-export.js
+      - tools/build-info.js
+      - .github/workflows/android.yml
+concurrency:
+  group: android-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  apk:
+    name: APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TIPO: ${{ inputs.tipo || 'prova' }}
+    outputs:
+      artefatto: ${{ steps.esito.outputs.artefatto }}
+      file: ${{ steps.esito.outputs.file }}
+      build: ${{ steps.esito.outputs.build }}
+    steps:
+      - name: Credenziali e valori necessari
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          APP_ID: ${{ vars.APP_ID_ANDROID }}
+        run: |
+          mancano=""
+          if [ "$TIPO" = "release" ]; then
+            [ -z "$KS" ] && mancano="$mancano ANDROID_KEYSTORE_BASE64 (secret)"
+            [ -z "$KS_PASS" ] && mancano="$mancano ANDROID_KEYSTORE_PASSWORD (secret)"
+            [ -z "$KS_ALIAS" ] && mancano="$mancano ANDROID_KEY_ALIAS (secret)"
+            [ -z "$APP_ID" ] && mancano="$mancano APP_ID_ANDROID (variabile)"
+          fi
+          if [ -n "$mancano" ]; then
+            echo "::error::Build release non eseguita. Mancano:$mancano. Come crearli: docs/BUILD-ANDROID.md"
+            { echo "### Build Android non eseguita"; echo; echo "Mancano:$mancano"; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if [ "$TIPO" = "prova" ] && [ -z "$APP_ID" ]; then
+            echo "::warning::APP_ID_ANDROID non impostato: l'APK di prova usa l'identificativo provvisorio com.example.pixelultimate (non pubblicabile)."
+          fi
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # il numero di build e' il numero di commit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Godot e modelli di esportazione in cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pixel-ultimate
+            ~/.local/share/godot/export_templates
+          key: godot-android-${{ runner.os }}-${{ hashFiles('.godot-version') }}
+      - name: Godot e modelli Android (impronte SHA-512 verificate)
+        run: node tools/godot-scarica.js --modelli --solo android
+      - name: SDK Android (percorsi per Godot)
+        run: node tools/android-sdk.js
+      - name: Chiave di firma
+        env:
+          KS_DEBUG: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+          KS_DEBUG_PASS: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASSWORD }}
+          KS_DEBUG_ALIAS: ${{ secrets.ANDROID_DEBUG_KEY_ALIAS }}
+          KS_REL: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_REL_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_REL_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          # Godot legge queste variabili da solo (docs.godotengine.org, «Android export environment variables»). Con la chiave di release
+          # impostata NON si impostano quelle di debug: Godot 4 fallisce se ci sono entrambe (godotengine/godot#109551).
+          if [ "$TIPO" = "release" ]; then
+            echo "$KS_REL" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+            echo "::add-mask::$KS_REL_PASS"
+            {
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.keystore"
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$KS_REL_ALIAS"
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KS_REL_PASS"
+            } >> "$GITHUB_ENV"
+          else
+            if [ -n "$KS_DEBUG" ]; then
+              echo "$KS_DEBUG" | base64 --decode > "$RUNNER_TEMP/debug.keystore"
+              ALIAS="${KS_DEBUG_ALIAS:-androiddebugkey}"; PASS="${KS_DEBUG_PASS:-android}"
+            else
+              echo "::warning::ANDROID_DEBUG_KEYSTORE_BASE64 non impostato: creo una chiave di debug usa e getta. I tester dovranno disinstallare la versione precedente a ogni aggiornamento."
+              ALIAS=androiddebugkey; PASS=android
+              keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -storepass "$PASS" -keypass "$PASS" -alias "$ALIAS" \
+                -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            fi
+            echo "::add-mask::$PASS"
+            {
+              echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/debug.keystore"
+              echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=$ALIAS"
+              echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=$PASS"
+            } >> "$GITHUB_ENV"
+          fi
+      - name: Preset di esportazione e identità della build
+        env:
+          APP_ID_ANDROID: ${{ vars.APP_ID_ANDROID }}
+          CI: "true"
+        run: |
+          NUMERO_BUILD=$(git rev-list --count HEAD)
+          echo "NUMERO_BUILD=$NUMERO_BUILD" >> "$GITHUB_ENV"
+          T=$([ "$TIPO" = "release" ] && echo release || echo debug)
+          echo "TIPO_GODOT=$T" >> "$GITHUB_ENV"
+          NUMERO_BUILD=$NUMERO_BUILD node tools/prepara-export.js --piattaforma android --tipo "$T"
+          node tools/build-info.js --piattaforma Android --tipo "$T"
+      - name: Importazione ed esportazione
+        run: |
+          GODOT=$(node tools/godot-scarica.js)
+          mkdir -p build
+          VERSIONE=$(node -e "console.log(require('./tools/build-info').versioneProgetto())")
+          FILE="PixelUltimate-$VERSIONE-$NUMERO_BUILD-$TIPO.apk"
+          echo "FILE=$FILE" >> "$GITHUB_ENV"
+          "$GODOT" --headless --path . --import
+          if [ "$TIPO_GODOT" = "release" ]; then
+            "$GODOT" --headless --path . --export-release "Android" "build/$FILE"
+          else
+            "$GODOT" --headless --path . --export-debug "Android" "build/$FILE"
+          fi
+          test -s "build/$FILE" || { echo "::error::Godot non ha prodotto build/$FILE"; exit 1; }
+      - name: Controllo dell'APK (firma, versione, identificativo, orientamento)
+        env:
+          APP_ID: ${{ vars.APP_ID_ANDROID }}
+        run: |
+          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "build/$FILE"
+          "$BT/aapt2" dump badging "build/$FILE" > badging.txt
+          grep -E "^package:" badging.txt
+          grep -q "versionCode='$NUMERO_BUILD'" badging.txt || { echo "::error::version code diverso da $NUMERO_BUILD"; exit 1; }
+          ATTESO="${APP_ID:-com.example.pixelultimate}"
+          grep -q "package: name='$ATTESO'" badging.txt || { echo "::error::identificativo dell'app diverso da $ATTESO"; exit 1; }
+          # orientamento: deve essere orizzontale (0 landscape, 6 sensorLandscape, 8 reverseLandscape, 11 userLandscape: quello che Godot scrive per
+          # «Sensor Landscape»). aapt2 lo stampa in decimale («=11», visto sul primo APK vero); si accetta anche la forma esadecimale delle versioni vecchie
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml "build/$FILE" | grep -i "screenOrientation" | tee orientamento.txt
+          grep -Eq "screenOrientation.*=((\(type 0x[0-9a-f]+\))?0x(0|6|8|b)|0|6|8|11)$" orientamento.txt || { echo "::error::orientamento non orizzontale"; exit 1; }
+          { echo "### APK $FILE"; echo; echo '```'; grep -E "^package:|sdkVersion|targetSdkVersion" badging.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Esito
+        id: esito
+        run: |
+          {
+            echo "artefatto=apk-$TIPO"
+            echo "file=$FILE"
+            echo "build=$NUMERO_BUILD"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ env.TIPO }}
+          path: build/${{ env.FILE }}
+          retention-days: 30
+          if-no-files-found: error

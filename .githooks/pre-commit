@@ -5,8 +5,8 @@ if [ "$branch" = "main" ] && [ -z "$ALLOW_MAIN" ]; then
   echo "Commit su main bloccato: crea un ramo (git switch -c agg/nome-breve) e apri una pull request." >&2
   exit 1
 fi
-# segni di conflitto dimenticati nei file che stai per salvare
-if git diff --cached --name-only --diff-filter=ACM | grep -E '^(src|tools|docs)/' | xargs -r grep -lE '^(<<<<<<<|>>>>>>>) ' 2>/dev/null | grep -q .; then
+# segni di conflitto dimenticati nei file che stai per salvare (i file binari si saltano)
+if git diff --cached --name-only -z --diff-filter=ACM | xargs -0 -r grep -IlE '^(<<<<<<<|>>>>>>>) ' 2>/dev/null | grep -q .; then
   echo "Ci sono segni di conflitto (<<<<<<< o >>>>>>>) nei file: risolvili prima del commit." >&2
   exit 1
 fi

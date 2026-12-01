@@ -1,17 +1,31 @@
 ## Cosa cambia
-<!-- In due o tre righe, dal punto di vista di chi gioca. -->
+<!-- In due o tre righe, dal punto di vista di chi gioca (o di chi sviluppa, se è un cambiamento interno). -->
 
-## Moduli e funzioni toccati
-<!-- Elenco breve: file di src/ e funzioni principali. Lo strumento «npm run confronto» lo produce. -->
+## Area e file toccati
+<!-- Area (A motore · B grafica e interfaccia · C carriera e modalità · D dati · E online · F infrastruttura) e file principali. `npm run confronto` lo produce. -->
+- Area:
+- Funzionalità (riga di `docs/MATRICE-PARITA-FUNZIONALE.md`, se c'è):
 
 ## Contratti toccati
-<!-- Spunta ciò che questa modifica cambia; se nulla, lascia vuoto. -->
-- [ ] Formato del salvataggio (`SAVE_V`, `squadData`/`setSquad`, chiavi di `localStorage`)
-- [ ] Statistiche o pesi dell'Overall (`KEYS`, `ROLE_W`)
-- [ ] Ganci tra motore e interfaccia (`HOOKS`, stato `G`)
-- [ ] Schermate (`SCREENS`, `showScreen`, id degli elementi)
-- [ ] Bilanciamento misurato dai test (costanti del motore)
+<!-- Spunta ciò che questa modifica cambia; se nulla, lascia vuoto. L'elenco è in docs/CONTRATTI.md. -->
+- [ ] Salvataggi (`SALVATAGGIO_V`, campi di `StatoCarriera`/`GiocatoreSim`, migrazioni, file campione)
+- [ ] Stato e ganci del motore (`StatoPartita`, `GanciPartita`, `GiocatoreSim`)
+- [ ] Statistiche e pesi dell'Overall (`KEYS`, `ROLE_W`) o altre costanti di bilanciamento
+- [ ] Formato dei dati (`dati/json/`, `DATI_V`)
+- [ ] Firebase (percorsi, formato dei dati online, `docs/firebase-rules.json`)
+- [ ] `project.godot`, autoload, mappa degli input, `export_presets.cfg`
+- [ ] Schermate o navigazione (elenco delle schermate, scene condivise, tema)
+- [ ] Workflow o strumenti di CI (`.github/workflows/`, `tools/`)
+
+## Parità con la PWA
+<!-- Solo se la modifica porta o cambia una funzionalità della PWA. Livelli P0-P5 in docs/TEST.md. -->
+- [ ] Riga della matrice aggiornata (stato e verifica)
+- [ ] Riferimenti di parità rigenerati o confrontati (se tocca il motore o i dati)
+- [ ] Differenze volute o difetti trovati scritti in `docs/DIFFERENZE-NOTE.md`
 
 ## Verifiche
-- [ ] `npm test` superato in locale
-- [ ] Provato a mano (dire cosa)
+<!-- Scrivi cosa è stato eseguito E cosa è stato saltato, con il motivo (lo riporta il riepilogo di `npm test`). -->
+- [ ] `npm test` superato in locale (livello: pr / rapido / completo)
+- [ ] Salvataggi: nessun formato cambiato, oppure migrazione e campione aggiunti
+- [ ] Modifica grafica: anteprima visiva allegata
+- [ ] Provato a mano (dire cosa e su quale dispositivo)

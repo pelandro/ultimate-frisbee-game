@@ -1,0 +1,290 @@
+extends Collaudo
+## Real player online con un database finto (nessuna rete vera): scelta del nome e accesso anonimo, caricamento della squadra, ricerca dell'avversario con punti vicini, partita registrata (punti Elo, gettoni,
+## traguardi), risultato in coda senza rete e rinviato al ritorno della connessione, stagioni mensili (punti che ripartono, riga della classifica, badge), database senza le regole delle stagioni,
+## classifica, Superpoteri con un profilo e una radice a parte. Il database vero non si tocca mai dai test.
+
+const NOV_10: int = 1794312000000   # 2026-11-10 12:00 UTC
+const DIC_02: int = 1796212800000   # 2026-12-02 12:00 UTC
+
+
+func area() -> String:
+	return "app"
+
+
+func livello() -> String:
+	return "pr"
+
+
+func _squadra(seme: int) -> Dictionary:
+	var ut: Dictionary = UltimateTeam.nuovo()
+	ut["rp"] = true
+	var rng: Rng = Rng.new(seme)
+	for pk in [0, 1, 54, 6]:
+		for c in UltimateTeam.make_pack(ut, int(pk), rng):
+			ut["col"].append(c)
+	UltimateTeam.auto(ut)
+	return ut
+
+
+func _servizio(db: DbFinto, cartella: String, ora: Dictionary, eroi: bool = false) -> UtOnline:
+	var s: UtOnline = UtOnline.new()
+	s.fb.trasporto = db
+	s.fb.ora = func() -> int: return int(ora["ms"])
+	s.cartella = cartella
+	s.usa_profilo(eroi)
+	return s
+
+
+func _pulisci(cartelle: Array) -> void:
+	for c in cartelle:
+		for f in [KEY_P, UtOnline.KEY_EROI, UtOnline.KEY_OBIETTIVI]:
+			Salvataggi.elimina(c + f + ".json")
+	for t in [ArchivioUt.TIPO_COMPUTER, ArchivioUt.TIPO_REAL, ArchivioUt.TIPO_EROI]:
+		ArchivioUt.elimina(t)
+
+
+const KEY_P: String = UtOnline.KEY_REAL
+
+
+func test_giro_online() -> void:
+	var cartelle: Array = ["user://prova_online_a/", "user://prova_online_b/"]
+	ArchivioUt.cartella = "user://prova_online_ut/"
+	_pulisci(cartelle)
+	var db: DbFinto = DbFinto.new()
+	var t: Dictionary = {"ms": NOV_10}
+	var a: UtOnline = _servizio(db, cartelle[0], t)
+	var b: UtOnline = _servizio(db, cartelle[1], t)
+	var ut_a: Dictionary = _squadra(1)
+	var ut_b: Dictionary = _squadra(2)
+	ok("senza nome non c'e' un profilo", a.p.is_empty())
+	# il nome: accesso anonimo, profilo, squadra caricata
+	var r: Dictionary = await a.scegli_nome("Anna", ut_a)
+	ok("il nome si sceglie e la squadra si carica", r["ok"] and r["pk"] != null, str(r.get("e")))
+	var id_a: String = a.p["id"]
+	var nodo: Dictionary = db.radice["ut"]["players"][id_a]
+	ok("il nodo del giocatore ha nome, punti, forza e mese", nodo["n"] == "Anna" and int(nodo["p"]) == 1000 and int(nodo["pw"]) > 25 and nodo["s"] == "2026-11", str(nodo))
+	ok("la squadra online ha 14 giocatori", (db.radice["ut"]["teams"][id_a]["m"] as Array).size() == 14)
+	ok("la riga del mese e' scritta", db.radice["ut"]["seasons"]["2026-11"].has(id_a))
+	ok("il profilo e' salvato e si riapre", UtOnline.leggi_profilo(Salvataggi.leggi(UtOnline.KEY_REAL, cartelle[0] + UtOnline.KEY_REAL + ".json", 1)["contenuto"])["id"] == id_a)
+	ok("il nome non si cambia: seconda scelta senza nuovo accesso", (await a.scegli_nome("Altro", ut_a))["ok"] and a.p["name"] == "Anna")
+	var r_b: Dictionary = await b.scegli_nome("Bruno", ut_b)
+	ok("anche il secondo giocatore e' dentro", r_b["ok"] and b.p["id"] != id_a)
+	# la ricerca dell'avversario
+	var rng: Rng = Rng.new(5)
+	var f: Dictionary = await a.trova_avversario(func() -> bool: return true, rng)
+	ok("l'avversario con punti vicini e' l'altro giocatore (mai se stessi)", f["ok"] and f["opp"] != null and f["opp"]["id"] == b.p["id"], str(f))
+	var sq: Dictionary = await a.scarica_squadra(f["opp"])
+	ok("la sua squadra si scarica ed e' di 14 giocatori", sq["ok"] and sq["ros"] != null and (sq["ros"] as Array).size() == 14)
+	var da_solo: UtOnline = _servizio(db, "user://prova_online_c/", t)
+	_pulisci(["user://prova_online_c/"])
+	da_solo.p = da_solo.nuovo_profilo("nessuno", "Solo", "rt")
+	db.radice["ut"]["players"].erase(b.p["id"])
+	var vuoto: Dictionary = await a.trova_avversario(func() -> bool: return true, rng)
+	ok("senza altri giocatori nessuno da sfidare", vuoto["ok"] and vuoto["opp"] == null)
+	db.radice["ut"]["players"][b.p["id"]] = {"n": "Bruno", "p": 1000, "w": 0, "l": 0, "g": 0, "pw": 60, "u": NOV_10}
+	# dieci vittorie e una sconfitta, poi l'invio
+	var opp: Dictionary = f["opp"]
+	var gettoni0: int = int(ut_a["coins"])
+	for i in 11:
+		a.segna_inizio(opp)
+		var m: String = a.registra(ut_a, i != 5, 3)
+		if i == 0:
+			ok("il messaggio dice punti, gettoni e avversario", m.begins_with("Sfide online · vittoria contro Bruno (1000 punti): +16 punti, ora ne hai 1016. +40 gettoni"), m)
+	ok("i gettoni salgono: 10 vittorie da 40 e una sconfitta da 15, piu' gli obiettivi", int(ut_a["coins"]) >= gettoni0 + 10 * 40 + 15, str(ut_a["coins"]))
+	ok("il risultato e' in coda (dirty) e i punti sono nel profilo", a.p["dirty"] and int(a.p["g"]) == 11 and int(a.p["w"]) == 10 and int(a.p["p"]) > 1000)
+	# senza rete il risultato resta in coda
+	db.rete = false
+	a.fb.ora = func() -> int: return int(t["ms"])
+	await a.invia_in_sospeso()
+	ok("senza rete resta da inviare", a.p["dirty"])
+	db.rete = true
+	await a.invia_in_sospeso()
+	ok("tornata la rete, parte e la coda e' vuota", not a.p["dirty"] and int(db.radice["ut"]["players"][id_a]["p"]) == int(a.p["p"]) and int(db.radice["ut"]["players"][id_a]["g"]) == 11)
+	ok("la riga del mese ha 11 partite", int(db.radice["ut"]["seasons"]["2026-11"][id_a]["g"]) == 11)
+	var p_nov: int = int(a.p["p"])
+	# il traguardo: 1100 punti sono un pacchetto di giocatori e uno di accessori
+	ok("un traguardo di punti ha dato i pacchetti", int(ut_a["ms"]) >= 1 and (ut_a["packs"] as Array).size() >= 2, str(ut_a["packs"]))
+	# cambio di mese: i punti ripartono, il mese chiuso va in prev, il badge arriva
+	var badge: Array = []
+	a.dai_badge = func(b_: int, s_: String, n_: String) -> bool:
+		badge.append([b_, s_, n_])
+		return true
+	t["ms"] = DIC_02
+	var sy: Dictionary = await a.sincronizza(ut_a)
+	ok("la sincronizzazione del nuovo mese riesce", sy["ok"], str(sy.get("e")))
+	ok("i punti ripartono 200 in meno (mai sotto 1000) e il mese e' quello nuovo", int(a.p["p"]) == ClassificaUt.uto_season_start(p_nov) and a.p["s"] == "2026-12" and int(a.p["sg"]) == 0, str(a.p))
+	ok("il mese chiuso ha le sue 11 partite e il suo posto", a.p["prev"]["s"] == "2026-11" and a.p["prev"]["g"] == 11 and a.p["prev"]["done"] and a.p["prev"]["rank"] == 1, str(a.p["prev"]))
+	ok("il badge e' stato dato al primo posto", badge == [[1, "2026-11", "Anna"]], str(badge))
+	ok("il messaggio parla della nuova stagione e del badge", a.msg.contains("Riconoscimenti"), a.msg)
+	# la classifica
+	var cl: Dictionary = await a.classifica("cur")
+	ok("la classifica del mese ha chi ha meno di 10 partite in attesa", cl["ok"] and cl["tipo"] == "stagione" and cl["fatti"].is_empty() and cl["attesa"].size() == 1 and cl["id"] == "2026-12", str(cl))
+	var cl2: Dictionary = await a.classifica("prev")
+	ok("la classifica del mese scorso ha Anna prima", cl2["ok"] and cl2["id"] == "2026-11" and cl2["fatti"].size() == 1 and cl2["fatti"][0]["n"] == "Anna", str(cl2))
+	# errori in chiaro
+	db.rete = false
+	var e: Dictionary = await a.classifica("cur")
+	ok("senza rete il messaggio e' chiaro", not e["ok"] and Firebase.messaggio_errore(e["e"], "Sfide online").begins_with("Nessuna connessione"))
+	db.rete = true
+	_pulisci(cartelle + ["user://prova_online_c/"])
+	ArchivioUt.cartella = Salvataggi.CARTELLA
+
+
+func test_database_senza_stagioni() -> void:
+	var cartelle: Array = ["user://prova_online_d/"]
+	ArchivioUt.cartella = "user://prova_online_ut/"
+	_pulisci(cartelle)
+	var db: DbFinto = DbFinto.new()
+	db.rifiuta = ["ut/seasons"]
+	var t: Dictionary = {"ms": NOV_10}
+	var a: UtOnline = _servizio(db, cartelle[0], t)
+	var ut_a: Dictionary = _squadra(3)
+	var r: Dictionary = await a.scegli_nome("Dora", ut_a)
+	ok("senza le regole delle stagioni il resto funziona", r["ok"], str(r.get("e")))
+	ok("le stagioni si spengono per la sessione", a.no_season)
+	var cl: Dictionary = await a.classifica("cur")
+	ok("la classifica e' quella dei punti di sempre", cl["ok"] and cl["tipo"] == "punti" and cl["fatti"].size() == 1, str(cl))
+	_pulisci(cartelle)
+	ArchivioUt.cartella = Salvataggi.CARTELLA
+
+
+func test_superpoteri_e_partita_lasciata() -> void:
+	var cartelle: Array = ["user://prova_online_e/"]
+	ArchivioUt.cartella = "user://prova_online_ut/"
+	_pulisci(cartelle)
+	var db: DbFinto = DbFinto.new()
+	var t: Dictionary = {"ms": NOV_10}
+	var s: UtOnline = _servizio(db, cartelle[0], t, true)
+	var ut: Dictionary = _squadra(4)
+	ut["hm"] = true
+	(ut["hc"] as Dictionary)["lupo"] = 2
+	ut["col"][ut["sel"][0]]["hk"] = "lupo"
+	var r: Dictionary = await s.scegli_nome("Eroe", ut)
+	ok("i Superpoteri scrivono sotto «uh», non sotto «ut»", r["ok"] and db.radice.has("uh") and not db.radice.has("ut"), str(db.radice.keys()))
+	var team: Array = db.radice["uh"]["teams"][s.p["id"]]["m"]
+	ok("la squadra porta l'eroe con il suo livello", team.any(func(o: Dictionary) -> bool: return o.get("h") == "lupo2"), str(team.slice(0, 2)))
+	ok("niente stagioni nei Superpoteri", not s.stagioni_attive() and s.p["s"] == "" and not db.radice["uh"].has("seasons"))
+	# una partita lasciata a meta' conta come sconfitta alla riapertura
+	s.segna_inizio({"id": "x", "n": "Altro", "p": 1000, "pw": 60})
+	s.on = false
+	var s2: UtOnline = _servizio(db, cartelle[0], t, true)
+	ok("il profilo riletto ricorda la partita lasciata", s2.p["op"] == 1000)
+	s2.regola_partita_lasciata()
+	ok("conta come sconfitta", int(s2.p["l"]) == 1 and int(s2.p["p"]) < 1000 and s2.p["dirty"] and s2.msg.begins_with("La partita lasciata a metà conta come sconfitta"), s2.msg)
+	_pulisci(cartelle)
+	ArchivioUt.cartella = Salvataggi.CARTELLA
+
+
+func _scena(percorso: String) -> Control:
+	var radice: Control = (load(percorso) as PackedScene).instantiate() as Control
+	albero.root.add_child(radice)
+	return radice
+
+
+func _premi(radice: Node, inizio: String) -> bool:
+	for e in radice.find_children("*", "Button", true, false):
+		if (e as Button).text.begins_with(inizio) and not (e as Button).disabled:
+			(e as Button).pressed.emit()
+			return true
+	return false
+
+
+func _testi(radice: Node) -> Array[String]:
+	var out: Array[String] = []
+	for e in radice.find_children("*", "Label", true, false):
+		out.append((e as Label).text)
+	return out
+
+
+## La schermata di Real player per intero: il nome, la ricerca dell'avversario, la partita vera giocata fino alla fine e registrata, il ritorno alla schermata.
+func test_schermata_real_player() -> void:
+	var cartelle: Array = ["user://prova_online_f/", "user://prova_online_g/"]
+	ArchivioUt.cartella = "user://prova_online_ut/"
+	_pulisci(cartelle)
+	var db: DbFinto = DbFinto.new()
+	var t: Dictionary = {"ms": NOV_10}
+	# un altro giocatore gia' in classifica
+	var altro: UtOnline = _servizio(db, cartelle[1], t)
+	await altro.scegli_nome("Bruno", _squadra(8))
+	# il mio servizio
+	var mio: UtOnline = _servizio(db, cartelle[0], t)
+	UtApp.chiudi()
+	UtApp.online = mio
+	UtApp.entra_online(false)
+	ok("entrando c'e' il pacchetto iniziale", (UtApp.ut["packs"] as Array).size() == 1 and UtApp.ut["rp"])
+	var rng: Rng = Rng.new(9)
+	while not (UtApp.ut["packs"] as Array).is_empty():
+		UltimateTeam.open_pack(UtApp.ut, rng)
+	UltimateTeam.auto(UtApp.ut)
+	UtApp.salva()
+	var sc: Control = _scena("res://app/schermate/ut_real.tscn")
+	await albero.process_frame
+	var campo: LineEdit = sc.find_children("*", "LineEdit", true, false)[0] as LineEdit
+	ok("senza nome si chiede il nome e «Inizia partita» e' spento", campo != null and sc.find_child("gioca", true, false) != null and (sc.find_child("gioca", true, false) as Button).disabled)
+	campo.text = "X"
+	_premi(sc, "Conferma")
+	await albero.process_frame
+	ok("un nome troppo corto e' rifiutato", mio.p.is_empty() and mio.msg.begins_with("Il nome deve avere almeno 2 lettere"), mio.msg)
+	campo = sc.find_children("*", "LineEdit", true, false)[0] as LineEdit
+	campo.text = "Carla"
+	_premi(sc, "Conferma")
+	await albero.process_frame
+	await albero.process_frame
+	ok("il nome e' salvato, con la squadra online", not mio.p.is_empty() and mio.p["name"] == "Carla" and db.radice["ut"]["teams"].has(mio.p["id"]) and mio.msg == "Nome salvato: Carla.", mio.msg)
+	ok("ora si vedono punti, divisione e i traguardi", _testi(sc).any(func(x: String) -> bool: return x.begins_with("Carla · Divisione 10 · Punti: 1000")) and _testi(sc).any(func(x: String) -> bool: return x == "Traguardi"), "; ".join(_testi(sc).slice(0, 4)))
+	ok("«Inizia partita» e' attivo", sc.find_child("gioca", true, false) != null and not (sc.find_child("gioca", true, false) as Button).disabled)
+	(sc.find_child("gioca", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	await albero.process_frame
+	await albero.process_frame
+	ok("l'avversario e' Bruno e la sua squadra e' pronta", UtApp.sfida.is_empty() or UtApp.sfida["opp"]["n"] == "Bruno")
+	var partita: PartitaApp = albero.current_scene as PartitaApp
+	ok("la partita online comincia con i nomi, l'etichetta e la difficolta' fissa", partita != null and partita.online and partita.sim.g.my_name == "Carla" and partita.sim.g.opp_name == "Bruno" and str(partita.sim.g.match_label) == "Sfide online · 1000 punti" and int(partita.sim.g.lvl[1]) == ClassificaUt.UTO_DIFF, str(partita.sim.g.match_label if partita != null else "nessuna partita"))
+	ok("il profilo ricorda i punti dell'avversario (partita lasciata = sconfitta)", mio.p["op"] == 1000)
+	partita.sim.g.score = [float(partita.sim.g.target), 2.0]
+	partita.sessione.a_over.call()
+	await albero.process_frame
+	ok("la vittoria e' registrata: punti, gettoni e coda", int(mio.p["p"]) == 1016 and int(mio.p["w"]) == 1 and mio.p["op"] == null and mio.msg.begins_with("Sfide online · vittoria contro Bruno"), mio.msg)
+	ok("e il risultato parte in secondo piano", not mio.p["dirty"] and int(db.radice["ut"]["players"][mio.p["id"]]["p"]) == 1016, str(mio.p["dirty"]))
+	partita.queue_free()
+	await albero.process_frame
+	UtApp.online = UtOnline.new()
+	UtApp.chiudi()
+	_pulisci(cartelle)
+	ArchivioUt.cartella = Salvataggi.CARTELLA
+
+
+## Superpoteri: i tuoi eroi sono le carte date ai titolari, quelli avversari arrivano con la squadra scaricata (qui il computer, senza altri giocatori); il motore parte con i poteri accesi.
+func test_partita_superpoteri() -> void:
+	primi_passi_gia_fatti()
+	ArchivioUt.cartella = "user://prova_online_ut/"
+	_pulisci(["user://prova_online_h/"])
+	var db: DbFinto = DbFinto.new()
+	var t: Dictionary = {"ms": NOV_10}
+	var s: UtOnline = _servizio(db, "user://prova_online_h/", t, true)
+	var ut: Dictionary = _squadra(12)
+	ut["hm"] = true
+	(ut["hc"] as Dictionary)["lupo"] = 2
+	(ut["hc"] as Dictionary)["tele"] = 1
+	ut["col"][ut["sel"][0]]["hk"] = "lupo"
+	ut["col"][ut["sel"][3]]["hk"] = "tele"
+	await s.scegli_nome("Eroe", ut)
+	UtApp.chiudi()
+	UtApp.ut = ut
+	UtApp.online = s
+	var bot: Dictionary = {"id": "cpu", "n": "Squadra del computer", "p": 1000, "pw": UltimateTeam.power(ut), "w": 0, "l": 0, "g": 0}
+	UtApp.sfida = {"opp": bot, "ros": EroiUt.ut_hero_bot_roster(ut, 1000, ClassificaUt.UTO_START, "uhbot|1000|1", Rng.new(3))}
+	PartitaApp.ut_attivo = true
+	var partita: PartitaApp = _scena("res://app/partita/partita.tscn") as PartitaApp
+	await albero.process_frame
+	var mine: Array = partita.sim.sq.filter(func(p: GiocatoreSim) -> bool: return p.hero != null)
+	var theirs: Array = partita.sim.t[1].filter(func(p: GiocatoreSim) -> bool: return p.hero != null)
+	ok("la partita ha i Superpoteri accesi", partita.sim.g.hero_on and str(partita.sim.g.match_label) == "Superpoteri · 1000 punti", str(partita.sim.g.match_label))
+	ok("i tuoi eroi sono quelli dati ai titolari, col loro livello", mine.size() == 2 and mine.any(func(p: GiocatoreSim) -> bool: return p.hero == "lupo" and int(p.hlv) == 2) and mine.any(func(p: GiocatoreSim) -> bool: return p.hero == "tele" and int(p.hlv) == 1))
+	ok("la squadra del computer porta tre eroi", theirs.size() == Superpoteri.HERO_N, str(theirs.size()))
+	partita.queue_free()
+	await albero.process_frame
+	UtApp.online = UtOnline.new()
+	UtApp.chiudi()
+	_pulisci(["user://prova_online_h/"])
+	ArchivioUt.cartella = Salvataggi.CARTELLA

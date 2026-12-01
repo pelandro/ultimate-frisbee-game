@@ -1,8 +1,37 @@
+# strumenti e verifiche
 node_modules/
 dist/
 package-lock.json
-.claude/settings.local.json
 test-results/
 *.log
 .DS_Store
 Thumbs.db
+.claude/settings.local.json
+
+# Godot: cartella generata dall'editor (importazioni, cache) e credenziali di esportazione locali
+.godot/
+.import/
+export_credentials.cfg
+*.translation
+
+# build mobili (si producono in CI, non si salvano nel repository)
+/build/
+/android/
+*.apk
+*.aab
+*.ipa
+
+# firma delle app: mai nel repository (il repository è pubblico). Le chiavi stanno nei Secret di GitHub, vedi docs/BUILD-ANDROID.md e docs/BUILD-IOS.md
+*.keystore
+*.jks
+*.p12
+*.p8
+*.pem
+*.mobileprovision
+*.provisionprofile
+service-account*.json
+google-services.json
+GoogleService-Info.plist
+
+# informazioni sulla build, scritte dalla pipeline (app/build.gd): mai nel repository
+/build_info.json

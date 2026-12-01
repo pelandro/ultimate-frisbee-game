@@ -1,0 +1,125 @@
+class_name Forza
+extends RefCounted
+## La forza delle squadre in carriera. PWA: teamPow, teamLevel (30-carriera/04-rosa-linee.js); teamFormB, squadPower, squadLevel, myPow, matchPow, myLinesLevel, matchLevel, carDiff, carLen,
+## PW_MY (30-carriera/10-partita-avvio.js); LINE_REF (10-sim/21-due-linee.js).
+
+const PW_MY: float = 0.6   # unica taratura sulla potenza della tua squadra in partita (punti fissi G1-G6 della PWA)
+const LINE_REF: float = 3.0
+const CAR_DIFF: Dictionary = {
+	"easy": {"name": "Facile", "n": 1, "ai": 0, "txt": "Allenamenti a ogni partita. Avversarie che scelgono in modo semplice."},
+	"med": {"name": "Medio", "n": 2, "ai": 1, "txt": "Allenamenti una volta ogni 2 partite. Avversarie che leggono i mismatch e si adattano un po’ al tuo gioco, con +2 a tutte le statistiche."},
+	"hard": {"name": "Difficile", "n": 3, "ai": 2, "txt": "Allenamenti una volta ogni 3 partite. Avversarie che decidono, si posizionano e reagiscono meglio, con +4 a tutte le statistiche."},
+	"xtr": {"name": "Estrema", "n": 3, "ai": 3, "txt": "Avversarie ancora più attente, con +6 a tutte le statistiche; la traiettoria del lancio si vede solo all’inizio."},
+}
+const CAR_DIFF_ORDINE: Array[String] = ["easy", "med", "hard", "xtr"]
+
+
+static func _inj(p: Dictionary) -> bool:
+	return int(p.get("inj", 0)) != 0
+
+
+## PWA: carDiff(). {name, n, plus, ai}: ritmo degli allenamenti, vantaggio delle avversarie e livello dell'IA.
+static func car_diff(sv: StatoCarriera) -> Dictionary:
+	var k: String = str(sv.d.get("diff")) if sv.d.get("diff") else "easy"
+	if not CAR_DIFF.has(k):
+		k = "easy"
+	var d: Dictionary = (CAR_DIFF[k] as Dictionary).duplicate()
+	d["plus"] = Punto.DIFF_PLUS[CAR_DIFF_ORDINE.find(k)]
+	return d
+
+
+## PWA: carLen(). Durata delle partite di carriera: 7, 11 o 15 punti.
+static func car_len(sv: StatoCarriera) -> int:
+	return Durata.len_ok(sv.int0("len"))
+
+
+## PWA: teamFormB(). Bonus (o malus) di forma: intesa e morale.
+static func team_form_b(sv: StatoCarriera) -> float:
+	return clampf((sv.chem - 50.0) / 50.0 * 0.9 + (sv.mor - 50.0) / 50.0 * 0.6, -1.5, 1.5)
+
+
+## PWA: squadPower(). Potenza della tua squadra: tutta la rosa, senza penalita' di giornata.
+static func squad_power(sv: StatoCarriera) -> float:
+	return Potenza.power_of_vals(sv.squad.map(func(p: Dictionary) -> float: return Potenza.mean9(p)))
+
+
+## PWA: squadLevel(). Livello dei tuoi 7 titolari (3 handler e 4 cutter).
+static func squad_level(sv: StatoCarriera) -> float:
+	var b: Array = Potenza.pick_seven(sv.squad, func(p: Dictionary) -> String: return Overall.role_r(p), Potenza.mean9)
+	var t: float = 0.0
+	for p in b:
+		t += Potenza.mean9(p)
+	return t / b.size()
+
+
+static func _squadra(n: String) -> Variant:
+	var team: Dictionary = Dati.italia()["team"]
+	return team.get(n)
+
+
+## PWA: teamPow(n). Potenza di una squadra (la tua, quella del computer o, senza rosa, la forza statica del club portata alla scala della potenza).
+static func team_pow(sv: StatoCarriera, n: String) -> float:
+	if n == sv.team:
+		return squad_power(sv)
+	var rost: Dictionary = sv.d.get("rost", {})
+	if rost.has(n) and not (rost[n] as Array).is_empty():
+		return Potenza.roster_power(rost[n])
+	var t: Variant = _squadra(n)
+	return float(t["power"]) - Potenza.PW_LV if t != null else 50.0
+
+
+## PWA: teamLevel(n). Livello dei 7 titolari: riferimento di crescita e mercato.
+static func team_level(sv: StatoCarriera, n: String) -> float:
+	if n == sv.team:
+		return squad_level(sv)
+	var rost: Dictionary = sv.d.get("rost", {})
+	if rost.has(n) and not (rost[n] as Array).is_empty():
+		return Potenza.roster_level(rost[n])
+	var t: Variant = _squadra(n)
+	return float(t["power"]) if t != null else 50.0
+
+
+## PWA: myPow(cond). Potenza di oggi della tua squadra nelle partite simulate: infortunati fuori, chi sta in due linee occupa due posti e rende DBL_PEN in meno,
+## con cond chi e' scarico rende COND_PEN per ogni punto di condizione che manca.
+static func my_pow(sv: StatoCarriera, cond: bool) -> float:
+	var lo: Array = RosaLinee.match_line(sv, "lineO")
+	var ld: Array = RosaLinee.match_line(sv, "lineD")
+	if lo.is_empty() or ld.is_empty():
+		return squad_power(sv)
+	var v: Array = []
+	for i in sv.squad.size():
+		var p: Dictionary = sv.squad[i]
+		if _inj(p):
+			continue
+		var n: int = (1 if lo.has(i) else 0) + (1 if ld.has(i) else 0)
+		var hang: float = float(p["hang"]) if p.get("hang") else 0.0
+		var x: float = Potenza.mean9(p) * (1.0 - hang) - (RoseSim.DBL_PEN if n == 2 else 0.0)
+		if cond:
+			x -= RoseSim.COND_PEN * (100.0 - (100.0 if p.get("cond") == null else float(p["cond"])))
+		for k in maxi(1, n):
+			v.append(x)
+	return Potenza.power_of_vals(v) + PW_MY
+
+
+## PWA: matchPow(n).
+static func match_pow(sv: StatoCarriera, n: String) -> float:
+	return my_pow(sv, false) if n == sv.team else team_pow(sv, n)
+
+
+## PWA: myLinesLevel(). Livello in partita della tua squadra (le due linee scelte, riportate alla scala dei 7 titolari): serve solo al freno di crescita.
+static func my_lines_level(sv: StatoCarriera) -> float:
+	var lo: Array = RosaLinee.match_line(sv, "lineO")
+	var ld: Array = RosaLinee.match_line(sv, "lineD")
+	if lo.is_empty() or ld.is_empty():
+		return squad_level(sv)
+	var media: Callable = func(l: Array) -> float:
+		var t: float = 0.0
+		for id in l:
+			t += Potenza.mean9(sv.squad[id]) - (RoseSim.DBL_PEN if lo.has(id) and ld.has(id) else 0.0)
+		return t / l.size()
+	return (media.call(lo) + media.call(ld)) / 2.0 + LINE_REF
+
+
+## PWA: matchLevel(n).
+static func match_level(sv: StatoCarriera, n: String) -> float:
+	return my_lines_level(sv) if n == sv.team else team_level(sv, n)

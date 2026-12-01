@@ -1,0 +1,403 @@
+class_name SchermataCarrieraSquadra
+extends GuscioSchermata
+## La scelta della squadra con cui iniziare la carriera (PWA: «Scegli la divisione», «Scegli il campionato» sulle bandiere, «Scegli la tua squadra» a griglia con
+## l'anteprima della rosa, la squadra del cuore e il subentro; 50-schermate/16-scelta-campionato.js, 12-allenatore-scelta.js, 15-usa-schermate.js, 19-leghe-schermate.js).
+
+## Ordine dei campionati come nella PWA (LEAGUES).
+const LEGHE_ORDINE: Array = ["IT", "US", "BE", "FR", "DE", "UK", "IW", "UKW", "BEW", "FRW", "DEW", "UW"]
+## PWA: IT_FMT. Il formato di ogni serie italiana.
+const FORMATO_IT: Dictionary = {
+	"A": "Serie A: girone unico, sola andata (15 partite); playoff fra le prime 4. Retrocedono le ultime 2. Prime 3 all’EUCF.",
+	"B": "Serie B: girone unico, sola andata (13 partite); 1ª promossa, 2ª-5ª spareggio per la promozione. Retrocedono le ultime 2.",
+	"C": "Serie C: girone unico, sola andata (15 partite); 1ª promossa, 2ª-5ª spareggio per la promozione.",
+}
+const NOTA_LEGHE: String = "Dove vuoi allenare? Poi scegli la squadra: prima di sceglierla puoi vederne il roster. Più avanti puoi ricevere offerte anche dagli altri campionati."
+const NOTA_SUBENTRO: String = "Scegli la serie: una squadra in crisi ti chiama a una giornata dalla fine. Hai una sola partita per salvarla; poi comincia l’estate."
+
+## Dove si era quando si e' passati all'allenatore: «‹ Indietro» da li' torna alla stessa pagina. {div, lega, gruppo}.
+static var ripresa: Dictionary = {}
+static var _forze: Dictionary = {}   # forza con cui si parte davvero (la rosa dell'anteprima)
+
+var _div: String = ""   # "" = da scegliere, "m" maschile, "w" femminile
+var _lega: String = ""   # id del campionato scelto
+var _gruppo: String = ""   # serie, Conference o livello mostrato
+var _modo: String = "cuore"
+var _relief: String = ""
+var _passi: Passi
+
+
+func _ready() -> void:
+	costruisci("Scegli la divisione", "res://app/schermate/carriera_slot.tscn")
+	al_indietro = _indietro
+	_passi = Passi.new(1)
+	in_testata(_passi)
+	if not ripresa.is_empty():
+		_div = ripresa["div"]
+		_lega = ripresa["lega"]
+		_gruppo = ripresa["gruppo"]
+		ripresa = {}
+	_mostra()
+
+
+func _indietro() -> void:
+	if _lega != "":
+		_lega = ""
+	elif _div != "":
+		_div = ""
+	else:
+		get_tree().change_scene_to_file("res://app/schermate/carriera_slot.tscn")
+		return
+	_mostra()
+
+
+## Il campionato e' femminile?
+func _donne(lk: String) -> bool:
+	return Mondo.lega_donne(lk)
+
+
+## PWA: LEAGUES[].name.
+func _nome_lega(lk: String) -> String:
+	if lk == "IT":
+		return "Campionato italiano"
+	if lk == "US" or lk == "UW":
+		return str(Campionato.SERIES_NAME["U" if lk == "US" else "UW"])
+	return str(FormatiLeghe.def(lk)["name"])
+
+
+## PWA: LEAGUES[].ser().
+func _serie_lega(lk: String) -> String:
+	if lk == "IT":
+		return "Serie A · Serie B · Serie C"
+	if lk == "US" or lk == "UW":
+		return "%d Conference" % StagioneUsa.ck().size()
+	return " · ".join((FormatiLeghe.def(lk)["tiers"] as Array).map(func(t: Dictionary) -> String: return str(t["name"])))
+
+
+## I gruppi in cui si divide l'elenco dei club: [chiave, nome].
+func _gruppi(lk: String) -> Array:
+	if lk == "IT":
+		return ["A", "B", "C"].map(func(s: String) -> Array: return [s, Campionato.SERIES_NAME[s]])
+	if lk == "US" or lk == "UW":
+		return StagioneUsa.ck().map(func(c: String) -> Array: return [c, str(Dati.usa()["conf"][c])])
+	return (FormatiLeghe.def(lk)["tiers"] as Array).map(func(t: Dictionary) -> Array: return [t["id"], t["name"]])
+
+
+## I nomi dei club di un gruppo, nell'ordine della PWA (serie italiana come nei dati, USA per ranking, leghe per forza). La squadra del cuore va in cima.
+func _club(lk: String, g: String) -> Array:
+	var out: Array = []
+	if lk == "IT":
+		out = (Dati.italia()["serie"][g] as Array).duplicate()
+	elif lk == "US" or lk == "UW":
+		var team: Dictionary = ClubUsa.team()
+		out = ClubUsa.clubs(lk).filter(func(n: String) -> bool: return team[n]["conf"] == g)
+		out = Js.ordina_stabile(out, func(a: String, b: String) -> float: return float(team[a]["rank"]) - float(team[b]["rank"]))
+	else:
+		var by: Dictionary = FormatiLeghe.by()
+		out = Mondo.ln_clubs(lk).filter(func(n: String) -> bool: return by[n]["t"] == g)
+		out = Js.ordina_stabile(out, func(a: String, b: String) -> float: return float(by[b]["p"]) - float(by[a]["p"]))
+	var cuore: String = _cuore(lk)
+	if out.has(cuore):
+		out.erase(cuore)
+		out.push_front(cuore)
+	return out
+
+
+func _tutti_i_club(lk: String) -> Array:
+	var out: Array = []
+	for g in _gruppi(lk):
+		out.append_array(_club(lk, g[0]))
+	return out
+
+
+## PWA: LEAGUES[].roster(n): la rosa con cui partiresti.
+static func rosa_anteprima(lk: String, n: String) -> Array:
+	if lk == "IT":
+		return Italia.rosa_anteprima(n)
+	if lk == "US" or lk == "UW":
+		return RoseUsa.us_roster(n, "preview|" + n, {}, 1)
+	return RoseLega.ln_roster(n, "preview|" + n, {}, 1)
+
+
+## PWA: previewPower, usPreview, lnPreview.
+func _forza(lk: String, n: String) -> int:
+	if not _forze.has(n):
+		_forze[n] = int(Js.arrotonda(Potenza.roster_power(rosa_anteprima(lk, n))))
+	return _forze[n]
+
+
+## PWA: favGet, favSet. La squadra del cuore del campionato ("" se non c'e').
+func _cuore(lk: String) -> String:
+	var imp: Node = get_node_or_null("/root/Impostazioni")
+	return "" if imp == null else str((imp.ottieni("cuore") as Dictionary).get(lk, ""))
+
+
+func _cambia_cuore(lk: String, n: String) -> void:
+	var imp: Node = get_node_or_null("/root/Impostazioni")
+	if imp == null:
+		return
+	var tutti: Dictionary = (imp.ottieni("cuore") as Dictionary).duplicate()
+	if str(tutti.get(lk, "")) == n:
+		tutti.erase(lk)
+	else:
+		tutti[lk] = n
+	imp.imposta("cuore", tutti)
+
+
+func _mostra() -> void:
+	ContestoTesti.dichiara(self, _div == "w")
+	svuota()
+	var scorri: ScrollContainer = ScrollContainer.new()
+	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	corpo.add_child(scorri)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 8)
+	scorri.add_child(col)
+	var squadre: bool = _lega != ""
+	imposta_titolo("Scegli la tua squadra" if squadre else ("Scegli il campionato" if _div != "" else "Scegli la divisione"))
+	_passi.queue_free()
+	_passi = Passi.new(2 if squadre else 1)
+	in_testata(_passi)
+	if squadre:
+		_mostra_squadre(col)
+	elif _div != "":
+		_mostra_leghe(col)
+	else:
+		_mostra_divisione(col)
+
+
+func _nota(col: Container, testo: String) -> void:
+	var n: Label = TemaPixel.etichetta(testo, 18, TemaPixel.MUTE)
+	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	n.add_theme_constant_override("line_spacing", -4)
+	col.add_child(n)
+
+
+func _griglia(col: Container, colonne: int) -> GridContainer:
+	var g: GridContainer = GridContainer.new()
+	g.columns = colonne
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 8)
+	col.add_child(g)
+	return g
+
+
+## Quante colonne di larghezza almeno `minima` stanno nello schermo.
+func _colonne(minima: float, massimo: int) -> int:
+	return clampi(int(get_viewport_rect().size.x / minima), 1, massimo)
+
+
+func _mostra_divisione(col: Container) -> void:
+	_nota(col, "Vuoi allenare una squadra maschile o femminile? Le due divisioni sono separate: le squadre femminili giocano solo tra loro.")
+	var g: GridContainer = _griglia(col, _colonne(270.0, 3))
+	for d in [["m", "Maschile"], ["w", "Femminile"]]:
+		var leghe: Array = LEGHE_ORDINE.filter(func(lk: String) -> bool: return _donne(lk) == (d[0] == "w"))
+		var s: SchedaScelta = SchedaScelta.new()
+		s.name = "divisione_" + str(d[0])
+		s.riga(d[1], 26)
+		s.riga("%d campionati" % leghe.size(), 18)
+		s.riga(" · ".join(leghe.map(func(lk: String) -> String: return _nome_lega(lk))), 18, TemaPixel.MUTE)
+		s.pressed.connect(func() -> void:
+			_div = d[0]
+			_mostra())
+		g.add_child(s)
+	if g.columns == 3:
+		g.add_child(_vuoto())   # le due schede restano larghe un terzo, come nella PWA
+
+
+func _vuoto() -> Control:
+	var c: Control = Control.new()
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
+
+func _mostra_leghe(col: Container) -> void:
+	_nota(col, NOTA_LEGHE)
+	var g: GridContainer = _griglia(col, _colonne(260.0, 3))
+	for lk in LEGHE_ORDINE.filter(func(x: String) -> bool: return _donne(x) == (_div == "w")):
+		var s: SchedaScelta = SchedaScelta.new(null, lk, Vector2(16, 14), 132.0)
+		s.name = "lega_" + str(lk)
+		(s.contenuto as VBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
+		s.riga(_nome_lega(lk), 28)
+		s.riga(_serie_lega(lk), 22)
+		s.riga("%d squadre" % _tutti_i_club(lk).size(), 22)
+		s.pressed.connect(_scegli_lega.bind(lk))
+		g.add_child(s)
+
+
+## PWA: selectLeague(l). Dove ci sono giocatori generati lo si dice prima di entrare.
+func _scegli_lega(lk: String) -> void:
+	_lega = lk
+	_gruppo = _gruppi(lk)[0][0]
+	_modo = "cuore"
+	_relief = ""
+	if _ha_generati(lk):
+		_avviso_generati()
+	else:
+		_mostra()
+
+
+func _ha_generati(lk: String) -> bool:
+	return _tutti_i_club(lk).any(func(n: String) -> bool: return rosa_anteprima(lk, n).any(func(o: Dictionary) -> bool: return Js.vero(o.get("gen"))))
+
+
+func _avviso_generati() -> void:
+	var col: VBoxContainer = finestra("Attenzione: roster non completamente reali", "In questo campionato alcune squadre hanno giocatori generati dal gioco, perché non erano disponibili roster completi o fonti affidabili.", 570.0)
+	_nota(col, "Questi giocatori e alcuni dei loro dati potrebbero non corrispondere a persone reali. Se hai informazioni più precise, aiutaci a migliorare i roster.")
+	_nota(col, "Scrivici: pix3l.ultimate@gmail.com")
+	var ok: Button = TemaPixel.pulsante("Ho capito, continua", "go")
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_END
+	ok.pressed.connect(func() -> void:
+		chiudi_finestra()
+		_mostra())
+	col.add_child(ok)
+
+
+## Una fila di linguette larghe uguali (PWA: .qtabs).
+func _linguette(col: Container, voci: Array, scelta: String, azione: Callable) -> void:
+	var g: GridContainer = _griglia(col, mini(voci.size(), _colonne(150.0, 8)))
+	for v in voci:
+		var b: Button = TemaPixel.pulsante(str(v[1]), "acceso" if v[0] == scelta else "sec")
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 18)
+		b.pressed.connect(azione.bind(v[0]))
+		g.add_child(b)
+
+
+func _mostra_squadre(col: Container) -> void:
+	col.add_child(TemaPixel.etichetta(_nome_lega(_lega), 19))
+	if _lega == "IT":   # «Scegli la squadra» o «Subentrato» (una squadra in crisi ti chiama a una giornata dalla fine)
+		_linguette(col, [["cuore", "Scegli la squadra"], ["sub", "Subentrato"]], _modo, func(m: String) -> void:
+			_modo = m
+			_relief = ""
+			_mostra())
+	_linguette(col, _gruppi(_lega), _gruppo, func(g: String) -> void:
+		_gruppo = g
+		_relief = ""
+		_mostra())
+	if _lega == "IT" and _modo == "sub":
+		_mostra_subentro(col)
+		return
+	var tr: Dictionary = {}
+	if _lega == "IT":
+		_nota(col, str(FORMATO_IT[_gruppo]) + " Tocca una squadra per vederne la rosa. Il numero accanto al nome è la forza della squadra (contano soprattutto i 7 migliori, poi la panchina).")
+	elif _lega == "US" or _lega == "UW":
+		_nota(col, StagioneUsa.league_name(_lega) + " · 48 club veri in 8 Conference da 6. Giochi 5 partite nella tua Conference e 7 contro le altre (interregionali), poi Play-in e Nationals. Niente promozioni né retrocessioni. Il numero accanto al nome è la forza del club.")
+	else:
+		for t in FormatiLeghe.def(_lega)["tiers"]:
+			if t["id"] == _gruppo:
+				tr = t
+		_nota(col, "%s: %s. %s" % [tr["name"], VisteLega.formato_txt(_lega, tr), VisteLega.movimenti_txt(_lega, tr)])
+	var g: GridContainer = _griglia(col, maxi(2, _colonne(200.0, 4)))
+	var club: Array = _club(_lega, _gruppo)
+	for i in club.size():
+		var n: String = club[i]
+		var sotto: String = ""
+		if _lega == "US" or _lega == "UW":
+			var t: Dictionary = ClubUsa.team()[n]
+			sotto = ("%s · " % t["city"] if Js.vero(t.get("city")) else "") + "n° %d" % int(t["rank"])
+		elif _lega != "IT":
+			sotto = "%s · %s · n° %d" % [FormatiLeghe.def(_lega)["cc"], tr["name"], i + 1]
+		g.add_child(_scheda_club(n, sotto))
+
+
+func _scheda_club(n: String, sotto: String) -> SchedaScelta:
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 6)
+	var s: SchedaScelta = SchedaScelta.new(riga, "", Vector2(8, 3), 42.0)
+	s.name = "club"
+	s.set_meta("club", n)
+	riga.add_child(StemmaClub.new(n, 22))
+	var testi: VBoxContainer = VBoxContainer.new()
+	testi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	testi.alignment = BoxContainer.ALIGNMENT_CENTER
+	testi.add_theme_constant_override("separation", 0)
+	testi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	riga.add_child(testi)
+	var nome: Label = TemaPixel.etichetta(("★ " if n == _cuore(_lega) else "") + n, 17)
+	nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nome.add_theme_constant_override("line_spacing", -6)
+	nome.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	testi.add_child(nome)
+	if sotto != "":
+		var c: Label = TemaPixel.etichetta(sotto, 12, TemaPixel.MUTE)
+		c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		testi.add_child(c)
+	var forza: Label = TemaPixel.etichetta(str(_forza(_lega, n)), 17, TemaPixel.ACCENT)
+	forza.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	riga.add_child(forza)
+	for e in riga.find_children("*", "Control", true, false):
+		(e as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.pressed.connect(_apri_rosa.bind(n))
+	return s
+
+
+## PWA: openRosterPreview(n).
+func _apri_rosa(n: String) -> void:
+	var rosa: Array = Js.ordina_stabile(rosa_anteprima(_lega, n), func(a: Dictionary, b: Dictionary) -> float: return Overall.ovr_x(b) - Overall.ovr_x(a))
+	var eta: float = 0.0
+	for o in rosa:
+		eta += float(o["age"])
+	var dove: String
+	if _lega == "IT":
+		dove = str(Campionato.SERIES_NAME[Dati.italia()["team"][n]["series"]])
+	elif _lega == "US":
+		dove = "%s · %s" % [ClubUsa.team()[n]["city"], StagioneUsa.conf_name(ClubUsa.team()[n]["conf"])]
+	elif _lega == "UW":
+		dove = StagioneUsa.conf_name(ClubUsa.team()[n]["conf"])
+	else:
+		var tier: String = str(FormatiLeghe.by()[n]["t"])
+		var nome_tier: String = tier
+		for t in FormatiLeghe.def(_lega)["tiers"]:
+			if t["id"] == tier:
+				nome_tier = str(t["name"])
+		dove = "%s · %s" % [FormatiLeghe.def(_lega)["cc"], nome_tier]
+	var sotto: String = "%s · forza %d · %d giocatori · età media %d" % [dove, int(Js.arrotonda(Potenza.roster_power(rosa))), rosa.size(), int(Js.arrotonda(eta / maxf(1.0, rosa.size())))]
+	var a: AnteprimaRosa = AnteprimaRosa.new(n, sotto, rosa, n == _cuore(_lega), _lega == "UW")
+	a.name = "anteprima_rosa"
+	a.cuore_chiesto.connect(func() -> void:
+		_cambia_cuore(_lega, n)
+		a.imposta_cuore(n == _cuore(_lega))
+		_mostra()
+		move_child(a, -1))
+	a.scelta.connect(func() -> void: _inizia(n))
+	add_child(a)
+
+
+## PWA: la scheda «Subentrato»: una delle cinque squadre piu' deboli della serie; hai una sola partita per salvarla.
+func _mostra_subentro(col: Container) -> void:
+	_nota(col, NOTA_SUBENTRO)
+	var serie: Dictionary = Dati.italia()["team"]
+	if _relief == "" or not serie.has(_relief) or serie[_relief]["series"] != _gruppo:
+		_relief = Allenatore.relief_offer(_gruppo, null, ContestoCarriera.new(randi() & 0x7FFFFFFF))
+	var n: String = _relief
+	var pan: PanelContainer = TemaPixel.pannello()
+	col.add_child(pan)
+	var dentro: VBoxContainer = VBoxContainer.new()
+	dentro.add_theme_constant_override("separation", 6)
+	pan.add_child(dentro)
+	var testa: VBoxContainer = VBoxContainer.new()
+	testa.add_child(TemaPixel.etichetta(n, 24, TemaPixel.ACCENT))
+	testa.add_child(TemaPixel.etichetta("%s · forza %d" % [Campionato.SERIES_NAME[_gruppo], int(Js.arrotonda(Torneo.forza(n)))], 17, TemaPixel.INK))
+	dentro.add_child(StemmaClub.accanto(n, 48, testa))
+	_nota(dentro, "La squadra è in piena crisi e lotta per non retrocedere. Il presidente cerca un nuovo allenatore: hai una sola partita per salvarla, poi comincia l’estate.")
+	var tasti: HBoxContainer = HBoxContainer.new()
+	tasti.add_theme_constant_override("separation", 10)
+	dentro.add_child(tasti)
+	var acc: Button = TemaPixel.pulsante("Accetta", "go")
+	acc.pressed.connect(func() -> void: _inizia(n, true))
+	tasti.add_child(acc)
+	var alt: Button = TemaPixel.pulsante("Un’altra squadra", "sec")
+	alt.pressed.connect(func() -> void:
+		_relief = Allenatore.relief_offer(_gruppo, n, ContestoCarriera.new(randi() & 0x7FFFFFFF))
+		_mostra())
+	tasti.add_child(alt)
+
+
+func _inizia(nome: String, subentro: bool = false) -> void:
+	ripresa = {"div": _div, "lega": _lega, "gruppo": _gruppo}
+	SchermataCarrieraAllenatore.apri_nuova(nome, subentro)   # prima l'allenatore e la difficolta': la carriera nasce con «Inizia la carriera»
+	get_tree().change_scene_to_file("res://app/schermate/carriera_allenatore.tscn")

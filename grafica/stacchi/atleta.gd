@@ -1,0 +1,609 @@
+class_name Atleta
+extends RefCounted
+## Gli omini a pixel delle scene laterali (salto e tuffo). PWA: 20-ui/03-stacchi.js, da «OMINI A PIXEL»: lo scheletro delle pose (skelOf, SK_LOAD/PUSH/FLY, skMix, diveMo, diveAt),
+## il disegno su una griglia grossa (athlete), la mano che prende (handPos), il disco preso (heldAt, heldDisc, discSprite).
+## L'omino si disegna pixel per pixel in un'immagine (segmenti e poligoni riempiti con un indice di materiale, luce e ombra dai vicini, contorno quasi nero) e poi si ingrandisce
+## di Z (di solito 2). Qui lo disegna `disegna`, che riempie un'immagine con gli stessi byte della PWA (provato pixel per pixel, tests/parita/test_stacchi.gd).
+## Maglie a motivi (un.pat) e divisa Oro Nero: un.man, e il riflesso che scorre alla fase un.lp (0-1, -1 = niente; la calcola chi disegna la scena).
+
+const OUTRGB: Array = [14, 12, 24]
+const DV_CT: float = 0.45
+const DV_LOAD: float = 0.12
+const DV_PUSH: float = 0.24
+const DV_ROT: float = 1.47
+const DV_HIP: float = 0.86
+## Materiali: indice nella tavolozza dell'omino.
+const M_SK: int = 1
+const M_SKF: int = 2
+const M_HR: int = 3
+const M_SH: int = 4
+const M_PT: int = 5
+const M_PTF: int = 6
+const M_SO: int = 7
+const M_SHO: int = 8
+const M_SOL: int = 9
+const M_HD: int = 10
+const M_SKD: int = 11
+const M_EYE: int = 12
+const M_MO: int = 13
+const M_WH: int = 14
+const M_HSK: int = 15
+const M_BND: int = 16
+const LINEA: Array = [M_BND, M_SK, M_SKF, M_SH, M_PT, M_PTF, M_SO, M_SHO]   # materiali che fanno la linea scura dove finiscono su un altro
+const AUTO: Array = [M_BND, M_SK, M_SKF, M_HR, M_SH, M_PT, M_PTF, M_SO, M_SHO]   # materiali con luce e ombra automatiche
+## Teste (12x13, profilo verso destra): S pelle, s pelle in ombra, H capelli, h capelli scuri, E occhio, M bocca, W elastico della coda. [righe, centro x, centro y].
+## PWA: PX_HEAD_S (03-stacchi.js): la testa dei pixel grossi (si usa quando la grandezza del pixel e' fissata, come nel titolo).
+const HEAD_S: Array = [["..HHHH.", ".HHHHHH", "hHHHHhH", "hHSSSES", "hSSSSSS", ".sSSSM.", "..ss..."], 3, 3]
+
+const HEAD: Array = [
+	[["...H..H.....", "..HHH.HH.H..", ".HHHHHHHHHH.", "HHHHHHHHHHH.", "hHHHHHhHHHH.", "hHHHhSSShHH.", "hHHhSSSSShS.", "hHsSSSSSESS.", "hhsSsSSSESSS", ".hsSSSSSSSS.", "..sSSSSSMSS.", "...sSSSSSS..", ".....ssSS..."], 6, 6],
+	[["............", "...HHHHHH...", ".HHHHHHHHHH.", "HHHHHHHHHHH.", "hHHHHHhHHHH.", "hHHHhSSShHH.", "hHHhSSSSShS.", "hHHSSSSSESS.", "hhHSsSSSESSS", "hhHSSSSSSSS.", "hhhSSSSSMSS.", "...sSSSSSS..", ".....ssSS..."], 6, 6],
+	[["............", "...HHHHHH...", ".HHHHHHHHHH.", "HHHHHHHHHHH.", "hHHHHHhHHHH.", "hHHHhSSShHH.", "hHHhSSSSShS.", "hHhSSSSSESS.", "hhhSsSSSESSS", "hhhSSSSSSSS.", "hHhSSSSSMSS.", "hHhsSSSSSS..", "hHh..ssSS...", "hHh.........", "hHh.........", "hhh........."], 6, 6],
+	[["...............", "......HHHHHH...", "....HHHHHHHHHH.", "...HHHHHHHHHHH.", ".hHWHHHHHhHHHH.", "hHHWHHHhSSShHH.", "hH.hHHhSSSSShS.", ".h.hHsSSSSSESS.", "...hhsSsSSSESSS", "....hsSSSSSSSS.", ".....sSSSSSMSS.", "......sSSSSSS..", "........ssSS..."], 9, 6],
+	[["............", "............", ".hhhhhhhhhh.", "hhhhhhhhhhh.", "hhhhhhhhhhh.", "ssSSSSSSSSS.", "ssSSSSSSShS.", "sssSSSSSESS.", "sssSsSSSESSS", ".ssSSSSSSSS.", "..sSSSSSMSS.", "...sSSSSSS..", ".....ssSS..."], 6, 6],
+]
+const SK_LOAD: Dictionary = {"L": [[[-0.04, 0.0], [-0.2, 0.42], [-0.55, 0.66]], [[0.06, 0.0], [0.4, 0.34], [0.12, 0.8]]], "A": [[[-0.08, -0.48], [-0.3, -0.28], [-0.5, -0.12]], [[0.08, -0.48], [-0.14, -0.26], [-0.36, -0.08]]], "sh": [0.06, -0.52]}
+const SK_PUSH: Dictionary = {"L": [[[-0.04, 0.0], [0.36, 0.26], [0.2, 0.68]], [[0.04, 0.0], [-0.03, 0.5], [-0.08, 0.97]]], "A": [[[-0.08, -0.48], [0.2, -0.72], [0.38, -0.98]], [[0.08, -0.48], [0.16, -0.92], [0.24, -1.34]]], "sh": [0.03, -0.52]}
+const SK_FLY: Dictionary = {"L": [[[-0.03, 0.0], [-0.05, 0.5], [-0.02, 0.97]], [[0.04, 0.0], [0.11, 0.5], [0.26, 0.9]]], "A": [[[-0.08, -0.48], [0.2, -0.66], [0.38, -0.88]], [[0.08, -0.48], [0.1, -0.95], [0.11, -1.42]]], "sh": [0.0, -0.52]}
+## Stile del disegno (prove del menu iniziale): z = grandezza fissa del pixel dell'omino, hk = testa piu' grande, flat = colori piatti, no_sh = senza ombra a terra.
+const OPT: Dictionary = {"z": 0, "hk": 1.0, "flat": false, "no_sh": false}
+const GRIP_RIM: bool = true   # PX_GRIP 'rim': la mano stringe il disco dal bordo
+
+# ---- stato del disegno in corso
+var _n: int = 0
+## Grandezza fissa del pixel per chi disegna fuori dalle scene (il titolo: TD_Z). 0 = quella solita.
+var z_fisso: int = 0
+var _id: PackedByteArray = PackedByteArray()
+var _c0: float = 0.0
+var _hs: float = 1.0
+var _cr: float = 1.0
+var _sr: float = 0.0
+var _face: int = 1
+var _bx0: int = 0
+var _bx1: int = 0
+var _by0: int = 0
+var _by1: int = 0
+
+
+static func _ri(x: float) -> int:
+	return int(Js.arrotonda(x))
+
+
+static func oz(hu: float) -> int:
+	return maxi(1, _ri(hu / 20.0))
+
+
+static func sk_fly_d() -> Dictionary:
+	var d: Dictionary = SK_FLY.duplicate(true)
+	d["dv"] = true
+	return d
+
+
+## Scheletro della posa in unita' hu dall'anca (0,0 = anca, y verso il basso, profilo verso destra): gambe L, braccia A (spalla, gomito, mano), spalla sh.
+static func skel_of(pose: String, tt: float) -> Dictionary:
+	var L: Array
+	var A: Array
+	var sh: Array = [0.0, -0.52]
+	if pose == "up":
+		L = [[[-0.05, 0.0], [-0.13, 0.42], [-0.42, 0.66]], [[0.06, 0.0], [-0.03, 0.45], [-0.3, 0.74]]]
+		A = [[[-0.1, -0.48], [-0.3, -0.26], [-0.36, -0.02]], [[0.1, -0.48], [0.1, -0.95], [0.06, -1.38]]]
+		sh = [-0.04, -0.52]   # salto a una mano: quella vicina va al disco, l'altra resta indietro per l'equilibrio
+	elif pose == "dive":
+		L = [[[-0.03, 0.0], [-0.06, 0.5], [-0.03, 0.96]], [[0.04, 0.0], [0.1, 0.52], [0.22, 0.94]]]
+		A = [[[-0.08, -0.48], [-0.06, -0.95], [-0.03, -1.4]], [[0.08, -0.48], [0.09, -0.95], [0.1, -1.4]]]
+	elif pose == "run":
+		sh = [0.14, -0.52]
+		L = []
+		A = []
+		for i in 2:
+			var ph: float = tt + i * PI
+			var sn: float = sin(ph)
+			var th: float = sn * 0.85
+			var sk: float = th - 0.25 - 0.9 * maxf(0.0, -sn)
+			var kn: Array = [0.02 + sin(th) * 0.46, cos(th) * 0.46]
+			var ft: Array = [kn[0] + sin(sk) * 0.44, kn[1] + cos(sk) * 0.44]
+			L.append([[0.0, 0.0], kn, ft])
+			var al: float = -sn * 0.85
+			var el: Array = [sh[0] + sin(al) * 0.3, sh[1] + 0.04 + cos(al) * 0.3]
+			var be: float = al + 1.25
+			A.append([[sh[0], sh[1] + 0.04], el, [el[0] + sin(be) * 0.27, el[1] + cos(be) * 0.27]])
+	else:
+		var b: float = sin(tt * 6.0) * 0.02
+		L = [[[-0.09, 0.0], [-0.17, 0.45 + b], [-0.16, 0.9]], [[0.09, 0.0], [0.2, 0.45 + b], [0.14, 0.9]]]
+		A = [[[-0.08, -0.46], [-0.3, -0.3], [-0.36, -0.08]], [[0.08, -0.46], [0.27, -0.34], [0.42, -0.48]]]   # pronto: braccio vicino avanti e in alto, l'altro indietro
+	return {"L": L, "A": A, "sh": sh}
+
+
+static func _mx(p: Array, q: Array, k: float) -> Array:
+	return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]
+
+
+## Fonde due pose-oggetto (movimento continuo del tuffo): la posa risultante alza la testa come nel tuffo (dv).
+static func sk_mix(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
+	var L: Array = []
+	var A: Array = []
+	for i in 2:
+		var l: Array = []
+		var aa: Array = []
+		for j in 3:
+			l.append(_mx(a["L"][i][j], b["L"][i][j], k))
+			aa.append(_mx(a["A"][i][j], b["A"][i][j], k))
+		L.append(l)
+		A.append(aa)
+	var r: Dictionary = {"L": L, "A": A, "sh": _mx(a["sh"], b["sh"], k), "dv": true}
+	if b.has("ch"):
+		r["ch"] = b["ch"]
+	return r
+
+
+## La posa come scheletro: un nome o gia' una posa-oggetto.
+static func sk_of(pose: Variant, tt: float) -> Dictionary:
+	return pose if pose is Dictionary else skel_of(String(pose), tt)
+
+
+static func ease_io(t: float) -> float:
+	return t * t * (3.0 - 2.0 * t)
+
+
+## PWA: diveMo(v,xs,xc,u,tt). Il movimento del tuffo nel tempo v dallo stacco (v<0: corsa): carica, spinta, volo fino alla presa e caduta in scivolata.
+static func dive_mo(v: float, xs: float, xc: float, tt: float) -> Dictionary:
+	if v <= 0.0:
+		return {"dx": xs, "hip": 0.9, "rot": 0.0, "pose": "run", "tt": tt}
+	var k: float = minf(v, DV_CT) / DV_CT
+	var s: float = k * k * (2.0 - k)   # parte da fermo e arriva alla presa ancora in corsa
+	var dx: float = xs + (xc - xs) * s
+	var hip: float
+	var rot: float
+	var pose: Variant
+	if v < DV_LOAD:
+		var e: float = ease_io(v / DV_LOAD)
+		pose = sk_mix(skel_of("run", tt), SK_LOAD, e)
+		hip = 0.9 - 0.22 * e
+		rot = 0.32 * e
+	elif v < DV_PUSH:
+		var e2: float = ease_io((v - DV_LOAD) / (DV_PUSH - DV_LOAD))
+		pose = sk_mix(SK_LOAD, SK_PUSH, e2)
+		hip = 0.68 + 0.12 * e2
+		rot = 0.32 + 0.53 * e2
+	elif v < DV_CT:
+		var q: float = (v - DV_PUSH) / (DV_CT - DV_PUSH)
+		var e3: float = ease_io(q)
+		pose = sk_mix(SK_PUSH, SK_FLY, e3)
+		hip = 0.8 + (DV_HIP - 0.8) * e3 + 0.06 * sin(PI * q)
+		rot = 0.85 + (DV_ROT - 0.85) * e3
+	else:
+		var q2: float = v - DV_CT
+		var f: float = clampf(q2 / 0.32, 0.0, 1.0)
+		pose = sk_fly_d()
+		dx = xc + (xc - xs) / DV_CT * 0.42 * (1.0 - exp(-q2 / 0.42))
+		hip = DV_HIP - (DV_HIP - 0.27) * f * f - 0.03 * clampf((q2 - 0.32) / 0.5, 0.0, 1.0)
+		rot = DV_ROT + 0.06 * f
+	return {"dx": dx, "hip": hip, "rot": rot, "pose": pose, "tt": tt}
+
+
+## PWA: diveAt(tx,u). Dove sta l'anca perche' la mano della presa arrivi in tx nell'istante della presa.
+static func dive_at(tx: float, u: float) -> float:
+	var h: Dictionary = hand_pos(0.0, 0.0, DV_HIP, 1, DV_ROT, u, SK_FLY)
+	return tx - float(h["x"])
+
+
+## PWA: handPos(x,gy,hipH,face,rot,hu,pose). La mano vicina (quella che prende) nella posa, in pixel del gioco.
+static func hand_pos(x: float, gy: float, hip_h: float, face: int, rot: float, hu: float, pose: Variant = "dive") -> Dictionary:
+	var S: Dictionary = sk_of(pose, 0.0)
+	var h: Array = S["A"][0 if (S.has("ch") and S["ch"] == 0) else 1][2]   # ch: la mano che prende (0 = quella lontana)
+	var cr: float = cos(rot)
+	var sr: float = sin(rot)
+	return {"x": _ri(x) + face * (cr * h[0] - sr * h[1]) * hu, "y": _ri(gy - hip_h * hu) + (sr * h[0] + cr * h[1]) * hu}
+
+
+## PWA: heldAt. Il centro del disco preso (e punto d'arrivo del volo): la mano lo stringe dal bordo.
+static func held_at(x: float, gy: float, hip_h: float, face: int, rot: float, hu: float, pose: Variant) -> Dictionary:
+	var p: Dictionary = hand_pos(x, gy, hip_h, face, rot, hu, pose)
+	var ax: float = face * sin(rot)
+	var ay: float = -cos(rot)
+	var rx: float = maxf(5.0, _ri(0.17 * hu * 1.7))
+	var ry: float = maxf(2.0, _ri(rx * 0.42))
+	var k: float = (1.0 / MathJs.hypot(ax / rx, ay / ry) - 1.0) if GRIP_RIM else 0.0
+	return {"x": p["x"] + ax * k, "y": p["y"] + ay * k, "hx": p["x"], "hy": p["y"]}
+
+
+## PWA: discSprite(x,y,r,spin). Disco grande a pixel (come quello del campo, ingrandito).
+static func disc_sprite(p: Pittore, x: float, y: float, r: float, spin: float) -> void:
+	var xi: int = _ri(x)
+	var yi: int = _ri(y)
+	var ri_: int = maxi(5, _ri(r * 1.7))
+	var ry: int = maxi(2, _ri(ri_ * 0.42))
+	p.pell(xi, yi, ri_ + 1, ry + 1, Pittore.OUT)
+	p.pell(xi, yi, ri_, ry, "#f6f8f4")
+	p.px(xi - ri_ + 2, yi + ry - 1, 2 * ri_ - 3, 1, "#b9c6d8")
+	p.px(xi - ri_ + 3, yi - ry + 1, 2 * ri_ - 5, 1, "#ffffff")
+	var s: int = posmod(int(spin) % 4 + 4, 4)
+	p.px(xi - ri_ + 3 + s * 2, yi, 3, 1, "#7f9bd0")
+
+
+## PWA: heldDisc. Disco in mano, con la mano sopra il bordo.
+static func held_disc(p: Pittore, x: float, gy: float, hip_h: float, face: int, rot: float, hu: float, pose: Variant, who: Variant, spin: float) -> void:
+	var q: Dictionary = held_at(x, gy, hip_h, face, rot, hu, pose)
+	disc_sprite(p, q["x"], q["y"], 0.17 * hu, spin)
+	if not GRIP_RIM:
+		return
+	var lk: Dictionary = who.look if (who != null and not who.look.is_empty()) else DisegnoOmini.DEF_LOOK
+	var sk: Array = rgb(lk["skin"])
+	var hx: int = _ri(q["hx"])
+	var hy: int = _ri(q["hy"])
+	var s: int = maxi(2, _ri(hu * 0.06))
+	p.px(hx - s - 1, hy - s - 1, 2 * s + 3, 2 * s + 3, "rgb(%s)" % ",".join(PackedStringArray(OUTRGB.map(func(v: Variant) -> String: return str(v)))))
+	p.px(hx - s, hy - s, 2 * s + 1, 2 * s + 1, _css(sk))
+	p.px(hx - s, hy - s, 2 * s + 1, 1, _css(tone(sk, 0.22)))
+	p.px(hx - s, hy + s, 2 * s + 1, 1, _css(tone(sk, -0.3)))
+
+
+static func _css(c: Array) -> String:
+	return "rgb(%s,%s,%s)" % [str(c[0]), str(c[1]), str(c[2])]
+
+
+## PWA: pxRgb(c). Da testo CSS («#rrggbb» o «rgb(r,g,b)») a [r, g, b].
+static func rgb(c: String) -> Array:
+	if c.begins_with("#"):
+		var n: int = c.substr(1).hex_to_int()
+		return [n >> 16, (n >> 8) & 255, n & 255]
+	var m: PackedStringArray = PackedStringArray()
+	var cur: String = ""
+	for ch in c:
+		if (ch >= "0" and ch <= "9") or ch == ".":
+			cur += ch
+		elif cur != "":
+			m.append(cur)
+			cur = ""
+	if cur != "":
+		m.append(cur)
+	return [float(m[0]), float(m[1]), float(m[2])]
+
+
+## PWA: pxTone(c,k).
+static func tone(c: Array, k: float) -> Array:
+	var r: Array = []
+	for v in c:
+		r.append(_ri(v * (1.0 + k) if k < 0.0 else v + (255.0 - v) * k))
+	return r
+
+
+func _t(p: Array) -> Array:
+	var X: float = _cr * p[0] - _sr * p[1]
+	var Y: float = _sr * p[0] + _cr * p[1]
+	return [_c0 + _face * X * _hs, _c0 + Y * _hs]
+
+
+## Segmento rastremato a bordi netti (raggi in hu).
+func _seg(a: Array, b: Array, r0: float, r1: float, m: int) -> void:
+	var p: Array = _t(a)
+	var q: Array = _t(b)
+	var ra: float = r0 * _hs
+	var rb: float = r1 * _hs
+	var rm: float = maxf(ra, rb)
+	var x0: int = int(floor(minf(p[0], q[0]) - rm - 1.0))
+	var x1: int = int(ceil(maxf(p[0], q[0]) + rm + 1.0))
+	var y0: int = int(floor(minf(p[1], q[1]) - rm - 1.0))
+	var y1: int = int(ceil(maxf(p[1], q[1]) + rm + 1.0))
+	var dx: float = q[0] - p[0]
+	var dy: float = q[1] - p[1]
+	var l2: float = dx * dx + dy * dy
+	if l2 == 0.0:
+		l2 = 1.0
+	_bx0 = mini(_bx0, maxi(0, x0))
+	_bx1 = maxi(_bx1, mini(_n - 1, x1))
+	_by0 = mini(_by0, maxi(0, y0))
+	_by1 = maxi(_by1, mini(_n - 1, y1))
+	for j in range(maxi(0, y0), mini(_n - 1, y1) + 1):
+		var py: float = j + 0.5
+		for i in range(maxi(0, x0), mini(_n - 1, x1) + 1):
+			var px_: float = i + 0.5
+			var t: float = clampf(((px_ - p[0]) * dx + (py - p[1]) * dy) / l2, 0.0, 1.0)
+			var ex: float = p[0] + dx * t - px_
+			var ey: float = p[1] + dy * t - py
+			var r: float = ra + (rb - ra) * t
+			if ex * ex + ey * ey <= r * r + 0.15:
+				_id[j * _n + i] = m
+
+
+## Poligono pieno (punti in hu).
+func _poly(pts: Array, m: int) -> void:
+	var P: Array = []
+	var x0: float = 1e9
+	var x1: float = -1e9
+	var y0: float = 1e9
+	var y1: float = -1e9
+	for q in pts:
+		var t: Array = _t(q)
+		P.append(t)
+		x0 = minf(x0, t[0])
+		x1 = maxf(x1, t[0])
+		y0 = minf(y0, t[1])
+		y1 = maxf(y1, t[1])
+	var np: int = P.size()
+	var ya: int = maxi(0, int(floor(y0)))
+	var yb: int = mini(_n - 1, int(ceil(y1)))
+	var xa: int = maxi(0, int(floor(x0)))
+	var xb: int = mini(_n - 1, int(ceil(x1)))
+	_bx0 = mini(_bx0, xa)
+	_bx1 = maxi(_bx1, xb)
+	_by0 = mini(_by0, ya)
+	_by1 = maxi(_by1, yb)
+	# riempimento a righe (pari-dispari sul centro del pixel): stesso risultato del test pixel per pixel della PWA, ma si calcolano solo gli incroci di ogni riga
+	var xs: Array = []
+	for j in range(ya, yb + 1):
+		var py: float = j + 0.5
+		xs.clear()
+		var b: int = np - 1
+		for a in np:
+			var pa: Array = P[a]
+			var pb: Array = P[b]
+			if (pa[1] > py) != (pb[1] > py):
+				xs.append((pb[0] - pa[0]) * (py - pa[1]) / (pb[1] - pa[1]) + pa[0])
+			b = a
+		xs.sort()
+		var k: int = 0
+		while k + 1 < xs.size():
+			# dentro per x in [xs[k], xs[k+1]): i + 0,5 >= xs[k] e i + 0,5 < xs[k+1]
+			var i0: int = maxi(xa, int(ceil(xs[k] - 0.5)))
+			var i1: int = mini(xb, int(ceil(xs[k + 1] - 0.5)) - 1)
+			for i in range(i0, i1 + 1):
+				_id[j * _n + i] = m
+			k += 2
+
+
+## Segmento a estremi dritti (larghezze in hu); x0/x1 allungano gli estremi lungo l'osso, per chiudere le giunture.
+func _quad(a: Array, b: Array, w0: float, w1: float, m: int, x0: float, x1: float) -> void:
+	var dx: float = b[0] - a[0]
+	var dy: float = b[1] - a[1]
+	var l: float = MathJs.hypot(dx, dy)
+	if l == 0.0:
+		l = 1.0
+	var ux: float = dx / l
+	var uy: float = dy / l
+	var nx: float = -uy
+	var ny: float = ux
+	var A: Array = [a[0] - ux * x0, a[1] - uy * x0]
+	var B: Array = [b[0] + ux * x1, b[1] + uy * x1]
+	_poly([[A[0] + nx * w0 / 2.0, A[1] + ny * w0 / 2.0], [B[0] + nx * w1 / 2.0, B[1] + ny * w1 / 2.0], [B[0] - nx * w1 / 2.0, B[1] - ny * w1 / 2.0], [A[0] - nx * w0 / 2.0, A[1] - ny * w0 / 2.0]], m)
+
+
+func _arm(a: Array, sk: int, man: bool) -> void:
+	var s: Array = a[0]
+	var e: Array = a[1]
+	var h: Array = a[2]
+	_quad(s, e, 0.17, 0.15, sk, 0.03, 0.07)
+	_quad(e, h, 0.15, 0.13, sk, 0.03, 0.02)   # braccio e avambraccio, gomito chiuso
+	var hd: Array = [h[0] + (h[0] - e[0]) * 0.25, h[1] + (h[1] - e[1]) * 0.25]
+	_quad(h, hd, 0.19, 0.19, sk, 0.04, 0.0)   # mano a blocco
+	_quad(s, _mx(s, e, 0.5), 0.22, 0.21, M_BND if man else M_SH, 0.06, 0.0)   # manica: finisce con un taglio dritto
+
+
+func _leg(l: Array, sk: int, pt: int, bw: float) -> void:
+	var hp: Array = l[0]
+	var kn: Array = l[1]
+	var ft: Array = l[2]
+	var h0: Array = _mx(hp, kn, 0.18)
+	_seg(h0, kn, 0.105, 0.085, sk)
+	_seg(kn, ft, 0.085, 0.07, sk)   # la coscia parte sotto l'orlo della maglia
+	_seg(_mx(kn, ft, 0.45), ft, 0.08, 0.075, M_SO)   # calza
+	var toe: Array = [ft[0] + 0.19, ft[1] + 0.02]
+	_seg([ft[0] - 0.03, ft[1] + 0.01], toe, 0.085, 0.07, M_SHO)
+	_seg([ft[0] - 0.04, ft[1] + 0.075], [toe[0] + 0.02, toe[1] + 0.06], 0.022, 0.022, M_SOL)   # scarpa e suola
+	_seg(h0, _mx(hp, kn, 0.6), 0.125 * bw, 0.12 * bw, pt)   # pantaloncino
+
+
+## PWA: athlete(x,gy,hipH,face,pose,rot,tt,hu,alpha,ghost,who). Disegna l'omino: l'ombra a pixel sul prato e poi l'immagine ingrandita di Z.
+## kits: le divise (cine.kits); look del giocatore in who.look, squadra in who.t.
+func disegna(p: Pittore, kits: Array, x: float, gy: float, hip_h: float, face: int, pose: Variant, rot: float, tt: float, hu: float, alpha: Variant, ghost: bool, who: Variant) -> void:
+	ombra(p, x, gy, hip_h, hu, ghost)
+	var im: Dictionary = rasterizza(kits, face, pose, rot, tt, hu, ghost, who)
+	disegna_immagine(p, ImageTexture.create_from_image(im["img"]), im["n"], im["c0"], x, gy, hip_h, hu, alpha, ghost)
+
+
+## L'ombra a pixel sul prato (non per le scie).
+static func ombra(p: Pittore, x: float, gy: float, hip_h: float, hu: float, ghost: bool) -> void:
+	if ghost or OPT["no_sh"]:
+		return
+	var k: float = clampf(1.0 - (hip_h - 0.9) * 0.25, 0.45, 1.0)
+	p.pell(x, gy + hu * 0.04, _ri(hu * 0.6 * k), maxi(2, _ri(hu * 0.1 * k)), "rgba(40,70,30,.38)")
+
+
+## L'immagine dell'omino (n x n) ingrandita di Z, con il centro dell'anca nel punto giusto.
+static func disegna_immagine(p: Pittore, tex: Texture2D, n: int, c0: int, x: float, gy: float, hip_h: float, hu: float, alpha: Variant, ghost: bool) -> void:
+	var Z: int = int(OPT["z"]) if int(OPT["z"]) != 0 else oz(hu)
+	var hx: int = _ri(x)
+	var hy: int = _ri(gy - hip_h * hu)
+	p.immagine_scalata(tex, hx - c0 * Z, hy - c0 * Z, n * Z, n * Z, 0.85 if ghost else (1.0 if alpha == null else float(alpha)))
+
+
+## Il disegno vero e proprio: restituisce {img, n, c0}. L'immagine e' n x n a 8 bit per canale (RGBA), uguale a quella della PWA.
+func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu: float, ghost: bool, who: Variant) -> Dictionary:
+	var Z: int = z_fisso if z_fisso != 0 else (int(OPT["z"]) if int(OPT["z"]) != 0 else oz(hu))
+	var hs: float = hu / Z
+	var hk: float = oz(hu) / float(Z) * float(OPT["hk"])
+	var R: int = int(ceil(1.85 * hs))
+	var n: int = 2 * R + 2
+	var c0: int = R + 1
+	_n = n
+	_c0 = c0
+	_hs = hs
+	_face = face
+	_id = PackedByteArray()
+	_id.resize(n * n)
+	_bx0 = n
+	_bx1 = -1
+	_by0 = n
+	_by1 = -1
+	var side: int = who.t
+	var lk: Dictionary = who.look if not who.look.is_empty() else DisegnoOmini.DEF_LOOK
+	var un: Dictionary = kits[side]
+	var bw: float = float(lk.get("bw", 1)) if Js.vero(lk.get("bw", 1)) else 1.0
+	var S: Dictionary = sk_of(pose, tt)
+	var L: Array = S["L"]
+	var A: Array = S["A"]
+	var sh: Array = S["sh"]
+	_cr = cos(rot)
+	_sr = sin(rot)
+	var man: bool = Js.vero(un.get("man"))
+	# dietro: braccio e gamba lontani (pelle piu' scura), poi la gamba vicina, il bacino e il busto
+	_arm(A[0], M_SKF, man)
+	_leg(L[0], M_SKF, M_PTF, bw)
+	_leg(L[1], M_SK, M_PT, bw)
+	var hip: Array = [0.0, 0.03]
+	var Lt: float = MathJs.hypot(sh[0] - hip[0], sh[1] - hip[1])
+	var ux: float = (sh[0] - hip[0]) / Lt
+	var uy: float = (sh[1] - hip[1]) / Lt
+	var nx: float = -uy
+	var ny: float = ux
+	var tp: Callable = func(t: float, f: float) -> Array: return [hip[0] + ux * Lt * t + nx * f * bw, hip[1] + uy * Lt * t + ny * f * bw]   # t: 0 anca -> 1 spalla; f>0 petto
+	_poly([tp.call(-0.42, -0.15), tp.call(-0.42, 0.15), tp.call(-0.05, 0.17), tp.call(-0.05, -0.17)], M_PT)   # bacino
+	_poly([tp.call(-0.2, -0.18), tp.call(0.35, -0.17), tp.call(0.75, -0.19), tp.call(1.02, -0.15), tp.call(1.1, 0.02), tp.call(1.02, 0.16), tp.call(0.7, 0.2), tp.call(0.35, 0.16), tp.call(-0.2, 0.18)], M_SH)
+	_seg(sh, [sh[0] + 0.03, sh[1] - 0.14], 0.08, 0.08, M_SK)   # collo
+	# testa: sprite ruotato con la figura, centro sopra la spalla
+	var dv: bool = (pose is String and pose == "dive") or (pose is Dictionary and Js.vero(pose.get("dv")))
+	var dk: float = clampf(rot / 1.25, 0.0, 1.0) if dv else 0.0
+	var hrot: float = 0.0 if hk < 0.8 else rot * (1.0 - 0.75 * dk)
+	var hcr: float = cos(hrot)
+	var hsr: float = sin(hrot)
+	var hc: Array = _t([sh[0] + 0.04 - 0.26 * dk, sh[1] - 0.36 * float(OPT["hk"]) + 0.06 * dk])
+	var sm: bool = hk < 0.8
+	var HD: Array = HEAD_S if sm else HEAD[int(lk.get("style", 0)) % HEAD.size()]
+	var hd: Array = HD[0]
+	var hq: float = float(OPT["hk"]) if sm else hk
+	var hw: int = (hd[0] as String).length()
+	var hh: int = hd.size()
+	var hcx: float = HD[1]
+	var hcy: float = HD[2]
+	var hmap: Dictionary = {"S": M_HSK, "s": M_SKD, "H": M_HR, "h": M_HD, "E": M_EYE, "M": M_MO, "W": M_WH}
+	for j in range(int(floor(hc[1] - 24.0 * hq)), int(ceil(hc[1] + 24.0 * hq)) + 1):
+		for i in range(int(floor(hc[0] - 24.0 * hq)), int(ceil(hc[0] + 24.0 * hq)) + 1):
+			if i < 0 or j < 0 or i >= n or j >= n:
+				continue
+			var dx: float = (i + 0.5 - hc[0]) * face / hq
+			var dy: float = (j + 0.5 - hc[1]) / hq
+			var qx: int = int(floor(hcr * dx + hsr * dy + hcx))
+			var qy: int = int(floor(-hsr * dx + hcr * dy + hcy))
+			if qx < 0 or qy < 0 or qx >= hw or qy >= hh:
+				continue
+			var ch: String = (hd[qy] as String)[qx]
+			if ch != ".":
+				_id[j * n + i] = M_BND if (man and qy == (2 if sm else 5)) else hmap[ch]
+				_bx0 = mini(_bx0, i)
+				_bx1 = maxi(_bx1, i)
+				_by0 = mini(_by0, j)
+				_by1 = maxi(_by1, j)
+	_arm(A[1], M_SK, man)   # davanti: braccio vicino
+	# colori
+	var skin: Array = rgb(lk["skin"])
+	var hair: Array = rgb(lk["hair"])
+	var cs: Array = rgb(un["shirt"])
+	var sorts: Array = rgb(un["shorts"])
+	var base: Array = [null, skin, tone(skin, -0.2), hair, cs, sorts, tone(sorts, -0.15), rgb(un["socks"]), rgb(un["shoe"]), [238, 242, 248], tone(hair, -0.4), tone(skin, -0.22), [20, 18, 30], tone(skin, -0.5), [255, 255, 255], skin, rgb(un["man"]) if man else skin]
+	var out: PackedByteArray = PackedByteArray()
+	out.resize(n * n * 4)
+	var idv: PackedByteArray = _id
+	var fr: int = 1 if face > 0 else -1
+	var flat: bool = OPT["flat"]
+	# palette per materiale: [base, chiaro, scuro] come byte; e le tabelle dei materiali che fanno la linea o hanno luce e ombra automatiche
+	var pal: PackedByteArray = PackedByteArray()
+	pal.resize(18 * 9)
+	var linea: PackedByteArray = PackedByteArray()
+	linea.resize(17)
+	var auto: PackedByteArray = PackedByteArray()
+	auto.resize(17)
+	for k in range(1, 17):
+		var b: Array = base[k]
+		var lit: Array = tone(b, 0.22)
+		var drk: Array = tone(b, -0.3)
+		for c in 3:
+			pal[k * 9 + c] = int(b[c])
+			pal[k * 9 + 3 + c] = int(lit[c])
+			pal[k * 9 + 6 + c] = int(drk[c])
+		linea[k] = 1 if LINEA.has(k) else 0
+		auto[k] = 1 if (AUTO.has(k) and not flat) else 0
+	var motivo: String = str(un.get("pat", "")) if not ghost else ""
+	if motivo != "":   # la riga 17 della tavolozza: il colore del motivo, con le stesse luci e ombre
+		var cb: Array = rgb(un["shirtB"])
+		var cl: Array = tone(cb, 0.22)
+		var cd: Array = tone(cb, -0.3)
+		for c in 3:
+			pal[17 * 9 + c] = int(cb[c])
+			pal[17 * 9 + 3 + c] = int(cl[c])
+			pal[17 * 9 + 6 + c] = int(cd[c])
+	var lp: float = float(un.get("lp", -1.0)) if (not ghost and Js.vero(un.get("oro"))) else -1.0   # divisa Oro Nero: il riflesso che scorre
+	var lk0: int = int(Js.arrotonda(n * 0.35 + lp * n * 1.1))
+	var lw: int = maxi(2, int(Js.arrotonda(n / 40.0)))
+	var gcb: PackedByteArray = PackedByteArray()
+	if ghost:
+		var gc: Array = tone(cs, 0.35)
+		gcb = PackedByteArray([int(gc[0]), int(gc[1]), int(gc[2])])
+	var y0: int = maxi(0, _by0 - 1)
+	var y1: int = mini(n - 1, _by1 + 1)
+	var x0: int = maxi(0, _bx0 - 1)
+	var x1: int = mini(n - 1, _bx1 + 1)
+	for j in range(y0, y1 + 1):
+		for i in range(x0, x1 + 1):
+			var p: int = j * n + i
+			var k: int = idv[p]
+			var r: int = -1   # indice nella palette (0 base, 1 chiaro, 2 scuro) o -2 per il contorno
+			if ghost:
+				if k != 0 and ((i + j) & 1) == 0:
+					out[p * 4] = gcb[0]
+					out[p * 4 + 1] = gcb[1]
+					out[p * 4 + 2] = gcb[2]
+					out[p * 4 + 3] = 255
+				continue
+			if k != 0:
+				var dn: int = idv[p + n] if j + 1 < n else 0
+				var bi: int = i - fr
+				var bk: int = idv[j * n + bi] if (bi >= 0 and bi < n) else 0
+				if linea[k] != 0 and ((dn != 0 and dn != k and linea[dn] != 0 and k != M_SO and dn != M_SO) or (bk != 0 and bk != k and linea[bk] != 0 and k != M_SO and bk != M_SO)):
+					r = -2
+				elif auto[k] != 0:
+					var up: int = idv[p - n] if j > 0 else 0
+					var fw: int = _at(i + fr, j)
+					var lit: bool = (up != k or fw != k) and dn == k
+					if lit:
+						r = 1
+					else:
+						var thick: bool = fw == k and _at(i + 2 * fr, j) == k and _at(i + 3 * fr, j) == k
+						var dark: bool = dn != k or bk != k or (thick and (_at(i - 2 * fr, j) != k or _at(i - 3 * fr, j) != k))   # nelle parti larghe l'ombra dietro e' di 3 pixel
+						r = 2 if dark else 0
+				else:
+					r = 0
+			elif _at(i - 1, j) != 0 or _at(i + 1, j) != 0 or _at(i, j - 1) != 0 or _at(i, j + 1) != 0:
+				r = -2
+			if r == -1:
+				continue
+			if r == -2:
+				out[p * 4] = 14
+				out[p * 4 + 1] = 12
+				out[p * 4 + 2] = 24
+			else:
+				var riga: int = k
+				if motivo != "" and k == M_SH and auto[k] != 0:   # dal pixel alle coordinate del busto (t lungo il busto, f verso il petto)
+					var px: float = (i + 0.5 - c0) / (face * hs)
+					var py: float = (j + 0.5 - c0) / hs
+					var dx: float = _cr * px + _sr * py - hip[0]
+					var dy: float = -_sr * px + _cr * py - hip[1]
+					var tu: float = (dx * ux + dy * uy) / Lt
+					var fv: float = (dx * nx + dy * ny) / bw
+					if tu > -0.25 and tu < 1.15 and absf(fv) < 0.22 and EquipaggiamentoUt.eq_pat_hit(motivo, (fv + 0.2) / 0.4, (1.1 - tu) / 1.3):
+						riga = 17
+				var o: int = riga * 9 + r * 3
+				out[p * 4] = pal[o]
+				out[p * 4 + 1] = pal[o + 1]
+				out[p * 4 + 2] = pal[o + 2]
+				if lp >= 0.0 and k == M_SH and absi(i + j - lk0) < lw:
+					var chiaro: Array = tone([out[p * 4], out[p * 4 + 1], out[p * 4 + 2]], 0.7)
+					for c in 3:
+						out[p * 4 + c] = int(chiaro[c])
+			out[p * 4 + 3] = 255
+	return {"img": Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, out), "n": n, "c0": c0, "data": out}
+
+
+func _at(i: int, j: int) -> int:
+	if i < 0 or j < 0 or i >= _n or j >= _n:
+		return 0
+	return _id[j * _n + i]

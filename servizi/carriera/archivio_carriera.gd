@@ -1,0 +1,145 @@
+class_name ArchivioCarriera
+extends RefCounted
+## Gli slot delle carriere sul dispositivo (piano, sezione 9): tre slot, ognuno un file `carriera_N.json` con l'involucro di `Salvataggi` (impronta, scrittura atomica, tre copie, recupero), piu' un indice
+## `indice.json` con un riassunto di ogni slot (per la schermata di scelta senza aprire le carriere). PWA: persist, loadSave, slotInfo (30-carriera/03-calendario-stagione.js); i salvataggi della PWA non si importano.
+## Formato: `StatoCarriera.SALVATAGGIO_V`. Un campo nuovo o un cambio di formato: docs/CONTRATTI.md (Salvataggi) e una voce in MIGRAZIONI.
+
+const TIPO: String = "carriera"
+const SLOT: int = 3
+const CARTELLA: String = "user://salvataggi/"
+const INDICE: String = "indice"
+# migra_da_N: {versione di partenza: Callable(contenuto) -> contenuto della versione dopo}. Vuota finche' il formato e' alla versione 1.
+const MIGRAZIONI: Dictionary = {}
+
+static var cartella: String = CARTELLA   # le prove la cambiano
+
+
+static func percorso(slot: int) -> String:
+	return "%scarriera_%d.json" % [cartella, slot]
+
+
+static func percorso_indice() -> String:
+	return "%s%s.json" % [cartella, INDICE]
+
+
+## Salva la carriera nello slot (1..3) e ne aggiorna il riassunto. Ritorna OK o l'errore.
+static func salva(sv: StatoCarriera, slot: int, build: String = "") -> Error:
+	if slot < 1 or slot > SLOT:
+		return ERR_PARAMETER_RANGE_ERROR
+	sv.d["slot"] = slot
+	sv.d["savedAt"] = int(Time.get_unix_time_from_system() * 1000.0)
+	var e: Error = Salvataggi.scrivi(TIPO, percorso(slot), sv.d, StatoCarriera.SALVATAGGIO_V, build, true)
+	if e == OK:
+		_aggiorna_indice(slot, riassunto(sv))
+	return e
+
+
+## Il riassunto che la schermata di scelta mostra per uno slot.
+static func riassunto(sv: StatoCarriera) -> Dictionary:
+	return {"team": sv.team, "sr": sv.sr, "season": sv.season, "round": sv.round, "done": bool(sv.d.get("done", false)), "savedAt": sv.int0("savedAt"), "coach": Allenatore.nome(sv)}
+
+
+## Apre lo slot. Ritorna {ok, stato, avviso, errore, futuro}: `avviso` dice se si e' dovuta usare una copia.
+static func carica(slot: int) -> Dictionary:
+	var r: Dictionary = Salvataggi.leggi(TIPO, percorso(slot), StatoCarriera.SALVATAGGIO_V, MIGRAZIONI)
+	if not r["ok"]:
+		return {"ok": false, "stato": null, "avviso": "", "errore": r["errore"], "futuro": r["futuro"]}
+	return _stato_da(r["contenuto"], r["avviso"])
+
+
+## La carriera com'era prima dell'ultimo salvataggio (PWA: la chiave «-bak» di «Ripristina la copia precedente»). Non scrive nulla: decide chi chiama.
+static func carica_copia(slot: int) -> Dictionary:
+	var r: Dictionary = Salvataggi.leggi_copia(TIPO, percorso(slot), StatoCarriera.SALVATAGGIO_V, MIGRAZIONI)
+	if not r["ok"]:
+		return {"ok": false, "stato": null, "avviso": "", "errore": r["errore"], "futuro": false}
+	return _stato_da(r["contenuto"], "")
+
+
+## Una carriera arrivata da un file di backup (formato `v`): converte e controlla la forma, senza scrivere nulla.
+static func stato_da_file(contenuto: Variant, v: int) -> Dictionary:
+	for versione in range(v, StatoCarriera.SALVATAGGIO_V):
+		if not MIGRAZIONI.has(versione):
+			return {"ok": false, "stato": null, "avviso": "", "errore": "Manca la conversione del formato.", "futuro": false}
+		contenuto = (MIGRAZIONI[versione] as Callable).call(contenuto)
+	return _stato_da(contenuto, "")
+
+
+static func _stato_da(grezzo: Variant, avviso: String) -> Dictionary:
+	var contenuto: Variant = Js.interi(grezzo)
+	if not (contenuto is Dictionary) or not _forma_valida(contenuto):
+		return {"ok": false, "stato": null, "avviso": "", "errore": "Il salvataggio non ha la forma di una carriera.", "futuro": false}
+	_completa_rosa(contenuto)
+	return {"ok": true, "stato": StatoCarriera.da_dizionario(contenuto), "avviso": avviso, "errore": "", "futuro": false}
+
+
+## Le prime versioni di prova salvavano i ragazzi del vivaio e dei provini come semplici voci di rosa (senza ruolo, talento e aspetto): qui si completano,
+## tenendo quello che nel frattempo hanno gia' accumulato.
+static func _completa_rosa(d: Dictionary) -> void:
+	var rosa: Array = d["squad"]
+	for i in rosa.size():
+		var p: Variant = rosa[i]
+		if p is Dictionary and not p.has("role") and p.has("r"):
+			var intera: Dictionary = AvvioCarriera.da_voce_roster(p)
+			for k in p:
+				if k != "nk" and k != "ex" and k != "hi":
+					intera[k] = p[k]
+			rosa[i] = intera
+
+
+## PWA: careerSaveShape(d). Controlli minimi sulla forma di una carriera salvata.
+static func _forma_valida(d: Dictionary) -> bool:
+	if not (d.get("team") is String) or d["team"] == "" or not (d.get("season") is int) or d["season"] < 1:
+		return false
+	var mem: Variant = d.get("mem")
+	if not (mem is Dictionary) or not (mem.get(d.get("sr")) is Array):
+		return false
+	var names: Array = mem[d["sr"]]
+	if not names.has(d["team"]):
+		return false
+	for n in names:
+		var t: Variant = d.get("tab", {}).get(n)
+		if not (t is Dictionary) or not (t.get("pts") is int or t.get("pts") is float):
+			return false
+	var sched: Variant = d.get("sched")
+	if not (sched is Array) or sched.is_empty() or not (d.get("round") is int) or d["round"] < 0 or d["round"] > sched.size():
+		return false
+	var squad: Variant = d.get("squad")
+	return squad is Array and squad.size() >= 7
+
+
+static func esiste(slot: int) -> bool:
+	return Salvataggi.esiste(percorso(slot))
+
+
+## Il riassunto di ogni slot ({} se vuoto): legge l'indice, e se manca o e' rotto lo ricostruisce aprendo le carriere.
+static func elenco() -> Array:
+	var out: Array = []
+	var ind: Dictionary = _leggi_indice()
+	for slot in range(1, SLOT + 1):
+		if not esiste(slot):
+			out.append({})
+		elif ind.has(str(slot)):
+			out.append(ind[str(slot)])
+		else:
+			var c: Dictionary = carica(slot)
+			out.append(riassunto(c["stato"]) if c["ok"] else {"errore": c["errore"]})
+	return out
+
+
+## Elimina lo slot e le sue copie (solo su richiesta esplicita del giocatore).
+static func elimina(slot: int) -> void:
+	Salvataggi.elimina(percorso(slot))
+	var ind: Dictionary = _leggi_indice()
+	ind.erase(str(slot))
+	Salvataggi.scrivi(INDICE, percorso_indice(), ind, 1)
+
+
+static func _leggi_indice() -> Dictionary:
+	var r: Dictionary = Salvataggi.leggi(INDICE, percorso_indice(), 1)
+	return Js.interi(r["contenuto"]) if (r["ok"] and r["contenuto"] is Dictionary) else {}
+
+
+static func _aggiorna_indice(slot: int, voce: Dictionary) -> void:
+	var ind: Dictionary = _leggi_indice()
+	ind[str(slot)] = voce
+	Salvataggi.scrivi(INDICE, percorso_indice(), ind, 1)

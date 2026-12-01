@@ -1,0 +1,192 @@
+name: Distribuzione ai tester
+# Costruisce l'app (workflow «Build Android» e «Build iOS») e la carica su Firebase App Distribution per il gruppo di tester. Parte SOLO a mano
+# (Actions > Distribuzione ai tester > Run workflow) e puo' partire da qualunque ramo: le note di versione riportano ramo e commit.
+# Firebase App Distribution e' una cosa diversa dal Realtime Database che il gioco usa per le sfide online: qui serve solo a consegnare le build.
+# Regole:
+#   - prima di costruire, il lavoro «controllo» verifica credenziali e variabili e, se manca qualcosa, si ferma scrivendo ESATTAMENTE cosa manca;
+#   - la distribuzione e' riuscita solo se Firebase risponde con il collegamento alla release: altrimenti il lavoro fallisce, non scrive «fatto»;
+#   - accesso a Google Cloud: Workload Identity Federation (nessuna chiave salvata). Riserva: account di servizio nel Secret FIREBASE_SERVICE_ACCOUNT_JSON.
+# Elenco dei Secret e delle variabili, e come ottenerli: docs/FIREBASE-APP-DISTRIBUTION.md, docs/BUILD-ANDROID.md, docs/BUILD-IOS.md.
+on:
+  workflow_dispatch:
+    inputs:
+      piattaforme:
+        description: Quali piattaforme distribuire
+        type: choice
+        options: [android, ios, entrambe]
+        default: android
+      tipo_android:
+        description: "Android: prova (firma di debug) o release (serve il keystore di release)"
+        type: choice
+        options: [prova, release]
+        default: prova
+      gruppo:
+        description: "Gruppo di tester su Firebase (vuoto = variabile FIREBASE_TESTER_GROUP)"
+        type: string
+        required: false
+      note:
+        description: Note per i tester (si aggiungono alle novità del registro delle modifiche)
+        type: string
+        required: false
+concurrency:
+  group: distribuzione
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  controllo:
+    name: Controllo di credenziali e variabili
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      android: ${{ steps.c.outputs.android }}
+      ios: ${{ steps.c.outputs.ios }}
+    steps:
+      - name: Cosa serve per le piattaforme scelte
+        id: c
+        env:
+          PIATTAFORME: ${{ inputs.piattaforme }}
+          PROGETTO: ${{ vars.FIREBASE_PROJECT_ID }}
+          GRUPPO: ${{ inputs.gruppo || vars.FIREBASE_TESTER_GROUP }}
+          WIF: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          WIF_SA: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          APP_ANDROID: ${{ vars.FIREBASE_ANDROID_APP_ID }}
+          APP_IOS: ${{ vars.FIREBASE_IOS_APP_ID }}
+        run: |
+          mancano=""
+          [ -z "$PROGETTO" ] && mancano="$mancano FIREBASE_PROJECT_ID (variabile)"
+          [ -z "$GRUPPO" ] && mancano="$mancano FIREBASE_TESTER_GROUP (variabile) oppure il campo «gruppo»"
+          if [ -n "$WIF" ]; then
+            [ -z "$WIF_SA" ] && mancano="$mancano GCP_SERVICE_ACCOUNT (variabile, serve con GCP_WORKLOAD_IDENTITY_PROVIDER)"
+          elif [ -z "$SA_JSON" ]; then
+            mancano="$mancano accesso a Google Cloud: GCP_WORKLOAD_IDENTITY_PROVIDER + GCP_SERVICE_ACCOUNT (variabili, consigliato) oppure FIREBASE_SERVICE_ACCOUNT_JSON (secret)"
+          fi
+          android=false; ios=false
+          case "$PIATTAFORME" in android|entrambe) android=true; [ -z "$APP_ANDROID" ] && mancano="$mancano FIREBASE_ANDROID_APP_ID (variabile)" ;; esac
+          case "$PIATTAFORME" in ios|entrambe) ios=true; [ -z "$APP_IOS" ] && mancano="$mancano FIREBASE_IOS_APP_ID (variabile)" ;; esac
+          if [ -n "$mancano" ]; then
+            echo "::error::Distribuzione non avviata. Mancano:$mancano. Come ottenerli: docs/FIREBASE-APP-DISTRIBUTION.md"
+            { echo "### Distribuzione non avviata"; echo; echo "Mancano:$mancano"; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "android=$android" >> "$GITHUB_OUTPUT"; echo "ios=$ios" >> "$GITHUB_OUTPUT"
+
+  android:
+    name: Build Android
+    needs: controllo
+    if: needs.controllo.outputs.android == 'true'
+    uses: ./.github/workflows/android.yml
+    with:
+      tipo: ${{ inputs.tipo_android }}
+    secrets: inherit
+
+  ios:
+    name: Build iOS
+    needs: controllo
+    if: needs.controllo.outputs.ios == 'true'
+    uses: ./.github/workflows/ios.yml
+    with:
+      firma: true
+    secrets: inherit
+
+  distribuisci-android:
+    name: Distribuisci Android
+    needs: [controllo, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write   # Workload Identity Federation
+    env:
+      SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+      PROGETTO: ${{ vars.FIREBASE_PROJECT_ID }}
+      APP: ${{ vars.FIREBASE_ANDROID_APP_ID }}
+      GRUPPO: ${{ inputs.gruppo || vars.FIREBASE_TESTER_GROUP }}
+      FILE: ${{ needs.android.outputs.file }}
+      NUMERO_BUILD: ${{ needs.android.outputs.build }}
+      NOTE: ${{ inputs.note }}
+      TIPO_NOTA: ${{ inputs.tipo_android == 'release' && 'release' || 'debug' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.android.outputs.artefatto }}
+          path: dist
+      - name: Accesso a Google Cloud (Workload Identity Federation)
+        if: vars.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - name: Accesso con account di servizio (riserva)
+        if: vars.GCP_WORKLOAD_IDENTITY_PROVIDER == '' && env.SA_JSON != ''
+        run: |
+          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: Note di versione
+        run: node tools/note-distribuzione.js --piattaforma Android --tipo "$TIPO_NOTA" --build "$NUMERO_BUILD" --note "$NOTE" --uscita note.txt
+      - name: Caricamento su Firebase App Distribution
+        run: |
+          set -o pipefail
+          npx --yes firebase-tools@15.35.0 appdistribution:distribute "dist/$FILE" \
+            --app "$APP" --project "$PROGETTO" --groups "$GRUPPO" --release-notes-file note.txt 2>&1 | tee distribuzione.log
+          LINK=$(grep -Eo 'https://[^ ]*(console\.firebase\.google\.com|appdistribution\.firebase\.google\.com)[^ ]*' distribuzione.log | head -1 || true)
+          if [ -z "$LINK" ]; then
+            echo "::error::Firebase non ha restituito il collegamento alla release: la distribuzione NON è confermata."
+            exit 1
+          fi
+          { echo "### Android distribuito su Firebase App Distribution"; echo; echo "- File: $FILE (build $NUMERO_BUILD)"; echo "- Gruppo: $GRUPPO"; echo "- Release: $LINK"; } >> "$GITHUB_STEP_SUMMARY"
+
+  distribuisci-ios:
+    name: Distribuisci iOS
+    needs: [controllo, ios]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write   # Workload Identity Federation
+    env:
+      SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+      PROGETTO: ${{ vars.FIREBASE_PROJECT_ID }}
+      APP: ${{ vars.FIREBASE_IOS_APP_ID }}
+      GRUPPO: ${{ inputs.gruppo || vars.FIREBASE_TESTER_GROUP }}
+      FILE: ${{ needs.ios.outputs.file }}
+      NUMERO_BUILD: ${{ needs.ios.outputs.build }}
+      NOTE: ${{ inputs.note }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.ios.outputs.artefatto }}
+          path: dist
+      - name: Accesso a Google Cloud (Workload Identity Federation)
+        if: vars.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - name: Accesso con account di servizio (riserva)
+        if: vars.GCP_WORKLOAD_IDENTITY_PROVIDER == '' && env.SA_JSON != ''
+        run: |
+          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: Note di versione
+        run: node tools/note-distribuzione.js --piattaforma iOS --tipo release --build "$NUMERO_BUILD" --note "$NOTE" --uscita note.txt
+      - name: Caricamento su Firebase App Distribution
+        run: |
+          set -o pipefail
+          npx --yes firebase-tools@15.35.0 appdistribution:distribute "dist/$FILE" \
+            --app "$APP" --project "$PROGETTO" --groups "$GRUPPO" --release-notes-file note.txt 2>&1 | tee distribuzione.log
+          LINK=$(grep -Eo 'https://[^ ]*(console\.firebase\.google\.com|appdistribution\.firebase\.google\.com)[^ ]*' distribuzione.log | head -1 || true)
+          if [ -z "$LINK" ]; then
+            echo "::error::Firebase non ha restituito il collegamento alla release: la distribuzione NON è confermata."
+            exit 1
+          fi
+          { echo "### iOS distribuito su Firebase App Distribution"; echo; echo "- File: $FILE (build $NUMERO_BUILD)"; echo "- Gruppo: $GRUPPO"; echo "- Release: $LINK"; } >> "$GITHUB_STEP_SUMMARY"

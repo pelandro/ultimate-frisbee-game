@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Confronto tra due rami: chi ha cambiato cosa, e dove le due serie di modifiche si toccano.
+/* Confronto tra due rami: chi ha cambiato cosa, e dove le due serie di modifiche si toccano. Legge JavaScript (legacy-pwa/), GDScript, scene e configurazione di Godot.
    Serve PRIMA di unire: Git segnala solo le righe in conflitto, questo strumento segnala anche
      1. le stesse funzioni (o regole di stile, o elementi della pagina) cambiate da entrambi, anche in righe diverse;
      2. le dipendenze incrociate: una parte ha cambiato una funzione che l'altra parte usa in cio' che ha modificato;
@@ -13,7 +13,11 @@ const git=(...a)=>{try{return execFileSync('git',a,{encoding:'utf8',maxBuffer:64
 const base=(git('merge-base',MINE,OTHER)||'').trim();
 if(!base){console.error(`Non trovo un antenato comune tra ${MINE} e ${OTHER} (hai fatto «git fetch origin»?)`);process.exit(1);}
 // nomi che fanno da contratto tra parti diverse del gioco: se cambiano, l'altra parte va riletta anche senza conflitti
-const CONTRACTS=['SAVE_V','squadData','setSquad','newPlayer','loadSave','persist','careerInit','KEYS','ROLE_W','HOOKS','SCREENS','showScreen','G','CATS','TRAITS','SIM_K','MATCH_TARGET','recordResult','newSeason','endSeason','startMatch','newGame','update'];
+const CONTRACTS=['SAVE_V','squadData','setSquad','newPlayer','loadSave','persist','careerInit','KEYS','ROLE_W','HOOKS','SCREENS','showScreen','G','CATS','TRAITS','SIM_K','MATCH_TARGET','recordResult','newSeason','endSeason','startMatch','newGame','update',
+  // Godot (docs/PIANO-MIGRAZIONE-GODOT.md, sezione 3.3): stato, ganci e versioni dei formati
+  'SALVATAGGIO_V','DATI_V','StatoPartita','GiocatoreSim','GanciPartita','StatoCarriera','StatoUT','MatchSim','GestoreSalvataggi'];
+// file interi che fanno da contratto: se uno cambia, chi lavora in un'altra area li deve rileggere anche senza conflitti
+const CONTRACT_FILES=[/^project\.godot$/,/^export_presets\.cfg$/,/^\.godot-version$/,/^tests\/aree\.json$/,/^dati\/json\/manifest\.json$/,/^\.github\/workflows\/verifica\.yml$/,/^legacy-pwa\/docs\/firebase-rules\.json$/,/^docs\/firebase\/firebase-rules\.json$/];
 const cache={};
 function lines(rev,file){const k=rev+':'+file;if(!(k in cache)){const t=git('show',k);cache[k]=t===null?null:t.split('\n');}return cache[k];}
 function symbolsOf(rev,file){   // [{name,from,to}] sulle righe (1-based) di quella versione del file
@@ -30,6 +34,12 @@ function symbolsOf(rev,file){   // [{name,from,to}] sulle righe (1-based) di que
     }else if(/\.css$/.test(file)){if((m=l.match(/^\s*([^{}@\/][^{}]*)\{/)))name=m[1].trim().slice(0,70);else if((m=l.match(/^\s*(@media[^{]*)\{/)))name=m[1].trim().slice(0,70);}
     else if(/\.html$/.test(file)){if((m=l.match(/^<(?:div|button|canvas)[^>]*\bid="([\w$]+)"/)))name='#'+m[1];}
     else if(/\.md$/.test(file)){if((m=l.match(/^#{1,3}\s+(.*)/)))name=m[1].slice(0,70);}
+    else if(/\.gd$/.test(file)){
+      if((m=l.match(/^(?:static\s+)?func\s+(\w+)/)))name=m[1];
+      else if((m=l.match(/^(?:class_name|class|signal|enum)\s+(\w+)/)))name=m[1];
+      else if((m=l.match(/^(?:@\w+(?:\([^)]*\))?\s+)*(?:const|var)\s+(\w+)/)))name=m[1];
+    }else if(/\.(tscn|tres)$/.test(file)){if((m=l.match(/^\[(?:node name|sub_resource [^\]]*id|resource)="?([^"\] ]+)/)))name=m[1];}
+    else if(/(^|\/)(project\.godot|export_presets\.cfg)$/.test(file)){if((m=l.match(/^\[([^\]]+)\]/)))name='['+m[1]+']';else if((m=l.match(/^([A-Za-z_][\w\/.]*)=/)))name=m[1];}
     if(name)push(name,i);   // i = indice 0-based della riga dove comincia il nuovo simbolo: il precedente finisce alla riga i (1-based)
   });
   cur.to=L.length;out.push(cur);return out;
@@ -58,12 +68,14 @@ for(const f of both){const s=[...A[f].symbols].filter(x=>B[f].symbols.has(x)&&x!
 const idOk=n=>/^[A-Za-z_$][\w$]{3,}$/.test(n);
 function crossDeps(X,Y,revY,who){
   const only=[];for(const f in X)for(const s of X[f].symbols)if(idOk(s)&&!(Y[f]&&Y[f].symbols.has(s)))only.push([f,s]);
-  for(const g in Y){if(!/\.js$/.test(g))continue;
+  for(const g in Y){if(!/\.(js|gd)$/.test(g))continue;
+    const pre=g.endsWith('.gd')?'(^|[^\\w$])':'(^|[^\\w$.])';   // in GDScript le funzioni si chiamano anche con il punto (sim.lanci.plan_throw())
     for(const t of Y[g].symbols){const body=bodyOf(revY,g,t);if(!body)continue;
-      for(const [f,s] of only)if(s!==t&&new RegExp('(^|[^\\w$.])'+s.replace(/\$/g,'\\$')+'\\s*\\(').test(body))cross.push({changed:s,in:f,usedBy:t,usedIn:g,who});}}
+      for(const [f,s] of only)if(s!==t&&new RegExp(pre+s.replace(/\$/g,'\\$')+'\\s*\\(').test(body))cross.push({changed:s,in:f,usedBy:t,usedIn:g,who});}}
 }
 crossDeps(A,B,OTHER,'tu hai cambiato, l\'altro ramo usa');crossDeps(B,A,MINE,'l\'altro ramo ha cambiato, tu usi');
 const contracts=[];for(const [X,who] of [[A,'tuo ramo'],[B,'altro ramo']])for(const f in X)for(const s of X[f].symbols)if(CONTRACTS.includes(s))contracts.push({name:s,file:f,who});
+for(const [X,who] of [[A,'tuo ramo'],[B,'altro ramo']])for(const f in X)if(CONTRACT_FILES.some(r=>r.test(f)))contracts.push({name:'(file intero)',file:f,who});
 const report={base:base.slice(0,8),mine:MINE,other:OTHER,mineFiles:Object.keys(A).length,otherFiles:Object.keys(B).length,filesBoth:both,sameSymbols:same,crossDeps:cross,contracts};
 if(flags.has('--json')){console.log(JSON.stringify(report,(k,v)=>v instanceof Set?[...v]:v,1));}
 else{

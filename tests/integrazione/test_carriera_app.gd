@@ -1,0 +1,338 @@
+extends Collaudo
+## Il giro della carriera nell'app: gli slot, la scelta della squadra, la schermata principale, una partita giocata fino alla fine (il risultato entra nella carriera e si salva) e la riapertura dello slot.
+
+
+func area() -> String:
+	return "app"
+
+
+func livello() -> String:
+	return "pr"
+
+
+func _scena(percorso: String) -> Control:
+	var radice: Control = (load(percorso) as PackedScene).instantiate() as Control
+	albero.root.add_child(radice)
+	return radice
+
+
+## Il testo di un pulsante; per una scheda a piu' righe, le sue scritte in fila.
+func _scritta(b: Button) -> String:
+	return b.text if b.text != "" else " · ".join(_testi(b))
+
+
+## Preme il primo pulsante il cui testo comincia cosi'.
+func _premi(radice: Node, inizio: String) -> void:
+	# prima i pulsanti con il testo proprio; poi le schede, che hanno le scritte dentro (i pulsanti della colonna hanno anche loro un'etichetta dentro)
+	var tutti: Array = radice.find_children("*", "Button", true, false)
+	for e in tutti.filter(func(x: Button) -> bool: return x.text != "") + tutti.filter(func(x: Button) -> bool: return x.text == ""):
+		if _scritta(e as Button).begins_with(inizio):
+			(e as Button).pressed.emit()
+			return
+
+
+func _testi(radice: Node) -> Array[String]:
+	var out: Array[String] = []
+	for e in radice.find_children("*", "Label", true, false):
+		out.append((e as Label).text)
+	return out
+
+
+func _pulsanti(radice: Node) -> Array[String]:
+	var out: Array[String] = []
+	for e in radice.find_children("*", "Button", true, false):
+		out.append(_scritta(e as Button))
+	return out
+
+
+func test_giro_della_carriera() -> void:
+	primi_passi_gia_fatti()
+	ArchivioCarriera.cartella = "user://prova_carriera_app/"
+	for s in range(1, ArchivioCarriera.SLOT + 1):
+		ArchivioCarriera.elimina(s)
+	CarrieraApp.chiudi()
+	# slot vuoti
+	var slot: Control = _scena("res://app/schermate/carriera_slot.tscn")
+	await albero.process_frame
+	uguale("tre slot liberi, tre «Nuova carriera»", 3, _pulsanti(slot).filter(func(t: String) -> bool: return t == "Nuova carriera").size())
+	slot.queue_free()
+	# scelta della squadra
+	CarrieraApp.slot = 2
+	var squadra: Control = _scena("res://app/schermate/carriera_squadra.tscn")
+	await albero.process_frame
+	ok("si sceglie prima la divisione, maschile o femminile", _pulsanti(squadra).any(func(t: String) -> bool: return t.begins_with("Maschile")) and _pulsanti(squadra).any(func(t: String) -> bool: return t.begins_with("Femminile")))
+	_premi(squadra, "Maschile")
+	await albero.process_frame
+	ok("poi il campionato: Italia, USA, Belgio, Francia, Germania e Regno Unito", ["Campionato italiano", "USA Men’s Club", "Belgio · BUOC", "Francia · Championnat", "Germania · DFV", "Regno Unito · UKU"].all(func(n: String) -> bool: return _pulsanti(squadra).any(func(t: String) -> bool: return t.begins_with(n))), "; ".join(_pulsanti(squadra)))
+	_premi(squadra, "Campionato italiano")
+	await albero.process_frame
+	ok("la Serie A ha i suoi club con la forza", _pulsanti(squadra).any(func(t: String) -> bool: return t.begins_with("BFD La Fotta Offence · ") and t.get_slice(" · ", 1).is_valid_int()), "; ".join(_pulsanti(squadra)))
+	ok("per l'Italia c'e' anche la partenza da subentrato", _pulsanti(squadra).has("Subentrato") and _pulsanti(squadra).has("Scegli la squadra"))
+	_premi(squadra, "Subentrato")
+	await albero.process_frame
+	ok("il subentro propone una squadra debole con «Accetta» e «Un’altra squadra»", _pulsanti(squadra).has("Accetta") and _pulsanti(squadra).has("Un’altra squadra"), "; ".join(_pulsanti(squadra)))
+	_premi(squadra, "Scegli la squadra")
+	await albero.process_frame
+	_premi(squadra, "BFD La Fotta Offence")
+	await albero.process_frame
+	ok("toccando un club si vede la rosa prima di sceglierlo", _testi(squadra).has("Overall") and _testi(squadra).any(func(t: String) -> bool: return t.contains("età media")), "; ".join(_testi(squadra).slice(0, 8)))
+	_premi(squadra, "Allena questa squadra")
+	await albero.process_frame
+	await albero.process_frame
+	ok("scelta la squadra si passa all'allenatore con la bozza della carriera", not SchermataCarrieraAllenatore.bozza.is_empty() and SchermataCarrieraAllenatore.bozza["team"] == "BFD La Fotta Offence" and not SchermataCarrieraAllenatore.bozza["relief"], str(SchermataCarrieraAllenatore.bozza))
+	squadra.queue_free()
+	var allenatore: Control = _scena("res://app/schermate/carriera_allenatore.tscn")
+	await albero.process_frame
+	ok("la schermata dell'allenatore ha nome, cognome, dodici volti, le quattro difficolta' e «Inizia la carriera»", allenatore.find_children("*", "LineEdit", true, false).size() == 2 and allenatore.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.tooltip_text.begins_with("Volto ")).size() == 12 and ["Facile", "Medio", "Difficile", "Estrema"].all(func(n: String) -> bool: return _pulsanti(allenatore).has(n)) and _pulsanti(allenatore).has("Inizia la carriera"), "; ".join(_pulsanti(allenatore)))
+	(allenatore.find_children("*", "LineEdit", true, false)[0] as LineEdit).text_changed.emit("Gino")
+	(allenatore.find_children("*", "LineEdit", true, false)[1] as LineEdit).text_changed.emit("Pilota")
+	_premi(allenatore, "Difficile")
+	await albero.process_frame
+	ok("scegliere la difficolta' ne mostra la spiegazione", _testi(allenatore).any(func(x: String) -> bool: return x.begins_with("Allenamenti una volta ogni 3 partite")), "; ".join(_testi(allenatore)))
+	CarrieraApp.slot = 2
+	_premi(allenatore, "Inizia la carriera")
+	await albero.process_frame
+	ok("la carriera nasce con l'allenatore e la difficolta' scelti, nello slot 2", CarrieraApp.attiva() and Allenatore.nome(CarrieraApp.sv) == "Gino Pilota" and CarrieraApp.sv.d["diff"] == "hard" and ArchivioCarriera.esiste(2), Allenatore.nome(CarrieraApp.sv))
+	allenatore.queue_free()
+	await albero.process_frame
+	# inizio e schermata principale
+	CarrieraApp.nuova("BFD La Fotta Offence", 2)
+	ok("la carriera e' attiva e salvata nello slot 2", CarrieraApp.attiva() and ArchivioCarriera.esiste(2) and not ArchivioCarriera.esiste(1))
+	var casa: Control = _scena("res://app/schermate/carriera_home.tscn")
+	await albero.process_frame
+	var t: Array[String] = _testi(casa)
+	var prossima: Dictionary = GiroStagione.next_match(CarrieraApp.sv)
+	ok("la schermata principale mostra l'avversaria e il pulsante per giocare con casa e difficolta'", t.has(str(prossima["name"])) and t.has("Inizia partita") and t.any(func(x: String) -> bool: return x.begins_with("Contro %s · " % prossima["name"])), "; ".join(t))
+	ok("ci sono la classifica con la tua riga e le tre barre", casa.find_child("classifica", true, false) != null and t.has("Classifica provvisoria") and t.has("Tifosi") and t.has("Morale") and t.has("Affiatamento"), "; ".join(t))
+	ok("ci sono «Simula», «Questa settimana» e «Consiglio»", ["gioca", "simula", "settimana", "consiglio"].all(func(n: String) -> bool: return casa.find_child(n, true, false) != null))
+	var linea: Node = casa.find_child("linea", true, false)
+	ok("la linea delle giornate ha l'ultima partita, quella di adesso e la prossima", linea != null and linea.get_child_count() == 3 and _testi(linea)[2].begins_with("G1 di "), str(_testi(linea) if linea != null else []))
+	(casa.find_child("settimana", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	var righe: Array = Cruscotto.da_fare(CarrieraApp.sv).map(func(x: Array) -> String: return x[1])
+	ok("«Questa settimana» elenca cio' che serve e le notizie", not righe.is_empty() and righe.all(func(x: String) -> bool: return _pulsanti(casa).has(x)) and _pulsanti(casa).has("Notizie e archivio degli avvisi"), "; ".join(_pulsanti(casa)))
+	casa.queue_free()
+	await albero.process_frame
+	# una partita fino alla fine
+	PartitaApp.carriera_attiva = true
+	var partita: PartitaApp = _scena("res://app/partita/partita.tscn") as PartitaApp
+	await albero.process_frame
+	ok("la partita e' quella di carriera", partita.carriera and partita.sim.g.my_name == CarrieraApp.sv.team and str(partita.sim.g.match_label).begins_with("Giornata 1"))
+	partita.sim.g.score = [float(partita.sim.g.target), 3.0]
+	partita.sessione.a_over.call()
+	await albero.process_frame
+	uguale("la partita e' stata registrata: giornata avanti", 1, CarrieraApp.sv.round)
+	ok("il riquadro finale mostra i conti della giornata", _testi(partita).any(func(t: String) -> bool: return t.begins_with("Conti della giornata · ")))
+	partita.queue_free()
+	await albero.process_frame
+	# riapertura dello slot
+	var tab: Dictionary = (CarrieraApp.sv.d["tab"] as Dictionary)[CarrieraApp.sv.team]
+	CarrieraApp.chiudi()
+	var r: Dictionary = CarrieraApp.apri(2)
+	ok("lo slot si riapre con la giornata e il risultato di prima", r["ok"] and CarrieraApp.sv.round == 1 and int(CarrieraApp.sv.d["tab"][CarrieraApp.sv.team]["w"]) == int(tab["w"]) and int(tab["w"]) == 1)
+	CarrieraApp.chiudi()
+	for s in range(1, ArchivioCarriera.SLOT + 1):
+		ArchivioCarriera.elimina(s)
+	ArchivioCarriera.cartella = ArchivioCarriera.CARTELLA
+
+
+func test_rosa_e_decisioni() -> void:
+	ArchivioCarriera.cartella = "user://prova_carriera_app/"
+	for s in range(1, ArchivioCarriera.SLOT + 1):
+		ArchivioCarriera.elimina(s)
+	CarrieraApp.nuova("BFD La Fotta Offence", 1)
+	var sv: StatoCarriera = CarrieraApp.sv
+	fumetti_gia_visti(sv)
+	# la schermata principale all'inizio della stagione propone lo sponsor (finche' non si sceglie vale l'equilibrato)
+	var casa: Control = _scena("res://app/schermate/carriera_home.tscn")
+	await albero.process_frame
+	await albero.process_frame
+	ok("a inizio stagione si chiede di scegliere lo sponsor", casa.find_children("sponsor_*", "Button", true, false).size() == 3 and _testi(casa).any(func(t: String) -> bool: return t.contains(" a partita, bonus ")), "; ".join(_testi(casa).slice(0, 8)))
+	Sponsor.sp_choose(sv, 1)
+	casa.queue_free()
+	await albero.process_frame
+	# la rosa a carte: una carta per giocatore, e toccandola si apre la scheda con le azioni
+	SchermataCarrieraRosa.vista = "carte"
+	var carte: Control = _scena("res://app/schermate/carriera_rosa.tscn")
+	await albero.process_frame
+	var quante: Array = carte.find_children("carta*", "Button", true, false)
+	uguale("nella vista a carte c'e' una carta per giocatore", sv.squad.size(), quante.size())
+	(quante[0] as Button).pressed.emit()
+	await albero.process_frame
+	var scheda: Array[String] = _pulsanti(carte)
+	ok("la scheda ha le due linee, riposo, colloquio, cessione e la chiusura", ["ATT", "DIF", "Riposo"].all(func(t: String) -> bool: return scheda.has(t)) and ["Colloquio · ", "Cedi (+"].all(func(t: String) -> bool: return scheda.any(func(s: String) -> bool: return s.begins_with(t))) and carte.find_child("chiudi_scheda", true, false) != null, "; ".join(scheda.slice(-10)))
+	carte.queue_free()
+	await albero.process_frame
+	# la rosa in tabella
+	SchermataCarrieraRosa.vista = "tabella"
+	var rosa: Control = _scena("res://app/schermate/carriera_rosa.tscn")
+	await albero.process_frame
+	var righe: int = _pulsanti(rosa).filter(func(t: String) -> bool: return t == "ATT").size()
+	uguale("una riga per giocatore, col pulsante della linea d'attacco", sv.squad.size(), righe)
+	var cambi: Button = rosa.find_child("cambi_intelligenti", true, false) as Button
+	var prima: bool = Js.vero(sv.d.get("autoSub"))
+	cambi.pressed.emit()
+	await albero.process_frame
+	ok("«Cambi intelligenti» si accende e si spegne e la testata riassume le due linee", Js.vero(sv.d.get("autoSub")) != prima and rosa.find_child("riassunto_lineO", true, false) != null and rosa.find_child("riassunto_lineD", true, false) != null)
+	_premi(rosa, "Linee consigliate")
+	await albero.process_frame
+	ok("le linee consigliate chiedono conferma dicendo chi entra e chi esce", _pulsanti(rosa).has("Applica linee") and _testi(rosa).any(func(t: String) -> bool: return t.begins_with("Entrano: ")), "; ".join(_testi(rosa).slice(-6)))
+	_premi(rosa, "Annulla")
+	SchermataCarrieraRosa.vista = "carte"
+	rosa.queue_free()
+	await albero.process_frame
+	# l'allenamento: una seduta di squadra riesce e si segna
+	var allen: Control = _scena("res://app/schermate/carriera_allenamento.tscn")
+	await albero.process_frame
+	ok("l'allenamento propone gli indirizzi", _pulsanti(allen).any(func(t: String) -> bool: return t.begins_with("Recupero")) and _pulsanti(allen).any(func(t: String) -> bool: return t.begins_with("Lancio") or t.begins_with("Tecnic")), "; ".join(_pulsanti(allen).slice(0, 8)))
+	(allen.find_child("indirizzo_tec", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("scegliere un indirizzo mostra l'anteprima e chiede di avviare", allen.find_child("conferma_seduta", true, false) != null and _testi(allen).any(func(x: String) -> bool: return x.contains("punti attesi")) and _pulsanti(allen).has("Avvia") and _pulsanti(allen).has("Annulla") and not Js.vero(sv.d.get("tTeam")), "; ".join(_testi(allen).slice(0, 12)))
+	_premi(allen, "Annulla")
+	await albero.process_frame
+	ok("«Annulla» toglie la conferma", allen.find_child("conferma_seduta", true, false) == null)
+	(allen.find_child("giocatore0", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("toccare un giocatore apre i lavori individuali", _testi(allen).any(func(x: String) -> bool: return x.begins_with("Lavoro individuale")) and _testi(allen).any(func(x: String) -> bool: return x.begins_with("1 selezionato")), "; ".join(_testi(allen).slice(0, 12)))
+	var acceso_prima: bool = AllenamentiCarriera.prog_of(sv)["on"]
+	(allen.find_child("linguetta_squadra", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("la linguetta «Squadra» torna alla seduta di tutta la squadra, con il programma automatico", _testi(allen).has("Tutta la squadra") and allen.find_child("programma", true, false) != null and acceso_prima == AllenamentiCarriera.prog_of(sv)["on"])
+	allen.set("_scelta", "rec")
+	allen.call("_mostra")
+	await albero.process_frame
+	allen.call("_avvia", sv, CarrieraApp.ctx, allen.call("_opzione", "rec"), false)
+	await albero.process_frame
+	ok("la seduta di squadra e' fatta e salvata", sv.d.get("tTeam", false) == true and Js.vero(sv.d.get("mor")))
+	allen.queue_free()
+	await albero.process_frame
+	# il club: una struttura si migliora e il costo esce dalla cassa; lo staff si assume
+	sv.d["cash"] = 5000
+	var club: Control = _scena("res://app/schermate/carriera_club.tscn")
+	await albero.process_frame
+	ok("il club ha le quattro schede", ["Conti", "Strutture", "Staff", "Bacheca"].all(func(n: String) -> bool: return _pulsanti(club).has(n)), "; ".join(_pulsanti(club)))
+	_premi(club, "Staff")
+	await albero.process_frame
+	ok("la scheda Staff mostra i tre ruoli con «Scegli chi assumere» o «Cambia»", _pulsanti(club).filter(func(t: String) -> bool: return t == "Scegli chi assumere" or t == "Cambia").size() == 3, "; ".join(_pulsanti(club)))
+	_premi(club, "Strutture")
+	await albero.process_frame
+	ok("la scheda Strutture mostra le tre strutture da migliorare", _pulsanti(club).filter(func(t: String) -> bool: return t.begins_with("Migliora")).size() == 3, "; ".join(_pulsanti(club)))
+	var cassa1: int = sv.cash
+	var costo: int = Economia.fac_cost(sv, "camp")
+	(club.find_child("migliora_camp", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("migliorare una struttura passa da una conferma", sv.cash == cassa1 and _pulsanti(club).has("Migliora per %d" % costo) and _pulsanti(club).has("Annulla"), "; ".join(_pulsanti(club)))
+	_premi(club, "Migliora per %d" % costo)
+	await albero.process_frame
+	ok("confermando, la struttura costa crediti e sale di livello", costo > 0 and sv.cash == cassa1 - costo and sv.fac_lv("camp") == 1)
+	# lo staff: assunzione con conferma e preventivo, poi la rescissione
+	_premi(club, "Staff")
+	await albero.process_frame
+	club.call("_chiedi_assunzione", sv, "fit", 0)
+	await albero.process_frame
+	ok("l'assunzione passa da una conferma col preventivo", _pulsanti(club).any(func(t: String) -> bool: return t.begins_with("Assumi per")) and club.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "Stipendio a stagione"))
+	for b in club.find_children("*", "Button", true, false):
+		if (b as Button).text.begins_with("Assumi per"):
+			(b as Button).pressed.emit()
+			break
+	await albero.process_frame
+	ok("lo staff e' assunto", sv.staff_lv("fit") >= 1 and _pulsanti(club).has("Rescindi"), "; ".join(_pulsanti(club)))
+	_premi(club, "Rescindi")
+	await albero.process_frame
+	ok("la rescissione chiede conferma", sv.staff_lv("fit") >= 1 and _pulsanti(club).has("Annulla"))
+	(club.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Rescindi").back() as Button).pressed.emit()
+	await albero.process_frame
+	ok("confermando, il ruolo resta vacante", sv.staff_lv("fit") == 0)
+	_premi(club, "Conti")
+	await albero.process_frame
+	ok("la scheda Conti ha saldo, tifosi, reputazione, morale e affiatamento", ["Tifosi", "Reputazione", "Morale", "Affiatamento"].all(func(n: String) -> bool: return club.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == n)))
+	SchermataCarrieraClub.scheda = "man"
+	club.queue_free()
+	await albero.process_frame
+	# il mercato: giocatori veri, tabelle per categoria e un acquisto con conferma
+	sv.d["cash"] = 3000
+	sv.d["rep"] = 80
+	ok("la carriera ha un mercato di giocatori veri", (sv.d.get("market", []) as Array).size() >= 10)
+	var merc: Control = _scena("res://app/schermate/carriera_mercato.tscn")
+	await albero.process_frame
+	ok("il mercato mostra le categorie e dei giocatori da acquistare", _pulsanti(merc).any(func(t: String) -> bool: return t.begins_with("Internazionali")) and _pulsanti(merc).any(func(t: String) -> bool: return t.contains("Acquista")), "; ".join(_pulsanti(merc).slice(0, 8)))
+	var rosa0: int = sv.squad.size()
+	for k in (sv.d["market"] as Array).size():
+		if Mercato.can_sign(sv, sv.d["market"][k]) == "":
+			merc.call("_riepilogo", sv, sv.d["market"][k])
+			break
+	await albero.process_frame
+	ok("l'acquisto passa da una conferma", _pulsanti(merc).any(func(t: String) -> bool: return t.begins_with("Acquista per")))
+	for b in merc.find_children("*", "Button", true, false):
+		if (b as Button).text.begins_with("Acquista per"):
+			(b as Button).pressed.emit()
+			break
+	await albero.process_frame
+	ok("confermando, il giocatore entra in rosa", sv.squad.size() == rosa0 + 1)
+	merc.queue_free()
+	await albero.process_frame
+	# la posta: un avviso con decisione compare e si risolve
+	Notizie.alert_add(sv, "off", "Un club offre crediti per un tuo giocatore.", {"full": sv.squad[0]["full"], "act": "unhappy", "seen": false})
+	sv.squad[0]["mood"] = 2
+	var posta: Control = _scena("res://app/schermate/carriera_posta.tscn")
+	await albero.process_frame
+	ok("la posta mostra la decisione sul giocatore scontento", posta.find_child("risposta_prom", true, false) != null and posta.find_child("risposta_sell", true, false) != null, "; ".join(_pulsanti(posta)))
+	ok("aprirla non segna i messaggi come letti: serve toccarli o rispondere", not Js.vero(sv.d["alerts"][0].get("seen")) and Js.vero(sv.d["alerts"][0].get("sh")) and Posta.urgenti(sv) == 0)
+	(posta.find_child("risposta_prom", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("promettere spazio calma il giocatore", int(sv.squad[0]["mood"]) == 1 and int(sv.squad[0]["prom"]) == 1 and Js.vero(sv.d["alerts"][0].get("done")) and Js.vero(sv.d["alerts"][0].get("seen")))
+	posta.queue_free()
+	await albero.process_frame
+	# un'emergenza apre la Posta da sola sopra la schermata Partita, una volta
+	Notizie.alert_add(sv, "inj", "Un giocatore si è infortunato in allenamento: fuori per 2 giornate.")
+	var tips_prima: Variant = sv.d.get("tips")
+	var scelte: Dictionary = {"sp": sv.d.get("sp"), "evt": sv.d.get("evt"), "tips": tips_prima}
+	sv.d["tips"] = Consigli.TIPS.keys().reduce(func(d: Dictionary, k: String) -> Dictionary:
+		d[k] = 1
+		return d, {})
+	sv.d["evt"] = null
+	var casa_p: Control = _scena("res://app/schermate/carriera_home.tscn")
+	for i in 3:
+		await albero.process_frame
+	var aperte: Array = casa_p.get_children().filter(func(c: Node) -> bool: return c is FinestraPosta)
+	ok("l'infortunio apre la Posta da sola e resta da leggere", aperte.size() == 1 and not Js.vero(sv.d["alerts"][0].get("seen")) and Js.vero(sv.d["alerts"][0].get("sh")))
+	if aperte.size() == 1:
+		(aperte[0].find_child("segna_letto", true, false) as Button).pressed.emit()
+		ok("«Segna tutto come letto» legge la Posta", Posta.posta_unread(sv) == 0)
+		(aperte[0] as FinestraPosta).chiudi_posta()
+		for i in 3:
+			await albero.process_frame
+		ok("chiusa, non si riapre", casa_p.get_children().filter(func(c: Node) -> bool: return c is FinestraPosta and not c.is_queued_for_deletion()).is_empty())
+	casa_p.queue_free()
+	sv.d["evt"] = scelte["evt"]
+	sv.d["tips"] = scelte["tips"]
+	await albero.process_frame
+	# il campionato: le tre classifiche e i risultati
+	var camp: Control = _scena("res://app/schermate/carriera_campionato.tscn")
+	await albero.process_frame
+	ok("il campionato mostra le tre serie, il calendario e le statistiche", _pulsanti(camp).has("Serie A (tua)") != _pulsanti(camp).has("Serie A") and (_pulsanti(camp).has("Serie C") or _pulsanti(camp).has("Serie C (tua)")) and _pulsanti(camp).has("Calendario") and _pulsanti(camp).has("Statistiche"))
+	ok("la classifica ha una riga per ogni squadra della serie", (sv.d["mem"][sv.sr] as Array).all(func(n: String) -> bool: return _testi(camp).has(n)) and camp.find_child("mia", true, false) != null)
+	ok("in cima ci sono il campionato e la coppa europea, chiusa finche' non ci si qualifica", camp.find_child("competizione_camp", true, false) != null and (camp.find_child("competizione_eu", true, false) as Button).disabled == not Js.vero(sv.d.get("euUnlocked")))
+	camp.set("_serie", "B")
+	camp.call("_mostra")
+	await albero.process_frame
+	ok("anche la classifica di un'altra serie si legge", _testi(camp).size() > 20)
+	camp.queue_free()
+	await albero.process_frame
+	# «Simula»: la partita si gioca da sola e la giornata avanza
+	var giornata0: int = sv.round
+	var casa2: Control = _scena("res://app/schermate/carriera_home.tscn")
+	await albero.process_frame
+	casa2.call("_simula", sv)
+	await albero.process_frame
+	ok("simulare una partita fa avanzare la giornata e mostra il risultato", sv.round == giornata0 + 1 and (_testi(casa2).has("Vittoria!") or _testi(casa2).has("Sconfitta")))
+	casa2.queue_free()
+	await albero.process_frame
+	# la vendita passa dal dominio: un giocatore in meno e crediti in piu'
+	var n0: int = sv.squad.size()
+	var cassa0: int = sv.cash
+	ok("la cessione di un giocatore riesce", VitaGiocatori.sell_player(sv, n0 - 1) and sv.squad.size() == n0 - 1 and sv.cash > cassa0)
+	CarrieraApp.chiudi()
+	for s in range(1, ArchivioCarriera.SLOT + 1):
+		ArchivioCarriera.elimina(s)
+	ArchivioCarriera.cartella = ArchivioCarriera.CARTELLA

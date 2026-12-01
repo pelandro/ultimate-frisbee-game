@@ -1,0 +1,1041 @@
+{
+ "origine": {
+  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
+  "generato_da": "tools/parita/genera-suite.js",
+  "nota": "non modificare a mano: si rigenera"
+ },
+ "dati": {
+  "n": 2,
+  "seme": 2026,
+  "passi": [
+   {
+    "indice": 0,
+    "nome": "Stabilità, ritmo e regole",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Partite concluse senza blocchi né errori numerici",
+      "val": "2 su 2",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Regole del punteggio: si vince a 7",
+      "val": "media sconfitta 5.5",
+      "ok": true,
+      "note": "attesa tra 1,5 e 6,2"
+     },
+     {
+      "name": "Lanci completati",
+      "val": "83%",
+      "ok": true,
+      "note": "attesa tra 74% e 93%"
+     },
+     {
+      "name": "Turnover a partita",
+      "val": "16.0",
+      "ok": true,
+      "note": "attesa tra 6 e 24"
+     },
+     {
+      "name": "Mete segnate da chi riceve il pull",
+      "val": "60%",
+      "ok": true,
+      "note": "attesa tra 38% e 80%, con un margine di 26% per il numero di mete giocate"
+     },
+     {
+      "name": "Durata media di una meta",
+      "val": "30 s",
+      "ok": true,
+      "note": "attesa tra 10 e 60 secondi"
+     },
+     {
+      "name": "Ripensamenti: inversioni di corsa di un attaccante senza disco, ogni minuto",
+      "val": "2.9",
+      "ok": true,
+      "note": "meno di 6: chi parte per uno scatto lo porta a termine"
+     },
+     {
+      "name": "Linee di passaggio verso chi taglia chiuse da un compagno",
+      "val": "11%",
+      "ok": true,
+      "note": "al massimo 14%: chi finisce un taglio a vuoto esce di lato (taglio a liberare)"
+     }
+    ]
+   },
+   {
+    "indice": 1,
+    "nome": "Equilibrio degli schemi",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Mete per possesso, la coppia più difficile",
+      "val": "hex contro zone: 29%",
+      "ok": true,
+      "note": "almeno 12%"
+     },
+     {
+      "name": "Mete per possesso, la coppia più facile",
+      "val": "t1 contro zone: 51%",
+      "ok": true,
+      "note": "al massimo 72%"
+     },
+     {
+      "name": "Nessuno schema domina",
+      "val": "scarto 22%",
+      "ok": true,
+      "note": "scarto massimo 45 punti"
+     }
+    ]
+   },
+   {
+    "indice": 2,
+    "nome": "Forza delle squadre: partite giocate e simulate",
+    "base": true,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Differenza di forza -0.7: punti vinti",
+      "val": "giocate 50%, simulate 47%",
+      "ok": true,
+      "note": "scarto ammesso 16%"
+     },
+     {
+      "name": "Differenza di forza 5.3: punti vinti",
+      "val": "giocate 75%, simulate 73%",
+      "ok": true,
+      "note": "scarto ammesso 16%"
+     },
+     {
+      "name": "Differenza di forza 11.3: punti vinti",
+      "val": "giocate 93%, simulate 89%",
+      "ok": true,
+      "note": "scarto ammesso 16%"
+     },
+     {
+      "name": "La squadra più forte vince di più",
+      "val": "sì",
+      "ok": true,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "indice": 3,
+    "nome": "Peso degli attributi",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Tecnica +12: scarto medio in punti",
+      "val": "+1.2 (base +0.3)",
+      "ok": true,
+      "note": "non deve peggiorare il risultato oltre il margine del caso (3.8)"
+     },
+     {
+      "name": "Atletismo +12: scarto medio in punti",
+      "val": "+5.0 (base +0.3)",
+      "ok": true,
+      "note": "non deve peggiorare il risultato oltre il margine del caso (3.8)"
+     },
+     {
+      "name": "Difesa +12: scarto medio in punti",
+      "val": "+1.0 (base +0.3)",
+      "ok": true,
+      "note": "non deve peggiorare il risultato oltre il margine del caso (3.8)"
+     }
+    ]
+   },
+   {
+    "indice": 4,
+    "nome": "Crescita dei giocatori",
+    "base": true,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Overall guadagnato in 15 partite (18, 26, 34 anni)",
+      "val": "+1.8, +1.1, +0.3",
+      "ok": true,
+      "note": "i giovani crescono di più"
+     },
+     {
+      "name": "Esperienza di una partita giocata e di una simulata",
+      "val": "29.7 e 30,0",
+      "ok": true,
+      "note": "devono essere vicine"
+     },
+     {
+      "name": "Anteprima degli allenamenti: punti attesi e punti arrivati davvero",
+      "val": "2151 e 2144",
+      "ok": true,
+      "note": "scarto al massimo del 15%"
+     },
+     {
+      "name": "Punti per seduta di allenamento, per indirizzo",
+      "val": "Tecnica 1.08, Atletismo 1.04, Difesa 0.53, Tattica 0.51",
+      "ok": true,
+      "note": "nessun indirizzo oltre due volte e mezza un altro"
+     }
+    ]
+   },
+   {
+    "indice": 5,
+    "nome": "Pull e difesa automatica",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Pull dell’IA che escono dal campo",
+      "val": "27%",
+      "ok": true,
+      "note": "attesa tra 8% e 35%"
+     },
+     {
+      "name": "Pull dell’IA che arrivano nella meta avversaria",
+      "val": "56%",
+      "ok": true,
+      "note": "almeno 35%"
+     },
+     {
+      "name": "Pull fermato nel verde e al centro: fuori",
+      "val": "1%",
+      "ok": true,
+      "note": "al massimo 4%"
+     },
+     {
+      "name": "Pull a tutta potenza o verso la linea laterale: fuori",
+      "val": "70% e 97%",
+      "ok": true,
+      "note": "almeno 60% e 90%"
+     },
+     {
+      "name": "Possessi avversari saltati che arrivano in fondo",
+      "val": "40 su 40",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Mete avversarie per possesso saltato",
+      "val": "23%",
+      "ok": true,
+      "note": "attesa tra 2% e 85%: né muro né colabrodo"
+     },
+     {
+      "name": "Difesa automatica senza difensore guidato né cerchio dell’handblock",
+      "val": "sì",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Pull: con Sparo e Lancio alti riesce meglio (Gran pull / fuori, con Sparo e Lancio a 30 e a 90)",
+      "val": "6% / 59% e 31% / 13%; barra a 0.4 s e 0.8 s",
+      "ok": true,
+      "note": "+20 punti di Gran pull, 10 punti di fuori in meno, barra almeno 1,6 volte piu’ lenta"
+     },
+     {
+      "name": "Un buon pull vale: mete di chi riceve dopo un Gran pull, un pull corto e un brick",
+      "val": "13%, 24% e 39%",
+      "ok": true,
+      "note": "dopo un Gran pull segna almeno il 15% in meno che dopo un pull corto"
+     }
+    ]
+   },
+   {
+    "indice": 6,
+    "nome": "Durata della partita",
+    "base": true,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Partita Competitiva: si chiude a 11 e l’half time arriva al sesto punto",
+      "val": "sì",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Esperienza di una partita agli 11 e ai 7",
+      "val": "23.0 e 29.7",
+      "ok": true,
+      "note": "le partite lunghe non fanno crescere di più"
+     },
+     {
+      "name": "Partite simulate: agli 11 finiscono a 11; +4 di forza vince ai 7 e ai 15",
+      "val": "sì; 91% e 98%",
+      "ok": true,
+      "note": "la partita lunga premia di più la squadra più forte"
+     }
+    ]
+   },
+   {
+    "indice": 7,
+    "nome": "Vento",
+    "base": true,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Lanci completati con calma e con vento forte di lato",
+      "val": "83% e 76%",
+      "ok": true,
+      "note": "il vento forte toglie al massimo 16 punti"
+     },
+     {
+      "name": "Partite con vento forte concluse senza blocchi",
+      "val": "2 su 2",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Deriva di uno sparo da 40 m (Sparo 45 e Sparo 90)",
+      "val": "3.6 m e 1.6 m",
+      "ok": true,
+      "note": "chi lancia bene compensa"
+     },
+     {
+      "name": "Meteo: sereno, pioggia, neve nel sorteggio (4000 prove)",
+      "val": "62%, 26%, 12%",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Pioggia e neve: la presa e’ piu’ difficile e il lancio meno preciso",
+      "val": "0.053 < 0.083 < 0.093; sigma x0.87 x0.91 x0.93",
+      "ok": true,
+      "note": "sereno, pioggia, neve"
+     },
+     {
+      "name": "Vento spento dalle impostazioni: il sorteggio da’ sempre calma",
+      "val": "sì",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Pull con vento alle spalle e controvento",
+      "val": "81 m e 64 m",
+      "ok": true,
+      "note": "tra 10 e 24 metri di differenza"
+     }
+    ]
+   },
+   {
+    "indice": 8,
+    "nome": "Timeout",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Timeout: si puo’ chiamare con il disco in mano, una sola volta; lo stall riparte da zero e la squadra recupera",
+      "val": "sì",
+      "ok": true,
+      "note": "uno a partita, solo per chi ha il disco"
+     },
+     {
+      "name": "Etichetta della situazione sopra il portatore",
+      "val": "STALL 8, -, ULTIMO LANCIO",
+      "ok": true,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "indice": 9,
+    "nome": "Adattamento della difesa e aderenza agli schemi",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Stesso schema di fila: mete per possesso al primo e al quarto possesso (vert, hex e side contro la marcatura a uomo)",
+      "val": "23% e 17%",
+      "ok": true,
+      "note": "dal quarto di fila la difesa lo legge: tra il 12% e il 60% in meno"
+     },
+     {
+      "name": "Adattamento: nessuno al primo possesso, massimo dopo molte ripetizioni, nessuno contro l’IA Facile",
+      "val": "0.00, 0.70, 0.00",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Aderenza allo schema con Visione 40 e 85",
+      "val": "79% e 100%",
+      "ok": true,
+      "note": "a Visione alta esattamente come disegnato, a Visione bassa non perfetto"
+     },
+     {
+      "name": "T1: quota dei primi passaggi a C4 (come da schema) con Visione 30 e 90",
+      "val": "63% e 100%",
+      "ok": true,
+      "note": "a Visione alta lo schema e’ eseguito piu’ alla lettera"
+     }
+    ]
+   },
+   {
+    "indice": 10,
+    "nome": "Cambia tutti e 7",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Cambia tutti e 7: entrano i secondi 7 più forti (3 handler e 4 cutter) e premendolo di nuovo tornano i primi",
+      "val": "sì, CCCCHHH, tornano",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Cambia tutti e 7: salta gli infortunati; con meno di 7 in panchina entrano tutti; senza panchina non fa nulla",
+      "val": "sì, sì, sì",
+      "ok": true,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "indice": 11,
+    "nome": "Compagni lontani dal portatore e tuffi che finiscono",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Compagno attaccato al portatore con un taglio che gli passa sopra",
+      "val": "3.3 m",
+      "ok": true,
+      "note": "almeno 2.7 m"
+     },
+     {
+      "name": "Distanza minima dei compagni dal portatore in un punto intero",
+      "val": "5.5 m",
+      "ok": true,
+      "note": "mai sotto 2,5 m"
+     },
+     {
+      "name": "Tuffo senza chiusura: il giocatore si rialza (nessuno steso per tutta la partita)",
+      "val": "sì, sì, sì",
+      "ok": true,
+      "note": "rete di sicurezza, endDive e nuovo punto"
+     }
+    ]
+   },
+   {
+    "indice": 12,
+    "nome": "Brick e partenza dal centro dopo il pull",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Brick: difensori accanto al loro uomo appena si riparte, e l’attacco lancia entro 4,5 secondi",
+      "val": "12 brick, 0 difese fuori posto, 0 attese",
+      "ok": true,
+      "note": "nessuna attesa"
+     },
+     {
+      "name": "Pull in campo: chi va a prenderlo resta dietro e lo prende al volo",
+      "val": "39 al volo su 39, 0 volte tra quelli che salgono",
+      "ok": true,
+      "note": "mai tra quelli che salgono, al volo almeno 7 su 10"
+     },
+     {
+      "name": "Partenza dal centro: chi ha preso il pull lontano dal centro passa all’handler centrale",
+      "val": "21 su 21 tra chi segue lo schema (21 su 24 in tutto), vicino al centro 24",
+      "ok": true,
+      "note": "il primo passaggio va al centro"
+     },
+     {
+      "name": "Partenza dal centro: nessun taglio prima del passaggio, poi lo schema parte",
+      "val": "nessun taglio in anticipo, parte 18 volte su 21 (passaggio dopo 2.2 s)",
+      "ok": true,
+      "note": "passaggio entro 4 s"
+     }
+    ]
+   },
+   {
+    "indice": 13,
+    "nome": "Disco fuori dal campo",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Disco fuori: si riparte dalla linea di meta all’altezza dell’uscita (o dal punto d’uscita sul lato), niente tuffi oltre la linea",
+      "val": "5 casi su 5",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Pull fuori: dal punto d’uscita se conviene, altrimenti dal brick",
+      "val": "5 dal punto d’uscita, 4 dal brick, 0 sbagliati su 9 fuori",
+      "ok": true,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "indice": 14,
+    "nome": "Mira e chiamate",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Portata della chiamata con Visione 25, 40, 60 e 90",
+      "val": "10, 10, 14, 20 m",
+      "ok": true,
+      "note": "10 m fino a 40, 14 m a 60, 20 m da 90 in su"
+     },
+     {
+      "name": "Chiamata: sceglie chi arriva prima, non il piu’ vicino",
+      "val": "il veloce (piu’ lontano)",
+      "ok": true,
+      "note": "un solo compagno, il piu’ veloce a raggiungere la zona"
+     },
+     {
+      "name": "Chiamata a una zona libera con il dito che trema: cambi di compagno e chiamate cadute",
+      "val": "0 e 0",
+      "ok": true,
+      "note": "al massimo un cambio (un compagno arrivato molto piu’ vicino), nessuna chiamata caduta"
+     },
+     {
+      "name": "Chiamata: inversioni di corsa del compagno e distanza dal punto chiamato dopo 4 secondi",
+      "val": "0 e 0.0 m",
+      "ok": true,
+      "note": "arriva al punto e ci resta (al massimo un ripensamento)"
+     }
+    ]
+   },
+   {
+    "indice": 15,
+    "nome": "Gittata, fiducia e cognomi",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Gittata col Sparo: massimo a Sparo 20 e a Sparo 99",
+      "val": "26 m e 103 m",
+      "ok": true,
+      "note": "20 non spara lontano, 99 fa tutto il campo"
+     },
+     {
+      "name": "Lancio da 60 m con Sparo 20 (cade corto) e da 90 m con Sparo 99",
+      "val": "corto e ok",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Tagli lunghi con lanciatore debole, forte, forte e affiatato",
+      "val": "10%, 52%, 56%",
+      "ok": true,
+      "note": "chi lancia lontano e conosce i compagni fa partire piu’ tagli lunghi"
+     },
+     {
+      "name": "Distanza media dei tagli lunghi con lanciatore debole e forte",
+      "val": "20 m e 41 m",
+      "ok": true,
+      "note": "il corridore si ferma dove il lancio arriva"
+     },
+     {
+      "name": "L’IA con Sparo 20 lancia al compagno libero a 55 m",
+      "val": "0 su 200",
+      "ok": true,
+      "note": "non lancia dove il disco non arriva"
+     },
+     {
+      "name": "Tempo di volo di un lancio da 20 m con Lancio 30 e con Lancio 99",
+      "val": "0.89 s e 0.83 s",
+      "ok": true,
+      "note": "chi lancia meglio lancia piu’ veloce"
+     },
+     {
+      "name": "Tempo di decisione con Visione 30 e con Visione 99 (1 = standard)",
+      "val": "1.12 e 0.84",
+      "ok": true,
+      "note": "chi vede meglio decide prima"
+     },
+     {
+      "name": "Cognomi in partita",
+      "val": "Rossi M.|Rossi L.|Bianchi|Pippo|Spaccapanico|De Luca",
+      "ok": true,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "indice": 16,
+    "nome": "Duelli e letture dell’IA",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Duello sul disco alto: punteggio di chi riceve con un lancio preciso e con uno sbagliato di 4 m",
+      "val": "77 e 71",
+      "ok": true,
+      "note": "il lancio preciso aiuta chi riceve"
+     },
+     {
+      "name": "Duello: vantaggio di chi arriva di corsa rispetto a chi salta da fermo",
+      "val": "+3.6",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Chiamata rapida a un handler dietro al disco",
+      "val": "reset: scarico dietro al disco, sul lato",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "IA con il disco: lanci lunghi quando è avanti di 3 e quando è sotto di 3",
+      "val": "2% e 76%",
+      "ok": true,
+      "note": "chi è avanti rischia meno"
+     },
+     {
+      "name": "IA con il disco: lanci lunghi con vento forte alle spalle e contro",
+      "val": "90% e 2%",
+      "ok": true,
+      "note": "controvento si gioca corto"
+     }
+    ]
+   },
+   {
+    "indice": 17,
+    "nome": "Specializzazioni e intesa",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Specializzazione: punti in più per seduta a 19 anni",
+      "val": "+10%",
+      "ok": true,
+      "note": "tra +10% e +35%"
+     },
+     {
+      "name": "Specializzazione: vantaggio a 33 anni, più basso di quello a 19",
+      "val": "+1%",
+      "ok": true,
+      "note": "rendimenti decrescenti con l’età"
+     },
+     {
+      "name": "Intesa: simmetrica, solo per la tua squadra, bonus contenuti",
+      "val": "sì",
+      "ok": true,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "indice": 18,
+    "nome": "Pacchetti di Ultimate Team",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Overall medio delle carte per qualità del pacchetto (0-6)",
+      "val": "49, 51, 55, 57, 60, 63, 72",
+      "ok": true,
+      "note": "cresce a ogni qualità, di almeno 12 punti in tutto"
+     },
+     {
+      "name": "Garanzie: un Raro dalla qualità 2, un Epico nel pacchetto dei campioni",
+      "val": "sempre",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Pacchetti di fila senza Epici, al massimo",
+      "val": "5",
+      "ok": true,
+      "note": "meno di 6"
+     }
+    ]
+   },
+   {
+    "indice": 19,
+    "nome": "Potenziamenti di Ultimate Team",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Nessuna carta supera 4 potenziamenti, né 2 per linea",
+      "val": "rispettato",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Overall guadagnato con 4 potenziamenti, in media",
+      "val": "+3.5",
+      "ok": true,
+      "note": "tra +2 e +9"
+     },
+     {
+      "name": "Due carte della stessa forza con potenziamenti diversi: differenza media per statistica",
+      "val": "3.9",
+      "ok": true,
+      "note": "almeno 1,5 punti: restano diverse"
+     }
+    ]
+   },
+   {
+    "indice": 20,
+    "nome": "Real player di Ultimate Team",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Punti Elo: contro un avversario più forte si vince di più, contro uno più debole di meno",
+      "val": "+29 / +16 / +3",
+      "ok": true,
+      "note": "+16 a parità, simmetrico"
+     },
+     {
+      "name": "Punti Elo: ogni partita sposta da 1 a 32 punti, a qualsiasi livello",
+      "val": "sì",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Avversario scelto: punti vicini ai tuoi (differenza media su 300 giocatori), mai te stesso",
+      "val": "70 punti",
+      "ok": true,
+      "note": "al massimo 150"
+     },
+     {
+      "name": "Più punti hai, più forti sono gli avversari (punti medi a 500, 1500, 2500)",
+      "val": "523, 1524, 2509",
+      "ok": true,
+      "note": "salgono di oltre 500 a ogni passo"
+     },
+     {
+      "name": "L’ultimo avversario si evita se c’è un’alternativa; con un solo candidato lo si prende; da soli, nessuno",
+      "val": "0 ripetizioni su 40",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Mai contro la tua squadra: anche un tuo profilo vecchio con lo stesso nome resta fuori",
+      "val": "b",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Squadra caricata e scaricata: 14 giocatori con le stesse statistiche e la stessa forza",
+      "val": "14 giocatori, forza 64 contro 64",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Dati ostili da internet: statistiche nei limiti 25-99, nomi senza simboli, ruolo e tratto validi",
+      "val": "ripuliti",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Squadre incomplete o che non sono squadre: rifiutate",
+      "val": "sì",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Gettoni: vittoria con avversario a +0, +25, +50, +100, +150, +400 punti; sconfitta",
+      "val": "40, 50, 60, 80, 100, 100; 15",
+      "ok": true,
+      "note": "crescono con la differenza fino a un massimo, nessun bonus a chi perde"
+     },
+     {
+      "name": "Traguardi di punti: pacchetti (qualità + 10 × carte) dal primo al quinto e oltre",
+      "val": "52, 63, 74, 85, 96, 96",
+      "ok": true,
+      "note": "sempre migliori e più grandi, super pacchetto dal quinto"
+     },
+     {
+      "name": "Stagioni a mano (amministratore): la nuova, quella in corso, quella prima, il nome",
+      "val": "2026-11.02, 2026-11.03, 2026-11.02, 2026-12, 2026-11, 2026-11, 2026-11.03, novembre 2026 · 3ª stagione",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Stagioni: punti con cui si riparte (900, 1000, 1150, 1199, 1200, 1300, 2050)",
+      "val": "1000, 1000, 1000, 1000, 1000, 1100, 1850",
+      "ok": true,
+      "note": "200 in meno, mai sotto 1000"
+     },
+     {
+      "name": "Stagioni: il mese cambia a mezzanotte, ora italiana (anche con l’ora legale)",
+      "val": "2026-11, 2026-12, 2027-07, 2027-08",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Stagioni: classifica del mese solo con almeno 10 partite; a parità di punti più vittorie",
+      "val": "c a d | fuori: b",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Stagioni: badge di fine mese per il 1°, 2°, 3° e dal 4° al 10°",
+      "val": "1, 2, 3, 10, 10, 0, 0",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Divisioni: da 10 (fino a 1099 punti) a 1 (da 1900)",
+      "val": "10, 10, 10, 9, 5, 2, 1, 1",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Obiettivi: premio una volta sola, giornalieri azzerati il giorno dopo, settimanali il lunedì",
+      "val": "30, 40, 0 gettoni · giorno dopo 0/4",
+      "ok": true,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "indice": 21,
+    "nome": "Livelli dell’IA",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Livelli dell’IA: quattro, con attenzione, reazione, marcatura e scatto che crescono a ogni passo",
+      "val": "4 livelli",
+      "ok": true,
+      "note": "Facile, Medio, Difficile, Estrema"
+     },
+     {
+      "name": "Bonus di statistiche agli avversari per livello (Facile, Medio, Difficile, Estrema)",
+      "val": "+0.0, +2.0, +4.0, +6.0",
+      "ok": true,
+      "note": "+0, +2, +4, +6 alla media dei 7 in campo"
+     }
+    ]
+   },
+   {
+    "indice": 22,
+    "nome": "Tratto Poser",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Poser: statistiche invariate a stall 0, +5 a tutte a stall 5, tetto +9",
+      "val": "sì",
+      "ok": true,
+      "note": "più sale lo stall, più salgono tutte le statistiche"
+     },
+     {
+      "name": "Poser: il lancio a stall 5 è più preciso di quello a stall 0 (abilità di lancio)",
+      "val": "75.0 contro 70.0",
+      "ok": true,
+      "note": "almeno +3"
+     },
+     {
+      "name": "Poser: le statistiche tornano quelle di prima dopo il lancio, a disco in volo, a ogni punto e a fine partita; l’originale non si modifica",
+      "val": "sì",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Chi non è Poser non cambia mai",
+      "val": "sì",
+      "ok": true,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "indice": 23,
+    "nome": "Prestazioni",
+    "base": false,
+    "tempo": true,
+    "righe": [
+     {
+      "name": "Velocità di simulazione",
+      "ok": false
+     }
+    ]
+   },
+   {
+    "indice": 24,
+    "nome": "Schema 1 in 3-4",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "1 in 3-4: variante B scelta circa 7 volte su 10",
+      "val": "78%",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "1 in 3-4 con Visione 90: sequenze complete (B: C4 che torna, poi lungo a C3; A: C2 sotto, poi C4)",
+      "val": "B 16, A 13 su 60",
+      "ok": true,
+      "note": "i passaggi seguono lo schema disegnato"
+     }
+    ]
+   },
+   {
+    "indice": 25,
+    "nome": "Ripresa dalla linea di meta",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Turnover dentro una meta (anche con chi raccoglie al volo, come dopo un handblock): si riparte dalla linea di meta",
+      "val": "sì, sì, sì, sì",
+      "ok": true,
+      "note": "nelle due mete sì, a centrocampo no"
+     }
+    ]
+   },
+   {
+    "indice": 26,
+    "nome": "Salto da fermo o in corsa nella scena laterale",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Chi era vicino al disco salta da fermo, chi arrivava da lontano entra di corsa",
+      "val": "fermo, in corsa",
+      "ok": true,
+      "note": "oltre 2.5 m 0.8 s prima della presa"
+     }
+    ]
+   },
+   {
+    "indice": 27,
+    "nome": "Equipaggiamento di Ultimate Team",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Pacchetti: rarità sempre migliori con la qualità, accessori diversi e garanzie rispettate",
+      "val": "Epici 3% 6% 10% 17% 23% 47% · errori 0",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Doppioni in gettoni, il migliore si indossa da solo",
+      "val": "scarpini Epico, coach Epico, gettoni 0+100",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Il bonus vale per la squadra in partita (massimo 99) e non cambia la carta",
+      "val": "Scatto 95 → 99, Lancio 95, carta 95",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Salvataggi rovinati e traguardi: valori validi, accessori sempre migliori",
+      "val": "ok, 322 323 324 335 336",
+      "ok": true,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "indice": 28,
+    "nome": "Superpoteri: i nove eroi e le combo",
+    "base": false,
+    "tempo": false,
+    "righe": [
+     {
+      "name": "Tre eroi per squadra, ognuno col suo pulsante e il suo timer",
+      "val": "vento, polpo, tele",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Lupo mannaro: statistiche fisiche piu' alte, poi tornano com'erano e il timer riparte",
+      "val": "Velocità 72 → 90, poi di nuovo 72",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Giraffa: vince i duelli in aria; Polpo: braccia piu' lunghe per intercettare",
+      "val": "duello 29 → 436, raggio ×2.4",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Telecinetico: il disco cambia direzione, ma non la distanza che gli resta (e gira poco alla volta)",
+      "val": "15.0 m → 15.0 m, girato di 69°",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Clone: la copia non prende dischi, inganna il marcatore e chi lancia, si allontana dal vero e sparisce con lui",
+      "val": "segue la copia 58% · dal vero 14.4 m",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Stregone di ghiaccio: l'onda rallenta chi ha vicino, non chi e' lontano, e il gelo passa",
+      "val": "velocità 7.9 → 3.5 m/s (lontano 7.8), poi 7.9",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Mietitore: gli avversari perdono energia in fretta (e gli scatti costano di più), i tuoi no",
+      "val": "−10 in 2 s, scatti ×2.5",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Signore del vento: i tuoi lanci arrivano piu' lontano, quelli avversari piu' corti, poi torna tutto come prima",
+      "val": "gittata 74 → 84 m, avversari 75 → 65 m",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Signore del tempo: stall avversario piu' veloce in difesa, rallentatore in attacco (per l'IA stall lento e lanci precisi)",
+      "val": "stall ×1.5, rallentatore 60%, IA ×0.6 e mira ×0.8",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Combo: la barra si riempie giocando, l'aggancio fa partire «Volo lento» e la barra si svuota",
+      "val": "barra piena, combo no, poi finita",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Le altre combo: Branco, Corsa nel vento, Corrente ascensionale, Ascensore, Uragano, Gelo mortale",
+      "val": "sì sì sì sì sì sì sì sì sì",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "L'IA cerca i compagni trasformati: tra due ricevitori uguali sceglie quasi sempre l'eroe",
+      "val": "52% → 100%",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Livelli degli eroi (Ultimate Team): durata piu' lunga e ricarica piu' corta",
+      "val": "giraffa al livello 5: 12.6 s",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Squadra online con gli eroi: solo i titolari li portano e chi la scarica li ritrova",
+      "val": "lupo3, tele1 → lupo3, tele1",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "A ogni punto le trasformazioni finiscono",
+      "val": "sì",
+      "ok": true,
+      "note": ""
+     },
+     {
+      "name": "Partite con gli eroi: finiscono regolarmente e le due IA usano i poteri",
+      "val": "2 su 2",
+      "ok": true,
+      "note": ""
+     }
+    ]
+   }
+  ]
+ }
+}

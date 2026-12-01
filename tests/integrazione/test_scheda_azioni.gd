@@ -1,0 +1,67 @@
+extends Collaudo
+## Nella scheda del giocatore: le tre parti, il confronto, indirizzo di sviluppo e osservazione, soprannome, priorita' di allenamento (al massimo tre), premi e storico.
+
+
+func area() -> String:
+	return "app"
+
+
+func livello() -> String:
+	return "pr"
+
+
+func test_scheda() -> void:
+	ArchivioCarriera.cartella = "user://prova_scheda_azioni/"
+	ArchivioCarriera.elimina(1)
+	CarrieraApp.chiudi()
+	CarrieraApp.slot = 1
+	CarrieraApp.nuova("BFD La Fotta Offence", 1)
+	var sv: StatoCarriera = CarrieraApp.sv
+	sv.squad[0]["hist"] = [[1, 60], [2, 64]]
+	sv.squad[0]["ti"] = 1
+	var s: SchermataCarrieraRosa = (load("res://app/schermate/carriera_rosa.tscn") as PackedScene).instantiate() as SchermataCarrieraRosa
+	albero.root.add_child(s)
+	await albero.process_frame
+	s._scheda(sv, 0)
+	await albero.process_frame
+	ok("la scheda si apre sugli attributi, con il confronto", s.find_child("confronto", true, false) != null)
+	var menu: OptionButton = s.find_child("confronta", true, false) as OptionButton
+	menu.item_selected.emit(1)
+	await albero.process_frame
+	ok("si puo' scegliere il compagno del confronto", (s.find_child("confronta", true, false) as OptionButton).selected == 1)
+	(s.find_child("linguetta_pre", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	var prestazioni: Array = s.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	ok("le prestazioni mostrano i premi e l'umore", prestazioni.has("Titoli ×1") and prestazioni.any(func(x: String) -> bool: return x.begins_with("umore: ")))
+	sv.squad[0]["sk"] = 1
+	sv.d["cash"] = 5000
+	(s.find_child("linguetta_svi", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	var cassa: int = sv.cash
+	(s.find_child("spec_reg", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("l'indirizzo di sviluppo si sceglie e si paga", sv.squad[0]["spec"] == "reg" and sv.cash < cassa)
+	(s.find_child("osserva", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	uguale("l'osservazione fa conoscere meglio il giocatore", 2, int(sv.squad[0]["sk"]))
+	var rapporto: Array = RapportoGiocatore.righe_osservatore(sv, sv.squad[0])
+	ok("alla seconda osservazione ci sono forze e debolezze", str(rapporto[0]).begins_with("Punti di forza: ") and str(rapporto[1]).begins_with("Punti deboli: "), str(rapporto))
+	var scritte: Array = s.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	ok("lo sviluppo mostra lo storico", scritte.has("S2 64"), str(scritte.slice(-8)))
+	for i in 4:
+		s._priorita(sv, i)
+		await albero.process_frame
+	uguale("le priorita' sono al massimo tre", 3, sv.squad.filter(func(q: Dictionary) -> bool: return Js.vero(q.get("pri"))).size())
+	s._priorita(sv, 0)
+	ok("si possono togliere", not Js.vero(sv.squad[0]["pri"]))
+	s._soprannome(sv, 0)
+	await albero.process_frame
+	(s.find_child("campo_soprannome", true, false) as LineEdit).text = "Razzo!<>"
+	(s.find_child("ok_soprannome", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	uguale("il soprannome si salva ripulito", "Razzo", str(sv.squad[0]["nick"]))
+	s.queue_free()
+	await albero.process_frame
+	CarrieraApp.chiudi()
+	ArchivioCarriera.elimina(1)
+	ArchivioCarriera.cartella = ArchivioCarriera.CARTELLA

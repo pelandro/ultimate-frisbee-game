@@ -1,0 +1,108 @@
+class_name Stacco
+extends SistemaSim
+## Le scene laterali a tempo (duello in salto, tuffo): la parte di regole di 20-ui/03-stacchi.js. Il motore apre la scena con ganci.cine(spec);
+## qui si tiene il tempo, si legge il tocco (zona verde, gialla, nera) e alla fine si chiamano spec.resolve(bonus) e spec.apply(esito).
+## Il disegno della scena (omini a pixel, barra) sta nella grafica e legge `cine`. Nella PWA `cine` e' una variabile dell'interfaccia, non e' in G.
+
+const CINE_DK: Array = [1.0, 0.85, 0.72, 0.6]   # ampiezza di verde e giallo per difficolta' (Facile, Medio, Difficile, Estrema)
+
+## La scena in corso (null = nessuna): {yw, spec, t, rt, phase, timing, locked, pos, bonus, quality, out, aim_end, hw, sp, stat_txt, lock_t, res_t0}.
+var cine: Variant = null
+## «Riduci animazioni» (prefers-reduced-motion nella PWA): il risultato resta a schermo 0,2 s invece di 1,4.
+var riduci_animazioni: bool = false
+
+
+## PWA: startCine(spec). Il campo si ferma (G.mode = «cine») e parte la barra a tempo.
+func inizia(spec: Dictionary) -> void:
+	g.mode = "cine"
+	var timing: bool = spec["kind"] == "jump" or Js.vero(spec.get("timing"))
+	# ampiezza della zona verde: dipende dal Salto (duello in aria) o dal Tuffo del tuo giocatore
+	var sk: String = "sal" if spec["kind"] == "jump" else "tuf"
+	var mp: GiocatoreSim
+	if spec["kind"] == "jump":
+		mp = spec["a"] if spec["a"].t == 0 else spec["d"]
+	else:
+		mp = spec["diver"]
+	var stat: float = s.atl.ath_stat(mp, sk)
+	var dk: float = CINE_DK[clampi(int(g.lvl[1]), 0, 3) if g.lvl.size() > 1 and g.lvl[1] != null else 0]
+	var k: float = clampf((stat - 40.0) / 60.0, 0.0, 1.0)
+	var hw: float = (0.012 + 0.058 * k) * dk   # verde: da 2,4% (Salto o Tuffo 40) a 14% (100) della barra a Facile
+	cine = {"yw": 0.09 * dk, "spec": spec, "t": 0.0, "rt": 0.0, "phase": "aim", "timing": timing, "locked": false, "pos": 0.0, "bonus": 0.0,
+		"quality": "", "out": null, "aim_end": 2.4 if timing else 1.0, "hw": hw, "sp": 2.3 - 1.0 * k,
+		"stat_txt": ("Salto " if sk == "sal" else "Tuffo ") + Js.stringa(stat)}
+	s.ganci.emetti("vibe", [25])
+
+
+## PWA: cineTap. Il tocco ferma la barra: verde 1, giallo da 0,5 a 1, nero 0.
+func tocco() -> bool:
+	var c: Variant = cine
+	if c == null or c["phase"] != "aim" or not c["timing"] or c["locked"] or c["t"] < 0.8:
+		return false
+	var q: float = absf(c["pos"] - 0.5)
+	c["locked"] = true
+	c["lock_t"] = c["t"]
+	if q <= c["hw"]:
+		c["bonus"] = 1.0
+	elif q <= c["hw"] + c["yw"]:
+		c["bonus"] = clampf(1.0 - 0.5 * (q - c["hw"]) / c["yw"], 0.5, 1.0)
+	else:
+		c["bonus"] = 0.0
+	var b: float = c["bonus"]
+	c["quality"] = "Perfetto!" if b >= 1.0 else ("Buono" if b >= 0.5 else ("Quasi" if b > 0.0 else "Fuori tempo"))
+	s.ganci.emetti("sfx", ["timing", 1 if b >= 1.0 else (0.4 if b >= 0.5 else 0)])
+	c["aim_end"] = c["t"] + 0.45
+	return true
+
+
+## PWA: cineResolve(c).
+func _risolvi(c: Dictionary) -> void:
+	var spec: Dictionary = c["spec"]
+	c["out"] = spec["fixed"] if spec.has("fixed") else (spec["resolve"] as Callable).call(c["bonus"])
+	c["phase"] = "res"
+	c["rt"] = 0.0
+	c["res_t0"] = c["t"]
+
+
+## PWA: updateCine(dt). La barra va avanti e indietro; senza tocco, a tempo scaduto vale «Nessun tocco».
+func aggiorna(dt: float) -> void:
+	var c: Variant = cine
+	if c == null:
+		return
+	c["t"] += dt
+	if c["phase"] == "aim":
+		if c["timing"] and not c["locked"]:
+			var ph: float = fmod((c["t"] - 0.8) * c["sp"], 2.0)
+			c["pos"] = 0.0 if ph < 0.0 else (ph if ph < 1.0 else 2.0 - ph)
+			if c["t"] >= c["aim_end"]:
+				c["locked"] = true
+				c["lock_t"] = c["t"]
+				c["bonus"] = 0.0
+				c["quality"] = "Nessun tocco"
+				c["aim_end"] = c["t"] + 0.1
+		if c["t"] >= c["aim_end"]:
+			_risolvi(c)
+	else:
+		c["rt"] += dt
+		if c["rt"] >= (0.2 if riduci_animazioni else 1.4):
+			fine()
+
+
+## PWA: endCine. Si torna al gioco e il motore applica l'esito.
+func fine() -> void:
+	var c: Variant = cine
+	if c == null:
+		return
+	cine = null
+	g.mode = "play"
+	s.ganci.emetti("vibe", [20])
+	(c["spec"]["apply"] as Callable).call(c["out"])
+
+
+## PWA: skipCine. Salta la scena (con il tocco ancora da dare vale come nessun tocco).
+func salta() -> void:
+	var c: Variant = cine
+	if c == null:
+		return
+	if c["phase"] == "aim":
+		_risolvi(c)
+	fine()

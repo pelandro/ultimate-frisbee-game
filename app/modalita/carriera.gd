@@ -1,0 +1,96 @@
+class_name CarrieraApp
+extends RefCounted
+## La carriera in corso nell'app: lo stato (StatoCarriera) e il suo contesto (il caso e i ganci), condivisi dalle schermate della carriera e dalla partita. Si apre da uno slot di ArchivioCarriera
+## o si inizia con la scelta della squadra; ogni modifica importante passa da `salva()` (il gancio `persist()` del dominio). Il caso della carriera e' quello dell'interfaccia: un Rng a parte,
+## con un seme preso dall'orologio (non e' quello della simulazione di gioco).
+
+static var sv: StatoCarriera = null
+static var ctx: ContestoCarriera = null
+static var slot: int = 0
+## L'ultimo messaggio da mostrare nella schermata principale (risultato della partita, avvisi).
+static var messaggio: String = ""
+static var stampa: Variant = null   # il contesto della conferenza stampa dopo l'ultima partita giocata (PWA: pressNext)
+
+
+static func _seme() -> int:
+	return int(Time.get_unix_time_from_system() * 1000.0) & 0x7FFFFFFF
+
+
+static func _nuovo_contesto() -> ContestoCarriera:
+	var c: ContestoCarriera = ContestoCarriera.new(_seme())
+	c.salva = Callable(CarrieraApp, "salva")
+	c.riconoscimento = func(comp: String) -> void: RiconoscimentiApp.carriera(CarrieraApp.sv, comp)   # i badge del menu iniziale
+	c.stadio_oro = func() -> bool: return Premi.stadio_acceso(PremiApp.stato())   # lo Stadio d'Oro dei sostenitori
+	Mercato.collega(c)   # il mercato del giocatore e la ricerca all'estero
+	Eucf.collega(c)   # il campo dell'EUCF e il blocco della nuova stagione
+	LegaIncrociata.collega(c)   # offerte di lavoro e scambi con le altre leghe
+	return c
+
+
+static func attiva() -> bool:
+	return sv != null and ctx != null
+
+
+## PWA: startCareer(name, opt). Inizia una carriera nuova nello slot e la salva.
+## `diff`: la difficolta' (si sceglie con l'allenatore e non cambia piu'); `relief`: partenza da subentrato (solo Italia).
+static func nuova(nome: String, slot_n: int, coach: Variant = null, diff: String = "easy", relief: bool = false) -> void:
+	ctx = _nuovo_contesto()
+	slot = slot_n
+	sv = AvvioCarriera.inizia(nome, ctx, {"coach": coach, "slot": slot_n, "relief": relief})
+	sv.d["diff"] = diff if Forza.CAR_DIFF.has(diff) else "easy"   # scelta con l'allenatore, non cambia piu'
+	messaggio = ""
+	stampa = null
+	salva()
+
+
+## Dopo un cambio di lega (accettata un'offerta di lavoro o ripartenza dopo l'esonero) la carriera continua con lo stato nuovo, nello stesso slot.
+static func sostituisci(nuovo: StatoCarriera) -> void:
+	sv = nuovo
+	messaggio = ""
+	stampa = null
+	salva()
+
+
+## PWA: loadSave. Apre lo slot; ritorna {ok, avviso, errore}.
+static func apri(slot_n: int) -> Dictionary:
+	var r: Dictionary = ArchivioCarriera.carica(slot_n)
+	if not r["ok"]:
+		return r
+	ctx = _nuovo_contesto()
+	slot = slot_n
+	sv = r["stato"]
+	messaggio = ""
+	stampa = null
+	return r
+
+
+## PWA: il gestore di «clBak». La carriera torna com'era prima dell'ultimo salvataggio (e quella di adesso diventa la copia). Ritorna il messaggio d'errore, vuoto se e' andata.
+static func ripristina_copia() -> String:
+	var r: Dictionary = ArchivioCarriera.carica_copia(slot)
+	if not r["ok"]:
+		return "Nessuna copia precedente disponibile."
+	sostituisci(r["stato"])
+	return ""
+
+
+## PWA: persist(). Salva la carriera nello slot (se ce n'e' una).
+static func salva() -> int:
+	if not attiva() or slot < 1:
+		return ERR_UNCONFIGURED
+	return ArchivioCarriera.salva(sv, slot, _descrizione_build())
+
+
+## L'identita' della build (autoload «Build»), cercata a runtime cosi' la carriera funziona anche nelle prove da riga di comando che non hanno gli autoload.
+static func _descrizione_build() -> String:
+	var albero: SceneTree = Engine.get_main_loop() as SceneTree
+	var b: Node = albero.root.get_node_or_null("Build") if albero != null else null
+	return str(b.descrizione()) if b != null else ""
+
+
+## Torna al titolo: la carriera non resta in memoria.
+static func chiudi() -> void:
+	sv = null
+	ctx = null
+	slot = 0
+	messaggio = ""
+	stampa = null

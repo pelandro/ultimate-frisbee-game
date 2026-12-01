@@ -1,0 +1,906 @@
+{
+ "origine": {
+  "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
+  "generato_da": "tools/parita/genera-carriera.js",
+  "nota": "non modificare a mano: si rigenera"
+ },
+ "dati": {
+  "alerts": [
+   {
+    "id": 0,
+    "s": 2,
+    "r": 5,
+    "k": "ret",
+    "txt": "Luca Tognetti (36 anni, Overall 80) ha annunciato che questa sarà la sua ultima stagione.",
+    "full": "Tognetti Luca",
+    "act": "stay",
+    "data": null,
+    "seen": 0,
+    "done": 1,
+    "imp": 1
+   },
+   {
+    "id": 1,
+    "s": 3,
+    "r": 5,
+    "k": "mkt",
+    "txt": "Mercato d’estate: 7 operazioni tra le altre squadre (5 acquisti, 2 svincolati). I colpi più grandi:",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 1,
+    "done": 0
+   },
+   {
+    "id": 2,
+    "s": 3,
+    "r": 5,
+    "k": "mkt",
+    "txt": "Mercato d’estate: un’operazione tra le altre squadre.",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 3,
+    "s": 3,
+    "r": 5,
+    "k": "club",
+    "txt": "Stagione 2 conclusa al 3° posto: premio di 40 crediti.",
+    "full": "Rosi Giacomo",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 4,
+    "s": 3,
+    "r": 5,
+    "k": "ach",
+    "txt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 5,
+    "s": 2,
+    "r": 5,
+    "k": "mood",
+    "txt": "Una frase molto lunga senza punti ne due punti che continua e continua ancora fino a superare i settantadue caratteri di limite totale",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 6,
+    "s": 3,
+    "r": 5,
+    "k": "inj",
+    "txt": "Infortunio: stop di 3 partite (serio)  con   spazi.",
+    "full": "Mastroianni Andrea",
+    "act": "",
+    "data": null,
+    "seen": 1,
+    "done": 0
+   },
+   {
+    "id": 7,
+    "s": 3,
+    "r": 3,
+    "k": "ach",
+    "txt": "Traguardo raggiunto: Squadra rodata. Premio 20 crediti.",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 8,
+    "s": 3,
+    "r": 5,
+    "k": "up",
+    "txt": "",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 9,
+    "s": 3,
+    "r": 5,
+    "k": "dec",
+    "txt": " Solo spazi   ",
+    "full": "Laffi Arturo",
+    "act": "job",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 10,
+    "s": 2,
+    "r": 5,
+    "k": "bye",
+    "txt": "Luca Tognetti (36 anni, Overall 80) ha annunciato che questa sarà la sua ultima stagione.",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 11,
+    "s": 3,
+    "r": 5,
+    "k": "tired",
+    "txt": "Mercato d’estate: 7 operazioni tra le altre squadre (5 acquisti, 2 svincolati). I colpi più grandi:",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 1,
+    "done": 1
+   },
+   {
+    "id": 12,
+    "s": 3,
+    "r": 5,
+    "k": "dir",
+    "txt": "Mercato d’estate: un’operazione tra le altre squadre.",
+    "full": "Osri Tal",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 13,
+    "s": 3,
+    "r": 5,
+    "k": "ok",
+    "txt": "Stagione 2 conclusa al 3° posto: premio di 40 crediti.",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0,
+    "imp": 1
+   },
+   {
+    "id": 14,
+    "s": 3,
+    "r": 3,
+    "k": "goal",
+    "txt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 15,
+    "s": 2,
+    "r": 5,
+    "k": "staff",
+    "txt": "Una frase molto lunga senza punti ne due punti che continua e continua ancora fino a superare i settantadue caratteri di limite totale",
+    "full": "Laffi Alberto",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 16,
+    "s": 3,
+    "r": 5,
+    "k": "evt",
+    "txt": "Infortunio: stop di 3 partite (serio)  con   spazi.",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 1,
+    "done": 0
+   },
+   {
+    "id": 17,
+    "s": 3,
+    "r": 5,
+    "k": "off",
+    "txt": "Traguardo raggiunto: Squadra rodata. Premio 20 crediti.",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 18,
+    "s": 3,
+    "r": 5,
+    "k": "ret",
+    "txt": "",
+    "full": "Venturoli Riccardo",
+    "act": "stay",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 19,
+    "s": 3,
+    "r": 5,
+    "k": "mkt",
+    "txt": " Solo spazi   ",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 20,
+    "s": 2,
+    "r": 5,
+    "k": "mkt",
+    "txt": "Luca Tognetti (36 anni, Overall 80) ha annunciato che questa sarà la sua ultima stagione.",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 21,
+    "s": 3,
+    "r": 3,
+    "k": "club",
+    "txt": "Mercato d’estate: 7 operazioni tra le altre squadre (5 acquisti, 2 svincolati). I colpi più grandi:",
+    "full": "Santucci Giovanni",
+    "act": "",
+    "data": null,
+    "seen": 1,
+    "done": 0
+   },
+   {
+    "id": 22,
+    "s": 3,
+    "r": 5,
+    "k": "ach",
+    "txt": "Mercato d’estate: un’operazione tra le altre squadre.",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 1
+   },
+   {
+    "id": 23,
+    "s": 3,
+    "r": 5,
+    "k": "mood",
+    "txt": "Stagione 2 conclusa al 3° posto: premio di 40 crediti.",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 24,
+    "s": 3,
+    "r": 5,
+    "k": "inj",
+    "txt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "full": "Comirato Zeno Alberto",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 25,
+    "s": 2,
+    "r": 5,
+    "k": "ach",
+    "txt": "Una frase molto lunga senza punti ne due punti che continua e continua ancora fino a superare i settantadue caratteri di limite totale",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 26,
+    "s": 3,
+    "r": 5,
+    "k": "up",
+    "txt": "Infortunio: stop di 3 partite (serio)  con   spazi.",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 1,
+    "done": 0,
+    "imp": 1
+   },
+   {
+    "id": 27,
+    "s": 3,
+    "r": 5,
+    "k": "dec",
+    "txt": "Traguardo raggiunto: Squadra rodata. Premio 20 crediti.",
+    "full": "Rossi Sebastian",
+    "act": "job",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 28,
+    "s": 3,
+    "r": 5,
+    "k": "bye",
+    "txt": "",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 29,
+    "s": 3,
+    "r": 5,
+    "k": "tired",
+    "txt": " Solo spazi   ",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 30,
+    "s": 2,
+    "r": 5,
+    "k": "dir",
+    "txt": "Luca Tognetti (36 anni, Overall 80) ha annunciato che questa sarà la sua ultima stagione.",
+    "full": "Giuliani Martin",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 31,
+    "s": 3,
+    "r": 5,
+    "k": "ok",
+    "txt": "Mercato d’estate: 7 operazioni tra le altre squadre (5 acquisti, 2 svincolati). I colpi più grandi:",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 1,
+    "done": 0
+   },
+   {
+    "id": 32,
+    "s": 3,
+    "r": 5,
+    "k": "goal",
+    "txt": "Mercato d’estate: un’operazione tra le altre squadre.",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 33,
+    "s": 3,
+    "r": 5,
+    "k": "staff",
+    "txt": "Stagione 2 conclusa al 3° posto: premio di 40 crediti.",
+    "full": "Saracco Giovanni",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 1
+   },
+   {
+    "id": 34,
+    "s": 3,
+    "r": 5,
+    "k": "evt",
+    "txt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 35,
+    "s": 2,
+    "r": 3,
+    "k": "off",
+    "txt": "Una frase molto lunga senza punti ne due punti che continua e continua ancora fino a superare i settantadue caratteri di limite totale",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 36,
+    "s": 3,
+    "r": 5,
+    "k": "ret",
+    "txt": "Infortunio: stop di 3 partite (serio)  con   spazi.",
+    "full": "Solmi Francesco",
+    "act": "stay",
+    "data": null,
+    "seen": 1,
+    "done": 0
+   },
+   {
+    "id": 37,
+    "s": 3,
+    "r": 5,
+    "k": "mkt",
+    "txt": "Traguardo raggiunto: Squadra rodata. Premio 20 crediti.",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 38,
+    "s": 3,
+    "r": 5,
+    "k": "mkt",
+    "txt": "",
+    "full": "",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0
+   },
+   {
+    "id": 39,
+    "s": 3,
+    "r": 5,
+    "k": "club",
+    "txt": " Solo spazi   ",
+    "full": "Mathè Kaïs",
+    "act": "",
+    "data": null,
+    "seen": 0,
+    "done": 0,
+    "imp": 1
+   }
+  ],
+  "offer": {
+   "full": "Laffi Alberto",
+   "team": "X",
+   "price": 5,
+   "round": 3
+  },
+  "rosa": [
+   {
+    "full": "Tognetti Luca",
+    "ret": 1,
+    "mood": 0,
+    "label": "Luca Tognetti",
+    "name": "Tognetti"
+   },
+   {
+    "full": "Laffi Alberto",
+    "ret": 0,
+    "mood": 0,
+    "label": "Alberto Laffi",
+    "name": "Laffi A."
+   },
+   {
+    "full": "Giuliani Martin",
+    "ret": 0,
+    "mood": 2,
+    "label": "Martin Giuliani",
+    "name": "Giuliani"
+   },
+   {
+    "full": "Rosi Giacomo",
+    "ret": 0,
+    "mood": 0,
+    "label": "Giacomo Rosi",
+    "name": "Rosi"
+   },
+   {
+    "full": "Venturoli Riccardo",
+    "ret": 0,
+    "mood": 0,
+    "label": "Riccardo Venturoli",
+    "name": "Venturoli"
+   },
+   {
+    "full": "Saracco Giovanni",
+    "ret": 0,
+    "mood": 0,
+    "label": "Giovanni Saracco",
+    "name": "Saracco"
+   },
+   {
+    "full": "Mastroianni Andrea",
+    "ret": 0,
+    "mood": 0,
+    "label": "Andrea Mastroianni",
+    "name": "Mastroianni"
+   },
+   {
+    "full": "Santucci Giovanni",
+    "ret": 0,
+    "mood": 0,
+    "label": "Giovanni Santucci",
+    "name": "Santucci"
+   },
+   {
+    "full": "Solmi Francesco",
+    "ret": 0,
+    "mood": 0,
+    "label": "Francesco Solmi",
+    "name": "Solmi"
+   },
+   {
+    "full": "Laffi Arturo",
+    "ret": 0,
+    "mood": 0,
+    "label": "Arturo Laffi",
+    "name": "Laffi A."
+   },
+   {
+    "full": "Comirato Zeno Alberto",
+    "ret": 0,
+    "mood": 0,
+    "label": "Zeno Alberto Comirato",
+    "name": "Comirato"
+   },
+   {
+    "full": "Mathè Kaïs",
+    "ret": 0,
+    "mood": 0,
+    "label": "Kaïs Mathè",
+    "name": "Mathè"
+   },
+   {
+    "full": "Osri Tal",
+    "ret": 0,
+    "mood": 0,
+    "label": "Tal Osri",
+    "name": "Osri"
+   },
+   {
+    "full": "Rossi Sebastian",
+    "ret": 0,
+    "mood": 0,
+    "label": "Sebastian Rossi",
+    "name": "Rossi"
+   }
+  ],
+  "aperte": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "posta": [
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   false,
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   true,
+   true,
+   false,
+   false,
+   true
+  ],
+  "now": [
+   false,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   false,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   false,
+   false,
+   true,
+   true,
+   true,
+   true,
+   false,
+   false,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true
+  ],
+  "corti": [
+   "Luca Tognetti ha annunciato che questa sarà la sua ultima stagione",
+   "Mercato d’estate: 7 operazioni tra le altre squadre",
+   "Mercato d’estate: un’operazione tra le altre squadre",
+   "Stagione 2 conclusa al 3° posto",
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+   "Una frase molto lunga senza punti ne due punti che continua e…",
+   "Infortunio",
+   "Traguardo raggiunto",
+   "",
+   "Solo spazi",
+   "Luca Tognetti ha annunciato che questa sarà la sua ultima stagione",
+   "Mercato d’estate",
+   "Mercato d’estate",
+   "Stagione 2 conclusa al 3° posto",
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+   "Una frase molto lunga senza punti ne due punti che continua e…",
+   "Infortunio",
+   "Traguardo raggiunto",
+   "",
+   "Solo spazi",
+   "Luca Tognetti ha annunciato che questa sarà la sua ultima stagione",
+   "Mercato d’estate",
+   "Mercato d’estate",
+   "Stagione 2 conclusa al 3° posto",
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+   "Una frase molto lunga senza punti ne due punti che continua e…",
+   "Infortunio",
+   "Traguardo raggiunto",
+   "",
+   "Solo spazi",
+   "Luca Tognetti ha annunciato che questa sarà la sua ultima stagione",
+   "Mercato d’estate",
+   "Mercato d’estate",
+   "Stagione 2 conclusa al 3° posto",
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+   "Una frase molto lunga senza punti ne due punti che continua e…",
+   "Infortunio",
+   "Traguardo raggiunto: Squadra rodata. Premio 20 crediti",
+   "",
+   "Solo spazi"
+  ],
+  "gruppi": [
+   [
+    0
+   ],
+   [
+    1,
+    2,
+    19,
+    37,
+    38
+   ],
+   [
+    3,
+    39
+   ],
+   [
+    4,
+    22
+   ],
+   [
+    5
+   ],
+   [
+    6,
+    24
+   ],
+   [
+    7
+   ],
+   [
+    8,
+    26
+   ],
+   [
+    9
+   ],
+   [
+    10
+   ],
+   [
+    11,
+    29
+   ],
+   [
+    12
+   ],
+   [
+    13,
+    31
+   ],
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16,
+    34
+   ],
+   [
+    17
+   ],
+   [
+    18
+   ],
+   [
+    20
+   ],
+   [
+    21
+   ],
+   [
+    23
+   ],
+   [
+    25
+   ],
+   [
+    27
+   ],
+   [
+    28
+   ],
+   [
+    30
+   ],
+   [
+    32
+   ],
+   [
+    33
+   ],
+   [
+    35
+   ],
+   [
+    36
+   ]
+  ],
+  "titoli": [
+   "Luca Tognetti ha annunciato che questa sarà la sua ultima stagione",
+   "5 notizie di mercato",
+   "2 notizie del club: Giacomo Rosi, Kaïs Mathè",
+   "2 traguardi",
+   "Una frase molto lunga senza punti ne due punti che continua e…",
+   "2 infortuni: Andrea Mastroianni, Zeno Alberto Comirato",
+   "Traguardo raggiunto",
+   "2 in crescita",
+   "Solo spazi",
+   "Luca Tognetti ha annunciato che questa sarà la sua ultima stagione",
+   "2 avvisi di stanchezza",
+   "Mercato d’estate",
+   "2 rientri",
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+   "Una frase molto lunga senza punti ne due punti che continua e…",
+   "2 imprevisti",
+   "Traguardo raggiunto",
+   "",
+   "Luca Tognetti ha annunciato che questa sarà la sua ultima stagione",
+   "Mercato d’estate",
+   "Stagione 2 conclusa al 3° posto",
+   "Una frase molto lunga senza punti ne due punti che continua e…",
+   "Traguardo raggiunto",
+   "",
+   "Luca Tognetti ha annunciato che questa sarà la sua ultima stagione",
+   "Mercato d’estate",
+   "Stagione 2 conclusa al 3° posto",
+   "Una frase molto lunga senza punti ne due punti che continua e…",
+   "Infortunio"
+  ],
+  "riassunto": "mercato, 4 traguardi, 2 notizie sull’umore…",
+  "unread": 14,
+  "vuota": [
+   "",
+   0
+  ]
+ }
+}

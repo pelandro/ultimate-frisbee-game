@@ -1,0 +1,119 @@
+extends Collaudo
+## Ultimate Team nell'app: dal menu alla modalita' contro il computer, il primo pacchetto che si apre da solo e si gira carta per carta, la schermata del torneo, la squadra, il Negozio e l'equipaggiamento
+## (un accessorio trovato si indossa, si toglie, i colori della divisa si salvano). Le partite stesse sono provate nei test di parita'.
+
+
+func area() -> String:
+	return "app"
+
+
+func livello() -> String:
+	return "pr"
+
+
+func _scena(percorso: String) -> Control:
+	var radice: Control = (load(percorso) as PackedScene).instantiate() as Control
+	albero.root.add_child(radice)
+	return radice
+
+
+func _premi(radice: Node, inizio: String) -> bool:
+	for e in radice.find_children("*", "Button", true, false):
+		if (e as Button).text.begins_with(inizio) and not (e as Button).disabled:
+			(e as Button).pressed.emit()
+			return true
+	return false
+
+
+func _pulsanti(radice: Node) -> Array[String]:
+	var out: Array[String] = []
+	for e in radice.find_children("*", "Button", true, false):
+		out.append((e as Button).text)
+	return out
+
+
+func test_giro_di_ultimate_team() -> void:
+	primi_passi_gia_fatti()
+	ArchivioUt.cartella = "user://prova_ut_app/"
+	for t in [ArchivioUt.TIPO_COMPUTER, ArchivioUt.TIPO_REAL, ArchivioUt.TIPO_EROI]:
+		ArchivioUt.elimina(t)
+	UtApp.chiudi()
+	# la scelta della modalita'
+	var mod: Control = _scena("res://app/schermate/ut_modalita.tscn")
+	await albero.process_frame
+	var voci: Array = ["mod_computer", "mod_online", "mod_eroi"].map(func(n: String) -> Button: return mod.find_child(n, true, false) as Button)
+	var titoli: Array = mod.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	ok("tre modalita' attive: torneo contro l'IA, Sfide online e Superpoteri", voci.all(func(b: Button) -> bool: return b != null and not b.disabled) and ["Torneo contro l’IA", "Sfide online", "Superpoteri"].all(func(t: String) -> bool: return titoli.has(t)), str(titoli))
+	if voci[0] != null:
+		(voci[0] as Button).pressed.emit()
+	ok("entrando si crea la squadra con il primo pacchetto in attesa", UtApp.caricata() and (UtApp.ut["packs"] as Array).size() == 1, str(UtApp.ut.get("packs")))
+	mod.queue_free()
+	await albero.process_frame
+	# l'apertura del pacchetto (si apre da sola; qui lo si chiude per dominio, come «Mostra tutto»)
+	var pk: Control = _scena("res://app/schermate/ut_pacchetto.tscn")
+	await albero.process_frame
+	ok("il pacchetto e' chiuso e si puo' aprire", _pulsanti(pk).any(func(t: String) -> bool: return t.begins_with("Apri")), "; ".join(_pulsanti(pk)))
+	pk.queue_free()
+	await albero.process_frame
+	var rng: Rng = Rng.new(5)
+	while not (UtApp.ut["packs"] as Array).is_empty():
+		UltimateTeam.open_pack(UtApp.ut, rng)
+	UltimateTeam.auto(UtApp.ut)
+	UtApp.salva()
+	ok("dopo il primo pacchetto c'e' una rosa e i sette titolari", (UtApp.ut["col"] as Array).size() >= 7 and (UtApp.ut["sel"] as Array).size() == 7)
+	# il torneo
+	var com: Control = _scena("res://app/schermate/ut_computer.tscn")
+	await albero.process_frame
+	var gioca: Button = com.find_child("gioca", true, false) as Button
+	var simula: Button = com.find_child("simula", true, false) as Button
+	ok("il torneo ha «Gioca» e «Simula» attivi", gioca != null and not gioca.disabled and simula != null and not simula.disabled)
+	var scritte: Array = com.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	ok("gli obiettivi si leggono, con avanzamento e premio", scritte.has(str(UltimateTeam.UT_OBJ[0]["txt"])) and scritte.any(func(t: String) -> bool: return t.ends_with("gettoni") and t.contains("premio")), str(scritte))
+	com.queue_free()
+	await albero.process_frame
+	# la squadra, il Negozio
+	for p in ["res://app/schermate/ut_squadra.tscn", "res://app/schermate/ut_negozio.tscn"]:
+		var s: Control = _scena(p)
+		await albero.process_frame
+		ok("%s si apre con i suoi pulsanti" % p.get_file(), s.find_children("*", "Button", true, false).size() >= 2)
+		s.queue_free()
+		await albero.process_frame
+	# l'equipaggiamento: un accessorio trovato si indossa e si toglie, il colore della maglia si salva
+	var eq: Dictionary = UtApp.ut["eq"]
+	EquipaggiamentoUt.eq_gain(eq, [{"k": "boot", "r": 0}])
+	ok("trovato, l'accessorio si equipaggia da solo", eq["on"].get("boot") == 0, str(eq["on"]))
+	var sc: Control = _scena("res://app/schermate/ut_equipaggiamento.tscn")
+	await albero.process_frame
+	var posti: Array = EquipaggiamentoUt.EQ_ITEMS.filter(func(it: Dictionary) -> bool: return sc.find_child("posto_%s" % it["k"], true, false) != null)
+	uguale("l'equipaggiamento mostra i sei posti", 6, posti.size())
+	_premi(sc, "Togli")
+	await albero.process_frame
+	ok("«Togli» lo toglie e salva", not eq["on"].has("boot") and not (ArchivioUt.carica(false, false, Rng.new(1))["eq"]["on"] as Dictionary).has("boot"))
+	(sc.find_child("rarita_0", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("scegliendo la rarita' l'accessorio si indossa di nuovo", eq["on"].get("boot") == 0, str(eq["on"]))
+	sc.queue_free()
+	await albero.process_frame
+	# una partita vera: la divisa scelta (maglia rossa: l'avversaria gioca in bianco), la vittoria entra nel torneo e si salva
+	eq["kit"] = {"s": "#e8383d", "p": "#f2f5fa", "c": "#e8383d", "b": "#101827", "m": "str"}
+	var turno0: int = int(UtApp.ut["round"])
+	PartitaApp.ut_attivo = true
+	var partita: PartitaApp = _scena("res://app/partita/partita.tscn") as PartitaApp
+	await albero.process_frame
+	await albero.process_frame
+	ok("la partita e' quella di Ultimate Team", partita.ut and str(partita.sim.g.match_label).begins_with("Ultimate Team"), str(partita.sim.g.match_label))
+	var look: Dictionary = Stadio.match_look(partita.sim.g)
+	ok("la tua divisa e' quella scelta, con le strisce", look["uni"][0]["shirt"] == "#e8383d" and look["uni"][0]["pat"] == "str" and look["uni"][0]["shirtB"] == "#101827", str(look["uni"][0]))
+	ok("con la maglia rossa l'avversaria e' in bianco", look["uni"][1]["shirt"] == "#f2f5fa", str(look["uni"][1]))
+	partita.sim.g.score = [float(partita.sim.g.target), 2.0]
+	partita.sessione.a_over.call()
+	await albero.process_frame
+	uguale("la vittoria avanza il torneo", turno0 + 1, int(UtApp.ut["round"]))
+	ok("la vittoria e' salvata", int(ArchivioUt.carica(false, false, Rng.new(1))["round"]) == turno0 + 1)
+	partita.queue_free()
+	await albero.process_frame
+	ok("fuori dalla partita la divisa torna quella dei club", Stadio.kit_ut.is_empty())
+	UtApp.chiudi()
+	for t in [ArchivioUt.TIPO_COMPUTER, ArchivioUt.TIPO_REAL, ArchivioUt.TIPO_EROI]:
+		ArchivioUt.elimina(t)
+	ArchivioUt.cartella = Salvataggi.CARTELLA

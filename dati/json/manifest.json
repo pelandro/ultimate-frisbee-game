@@ -1,0 +1,208 @@
+{
+ "DATI_V": 11,
+ "pwa_src": "8b7c3596f326a91dbd3feb0cdbe0dd394ce2a5ef",
+ "tabelle": {
+  "generazione": {
+   "voci": {
+    "nomi": 40,
+    "cognomi": 40,
+    "capelli": 14,
+    "pelle": 7,
+    "aspetti": 48
+   }
+  },
+  "italia": {
+   "voci": {
+    "serie": 3,
+    "nomi_serie": 25,
+    "team": 46,
+    "real": 46
+   }
+  },
+  "stemmi": {
+   "voci": {
+    "art": 136,
+    "mark": 191,
+    "abbr": 319,
+    "mono": 20,
+    "norm": 537
+   }
+  },
+  "sponsor": {
+   "voci": {
+    "icone": 24,
+    "marchi": 22,
+    "locali": 8,
+    "nomi": 14
+   }
+  },
+  "sprite": {
+   "voci": {
+    "crew_p": 12,
+    "cam_f": 15,
+    "cam_b": 12,
+    "photo": 8,
+    "man_f": 10,
+    "man_b": 10,
+    "coach_b": 10,
+    "cooler": 6,
+    "bag": 4,
+    "snowman": 12,
+    "umb": 6,
+    "dolly": 8,
+    "pack": 6,
+    "duffel": 7,
+    "bottle": 6,
+    "discs": 6,
+    "hoodie": 4,
+    "cooler2": 8,
+    "end_c": 6
+   }
+  },
+  "usa": {
+   "voci": {
+    "conf": 8,
+    "raw": 48,
+    "ck": 8,
+    "w_clubs": 48,
+    "w_rosters": 48,
+    "age": 188,
+    "age_hi": 47,
+    "ufa_award": 29,
+    "ff": 16,
+    "pow_fix": 3,
+    "ufa_roster": 769,
+    "ufa_hist": 147,
+    "core": 24,
+    "star_club": 63,
+    "fn": 52,
+    "ln": 86,
+    "out": 10,
+    "w_fn": 30,
+    "w_surnames": 4,
+    "rep": 24,
+    "cap": 6,
+    "roster_add": 31,
+    "roster_age": 97,
+    "stage": 8,
+    "natround": 7,
+    "prize": 8
+   }
+  },
+  "leghe": {
+   "voci": {
+    "def": 9,
+    "old": 4,
+    "cl": 9,
+    "pl": 9,
+    "pl_plus": 4,
+    "eucs_open": 11,
+    "pow_fix": 18,
+    "bonus_fix": 1,
+    "women_first": 4,
+    "age_hi": 232,
+    "geo_x": 36,
+    "star_club": 17,
+    "dual": 10,
+    "out": 1,
+    "pool": 9,
+    "boost": 1,
+    "be_add": 32,
+    "be_age": 51,
+    "de_add": 19,
+    "de_age": 85
+   }
+  },
+  "ovr": {
+   "voci": {
+    "dati": 37,
+    "out": 9,
+    "force": 2,
+    "add": 1,
+    "dual_us": 4,
+    "cap_est": 0,
+    "shift": 8,
+    "pow": 37,
+    "part": 11,
+    "other": 0,
+    "adj": 23,
+    "eta_int": 98,
+    "eta_est": 131,
+    "nfd": 497
+   }
+  },
+  "europa": {
+   "voci": {
+    "clubs": 6,
+    "slots": 5,
+    "cc": 10,
+    "prize": 5
+   }
+  },
+  "stelle": {
+   "voci": {
+    "stars": 123
+   }
+  },
+  "ritratti": {
+   "voci": {
+    "cols": 0,
+    "names": 841,
+    "club": 37,
+    "shirt": 8
+   }
+  },
+  "manuale": {
+   "voci": {
+    "tutorial": 6,
+    "passi": 16,
+    "guida": 7
+   }
+  },
+  "riconoscimenti": {
+   "voci": {
+    "lg": 8,
+    "eu": 5,
+    "comp": 19,
+    "ut": 5,
+    "al": 5,
+    "mat": 5
+   }
+  },
+  "lingua_en": {
+   "voci": {
+    "txt": 2187,
+    "pat": 863,
+    "blk": 327
+   }
+  },
+  "lingua_fr": {
+   "voci": {
+    "txt": 2190,
+    "pat": 863,
+    "blk": 328
+   }
+  },
+  "lingua_de": {
+   "voci": {
+    "txt": 2190,
+    "pat": 863,
+    "blk": 328
+   }
+  },
+  "grafica": {
+   "voci": {
+    "club_font": 37,
+    "venues": 4,
+    "syn": 7,
+    "kits": 2,
+    "kit_away": 3,
+    "dig35": 10,
+    "schemi_att": 7,
+    "schemi_def": 4,
+    "nomi_att": 7,
+    "nomi_def": 4
+   }
+  }
+ }
+}

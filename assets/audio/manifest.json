@@ -1,0 +1,491 @@
+{
+ "origine": {
+  "generato_da": "tools/audio/rendi-audio.js",
+  "nota": "non modificare a mano: si rigenera (o si sostituisce l'OGG e si aggiorna la durata)"
+ },
+ "sr": 44100,
+ "giro": {
+  "battute": 8,
+  "crome_per_battuta": 8,
+  "home": {
+   "bpm": 92,
+   "len": 20.869565217391305
+  },
+  "partita": {
+   "bpm": 112,
+   "len": 17.142857142857142
+  }
+ },
+ "tifo_zitto": {
+  "meta_mia": [
+   0,
+   0,
+   3.4,
+   5.5,
+   8.5,
+   8.5
+  ],
+  "meta_loro": [
+   0,
+   0,
+   1.8,
+   1.8,
+   1.8,
+   1.8
+  ]
+ },
+ "tifo_periodico": {
+  "app": [
+   0,
+   10,
+   8,
+   8,
+   8,
+   8
+  ],
+  "fischi": [
+   0,
+   0,
+   0,
+   14,
+   10,
+   7
+  ],
+  "ritmo": [
+   1,
+   1.25,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "file": {
+  "sfx_lancio_basso_0": {
+   "durata": 0.2505,
+   "byte": 5940
+  },
+  "sfx_lancio_alto_0": {
+   "durata": 0.2512,
+   "byte": 5894
+  },
+  "sfx_lancio_basso_1": {
+   "durata": 0.3378,
+   "byte": 6738
+  },
+  "sfx_lancio_alto_1": {
+   "durata": 0.33,
+   "byte": 6638
+  },
+  "sfx_lancio_basso_2": {
+   "durata": 0.4276,
+   "byte": 7555
+  },
+  "sfx_lancio_alto_2": {
+   "durata": 0.418,
+   "byte": 7461
+  },
+  "sfx_lancio_basso_3": {
+   "durata": 0.5054,
+   "byte": 8375
+  },
+  "sfx_lancio_alto_3": {
+   "durata": 0.4937,
+   "byte": 8186
+  },
+  "sfx_pull": {
+   "durata": 0.5052,
+   "byte": 8004
+  },
+  "sfx_presa": {
+   "durata": 0.2205,
+   "byte": 5398
+  },
+  "sfx_blocco": {
+   "durata": 0.2456,
+   "byte": 5893
+  },
+  "sfx_schiaffo": {
+   "durata": 0.1906,
+   "byte": 5236
+  },
+  "sfx_caduta": {
+   "durata": 0.2788,
+   "byte": 5679
+  },
+  "sfx_tuffo": {
+   "durata": 0.5027,
+   "byte": 8057
+  },
+  "sfx_tick_1": {
+   "durata": 0.1771,
+   "byte": 4914
+  },
+  "sfx_tick_2": {
+   "durata": 0.2441,
+   "byte": 5471
+  },
+  "sfx_allarme": {
+   "durata": 0.3176,
+   "byte": 6551
+  },
+  "sfx_tempismo_verde": {
+   "durata": 0.3384,
+   "byte": 6267
+  },
+  "sfx_tempismo_giallo": {
+   "durata": 0.2328,
+   "byte": 5445
+  },
+  "sfx_tempismo_rosso": {
+   "durata": 0.2373,
+   "byte": 6329
+  },
+  "sfx_ui": {
+   "durata": 0.1588,
+   "byte": 4732
+  },
+  "sfx_fumo_on": {
+   "durata": 0.4184,
+   "byte": 7489
+  },
+  "sfx_fumo_off": {
+   "durata": 0.2882,
+   "byte": 6136
+  },
+  "sfx_fischio": {
+   "durata": 0.3722,
+   "byte": 5983
+  },
+  "sfx_meta": {
+   "durata": 0.6445,
+   "byte": 10511
+  },
+  "pubblico_gioia_025_a": {
+   "durata": 1.5529,
+   "byte": 18245
+  },
+  "pubblico_gioia_025_b": {
+   "durata": 1.5805,
+   "byte": 18264
+  },
+  "pubblico_gioia_035_a": {
+   "durata": 1.6988,
+   "byte": 19686
+  },
+  "pubblico_gioia_035_b": {
+   "durata": 1.7024,
+   "byte": 19695
+  },
+  "pubblico_gioia_050_a": {
+   "durata": 1.8617,
+   "byte": 21255
+  },
+  "pubblico_gioia_050_b": {
+   "durata": 1.8555,
+   "byte": 20979
+  },
+  "pubblico_gioia_066_a": {
+   "durata": 2.0615,
+   "byte": 23508
+  },
+  "pubblico_gioia_066_b": {
+   "durata": 2.0682,
+   "byte": 23248
+  },
+  "pubblico_gioia_080_a": {
+   "durata": 2.2885,
+   "byte": 25841
+  },
+  "pubblico_gioia_080_b": {
+   "durata": 2.2561,
+   "byte": 24867
+  },
+  "pubblico_gioia_095_a": {
+   "durata": 2.4819,
+   "byte": 27992
+  },
+  "pubblico_gioia_095_b": {
+   "durata": 2.4206,
+   "byte": 26994
+  },
+  "pubblico_delusione_025_a": {
+   "durata": 1.3279,
+   "byte": 15537
+  },
+  "pubblico_delusione_025_b": {
+   "durata": 1.3368,
+   "byte": 15470
+  },
+  "pubblico_delusione_040_a": {
+   "durata": 1.3498,
+   "byte": 15793
+  },
+  "pubblico_delusione_040_b": {
+   "durata": 1.3847,
+   "byte": 16013
+  },
+  "pubblico_delusione_055_a": {
+   "durata": 1.3624,
+   "byte": 15802
+  },
+  "pubblico_delusione_055_b": {
+   "durata": 1.3688,
+   "byte": 15873
+  },
+  "pubblico_delusione_075_a": {
+   "durata": 1.4118,
+   "byte": 16300
+  },
+  "pubblico_delusione_075_b": {
+   "durata": 1.3704,
+   "byte": 15966
+  },
+  "pubblico_applauso_012_a": {
+   "durata": 1.5098,
+   "byte": 16042
+  },
+  "pubblico_applauso_012_b": {
+   "durata": 1.4752,
+   "byte": 15930
+  },
+  "pubblico_applauso_020_a": {
+   "durata": 1.6838,
+   "byte": 19313
+  },
+  "pubblico_applauso_020_b": {
+   "durata": 1.6481,
+   "byte": 19332
+  },
+  "pubblico_applauso_030_a": {
+   "durata": 1.8794,
+   "byte": 21357
+  },
+  "pubblico_applauso_030_b": {
+   "durata": 1.877,
+   "byte": 20131
+  },
+  "pubblico_applauso_045_a": {
+   "durata": 2.2117,
+   "byte": 23509
+  },
+  "pubblico_applauso_045_b": {
+   "durata": 2.1782,
+   "byte": 22810
+  },
+  "pubblico_applauso_060_a": {
+   "durata": 2.5143,
+   "byte": 25590
+  },
+  "pubblico_applauso_060_b": {
+   "durata": 2.5275,
+   "byte": 26121
+  },
+  "pubblico_tromba_lunga_a": {
+   "durata": 1.7741,
+   "byte": 20456
+  },
+  "pubblico_tromba_doppia_a": {
+   "durata": 1.7408,
+   "byte": 19789
+  },
+  "pubblico_tromba_carica_a": {
+   "durata": 2.5841,
+   "byte": 28229
+  },
+  "pubblico_battimani_a": {
+   "durata": 3.5402,
+   "byte": 17842
+  },
+  "pubblico_tromba_lunga_b": {
+   "durata": 1.9338,
+   "byte": 22634
+  },
+  "pubblico_tromba_doppia_b": {
+   "durata": 1.746,
+   "byte": 20114
+  },
+  "pubblico_tromba_carica_b": {
+   "durata": 2.5926,
+   "byte": 28349
+  },
+  "pubblico_battimani_b": {
+   "durata": 3.5518,
+   "byte": 17518
+  },
+  "musica_home": {
+   "durata": 20.8696,
+   "ciclo": true,
+   "byte": 186197
+  },
+  "musica_partita": {
+   "durata": 17.1429,
+   "ciclo": true,
+   "byte": 167243
+  },
+  "tifo_giro_2": {
+   "durata": 17.1429,
+   "ciclo": true,
+   "byte": 38449
+  },
+  "tifo_giro_3": {
+   "durata": 17.1429,
+   "ciclo": true,
+   "byte": 59103
+  },
+  "tifo_giro_4": {
+   "durata": 17.1429,
+   "ciclo": true,
+   "byte": 85290
+  },
+  "tifo_giro_5": {
+   "durata": 17.1429,
+   "ciclo": true,
+   "byte": 122298
+  },
+  "tifo_meta_mia_2": {
+   "durata": 5.8396,
+   "byte": 65676
+  },
+  "tifo_meta_loro_2": {
+   "durata": 4.6544,
+   "byte": 35813
+  },
+  "tifo_cambio_mio_2": {
+   "durata": 0.7841,
+   "byte": 10079
+  },
+  "tifo_coro_2": {
+   "durata": 1.2059,
+   "byte": 12566
+  },
+  "tifo_presa_2": {
+   "durata": 0.8435,
+   "byte": 9599
+  },
+  "tifo_blocco_2": {
+   "durata": 0.8435,
+   "byte": 9606
+  },
+  "tifo_meta_mia_3": {
+   "durata": 5.9212,
+   "byte": 71875
+  },
+  "tifo_meta_loro_3": {
+   "durata": 6.7624,
+   "byte": 63837
+  },
+  "tifo_cambio_mio_3": {
+   "durata": 1.206,
+   "byte": 14751
+  },
+  "tifo_cambio_loro_3": {
+   "durata": 1.0471,
+   "byte": 9460
+  },
+  "tifo_coro_3": {
+   "durata": 2.6768,
+   "byte": 28702
+  },
+  "tifo_presa_3": {
+   "durata": 1.3172,
+   "byte": 14698
+  },
+  "tifo_blocco_3": {
+   "durata": 1.3171,
+   "byte": 14694
+  },
+  "tifo_meta_mia_4": {
+   "durata": 7.5949,
+   "byte": 77438
+  },
+  "tifo_meta_loro_4": {
+   "durata": 5.0086,
+   "byte": 48216
+  },
+  "tifo_cambio_mio_4": {
+   "durata": 2.1758,
+   "byte": 27281
+  },
+  "tifo_cambio_loro_4": {
+   "durata": 1.2277,
+   "byte": 12307
+  },
+  "tifo_coro_4": {
+   "durata": 2.9624,
+   "byte": 35796
+  },
+  "tifo_presa_4": {
+   "durata": 1.3398,
+   "byte": 15041
+  },
+  "tifo_blocco_4": {
+   "durata": 1.3398,
+   "byte": 15187
+  },
+  "tifo_meta_mia_5": {
+   "durata": 8.9554,
+   "byte": 116087
+  },
+  "tifo_meta_loro_5": {
+   "durata": 5.0133,
+   "byte": 46970
+  },
+  "tifo_cambio_mio_5": {
+   "durata": 2.1601,
+   "byte": 28840
+  },
+  "tifo_cambio_loro_5": {
+   "durata": 1.292,
+   "byte": 12699
+  },
+  "tifo_coro_5": {
+   "durata": 2.9651,
+   "byte": 36568
+  },
+  "tifo_presa_5": {
+   "durata": 1.465,
+   "byte": 16629
+  },
+  "tifo_blocco_5": {
+   "durata": 1.465,
+   "byte": 16591
+  },
+  "tifo_applauso_2": {
+   "durata": 1.6085,
+   "byte": 16652
+  },
+  "tifo_applauso_3": {
+   "durata": 1.7215,
+   "byte": 19496
+  },
+  "tifo_applauso_4": {
+   "durata": 1.8452,
+   "byte": 21073
+  },
+  "tifo_applauso_5": {
+   "durata": 1.9605,
+   "byte": 20724
+  },
+  "musica_festa": {
+   "durata": 32.33,
+   "ciclo": true,
+   "byte": 356974
+  },
+  "festa_pubblico": {
+   "durata": 32.33,
+   "ciclo": true,
+   "byte": 84869
+  },
+  "festa_pubblico_donne": {
+   "durata": 32.33,
+   "ciclo": true,
+   "byte": 84875
+  }
+ },
+ "festa": {
+  "margine": 0.08,
+  "giro": 15.36,
+  "inizio_giro": 16.97
+ }
+}

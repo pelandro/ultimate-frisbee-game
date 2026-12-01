@@ -1,0 +1,43 @@
+; File di configurazione del motore: lo scrive anche l'editor di Godot. Le scelte di fondo sono spiegate in docs/ARCHITETTURA.md
+; e controllate da tools/controlli.js e da tests/unita/test_progetto.gd: se le cambi, aggiorna anche loro.
+
+config_version=5
+
+[application]
+
+config/name="Pixel Ultimate"
+config/version="0.1.0"
+run/main_scene="res://app/main.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="PixelUltimate"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://assets/immagini/icona.png"
+
+[autoload]
+
+Build="*res://app/build.gd"
+Impostazioni="*res://servizi/impostazioni/impostazioni.gd"
+Audio="*res://servizi/audio/audio.gd"
+Scorrimento="*res://servizi/accessibilita/scorrimento_a_dito.gd"
+
+[debug]
+
+gdscript/warnings/untyped_declaration=1
+
+[display]
+
+window/size/viewport_width=844
+window/size/viewport_height=390
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true
+environment/defaults/default_clear_color=Color(0.086, 0.125, 0.227, 1)

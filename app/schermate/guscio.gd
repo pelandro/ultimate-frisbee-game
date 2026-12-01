@@ -1,0 +1,192 @@
+class_name GuscioSchermata
+extends Control
+## L'ossatura comune delle schermate (sfondo, margini, barra in alto con «Indietro» e titolo, corpo): le schermate della carriera la riempiono.
+## `indietro_a`: la scena a cui torna «Indietro» (vuoto = nessun pulsante).
+
+var corpo: VBoxContainer
+var _titolo: Label
+var _testata: HBoxContainer
+## Se valida, «‹ Indietro» la chiama al posto di cambiare scena (schermate a piu' passi: si torna al passo prima).
+var al_indietro: Callable
+## Da mettere prima di `costruisci`: il titolo senza la fascia dietro (le Impostazioni, come nella web).
+var senza_fascia: bool = false
+
+
+func costruisci(titolo: String, indietro_a: String = "res://app/main.tscn", musica: String = "home") -> void:
+	add_child(SfondoSchermata.new())
+	var esterno: VBoxContainer = _telaio()
+	_testata = HBoxContainer.new()
+	_testata.add_theme_constant_override("separation", 12)
+	if indietro_a != "":
+		var indietro: Button = TemaPixel.pulsante("‹ Indietro", "sec")
+		indietro.pressed.connect(func() -> void:
+			if al_indietro.is_valid():
+				al_indietro.call()
+			else:
+				get_tree().change_scene_to_file(indietro_a))
+		_testata.add_child(indietro)
+	_titolo = TemaPixel.titolo(titolo)
+	_titolo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_titolo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_titolo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # un titolo lungo (altre lingue) va a capo invece di allargare la testata
+	_testata.add_child(_titolo)
+	if senza_fascia:
+		esterno.add_child(_testata)
+	else:   # la fascia dietro titolo e «Indietro» (.shead)
+		var fascia: PanelContainer = PanelContainer.new()
+		var sfondo: StyleBoxFlat = StyleBoxFlat.new()
+		sfondo.bg_color = Color("#3d5779")
+		fascia.add_theme_stylebox_override("panel", sfondo)
+		fascia.add_child(_testata)
+		esterno.add_child(fascia)
+	corpo = VBoxContainer.new()
+	corpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	corpo.add_theme_constant_override("separation", 6)
+	esterno.add_child(corpo)
+	var audio: Node = get_node_or_null("/root/Audio")
+	if audio != null and musica != "":
+		audio.sincronizza(musica)
+
+
+## La schermata fatta a finestra (PWA: .overlay con .gpanel): titolo e «Chiudi» in alto su uno sfondo velato, `corpo` riempie il resto.
+## Ritorna la colonna sotto il titolo, per il sottotitolo.
+func costruisci_finestra(titolo: String, chiudi_verso: String, larghezza: float = 900.0, musica: String = "home") -> VBoxContainer:
+	add_child(SfondoSchermata.new())
+	add_child(TemaPixel.velo())
+	var esterno: VBoxContainer = _telaio()
+	var pannello: PanelContainer = TemaPixel.pannello()
+	pannello.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if get_viewport_rect().size.x - Layout.margine("left") - Layout.margine("right") - 24.0 > larghezza:
+		pannello.custom_minimum_size.x = larghezza
+		pannello.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	esterno.add_child(pannello)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	pannello.add_child(col)
+	_testata = HBoxContainer.new()
+	_testata.add_theme_constant_override("separation", 10)
+	col.add_child(_testata)
+	var testi: VBoxContainer = VBoxContainer.new()
+	testi.add_theme_constant_override("separation", 0)
+	testi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_testata.add_child(testi)
+	_titolo = TemaPixel.titolo(titolo, 23)
+	_titolo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	testi.add_child(_titolo)
+	var chiudi: Button = TemaPixel.pulsante("Chiudi", "go")
+	chiudi.name = "chiudi"
+	chiudi.add_theme_font_size_override("font_size", 22)
+	chiudi.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chiudi.pressed.connect(func() -> void: get_tree().change_scene_to_file(chiudi_verso))
+	_testata.add_child(chiudi)
+	corpo = VBoxContainer.new()
+	corpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	corpo.add_theme_constant_override("separation", 4)
+	col.add_child(corpo)
+	var audio: Node = get_node_or_null("/root/Audio")
+	if audio != null and musica != "":
+		audio.sincronizza(musica)
+	return testi
+
+
+## La colonna dove stanno testata e corpo, dentro i margini sicuri.
+func _telaio() -> VBoxContainer:
+	var m: MarginContainer = MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Layout.applica(m)   # i margini sicuri del telefono (notch, indicatore Home) arrivano da Layout
+	add_child(m)
+	var esterno: VBoxContainer = VBoxContainer.new()
+	esterno.add_theme_constant_override("separation", 6)
+	m.add_child(esterno)
+	return esterno
+
+
+## Qualcosa in fondo alla testata, a destra (PWA: i passi, le scelte accanto al titolo).
+func in_testata(nodo: Control) -> void:
+	_testata.add_child(nodo)
+
+
+func imposta_titolo(t: String) -> void:
+	_titolo.text = t
+
+
+func svuota() -> void:
+	for c in corpo.get_children():
+		c.queue_free()
+
+
+## Una finestra sopra la schermata (velo e riquadro): ritorna la colonna dove mettere testi e pulsanti. `chiudi_finestra` la toglie.
+var _finestra: Control = null
+
+
+func finestra(titolo: String, testo: String, larghezza: float = 460.0) -> VBoxContainer:
+	chiudi_finestra()
+	var velo: Control = Control.new()
+	velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	velo.add_child(TemaPixel.velo())
+	var centro: CenterContainer = CenterContainer.new()
+	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	velo.add_child(centro)
+	var pan: PanelContainer = TemaPixel.pannello()
+	pan.custom_minimum_size = Vector2(larghezza, 0)
+	centro.add_child(pan)
+	var scorri: ScrollContainer = ScrollContainer.new()
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scorri.custom_minimum_size = Vector2(larghezza, 0)
+	pan.add_child(scorri)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 8)
+	scorri.add_child(col)
+	if titolo != "":
+		col.add_child(TemaPixel.etichetta(titolo, 26, TemaPixel.ACCENT))
+	if testo != "":
+		var t: Label = TemaPixel.etichetta(testo, 17, TemaPixel.MUTE)
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(t)
+	add_child(velo)
+	_finestra = velo
+	_limita.call_deferred(scorri, col)
+	col.minimum_size_changed.connect(func() -> void: _limita.call_deferred(scorri, col))   # le righe a capo sanno l'altezza solo dopo l'impaginazione
+	return col
+
+
+func _limita(scorri: ScrollContainer, col: Control) -> void:
+	if is_instance_valid(scorri) and is_instance_valid(col):
+		scorri.custom_minimum_size.y = minf(col.get_combined_minimum_size().y, get_viewport_rect().size.y - 40.0)
+
+
+## Una finestra gia' costruita (es. la scheda del giocatore): si chiude come le altre.
+func aggiungi_finestra(f: Control) -> void:
+	add_child(f)
+	_finestra = f
+
+
+func finestra_aperta() -> bool:
+	return _finestra != null and is_instance_valid(_finestra)
+
+
+func chiudi_finestra() -> void:
+	if _finestra != null and is_instance_valid(_finestra):
+		_finestra.queue_free()
+	_finestra = null
+
+
+## Una conferma dentro la schermata (mai dialoghi di sistema). `pericolo`: il pulsante di conferma e' rosso. `corpo_extra`: righe o tabelle sotto il testo (ogni scritta e' un'etichetta a se', cosi' si traduce da sola).
+func conferma(titolo: String, testo: String, etichetta_ok: String, pericolo: bool, azione: Callable, corpo_extra: Array = []) -> void:
+	var col: VBoxContainer = finestra(titolo, testo)
+	for c in corpo_extra:
+		col.add_child(c)
+	var r: HBoxContainer = HBoxContainer.new()
+	r.alignment = BoxContainer.ALIGNMENT_CENTER
+	r.add_theme_constant_override("separation", 10)
+	var annulla: Button = TemaPixel.pulsante("Annulla", "sec")
+	annulla.pressed.connect(chiudi_finestra)
+	r.add_child(annulla)
+	var ok: Button = TemaPixel.pulsante(etichetta_ok, "pericolo" if pericolo else "go")
+	ok.pressed.connect(func() -> void:
+		chiudi_finestra()
+		azione.call())
+	r.add_child(ok)
+	col.add_child(r)

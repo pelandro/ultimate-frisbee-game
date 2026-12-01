@@ -1,0 +1,72 @@
+extends Collaudo
+## Parita' del traduttore con la PWA (lgTr, lgC, lgSigla) in inglese, francese e tedesco: un campione dei testi del dizionario, tutti i modelli con valori di prova e i casi limite.
+## Piu' l'aggancio a Godot (etichette tradotte e ritorno all'italiano) e le scritte che esistono solo nell'app (dati/lingue/app.json). Riferimento: tests/riferimenti/lingue.json (tools/parita/genera-lingue.js).
+
+
+func area() -> String:
+	return "app"
+
+
+func livello() -> String:
+	return "pr"
+
+
+func test_traduttore() -> void:
+	var r: Dictionary = Riferimenti.carica("lingue")
+	for l in ["en", "fr", "de"]:
+		ServizioLingua.applica(l)
+		var male: Array[String] = []
+		for c in r[l]["testi"]:
+			var mio: String = Traduttore.tr_testo(c[0])
+			if mio != c[1]:
+				male.append("«%s» → «%s» invece di «%s»" % [c[0], mio, c[1]])
+		ok("%s: %d testi tradotti come nella PWA" % [l, (r[l]["testi"] as Array).size()], male.is_empty(), "%d diversi: %s" % [male.size(), "; ".join(male.slice(0, 3))])
+		var campo: Array = (r[l]["campo"] as Array).map(func(c: Array) -> Array: return [c[0], Traduttore.campo(c[0])])
+		ok("%s: testi del campo come nella PWA" % l, campo == r[l]["campo"], str(campo))
+		var sigle: Array = (r[l]["sigle"] as Array).map(func(c: Array) -> Array: return [c[0], Traduttore.sigla(c[0])])
+		ok("%s: sigle" % l, sigle == r[l]["sigle"], str(sigle))
+	ServizioLingua.applica("it")
+
+
+func test_aggancio_a_godot() -> void:
+	ServizioLingua.applica("en")
+	var l: Label = Label.new()
+	ok("le etichette passano dal traduttore", str(l.tr("Impostazioni")) == "Settings", str(l.tr("Impostazioni")))
+	ok("anche le scritte di piu' righe", str(l.tr("Impostazioni\nIndietro")) == "Settings\nBack", str(l.tr("Impostazioni\nIndietro")))
+	ServizioLingua.applica("it")
+	ok("tornando all'italiano la scritta resta l'originale", str(l.tr("Impostazioni")) == "Impostazioni" and Traduttore.tr_testo("Impostazioni") == "Impostazioni")
+	ServizioLingua.applica("xx")
+	ok("una lingua sconosciuta vale l'italiano", Traduttore.lingua == "it")
+	l.free()
+
+
+func test_scritte_dell_app() -> void:
+	var app: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ServizioLingua.FILE_APP))
+	var segni: RegEx = RegEx.create_from_string("\\{[#^]?(\\d+)\\}")
+	var male: Array[String] = []
+	for k in app["testi"]:
+		if (app["testi"][k] as Array).size() != 3 or (app["testi"][k] as Array).has(""):
+			male.append(str(k))
+	for m in app["modelli"]:
+		var attesi: Array = segni.search_all(str(m[0])).map(func(x: RegExMatch) -> String: return x.get_string(1))
+		attesi.sort()
+		for i in range(1, 4):
+			var suoi: Array = segni.search_all(str(m[i])).map(func(x: RegExMatch) -> String: return x.get_string(1)) if (m as Array).size() == 4 else []
+			suoi.sort()
+			if suoi != attesi:
+				male.append("%s [%d]" % [m[0], i])
+	ok("ogni scritta dell'app ha le tre traduzioni con gli stessi valori", male.is_empty(), "; ".join(male.slice(0, 5)))
+	ServizioLingua.applica("en")
+	var l: Label = Label.new()
+	var casi: Array = [
+		["Torna al titolo", "Back to title"],
+		["Rosa 14/28 · reputazione 60: firmano giocatori fino a OVR 78", "Roster 14/28 · reputation 60: players up to OVR 78 will sign"],
+		["Serie A, stagione 1, in rosso chi scende", "Serie A, season 1, red = relegation"],
+		["Tutti 15", "All 15"],
+	]
+	for c in casi:
+		ok("«%s»" % c[0], str(l.tr(c[0])) == c[1], str(l.tr(c[0])))
+	var due: String = str(l.tr("Officine Bruno · Sicuro\n17 crediti a partita, bonus 92 crediti per scudetto"))
+	ok("un pulsante su due righe resta su due righe, entrambe tradotte", due.split("\n").size() == 2 and not due.contains("crediti"), due)
+	ServizioLingua.applica("it")
+	l.free()

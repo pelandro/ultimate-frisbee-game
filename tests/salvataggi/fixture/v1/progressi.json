@@ -1,0 +1,15 @@
+{
+	"app": "campione",
+	"contenuto": {
+		"best": {
+			"pass": 12
+		},
+		"lv": 3,
+		"tut": false
+	},
+	"formato": "pixel-ultimate",
+	"salvato": 1795984948236,
+	"sha256": "d11d99f41a1929670311c8e89ea4b0cf77a5b71f8195cc25db8a853bae75e53d",
+	"tipo": "progressi",
+	"v": 1
+}

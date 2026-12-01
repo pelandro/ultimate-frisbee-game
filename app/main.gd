@@ -1,0 +1,324 @@
+extends Control
+## La schermata del titolo (PWA: #title, 02-menu-impostazioni.html e 22-tema-azzurro.css): lo stadio vuoto, l'insegna al centro con il disco, le quattro scelte in basso,
+## i riconoscimenti in alto a sinistra e il resto dietro «Altro» in alto a destra. Le prove di prestazioni e di costo usate sul telefono stanno in Impostazioni › Avanzate.
+## Con i parametri --banco, --banco-motore, --misura-stadio, --misura-partita e --partita si salta il menu (prove da riga di comando).
+
+var _versione: Label
+var _altro: Button
+var _icona_altro: IconaSezione
+var _menu: Control
+
+
+func _ready() -> void:
+	# prove da riga di comando: si salta il menu
+	var a: PackedStringArray = OS.get_cmdline_user_args()
+	if a.has("--banco"):
+		_apri_banco.call_deferred()
+		return
+	if a.has("--banco-motore"):
+		_apri_banco_motore.call_deferred()
+		return
+	if a.has("--misura-stadio"):
+		PartitaApp.livello_stadio = 5
+		_apri_misura.call_deferred()
+		return
+	if a.has("--misura-partita"):
+		_apri_misura.call_deferred()
+		return
+	if a.has("--partita"):
+		_apri_partita.call_deferred()
+		return
+	ReteApp.collega()
+	_costruisci()
+	StatisticheAnonime.istanza.apertura()
+	_primo_avvio()
+	var audio: Node = get_node_or_null("/root/Audio")
+	if audio != null:
+		audio.sincronizza("home")
+
+
+## PWA: lgFirstStart(then). Chi apre il gioco per la prima volta sceglie la lingua; poi, gia' nella lingua scelta, l'avviso delle statistiche.
+## «Prima volta»: non c'era ancora il file delle impostazioni e nessuna carriera salvata; chi gioca gia' non vede la finestra.
+func _primo_avvio() -> void:
+	var imp: Node = get_node_or_null("/root/Impostazioni")
+	if imp != null and bool(imp.get("primo_avvio")) and ArchivioCarriera.elenco().all(func(i: Dictionary) -> bool: return i.is_empty()):
+		imp.set("primo_avvio", false)
+		imp.call("imposta", "lingua_chiedi", true)
+	if imp != null and bool(imp.call("ottieni", "lingua_chiedi")):
+		_scegli_lingua(imp)
+	elif StatisticheAnonime.istanza.avviso_da_mostrare():
+		_avviso_statistiche()
+
+
+func _scegli_lingua(imp: Node) -> void:
+	var velo: ColorRect = ColorRect.new()
+	velo.name = "scelta_lingua"
+	velo.color = Color(0, 0, 0, 0.6)
+	velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(velo)
+	var c: CenterContainer = CenterContainer.new()
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	velo.add_child(c)
+	var pan: PanelContainer = TemaPixel.pannello()
+	pan.custom_minimum_size = Vector2(360, 0)
+	c.add_child(pan)
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	pan.add_child(v)
+	var t: Label = TemaPixel.etichetta("Lingua · Language · Langue · Sprache", 18, TemaPixel.ACCENT)
+	t.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	v.add_child(t)
+	for i in Traduttore.LINGUE.size():
+		var b: Button = TemaPixel.pulsante(Traduttore.LINGUE[i][1], "sec" if i != 0 else "go")
+		b.name = "lingua_%s" % Traduttore.LINGUE[i][0]
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		var codice: String = Traduttore.LINGUE[i][0]
+		b.pressed.connect(func() -> void:
+			imp.call("imposta", "lingua", codice)
+			imp.call("imposta", "lingua_chiedi", false)
+			ServizioLingua.applica(codice)
+			velo.queue_free()
+			if StatisticheAnonime.istanza.avviso_da_mostrare():
+				_avviso_statistiche())
+		v.add_child(b)
+
+
+## L'avviso della prima volta sulle statistiche anonime (PWA: uosStart): «Va bene» o «Non inviare». Si spengono anche da Impostazioni.
+func _avviso_statistiche() -> void:
+	var velo: ColorRect = ColorRect.new()
+	velo.color = Color(0, 0, 0, 0.6)
+	velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(velo)
+	var c: CenterContainer = CenterContainer.new()
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	velo.add_child(c)
+	var pan: PanelContainer = TemaPixel.pannello()
+	pan.custom_minimum_size = Vector2(520, 0)
+	c.add_child(pan)
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	pan.add_child(v)
+	v.add_child(TemaPixel.etichetta("Statistiche anonime", 26, TemaPixel.ACCENT))
+	var t: Label = TemaPixel.etichetta("Per migliorare il gioco, invia in forma anonima quante partite si giocano e con quali impostazioni (per esempio la difesa). Non contiene nome, account o altri dati personali. Puoi spegnerlo quando vuoi da Impostazioni.", 17, TemaPixel.INK)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(t)
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 8)
+	var no: Button = TemaPixel.pulsante("Non inviare", "sec")
+	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	no.pressed.connect(func() -> void:
+		StatisticheAnonime.istanza.imposta(false)
+		velo.queue_free())
+	r.add_child(no)
+	var si: Button = TemaPixel.pulsante("Va bene", "go")
+	si.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	si.pressed.connect(func() -> void: velo.queue_free())
+	r.add_child(si)
+	v.add_child(r)
+
+
+func _costruisci() -> void:
+	var stadio: SfondoStadio = SfondoStadio.new()
+	add_child(stadio)
+	var m: MarginContainer = MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for lato in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + lato, Layout.margine(lato) + (8 if get_viewport_rect().size.y >= 340.0 else 2))
+	add_child(m)
+	var utile: Vector2 = get_viewport_rect().size - Vector2(Layout.margine("left") + Layout.margine("right"), Layout.margine("top") + Layout.margine("bottom"))
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	m.add_child(col)
+	# in alto i riconoscimenti e «Altro», sotto l'insegna
+	var cima: HBoxContainer = HBoxContainer.new()
+	cima.add_child(_pulsante_riconoscimenti())
+	var spazio: Control = Control.new()
+	spazio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cima.add_child(spazio)
+	_altro = TemaPixel.pulsante("Altro", "sec")
+	_altro.name = "altro"
+	_icona_altro = IconaSezione.su_pulsante(_altro, "menu")
+	_altro.custom_minimum_size = Vector2(110, 36)
+	_altro.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_altro.pressed.connect(func() -> void: _apri_menu(not _menu.visible))
+	cima.add_child(_altro)
+	col.add_child(cima)
+	var insegna: InsegnaTitolo = InsegnaTitolo.new(utile)
+	insegna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(insegna)
+	var molla: Control = Control.new()
+	molla.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	molla.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(molla)
+	# le quattro scelte, due per riga
+	var griglia: GridContainer = GridContainer.new()
+	griglia.columns = 2
+	griglia.add_theme_constant_override("h_separation", 8)
+	griglia.add_theme_constant_override("v_separation", 8)
+	griglia.custom_minimum_size = Vector2(minf(680.0, utile.x * 0.84), 0)
+	griglia.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(griglia)
+	_voce(griglia, "coppa", "Carriera", "Scegli lo slot e la squadra", func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_slot.tscn"))
+	_voce(griglia, "disco", "Partita veloce", "Scegli le squadre e vai in campo", func() -> void: get_tree().change_scene_to_file("res://app/schermate/partita_veloce.tscn"))
+	_voce(griglia, "carte", "Ultimate Team", "Apri pacchetti e vinci il torneo", func() -> void: get_tree().change_scene_to_file("res://app/schermate/ut_modalita.tscn"))
+	_voce(griglia, "torneo", "Torneo", "Crea il tuo torneo", func() -> void: get_tree().change_scene_to_file("res://app/schermate/torneo.tscn"))
+	# in fondo la versione e i crediti
+	var piede: HBoxContainer = HBoxContainer.new()
+	_versione = TemaPixel.etichetta("Versione " + Build.descrizione(), 14, TemaPixel.MUTE)
+	_versione.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	piede.add_child(_versione)
+	var crediti: Label = TemaPixel.etichetta("Il gioco è nato da un’idea di Turci e Spirit", 14, TemaPixel.MUTE)
+	crediti.autowrap_mode = TextServer.AUTOWRAP_OFF   # le due righe in fondo stanno intere ai due lati
+	_versione.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_versione.clip_text = true   # col notch la versione cede il posto ai crediti
+	_versione.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	piede.add_child(crediti)
+	col.add_child(piede)
+	# il giocatore in tuffo: sopra lo stadio e il velo, sotto insegna e pulsanti
+	var tuffo: TuffoTitolo = TuffoTitolo.new(insegna, griglia)
+	tuffo.name = "tuffo"
+	add_child(tuffo)
+	move_child(tuffo, m.get_index())
+	stadio.sul_campo(tuffo.prato())
+	_costruisci_menu()
+
+
+## I badge vinti, con un punto se ce n'e' uno nuovo (PWA: ricBtn): la coppa e accanto il numero.
+func _pulsante_riconoscimenti() -> Button:
+	var registro: Dictionary = RegistroRiconoscimenti.carica()
+	var n: int = Riconoscimenti.quanti(registro)
+	var nuovo: bool = Riconoscimenti.ha_novita(registro) or Premi.novita(PremiApp.stato(), registro)
+	var testo: String = (str(n) if n > 0 else "") + (" •" if nuovo else "")
+	var b: Button = TemaPixel.pulsante(testo, "sec")
+	b.name = "riconoscimenti"
+	b.tooltip_text = "Riconoscimenti"
+	b.custom_minimum_size = Vector2(44, 36)
+	b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	b.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var icona: IconaSezione = IconaSezione.new("coppa", 24.0, TemaPixel.INK)
+	icona.position = Vector2(10, 5)
+	icona.size = Vector2(24, 24)
+	b.add_child(icona)
+	if testo != "":
+		var largo: float = TemaPixel.font(TemaPixel.FONT_TESTO).get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		b.custom_minimum_size.x = 56.0 + largo
+	b.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/riconoscimenti.tscn"))
+	return b
+
+
+## Il riquadro di «Altro» (PWA: tMenu, 31-menu-altro.js): si chiude toccando una voce (non la musica, che si accende e si spegne restando li') o fuori.
+func _costruisci_menu() -> void:
+	_menu = Control.new()
+	_menu.name = "menu_altro"
+	_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_menu.visible = false
+	add_child(_menu)
+	var fuori: Button = Button.new()
+	fuori.flat = true
+	fuori.focus_mode = Control.FOCUS_NONE
+	fuori.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for stato in ["normal", "hover", "pressed", "focus"]:
+		fuori.add_theme_stylebox_override(stato, StyleBoxEmpty.new())
+	fuori.pressed.connect(func() -> void: _apri_menu(false))
+	_menu.add_child(fuori)
+	var pan: PanelContainer = TemaPixel.pannello()
+	pan.custom_minimum_size = Vector2(250, 0)
+	pan.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	pan.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	pan.offset_right = -float(Layout.margine("right") + 8)
+	pan.offset_top = float(Layout.margine("top") + 48)
+	_menu.add_child(pan)
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	pan.add_child(v)
+	# una voce per riga con la sua icona; «Allenamento» c'e' solo nell'app (nella web si arriva al campo di allenamento da altre strade)
+	for voce in [["Guida", "aiuto", "guida"], ["Guida passo passo", "libro", "tutorial"], ["Allenamento", "train", "allenamento"], ["", "musica", ""], ["Impostazioni", "ingranaggio", "impostazioni"]]:
+		var b: Button = _pulsante_musica() if voce[0] == "" else TemaPixel.pulsante(voce[0], "sec")
+		b.custom_minimum_size = Vector2(0, 40)
+		IconaSezione.su_pulsante(b, voce[1])
+		if voce[0] != "":
+			var scena: String = "res://app/schermate/%s.tscn" % voce[2]
+			b.pressed.connect(func() -> void: get_tree().change_scene_to_file(scena))
+		v.add_child(b)
+
+
+func _pulsante_musica() -> Button:
+	var imp: Node = get_node_or_null("/root/Impostazioni")
+	var b: Button = TemaPixel.pulsante("Musica sì", "sec")
+	b.name = "musica"
+	if imp == null:
+		b.disabled = true
+		return b
+	var aggiorna: Callable = func() -> void: b.text = "Musica sì" if bool(imp.call("ottieni", "musica")) else "Musica no"
+	b.pressed.connect(func() -> void:
+		imp.call("imposta", "musica", not bool(imp.call("ottieni", "musica")))
+		aggiorna.call())
+	aggiorna.call()
+	return b
+
+
+func _apri_menu(aperto: bool) -> void:
+	_menu.visible = aperto
+	TemaPixel.stile_pulsante(_altro, "acceso" if aperto else "sec")
+	_icona_altro.get_parent().remove_child(_icona_altro)   # lo stile nuovo azzera il posto dell'icona: la si rimette
+	_icona_altro.queue_free()
+	_icona_altro = IconaSezione.su_pulsante(_altro, "menu")
+	_icona_altro.colore = _altro.get_theme_color("font_color")
+
+
+func _unhandled_key_input(evento: InputEvent) -> void:
+	if _menu != null and _menu.visible and evento.is_action_pressed("ui_cancel"):
+		_apri_menu(false)
+
+
+## Una scelta del menu: l'icona, il titolo e la riga di spiegazione.
+func _voce(dove: GridContainer, icona: String, titolo: String, sotto: String, azione: Callable) -> void:
+	var b: Button = Button.new()
+	b.custom_minimum_size = Vector2(0, 54 if get_viewport_rect().size.y >= 340.0 else 46)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	TemaPixel.stile_pulsante(b, "sec")
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	riga.offset_left = 12
+	riga.offset_right = -8
+	riga.offset_bottom = -4
+	riga.add_theme_constant_override("separation", 10)
+	riga.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	riga.add_child(IconaSezione.new(icona, 28.0, TemaPixel.INK))
+	var v: VBoxContainer = VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", -2)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for testo in [[titolo, 24, TemaPixel.INK], [sotto, 15, TemaPixel.MUTE]]:
+		var l: Label = TemaPixel.etichetta(testo[0], testo[1], testo[2])
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF   # una riga sola: se non ci sta (altre lingue) si taglia in fondo, non sparisce
+		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		v.add_child(l)
+	riga.add_child(v)
+	b.add_child(riga)
+	b.pressed.connect(azione)
+	dove.add_child(b)
+
+
+func _apri_banco() -> void:
+	get_tree().change_scene_to_file("res://app/diagnostica/banco_prestazioni.tscn")
+
+
+func _apri_banco_motore() -> void:
+	get_tree().change_scene_to_file("res://app/diagnostica/banco_motore.tscn")
+
+
+func _apri_partita() -> void:
+	PartitaApp.veloce = {}
+	PartitaApp.misura = false
+	PartitaApp.livello_stadio = -1
+	get_tree().change_scene_to_file("res://app/partita/partita.tscn")
+
+
+func _apri_misura() -> void:
+	PartitaApp.veloce = {}
+	PartitaApp.misura = true
+	get_tree().change_scene_to_file("res://app/partita/partita.tscn")

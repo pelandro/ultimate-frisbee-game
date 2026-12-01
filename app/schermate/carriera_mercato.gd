@@ -1,0 +1,319 @@
+class_name SchermataCarrieraMercato
+extends GuscioCarriera
+## Il mercato (PWA: schermata «market», renderMarket in 50-schermate/03-mercato.js): giovani promesse, club alla tua portata, internazionali veri, svincolati. Per ognuno forza, eta', potenziale (che si
+## stringe osservando il giocatore), prezzo, motivazione e perche' non si puo' comprare; acquisto con riepilogo e conferma. Carte come nella web (volto, Overall,
+## chi sostituirebbe, stipendio). Si ordina e si filtra come nella web; «Dettagli» apre dentro la carta il rapporto dell'osservatore e il confronto con il titolare (PezziMercato).
+
+const SCHEDE: Array = [["all", "Tutti"], ["int", "Internazionali"], ["you", "Giovani"], ["free", "Svincolati"], ["sale", "In vendita"]]
+
+## PWA: MK_SORT (le chiavi di mkSort e i nomi nel menu «Ordina per»). Ordine e filtro restano finche' l'app e' aperta, come mkSort e mkOnly.
+const ORDINI: Array = [["def", "Categoria"], ["price", "Prezzo"], ["ovr", "Overall"], ["pot", "Potenziale"], ["age", "Età"], ["val", "Qualità/prezzo"]]
+
+static var ordine: String = "def"
+static var solo_possibili: bool = false
+
+## PWA: mkOpen. Le carte con i dettagli aperti (per nome), finche' l'app e' aperta.
+static var aperti: Array = []
+
+var _scheda: String = "all"
+var _nota: String = ""
+var _info: bool = false
+var _novita: bool = false   # la riga delle notizie di mercato aperta (PWA: details.mknews)
+var _scorri: ScrollContainer
+
+
+func _ready() -> void:
+	if not CarrieraApp.attiva():
+		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
+		return
+	sezione = "market"
+	costruisci("Mercato")
+	aiuto("Mercato")
+	if Consigli.mercato_nuovo(CarrieraApp.sv):   # PWA: showScreen('market'): il mercato nuovo ora e' visto
+		CarrieraApp.sv.d["mkSeen"] = CarrieraApp.sv.d.get("mkN")
+		CarrieraApp.salva()
+	_mostra()
+	fumetto.call_deferred("market")
+
+
+## PWA: mkCat(m).
+func _categoria(m: Dictionary) -> String:
+	if m.get("star") or m.get("fc"):
+		return "int"
+	if m.get("kind") == "Giovane promessa":
+		return "you"
+	return "sale" if Js.vero(m.get("from")) else "free"
+
+
+func _pot_txt(o: Dictionary) -> String:
+	var r: Array = Progressione.pot_range(o)
+	return str(int(r[0])) if r[0] == r[1] else "%d–%d" % [int(r[0]), int(r[1])]
+
+
+func _breve(perche: String) -> String:
+	if perche.contains("Rosa"):
+		return "Rosa piena"
+	if perche.contains("Fondi"):
+		return "Fondi insufficienti"
+	if perche.contains("titolare"):
+		return "Vuole giocare"
+	if perche.contains("Serie C"):
+		return "Punta più in alto"
+	return "Poca reputazione"
+
+
+## PWA: renderMarket.
+func _mostra() -> void:
+	var dove: int = _scorri.scroll_vertical if _scorri != null and is_instance_valid(_scorri) else 0
+	svuota()
+	var sv: StatoCarriera = CarrieraApp.sv
+	Tifosi.mk_reprice(sv)
+	var mercato: Array = sv.d.get("market", [])
+	var scorri: ScrollContainer = ScrollContainer.new()
+	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	corpo.add_child(scorri)
+	_scorri = scorri
+	var colonna: VBoxContainer = VBoxContainer.new()
+	colonna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colonna.add_theme_constant_override("separation", 8)
+	scorri.add_child(colonna)
+	colonna.add_child(_testata_mercato(sv))
+	colonna.add_child(_linguette(mercato))
+	if _info:
+		for testo in PezziMercato.INFO:
+			colonna.add_child(_riga_testo(testo, 15, RiquadriCasa.SCRITTA))
+	var notizie: Control = _notizie(sv)
+	if notizie != null:
+		colonna.add_child(notizie)
+	if _nota != "":
+		colonna.add_child(TestataRosa.riga_avviso(_nota))
+	colonna.add_child(_barra_scelte(sv, mercato))
+	var griglia: GridContainer = GridContainer.new()
+	griglia.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	griglia.add_theme_constant_override("h_separation", 8)
+	griglia.add_theme_constant_override("v_separation", 8)
+	var colonne: Callable = func() -> void: griglia.columns = maxi(1, int((scorri.size.x - 14.0 + 8.0) / (PezziMercato.LARGA + 8.0)))
+	scorri.resized.connect(colonne)
+	var visibili: Array = righe(sv, mercato)
+	for i in visibili:
+		griglia.add_child(_carta(sv, i))
+	colonna.add_child(griglia)
+	colonne.call_deferred()
+	if visibili.is_empty():
+		var vuoto: String = "Nessun giocatore in questa categoria: il mercato si rinnova ogni 5 giornate."
+		if solo_possibili:
+			vuoto = "Nessun acquisto disponibile con questi filtri. Prova un’altra categoria o togli «Solo chi posso prendere»."
+		colonna.add_child(_riga_testo(vuoto, 16, TemaPixel.MUTE))
+	_torna.call_deferred(dove)
+
+
+func _torna(dove: int) -> void:
+	await get_tree().process_frame
+	if _scorri != null and is_instance_valid(_scorri):
+		_scorri.scroll_vertical = dove
+
+
+## PWA: .rtop del mercato: la «i», quanti in rosa e fin dove arriva la reputazione (scritte separate, come i nodi di testo del web).
+func _testata_mercato(sv: StatoCarriera) -> Control:
+	var r: HFlowContainer = HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 5)
+	var info: Button = TemaPixel.pulsante("i", "acceso" if _info else "sec")
+	info.name = "informazioni"
+	info.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_NUMERI))
+	info.add_theme_font_size_override("font_size", 9)
+	info.custom_minimum_size = Vector2(26, 26)
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	info.pressed.connect(func() -> void:
+		_info = not _info
+		_mostra())
+	r.add_child(info)
+	var pezzi: Array = [["Rosa", RiquadriCasa.SCRITTA], ["%d/%d" % [sv.squad.size(), RosaLinee.SQ_MAX], TemaPixel.INK], ["Reputazione", RiquadriCasa.SCRITTA],
+		[str(int(Js.arrotonda(sv.rep))), TemaPixel.INK], [": firmano giocatori fino a OVR", RiquadriCasa.SCRITTA], [str(int(floorf(Economia.rep_cap(sv)))), TemaPixel.INK]]
+	var attaccate: HBoxContainer = HBoxContainer.new()   # il numero e i due punti stanno attaccati
+	attaccate.add_theme_constant_override("separation", 0)
+	for k in pezzi.size():
+		var l: Label = TemaPixel.etichetta(pezzi[k][0], 17, pezzi[k][1])
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if k == 3:
+			r.add_child(attaccate)
+		(attaccate if k == 3 or k == 4 else r).add_child(l)
+	return r
+
+
+## PWA: mkTabs. Le cinque categorie con quanti giocatori hanno.
+func _linguette(mercato: Array) -> Control:
+	var tab: HBoxContainer = HBoxContainer.new()
+	tab.add_theme_constant_override("separation", 5)
+	for s in SCHEDE:
+		var n: int = mercato.size() if s[0] == "all" else mercato.filter(func(m: Dictionary) -> bool: return _categoria(m) == s[0]).size()
+		var b: Button = TemaPixel.pulsante("%s %d" % [s[1], n], "acceso" if _scheda == s[0] else "sec")
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 34)
+		b.add_theme_font_size_override("font_size", 16)
+		b.pressed.connect(func() -> void:
+			_scheda = s[0]
+			_nota = ""
+			_mostra())
+		tab.add_child(b)
+	return tab
+
+
+## PWA: mkNewsHTML. Che cosa ha fatto il mercato delle altre squadre in questa stagione: una riga che si apre.
+func _notizie(sv: StatoCarriera) -> Control:
+	var trovate: Array = (sv.d.get("alerts", []) as Array).filter(func(x: Dictionary) -> bool: return x.get("k") == "mkt" and x.get("s") == sv.season)
+	if trovate.is_empty():
+		return null
+	var a: Dictionary = trovate[0]
+	var p: PanelContainer = PanelContainer.new()
+	p.name = "notizie_mercato"
+	p.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color(0, 0, 0, 0.25), Color.BLACK, 2, Vector2(10, 4)))
+	var v: VBoxContainer = VBoxContainer.new()
+	p.add_child(v)
+	var titolo: Button = Button.new()
+	titolo.flat = true
+	titolo.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	titolo.focus_mode = Control.FOCUS_NONE
+	titolo.clip_text = true
+	titolo.text = "%s %s" % ["▾" if _novita else "▸", Posta.al_short(a)]
+	titolo.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_TESTO))
+	titolo.add_theme_font_size_override("font_size", 16)
+	titolo.pressed.connect(func() -> void:
+		_novita = not _novita
+		_mostra())
+	v.add_child(titolo)
+	if _novita:
+		var dati: Variant = a.get("data")
+		for t in ((dati as Dictionary).get("mv", []) if dati is Dictionary else []):
+			v.add_child(_riga_testo("• %s" % str(t), 15, RiquadriCasa.SCRITTA))
+	return p
+
+
+## PWA: le righe di renderMarket: gli indici del mercato nella categoria scelta, filtrati e ordinati.
+func righe(sv: StatoCarriera, mercato: Array) -> Array:
+	var out: Array = range(mercato.size()).filter(func(i: int) -> bool: return (_scheda == "all" or _categoria(mercato[i]) == _scheda) and (not solo_possibili or Mercato.can_sign(sv, mercato[i]) == ""))
+	if ordine == "def":
+		return out
+	return Js.ordina_stabile(out, func(a: int, b: int) -> float: return _confronta(mercato[a], mercato[b]))
+
+
+func _confronta(a: Dictionary, b: Dictionary) -> float:
+	var x: Dictionary = a["o"]
+	var y: Dictionary = b["o"]
+	match ordine:
+		"price":
+			return float(a["price"]) - float(b["price"])
+		"ovr":
+			return float(Overall.ovr_x(y) - Overall.ovr_x(x))
+		"pot":
+			var px: Array = Progressione.pot_range(x)
+			var py: Array = Progressione.pot_range(y)
+			return float(py[0] + py[1]) - float(px[0] + px[1])
+		"age":
+			return float(x["age"]) - float(y["age"])
+		"val":
+			return float(Overall.ovr_x(y)) / maxf(1.0, float(b["price"])) - float(Overall.ovr_x(x)) / maxf(1.0, float(a["price"]))
+	return 0.0
+
+
+## PWA: .rbar: «Solo chi posso prendere» (la casella) e «Ordina per» (la tendina).
+func _barra_scelte(sv: StatoCarriera, mercato: Array) -> Control:
+	var r: HFlowContainer = HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 12)
+	var possibili: int = mercato.filter(func(m: Dictionary) -> bool: return (_scheda == "all" or _categoria(m) == _scheda) and Mercato.can_sign(sv, m) == "").size()
+	var solo: Button = PezziMercato.casella("Solo chi posso prendere (%d)" % possibili, solo_possibili)
+	solo.name = "solo_possibili"
+	solo.pressed.connect(func() -> void:
+		solo_possibili = not solo_possibili
+		_mostra())
+	r.add_child(solo)
+	var per: Label = TemaPixel.etichetta("Ordina per", 16, RiquadriCasa.SCRITTA)
+	per.autowrap_mode = TextServer.AUTOWRAP_OFF
+	per.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.add_child(per)
+	var scelta: Tendina = Tendina.new()
+	scelta.name = "ordina"
+	scelta.custom_minimum_size = Vector2(130, 34)
+	scelta.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	scelta.riempi(ORDINI, ordine)
+	scelta.scelta.connect(func(v: Variant) -> void:
+		ordine = str(v)
+		_mostra.call_deferred())
+	r.add_child(scelta)
+	return r
+
+
+## PWA: la carta di renderMarket (.mcard).
+func _carta(sv: StatoCarriera, i: int) -> Control:
+	var m: Dictionary = sv.d["market"][i]
+	var o: Dictionary = m["o"]
+	var chiave: String = str(o["full"] if Js.vero(o.get("full")) else o.get("n"))
+	var perche: String = Mercato.can_sign(sv, m)
+	var c: Dictionary = {"m": m, "sv": sv, "volto": _per_ritratto(m), "perche": _breve(perche) if perche != "" else "", "pot": _pot_txt(o), "aperta": aperti.has(chiave)}
+	var stessi: Array = _stesso_ruolo(sv, Overall.pos_of(o))
+	if not stessi.is_empty():   # chi sostituirebbe: il piu' debole del suo ruolo
+		c["scarto"] = Overall.ovr(o) - Overall.ovr(stessi[0])
+		c["al_posto_di"] = _nome_breve(stessi[0])
+	var p: PanelContainer = PezziMercato.carta(c)
+	p.name = "carta%d" % i
+	(p.find_child("dettagli", true, false) as Button).pressed.connect(func() -> void:
+		if aperti.has(chiave):
+			aperti.erase(chiave)
+		else:
+			aperti.append(chiave)
+		_mostra())
+	(p.find_child("compra", true, false) as Button).pressed.connect(func() -> void: _riepilogo(sv, m))
+	var osserva: Button = p.find_child("osserva", true, false) as Button
+	if osserva != null:
+		osserva.pressed.connect(func() -> void:
+			if Mercato.scout_player(sv, o):
+				_nota = "Osservato %s: potenziale %s." % [str(o.get("label", o.get("n"))), _pot_txt(o)]
+				CarrieraApp.salva()
+			_mostra())
+	return p
+
+
+func _riga_testo(testo: String, dimensione: int, colore: Color) -> Label:
+	var l: Label = TemaPixel.etichetta(testo, dimensione, colore)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+func _per_ritratto(m: Dictionary) -> Dictionary:
+	var o: Dictionary = (m["o"] as Dictionary).duplicate()
+	if not o.has("name"):
+		o["name"] = o.get("n")
+	return o
+
+
+## I giocatori in rosa nello stesso ruolo, dal piu' debole.
+func _stesso_ruolo(sv: StatoCarriera, pos: String) -> Array:
+	return Js.ordina_stabile(sv.squad.filter(func(q: Dictionary) -> bool: return Overall.pos_of(q) == pos), func(a: Dictionary, b: Dictionary) -> float: return float(Overall.ovr(a) - Overall.ovr(b)))
+
+
+func _nome_breve(p: Dictionary) -> String:
+	return str(p.get("nick", "")) if Js.vero(p.get("nick")) else str(p["name"])
+
+
+## PWA: mkBuySummary(m). Prezzo, crediti che restano, posto in rosa e chi sostituirebbe nel suo ruolo.
+func _riepilogo(sv: StatoCarriera, m: Dictionary) -> void:
+	var o: Dictionary = m["o"]
+	var pos: String = Overall.pos_of(o)
+	var stessi: Array = _stesso_ruolo(sv, pos)
+	var dopo: int = sv.cash - int(m["price"])
+	var prima: float = Economia.wage_season(sv.squad) / 15.0
+	var con_lui: float = Economia.wage_season(sv.squad + [o]) / 15.0
+	var testo: String = "%s · %s · %d anni · OVR %d · pot. %s\nPrezzo %d, ti restano %d crediti.\nStipendi a partita: %d → %d crediti (+%s).\nRosa %d → %d su %d." % [str(o.get("label", o.get("n"))), Overall.POS_NAME[pos], int(o["age"]), Overall.ovr(o), _pot_txt(o), int(m["price"]), dopo,
+		int(Js.arrotonda(prima)), int(Js.arrotonda(con_lui)), Js.stringa(Js.arrotonda((con_lui - prima) * 10.0) / 10.0).replace(".", ","), sv.squad.size(), sv.squad.size() + 1, RosaLinee.SQ_MAX]
+	if not stessi.is_empty():
+		var d: int = Overall.ovr(o) - Overall.ovr(stessi[0])
+		testo += "\nNel suo ruolo: %s%d sul più debole (%s)." % ["+" if d > 0 else "", d, _nome_breve(stessi[0])]
+	if Js.vero(m.get("mot")) and Tifosi.MOT.has(m["mot"]):
+		testo += "\nMotivazione: %s." % str(Tifosi.MOT[m["mot"]][0]).to_lower()
+	conferma("Confermi l’acquisto?", testo, "Acquista per %d" % int(m["price"]), false, func() -> void:
+		var k: int = (sv.d["market"] as Array).find(m)
+		if k >= 0 and Mercato.sign_player(sv, CarrieraApp.ctx, k):
+			_nota = "%s entra in rosa. Assegna una linea da Squadra." % str(o.get("label", o.get("n")))
+			CarrieraApp.salva()
+		_mostra())

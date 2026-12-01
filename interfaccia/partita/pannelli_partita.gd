@@ -1,0 +1,285 @@
+class_name PannelliPartita
+extends Control
+## I pannelli della partita: pausa, intervallo, timeout, schemi, cambi (anche quelli obbligati dopo un infortunio) e fine partita. PWA: 06-pannelli-partita.html,
+## 08-avvisi-opzioni-pausa-fine.html, openSchemes e showOver (20-ui/08-schemi-fine-partita.js), pausa e timeout (50-schermate/05-...-pausa.js), renderLineupBox.
+## Provvisori nell'aspetto (tappa M6: tema, componenti e testi tradotti); la logica e i comandi sono quelli della PWA. Niente stato della partita si scrive da qui:
+## ogni scelta e' un comando della sessione (SessioneMotore.comando), cosi' finisce anche nella registrazione degli input.
+
+signal esci_dalla_partita
+signal guida_chiesta      # la Guida sopra il campo
+signal segnala_chiesto    # «Segnala un problema» dalla pausa
+signal sospendi_chiesto   # carriera: «Sospendi e continua piu' tardi»
+
+const ARMA_ABBANDONO: String = "Conferma: il risultato non viene registrato"
+
+var ses: SessioneMotore
+var _aperto: Control = null
+var _da_timeout: bool = false
+var _forzato: bool = false
+var _arma: bool = false
+## L'esito di «Segnala un problema»: vale per una sola pausa.
+var _esito_segnala: Label = null
+var _testo_segnala: String = ""
+## Solo in carriera: il pulsante «Sospendi» (la partita si salva e si riprende piu' tardi).
+var puo_sospendere: bool = false
+## Carriera, torneo e Ultimate Team: gli schemi si sbloccano con l'analista e la scelta resta nel salvataggio.
+var schemi_carriera: bool = false
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _g() -> StatoPartita:
+	return ses.sim.g
+
+
+func aperto() -> bool:
+	return _aperto != null
+
+
+var _pausa: bool = false
+
+
+## true se il pannello aperto e' la pausa.
+func in_pausa() -> bool:
+	return _aperto != null and _pausa
+
+
+## Un pannello a tutto schermo: velo scuro e un riquadro al centro con il contenuto. Restituisce il contenitore verticale del riquadro.
+func _apri(titolo: String, sottotitolo: String = "", largo: float = 520.0) -> VBoxContainer:
+	_chiudi()
+	var radice: Control = Control.new()
+	radice.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	radice.mouse_filter = Control.MOUSE_FILTER_STOP   # il velo ferma i tocchi: il campo sotto non li vede
+	radice.add_child(TemaPixel.velo())
+	var centro: CenterContainer = CenterContainer.new()
+	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	radice.add_child(centro)
+	var pann: PanelContainer = TemaPixel.pannello()
+	pann.custom_minimum_size = Vector2(largo, 0)
+	centro.add_child(pann)
+	var scorri: ScrollContainer = ScrollContainer.new()   # un riquadro lungo (fine partita di carriera) scorre invece di uscire dallo schermo
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scorri.custom_minimum_size = Vector2(largo, 0)
+	pann.add_child(scorri)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 8)
+	scorri.add_child(col)
+	_limita_altezza.call_deferred(scorri, col)
+	col.minimum_size_changed.connect(func() -> void: _limita_altezza.call_deferred(scorri, col))   # le carte e le righe a capo sanno l'altezza solo dopo l'impaginazione
+	if titolo != "":
+		col.add_child(TemaPixel.etichetta(titolo, 28, TemaPixel.INK))
+	if sottotitolo != "":
+		col.add_child(TemaPixel.etichetta(sottotitolo, 18, TemaPixel.MUTE))
+	add_child(radice)
+	_aperto = radice
+	return col
+
+
+## PWA: #half e #tout. A tutto schermo, senza riquadro: il titolo giallo grande, una riga bianca e i pulsanti al centro.
+func _apri_grande(titolo: String, sottotitolo: String) -> VBoxContainer:
+	_chiudi()
+	var radice: Control = Control.new()
+	radice.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	radice.mouse_filter = Control.MOUSE_FILTER_STOP
+	radice.add_child(TemaPixel.velo())
+	var centro: CenterContainer = CenterContainer.new()
+	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	radice.add_child(centro)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	centro.add_child(col)
+	var alto: float = get_viewport_rect().size.y
+	var t: Label = TemaPixel.titolo(titolo, int(clampf(alto * 0.11, 22.0, 52.0)))
+	t.add_theme_constant_override("shadow_offset_x", 5)
+	t.add_theme_constant_override("shadow_offset_y", 5)
+	t.add_theme_color_override("font_shadow_color", Color.BLACK)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(t)
+	var s: Label = TemaPixel.etichetta(sottotitolo, int(clampf(alto * 0.07, 18.0, 28.0)), Color.WHITE)
+	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	s.custom_minimum_size.x = minf(560.0, get_viewport_rect().size.x * 0.92)
+	col.add_child(s)
+	add_child(radice)
+	_aperto = radice
+	return col
+
+
+## L'altezza del riquadro e' quella del contenuto, ma mai piu' dello schermo (meno un margine).
+func _limita_altezza(scorri: ScrollContainer, col: Control) -> void:
+	if is_instance_valid(scorri) and is_instance_valid(col):
+		scorri.custom_minimum_size.y = minf(col.get_combined_minimum_size().y, get_viewport_rect().size.y - 40.0)
+
+
+func _chiudi() -> void:
+	if _aperto != null:
+		_aperto.queue_free()
+		_aperto = null
+	_pausa = false
+	_arma = false
+
+
+func _riga(col: Container, bottoni: Array) -> HBoxContainer:
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 10)
+	for b in bottoni:
+		r.add_child(b)
+	col.add_child(r)
+	return r
+
+
+func _punteggio() -> String:
+	var g: StatoPartita = _g()
+	return "%s %d – %d %s" % [str(g.my_name) if Js.vero(g.my_name) else "Blu", int(g.score[0]), int(g.score[1]), str(g.opp_name) if Js.vero(g.opp_name) else "Rossi"]
+
+
+# ---------------------------------------------------------------- pausa
+
+## PWA: openPause. La partita si ferma davvero (comando «pausa»); da qui si riprende, si regola la difesa o si abbandona.
+func apri_pausa() -> void:
+	if not ses.comando("pausa"):
+		return
+	_testo_segnala = ""
+	_ricostruisci_pausa()
+
+
+func _ricostruisci_pausa() -> void:
+	var g: StatoPartita = _g()
+	var col: VBoxContainer = _apri("Pausa", "%s · meta %d" % [_punteggio(), int(g.point_no)], minf(660.0, get_viewport_rect().size.x - 28.0))
+	_pausa = true
+	var testa: Label = col.get_child(0)
+	testa.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_NUMERI))
+	testa.add_theme_font_size_override("font_size", 18)
+	testa.add_theme_color_override("font_color", TemaPixel.ACCENT)
+	testa.uppercase = true
+	PausaPartita.costruisci(self, col)
+
+
+# i comandi della pausa, chiamati dai suoi pulsanti (PausaPartita)
+
+func riprendi_da_pausa() -> void:
+	ses.comando("riprendi")
+	_chiudi()
+
+
+func sospendi_da_pausa() -> void:
+	_chiudi()
+	sospendi_chiesto.emit()
+
+
+func ridisegna_pausa() -> void:
+	_ricostruisci_pausa()
+
+
+func abbandono_armato() -> bool:
+	return _arma
+
+
+## Abbandonare chiede un secondo tocco.
+func abbandona(b: Button) -> void:
+	if not _arma:
+		_arma = true
+		b.text = ARMA_ABBANDONO
+		return
+	ses.comando("riprendi")
+	_chiudi()
+	esci_dalla_partita.emit()
+
+
+## PWA: paSegT. La riga con l'esito di «Segnala un problema».
+func riga_segnalazione(dove: Container) -> void:
+	_esito_segnala = TemaPixel.etichetta(_testo_segnala, 16, TemaPixel.MUTE)
+	_esito_segnala.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_esito_segnala.visible = _testo_segnala != ""
+	dove.add_child(_esito_segnala)
+
+
+## Una voce dei conti della giornata: etichetta a sinistra, importo con segno (verde se entra, rosso se esce).
+## PWA: sgSay. Il messaggio sotto il pulsante, se la pausa e' aperta; falso altrimenti.
+func di_segnalazione(testo: String) -> bool:
+	if _aperto == null or not is_instance_valid(_esito_segnala) or not _aperto.is_ancestor_of(_esito_segnala):
+		return false
+	_testo_segnala = testo
+	_esito_segnala.text = testo
+	_esito_segnala.visible = true
+	return true
+
+
+# ---------------------------------------------------------------- intervallo
+
+## HOOKS.half: la partita e' a meta' (G.mode = «half»); il campo e' fermo da solo.
+func apri_intervallo() -> void:
+	var col: VBoxContainer = _apri_grande("Intervallo", _punteggio())
+	var sch: Button = TemaPixel.pulsante("Schemi", "sec")
+	sch.pressed.connect(func() -> void: apri_schemi(false))
+	var camb: Button = TemaPixel.pulsante("Cambi", "sec")
+	camb.pressed.connect(func() -> void: apri_cambi(false))
+	var cont: Button = TemaPixel.pulsante("Continua partita", "go")
+	cont.pressed.connect(func() -> void:
+		if _g().mode == "half" and not _forzato:
+			_chiudi()
+			ses.comando("secondo_tempo"))
+	_riga(col, [sch, camb, cont]).alignment = BoxContainer.ALIGNMENT_CENTER
+
+
+# ---------------------------------------------------------------- timeout
+
+## PWA: il pulsante Timeout (bTO): il campo si ferma, l'energia sale, lo stall riparte da zero; si puo' cambiare lo schema d'attacco.
+func apri_timeout() -> void:
+	if not ses.comando("timeout"):
+		return
+	var col: VBoxContainer = _apri_grande("Timeout", "Energia +%d · stall a zero · uno a partita" % int(Timeout.TMO_REST))
+	var sch: Button = TemaPixel.pulsante("Cambia schema", "sec")
+	sch.pressed.connect(func() -> void: apri_schemi(true))
+	var go: Button = TemaPixel.pulsante("Riprendi", "go")
+	go.pressed.connect(func() -> void:
+		ses.comando("fine_timeout")
+		_chiudi())
+	for b in [sch, go]:
+		b.custom_minimum_size.y = 44.0   # PWA: .hbs, pulsanti alti
+	_riga(col, [sch, go]).alignment = BoxContainer.ALIGNMENT_CENTER
+
+
+# ---------------------------------------------------------------- schemi
+
+## PWA: openSchemes(first, fromHome). A inizio meta si sceglie solo lo schema che serve: se difendi (tiri tu il pull) quello difensivo, se attacchi quello d'attacco.
+func apri_schemi(da_timeout: bool, prima_partita: bool = false) -> void:
+	_da_timeout = da_timeout
+	if not da_timeout:
+		ses.comando("apri_finestra")
+	PannelloSchemi.costruisci(self, da_timeout, schemi_carriera and _g().in_match and _g().drill == null, prima_partita)
+
+
+# ---------------------------------------------------------------- presentazione
+
+## PWA: showIntro(m). Nelle partite che contano, un cartello prima del pull; il campo aspetta come con gli schemi aperti.
+func apri_presentazione(mia: String, avversaria: String, cartello: Dictionary) -> void:
+	ses.comando("apri_finestra")
+	PannelloPresentazione.costruisci(self, mia, avversaria, cartello)
+
+
+# ---------------------------------------------------------------- cambi
+
+## PWA: il pulsante Cambi (bSub) e il pannello obbligato dopo un infortunio (HOOKS.injury). Tocca un giocatore in campo e uno in panchina: si scambiano.
+func apri_cambi(forzato: bool, infortunati: Array = []) -> void:
+	_forzato = forzato
+	if not forzato:
+		ses.comando("apri_finestra")
+	_ricostruisci_cambi(infortunati)
+
+
+func _ricostruisci_cambi(infortunati: Array = []) -> void:
+	PannelloCambi.costruisci(self, infortunati)
+
+
+# ---------------------------------------------------------------- fine partita
+
+## HOOKS.over (showOver).
+func apri_fine() -> void:
+	PannelloFine.costruisci(self)
