@@ -102,7 +102,7 @@ func test_conference_nationals_e_ranking() -> void:
 	testi = _scheda(camp, "nat")
 	ok("prima della fine non si conoscono i qualificati", testi.has("I qualificati si conoscono alla fine della stagione regolare."))
 	testi = _scheda(camp, "rank")
-	ok("il ranking ha tutti i 48 club", testi.filter(func(t: String) -> bool: return t.begins_with("48. ")).size() == 1 and testi.has("Ranking nazionale"))
+	ok("il ranking ha tutti i 48 club", testi.count("48.") == 1 and testi.count("49.") == 0 and testi.has("Ranking nazionale"))
 	await _chiudi(camp)
 	var n: int = 0
 	while GiroStagione.next_match(sv) != null and n < 60:

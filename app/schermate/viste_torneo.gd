@@ -38,26 +38,6 @@ static func info(col: Container, testo: String) -> void:
 	b.pressed.connect(func() -> void: l.visible = not l.visible)
 
 
-## Con `club` la cella ha lo stemma davanti al testo.
-static func _cella(g: GridContainer, testo: String, colore: Color, larga: bool = false, club: String = "") -> void:
-	var l: Label = TemaPixel.etichetta(testo, 16, colore)
-	l.autowrap_mode = TextServer.AUTOWRAP_OFF
-	if larga:
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.clip_text = true
-	g.add_child(l if club == "" else StemmaClub.accanto(club, 15, l))
-
-
-static func _griglia(colonne: Array) -> GridContainer:
-	var g: GridContainer = GridContainer.new()
-	g.columns = colonne.size()
-	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	g.add_theme_constant_override("h_separation", 12)
-	for i in colonne.size():
-		_cella(g, colonne[i], TemaPixel.MUTE, i == 0)
-	return g
-
-
 ## PWA: usRow/usHead. «Squadra e forza», giocate, vinte, perse, differenza mete. `colori` ha il colore della zona per posizione (INK: nessuna zona).
 static func tabella(sv: StatoCarriera, nomi: Array, tab: Dictionary, colori: Array) -> Control:
 	var g: TabellaClassifica = TabellaClassifica.new(["Squadra e forza", Traduttore.sigla("G"), Traduttore.sigla("V"), Traduttore.sigla("S"), "Diff"])
@@ -160,17 +140,7 @@ static func _posti(sv: StatoCarriera, c: String) -> Array:
 
 ## PWA: la testa di usConfView. Il titolo con la «i» accanto, poi i posti ai Nationals e la legenda dei tre colori.
 static func _testa_conference(col: Container, titolo_conf: String, posti: String, spiegazione: String) -> void:
-	var riga: HBoxContainer = HBoxContainer.new()
-	riga.add_theme_constant_override("separation", 10)
-	col.add_child(riga)
-	var t: Label = TemaPixel.etichetta(titolo_conf, 17, TemaPixel.INK)
-	t.autowrap_mode = TextServer.AUTOWRAP_OFF
-	riga.add_child(t)
-	var i: Button = TemaPixel.pulsante("i", "sec")
-	i.name = "info"
-	i.add_theme_font_size_override("font_size", 14)
-	i.custom_minimum_size = Vector2(26, 0)
-	riga.add_child(i)
+	var riga: HBoxContainer = _titolo_con_i(col, titolo_conf)
 	var legenda: HFlowContainer = HFlowContainer.new()
 	legenda.add_theme_constant_override("h_separation", 12)
 	col.add_child(legenda)
@@ -185,9 +155,30 @@ static func _testa_conference(col: Container, titolo_conf: String, posti: String
 		coppia.add_child(q)
 		coppia.add_child(TemaPixel.etichetta(voce[1], 15, Color("#dde6f1")))
 		legenda.add_child(coppia)
-	var testo: Label = nota(col, spiegazione)
-	testo.visible = false
-	i.pressed.connect(func() -> void: testo.visible = not testo.visible)
+	_spiegazione(col, riga, spiegazione)
+
+
+## PWA: .estat con infoB. Il titolo della pagina in bianco con la «i» accanto.
+static func _titolo_con_i(col: Container, testo: String) -> HBoxContainer:
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 10)
+	col.add_child(riga)
+	var t: Label = TemaPixel.etichetta(testo, 17, TemaPixel.INK)
+	t.autowrap_mode = TextServer.AUTOWRAP_OFF
+	riga.add_child(t)
+	var i: Button = TemaPixel.pulsante("i", "sec")
+	i.name = "info"
+	i.add_theme_font_size_override("font_size", 14)
+	i.custom_minimum_size = Vector2(26, 0)
+	riga.add_child(i)
+	return riga
+
+
+## PWA: infoX. La spiegazione che la «i» del titolo apre e chiude, messa in fondo a quello che c'e' finora.
+static func _spiegazione(col: Container, riga: HBoxContainer, testo: String) -> void:
+	var l: Label = nota(col, testo)
+	l.visible = false
+	(riga.get_node("info") as Button).pressed.connect(func() -> void: l.visible = not l.visible)
 
 
 ## PWA: usPinHTML(c).
@@ -255,8 +246,7 @@ static func nationals(sv: StatoCarriera) -> Control:
 	var col: VBoxContainer = colonna()
 	var N: Variant = U.get("nat")
 	if not (N is Dictionary):
-		titolo(col, "Nationals · 16 squadre")
-		info(col, "16 squadre: per ogni Conference le qualificate dirette e le vincitrici dei Play-in, secondo i posti della regione (da 1 a 4). 4 gironi da 4, formati con le fasce del ranking nazionale (se possibile senza club della stessa Conference nello stesso girone). Le prime vanno ai quarti, le seconde e le terze ai prequarti (2ª contro 3ª di un altro girone), le quarte sono eliminate. Poi quarti, semifinali e finale.")
+		_spiegazione(col, _titolo_con_i(col, "Nationals · 16 squadre"), "16 squadre: per ogni Conference le qualificate dirette e le vincitrici dei Play-in, secondo i posti della regione (da 1 a 4). 4 gironi da 4, formati con le fasce del ranking nazionale (se possibile senza club della stessa Conference nello stesso girone). Le prime vanno ai quarti, le seconde e le terze ai prequarti (2ª contro 3ª di un altro girone), le quarte sono eliminate. Poi quarti, semifinali e finale.")
 		if U.get("fin") is Dictionary:
 			for c in StagioneUsa.ck():
 				var o: Array = U["fin"][c]
@@ -283,26 +273,24 @@ static func nationals(sv: StatoCarriera) -> Control:
 static func ranking(sv: StatoCarriera) -> Control:
 	var U: Dictionary = sv.d["us"]
 	var col: VBoxContainer = colonna()
-	titolo(col, "Ranking nazionale")
-	info(col, "Sale con le vittorie (di più contro avversarie forti e con margini larghi) e scende con le sconfitte. Si aggiorna dopo ogni partita, comprese le 7 interregionali. Decide quanti posti ai Nationals ha ogni regione, le teste di serie e i gironi. E = Eastern, W = Western, C = Central, S = Southern; le frecce mostrano il cambio dall’ultima giornata e da inizio stagione.")
+	_spiegazione(col, _titolo_con_i(col, "Ranking nazionale"), "Sale con le vittorie (di più contro avversarie forti e con margini larghi) e scende con le sconfitte. Si aggiorna dopo ogni partita, comprese le 7 interregionali. Decide quanti posti ai Nationals ha ogni regione, le teste di serie e i gironi. E = Eastern, W = Western, C = Central, S = Southern; le frecce mostrano il cambio dall’ultima giornata e da inizio stagione.")
 	var lista: Array = StagioneUsa.rank_list(sv)
 	var pr0: Dictionary = U["pr0"]
 	var inizio: Array = Js.ordina_stabile(lista.duplicate(), func(a: String, b: String) -> float:
 		var d: float = float(pr0[b]) - float(pr0[a])
 		return d if d != 0.0 else (-1.0 if a < b else 1.0))
 	var pl: Variant = U.get("pl") if U["ph"] == "reg" else null
-	var g: GridContainer = _griglia(["Club", "Conf.", "Punti", "Giorn.", "Stag."])
+	var g: TabellaClassifica = TabellaClassifica.new(["Club", "Conf.", "Punti", "Giorn.", "Stag."])
 	col.add_child(g)
 	for i in lista.size():
 		var n: String = lista[i]
 		var c: Color = TemaPixel.ACCENT if n == sv.team else TemaPixel.INK
 		var da_inizio: int = inizio.find(n) + 1 - (i + 1)
 		var da_giornata: int = int(pl[n]) - (i + 1) if pl is Dictionary and Js.vero(pl.get(n)) else 0
-		_cella(g, "%d. %s" % [i + 1, n], c, true, n)
-		_cella(g, str(StagioneUsa.conf_of(n)), c)
-		_cella(g, str(int(Js.arrotonda(float(U["pr"][n])))), c)
+		var celle: Array = [[str(StagioneUsa.conf_of(n)), c], [str(int(Js.arrotonda(float(U["pr"][n])))), c]]
 		for d in [da_giornata, da_inizio]:
-			_cella(g, ("▲%d" % d) if d > 0 else (("▼%d" % -d) if d < 0 else "–"), TemaPixel.GOOD if d > 0 else (TemaPixel.BAD if d < 0 else c))
+			celle.append([("▲%d" % d) if d > 0 else (("▼%d" % -d) if d < 0 else "–"), TemaPixel.GOOD if d > 0 else (TemaPixel.BAD if d < 0 else c)])
+		g.riga_ranking(i + 1, n, c, celle, n == sv.team)
 	return col
 
 

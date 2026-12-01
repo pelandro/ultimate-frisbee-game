@@ -115,6 +115,7 @@ func _testata(sv: StatoCarriera, posta: Array, notizie: Array, n_posta: int) -> 
 	if _scheda == "posta":
 		var tutto: Button = TemaPixel.pulsante("Segna tutto come letto (%d)" % n_posta if n_posta > 0 else "Tutto letto", "sec")
 		tutto.name = "segna_letto"
+		tutto.autowrap_mode = TextServer.AUTOWRAP_OFF   # in tedesco la scritta supera i 30 caratteri: se andasse a capo, nella riga si ridurrebbe a una colonna di lettere
 		tutto.disabled = n_posta == 0
 		tutto.add_theme_font_size_override("font_size", 17)
 		tutto.size_flags_vertical = Control.SIZE_SHRINK_CENTER

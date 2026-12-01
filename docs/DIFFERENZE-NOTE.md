@@ -91,3 +91,7 @@ Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evol
 ## Punti fissi dell'economia (30/11/2026)
 
 - **Soglia E5 e seme**: con il seme riseminato di `genera-bilanci.js`, Wall City con la rosa ridotta a 16 guadagna 362 crediti a stagione più della rosa intera (la soglia della PWA è 300). Succede uguale nella PWA, perché le carriere sono identiche: non è una differenza di Godot. La soglia è tarata sul seme della prova originale, che non è stata rilanciata; **da far vedere a chi cura il bilanciamento**.
+
+## Colore dei risultati nel calendario della Lega (01/12/2026)
+
+- **Difetto della PWA riportato**: il foglio di stile colora di verde le vittorie e di rosso le sconfitte solo se il risultato è in uno `span` finale, ma il calendario lo scrive in uno `strong`: sul web i risultati sono tutti chiari. L’app fa lo stesso; da correggere in entrambe, se lo si vuole, con una modifica a parte.

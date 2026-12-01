@@ -38,6 +38,23 @@ func riga(posto: int, club: String, forza: int, valori: Array, barra: Color, mia
 	_righe.append({"barra": barra, "mia": mia})
 
 
+## La riga del ranking nazionale (PWA: usRankView): posizione, stemma e nome, poi le celle [testo, colore].
+func riga_ranking(posto: int, club: String, colore: Color, celle: Array, mia: bool) -> void:
+	var r: HBoxContainer = HBoxContainer.new()
+	r.add_theme_constant_override("separation", 6)
+	if mia:
+		r.name = "mia"
+	r.add_child(_scritta("%d." % posto, 17, colore))
+	r.add_child(StemmaClub.new(club, 15))
+	var nome: Label = _scritta(club, 17, colore)
+	nome.name = "nome"
+	r.add_child(nome)
+	_cella(r, true)
+	for x in celle:
+		_cella(_scritta(str(x[0]), 17, x[1]), false)
+	_righe.append({"barra": Color.TRANSPARENT, "mia": mia})
+
+
 static func _scritta(testo: String, dimensione: int, colore: Color) -> Label:
 	var l: Label = TemaPixel.etichetta(testo, dimensione, colore)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF

@@ -102,7 +102,7 @@ static func calendario(sv: StatoCarriera) -> Control:
 	return col
 
 
-## PWA: .elist li. Giornata e avversaria a sinistra, risultato a destra (verde se vinta, rosso se persa); la prossima ha il bordo giallo.
+## PWA: .elist li. Giornata e avversaria a sinistra, risultato a destra (sempre chiaro: nel web il colore di vinta e persa non prende, vedi docs/DIFFERENZE-NOTE.md); la prossima ha il bordo giallo.
 static func _riga_calendario(r: Dictionary) -> Control:
 	var p: PanelContainer = PanelContainer.new()
 	p.add_to_group("riga_calendario")
@@ -118,7 +118,7 @@ static func _riga_calendario(r: Dictionary) -> Control:
 	var c: Color = RiquadriCasa.PICCOLA
 	if r["su"] != null:
 		punteggio = "%d – %d" % [r["su"], r["so"]]
-		c = Color("#8dffbd") if r["su"] > r["so"] else Color("#ff9a9a")
+		c = TemaPixel.INK
 	var esito: Label = TemaPixel.etichetta(punteggio, 16, c)
 	esito.autowrap_mode = TextServer.AUTOWRAP_OFF
 	riga.add_child(esito)
