@@ -32,6 +32,9 @@ const M_BND: int = 16
 const LINEA: Array = [M_BND, M_SK, M_SKF, M_SH, M_PT, M_PTF, M_SO, M_SHO]   # materiali che fanno la linea scura dove finiscono su un altro
 const AUTO: Array = [M_BND, M_SK, M_SKF, M_HR, M_SH, M_PT, M_PTF, M_SO, M_SHO]   # materiali con luce e ombra automatiche
 ## Teste (12x13, profilo verso destra): S pelle, s pelle in ombra, H capelli, h capelli scuri, E occhio, M bocca, W elastico della coda. [righe, centro x, centro y].
+## PWA: PX_HEAD_S (03-stacchi.js): la testa dei pixel grossi (si usa quando la grandezza del pixel e' fissata, come nel titolo).
+const HEAD_S: Array = [["..HHHH.", ".HHHHHH", "hHHHHhH", "hHSSSES", "hSSSSSS", ".sSSSM.", "..ss..."], 3, 3]
+
 const HEAD: Array = [
 	[["...H..H.....", "..HHH.HH.H..", ".HHHHHHHHHH.", "HHHHHHHHHHH.", "hHHHHHhHHHH.", "hHHHhSSShHH.", "hHHhSSSSShS.", "hHsSSSSSESS.", "hhsSsSSSESSS", ".hsSSSSSSSS.", "..sSSSSSMSS.", "...sSSSSSS..", ".....ssSS..."], 6, 6],
 	[["............", "...HHHHHH...", ".HHHHHHHHHH.", "HHHHHHHHHHH.", "hHHHHHhHHHH.", "hHHHhSSShHH.", "hHHhSSSSShS.", "hHHSSSSSESS.", "hhHSsSSSESSS", "hhHSSSSSSSS.", "hhhSSSSSMSS.", "...sSSSSSS..", ".....ssSS..."], 6, 6],
@@ -48,6 +51,8 @@ const GRIP_RIM: bool = true   # PX_GRIP 'rim': la mano stringe il disco dal bord
 
 # ---- stato del disegno in corso
 var _n: int = 0
+## Grandezza fissa del pixel per chi disegna fuori dalle scene (il titolo: TD_Z). 0 = quella solita.
+var z_fisso: int = 0
 var _id: PackedByteArray = PackedByteArray()
 var _c0: float = 0.0
 var _hs: float = 1.0
@@ -414,7 +419,7 @@ static func disegna_immagine(p: Pittore, tex: Texture2D, n: int, c0: int, x: flo
 
 ## Il disegno vero e proprio: restituisce {img, n, c0}. L'immagine e' n x n a 8 bit per canale (RGBA), uguale a quella della PWA.
 func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu: float, ghost: bool, who: Variant) -> Dictionary:
-	var Z: int = int(OPT["z"]) if int(OPT["z"]) != 0 else oz(hu)
+	var Z: int = z_fisso if z_fisso != 0 else (int(OPT["z"]) if int(OPT["z"]) != 0 else oz(hu))
 	var hs: float = hu / Z
 	var hk: float = oz(hu) / float(Z) * float(OPT["hk"])
 	var R: int = int(ceil(1.85 * hs))
@@ -463,7 +468,7 @@ func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu
 	var hsr: float = sin(hrot)
 	var hc: Array = _t([sh[0] + 0.04 - 0.26 * dk, sh[1] - 0.36 * float(OPT["hk"]) + 0.06 * dk])
 	var sm: bool = hk < 0.8
-	var HD: Array = HEAD[int(lk.get("style", 0)) % HEAD.size()]
+	var HD: Array = HEAD_S if sm else HEAD[int(lk.get("style", 0)) % HEAD.size()]
 	var hd: Array = HD[0]
 	var hq: float = float(OPT["hk"]) if sm else hk
 	var hw: int = (hd[0] as String).length()

@@ -117,7 +117,8 @@ func _avviso_statistiche() -> void:
 
 
 func _costruisci() -> void:
-	add_child(SfondoStadio.new())
+	var stadio: SfondoStadio = SfondoStadio.new()
+	add_child(stadio)
 	var m: MarginContainer = MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for lato in ["left", "right", "top", "bottom"]:
@@ -171,6 +172,12 @@ func _costruisci() -> void:
 	_versione.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	piede.add_child(crediti)
 	col.add_child(piede)
+	# il giocatore in tuffo: sopra lo stadio e il velo, sotto insegna e pulsanti
+	var tuffo: TuffoTitolo = TuffoTitolo.new(insegna, griglia)
+	tuffo.name = "tuffo"
+	add_child(tuffo)
+	move_child(tuffo, m.get_index())
+	stadio.sul_campo(tuffo.prato())
 	_costruisci_menu()
 
 

@@ -81,6 +81,12 @@ func _ready() -> void:
 	_ridimensiona()
 
 
+## Mette un nodo sul campo, sotto il velo del menu.
+func sul_campo(nodo: Control) -> void:
+	add_child(nodo)
+	move_child(nodo, _velo.get_index())
+
+
 ## Il buffer a pixel come in partita; la camera ferma al centro del campo.
 func _ridimensiona() -> void:
 	if size.x < 1.0 or size.y < 1.0:
