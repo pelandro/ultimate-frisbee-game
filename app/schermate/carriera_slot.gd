@@ -49,48 +49,63 @@ func _scheda(n: int, info: Dictionary) -> Control:
 	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var col: VBoxContainer = VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER   # il contenuto sta al centro della scheda alta
-	col.add_theme_constant_override("separation", 8)
+	col.add_theme_constant_override("separation", 6)
 	p.add_child(col)
-	var numero: Label = TemaPixel.etichetta("Slot %d" % n, 13, TemaPixel.INTESTAZIONE, true)
+	var numero: Label = TemaPixel.etichetta("Slot %d" % n, 16, TemaPixel.INTESTAZIONE, true)
 	numero.uppercase = true
 	col.add_child(numero)
-	var tasti: HFlowContainer = HFlowContainer.new()
-	tasti.add_theme_constant_override("h_separation", 8)
-	tasti.add_theme_constant_override("v_separation", 8)
+	var tasti: VBoxContainer = VBoxContainer.new()   # i tasti sono larghi quanto la scheda: facili da toccare
+	tasti.add_theme_constant_override("separation", 8)
+	var secondari: HBoxContainer = HBoxContainer.new()
+	secondari.add_theme_constant_override("separation", 8)
 	if info.is_empty():
-		col.add_child(TemaPixel.etichetta("Vuoto", 21))
+		var vuoto: Label = TemaPixel.etichetta("Vuoto", 32, TemaPixel.MUTE)
+		vuoto.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		vuoto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		col.add_child(vuoto)
 		var nuova: Button = TemaPixel.pulsante("Nuova carriera", "sec")
-		nuova.add_theme_font_size_override("font_size", 18)
+		nuova.add_theme_font_size_override("font_size", 22)
+		nuova.custom_minimum_size.y = 48
 		nuova.pressed.connect(func() -> void: _nuova(n))
 		tasti.add_child(nuova)
 	elif info.has("errore"):
-		col.add_child(TemaPixel.etichetta("Salvataggio non leggibile", 20, TemaPixel.BAD))
-		var e: Label = TemaPixel.etichetta(str(info["errore"]), 14, TemaPixel.MUTE)
+		col.add_child(TemaPixel.etichetta("Salvataggio non leggibile", 24, TemaPixel.BAD))
+		var e: Label = TemaPixel.etichetta(str(info["errore"]), 17, TemaPixel.MUTE)
 		e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		col.add_child(e)
 		tasti.add_child(_elimina(n, "questa squadra"))
 	else:
-		var nome: Label = TemaPixel.etichetta(str(info["team"]), 20)
+		var nome: Label = TemaPixel.etichetta(str(info["team"]), 24)
 		nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.add_child(StemmaClub.accanto(str(info["team"]), 30, nome))
-		var stato: Label = TemaPixel.etichetta("%s · stagione %d%s" % [Campionato.SERIES_NAME.get(info["sr"], ""), int(info["season"]), " · conclusa" if info.get("done", false) else " · giornata %d" % (int(info["round"]) + 1)], 14, TemaPixel.MUTE)
+		col.add_child(StemmaClub.accanto(str(info["team"]), 36, nome))
+		var stato: Label = TemaPixel.etichetta("%s · stagione %d%s" % [Campionato.SERIES_NAME.get(info["sr"], ""), int(info["season"]), " · conclusa" if info.get("done", false) else " · giornata %d" % (int(info["round"]) + 1)], 17, TemaPixel.INK)
 		stato.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		col.add_child(stato)
 		if int(info.get("savedAt", 0)) > 0:
 			var quando: String = Time.get_date_string_from_unix_time(int(info["savedAt"]) / 1000)
-			var s: Label = TemaPixel.etichetta("Ultimo salvataggio: %s/%s/%s" % [quando.substr(8, 2), quando.substr(5, 2), quando.substr(0, 4)], 13, TemaPixel.MUTE)
+			var s: Label = TemaPixel.etichetta("Ultimo salvataggio: %s/%s/%s" % [quando.substr(8, 2), quando.substr(5, 2), quando.substr(0, 4)], 14, TemaPixel.MUTE)
 			s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			col.add_child(s)
+		var spazio: Control = Control.new()   # spinge i tasti in fondo alla scheda
+		spazio.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		col.add_child(spazio)
 		var cont: Button = TemaPixel.pulsante("Continua", "go")
+		cont.add_theme_font_size_override("font_size", 22)
+		cont.custom_minimum_size.y = 44
 		cont.pressed.connect(func() -> void: _apri(n))
 		tasti.add_child(cont)
 		var altra: Button = TemaPixel.pulsante("Nuova carriera", "sec")
 		altra.name = "sostituisci_%d" % n
 		altra.pressed.connect(func() -> void:   # PWA: la carriera di prima resta finche' la nuova non e' iniziata e salvata
 			conferma("Sostituire la carriera nello slot %d?" % n, "La sostituzione avviene quando inizi e salvi la nuova carriera.", "Scegli la nuova squadra", true, func() -> void: _nuova(n)))
-		tasti.add_child(altra)
-		tasti.add_child(_elimina(n, str(info["team"])))
+		secondari.add_child(altra)
+		secondari.add_child(_elimina(n, str(info["team"])))
+	if secondari.get_child_count() > 0:
+		for b in secondari.get_children():
+			(b as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			(b as Button).add_theme_font_size_override("font_size", 16)
+		tasti.add_child(secondari)
 	col.add_child(tasti)
 	return p
 
