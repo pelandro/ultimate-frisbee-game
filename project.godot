@@ -18,6 +18,7 @@ config/icon="res://assets/immagini/icona.png"
 Build="*res://app/build.gd"
 Impostazioni="*res://servizi/impostazioni/impostazioni.gd"
 Audio="*res://servizi/audio/audio.gd"
+Scorrimento="*res://servizi/accessibilita/scorrimento_a_dito.gd"
 
 [debug]
 

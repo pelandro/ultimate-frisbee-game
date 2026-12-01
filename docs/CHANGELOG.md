@@ -5,6 +5,7 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Si scorre con il dito ovunque**, come sul web: anche partendo da un pulsante o da un riquadro, senza dover usare la barra (e senza premere per sbaglio).
 - **Scene laterali più fluide**: salto e tuffo andavano a scatti e rallentati sui telefoni di fascia media. Ora le immagini dei giocatori si riusano e si calcolano senza fermare il gioco, e il pubblico dello sfondo si ridisegna solo quando serve.
 - **Impostazioni, scheda «Comandi» (parità)**: sensibilità del lancio a trascinamento, dimensione dei pulsanti di gioco e «Sposta i pulsanti» (si trascinano dove si vuole, «Ripristina» torna al posto di partenza). Tastiera e controller non ci sono ancora.
 - **Fasi finali come nella versione web (parità)**: il tabellone di playoff, Nationals ed europeo ha colonne larghe e il bordo giallo sulle partite da giocare; durante i playoff sta anche sopra la classifica; il riepilogo di fine stagione ha le stesse etichette, la «i» e i premi che si aprono sul posto. Mancavano nell'app, nell'europeo, la «i» dei premi, la spiegazione di fine edizione e «Torna al campionato».
