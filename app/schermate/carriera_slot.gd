@@ -111,9 +111,9 @@ func _scheda(n: int, info: Dictionary) -> Control:
 
 
 func _nuova(n: int) -> void:
-	CarrieraApp.slot = n
-	SchermataCarrieraSquadra.ripresa = {}
-	get_tree().change_scene_to_file("res://app/schermate/carriera_squadra.tscn")
+	Navigazione.apri("res://app/schermate/carriera_squadra.tscn", func() -> void:
+		CarrieraApp.slot = n
+		SchermataCarrieraSquadra.ripresa = {})
 
 
 ## PWA: deleteCareerSlot(k) e la sua conferma (33-elimina-carriera.js).
@@ -138,4 +138,4 @@ func _apri(n: int) -> void:
 		return
 	if str(r["avviso"]) != "":
 		CarrieraApp.messaggio = str(r["avviso"])
-	get_tree().change_scene_to_file("res://app/schermate/carriera_home.tscn")
+	Navigazione.apri("res://app/schermate/carriera_home.tscn")

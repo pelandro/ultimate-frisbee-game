@@ -8,7 +8,7 @@ var _scena: Scena = Scena.new()
 
 
 func aggiorna() -> void:
-	var g: StatoPartita = vista.sim.g
+	var g: StatoPartita = vista.stato
 	var attiva: bool = StadioOro.attivo(Stadio.venue_now(g)) and StadioOro.festa(g)
 	if attiva or visible:
 		visible = attiva
@@ -16,10 +16,10 @@ func aggiorna() -> void:
 
 
 func _draw() -> void:
-	if vista == null or vista.sim == null or not visible:
+	if vista == null or vista.stato == null or not visible:
 		return
 	var cam: CameraPartita = vista.cam
 	_scena.p = vista.pittore_strato(self)
-	_scena.g = vista.sim.g
+	_scena.g = vista.stato
 	_scena.cam = cam
 	StadioOro.campo_festa(_scena, cam.sxw(0.0), cam.sxw(Campo.FIELD_L), cam.syw(0.0), cam.syw(Campo.FIELD_W))

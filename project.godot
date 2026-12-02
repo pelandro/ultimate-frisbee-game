@@ -15,6 +15,7 @@ config/icon="res://assets/immagini/icona.png"
 
 [autoload]
 
+Navigazione="*res://app/navigazione/navigazione.gd"
 Build="*res://app/build.gd"
 Impostazioni="*res://servizi/impostazioni/impostazioni.gd"
 Audio="*res://servizi/audio/audio.gd"

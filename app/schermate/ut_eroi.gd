@@ -10,7 +10,7 @@ var _auto: Button
 
 func _ready() -> void:
 	if not UtApp.caricata() or not Js.vero(UtApp.ut.get("hm")):
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/ut_modalita.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/ut_modalita.tscn")
 		return
 	costruisci("I tuoi eroi", "res://app/schermate/ut_real.tscn")
 	_auto = TemaPixel.pulsante("Assegna da solo", "sec")

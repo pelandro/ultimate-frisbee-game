@@ -29,11 +29,19 @@ func _squadre(radice: Node) -> Array:
 	return radice.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return b.has_meta("club")).map(func(b: Node) -> String: return b.get_meta("club"))
 
 
+func _attendi_squadre(sc: Control) -> void:
+	var gioca: Button = sc.find_child("gioca", true, false) as Button
+	for i in 300:
+		if not gioca.disabled:
+			return
+		await albero.process_frame
+
+
 func test_schermata_e_rose() -> void:
 	SchermataPartitaVeloce.scelte = {"div": "", "a": "", "b": "", "d": 0, "len": 7, "s": 1}
 	var sc: Control = (load("res://app/schermate/partita_veloce.tscn") as PackedScene).instantiate() as Control
 	albero.root.add_child(sc)
-	await albero.process_frame
+	await _attendi_squadre(sc)
 	ok("si parte con Grem contro un'altra squadra italiana, e attacca l'avversaria", SchermataPartitaVeloce.scelte["a"] == "Grem" and SchermataPartitaVeloce.lega_di(SchermataPartitaVeloce.scelte["b"]) == "IT" and SchermataPartitaVeloce.scelte["s"] == 1, str(SchermataPartitaVeloce.scelte))
 	var prima: String = SchermataPartitaVeloce.scelte["b"]
 	_premi(sc, "scambia")
@@ -43,14 +51,17 @@ func test_schermata_e_rose() -> void:
 	var b: Array[String] = _pulsanti(sc)
 	ok("la divisione maschile ha Italia, USA, Belgio, Francia, Germania e Regno Unito", ["Maschile", "Femminile", "Italia", "USA", "Belgio", "Francia", "Germania", "Regno Unito"].all(func(t: String) -> bool: return b.has(t)), "; ".join(b))
 	_premi(sc, "USA")
-	await albero.process_frame
+	for i in 300:
+		if _squadre(sc).size() == 6:
+			break
+		await albero.process_frame
 	ok("gli USA hanno le loro otto Conference", _pulsanti(sc).filter(func(t: String) -> bool: return t.ends_with("Conference")).size() == 8 and _squadre(sc).size() == 6, "squadre %d" % _squadre(sc).size())
 	var scelta: String = _squadre(sc)[0]
 	(sc.find_children("*", "Button", true, false).filter(func(x: Node) -> bool: return x.has_meta("club"))[0] as Button).pressed.emit()
 	await albero.process_frame
 	uguale("toccando una squadra la si sceglie", scelta, SchermataPartitaVeloce.scelte["a"])
 	_premi(sc, "Femminile")
-	await albero.process_frame
+	await _attendi_squadre(sc)
 	_premi(sc, "scegli_a")
 	await albero.process_frame
 	var f: Array[String] = _pulsanti(sc)
@@ -65,3 +76,18 @@ func test_schermata_e_rose() -> void:
 		if r9.size() < 9 or r7.size() < 7 or Potenza.roster_power(r9) < 30.0:
 			male.append("%s: rosa di %d/%d giocatori" % [nome, r9.size(), r7.size()])
 	ok("i club di ogni campionato hanno una rosa per la partita veloce", male.is_empty(), "; ".join(male))
+
+
+func test_cache_rosa_isolata_e_limitata() -> void:
+	var n: String = "Grem"
+	var prima: Array = SchermataPartitaVeloce.rosa(n, 9)
+	var originale: Dictionary = prima[0].duplicate(true)
+	prima[0]["s"]["lan"] = -1
+	uguale("una rosa consegnata al motore non modifica quella in cache", originale, SchermataPartitaVeloce.rosa(n, 9)[0])
+	for club: String in SchermataPartitaVeloce.club("IT").slice(0, SchermataPartitaVeloce.LIMITE_ROSE + 2):
+		SchermataPartitaVeloce.rosa(club, 9)
+	ok("la cache di rose resta limitata visitando più club", SchermataPartitaVeloce._rose.size() <= SchermataPartitaVeloce.LIMITE_ROSE)
+	var versione: int = Precocita.revisione
+	Precocita.azzera()
+	SchermataPartitaVeloce.rosa(n, 9)
+	ok("dopo un reset della mappa la cache contiene solo rose nuove", SchermataPartitaVeloce._revisione_cache > versione and SchermataPartitaVeloce._rose.size() == 1)

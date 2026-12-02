@@ -25,8 +25,13 @@ var _modo: String = "cuore"
 var _relief: String = ""
 var _passi: Passi
 
+var _schede_club: CostruzioneProgressiva
+var _rose_anteprima: Dictionary[String, Array] = {}
+
 
 func _ready() -> void:
+	_schede_club = CostruzioneProgressiva.new()
+	add_child(_schede_club)
 	costruisci("Scegli la divisione", "res://app/schermate/carriera_slot.tscn")
 	al_indietro = _indietro
 	_passi = Passi.new(1)
@@ -45,7 +50,7 @@ func _indietro() -> void:
 	elif _div != "":
 		_div = ""
 	else:
-		get_tree().change_scene_to_file("res://app/schermate/carriera_slot.tscn")
+		Navigazione.apri("res://app/schermate/carriera_slot.tscn")
 		return
 	_mostra()
 
@@ -121,8 +126,17 @@ static func rosa_anteprima(lk: String, n: String) -> Array:
 ## PWA: previewPower, usPreview, lnPreview.
 func _forza(lk: String, n: String) -> int:
 	if not _forze.has(n):
-		_forze[n] = int(Js.arrotonda(Potenza.roster_power(rosa_anteprima(lk, n))))
+		_forze[n] = int(Js.arrotonda(Potenza.roster_power(_anteprima(lk, n))))
 	return _forze[n]
+
+
+func _anteprima(lk: String, n: String) -> Array:
+	var chiave: String = lk + "|" + n
+	if not _rose_anteprima.has(chiave):
+		if _rose_anteprima.size() == 8:
+			_rose_anteprima.erase(_rose_anteprima.keys()[0])
+		_rose_anteprima[chiave] = rosa_anteprima(lk, n)
+	return _rose_anteprima[chiave]
 
 
 ## PWA: favGet, favSet. La squadra del cuore del campionato ("" se non c'e').
@@ -144,6 +158,7 @@ func _cambia_cuore(lk: String, n: String) -> void:
 
 
 func _mostra() -> void:
+	_schede_club.avvia(0, Callable())
 	ContestoTesti.dichiara(self, _div == "w")
 	svuota()
 	var scorri: ScrollContainer = ScrollContainer.new()
@@ -268,6 +283,9 @@ func _scegli_lega(lk: String) -> void:
 
 
 func _ha_generati(lk: String) -> bool:
+	if lk == "IT":
+		var reali: Dictionary = Dati.italia()["real"]
+		return _tutti_i_club(lk).any(func(n: String) -> bool: return (reali.get(n, []) as Array).size() < 9)
 	return _tutti_i_club(lk).any(func(n: String) -> bool: return rosa_anteprima(lk, n).any(func(o: Dictionary) -> bool: return Js.vero(o.get("gen"))))
 
 
@@ -320,7 +338,7 @@ func _mostra_squadre(col: Container) -> void:
 		_nota(col, "%s: %s. %s" % [tr["name"], VisteLega.formato_txt(_lega, tr), VisteLega.movimenti_txt(_lega, tr)])
 	var g: GridContainer = _griglia(col, clampi(_colonne(250.0, 4), 2, 3))
 	var club: Array = _club(_lega, _gruppo)
-	for i in club.size():
+	_schede_club.avvia(club.size(), func(i: int) -> bool:
 		var n: String = club[i]
 		var sotto: String = ""
 		if _lega == "US" or _lega == "UW":
@@ -329,6 +347,7 @@ func _mostra_squadre(col: Container) -> void:
 		elif _lega != "IT":
 			sotto = "%s · %s · n° %d" % [FormatiLeghe.def(_lega)["cc"], tr["name"], i + 1]
 		g.add_child(_scheda_club(n, sotto))
+		return true, 3)
 
 
 func _scheda_club(n: String, sotto: String) -> SchedaScelta:
@@ -364,7 +383,7 @@ func _scheda_club(n: String, sotto: String) -> SchedaScelta:
 
 ## PWA: openRosterPreview(n).
 func _apri_rosa(n: String) -> void:
-	var rosa: Array = Js.ordina_stabile(rosa_anteprima(_lega, n), func(a: Dictionary, b: Dictionary) -> float: return Overall.ovr_x(b) - Overall.ovr_x(a))
+	var rosa: Array = Js.ordina_stabile(_anteprima(_lega, n), func(a: Dictionary, b: Dictionary) -> float: return Overall.ovr_x(b) - Overall.ovr_x(a))
 	var eta: float = 0.0
 	for o in rosa:
 		eta += float(o["age"])
@@ -382,7 +401,7 @@ func _apri_rosa(n: String) -> void:
 			if t["id"] == tier:
 				nome_tier = str(t["name"])
 		dove = "%s · %s" % [FormatiLeghe.def(_lega)["cc"], nome_tier]
-	var sotto: String = "%s · forza %d · %d giocatori · età media %d" % [dove, int(Js.arrotonda(Potenza.roster_power(rosa))), rosa.size(), int(Js.arrotonda(eta / maxf(1.0, rosa.size())))]
+	var sotto: String = "%s · forza %d · %d giocatori · età media %d" % [dove, _forza(_lega, n), rosa.size(), int(Js.arrotonda(eta / maxf(1.0, rosa.size())))]
 	var a: AnteprimaRosa = AnteprimaRosa.new(n, sotto, rosa, n == _cuore(_lega), _lega == "UW")
 	a.name = "anteprima_rosa"
 	a.cuore_chiesto.connect(func() -> void:
@@ -427,4 +446,4 @@ func _mostra_subentro(col: Container) -> void:
 func _inizia(nome: String, subentro: bool = false) -> void:
 	ripresa = {"div": _div, "lega": _lega, "gruppo": _gruppo}
 	SchermataCarrieraAllenatore.apri_nuova(nome, subentro)   # prima l'allenatore e la difficolta': la carriera nasce con «Inizia la carriera»
-	get_tree().change_scene_to_file("res://app/schermate/carriera_allenatore.tscn")
+	Navigazione.apri("res://app/schermate/carriera_allenatore.tscn")

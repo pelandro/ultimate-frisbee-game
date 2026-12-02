@@ -24,7 +24,7 @@ func _ready() -> void:
 		var dove: String = ritorno
 		ritorno = "res://app/main.tscn"
 		scheda = "game"
-		get_tree().change_scene_to_file(dove)
+		Navigazione.apri(dove)
 	_mostra()
 
 
@@ -77,7 +77,7 @@ func _mostra() -> void:
 			var d: VBoxContainer = _blocco(blocchi, "Diagnostica", 1.25)
 			var vai: Button = TemaPixel.pulsante("Diagnostica", "sec")
 			vai.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			vai.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/diagnostica.tscn"))
+			vai.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/diagnostica.tscn"))
 			d.add_child(vai)
 			_interruttore(_blocco(blocchi, "Privacy", 1.0), "statistiche", "Statistiche anonime", "Il gioco invia quante partite si giocano e con quali impostazioni, senza dati personali", "Spente: non viene inviato niente")
 

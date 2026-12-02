@@ -370,7 +370,7 @@ func _rispondi(a: Dictionary, d: String) -> void:
 		a["done"] = 1
 		if r["sv"] != sv:   # cambio di lega: la carriera continua con il club nuovo
 			CarrieraApp.sostituisci(r["sv"])
-			get_tree().change_scene_to_file("res://app/schermate/carriera_home.tscn")
+			Navigazione.apri("res://app/schermate/carriera_home.tscn")
 			return
 	else:
 		var i: int = RosaLinee.by_full(sv, str(a["full"])) if Js.vero(a.get("full")) else -1
@@ -416,7 +416,7 @@ func _vai(g: Array, dove: String) -> void:
 	for a in g:
 		a["seen"] = 1
 	CarrieraApp.salva()
-	get_tree().change_scene_to_file(SCENE_GO[dove])
+	Navigazione.apri(SCENE_GO[dove])
 
 
 ## PWA: closeAlerts.

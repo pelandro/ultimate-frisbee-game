@@ -12,7 +12,7 @@ var _versione: int = 0
 
 func _ready() -> void:
 	if not UtApp.caricata() or not Js.vero(UtApp.ut.get("rp")):
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/ut_modalita.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/ut_modalita.tscn")
 		return
 	costruisci("Classifica online", "res://app/schermate/ut_real.tscn")
 	var agg: Button = TemaPixel.pulsante("Aggiorna", "sec")

@@ -12,7 +12,7 @@ var _nota: String = ""
 
 func _ready() -> void:
 	if not CarrieraApp.attiva():
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
 	sezione = "club"
 	costruisci("Società")
@@ -402,7 +402,7 @@ func _societa(pagina: VBoxContainer, sv: StatoCarriera) -> void:
 		var tempo: String = "La dirigenza può intervenire alla prossima verifica." if resta == 0 else ("Resta una partita prima dell’esonero." if resta == 1 else "Restano %d partite prima dell’esonero." % resta)
 		_testo(col, "Saldo in rosso di %d crediti. %s Per rientrare puoi cedere dalla rosa o incassare con le prossime partite." % [absi(sv.cash), tempo], TemaPixel.BAD, 15)
 		var rosa: Button = TemaPixel.pulsante("Apri la rosa", "sec")
-		rosa.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_rosa.tscn"))
+		rosa.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/carriera_rosa.tscn"))
 		col.add_child(rosa)
 	# sponsor e obiettivo (PWA: sponsorCardHTML)
 	col = PezziClub.scheda("Sponsor e obiettivo")
@@ -418,7 +418,7 @@ func _societa(pagina: VBoxContainer, sv: StatoCarriera) -> void:
 		_testo(col, "Sponsor da scegliere.")
 		if sp is Dictionary and sp.get("off") is Array and sv.d.get("evt") == null:
 			var b: Button = TemaPixel.pulsante("Scegli lo sponsor", "go")
-			b.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_home.tscn"))
+			b.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/carriera_home.tscn"))
 			col.add_child(b)
 	var chal: Variant = sv.d.get("chal")
 	if chal is Dictionary:

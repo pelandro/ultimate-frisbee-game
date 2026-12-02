@@ -59,7 +59,7 @@ func _disegna_tutto() -> void:
 ## Dal ciclo dell'app, dopo l'aggiornamento della camera.
 func aggiorna() -> void:
 	var cam: CameraPartita = vista.cam
-	var g: StatoPartita = vista.sim.g
+	var g: StatoPartita = vista.stato
 	var vede: int = _si_vede(cam)
 	if vede == 0:
 		visible = false
@@ -107,9 +107,9 @@ func aggiorna() -> void:
 
 
 func _prepara() -> void:
-	if vista == null or vista.sim == null or vista.look.is_empty():
+	if vista == null or vista.stato == null or vista.look.is_empty():
 		return
-	var g: StatoPartita = vista.sim.g
+	var g: StatoPartita = vista.stato
 	var s: Scena = scena
 	s.p = vista.pittore_strato(self)
 	s.g = g
@@ -125,7 +125,7 @@ func _prepara() -> void:
 
 
 func _draw() -> void:
-	if vista == null or vista.sim == null or vista.look.is_empty():
+	if vista == null or vista.stato == null or vista.look.is_empty():
 		return
 	_prepara()
 	var t0: int = Time.get_ticks_usec()

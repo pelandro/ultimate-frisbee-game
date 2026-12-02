@@ -10,7 +10,7 @@ var _stampa: Variant = null   # la conferenza stampa che aspetta, dopo una parti
 
 func _ready() -> void:
 	if not CarrieraApp.attiva():
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
 	costruisci("")
 	_testata.visible = false   # la schermata Partita non ha una testata: il club e' nella barra in alto, la Guida nel «Menu»
@@ -41,7 +41,7 @@ func _mostra() -> void:
 	sinistra.add_theme_constant_override("separation", 6)
 	sinistra.add_child(RiquadriCasa.prossima(sv, CarrieraApp.ctx, m, _meteo_acceso()))
 	var classifica: SchedaScelta = RiquadriCasa.classifica(sv, CarrieraApp.ctx)
-	classifica.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_campionato.tscn"))
+	classifica.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/carriera_campionato.tscn"))
 	sinistra.add_child(classifica)
 	sinistra.add_child(RiquadriCasa.barre(sv))
 	_pulsanti(_mezza(riga), sv, m)
@@ -109,15 +109,15 @@ func _azione(sv: StatoCarriera, m: Variant, sospesa: bool) -> Array:
 ## PWA: il gestore di #hPlay: riprende, gioca, apre l'EUCF, torna al campionato oppure porta in Lega (premi e ripartenza).
 func _avanti(sv: StatoCarriera, sospesa: bool) -> void:
 	if GiroStagione.next_match(sv) != null:
-		PartitaApp.carriera_attiva = true
-		PartitaApp.riprendi_carriera = sospesa
-		PartitaApp.veloce = {}
-		PartitaApp.allenamento_cfg = {}
-		PartitaApp.torneo_attivo = false
-		PartitaApp.misura = false
-		PartitaApp.livello_stadio = -1
-		CarrieraApp.messaggio = ""
-		get_tree().change_scene_to_file("res://app/partita/partita.tscn")
+		Navigazione.apri(Navigazione.PARTITA, func() -> void:
+			PartitaApp.carriera_attiva = true
+			PartitaApp.riprendi_carriera = sospesa
+			PartitaApp.veloce = {}
+			PartitaApp.allenamento_cfg = {}
+			PartitaApp.torneo_attivo = false
+			PartitaApp.misura = false
+			PartitaApp.livello_stadio = -1
+			CarrieraApp.messaggio = "")
 	elif Eucf.open_season_europe(sv, CarrieraApp.ctx):
 		CarrieraApp.salva()
 		_mostra()
@@ -126,8 +126,8 @@ func _avanti(sv: StatoCarriera, sospesa: bool) -> void:
 		CarrieraApp.salva()
 		_mostra()
 	else:
-		sv.d["event"] = "camp"
-		get_tree().change_scene_to_file("res://app/schermate/carriera_campionato.tscn")
+		Navigazione.apri("res://app/schermate/carriera_campionato.tscn", func() -> void:
+			sv.d["event"] = "camp")
 
 
 ## PWA: renderTodo. «Questa settimana»: cio' che serve adesso, ogni riga porta alla schermata giusta; in fondo notizie e archivio degli avvisi.
@@ -157,7 +157,7 @@ func _vai(sv: StatoCarriera, dove: String) -> void:
 		apri_posta("notizie" if dove == "news" else "posta")
 		return
 	var scena: String = {"club": "club", "roster": "rosa", "train": "allenamento", "market": "mercato"}[dove]
-	get_tree().change_scene_to_file("res://app/schermate/carriera_%s.tscn" % scena)
+	Navigazione.apri("res://app/schermate/carriera_%s.tscn" % scena)
 
 
 ## PWA: openAlerts(tab). La Posta sopra la schermata Partita; chiudendola la schermata si ridisegna.
@@ -212,9 +212,7 @@ func _esonero(sv: StatoCarriera) -> void:
 		col.add_child(bo)
 	if offerte.is_empty():   # senza offerte la finestra non avrebbe uscita
 		var b: Button = FinestreEventi.scelta("Torna al titolo", true)
-		b.pressed.connect(func() -> void:
-			CarrieraApp.chiudi()
-			get_tree().change_scene_to_file("res://app/main.tscn"))
+		b.pressed.connect(func() -> void: Navigazione.apri("res://app/main.tscn", CarrieraApp.chiudi))
 		col.add_child(b)
 
 
@@ -312,6 +310,8 @@ func _esito_imprevisto(titolo: String, testo: String, risultato: String) -> void
 
 ## PWA: simCareerMatch + showSim. La partita si gioca da sola con la potenza di oggi; poi il risultato e i conti.
 func _simula(sv: StatoCarriera) -> void:
+	if Navigazione.sta_aprendo(Navigazione.PARTITA):
+		return
 	StatisticheAnonime.istanza.conta("carriera", true)
 	var r: Dictionary = PartitaCarriera.simula(sv, CarrieraApp.ctx)
 	if r.is_empty():

@@ -18,6 +18,17 @@ static func _imposta(st: Dictionary, b: float, off: Dictionary, sc: float, rumor
 		st[k] = int(clampf(Js.arrotonda(b + off[k] * sc + rumore[k]), 25, 99))
 
 
+## Gli estremi producono le stesse statistiche in tutto l'intervallo
+## quando ogni valore dopo arrotondamento e clamp è identico.
+static func _stesso_esito(lo: float, hi: float, off: Dictionary, sc: float, rumore: Dictionary) -> bool:
+	for k in Overall.KEYS:
+		var minore: float = clampf(Js.arrotonda(lo + off[k] * sc + rumore[k]), 25, 99)
+		var maggiore: float = clampf(Js.arrotonda(hi + off[k] * sc + rumore[k]), 25, 99)
+		if minore != maggiore:
+			return false
+	return true
+
+
 ## PWA: utStats(role, ovr, rng)
 static func ut_stats(ruolo: String, ovr: float, rng: Rng) -> Dictionary:
 	var sc: float = maxf(0.2, 1.0 - (ovr - 60.0) / 45.0) if ovr >= 60 else 1.0
@@ -30,6 +41,8 @@ static func ut_stats(ruolo: String, ovr: float, rng: Rng) -> Dictionary:
 	var rr: String = "H" if ruolo == "H" else "C"   # il valore della carta e' l'Overall nel ruolo, non la media di tutte le statistiche
 	var st: Dictionary = {}
 	for i in 26:
+		if i == 14 and _stesso_esito(lo, hi, off, sc, rumore):
+			break
 		var mid: float = (lo + hi) / 2
 		_imposta(st, mid, off, sc, rumore)
 		if maxf(Overall.rate(st, rr), Overall.rate(st, "D")) < ovr:

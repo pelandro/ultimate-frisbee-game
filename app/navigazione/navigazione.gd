@@ -1,0 +1,272 @@
+extends Node
+## Tiene solo PackedScene. L'albero, i controlli e lo stato delle schermate restano sul thread principale.
+
+const SCHERMATE: String = "res://app/schermate/"
+const VELOCE: String = SCHERMATE + "partita_veloce.tscn"
+const PREPARAZIONE_CLUB: Array[String] = ["carriera_slot", "carriera_squadra", "carriera_allenatore", "torneo", "ut_modalita", "ut_pacchetto"]
+const PARTITA: String = "res://app/partita/partita.tscn"
+const LIMITE_CACHE: int = 5
+const ATTESA_VISIBILE_US: int = 100000
+const ATTESA_PRECARICA_US: int = 350000
+const PREVISIONI: Dictionary = {
+	"main": ["carriera_slot", "partita_veloce", "torneo"],
+	"carriera_slot": ["carriera_home", "carriera_squadra"],
+	"carriera_home": ["carriera_rosa", "carriera_mercato", "carriera_campionato"],
+	"carriera_rosa": ["carriera_home", "carriera_mercato"],
+	"carriera_mercato": ["carriera_home", "carriera_rosa"],
+	"guida": ["tutorial"],
+	"ut_modalita": ["ut_pacchetto", "ut_computer", "ut_real"],
+	"ut_computer": ["ut_pacchetto", "ut_negozio", "ut_squadra"],
+	"ut_real": ["ut_pacchetto", "ut_squadra"],
+}
+
+signal fallita(percorso: String)
+## Tempi dell'ultimo cambio, misurati dal clic. Le attese di caricamento e disegno includono la cadenza dei fotogrammi.
+var ultimi_tempi: Dictionary = {}
+
+var _cache: Dictionary[String, PackedScene] = {}
+var _ordine: Array[String] = []
+var _in_corso: Array[String] = []
+var _previsti: Array[String] = []
+var _richiesta: String = ""
+var _cambio: String = ""
+var _origine: Node
+var _prima: Callable
+var _inizio: int
+var _inizio_risorse: int
+var _precarica_da: int
+var _generazione: int = 0
+var _livello: CanvasLayer
+var _testo: Label
+var _bottone: Button
+
+var lavori: LavoriInterfaccia = LavoriInterfaccia.new()
+var _precocita: Thread
+var _revisione_precocita: int
+
+
+func avvia_precocita() -> void:
+	if Precocita.pronta() or _precocita != null:
+		return
+	# La copia è privata. Nel lavoro non si accede a Dati, ai nodi o al renderer.
+	var italia: Dictionary = Dati.italia().duplicate(true)
+	var nomi: Array = Dati.generazione()["nomi"].duplicate()
+	var filo: Thread = Thread.new()
+	_revisione_precocita = Precocita.revisione
+	if filo.start(Precocita.calcola.bind(italia, nomi)) == OK:
+		_precocita = filo
+		set_process(true)
+
+
+func _exit_tree() -> void:
+	if _precocita != null:
+		_precocita.wait_to_finish()
+		_precocita = null
+
+
+func precocita_in_corso() -> bool:
+	return _precocita != null
+
+
+func _ready() -> void:
+	add_child(lavori)
+	get_tree().scene_changed.connect(_scena_cambiata)
+	set_process(false)
+	_osserva_avvio.call_deferred()
+
+
+func _osserva_avvio() -> void:
+	if _richiesta.is_empty() and _cambio.is_empty() and get_tree().current_scene != null:
+		_prevedo(get_tree().current_scene.scene_file_path)
+
+
+func apri(percorso: String, prima: Callable = Callable()) -> void:
+	if percorso == _richiesta or not _cambio.is_empty():
+		return
+	_richiesta = percorso
+	_origine = get_tree().current_scene
+	_prima = prima
+	_inizio = Time.get_ticks_usec()
+	_inizio_risorse = 0
+	_nascondi()
+	set_process(true)
+	# Il cambio è differito anche a caldo: può essere richiesto da un segnale o da _ready().
+	_avanza_richiesta.call_deferred()
+
+
+func sta_aprendo(percorso: String) -> bool:
+	return _richiesta == percorso or _cambio == percorso
+
+
+func annulla() -> void:
+	_richiesta = ""
+	_origine = null
+	_prima = Callable()
+	_nascondi()
+	# ResourceLoader non annulla un lavoro già avviato. Lo si raccoglie senza cambiare scena.
+
+
+func _avvia(percorso: String) -> Error:
+	var errore: Error = ResourceLoader.load_threaded_request(percorso, "PackedScene")
+	if errore == OK:
+		_in_corso.append(percorso)
+	return errore
+
+
+func _process(_delta: float) -> void:
+	if _precocita != null and not _precocita.is_alive():
+		var mappa: Dictionary = _precocita.wait_to_finish()
+		_precocita = null
+		Precocita.pubblica(mappa, _revisione_precocita)
+	if not _richiesta.is_empty() and not is_same(_origine, get_tree().current_scene):
+		annulla()
+	for percorso in _in_corso.duplicate():
+		var stato: int = ResourceLoader.load_threaded_get_status(percorso)
+		if stato == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		_in_corso.erase(percorso)
+		if stato == ResourceLoader.THREAD_LOAD_LOADED:
+			var scena: PackedScene = ResourceLoader.load_threaded_get(percorso) as PackedScene
+			if scena != null:
+				_memorizza(percorso, scena)
+				continue
+		if percorso == _richiesta:
+			_errore(percorso)
+	if not _richiesta.is_empty():
+		_avanza_richiesta()
+		if not _richiesta.is_empty() and Time.get_ticks_usec() - _inizio >= ATTESA_VISIBILE_US:
+			if _livello == null or not _livello.visible:
+				_messaggio("Caricamento…", "Annulla")
+	elif _cambio.is_empty() and _in_corso.is_empty() and Time.get_ticks_usec() >= _precarica_da:
+		while not _previsti.is_empty():
+			var percorso: String = _previsti.pop_front()
+			if not _cache.has(percorso) and _avvia(percorso) == OK:
+				break
+	if _richiesta.is_empty() and _in_corso.is_empty() and _previsti.is_empty() and _precocita == null:
+		set_process(false)
+
+
+func _avanza_richiesta() -> void:
+	if _richiesta.is_empty():
+		return
+	if not is_same(_origine, get_tree().current_scene):
+		annulla()
+	elif _cache.has(_richiesta):
+		# La scelta del club in carriera e un torneo salvato possono leggere subito le rose.
+		var nome: String = _richiesta.get_file().get_basename()
+		if nome not in ["carriera_squadra", "carriera_allenatore", "torneo"] or Precocita.pronta():
+			_passa(_richiesta)
+		elif _precocita == null:
+			avvia_precocita()
+			if _precocita == null and Precocita.prepara_passo():
+				_passa(_richiesta)
+	elif not _in_corso.has(_richiesta) and _in_corso.size() < 2:
+		if not ResourceLoader.exists(_richiesta, "PackedScene") or _avvia(_richiesta) != OK:
+			_errore(_richiesta)
+		else:
+			_inizio_risorse = Time.get_ticks_usec()
+			if _richiesta == VELOCE or _richiesta.get_file().get_basename() in PREPARAZIONE_CLUB:
+				avvia_precocita()
+
+
+func _memorizza(percorso: String, scena: PackedScene) -> void:
+	_cache[percorso] = scena
+	_ordine.erase(percorso)
+	_ordine.append(percorso)
+	if _ordine.size() > LIMITE_CACHE:
+		_cache.erase(_ordine.pop_front())
+
+
+func _passa(percorso: String) -> void:
+	var scena: PackedScene = _cache[percorso]
+	_memorizza(percorso, scena)
+	_cambio = percorso
+	_generazione += 1
+	ultimi_tempi = {
+		"scena": percorso, "clic_us": _inizio,
+		"attesa_risorse_us": Time.get_ticks_usec() - _inizio,
+		"richiesta_risorse_us": _inizio_risorse - _inizio if _inizio_risorse > 0 else 0,
+	}
+	_richiesta = ""
+	_origine = null
+	_previsti.clear()
+	var avvio: int = Time.get_ticks_usec()
+	var esito: Error = get_tree().change_scene_to_packed(scena)
+	var prima: Callable = _prima
+	_prima = Callable()
+	ultimi_tempi["istanza_us"] = Time.get_ticks_usec() - avvio
+	if esito != OK:
+		_cambio = ""
+		_errore(percorso)
+	elif prima.is_valid():
+		# La vecchia scena è stata staccata. I dati del percorso sono pronti prima del nuovo _ready().
+		prima.call()
+
+
+func _scena_cambiata() -> void:
+	var scena: Node = get_tree().current_scene
+	var percorso: String = scena.scene_file_path if scena != null else ""
+	if not _cambio.is_empty():
+		_cambio = ""
+		ultimi_tempi["pronta_us"] = Time.get_ticks_usec() - int(ultimi_tempi["clic_us"])
+		_nascondi()
+		if DisplayServer.get_name() != "headless":
+			_primo_disegno(_generazione)
+	_prevedo(percorso)
+
+
+func _primo_disegno(generazione: int) -> void:
+	await RenderingServer.frame_post_draw
+	if generazione == _generazione:
+		ultimi_tempi["disegnata_us"] = Time.get_ticks_usec() - int(ultimi_tempi["clic_us"])
+
+
+func _prevedo(percorso: String) -> void:
+	_previsti.clear()
+	if percorso == PARTITA:
+		_cache.erase(PARTITA)
+		_ordine.erase(PARTITA)
+		return
+	var nome_scena: String = percorso.get_file().get_basename()
+	for nome: String in PREVISIONI.get(nome_scena, []):
+		_previsti.append(SCHERMATE + nome + ".tscn")
+	if nome_scena in ["partita_veloce", "torneo", "ut_computer", "ut_real"]:
+		_previsti.push_front(PARTITA)
+	_precarica_da = Time.get_ticks_usec() + ATTESA_PRECARICA_US
+	if not _previsti.is_empty():
+		set_process(true)
+
+
+func _errore(percorso: String) -> void:
+	annulla()
+	_messaggio("Impossibile aprire la schermata.", "Chiudi")
+	fallita.emit(percorso)
+
+
+func _nascondi() -> void:
+	if _livello != null:
+		_livello.hide()
+
+
+func _messaggio(messaggio: String, azione: String) -> void:
+	if _livello == null:
+		_livello = CanvasLayer.new()
+		_livello.layer = 110
+		add_child(_livello)
+		var centro: CenterContainer = CenterContainer.new()
+		centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_livello.add_child(centro)
+		var pannello: PanelContainer = TemaPixel.pannello()
+		centro.add_child(pannello)
+		var riga: HBoxContainer = HBoxContainer.new()
+		riga.add_theme_constant_override("separation", 14)
+		pannello.add_child(riga)
+		_testo = TemaPixel.etichetta("", 18)
+		riga.add_child(_testo)
+		_bottone = TemaPixel.pulsante("", "sec")
+		_bottone.pressed.connect(annulla)
+		riga.add_child(_bottone)
+	_testo.text = Traduttore.tr_testo(messaggio)
+	_bottone.text = Traduttore.tr_testo(azione)
+	_livello.show()

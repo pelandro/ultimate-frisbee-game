@@ -6,6 +6,13 @@ extends GuscioCarriera
 ## La vista scelta: «carte» o «tabella». Resta quella finche' l'app e' aperta (PWA: rView).
 static var vista: String = "carte"
 
+static var _carriera_vista: int = 0
+static var _ordine_salvato: String = "ovr"
+static var _posizione_salvata: int = 0
+
+var _scorri: ScrollContainer
+var _righe: CostruzioneProgressiva
+var _ripristina: int
 var _nota: String = ""
 var _ordine: String = "ovr"   # PWA: rSort
 var _info: bool = false   # le spiegazioni dietro la «i»
@@ -13,16 +20,26 @@ var _info: bool = false   # le spiegazioni dietro la «i»
 
 func _ready() -> void:
 	if not CarrieraApp.attiva():
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
 	sezione = "roster"
 	costruisci("Squadra")
 	aiuto("Rosa")
+	var id: int = CarrieraApp.sv.get_instance_id()
+	if id == _carriera_vista:
+		_ordine = _ordine_salvato
+		_ripristina = _posizione_salvata
+	_carriera_vista = id
+	_righe = CostruzioneProgressiva.new()
+	_righe.completata.connect(_torna)
+	add_child(_righe)
 	_mostra()
 	fumetto.call_deferred("roster")
 
 
 func _mostra() -> void:
+	if is_instance_valid(_scorri) and _scorri.scroll_vertical > 0:
+		_ripristina = _scorri.scroll_vertical
 	svuota()
 	var sv: StatoCarriera = CarrieraApp.sv
 	RosaLinee.fix_lines(sv)
@@ -32,6 +49,7 @@ func _mostra() -> void:
 	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	corpo.add_child(scorri)
+	_scorri = scorri
 	var lista: VBoxContainer = VBoxContainer.new()
 	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lista.add_theme_constant_override("separation", 6)
@@ -47,20 +65,38 @@ func _mostra() -> void:
 	var ordine: Array = TestataRosa.ordinati(sv, _ordine)
 	if vista == "tabella":
 		lista.add_child(_intestazione_tabella())
-		for i in ordine:
-			lista.add_child(_riga(sv, i))
+		_righe.avvia(ordine.size(), func(i: int) -> bool:
+			lista.add_child(_riga(sv, ordine[i]))
+			return true, 8)
 		return
 	var griglia: HFlowContainer = HFlowContainer.new()   # tante carte per riga quante ce ne stanno, anche con i margini del notch
 	griglia.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	griglia.add_theme_constant_override("h_separation", 6)
 	griglia.add_theme_constant_override("v_separation", 8)
 	lista.add_child(griglia)
-	for i in ordine:
+	_righe.avvia(ordine.size(), func(indice: int) -> bool:
+		var i: int = ordine[indice]
 		var c: CartaGiocatore = SchedaGiocatore.carta(sv, sv.squad[i])
 		c.name = "carta%d" % i
 		c.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		c.pressed.connect(_scheda.bind(sv, i))
 		griglia.add_child(c)
+		return true, 8)
+
+
+func _torna() -> void:
+	var ultimo: ScrollContainer = _scorri
+	await get_tree().process_frame
+	if is_instance_valid(ultimo) and _scorri == ultimo:
+		if ultimo.scroll_vertical == 0:
+			ultimo.scroll_vertical = _ripristina
+		_ripristina = 0
+
+
+func _exit_tree() -> void:
+	_ordine_salvato = _ordine
+	if is_instance_valid(_scorri):
+		_posizione_salvata = _scorri.scroll_vertical if _scorri.scroll_vertical > 0 else _ripristina
 
 
 ## PWA: .rtop. La «i», quanti in rosa, le due linee e le due azioni sulle linee.

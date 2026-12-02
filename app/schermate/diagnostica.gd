@@ -13,7 +13,7 @@ func _ready() -> void:
 	m.add_child(col)
 	var testa: HBoxContainer = HBoxContainer.new()
 	var indietro: Button = TemaPixel.pulsante("‹ Indietro", "sec")
-	indietro.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/main.tscn"))
+	indietro.pressed.connect(func() -> void: Navigazione.apri("res://app/main.tscn"))
 	testa.add_child(indietro)
 	var t: Label = TemaPixel.titolo("Diagnostica")
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -28,23 +28,23 @@ func _ready() -> void:
 	prove.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	prove.add_theme_constant_override("separation", 6)
 	scorri.add_child(prove)
-	_pulsante(prove, "Prova prestazioni grafiche", func() -> void: get_tree().change_scene_to_file("res://app/diagnostica/banco_prestazioni.tscn"))
-	_pulsante(prove, "Prova costo del motore", func() -> void: get_tree().change_scene_to_file("res://app/diagnostica/banco_motore.tscn"))
+	_pulsante(prove, "Prova prestazioni grafiche", func() -> void: Navigazione.apri("res://app/diagnostica/banco_prestazioni.tscn"))
+	_pulsante(prove, "Prova costo del motore", func() -> void: Navigazione.apri("res://app/diagnostica/banco_motore.tscn"))
 	_pulsante(prove, "Partita di prova (rose generate)", func() -> void:
-		PartitaApp.veloce = {}
-		PartitaApp.misura = false
-		PartitaApp.livello_stadio = -1
-		get_tree().change_scene_to_file("res://app/partita/partita.tscn"))
+		Navigazione.apri(Navigazione.PARTITA, func() -> void:
+			PartitaApp.veloce = {}
+			PartitaApp.misura = false
+			PartitaApp.livello_stadio = -1))
 	_pulsante(prove, "Misura partita (motore e grafica)", func() -> void:
-		PartitaApp.veloce = {}
-		PartitaApp.misura = true
-		PartitaApp.livello_stadio = -1
-		get_tree().change_scene_to_file("res://app/partita/partita.tscn"))
+		Navigazione.apri(Navigazione.PARTITA, func() -> void:
+			PartitaApp.veloce = {}
+			PartitaApp.misura = true
+			PartitaApp.livello_stadio = -1))
 	_pulsante(prove, "Misura partita (stadio grande)", func() -> void:
-		PartitaApp.veloce = {}
-		PartitaApp.misura = true
-		PartitaApp.livello_stadio = 5
-		get_tree().change_scene_to_file("res://app/partita/partita.tscn"))
+		Navigazione.apri(Navigazione.PARTITA, func() -> void:
+			PartitaApp.veloce = {}
+			PartitaApp.misura = true
+			PartitaApp.livello_stadio = 5))
 
 
 func _pulsante(dove: VBoxContainer, testo: String, azione: Callable) -> void:

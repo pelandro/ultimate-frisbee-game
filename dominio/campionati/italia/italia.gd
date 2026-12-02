@@ -17,8 +17,11 @@ static func flavor_of(n: String) -> String:
 
 ## PWA: realOpt(n, min). In A e in B il livello della rosa viene portato alla forza della squadra; in C dipende solo da assist e mete.
 static func real_opt(n: String, minimo: int) -> Dictionary:
+	return opzioni_rosa(n, minimo, Dati.italia()["team"])
+
+
+static func opzioni_rosa(n: String, minimo: int, team: Dictionary) -> Dictionary:
 	var o: Dictionary = {"min": minimo, "flavor": flavor_of(n)}
-	var team: Dictionary = Dati.italia()["team"]
 	if team.has(n) and team[n]["series"] != "C":
 		o["target"] = team[n]["power"]
 	return o

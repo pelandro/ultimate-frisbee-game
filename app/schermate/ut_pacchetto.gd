@@ -10,6 +10,7 @@ static var indietro: String = "res://app/schermate/ut_computer.tscn"
 const CARICA: Array = [0.9, 1.0, 1.1, 1.2, 1.4, 1.6, 2.0]
 
 var _stato: String = "closed"
+var _catalogo_pronto: bool = false
 var _v: int = 0
 var _vivo: bool = true
 var _salta: bool = false
@@ -20,7 +21,7 @@ var _bottone: Button
 
 func _ready() -> void:
 	if not UtApp.caricata():
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/ut_modalita.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/ut_modalita.tscn")
 		return
 	costruisci("Pacchetto", "")
 	_zona = VBoxContainer.new()
@@ -35,14 +36,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	Navigazione.lavori.annulla(get_instance_id())
 	_vivo = false
-
-
-## Mentre il disco aspetta, i giocatori veri dei campionati si preparano un po' alla volta: la prima apertura non deve fermare il telefono per secondi.
-func _process(_dt: float) -> void:
-	if _stato == "closed" and not CarteUt.prepara(3):
-		return
-	set_process(false)
 
 
 func _svuota_zona() -> void:
@@ -64,9 +59,14 @@ func _chiuso() -> void:
 	_svuota_zona()
 	var ut: Dictionary = UtApp.ut
 	if (ut["packs"] as Array).is_empty():
-		get_tree().change_scene_to_file(indietro)
+		Navigazione.apri.call_deferred(indietro)
 		return
 	_v = int((ut["packs"] as Array)[0])
+	var ruolo_pacchetto: int = CarteUt.ut_pk_role(_v)
+	_catalogo_pronto = ruolo_pacchetto == EquipaggiamentoUt.EQ_PK or ruolo_pacchetto == EroiUt.HERO_PK or CarteUt.pronto()
+	if not _catalogo_pronto:
+		Navigazione.lavori.accoda(get_instance_id(), _prepara_catalogo)
+	_bottone.disabled = false
 	var q: int = CarteUt.ut_pk_q(_v)
 	var ruolo: int = CarteUt.ut_pk_role(_v)
 	var n: int = CarteUt.ut_pack_size(_v, (ut["col"] as Array).is_empty())
@@ -145,10 +145,28 @@ func _rarita_di(p: Dictionary) -> String:
 	return CarteUt.ut_rar(int(p["ovr"]))[1]
 
 
+func _prepara_catalogo() -> int:
+	if not Precocita.pronta() and Navigazione.precocita_in_corso():
+		return LavoriInterfaccia.Esito.ATTESA
+	_catalogo_pronto = CarteUt.prepara(1)
+	if not _catalogo_pronto:
+		return LavoriInterfaccia.Esito.AVANZATO
+	if _stato == "prepara":
+		_apri_pronto()
+	return LavoriInterfaccia.Esito.FINITO
+
 func _apri() -> void:
 	if _stato != "closed":
 		return
-	set_process(false)
+	if not _catalogo_pronto:
+		_stato = "prepara"
+		_bottone.disabled = true
+		_bottone.text = "Preparazione delle carte…"
+		return
+	_apri_pronto()
+
+
+func _apri_pronto() -> void:
 	var ut: Dictionary = UtApp.ut
 	var q: int = CarteUt.ut_pk_q(_v)
 	var nome: String = _nome(_v)
@@ -250,6 +268,7 @@ func _scopri() -> void:
 		m.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_zona.add_child(m)
 	_bottone.text = "Mostra tutto"
+	_bottone.disabled = false
 	_bottone.visible = true
 	for i in carte_ui.size():
 		var rc: String = _rarita_di(_carte[i])
@@ -301,4 +320,4 @@ func _avanti() -> void:
 			elif not (UtApp.ut["packs"] as Array).is_empty():
 				_chiuso()
 			else:
-				get_tree().change_scene_to_file(indietro)
+				Navigazione.apri(indietro)

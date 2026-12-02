@@ -71,13 +71,13 @@ func svuota() -> void:
 
 func _vai_sezione(s: String) -> void:
 	if s != sezione:
-		get_tree().change_scene_to_file(BarreCarriera.scena(s))
+		Navigazione.apri(BarreCarriera.scena(s))
 
 
 ## PWA: hCoach. Il volto in alto: si tocca per cambiare nome o volto.
 func _allenatore() -> void:
 	SchermataCarrieraAllenatore.apri_modifica(CarrieraApp.sv)
-	get_tree().change_scene_to_file("res://app/schermate/carriera_allenatore.tscn")
+	Navigazione.apri("res://app/schermate/carriera_allenatore.tscn")
 
 
 ## PWA: hMenu. La tendina sotto «Menu»: Guida, Impostazioni, Opzioni della carriera e ritorno al titolo; toccando fuori si chiude.
@@ -99,9 +99,9 @@ func _menu() -> void:
 				chiudi_finestra()
 				apri_aiuto("")], ["Impostazioni", "ingranaggio", func() -> void:
 				SchermataImpostazioni.ritorno = scene_file_path
-				get_tree().change_scene_to_file("res://app/schermate/impostazioni.tscn")], ["Opzioni", "elenco", func() -> void:
-				get_tree().change_scene_to_file("res://app/schermate/carriera_opzioni.tscn")], ["Menu principale", "esci", func() -> void:
-				get_tree().change_scene_to_file("res://app/main.tscn")]]:
+				Navigazione.apri("res://app/schermate/impostazioni.tscn")], ["Opzioni", "elenco", func() -> void:
+				Navigazione.apri("res://app/schermate/carriera_opzioni.tscn")], ["Menu principale", "esci", func() -> void:
+				Navigazione.apri("res://app/main.tscn")]]:
 		var b: Button = TemaPixel.pulsante(voce[0], "sec")
 		b.custom_minimum_size = Vector2(0, 40)
 		b.add_theme_font_size_override("font_size", 16)
@@ -137,7 +137,7 @@ func apri_aiuto(chiave: String) -> void:
 	if finestra_aperta() or get_node_or_null("Guida") != null:
 		return
 	SchermataGuida.apri_scheda = 5
-	var g: SchermataGuida = (load("res://app/schermate/guida.tscn") as PackedScene).instantiate()
+	var g: SchermataGuida = SchermataGuida.new()
 	g.name = "Guida"
 	g.sovrapposta = true
 	g.chiave = chiave
@@ -175,7 +175,7 @@ func _apri_lezione(id: String) -> void:
 			SchermataTutorial.apri_capitolo = str(x["c"]["id"])
 			SchermataTutorial.apri_lezione = id
 	SchermataTutorial.ritorno = scene_file_path
-	get_tree().change_scene_to_file("res://app/schermate/tutorial.tscn")
+	Navigazione.apri("res://app/schermate/tutorial.tscn")
 
 
 ## La finestra «Consiglio»: la cosa piu' utile adesso; «Un altro» passa alla seguente.

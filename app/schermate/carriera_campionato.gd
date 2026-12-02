@@ -12,7 +12,7 @@ var _conf: String = ""   # la Conference guardata (carriere USA)
 
 func _ready() -> void:
 	if not CarrieraApp.attiva():
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
 	sezione = "event"
 	costruisci("Lega")

@@ -7,10 +7,10 @@ var posta: FinestraPosta
 
 func _ready() -> void:
 	if not CarrieraApp.attiva():
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
 	ContestoTesti.dichiara(self, Mondo.donne_ora(CarrieraApp.sv))
 	add_child(SfondoSchermata.new())
 	posta = FinestraPosta.new()
-	posta.chiusa.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_home.tscn"))
+	posta.chiusa.connect(func() -> void: Navigazione.apri("res://app/schermate/carriera_home.tscn"))
 	add_child(posta)

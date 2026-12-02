@@ -55,6 +55,10 @@ func test_giro_della_carriera() -> void:
 	var slot: Control = _scena("res://app/schermate/carriera_slot.tscn")
 	await albero.process_frame
 	uguale("tre slot liberi, tre «Nuova carriera»", 3, _pulsanti(slot).filter(func(t: String) -> bool: return t == "Nuova carriera").size())
+	_premi(slot, "Nuova carriera")
+	Navigazione.annulla()
+	await albero.process_frame
+	uguale("annullare l'apertura conserva lo slot della carriera", 0, CarrieraApp.slot)
 	slot.queue_free()
 	# scelta della squadra
 	CarrieraApp.slot = 2
@@ -91,7 +95,10 @@ func test_giro_della_carriera() -> void:
 	ok("scegliere la difficolta' ne mostra la spiegazione", _testi(allenatore).any(func(x: String) -> bool: return x.begins_with("Allenamenti una volta ogni 3 partite")), "; ".join(_testi(allenatore)))
 	CarrieraApp.slot = 2
 	_premi(allenatore, "Inizia la carriera")
-	await albero.process_frame
+	for i in 300:
+		if CarrieraApp.attiva():
+			break
+		await albero.process_frame
 	ok("la carriera nasce con l'allenatore e la difficolta' scelti, nello slot 2", CarrieraApp.attiva() and Allenatore.nome(CarrieraApp.sv) == "Gino Pilota" and CarrieraApp.sv.d["diff"] == "hard" and ArchivioCarriera.esiste(2), Allenatore.nome(CarrieraApp.sv))
 	allenatore.queue_free()
 	await albero.process_frame
@@ -154,8 +161,12 @@ func test_rosa_e_decisioni() -> void:
 	# la rosa a carte: una carta per giocatore, e toccandola si apre la scheda con le azioni
 	SchermataCarrieraRosa.vista = "carte"
 	var carte: Control = _scena("res://app/schermate/carriera_rosa.tscn")
-	await albero.process_frame
-	var quante: Array = carte.find_children("carta*", "Button", true, false)
+	var quante: Array = []
+	for i in 300:
+		quante = carte.find_children("carta*", "Button", true, false)
+		if quante.size() == sv.squad.size():
+			break
+		await albero.process_frame
 	uguale("nella vista a carte c'e' una carta per giocatore", sv.squad.size(), quante.size())
 	(quante[0] as Button).pressed.emit()
 	await albero.process_frame
@@ -166,8 +177,12 @@ func test_rosa_e_decisioni() -> void:
 	# la rosa in tabella
 	SchermataCarrieraRosa.vista = "tabella"
 	var rosa: Control = _scena("res://app/schermate/carriera_rosa.tscn")
-	await albero.process_frame
-	var righe: int = _pulsanti(rosa).filter(func(t: String) -> bool: return t == "ATT").size()
+	var righe: int = 0
+	for i in 300:
+		righe = _pulsanti(rosa).filter(func(t: String) -> bool: return t == "ATT").size()
+		if righe == sv.squad.size():
+			break
+		await albero.process_frame
 	uguale("una riga per giocatore, col pulsante della linea d'attacco", sv.squad.size(), righe)
 	var cambi: Button = rosa.find_child("cambi_intelligenti", true, false) as Button
 	var prima: bool = Js.vero(sv.d.get("autoSub"))
@@ -254,8 +269,13 @@ func test_rosa_e_decisioni() -> void:
 	sv.d["rep"] = 80
 	ok("la carriera ha un mercato di giocatori veri", (sv.d.get("market", []) as Array).size() >= 10)
 	var merc: Control = _scena("res://app/schermate/carriera_mercato.tscn")
-	await albero.process_frame
-	ok("il mercato mostra le categorie e dei giocatori da acquistare", _pulsanti(merc).any(func(t: String) -> bool: return t.begins_with("Internazionali")) and _pulsanti(merc).any(func(t: String) -> bool: return t.contains("Acquista")), "; ".join(_pulsanti(merc).slice(0, 8)))
+	var acquistabili: bool = false
+	for i in 300:
+		acquistabili = _pulsanti(merc).any(func(t: String) -> bool: return t.contains("Acquista"))
+		if acquistabili:
+			break
+		await albero.process_frame
+	ok("il mercato mostra le categorie e dei giocatori da acquistare", _pulsanti(merc).any(func(t: String) -> bool: return t.begins_with("Internazionali")) and acquistabili, "; ".join(_pulsanti(merc).slice(0, 8)))
 	var rosa0: int = sv.squad.size()
 	for k in (sv.d["market"] as Array).size():
 		if Mercato.can_sign(sv, sv.d["market"][k]) == "":

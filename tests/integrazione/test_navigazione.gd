@@ -1,0 +1,141 @@
+extends Collaudo
+## La navigazione usa il caricatore nativo, anche nel collaudo senza finestra.
+
+
+func area() -> String:
+	return "app"
+
+
+func livello() -> String:
+	return "pr"
+
+
+func _attendi(percorso: String) -> bool:
+	for i in 300:
+		await albero.process_frame
+		if albero.current_scene != null and albero.current_scene.scene_file_path == percorso:
+			return true
+	return false
+
+
+func test_caricamento_e_ritorno() -> void:
+	const GUIDA: String = "res://app/schermate/guida.tscn"
+	const TUTORIAL: String = "res://app/schermate/tutorial.tscn"
+	const ASSENTE: String = "res://app/schermate/inesistente.tscn"
+	ReteApp.collegata = true
+	var stato_precedente: StatoCarriera = CarrieraApp.sv
+	var stato: StatoCarriera = StatoCarriera.new()
+	stato.team = "Grem"
+	CarrieraApp.sv = stato
+	var chiamate: Array[String] = []
+	Navigazione._precarica_da = 0
+	Navigazione.apri(GUIDA, func() -> void: chiamate.append("prima"))
+	Navigazione.apri(GUIDA, func() -> void: chiamate.append("duplicata"))
+	ok("si apre la Guida chiesta a freddo", await _attendi(GUIDA))
+	uguale("la richiesta duplicata non viene applicata", ["prima"], chiamate)
+	var id: int = albero.current_scene.get_instance_id()
+	Navigazione.apri(TUTORIAL, func() -> void: chiamate.append("annullata"))
+	Navigazione.annulla()
+	await albero.process_frame
+	uguale("annullare lascia la schermata attuale", id, albero.current_scene.get_instance_id())
+	uguale("annullare non applica la configurazione", ["prima"], chiamate)
+	# Anticipa solo la scadenza del timer, passando comunque dal caricatore nativo.
+	Navigazione._precarica_da = 0
+	for i in 300:
+		if Navigazione._cache.has(TUTORIAL):
+			break
+		await albero.process_frame
+	ok("la Guida precarica il Tutorial", Navigazione._cache.has(TUTORIAL))
+	Navigazione.apri(TUTORIAL)
+	ok("il Tutorial precaricato si apre", await _attendi(TUTORIAL))
+	uguale("il Tutorial era già pronto al clic", 0, Navigazione.ultimi_tempi.get("richiesta_risorse_us"))
+	var errori: Array[String] = []
+	var segnala: Callable = func(p: String) -> void: errori.append(p)
+	Navigazione.fallita.connect(segnala)
+	Navigazione.apri(ASSENTE)
+	for i in 5:
+		await albero.process_frame
+	Navigazione.fallita.disconnect(segnala)
+	uguale("un percorso inesistente segnala l'errore", [ASSENTE], errori)
+	uguale("l'errore lascia la scena attuale", TUTORIAL, albero.current_scene.scene_file_path)
+	Navigazione.apri(GUIDA)
+	ok("si può tornare alla schermata precedente", await _attendi(GUIDA))
+	ok("il ritorno non trattiene i vecchi controlli", id != albero.current_scene.get_instance_id())
+	ok("la navigazione conserva la carriera", is_same(stato, CarrieraApp.sv))
+	var scena: PackedScene = PackedScene.new()
+	for i in range(Navigazione.LIMITE_CACHE + 1):
+		Navigazione._memorizza("prova%d" % i, scena)
+	uguale("la cache ha un tetto", Navigazione.LIMITE_CACHE, Navigazione._cache.size())
+	ok("la risorsa meno recente esce dalla cache", not Navigazione._cache.has("prova0"))
+	Navigazione._cache.clear()
+	Navigazione._ordine.clear()
+	Navigazione._previsti.clear()
+	albero.unload_current_scene()
+	CarrieraApp.sv = stato_precedente
+	await albero.process_frame
+
+
+func test_righe_incrementali() -> void:
+	var righe: CostruzioneProgressiva = CostruzioneProgressiva.new()
+	albero.root.add_child(righe)
+	var risultato: Array[int] = []
+	var scrivi: Callable = func(i: int) -> bool:
+		risultato.append(i)
+		return true
+	righe.avvia(40, scrivi, 3)
+	uguale("le prime righe sono visibili subito", [0, 1, 2], risultato)
+	await righe.completata
+	uguale("le righe si completano tutte, in ordine", range(40), risultato)
+	risultato.clear()
+	righe.avvia(40, scrivi)
+	righe.avvia(5, scrivi)
+	await righe.completata
+	uguale("un filtro nuovo sostituisce le righe pendenti", range(5), risultato)
+	await albero.process_frame
+	righe.avvia(10, scrivi)
+	albero.root.remove_child(righe)
+	righe.queue_free()
+	await albero.process_frame
+	uguale("chiudendo la schermata non si eseguono altri callback", range(5), risultato)
+
+
+func test_lavori_condivisi_e_precocita() -> void:
+	var turni: Array[String] = []
+	var scheduler: LavoriInterfaccia = LavoriInterfaccia.new()
+	albero.root.add_child(scheduler)
+	scheduler.accoda(1, func() -> int:
+		turni.append("a")
+		return LavoriInterfaccia.Esito.AVANZATO)
+	scheduler.accoda(2, func() -> int:
+		turni.append("b")
+		return LavoriInterfaccia.Esito.ATTESA)
+	scheduler.accoda(3, func() -> int:
+		turni.append("c")
+		scheduler.annulla(1)
+		return LavoriInterfaccia.Esito.FINITO)
+	for i in 10:
+		if turni.size() >= 3:
+			break
+		await albero.process_frame
+	uguale("il lavoro in attesa cede il turno e gli altri avanzano in ordine", ["a", "b", "c"], turni.slice(0, 3))
+	scheduler.annulla(2)
+	scheduler.queue_free()
+	await albero.process_frame
+	ok("annullare un lavoro pronto interrompe anche i turni successivi", turni.count("a") == 1)
+
+	Precocita.azzera()
+	while not Precocita.prepara_passo():
+		pass
+	var seriale: Dictionary = Precocita._mappa
+	Precocita.azzera()
+	Navigazione.avvia_precocita()
+	for i in 600:
+		if Precocita.pronta():
+			break
+		await albero.process_frame
+	ok("la preparazione indipendente pubblica tutti i valori esatti", Precocita.pronta() and Precocita._mappa == seriale)
+	var versione: int = Precocita.revisione
+	Precocita.azzera()
+	Precocita.pubblica(seriale, versione)
+	ok("un calcolo di una revisione precedente non ripopola la mappa", not Precocita.pronta())
+	Precocita.pubblica(seriale, Precocita.revisione)

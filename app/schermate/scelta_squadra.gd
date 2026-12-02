@@ -19,6 +19,8 @@ var _leghe: HFlowContainer
 var _gruppi: HFlowContainer
 var _griglia: GridContainer
 var _scorri: ScrollContainer
+var _altezza_carta: float = ALTEZZA_MIN
+var _righe: CostruzioneProgressiva = CostruzioneProgressiva.new()
 
 
 func _init(titolo: String, divisione: String, mia: String, altra: String) -> void:
@@ -73,6 +75,7 @@ func _init(titolo: String, divisione: String, mia: String, altra: String) -> voi
 	_griglia.add_theme_constant_override("h_separation", 6)
 	_griglia.add_theme_constant_override("v_separation", 6)
 	scorri.add_child(_griglia)
+	add_child(_righe)
 	_disegna()
 
 
@@ -125,36 +128,42 @@ func _disegna_squadre() -> void:
 			nomi.append_array(SchermataPartitaVeloce.club(lk).filter(func(n: String) -> bool: return IdentitaClub.chiave(n).contains(cercato)))
 	else:
 		nomi = SchermataPartitaVeloce.club(_lega, _gruppo)
+	_altezza_carta = _calcola_altezza(nomi.size())
+	_righe.avvia(nomi.size(), func(i: int) -> bool: return _carta(nomi[i]), 4)
+	_riempi.call_deferred(nomi.size())
 	if nomi.is_empty():
 		_griglia.add_child(TemaPixel.etichetta("Nessuna squadra trovata.", 17, TemaPixel.MUTE))
-		return
-	for n in nomi:
-		var riga: HBoxContainer = HBoxContainer.new()
-		riga.add_theme_constant_override("separation", 6)
-		var s: SchedaScelta = SchedaScelta.new(riga, "", Vector2(8, 3), 38.0)
-		s.name = "squadra"
-		s.set_meta("club", n)
-		if n == _mia:
-			s.add_theme_stylebox_override("normal", TemaPixel.riquadro(TemaPixel.CHIP, TemaPixel.ACCENT, 3))
-		if n == _altra:
-			s.disabled = true
-			s.modulate.a = 0.38
-		riga.add_child(StemmaClub.new(n, 20))
-		var nome: Label = TemaPixel.etichetta(n, 16)
-		nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		nome.add_theme_constant_override("line_spacing", -6)
-		nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nome.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		nome.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		riga.add_child(nome)
-		riga.add_child(TemaPixel.etichetta(str(SchermataPartitaVeloce.forza(n)), 16, TemaPixel.ACCENT))
-		for e in riga.find_children("*", "Control", true, false):
-			(e as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		s.pressed.connect(func() -> void:
-			scelta.emit(n)
-			queue_free())
-		_griglia.add_child(s)
-	_riempi.call_deferred(nomi.size())
+
+
+func _carta(n: String) -> bool:
+	if not SchermataPartitaVeloce.prepara_forza(n):
+		return false
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 6)
+	var s: SchedaScelta = SchedaScelta.new(riga, "", Vector2(8, 3), _altezza_carta)
+	s.name = "squadra"
+	s.set_meta("club", n)
+	if n == _mia:
+		s.add_theme_stylebox_override("normal", TemaPixel.riquadro(TemaPixel.CHIP, TemaPixel.ACCENT, 3))
+	if n == _altra:
+		s.disabled = true
+		s.modulate.a = 0.38
+	riga.add_child(StemmaClub.new(n, 20))
+	var nome: Label = TemaPixel.etichetta(n, 16)
+	nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nome.add_theme_constant_override("line_spacing", -6)
+	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nome.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	nome.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	riga.add_child(nome)
+	riga.add_child(TemaPixel.etichetta(str(SchermataPartitaVeloce.forza(n)), 16, TemaPixel.ACCENT))
+	for e in riga.find_children("*", "Control", true, false):
+		(e as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.pressed.connect(func() -> void:
+		scelta.emit(n)
+		queue_free())
+	_griglia.add_child(s)
+	return true
 
 
 ## I riquadri si alzano fin dove serve a riempire l'area (con poche righe restavano schiacciati in alto, con lo spazio vuoto sotto). Mai sotto l'altezza minima.
@@ -162,12 +171,16 @@ func _riempi(quante: int) -> void:
 	await get_tree().process_frame
 	if not is_inside_tree() or _scorri == null or quante <= 0:
 		return
-	var righe: int = ceili(float(quante) / float(_griglia.columns))
-	var spazio: float = _scorri.size.y - float(righe - 1) * 6.0
-	var alto: float = clampf(floorf(spazio / float(righe)), ALTEZZA_MIN, ALTEZZA_MAX)
+	_altezza_carta = _calcola_altezza(quante)
 	for c in _griglia.get_children():
 		if c is SchedaScelta:
-			(c as SchedaScelta).alza_altezza_minima(alto)
+			(c as SchedaScelta).alza_altezza_minima(_altezza_carta)
+
+
+func _calcola_altezza(quante: int) -> float:
+	var righe: int = maxi(1, ceili(float(quante) / float(_griglia.columns)))
+	var spazio: float = _scorri.size.y - float(righe - 1) * 6.0
+	return clampf(floorf(spazio / float(righe)), ALTEZZA_MIN, ALTEZZA_MAX)
 
 
 func _svuota(c: Node) -> void:

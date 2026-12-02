@@ -26,15 +26,20 @@ func _ready() -> void:
 
 
 ## La forza di ogni club costa qualche millisecondo: si scrive nella lista poco alla volta, senza fermare il telefono.
-func _process(_delta: float) -> void:
-	var t0: int = Time.get_ticks_msec()
-	while not _senza_forza.is_empty() and Time.get_ticks_msec() - t0 < 8:
-		var i: int = _senza_forza.pop_back()
-		var squadre: Tendina = _tendine["team"]
-		_scrivi_forza(squadre, i)
+func _prepara_forze() -> int:
 	if _senza_forza.is_empty():
-		set_process(false)
+		return LavoriInterfaccia.Esito.FINITO
+	var i: int = _senza_forza.back()
+	var squadre: Tendina = _tendine["team"]
+	if not SchermataPartitaVeloce.prepara_forza(str(squadre.get_item_metadata(i))):
+		return LavoriInterfaccia.Esito.ATTESA
+	_senza_forza.pop_back()
+	_scrivi_forza(squadre, i)
+	return LavoriInterfaccia.Esito.AVANZATO
 
+
+func _exit_tree() -> void:
+	Navigazione.lavori.annulla(get_instance_id())
 
 func _scrivi_forza(squadre: Tendina, i: int) -> void:
 	var n: String = str(squadre.get_item_metadata(i))
@@ -51,7 +56,7 @@ func _dichiara_genere() -> void:
 
 func _mostra() -> void:
 	_senza_forza.clear()
-	set_process(false)
+	Navigazione.lavori.annulla(get_instance_id())
 	if Torneo.attuale.is_empty() and (str(scelte["team"]) == "" or not Torneo.club().has(scelte["team"])):
 		scelte["team"] = CarrieraApp.sv.team if CarrieraApp.attiva() and Torneo.club().has(CarrieraApp.sv.team) else "Grem"
 	_dichiara_genere()
@@ -156,7 +161,9 @@ func _cambiata(chiave: String, valore: Variant) -> void:
 	scelte[chiave] = valore
 	if chiave == "team":
 		var squadre: Tendina = _tendine["team"]
-		_scrivi_forza(squadre, squadre.selected)
+		if _senza_forza.has(squadre.selected):
+			_senza_forza.erase(squadre.selected)
+			_senza_forza.append(squadre.selected)
 		_dichiara_genere()
 	_aggiorna_nota()
 
@@ -188,8 +195,9 @@ func _filtra() -> void:
 		if squadre.get_item_metadata(i) != null:
 			_senza_forza.append(i)
 	if squadre.selected >= 0:
-		_scrivi_forza(squadre, squadre.selected)
-	set_process(true)
+		_senza_forza.erase(squadre.selected)
+		_senza_forza.append(squadre.selected)
+	Navigazione.lavori.accoda(get_instance_id(), _prepara_forze)
 	_vai.disabled = nomi.is_empty()
 	_dichiara_genere()
 	_aggiorna_nota()
@@ -220,16 +228,18 @@ func _tabellone(col: VBoxContainer) -> void:
 		r.add_theme_constant_override("separation", 8)
 		var gioca: SchedaScelta = _grande("gioca", "Gioca: %s" % Torneo.nome_turno((Torneo.turno_corrente() as Array).size()), "Contro %s · forza %d (tu %d)" % [opp, SchermataPartitaVeloce.forza(opp), SchermataPartitaVeloce.forza(T["team"])], true)
 		gioca.pressed.connect(func() -> void:
-			PartitaApp.torneo_attivo = true
-			PartitaApp.veloce = {}
-			PartitaApp.allenamento_cfg = {}
-			PartitaApp.misura = false
-			PartitaApp.livello_stadio = -1
-			get_tree().change_scene_to_file("res://app/partita/partita.tscn"))
+			Navigazione.apri(Navigazione.PARTITA, func() -> void:
+				PartitaApp.torneo_attivo = true
+				PartitaApp.veloce = {}
+				PartitaApp.allenamento_cfg = {}
+				PartitaApp.misura = false
+				PartitaApp.livello_stadio = -1))
 		r.add_child(gioca)
 		var sim: SchedaScelta = _grande("simula", "Simula", "partita", false)
 		sim.size_flags_stretch_ratio = 0.35
 		sim.pressed.connect(func() -> void:
+			if Navigazione.sta_aprendo(Navigazione.PARTITA):
+				return
 			StatisticheAnonime.istanza.conta("torneo", true)
 			var x: Dictionary = Torneo.simula_la_tua(Rng.new(int(Time.get_unix_time_from_system()) & 0x7FFFFFFF))
 			Torneo.messaggio = "%s %d – %d %s. %s" % [T["team"], x["su"], x["so"], x["contro"], x["messaggio"]]

@@ -47,11 +47,14 @@ func test_la_scena_di_avvio_parte() -> void:
 
 func test_lo_stadio_del_titolo_viene_liberato() -> void:
 	var riferimenti: Array[WeakRef] = []
+	var solo_scenario: bool = true
 	for i in 3:
 		var sfondo: SfondoStadio = SfondoStadio.new()
 		albero.root.add_child(sfondo)
-		riferimenti.append(weakref(sfondo._sim))
+		solo_scenario = solo_scenario and sfondo._vista.sim == null and sfondo._vista.omini == null
+		riferimenti.append(weakref(sfondo._stato))
 		sfondo.queue_free()
 		await albero.process_frame
-	ok("chiudere ripetutamente il titolo libera ogni simulazione dello stadio",
+	ok("lo sfondo del titolo crea solo gli strati di scenario", solo_scenario)
+	ok("chiudere ripetutamente il titolo libera lo stato dello scenario",
 		riferimenti.all(func(r: WeakRef) -> bool: return r.get_ref() == null))
