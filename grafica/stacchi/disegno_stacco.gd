@@ -176,8 +176,12 @@ func disegna(c: Dictionary) -> void:
 	var shx: int = 0
 	var shy: int = 0
 	if greatest:
-		if c["stage"] == 2:
-			SD = float(c["bar0"]) + (c["t"] - float(c["bar0"])) * 0.2   # tra le due barre anche lo sfondo va al rallentatore
+		ct = 0.36 if sp["jump"] else 0.45
+		if c["stage"] == 2 or (aim and c.get("caught1") == true):
+			# dopo la presa riuscita lo sfondo rallenta come nelle scene normali (SD = res_t0 + vt - vt^2) e poi quasi si ferma
+			var lk: float = float(c.get("lock1", c["bar0"]))
+			var vg: float = slow_t(maxf(0.0, c["t"] - lk), ct)
+			SD = lk + (vg - vg * vg if vg <= 0.5 else 0.25 + 0.1 * (vg - 0.5))
 	if not solo_richieste and not aim and vt >= ct and vt < ct + 0.3 and not greatest:
 		var a: float = (1.0 - (vt - ct) / 0.3) * u * 0.1
 		shx = _ri((fx.rng.prossimo() - 0.5) * a)

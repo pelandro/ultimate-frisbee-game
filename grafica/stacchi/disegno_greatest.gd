@@ -77,7 +77,7 @@ static func disegna(d: DisegnoStacco, c: Dictionary, u: float, gy: int, cx: int,
 	var pd0: float = clampf((lock1 if presa else (t if aim else float(c.get("res_t0", t)))) / 2.7, 0.0, 0.85)
 	var v: float
 	if presa:
-		v = (t - lock1) * RALLENTA
+		v = DisegnoStacco.slow_t((t - lock1) * RALLENTA, ct)   # come nelle scene normali: il tempo rallenta un attimo intorno alla presa
 	elif aim:
 		v = -1.0
 	else:
@@ -93,7 +93,7 @@ static func disegna(d: DisegnoStacco, c: Dictionary, u: float, gy: int, cx: int,
 	var vm: float = v
 	if presa and v > ct:
 		vm = ct + 0.04 * (1.0 - exp(-(v - ct) / 0.6))
-	var z: Dictionary = _moto(salto, vm, xs, xc, run_tt if vm <= 0.0 else t)
+	var z: Dictionary = _moto(salto, vm, xs, xc, run_tt)   # la fase delle gambe e' quella della corsa (sd * 11), come nelle scene normali
 	var pose: Variant = z["pose"]
 	var rot: float = z["rot"]
 	var hip: float = z["hip"]
@@ -114,12 +114,20 @@ static func disegna(d: DisegnoStacco, c: Dictionary, u: float, gy: int, cx: int,
 		var giu: float = minf(1.0, (t - rilascio - 0.2) / 1.0)
 		hip = maxf(0.9 if salto else 0.27, hip - (0.6 if salto else 0.55) * giu)   # dopo il lancio scende piano
 	var dx: float = float(z["x"])
-	var tt: float = float(z["tt"])
-	# la linea bianca del fuori campo, poco dopo il piede che stacca: arriva col prato e si ferma li'; il giocatore parte prima e la scavalca
+	var tt: float = run_tt if (pose is String and pose == "run") else t
+	# il fuori campo: a destra della linea bianca i cartelloni pubblicitari sono sempre li' (fermi), cosi si capisce che il campo finisce; la linea sta ferma e arriva in fondo allo schermo
 	if not d.solo_richieste:
-		var xl: float = xs + 0.6 * u
-		var xr: int = _ri(maxf(xl, xl + 1.9 * u - sd * 1.4 * u))
-		d.p.px(xr, gy - _ri(0.3 * u) - 2, maxi(5, _ri(0.08 * u)), _ri(0.75 * u), "#ffffff")
+		var xr: int = _ri(xs + 0.6 * u)
+		var b_h: int = _ri(0.75 * u)
+		var b_y: int = gy - _ri(0.3 * u) - b_h
+		d.p.px(xr, b_y, _ri(w) - xr + 4, b_h, "#1b2748")
+		d.p.px(xr, b_y, _ri(w) - xr + 4, 2, "#32467f")
+		d.p.px(xr, b_y + b_h - 2, _ri(w) - xr + 4, 2, "#0c1330")
+		var my: int = b_y + _ri(b_h / 2.0)
+		d.p.px(xr + 12, my - 5, 12, 3, "#ffd23f")
+		d.p.px(xr + 12, my + 1, 12, 3, "#ffd23f")
+		d.p.ptext("PIXEL ULTIMATE", xr + 32, my - 4, {"f": "p", "c": "#ffffff", "a": "l", "o": false})
+		d.p.px(xr, b_y + b_h, maxi(5, _ri(0.08 * u)), _ri(h) - (b_y + b_h), "#ffffff")
 	d.disegna_atleta(dx, gy, hip, 1, pose, rot, tt, u, null, false, gp)
 	# ---- il disco
 	var hand: Dictionary = Atleta.held_at(dx, gy, hip, 1, rot, u, pose)
@@ -145,7 +153,7 @@ static func disegna(d: DisegnoStacco, c: Dictionary, u: float, gy: int, cx: int,
 			_volo(d, c, Vector2(hand["x"], hand["y"]), gy, u, t - rilascio)
 	# ---- anello all'istante della presa
 	if presa and not d.solo_richieste:
-		var tc: float = (t - lock1) - ct / RALLENTA
+		var tc: float = (t - lock1) - (ct + 0.12)   # l'istante in cui il tempo rallentato arriva a ct
 		if tc >= 0.0 and tc < 0.4:
 			var kk: float = tc / 0.4
 			var r: int = _ri(u * (0.3 + kk * 1.2))
