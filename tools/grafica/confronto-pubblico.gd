@@ -3,9 +3,10 @@ extends SceneTree
 ## e conta i pixel diversi. Serve uno schermo (anche virtuale) con OpenGL: non gira in `--headless`, quindi non fa parte di `npm test`. Da lanciare cosi':
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 844x390 --script res://tools/grafica/confronto-pubblico.gd
 ## Con SALVA=cartella salva le due schermate di ogni caso. Esce con codice 1 se i pixel diversi superano la tolleranza. Tolleranze: 0 a riposo e ai livelli 2-3 (saltelli, ola, festa alla meta uguali pixel per pixel);
-## ai livelli 4-5 qualche pixel per le bandiere e i lampi delle macchine fotografiche, che alla GPU scelgono altri tifosi (docs/DIFFERENZE-NOTE.md).
+## Al livello 1 il confronto accetta i quattro pixel già diversi nella baseline. Ai livelli 4-5 qualche pixel può dipendere da bandiere e lampi.
 
 const CASI: Array = [
+	[0, "fermi", 0], [1, "fermi", 4],
 	[2, "fermi", 0], [3, "fermi", 0], [4, "fermi", 0], [5, "fermi", 0],
 	[2, "ready", 0], [3, "ready", 0], [5, "ready", 0],
 	[2, "banner", 0], [3, "banner", 0], [4, "banner", 200], [5, "banner", 200],
@@ -58,6 +59,14 @@ func _confronta(scena: PackedScene, lv: int, modo: String) -> int:
 		g.banner = {"team": 1, "t": 5.0, "kind": "goal", "txt": "META"}
 	g.tick = 37.3
 	var ss: Node = sc.vista.strato_scenario
+	if lv == 0 and ss.gpu.atlante != null:
+		printerr("Lo stadio di livello 0 ha preparato un atlante per un pubblico assente.")
+		sc.queue_free()
+		return -1
+	if lv == 1 and (ss.gpu.atlante == null or ss.gpu.atlante.texture.get_height() >= AtlanteTifosi.ALTEZZA_MASSIMA):
+		printerr("La tribunetta di livello 1 deve usare un atlante più piccolo del massimo.")
+		sc.queue_free()
+		return -1
 	var img: Array[Image] = []
 	for gpu in [false, true]:
 		PubblicoGpu.attivo = gpu

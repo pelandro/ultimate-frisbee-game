@@ -35,6 +35,29 @@ func _ready() -> void:
 	var audio: Node = get_node_or_null("/root/Audio")
 	if audio != null:
 		audio.sincronizza("home")
+	if OS.is_debug_build() and a.has("--profila-avvio") and DisplayServer.get_name() != "headless":
+		_misura_avvio(a.has("--esci"))
+
+
+func _misura_avvio(esci: bool) -> void:
+	var pronta_us: int = Time.get_ticks_usec()
+	await RenderingServer.frame_post_draw
+	var primo_us: int = Time.get_ticks_usec()
+	var file: FileAccess = FileAccess.open("user://misura_avvio.json", FileAccess.WRITE)
+	if file != null:
+		file.store_line(JSON.stringify({"ready_ms": pronta_us / 1000.0,
+			"dal_riferimento_monotono_ms": primo_us / 1000.0, "memoria": CampioniPrestazioni.memoria()}))
+		file.close()
+	else:
+		push_error("Impossibile scrivere user://misura_avvio.json.")
+	if esci:
+		# Il campione è già scritto. Lascia concludere i precaricamenti avviati
+		# dal titolo prima di chiudere il ResourceLoader.
+		var scadenza_us: int = primo_us + 10000000
+		var albero: SceneTree = get_tree()
+		while Navigazione.is_processing() and Time.get_ticks_usec() < scadenza_us:
+			await albero.process_frame
+		get_tree().quit()
 
 
 ## PWA: lgFirstStart(then). Chi apre il gioco per la prima volta sceglie la lingua; poi, gia' nella lingua scelta, l'avviso delle statistiche.

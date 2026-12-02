@@ -2,15 +2,17 @@ class_name AtlanteTifosi
 extends RefCounted
 ## L'atlante dei tifosi: un'immagine sola con ogni tifoso diverso della tribuna (e i seggiolini vuoti), ognuno in due celle vicine: a riposo e con le braccia alzate.
 ## Lo legge lo shader dei tifosi (tifosi.gdshader). Si riempie a inizio partita, una volta, con lo stesso disegno della PWA (Pubblico._corpo); per questo sullo
-## schermo non cambia un pixel. Cella: 12x14 pixel, con il punto (x, y) del tifoso in (AX, AY): contiene il corpo, il cappello e l'ombrello (il piu' alto).
+## schermo non cambia un pixel. La griglia cresce in altezza solo quando servono altre celle. Cella: 12x14 pixel, con il punto (x, y) del tifoso in (AX, AY): contiene il corpo, il cappello e l'ombrello (il piu' alto).
 
 const CW: int = 12   # larga abbastanza per la bandiera, che sta a destra del tifoso (fino a x+7)
 const CH: int = 14
 const AX: int = 4
 const AY: int = 13
-const LATO: int = 1024
-const COLONNE: int = LATO / CW
-const CELLE: int = COLONNE * (LATO / CH)
+const LARGHEZZA: int = 1024
+const ALTEZZA_MASSIMA: int = 1024
+const ALTEZZA_INIZIALE: int = CH * 8
+const COLONNE: int = LARGHEZZA / CW
+const CELLE: int = COLONNE * (ALTEZZA_MASSIMA / CH)
 
 var immagine: Image
 var texture: ImageTexture
@@ -20,17 +22,12 @@ var _sporco: bool = false
 var pieno: bool = false
 
 
-func _init() -> void:
-	immagine = Image.create_empty(LATO, LATO, false, Image.FORMAT_RGBA8)
-	texture = ImageTexture.create_from_image(immagine)
-
-
 func svuota() -> void:
-	immagine.fill(Color(0, 0, 0, 0))
+	immagine = null
 	_celle.clear()
 	_prossima = 0
 	pieno = false
-	_sporco = true
+	_sporco = false
 
 
 func quanti() -> int:
@@ -128,6 +125,14 @@ func _alloca() -> int:
 		return -1
 	var i: int = _prossima
 	_prossima += 2
+	var altezza: int = ((i + 1) / COLONNE + 1) * CH
+	if immagine == null:
+		immagine = Image.create_empty(LARGHEZZA, ALTEZZA_INIZIALE, false, Image.FORMAT_RGBA8)
+	elif altezza > immagine.get_height():
+		var area: Rect2i = Rect2i(Vector2i.ZERO, immagine.get_size())
+		var nuova: Image = Image.create_empty(LARGHEZZA, mini(ALTEZZA_MASSIMA, area.size.y * 2), false, Image.FORMAT_RGBA8)
+		nuova.blit_rect(immagine, area, Vector2i.ZERO)
+		immagine = nuova
 	return i
 
 
@@ -146,6 +151,14 @@ func _scrivi(reg: RegistroDisegno, cella: int, dy: int = 0) -> void:
 
 ## Carica sulla GPU quello che e' cambiato.
 func aggiorna() -> void:
-	if _sporco:
+	if not _sporco or immagine == null:
+		return
+	if texture == null:
+		texture = ImageTexture.create_from_image(immagine)
+	elif texture.get_height() == immagine.get_height():
 		texture.update(immagine)
-		_sporco = false
+	else:
+		texture.set_image(immagine)
+	# La prossima ricostruzione riparte dai posti correnti. Basta la copia del renderer.
+	immagine = null
+	_sporco = false

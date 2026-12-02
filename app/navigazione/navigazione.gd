@@ -23,6 +23,8 @@ const PREVISIONI: Dictionary = {
 signal fallita(percorso: String)
 ## Tempi dell'ultimo cambio, misurati dal clic. Le attese di caricamento e disegno includono la cadenza dei fotogrammi.
 var ultimi_tempi: Dictionary = {}
+var profila: bool = false
+var _risorsa_pronta_us: int = 0
 
 var _cache: Dictionary[String, PackedScene] = {}
 var _ordine: Array[String] = []
@@ -69,6 +71,10 @@ func precocita_in_corso() -> bool:
 
 
 func _ready() -> void:
+	profila = OS.is_debug_build() and OS.get_cmdline_user_args().has("--profila-prestazioni")
+	lavori.profila = profila
+	if profila:
+		get_tree().node_added.connect(_misura_ingresso)
 	add_child(lavori)
 	get_tree().scene_changed.connect(_scena_cambiata)
 	set_process(false)
@@ -88,6 +94,7 @@ func apri(percorso: String, prima: Callable = Callable()) -> void:
 	_prima = prima
 	_inizio = Time.get_ticks_usec()
 	_inizio_risorse = 0
+	_risorsa_pronta_us = _inizio if _cache.has(percorso) else 0
 	_nascondi()
 	set_process(true)
 	# Il cambio è differito anche a caldo: può essere richiesto da un segnale o da _ready().
@@ -129,6 +136,8 @@ func _process(_delta: float) -> void:
 			var scena: PackedScene = ResourceLoader.load_threaded_get(percorso) as PackedScene
 			if scena != null:
 				_memorizza(percorso, scena)
+				if profila and percorso == _richiesta:
+					_risorsa_pronta_us = Time.get_ticks_usec()
 				continue
 		if percorso == _richiesta:
 			_errore(percorso)
@@ -187,6 +196,9 @@ func _passa(percorso: String) -> void:
 		"attesa_risorse_us": Time.get_ticks_usec() - _inizio,
 		"richiesta_risorse_us": _inizio_risorse - _inizio if _inizio_risorse > 0 else 0,
 	}
+	if profila:
+		ultimi_tempi["risorsa_pronta_us"] = maxi(0, _risorsa_pronta_us - _inizio)
+		ultimi_tempi["attesa_dati_us"] = maxi(0, Time.get_ticks_usec() - _risorsa_pronta_us) if _risorsa_pronta_us > 0 else 0
 	_richiesta = ""
 	_origine = null
 	_previsti.clear()
@@ -200,7 +212,19 @@ func _passa(percorso: String) -> void:
 		_errore(percorso)
 	elif prima.is_valid():
 		# La vecchia scena è stata staccata. I dati del percorso sono pronti prima del nuovo _ready().
+		var inizio: int = Time.get_ticks_usec() if profila else 0
 		prima.call()
+		if profila:
+			ultimi_tempi["callback_destinazione_us"] = Time.get_ticks_usec() - inizio
+
+
+func _misura_ingresso(nodo: Node) -> void:
+	if _cambio.is_empty() or nodo.get_parent() != get_tree().root or nodo.scene_file_path != _cambio:
+		return
+	var ingresso: int = Time.get_ticks_usec()
+	ultimi_tempi["ingresso_us"] = ingresso - _inizio
+	nodo.ready.connect(func() -> void:
+		ultimi_tempi["ready_us"] = Time.get_ticks_usec() - ingresso, CONNECT_ONE_SHOT)
 
 
 func _scena_cambiata() -> void:

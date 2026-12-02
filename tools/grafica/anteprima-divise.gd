@@ -4,10 +4,15 @@ extends SceneTree
 
 
 func _initialize() -> void:
+	_anteprima.call_deferred()
+
+
+func _anteprima() -> void:
 	var dove: String = OS.get_environment("SALVA")
 	ReteApp.collegata = true
-	PartitaApp.misura = true
-	PartitaApp.livello_stadio = 3
+	var partita_script: GDScript = load("res://app/partita/partita.gd") as GDScript
+	partita_script.set("misura", true)
+	partita_script.set("livello_stadio", 3)
 	var sc: Node = (load("res://app/partita/partita.tscn") as PackedScene).instantiate()
 	root.add_child(sc)
 	await process_frame

@@ -8,9 +8,14 @@ const ISTANTI: Array = [0.35, 0.8, 1.3, 1.9]
 
 
 func _initialize() -> void:
+	_anteprima.call_deferred()
+
+
+func _anteprima() -> void:
 	var dove: String = OS.get_environment("SALVA")
-	PartitaApp.misura = true
-	PartitaApp.livello_stadio = 3
+	var partita_script: GDScript = load("res://app/partita/partita.gd") as GDScript
+	partita_script.set("misura", true)
+	partita_script.set("livello_stadio", 3)
 	var sc: Node = (load("res://app/partita/partita.tscn") as PackedScene).instantiate()
 	root.add_child(sc)
 	for i in 60:

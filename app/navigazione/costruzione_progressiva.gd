@@ -31,7 +31,14 @@ func avvia(totale: int, passo: Callable, subito: int = 0) -> void:
 		return
 	Navigazione.lavori.annulla(get_instance_id())
 	for i in mini(_totale, subito):
-		if not Navigazione.lavori.c_e_tempo() or not _passo.call(_indice):
+		if not Navigazione.lavori.c_e_tempo():
+			break
+		var inizio: int = Time.get_ticks_usec() if Navigazione.lavori.profila else 0
+		var avanzato: bool = _passo.call(_indice)
+		if Navigazione.lavori.profila:
+			Navigazione.lavori.registra(get_instance_id(), "_prossima", Time.get_ticks_usec() - inizio,
+					LavoriInterfaccia.Esito.AVANZATO if avanzato else LavoriInterfaccia.Esito.ATTESA)
+		if not avanzato:
 			break
 		_indice += 1
 	if _indice == _totale:

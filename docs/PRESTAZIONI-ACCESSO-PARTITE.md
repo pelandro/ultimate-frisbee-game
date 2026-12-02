@@ -1,5 +1,7 @@
 # Preparazione delle partite e prestazioni dei menu
 
+I risultati qui sotto appartengono alla misurazione della PR #208. Il confronto successivo usa `aabdc7b` come riferimento. [Audit delle prestazioni](AUDIT-OTTIMIZZAZIONE-PRESTAZIONI.md)
+
 Il confronto parte da `03dcff0` su `main`, dopo l’introduzione del caricamento nativo asincrono. Le prove usano Godot 4.7.2 su Linux, OpenGL Compatibility con Mesa llvmpipe, 844×390, audio Dummy e limite di 60 FPS. La GPU di un telefono può comportarsi diversamente.
 
 ## Apertura delle schermate

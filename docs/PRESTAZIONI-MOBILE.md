@@ -1,5 +1,7 @@
 # Prestazioni e navigazione su mobile
 
+Per il confronto da `aabdc7b` e per la procedura di verifica sui telefoni, vedere [Audit delle prestazioni](AUDIT-OTTIMIZZAZIONE-PRESTAZIONI.md).
+
 Le [misure della preparazione delle partite](PRESTAZIONI-ACCESSO-PARTITE.md) documentano l’intervento successivo e i nuovi strumenti di rilevazione.
 
 ## Caricamento e stato
@@ -28,7 +30,7 @@ Per le altre schermate usare `guida`, `tutorial`, `torneo`, `carriera_home`, `ca
 godot --path . --resolution 844x390 --disable-vsync --max-fps 60 -- --misura-stadio --esci
 ```
 
-La prova C3 usa il seme 2026 e salva `user://misura_partita.txt`. Confrontare media, mediana, p95, massimo e conteggi sopra 16,7/20/30 ms. I tempi di motore, disegno e HUD misurano il codice sul thread principale. I tempi del fotogramma comprendono renderer, sistema e cadenza. La C3 disabilita scene laterali e replay. Per verificare salti, tuffi, esultanze e replay usare anche le prove di parità e una partita giocata.
+La prova C3 usa il seme 2026 e salva `user://misura_partita.txt`. Confrontare media, mediana, p95, p99, massimo e conteggi sopra 16,67/20/33,33 ms. I tempi di motore, disegno e HUD misurano il codice sul thread principale. I tempi del fotogramma comprendono renderer, sistema e cadenza. La C3 disabilita scene laterali e replay. Per verificare salti, tuffi, esultanze e replay usare anche le prove di parità e una partita giocata.
 
 ## Risultati locali
 

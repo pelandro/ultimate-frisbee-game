@@ -13,7 +13,7 @@ static var attivo: bool = true
 ## Se vero i tifosi stanno fermi (nessun saltello, ola o esultanza): per il confronto pixel con il disegno diretto.
 static var fermi: bool = false
 
-var atlante: AtlanteTifosi = AtlanteTifosi.new()
+var atlante: AtlanteTifosi
 var multimesh: MultiMesh = MultiMesh.new()
 var istanza: MultiMeshInstance2D = MultiMeshInstance2D.new()
 var materiale: ShaderMaterial = ShaderMaterial.new()
@@ -42,7 +42,6 @@ func _ready() -> void:
 	multimesh.mesh = mesh
 	multimesh.instance_count = 0
 	materiale.shader = load("res://grafica/scenario/tifosi.gdshader")
-	materiale.set_shader_parameter("atlante", atlante.texture)
 	istanza.multimesh = multimesh
 	istanza.material = materiale
 	istanza.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -52,6 +51,16 @@ func _ready() -> void:
 ## Costruisce i posti. `righe`: le file raccolte da Pubblico.crowd_row durante il disegno della tribuna, [{yb, row, o}] dalla piu' lontana alla piu' vicina.
 ## Se non e' cambiato niente (stesse file, stesso stadio, stesse divise) non fa nulla.
 func imposta(sc: Scena, pub: Pubblico, righe: Array) -> void:
+	if righe.is_empty():
+		if atlante != null:
+			multimesh.instance_count = 0
+			materiale.set_shader_parameter("atlante", null)
+			atlante = null
+			_aspetto.clear()
+			_righe.clear()
+			_inizi_riga.clear()
+			_ascisse.clear()
+		return
 	var aspetto: Array = [sc.lv, sc.wx, sc.uni[0]["shirt"], sc.uni[1]["shirt"],
 		sc.uni[0].get("shorts"), sc.uni[1].get("shorts"), sc.side(), sc.land, sc.v.get("fill"),
 		sc.v.get("my"), sc.v.get("v"), sc.v.get("big"), StadioOro.attivo(sc.v)]
@@ -72,7 +81,11 @@ func imposta(sc: Scena, pub: Pubblico, righe: Array) -> void:
 	_righe = righe.duplicate(true)
 	_inizi_riga.clear()
 	var t0: int = Time.get_ticks_usec()
-	atlante.svuota()
+	var prima_volta: bool = atlante == null
+	if prima_volta:
+		atlante = AtlanteTifosi.new()
+	else:
+		atlante.svuota()
 	var istanze: Array = []   # [yb, cella, wx, fase, tipo]
 	var vip: bool = StadioOro.attivo(sc.v)
 	var seat_w: String = "#e5b53a" if vip else sc.shade("#e9edf3", -0.15)
@@ -122,6 +135,8 @@ func imposta(sc: Scena, pub: Pubblico, righe: Array) -> void:
 	_inizi_riga.append(istanze.size())
 	_ascisse.resize(istanze.size())
 	atlante.aggiorna()
+	if prima_volta:
+		materiale.set_shader_parameter("atlante", atlante.texture)
 	multimesh.instance_count = 0
 	multimesh.instance_count = istanze.size()
 	for i in istanze.size():
