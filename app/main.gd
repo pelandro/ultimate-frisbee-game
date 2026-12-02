@@ -30,7 +30,7 @@ func _ready() -> void:
 		return
 	ReteApp.collega()
 	_costruisci()
-	StatisticheAnonime.istanza.apertura()
+	StatisticheAnonime.istanza.apertura.call_deferred()
 	_primo_avvio()
 	var audio: Node = get_node_or_null("/root/Audio")
 	if audio != null:

@@ -622,14 +622,18 @@ func pair_cut(p: GiocatoreSim, deep: bool, h: Variant, d: float, atk: Array) -> 
 		g.pair_t = [-99.0, -99.0]
 	if (0.0 if g.gt == null else g.gt) - g.pair_t[p.t] < PAIR_GAP:
 		return
-	var cand: Array = []
-	for q in atk:
-		if q != p and q != g.holder and q.cmd == null and q.fl == null and (q.cs == "set" or q.cs == "hold") and q.role != "H" and vis_of(q) >= 0.45:
-			cand.append(q)
-	if cand.is_empty():
+	var q: GiocatoreSim = null
+	var distanza: float = INF
+	for candidato: GiocatoreSim in atk:
+		if candidato == p or candidato == g.holder or candidato.cmd != null or candidato.fl != null \
+				or (candidato.cs != "set" and candidato.cs != "hold") or candidato.role == "H" or not (vis_of(candidato) >= 0.45):
+			continue
+		var d0: float = MathJs.hypot(candidato.x - p.x, candidato.y - p.y)
+		if q == null or d0 < distanza:   # a parità di distanza resta il primo nella formazione
+			q = candidato
+			distanza = d0
+	if q == null:
 		return
-	cand = Js.ordina_stabile(cand, func(a: GiocatoreSim, b: GiocatoreSim) -> float: return MathJs.hypot(a.x - p.x, a.y - p.y) - MathJs.hypot(b.x - p.x, b.y - p.y))
-	var q: GiocatoreSim = cand[0]
 	var v: float = (vis_of(p) + vis_of(q)) / 2.0
 	if s.rng.prossimo() > clampf(0.15 + v * 0.7, 0.0, 0.85):
 		return

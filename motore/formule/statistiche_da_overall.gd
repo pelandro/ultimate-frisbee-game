@@ -13,11 +13,9 @@ const UT_OFF: Dictionary = {
 }
 
 
-static func _mk(b: float, off: Dictionary, sc: float, rumore: Dictionary) -> Dictionary:
-	var st: Dictionary = {}
+static func _imposta(st: Dictionary, b: float, off: Dictionary, sc: float, rumore: Dictionary) -> void:
 	for k in Overall.KEYS:
 		st[k] = int(clampf(Js.arrotonda(b + off[k] * sc + rumore[k]), 25, 99))
-	return st
 
 
 ## PWA: utStats(role, ovr, rng)
@@ -30,19 +28,24 @@ static func ut_stats(ruolo: String, ovr: float, rng: Rng) -> Dictionary:
 	var lo: float = 0.0
 	var hi: float = 150.0
 	var rr: String = "H" if ruolo == "H" else "C"   # il valore della carta e' l'Overall nel ruolo, non la media di tutte le statistiche
+	var st: Dictionary = {}
 	for i in 26:
 		var mid: float = (lo + hi) / 2
-		var st: Dictionary = _mk(mid, off, sc, rumore)
-		if Overall.ovr_x({"s": st, "r": rr}) < ovr:
+		_imposta(st, mid, off, sc, rumore)
+		if maxf(Overall.rate(st, rr), Overall.rate(st, "D")) < ovr:
 			lo = mid
 		else:
 			hi = mid
-	return _mk((lo + hi) / 2, off, sc, rumore)
+	_imposta(st, (lo + hi) / 2, off, sc, rumore)
+	return st
 
 
 static func _miglior_lancio(st: Dictionary, discendente: bool) -> String:
-	var ks: Array = Js.ordina_stabile(["lan", "buc", "spa"], func(a: String, b: String) -> float: return (st[b] - st[a]) if discendente else (st[a] - st[b]))
-	return ks[0]
+	var migliore: String = "lan"
+	for k in ["buc", "spa"]:
+		if (st[k] > st[migliore]) if discendente else (st[k] < st[migliore]):
+			migliore = k
+	return migliore
 
 
 ## PWA: statsLineaDifesa(st, ovr). Handler che gioca soprattutto nella linea di difesa: stesso Overall, ma piu' difesa, agilita' e velocita'. Modifica st.

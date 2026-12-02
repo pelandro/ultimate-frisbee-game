@@ -17,7 +17,10 @@ var atlante: AtlanteTifosi = AtlanteTifosi.new()
 var multimesh: MultiMesh = MultiMesh.new()
 var istanza: MultiMeshInstance2D = MultiMeshInstance2D.new()
 var materiale: ShaderMaterial = ShaderMaterial.new()
-var _chiave: String = ""
+var _aspetto: Array = []
+var _righe: Array = []
+var _inizi_riga: PackedInt32Array = PackedInt32Array()
+var _ascisse: PackedFloat64Array = PackedFloat64Array()
 var _param: Dictionary = {}
 var costruzioni: int = 0
 var costruzione_us: int = 0
@@ -49,11 +52,25 @@ func _ready() -> void:
 ## Costruisce i posti. `righe`: le file raccolte da Pubblico.crowd_row durante il disegno della tribuna, [{yb, row, o}] dalla piu' lontana alla piu' vicina.
 ## Se non e' cambiato niente (stesse file, stesso stadio, stesse divise) non fa nulla.
 func imposta(sc: Scena, pub: Pubblico, righe: Array) -> void:
-	var chiave: String = "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [sc.lv, sc.wx, sc.uni[0]["shirt"], sc.uni[1]["shirt"], sc.side(), sc.v.get("fill"), sc.v.get("my"), sc.v.get("v"), str(righe)]
-	chiave += "|oro" if StadioOro.attivo(sc.v) else ""
-	if chiave == _chiave:
-		return
-	_chiave = chiave
+	var aspetto: Array = [sc.lv, sc.wx, sc.uni[0]["shirt"], sc.uni[1]["shirt"],
+		sc.uni[0].get("shorts"), sc.uni[1].get("shorts"), sc.side(), sc.land, sc.v.get("fill"),
+		sc.v.get("my"), sc.v.get("v"), sc.v.get("big"), StadioOro.attivo(sc.v)]
+	if aspetto == _aspetto:
+		if righe == _righe:
+			return
+		if _stessi_posti(righe):
+			# Lo zoom cambia solo l'altezza in pixel delle file. Teniamo
+			# l'atlante e i dati dello shader e spostiamo le istanze interessate.
+			for i in righe.size():
+				var y: float = righe[i]["yb"]
+				if y != float(_righe[i]["yb"]):
+					for j in range(_inizi_riga[i], _inizi_riga[i + 1]):
+						multimesh.set_instance_transform_2d(j, Transform2D(0.0, Vector2(_ascisse[j], y)))
+			_righe = righe.duplicate(true)
+			return
+	_aspetto = aspetto
+	_righe = righe.duplicate(true)
+	_inizi_riga.clear()
 	var t0: int = Time.get_ticks_usec()
 	atlante.svuota()
 	var istanze: Array = []   # [yb, cella, wx, fase, tipo]
@@ -61,6 +78,7 @@ func imposta(sc: Scena, pub: Pubblico, righe: Array) -> void:
 	var seat_w: String = "#e5b53a" if vip else sc.shade("#e9edf3", -0.15)
 	var seat_base: String = "#4a2f95" if vip else sc.shade(sc.uni[sc.side()]["shirt"], -0.3)
 	for r in righe:
+		_inizi_riga.append(istanze.size())
 		var yb: int = r["yb"]
 		var row: int = r["row"]
 		var o: Dictionary = r["o"]
@@ -101,16 +119,28 @@ func imposta(sc: Scena, pub: Pubblico, righe: Array) -> void:
 					var cl: int = atlante.cella_lampo()
 					if cl >= 0:
 						istanze.append([yb, cl, wxm, fase, tipo + 128])
+	_inizi_riga.append(istanze.size())
+	_ascisse.resize(istanze.size())
 	atlante.aggiorna()
 	multimesh.instance_count = 0
 	multimesh.instance_count = istanze.size()
 	for i in istanze.size():
 		var d: Array = istanze[i]
+		_ascisse[i] = float(d[2])
 		multimesh.set_instance_transform_2d(i, Transform2D(0.0, Vector2(float(d[2]), float(d[0]))))   # posto in metri e riga in pixel, in precisione piena
 		var cella: int = d[1]
 		multimesh.set_instance_custom_data(i, Color(float(cella % AtlanteTifosi.COLONNE), float(cella / AtlanteTifosi.COLONNE), float(d[3]), float(d[4])))
 	costruzioni += 1
 	costruzione_us += Time.get_ticks_usec() - t0
+
+
+func _stessi_posti(righe: Array) -> bool:
+	if righe.size() != _righe.size():
+		return false
+	for i in righe.size():
+		if righe[i]["row"] != _righe[i]["row"] or righe[i]["o"] != _righe[i]["o"]:
+			return false
+	return true
 
 
 ## Dal ciclo dell'app, a ogni fotogramma: la camera e lo stato della partita (pochi numeri, nessun disegno).

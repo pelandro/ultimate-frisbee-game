@@ -22,6 +22,7 @@ static func valore(full: String, age: int) -> Variant:
 	if _mappa == null:
 		_mappa = {}
 		var tutti: Array = []
+		var per_eta: Dictionary = {}
 		var it: Dictionary = Dati.italia()
 		for sr in ["A", "B", "C"]:
 			for n in it["serie"][sr]:
@@ -31,18 +32,26 @@ static func valore(full: String, age: int) -> Variant:
 				var lv: float = Potenza.roster_level(r)
 				for o in r:
 					if not o["gen"] and o["age"] <= PREC_AGE:
-						tutti.append({"k": "%s|%d" % [o["full"], o["age"]], "age": o["age"], "z": Overall.ovr_x(o) - lv})
+						var eta: int = maxi(o["age"], 15)
+						var z: float = Overall.ovr_x(o) - lv
+						tutti.append({"k": "%s|%d" % [o["full"], o["age"]], "age": eta, "z": z})
+						if not per_eta.has(eta):
+							per_eta[eta] = []
+						per_eta[eta].append(z)
 		var m: Dictionary = {}
 		for x in tutti:
-			var coetanei: Array = tutti.filter(func(y: Dictionary) -> bool: return absi(maxi(y["age"], 15) - maxi(x["age"], 15)) <= 1)
+			var n: int = 0
 			var lo: int = 0
 			var eq: int = 0
-			for y in coetanei:
-				if y["z"] < x["z"]:
-					lo += 1
-				elif y["z"] == x["z"]:
-					eq += 1
-			m[x["k"]] = (lo + eq / 2.0) / coetanei.size()
+			for eta in range(x["age"] - 1, x["age"] + 2):
+				var coetanei: Array = per_eta.get(eta, [])
+				n += coetanei.size()
+				for z in coetanei:
+					if z < x["z"]:
+						lo += 1
+					elif z == x["z"]:
+						eq += 1
+			m[x["k"]] = (lo + eq / 2.0) / n
 		_mappa = m
 	return (_mappa as Dictionary).get("%s|%d" % [full, age])
 

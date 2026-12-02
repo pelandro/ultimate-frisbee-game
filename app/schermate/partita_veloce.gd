@@ -12,6 +12,7 @@ const LEGHE_ORDINE: Array = ["IT", "US", "BE", "FR", "DE", "UK", "IW", "UKW", "B
 
 ## PWA: QM. Le scelte restano finche' il gioco e' aperto. {div, a, b, d, len, s}; s: chi inizia in attacco (0 = tua/blu, 1 = avversaria/rossa).
 static var scelte: Dictionary = {"div": "", "a": "", "b": "", "d": 0, "len": 7, "s": 1}
+static var _lega_per_club: Dictionary = {}
 static var _forze: Dictionary = {}      # forza di ogni club (cache, come qPowCache)
 
 var _col: VBoxContainer
@@ -59,10 +60,12 @@ static func club(lk: String, gruppo: String = "") -> Array:
 
 ## PWA: qCatMap, qLgOf.
 static func lega_di(n: String) -> String:
-	for lk in LEGHE_ORDINE:
-		if club(lk).has(n):
-			return lk
-	return "IT"
+	if _lega_per_club.is_empty():
+		for lk in LEGHE_ORDINE:
+			for nome in club(lk):
+				if not _lega_per_club.has(nome):
+					_lega_per_club[nome] = lk
+	return _lega_per_club.get(n, "IT")
 
 
 ## PWA: qGrp(n). «Serie A», «N1», «Northeast Conference».
@@ -117,7 +120,14 @@ static func prepara_divisione(div: String) -> void:
 		var altri: Array = tutti.filter(func(n: String) -> bool: return n != scelte["a"])
 		var vicini: Array = altri.filter(func(n: String) -> bool: return lega_di(n) == lega)
 		var da: Array = vicini if not vicini.is_empty() else altri
-		scelte["b"] = str(Js.ordina_stabile(da, func(x: String, y: String) -> float: return absf(forza_vera(x) - potenza) - absf(forza_vera(y) - potenza))[0])
+		var avversaria: String = da[0]
+		var distanza: float = absf(forza_vera(avversaria) - potenza)
+		for i in range(1, da.size()):
+			var costo: float = absf(forza_vera(da[i]) - potenza)
+			if costo < distanza:   # a parità di forza resta il primo club, come nell'ordinamento stabile
+				avversaria = da[i]
+				distanza = costo
+		scelte["b"] = avversaria
 
 
 func _ready() -> void:
