@@ -10,16 +10,23 @@ const PREC_W: float = MescolaPrecocita.PREC_W
 
 static var _mappa: Variant = null
 static var _lavoro: CalcoloPrecocita
+static var revisione: int = 0
 
 
 class CalcoloPrecocita:
-	var it: Dictionary = Dati.italia()
-	var club: Array = it["serie"]["A"] + it["serie"]["B"] + it["serie"]["C"]
+	var it: Dictionary
+	var nomi: Array
+	var club: Array
 	var tutti: Array[Dictionary] = []
 	var per_eta: Dictionary = {}
 	var risultati: Dictionary = {}
 	var prossimo_club: int = 0
 	var prossimo_giocatore: int = 0
+
+	func _init(dati: Dictionary, nomi_generati: Array) -> void:
+		it = dati
+		nomi = nomi_generati
+		club = it["serie"]["A"] + it["serie"]["B"] + it["serie"]["C"]
 
 	func passo() -> bool:
 		if prossimo_club < club.size():
@@ -38,8 +45,9 @@ class CalcoloPrecocita:
 
 	func _raccogli(nome: String) -> void:
 		# Le rose di prova precedono la mappa: ricevono null come durante la costruzione originale.
-		var r: Array = RoseVere.real_roster(it["real"][nome], "prec|" + nome, Italia.real_opt(nome, 7),
-				func(_full: String, _age: int) -> Variant: return null)
+		var opt: Dictionary = Italia.opzioni_rosa(nome, 7, it["team"])
+		opt["nomi"] = nomi
+		var r: Array = RoseVere.real_roster(it["real"][nome], "prec|" + nome, opt)
 		var lv: float = Potenza.roster_level(r)
 		for o in r:
 			if not o["gen"] and o["age"] <= PREC_AGE:
@@ -64,6 +72,7 @@ class CalcoloPrecocita:
 
 
 static func azzera() -> void:
+	revisione += 1
 	_mappa = null
 	_lavoro = null
 
@@ -76,11 +85,25 @@ static func pronta() -> bool:
 static func prepara_passo() -> bool:
 	if not pronta():
 		if _lavoro == null:
-			_lavoro = CalcoloPrecocita.new()
+			_lavoro = CalcoloPrecocita.new(Dati.italia(), Dati.generazione()["nomi"])
 		if _lavoro.passo():
 			_mappa = _lavoro.risultati
 			_lavoro = null
 	return pronta()
+
+
+## Usa solo la copia dei dati ricevuta dal chiamante. Il risultato si pubblica sul thread principale.
+static func calcola(dati: Dictionary, nomi: Array) -> Dictionary:
+	var lavoro: CalcoloPrecocita = CalcoloPrecocita.new(dati, nomi)
+	while not lavoro.passo():
+		pass
+	return lavoro.risultati
+
+
+static func pubblica(mappa: Dictionary, versione: int) -> void:
+	if versione == revisione and not pronta():
+		_mappa = mappa
+		_lavoro = null
 
 
 ## PWA: realPrec(full, age). Posizione tra i coetanei (0-1) oppure null.

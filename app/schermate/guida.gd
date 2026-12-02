@@ -17,6 +17,7 @@ var _scorri: ScrollContainer
 var _lista: VBoxContainer
 var _righe: CostruzioneProgressiva
 var _versione: int = 0
+static var _voci_per_scheda: Dictionary[int, Array] = {}
 static var _tag: RegEx = RegEx.create_from_string("<[^>]*>")
 
 
@@ -63,9 +64,12 @@ func mostra(i: int) -> void:
 		_lista.remove_child(n)
 		n.queue_free()
 	_scorri.scroll_vertical = 0
-	var voci: Array[Array] = []
-	for voce in dati[scheda]["v"]:
-		_elenca(voci, voce, 0)
+	if not _voci_per_scheda.has(scheda):
+		var nuove: Array[Array] = []
+		for voce in dati[scheda]["v"]:
+			_elenca(nuove, voce, 0)
+		_voci_per_scheda[scheda] = nuove
+	var voci: Array = _voci_per_scheda[scheda]
 	_righe.avvia(voci.size(), func(k: int) -> bool:
 		_voce(voci[k][0], voci[k][1])
 		return true, 6)

@@ -1,5 +1,7 @@
 # Prestazioni e navigazione su mobile
 
+Le [misure della preparazione delle partite](PRESTAZIONI-ACCESSO-PARTITE.md) documentano l’intervento successivo e i nuovi strumenti di rilevazione.
+
 ## Caricamento e stato
 
 `Navigazione` centralizza le transizioni. La richiesta più recente può sostituire quella in attesa. I doppi tocchi sulla stessa destinazione si accorpano. Il caricatore di Godot prepara le risorse e restituisce la scena solo dopo `THREAD_LOAD_LOADED`. La scena corrente rimane attiva durante l’attesa. Dopo 100 ms compare un messaggio con «Annulla». Un errore lascia la scena corrente disponibile e viene segnalato. Un lavoro nativo già avviato viene raccolto anche se la richiesta è stata annullata.
@@ -8,9 +10,9 @@ Il servizio tiene fino a cinque `PackedScene` e rimuove la meno recente. Le sche
 
 Il precaricamento parte dopo 350 ms nella stessa schermata. C’è un lavoro predittivo alla volta e al massimo due caricamenti nativi in corso, contando la richiesta del giocatore. Il titolo anticipa gli slot di carriera, Partita veloce e Torneo. Gli slot anticipano Casa e la scelta della squadra. Casa anticipa Rosa, Mercato e Lega. Partita veloce, Torneo e le modalità Ultimate Team anticipano la scena di partita durante la configurazione. Il menu Ultimate Team anticipa il pacchetto e le modalità, la Guida anticipa il Tutorial. La partita ferma le previsioni e lascia alla scena appena aperta il possesso delle proprie risorse.
 
-`CostruzioneProgressiva` crea le prime righe, poi avanza con un obiettivo di 4,5 ms di lavoro per fotogramma. Una singola riga o l’inizializzazione di una tabella può superarlo. Il lavoro appartiene alla schermata, quindi una nuova ricerca sostituisce le righe pendenti e l’uscita ferma il lavoro. Il costo del layout e del rendering rimane a parte. Le liste a carte hanno altezze variabili, schede apribili e dimensioni dipendenti dallo schermo. Sono ancora normali contenitori Godot. Il Tutorial condivide le variazioni di font della Guida e continua a costruire una sola lezione o sezione alla volta.
+`CostruzioneProgressiva` usa il budget condiviso di 4,5 ms di `Navigazione.lavori` per le prime righe e per i passi successivi. Una singola riga o l’inizializzazione di una tabella può superarlo. Il lavoro appartiene alla schermata, quindi una nuova ricerca sostituisce le righe pendenti e l’uscita ferma il lavoro. Il costo del layout e del rendering rimane a parte. Le liste a carte hanno altezze variabili, schede apribili e dimensioni dipendenti dallo schermo. Sono ancora normali contenitori Godot. Il Tutorial condivide le variazioni di font della Guida e continua a costruire una sola lezione o sezione alla volta.
 
-La selezione delle squadre riusa la cache delle forze di Partita veloce e Torneo. La mappa dei giovani si costruisce per club e per giocatore. La ricerca nelle fasce di età conta gli stessi valori minori e uguali usando limiti su gruppi ordinati. La mappa è visibile ai chiamanti solo quando completa. Il catalogo Ultimate Team usa gli stessi dati e completa la preparazione prima di consumare il pacchetto. Il lavoro sui dizionari e sui contenitori Godot rimane sul thread principale.
+La selezione delle squadre riusa la cache delle forze di Partita veloce e Torneo. La mappa dei giovani si costruisce per club e per giocatore su una copia privata dei dati. La ricerca nelle fasce di età conta gli stessi valori minori e uguali usando limiti su gruppi ordinati. La mappa è visibile ai chiamanti solo quando completa. Il catalogo Ultimate Team usa gli stessi dati e completa la preparazione prima di consumare il pacchetto. Nodi, renderer e cache condivise si aggiornano sul thread principale.
 
 ## Riprodurre le misure
 

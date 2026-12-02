@@ -97,7 +97,8 @@ static func real_roster(rows: Array, seme: String, opt: Dictionary, prec: Callab
 	# GIOCATORI INVENTATI: solo se il roster vero non arriva al minimo; coerenti con i compagni (eta' di un compagno piu' o meno uno, livello da riserva)
 	if lista.size() < min_rosa:
 		var rng: Rng = Rng.da_testo(seme + "|gen")
-		var pool: Array = (Dati.generazione()["nomi"] as Array).duplicate()
+		var nomi: Array = opt["nomi"] if opt.has("nomi") else Dati.generazione()["nomi"]
+		var pool: Array = nomi.duplicate()
 		var presi: Dictionary = {}
 		for o in lista:
 			presi[_primo(o)] = true

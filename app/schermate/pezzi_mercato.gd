@@ -17,7 +17,7 @@ static func carta(c: Dictionary) -> PanelContainer:
 	var m: Dictionary = c["m"]
 	var o: Dictionary = m["o"]
 	var sv: StatoCarriera = c["sv"]
-	var pos: String = Overall.pos_of(o)
+	var pos: String = c["pos"]
 	var p: PanelContainer = PanelContainer.new()
 	p.custom_minimum_size = Vector2(LARGA, 0)
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -50,7 +50,7 @@ static func carta(c: Dictionary) -> PanelContainer:
 	if Js.vero(m.get("mot")) and Tifosi.MOT.has(m["mot"]):
 		var blocco: String = Mercato.mot_block(sv, m)
 		t.add_child(_due_righe("%s%s" % [Tifosi.MOT[m["mot"]][0], (": " + blocco.to_lower()) if blocco != "" else ""], 14, Color("#ff9a8a") if blocco != "" else Color("#7fd8ff")))
-	testa.add_child(CartaGiocatore.bollo_ovr(Overall.ovr(o), 18))
+	testa.add_child(CartaGiocatore.bollo_ovr(c["ovr"], 18))
 	var dati: HFlowContainer = HFlowContainer.new()
 	dati.add_theme_constant_override("h_separation", 10)
 	v.add_child(dati)
@@ -82,12 +82,12 @@ static func carta(c: Dictionary) -> PanelContainer:
 		b.add_theme_font_size_override("font_size", 16)
 		azioni.add_child(b)
 	if c["aperta"]:
-		v.add_child(_dettagli(sv, m))
+		v.add_child(dettagli(sv, m))
 	return p
 
 
 ## PWA: .mdt. Compatibilita' tattica, motivazione, rapporto dell'osservatore e confronto con il titolare piu' debole.
-static func _dettagli(sv: StatoCarriera, m: Dictionary) -> Control:
+static func dettagli(sv: StatoCarriera, m: Dictionary) -> Control:
 	var o: Dictionary = m["o"]
 	var col: VBoxContainer = VBoxContainer.new()
 	col.name = "aperti"

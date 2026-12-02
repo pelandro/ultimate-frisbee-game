@@ -8,18 +8,18 @@ var _prima_preparazione: int
 
 
 ## Il catalogo delle carte si prepara dopo il primo disegno, mentre si sceglie come giocare.
-func _process(_delta: float) -> void:
-	if Engine.get_process_frames() < _prima_preparazione:
-		return
-	var fine: int = Time.get_ticks_usec() + CostruzioneProgressiva.BUDGET_US
-	while Time.get_ticks_usec() < fine:
-		if CarteUt.prepara(1):
-			set_process(false)
-			return
+func _prepara_catalogo() -> int:
+	if Engine.get_process_frames() < _prima_preparazione or (not Precocita.pronta() and Navigazione.precocita_in_corso()):
+		return LavoriInterfaccia.Esito.ATTESA
+	return LavoriInterfaccia.Esito.FINITO if CarteUt.prepara(1) else LavoriInterfaccia.Esito.AVANZATO
 
+
+func _exit_tree() -> void:
+	Navigazione.lavori.annulla(get_instance_id())
 
 func _ready() -> void:
 	_prima_preparazione = Engine.get_process_frames() + 2
+	Navigazione.lavori.accoda(get_instance_id(), _prepara_catalogo)
 	costruisci("Ultimate Team", "res://app/main.tscn")
 	var larga: bool = get_viewport_rect().size.x >= 640.0
 	var scatola: BoxContainer = HBoxContainer.new() if larga else VBoxContainer.new()   # tre schede affiancate; su uno schermo stretto una sotto l'altra

@@ -19,11 +19,56 @@ var _col: VBoxContainer
 var _gioca: Button
 var _div_tasti: HBoxContainer
 var _preparazione: PreparazioneDivisione
+var _rosa_a: Array = []
+var _rosa_b: Array = []
+
+
+const LIMITE_ROSE: int = 8
+static var _rose: Dictionary[String, Array] = {}
+static var _stagione_cache: int = -1
+static var _revisione_cache: int = -1
+
+
+static func _verifica_cache() -> void:
+	var stagione: int = CarrieraApp.sv.season if CarrieraApp.attiva() else 1
+	if _stagione_cache != stagione or _revisione_cache != Precocita.revisione:
+		_rose.clear()
+		_forze.clear()
+		_stagione_cache = stagione
+		_revisione_cache = Precocita.revisione
+
+
+static func _chiave_rosa(nome: String, minimo: int) -> String:
+	var rose_reali: Dictionary = Dati.italia()["real"]
+	var reali: Array = rose_reali.get(nome, [])
+	# Solo i club italiani con una rosa reale usano il minimo. A rosa già
+	# completa la generazione è identica anche cambiando il limite.
+	var misura: int = minimo if rose_reali.has(nome) and reali.size() < minimo else 0
+	return "%s|%d" % [nome, misura]
+
+
+static func _rosa_cache(nome: String, minimo: int) -> Array:
+	_verifica_cache()
+	var chiave: String = _chiave_rosa(nome, minimo)
+	var pronta: Array
+	if _rose.has(chiave):
+		pronta = _rose[chiave]
+		_rose.erase(chiave)   # il dizionario conserva l'ordine di inserimento
+	else:
+		pronta = _genera_rosa(nome, minimo)
+		if _rose.size() >= LIMITE_ROSE:
+			_rose.erase(_rose.keys()[0])
+	_rose[chiave] = pronta
+	return pronta
 
 
 static func rosa(nome: String, minimo: int) -> Array:
+	return _rosa_cache(nome, minimo).duplicate(true)
+
+
+static func _genera_rosa(nome: String, minimo: int) -> Array:
 	if ClubUsa.team().has(nome) or FormatiLeghe.by().has(nome):
-		return Mondo.foreign_roster(nome, "qm|" + nome, CarrieraApp.sv.season if CarrieraApp.attiva() else 1)   # PWA: qRoster (US_TEAM / LN_BY: foreignRoster)
+		return Mondo.foreign_roster(nome, "qm|" + nome, _stagione_cache)
 	var real: Dictionary = Dati.italia()["real"]
 	if real.has(nome):
 		return RoseVere.real_roster(real[nome], "qm|" + nome, Italia.real_opt(nome, minimo), Precocita.valore)
@@ -32,8 +77,9 @@ static func rosa(nome: String, minimo: int) -> Array:
 
 ## PWA: qPower(n), con i decimali (serve a trovare l'avversaria piu' vicina).
 static func forza_vera(nome: String) -> float:
+	_verifica_cache()
 	if not _forze.has(nome):
-		_forze[nome] = Potenza.roster_power(rosa(nome, 7))
+		_forze[nome] = Potenza.roster_power(_rosa_cache(nome, 7))
 	return float(_forze[nome])
 
 
@@ -116,6 +162,9 @@ class PreparazioneDivisione:
 	var candidati: Array
 	var indice: int = 0
 	var distanza: float = INF
+	var forza_a: float
+	var forza_a_pronta: bool = false
+	var forze_pronte: bool = false
 
 	func _init(divisione: String) -> void:
 		div = divisione
@@ -132,17 +181,30 @@ class PreparazioneDivisione:
 			candidati = vicini if not vicini.is_empty() else altri
 
 	func completata() -> bool:
-		return indice >= candidati.size()
+		return forze_pronte
 
-	func passo() -> void:
+	func passo(progressivo: bool = true) -> bool:
+		if not forza_a_pronta:
+			if progressivo and not SchermataPartitaVeloce.prepara_forza(a):
+				return false
+			forza_a = SchermataPartitaVeloce.forza_vera(a)
+			forza_a_pronta = true
+			return true
+		if indice == candidati.size():
+			if progressivo and not SchermataPartitaVeloce.prepara_forza(b):
+				return false
+			SchermataPartitaVeloce.forza_vera(b)
+			forze_pronte = true
+			return true
 		var nome: String = candidati[indice]
-		if not SchermataPartitaVeloce.prepara_forza(a) or not SchermataPartitaVeloce.prepara_forza(nome):
-			return
-		var costo: float = absf(SchermataPartitaVeloce.forza_vera(nome) - SchermataPartitaVeloce.forza_vera(a))
+		if progressivo and not SchermataPartitaVeloce.prepara_forza(nome):
+			return false
+		var costo: float = absf(SchermataPartitaVeloce.forza_vera(nome) - forza_a)
 		if costo < distanza:
 			b = nome
 			distanza = costo
 		indice += 1
+		return true
 
 	func applica() -> void:
 		SchermataPartitaVeloce.scelte["div"] = div
@@ -152,15 +214,17 @@ class PreparazioneDivisione:
 
 ## Si può riprendere la stessa preparazione da Partita veloce, Torneo e selettore squadre.
 static func prepara_forza(nome: String) -> bool:
+	_verifica_cache()
 	if _forze.has(nome) or Precocita.pronta() or not Dati.italia()["real"].has(nome):
 		return true
-	return Precocita.prepara_passo()
+	Navigazione.avvia_precocita()
+	return not Navigazione.precocita_in_corso() and Precocita.prepara_passo()
 
 
 static func prepara_divisione(div: String) -> void:
 	var lavoro: PreparazioneDivisione = PreparazioneDivisione.new(div)
 	while not lavoro.completata():
-		lavoro.passo()
+		lavoro.passo(false)
 	lavoro.applica()
 
 
@@ -195,26 +259,34 @@ func _ready() -> void:
 func _imposta_divisione(d: String) -> void:
 	if _preparazione != null and _preparazione.div == d:
 		return
+	_verifica_cache()
 	_preparazione = PreparazioneDivisione.new(d)
-	if _preparazione.completata():
+	# Al ritorno le due forze sono normalmente già disponibili.
+	if _preparazione.candidati.is_empty() and _forze.has(_preparazione.a) and _forze.has(_preparazione.b):
+		_preparazione.passo()
+		_preparazione.passo()
 		_concludi_preparazione()
 		return
 	_disegna()
-	set_process(true)
+	Navigazione.lavori.accoda(get_instance_id(), _prepara_divisione)
 
 
-func _process(_delta: float) -> void:
-	var fine: int = Time.get_ticks_usec() + CostruzioneProgressiva.BUDGET_US
-	while not _preparazione.completata() and Time.get_ticks_usec() < fine:
-		_preparazione.passo()
-	if _preparazione.completata():
-		_concludi_preparazione()
+func _exit_tree() -> void:
+	Navigazione.lavori.annulla(get_instance_id())
+
+
+func _prepara_divisione() -> int:
+	if not _preparazione.passo():
+		return LavoriInterfaccia.Esito.ATTESA
+	if not _preparazione.completata():
+		return LavoriInterfaccia.Esito.AVANZATO
+	_concludi_preparazione()
+	return LavoriInterfaccia.Esito.FINITO
 
 
 func _concludi_preparazione() -> void:
 	_preparazione.applica()
 	_preparazione = null
-	set_process(false)
 	_disegna()
 
 
@@ -238,6 +310,8 @@ func _svuota_colonna() -> void:
 
 func _disegna() -> void:
 	var pronta: bool = _preparazione == null
+	if pronta:
+		Navigazione.lavori.annulla(get_instance_id())
 	_disegna_divisioni(scelte["div"] if pronta else _preparazione.div)
 	_svuota_colonna()
 	if pronta:
@@ -248,9 +322,11 @@ func _disegna() -> void:
 	_riga(imp, "Difficoltà", "d", DIFFICOLTA.map(func(t: String) -> Array: return [DIFFICOLTA.find(t), t]), NOTE_DIFFICOLTA[scelte["d"]])
 	_riga(imp, "Durata", "len", DURATE)
 	var pari: bool = pronta and scelte["a"] == scelte["b"]
+	_gioca.disabled = true
 	if pronta:
 		_riga(imp, "Inizia in attacco", "s", [[0, scelte["a"]], [1, scelte["b"]]])
-	_gioca.disabled = not pronta or pari
+		if not pari:
+			_prepara_avvio()
 	_gioca.text = "Scegli due squadre diverse" if pari else "Gioca"
 
 
@@ -373,15 +449,32 @@ func _riga(dove: Container, titolo: String, chiave: String, voci: Array, nota: S
 		tasti.add_child(n)
 
 
-func _avvia() -> void:
-	if _preparazione != null:
+func _prepara_avvio() -> void:
+	var a: String = scelte["a"]
+	var b: String = scelte["b"]
+	_rosa_a = _rose.get(_chiave_rosa(a, 9), [])
+	_rosa_b = _rose.get(_chiave_rosa(b, 7), [])
+	if not _rosa_a.is_empty() and not _rosa_b.is_empty():
+		_gioca.disabled = false
 		return
-	if scelte["a"] == scelte["b"]:
+	Navigazione.lavori.accoda(get_instance_id(), func() -> int:
+		if _rosa_a.is_empty():
+			_rosa_a = _rosa_cache(a, 9)
+			return LavoriInterfaccia.Esito.AVANZATO
+		_rosa_b = _rosa_cache(b, 7)
+		_gioca.disabled = false
+		return LavoriInterfaccia.Esito.FINITO)
+
+
+func _avvia() -> void:
+	if _gioca.disabled:
 		return
 	var configurazione: Dictionary = scelte.duplicate()
+	var rosa_a: Array = _rosa_a.duplicate(true)
+	var rosa_b: Array = _rosa_b.duplicate(true)
 	Navigazione.apri(Navigazione.PARTITA, func() -> void:
 		var a: String = configurazione["a"]
 		var b: String = configurazione["b"]
-		PartitaApp.veloce = {"a": a, "b": b, "rosa_a": rosa(a, 9), "rosa_b": rosa(b, 7), "d": configurazione["d"], "len": configurazione["len"], "s": configurazione["s"]}
+		PartitaApp.veloce = {"a": a, "b": b, "rosa_a": rosa_a, "rosa_b": rosa_b, "d": configurazione["d"], "len": configurazione["len"], "s": configurazione["s"]}
 		PartitaApp.misura = false
 		PartitaApp.livello_stadio = -1)

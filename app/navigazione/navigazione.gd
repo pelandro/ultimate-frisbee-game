@@ -3,6 +3,7 @@ extends Node
 
 const SCHERMATE: String = "res://app/schermate/"
 const VELOCE: String = SCHERMATE + "partita_veloce.tscn"
+const PREPARAZIONE_CLUB: Array[String] = ["carriera_slot", "carriera_squadra", "carriera_allenatore", "torneo", "ut_modalita", "ut_pacchetto"]
 const PARTITA: String = "res://app/partita/partita.tscn"
 const LIMITE_CACHE: int = 5
 const ATTESA_VISIBILE_US: int = 100000
@@ -39,8 +40,36 @@ var _livello: CanvasLayer
 var _testo: Label
 var _bottone: Button
 
+var lavori: LavoriInterfaccia = LavoriInterfaccia.new()
+var _precocita: Thread
+var _revisione_precocita: int
+
+
+func avvia_precocita() -> void:
+	if Precocita.pronta() or _precocita != null:
+		return
+	# La copia è privata. Nel lavoro non si accede a Dati, ai nodi o al renderer.
+	var italia: Dictionary = Dati.italia().duplicate(true)
+	var nomi: Array = Dati.generazione()["nomi"].duplicate()
+	var filo: Thread = Thread.new()
+	_revisione_precocita = Precocita.revisione
+	if filo.start(Precocita.calcola.bind(italia, nomi)) == OK:
+		_precocita = filo
+		set_process(true)
+
+
+func _exit_tree() -> void:
+	if _precocita != null:
+		_precocita.wait_to_finish()
+		_precocita = null
+
+
+func precocita_in_corso() -> bool:
+	return _precocita != null
+
 
 func _ready() -> void:
+	add_child(lavori)
 	get_tree().scene_changed.connect(_scena_cambiata)
 	set_process(false)
 	_osserva_avvio.call_deferred()
@@ -85,6 +114,10 @@ func _avvia(percorso: String) -> Error:
 
 
 func _process(_delta: float) -> void:
+	if _precocita != null and not _precocita.is_alive():
+		var mappa: Dictionary = _precocita.wait_to_finish()
+		_precocita = null
+		Precocita.pubblica(mappa, _revisione_precocita)
 	if not _richiesta.is_empty() and not is_same(_origine, get_tree().current_scene):
 		annulla()
 	for percorso in _in_corso.duplicate():
@@ -101,10 +134,6 @@ func _process(_delta: float) -> void:
 			_errore(percorso)
 	if not _richiesta.is_empty():
 		_avanza_richiesta()
-		if _richiesta == VELOCE and _in_corso.has(VELOCE) and not Precocita.pronta():
-			var fine: int = Time.get_ticks_usec() + CostruzioneProgressiva.BUDGET_US
-			while Time.get_ticks_usec() < fine and not Precocita.prepara_passo():
-				pass
 		if not _richiesta.is_empty() and Time.get_ticks_usec() - _inizio >= ATTESA_VISIBILE_US:
 			if _livello == null or not _livello.visible:
 				_messaggio("Caricamento…", "Annulla")
@@ -113,7 +142,7 @@ func _process(_delta: float) -> void:
 			var percorso: String = _previsti.pop_front()
 			if not _cache.has(percorso) and _avvia(percorso) == OK:
 				break
-	if _richiesta.is_empty() and _in_corso.is_empty() and _previsti.is_empty():
+	if _richiesta.is_empty() and _in_corso.is_empty() and _previsti.is_empty() and _precocita == null:
 		set_process(false)
 
 
@@ -123,12 +152,21 @@ func _avanza_richiesta() -> void:
 	if not is_same(_origine, get_tree().current_scene):
 		annulla()
 	elif _cache.has(_richiesta):
-		_passa(_richiesta)
+		# La scelta del club in carriera e un torneo salvato possono leggere subito le rose.
+		var nome: String = _richiesta.get_file().get_basename()
+		if nome not in ["carriera_squadra", "carriera_allenatore", "torneo"] or Precocita.pronta():
+			_passa(_richiesta)
+		elif _precocita == null:
+			avvia_precocita()
+			if _precocita == null and Precocita.prepara_passo():
+				_passa(_richiesta)
 	elif not _in_corso.has(_richiesta) and _in_corso.size() < 2:
 		if not ResourceLoader.exists(_richiesta, "PackedScene") or _avvia(_richiesta) != OK:
 			_errore(_richiesta)
 		else:
 			_inizio_risorse = Time.get_ticks_usec()
+			if _richiesta == VELOCE or _richiesta.get_file().get_basename() in PREPARAZIONE_CLUB:
+				avvia_precocita()
 
 
 func _memorizza(percorso: String, scena: PackedScene) -> void:

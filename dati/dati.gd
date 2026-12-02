@@ -16,7 +16,7 @@ static func tabella(nome: String) -> Dictionary:
 		if testo.is_empty() or json.parse(testo) != OK:
 			push_error("Dati: tabella non leggibile: " + nome)
 			return {}
-		_cache[nome] = decodifica((json.data as Dictionary)["dati"])
+		_cache[nome] = decodifica((json.data as Dictionary)["dati"], true)
 	return _cache[nome]
 
 
@@ -60,20 +60,23 @@ static func stelle() -> Array:
 	return tabella("stelle")["stars"]
 
 
-static func decodifica(x: Variant) -> Variant:
+## La tabella appena analizzata è privata. Gli altri chiamanti ricevono una copia.
+static func decodifica(x: Variant, in_sede: bool = false) -> Variant:
 	if x is String and (x as String).begins_with("f:"):
 		return da_bit(x.substr(2))
 	if x is float:
 		return int(x)   # nei file restano numeri solo gli interi
 	if x is Array:
-		var a: Array = []
-		for v in x:
-			a.append(decodifica(v))
+		var a: Array = x if in_sede else []
+		if not in_sede:
+			a.resize(x.size())
+		for i in x.size():
+			a[i] = decodifica(x[i], in_sede)
 		return a
 	if x is Dictionary:
-		var d: Dictionary = {}
+		var d: Dictionary = x if in_sede else {}
 		for k in x:
-			d[k] = decodifica(x[k])
+			d[k] = decodifica(x[k], in_sede)
 		return d
 	return x
 

@@ -36,6 +36,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	Navigazione.lavori.annulla(get_instance_id())
 	_vivo = false
 
 
@@ -63,7 +64,8 @@ func _chiuso() -> void:
 	_v = int((ut["packs"] as Array)[0])
 	var ruolo_pacchetto: int = CarteUt.ut_pk_role(_v)
 	_catalogo_pronto = ruolo_pacchetto == EquipaggiamentoUt.EQ_PK or ruolo_pacchetto == EroiUt.HERO_PK or CarteUt.pronto()
-	set_process(not _catalogo_pronto)
+	if not _catalogo_pronto:
+		Navigazione.lavori.accoda(get_instance_id(), _prepara_catalogo)
 	_bottone.disabled = false
 	var q: int = CarteUt.ut_pk_q(_v)
 	var ruolo: int = CarteUt.ut_pk_role(_v)
@@ -143,15 +145,15 @@ func _rarita_di(p: Dictionary) -> String:
 	return CarteUt.ut_rar(int(p["ovr"]))[1]
 
 
-func _process(_delta: float) -> void:
-	var fine: int = Time.get_ticks_usec() + CostruzioneProgressiva.BUDGET_US
-	while not _catalogo_pronto and Time.get_ticks_usec() < fine:
-		_catalogo_pronto = CarteUt.prepara(1)
-	if _catalogo_pronto:
-		set_process(false)
-		if _stato == "prepara":
-			_apri_pronto()
-
+func _prepara_catalogo() -> int:
+	if not Precocita.pronta() and Navigazione.precocita_in_corso():
+		return LavoriInterfaccia.Esito.ATTESA
+	_catalogo_pronto = CarteUt.prepara(1)
+	if not _catalogo_pronto:
+		return LavoriInterfaccia.Esito.AVANZATO
+	if _stato == "prepara":
+		_apri_pronto()
+	return LavoriInterfaccia.Esito.FINITO
 
 func _apri() -> void:
 	if _stato != "closed":

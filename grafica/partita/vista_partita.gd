@@ -47,6 +47,7 @@ var replay_frame: Variant = null   # {p, d, h, kind} del replay in corso (Replay
 var replay_etichetta: String = ""
 ## Solo lo stadio, senza giocatori, disco e barra: lo sfondo della schermata del titolo (PWA: titleBg). Si imposta prima del primo `aggiorna()`.
 var solo_scenario: bool = false
+var stato: StatoPartita
 ## Dall'app: la scena laterale a tempo in corso (Stacco.cine) o null. Con una scena si disegna solo quella (PWA: render() esce dopo drawCine).
 var cine: Variant = null
 ## Dall'allenamento: i testi della barra in alto ([sinistra, centro]); vuoto = il punteggio e il numero della meta.
@@ -72,8 +73,50 @@ func _ready() -> void:
 
 func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) -> void:
 	sim = partita
+	stato = partita.g
 	cam = camera
 	comandi = cmd
+	_prepara_strati()
+	strato_tagli = StratoTagli.new()
+	strato_tagli.vista = self
+	add_child(strato_tagli)
+	omini = DisegnoOmini.new(p, cam, effetti)
+	eroi = EroiEffetti.new(effetti, cam)
+	strato_replay = StratoReplay.new()
+	strato_replay.vista = self
+	add_child(strato_replay)
+	var scia: StratoScia = StratoScia.new()   # la scia del tuffo di festa: sotto i giocatori
+	scia.vista = self
+	add_child(scia)
+	omini.esultanze.allunga_banner = comandi.allunga_banner
+	var cont: Node2D = Node2D.new()   # i giocatori sopra il campo; sopra di loro la vista «sopra» (disco, effetti, mira, messaggi)
+	add_child(cont)
+	omini.contenitore = cont
+	sopra = Sopra.new()
+	sopra.vista = self
+	add_child(sopra)
+	strato_stacco_fondo = StratoStaccoFondo.new()   # lo sfondo della scena laterale, sotto gli omini
+	strato_stacco_fondo.visible = false
+	add_child(strato_stacco_fondo)
+	strato_stacco = StratoStacco.new()   # la scena laterale: sopra a tutto, copre il campo (e gli altri strati si nascondono)
+	strato_stacco.vista = self
+	strato_stacco.visible = false
+	add_child(strato_stacco)
+	messaggi = MessaggiPartita.new(p, cam, effetti)
+	meteo = Meteo.new(p, cam)
+	mira = MiraDisegno.new(p, cam)
+
+
+## Il titolo condivide gli strati di scenario con la partita.
+func prepara_scenario(sfondo: StatoPartita, camera: CameraPartita) -> void:
+	stato = sfondo
+	cam = camera
+	solo_scenario = true
+	_prepara_strati()
+	campo.senza_scritte = true
+
+
+func _prepara_strati() -> void:
 	p = Pittore.new(self)
 	strato_campo = StratoCampo.new()
 	strato_campo.vista = self
@@ -107,39 +150,10 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 	strato_oro.vista = self
 	strato_oro.visible = false
 	add_child(strato_oro)
-	strato_tagli = StratoTagli.new()
-	strato_tagli.vista = self
-	add_child(strato_tagli)
-	omini = DisegnoOmini.new(p, cam, effetti)
-	eroi = EroiEffetti.new(effetti, cam)
-	strato_replay = StratoReplay.new()
-	strato_replay.vista = self
-	add_child(strato_replay)
-	var scia: StratoScia = StratoScia.new()   # la scia del tuffo di festa: sotto i giocatori
-	scia.vista = self
-	add_child(scia)
-	omini.esultanze.allunga_banner = comandi.allunga_banner
-	var cont: Node2D = Node2D.new()   # i giocatori sopra il campo; sopra di loro la vista «sopra» (disco, effetti, mira, messaggi)
-	add_child(cont)
-	omini.contenitore = cont
-	sopra = Sopra.new()
-	sopra.vista = self
-	add_child(sopra)
-	strato_stacco_fondo = StratoStaccoFondo.new()   # lo sfondo della scena laterale, sotto gli omini
-	strato_stacco_fondo.visible = false
-	add_child(strato_stacco_fondo)
-	strato_stacco = StratoStacco.new()   # la scena laterale: sopra a tutto, copre il campo (e gli altri strati si nascondono)
-	strato_stacco.vista = self
-	strato_stacco.visible = false
-	add_child(strato_stacco)
-	messaggi = MessaggiPartita.new(p, cam, effetti)
-	meteo = Meteo.new(p, cam)
-	mira = MiraDisegno.new(p, cam)
-
 
 ## PWA: la chiave di matchLook: si ricalcola solo quando cambiano squadre, stadio o tempo.
 func _aggiorna_look() -> void:
-	var g: StatoPartita = sim.g
+	var g: StatoPartita = stato
 	var impianto: Dictionary = Stadio.venue_now(g)
 	var uk: Dictionary = Stadio.kit_ut
 	var premi: Dictionary = Stadio.kit_premi
@@ -166,11 +180,6 @@ func aggiorna() -> void:
 	var t0: int = Time.get_ticks_usec()
 	_aggiorna_look()
 	if solo_scenario:
-		campo.senza_scritte = true
-		omini.contenitore.visible = false
-		strato_tagli.visible = false
-		strato_replay.visible = false
-		sopra.visible = false
 		_aggiorna_strati()
 		return
 	if _aggiorna_cine():
@@ -416,7 +425,7 @@ class Sopra:
 	var vista: VistaPartita
 
 	func _draw() -> void:
-		if vista != null and vista.sim != null and not vista.look.is_empty():
+		if vista != null and vista.stato != null and not vista.look.is_empty():
 			vista.disegna_sopra(self)
 
 
@@ -444,7 +453,7 @@ class StratoCampo:
 
 	func aggiorna() -> void:
 		var cam: CameraPartita = vista.cam
-		var g: StatoPartita = vista.sim.g
+		var g: StatoPartita = vista.stato
 		var c: CameraPartita = cam_strato
 		var in_zoom: bool = cam.z_p < 1.0 or absf(cam.dz) > 0.0005
 		var cambia_scala: bool = absf(cam.s - _s_disegnata) > 1e-6
@@ -474,10 +483,10 @@ class StratoCampo:
 		position = Vector2(int(Js.arrotonda(-MARGINE_X * cam.s)) - cam.cx, cam.oyi - int(Js.arrotonda(MARGINE_Y * cam.s)))
 
 	func _draw() -> void:
-		if vista == null or vista.sim == null or vista.look.is_empty():
+		if vista == null or vista.stato == null or vista.look.is_empty():
 			return
 		var t0: int = Time.get_ticks_usec()
-		vista.campo.disegna(vista.sim.g, vista.look)
+		vista.campo.disegna(vista.stato, vista.look)
 		vista.ultimo_disegno_us += Time.get_ticks_usec() - t0
 		redraw_n += 1
 		redraw_us += Time.get_ticks_usec() - t0
@@ -491,7 +500,7 @@ class StratoBandiere:
 	var _luogo: Dictionary
 
 	func aggiorna() -> void:
-		var g: StatoPartita = vista.sim.g
+		var g: StatoPartita = vista.stato
 		var ora: bool = false
 		if g.in_match and g.drill == null:
 			_luogo = Stadio.venue_now(g)
@@ -503,7 +512,7 @@ class StratoBandiere:
 	func _draw() -> void:
 		if not attive or vista.look.is_empty():
 			return
-		var g: StatoPartita = vista.sim.g
+		var g: StatoPartita = vista.stato
 		var cam: CameraPartita = vista.cam
 		var pit: Pittore = vista.pittore_strato(self)
 		for xw in [0.0, Campo.FIELD_L]:
@@ -517,7 +526,7 @@ class StratoStacco:
 	var vista: VistaPartita
 
 	func _draw() -> void:
-		if vista != null and vista.sim != null:
+		if vista != null and vista.stato != null:
 			vista.disegna_stacco(self)
 
 
@@ -527,7 +536,7 @@ class StratoScia:
 	var _attiva: bool = false
 
 	func _process(_dt: float) -> void:
-		if vista == null or vista.sim == null:
+		if vista == null or vista.stato == null:
 			return
 		var ora: bool = vista.omini.esultanze.st != null
 		if ora or _attiva:   # un ultimo disegno a fine esultanza, per cancellare la scia
@@ -535,9 +544,9 @@ class StratoScia:
 		_attiva = ora
 
 	func _draw() -> void:
-		if vista == null or vista.sim == null or vista.omini.esultanze.st == null:
+		if vista == null or vista.stato == null or vista.omini.esultanze.st == null:
 			return
-		vista.omini.esultanze.terreno(vista.pittore_strato(self), vista.sim.g)
+		vista.omini.esultanze.terreno(vista.pittore_strato(self), vista.stato)
 
 
 class StratoGocce:
@@ -547,7 +556,7 @@ class StratoGocce:
 	var _attive: bool = false
 
 	func aggiorna() -> void:
-		var ora: bool = int(vista.sim.g.wx) == 1
+		var ora: bool = int(vista.stato.wx) == 1
 		if ora or _attive:
 			queue_redraw()
 		_attive = ora
@@ -555,7 +564,7 @@ class StratoGocce:
 	func _draw() -> void:
 		if not _attive or vista.look.is_empty():
 			return
-		var g: StatoPartita = vista.sim.g
+		var g: StatoPartita = vista.stato
 		if prato == null:
 			prato = PratoDettagli.new(vista.pittore_strato(self), vista.cam)
 		prato.p = vista.pittore_strato(self)
@@ -570,7 +579,7 @@ class StratoTagli:
 	var vista: VistaPartita
 
 	func _draw() -> void:
-		if vista != null and vista.sim != null and not vista.look.is_empty():
+		if vista != null and vista.stato != null and not vista.look.is_empty():
 			vista._disegna_tagli(self)
 
 
