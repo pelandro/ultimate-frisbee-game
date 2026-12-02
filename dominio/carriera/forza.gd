@@ -5,6 +5,7 @@ extends RefCounted
 
 const PW_MY: float = 0.6   # unica taratura sulla potenza della tua squadra in partita (punti fissi G1-G6 della PWA)
 const LINE_REF: float = 3.0
+const MOR_ALTO: float = 70.0   # da qui il morale e' «alto»: allenamenti piu' produttivi, meno richieste di premi, imprevisti positivi
 const CAR_DIFF: Dictionary = {
 	"easy": {"name": "Facile", "n": 1, "ai": 0, "txt": "Allenamenti a ogni partita. Avversarie che scelgono in modo semplice."},
 	"med": {"name": "Medio", "n": 2, "ai": 1, "txt": "Allenamenti una volta ogni 2 partite. Avversarie che leggono i mismatch e si adattano un po’ al tuo gioco, con +2 a tutte le statistiche."},
@@ -36,6 +37,27 @@ static func car_len(sv: StatoCarriera) -> int:
 ## PWA: teamFormB(). Bonus (o malus) di forma: intesa e morale.
 static func team_form_b(sv: StatoCarriera) -> float:
 	return clampf((sv.chem - 50.0) / 50.0 * 0.9 + (sv.mor - 50.0) / 50.0 * 0.6, -1.5, 1.5)
+
+
+## Con il morale alto ci si impegna di piu' in allenamento: da 70 in su i punti guadagnati crescono fino al 15% in piu' (scelta dell'app, docs/DIFFERENZE-NOTE.md). Sotto 70 vale 1.
+static func mor_allenamento(sv: StatoCarriera) -> float:
+	if RegolePwa.solo_pwa:
+		return 1.0
+	return 1.0 + clampf((sv.mor - MOR_ALTO) / (100.0 - MOR_ALTO), 0.0, 1.0) * 0.15
+
+
+## Piu' sali di difficolta' e piu' e' facile perdere affiatamento e difficile guadagnarlo (scelta dell'app, docs/DIFFERENZE-NOTE.md). Indice = Forza.car_diff(sv)["ai"].
+const CHEM_GUADAGNO: Array = [1.0, 0.9, 0.8, 0.7]
+const CHEM_PERDITA: Array = [1.0, 1.15, 1.3, 1.5]
+
+
+## Cambia l'affiatamento di `delta` (positivo o negativo) tenendo conto della difficolta'. Con le regole della PWA (test di parita') il valore e' quello di prima.
+static func cambia_chem(sv: StatoCarriera, delta: float) -> void:
+	var f: float = 1.0
+	if not RegolePwa.solo_pwa:
+		var i: int = clampi(int(car_diff(sv)["ai"]), 0, 3)
+		f = float((CHEM_GUADAGNO if delta > 0.0 else CHEM_PERDITA)[i])
+	sv.chem = clampf(sv.chem + delta * f, 0.0, 100.0)
 
 
 ## PWA: squadPower(). Potenza della tua squadra: tutta la rosa, senza penalita' di giornata.

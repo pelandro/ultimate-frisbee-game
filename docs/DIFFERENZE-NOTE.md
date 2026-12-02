@@ -113,3 +113,22 @@ Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evol
 ## Misura del font grande nei browser nuovi (01/12/2026)
 
 - Con Chromium 159 il testo a 16 e 32 px della PWA misura un pixel in meno che con il Chromium usato per i riferimenti (per esempio il riquadro «PERFETTO!» delle scene laterali). L’app tiene la misura precedente (`Pittore.ptw`) e `tools/parita/genera-grafica.js` la fissa, così la verifica non dipende dal browser.
+
+## Indicatori delle serie (02/12/2026)
+
+- **Scelta voluta, diversa dalla PWA**: la serie atletica è solo lineette in movimento dietro chi corre (la PWA ha anche il cerchio arancione da fermi). La serie di lancio resta la stella, come nella PWA. Cambiano `grafica/omini/serie_a_terra.gd`, la figura dei Primi passi e un paragrafo di Tutorial e Guida (`TestiManuale.PARAGRAFI_NUOVI`, con le traduzioni in `dati/lingue/app.json`). Da fermi la serie atletica non ha nessun segno: da decidere con il proprietario se serve.
+
+## Morale e affiatamento più rilevanti (02/12/2026)
+
+Scelte dell'app, decise dal proprietario; la PWA non le ha. Nel gioco sono sempre accese; i test di parità (`tests/parita/`) le spengono con `RegolePwa.solo_pwa` per provare che il porting fa come la PWA (i campi solo-app di `StatoPartita` non entrano nell'impronta: `CAMPI_SOLO_APP` in `tests/stato_motore.gd`).
+
+- **Litigi** (`dominio/carriera/litigi.gd`), per gravità dell'affiatamento: sotto 50 lieve (12% a partita, −0,5 di forma in campo), sotto 40 medio (25%, −1), sotto 30 serio (40%, −1,5), sotto 20 gravissimo (60%, −2). Lieve e medio fanno pace da soli se l'affiatamento sale di 6 (o torna a 50); dal serio in poi no. Il club interviene dopo 3 partite (lieve, medio), 2 (serio) o 1 (gravissimo): costa 15/25/40 crediti × fattore della serie (+8/+8/+10 affiatamento); nel gravissimo cede il più debole dei due incassando metà del valore (−3 morale, +12 affiatamento). La gravità può solo salire. Stato in `sv.d["lit"]`.
+- **Morale dentro la partita** (`motore/sistemi/morale_partita.gd`): parte dal morale della carriera; +3 per meta segnata, −3 per meta subita (±6 con un break), scalato dalla difficoltà (più alta: sale meno, scende di più). Dopo un break subito o fatto, con morale alto (oltre 65) la squadra si carica (fino a +2/+3 a tutte le statistiche per il punto dopo); dopo un break subito con morale basso (sotto 45) si sfalda (fino a −3/−4). L'effetto dura un punto. Le partite simulate non lo usano.
+- **Serie negativa di lancio** (`Lanci._riuscite_per_uscire`): in carriera servono 4 lanci riusciti di fila per uscirne (2 nella PWA), 3 con affiatamento da 70, 2 da 85.
+- **Morale alto (70 o più)** (`Forza.MOR_ALTO`): allenamenti fino al 15% più produttivi, richieste di premio dimezzate (assenti da 85), due imprevisti positivi nuovi («Spogliatoio carico», «Sessione extra volontaria»).
+- **Affiatamento e difficoltà** (`Forza.cambia_chem`): ogni cambio di affiatamento in carriera passa da qui; i guadagni sono moltiplicati per 1 / 0,9 / 0,8 / 0,7 e le perdite per 1 / 1,15 / 1,3 / 1,5 (facile, medio, difficile, estrema). Restano fuori il ritorno verso 50 di fine stagione e l'intervento del club nei litigi. Con `RegolePwa.solo_pwa` il fattore è 1.
+- **Pagina «Morale e affiatamento»** (`app/schermate/guida_squadra.gd`): raggiunta dal «?» sotto la barra dell'affiatamento; i numeri scritti nel testo sono quelli del codice, da tenere allineati.
+- **Vignette** (`app/schermate/vignetta.gd`): per le scuse (si aprono con l'imprevisto) e per i litigi (`sv.d["vig"]`, una volta all'arrivo nella schermata Partita) una scena disegnata a codice e le battute dei giocatori; gli avvisi dei litigi sono le stesse battute. La scusa «fumo» dice «testa annebbiata» invece di «canne» (con `RegolePwa.solo_pwa` resta il testo della PWA).
+- **Foto finta** (`dominio/carriera/finta_allenamento.gd`): con morale sotto 40, ogni allenamento individuale ha 6% + 0,7% per ogni punto sotto 40 (massimo 20%) di essere saltato con una foto falsa; la seduta non vale, il morale scende di 4. Si tira il dado solo con morale basso, quindi non sposta la sequenza casuale degli altri casi. Con `RegolePwa.solo_pwa` non accade.
+- **Pace da soli a Facile e Medio**: 4 punti di affiatamento invece di 6 (`Litigi.salita`). Titoli delle scuse nuovi e scusa «fumo» anonima (`Scuse.testo`).
+- **Barra del morale**: dal rosso (minimo) al verde (massimo), senza la faccina, con il valore (Casa e Società).

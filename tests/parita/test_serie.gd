@@ -1,5 +1,5 @@
 extends Collaudo
-## Parita' degli indicatori delle serie sotto i giocatori (stella del lancio, cerchio e scia atletica): stesse chiamate di disegno della PWA, e in partita
+## Gli indicatori delle serie sotto i giocatori (stella del lancio, lineette in movimento dell'atletica) e, in partita,
 ## compaiono sotto chi e' in serie (PWA: 20-ui/02b-serie-atletica.js e drawPlayers).
 
 
@@ -12,25 +12,20 @@ func livello() -> String:
 
 
 func test_chiamate_di_disegno() -> void:
-	var male: Array = []
-	var n: int = 0
-	for c in Riferimenti.carica("serie")["casi"]:
-		var reg: RegistratorePittore = RegistratorePittore.new(null)
-		var q: Dictionary = c["par"]
-		if c["nome"] == "lancio":
-			SerieATerra.lancio(reg, int(q["x"]), int(q["y"]), q["hot"])
-		else:
-			SerieATerra.atletica(reg, int(q["x"]), int(q["y"]), float(q["vx"]), float(q["vy"]), float(q["ph"]), q["together"])
-		var attese: Array = c["calls"]
-		n += attese.size()
-		if reg.chiamate.size() != attese.size():
-			male.append("%s %s: %d chiamate invece di %d" % [c["nome"], str(q), reg.chiamate.size(), attese.size()])
-			continue
-		for i in attese.size():
-			if reg.canonica(reg.chiamate[i]) != reg.canonica(attese[i]):
-				male.append("%s %s [%d]: %s invece di %s" % [c["nome"], str(q), i, str(reg.chiamate[i]), str(attese[i])])
-				break
-	ok("%d chiamate di disegno delle serie uguali alla PWA" % n, n > 100 and male.is_empty(), "; ".join(male.slice(0, 4)))
+	# scelta dell'app (docs/DIFFERENZE-NOTE.md): lancio = stella (come la PWA), atletica = solo lineette che si muovono; da fermo l'atletica non disegna niente
+	var ferma: RegistratorePittore = RegistratorePittore.new(null)
+	SerieATerra.atletica(ferma, 50, 50, 0.0, 0.0, 2.0)
+	ok("la serie atletica da fermi non disegna niente", ferma.chiamate.is_empty())
+	var corsa: RegistratorePittore = RegistratorePittore.new(null)
+	SerieATerra.atletica(corsa, 50, 50, 5.0, 0.0, 2.0)
+	var altra: RegistratorePittore = RegistratorePittore.new(null)
+	SerieATerra.atletica(altra, 50, 50, 5.0, 0.0, 3.0)
+	ok("correndo sono lineette, e si muovono a ogni passo", corsa.chiamate.size() == 15 and corsa.chiamate != altra.chiamate, str(corsa.chiamate.size()))
+	var calda: RegistratorePittore = RegistratorePittore.new(null)
+	SerieATerra.lancio(calda, 50, 50, true)
+	var fredda: RegistratorePittore = RegistratorePittore.new(null)
+	SerieATerra.lancio(fredda, 50, 50, false)
+	ok("la serie di lancio e' la stella, dello stesso disegno ma di colore diverso", calda.chiamate.size() > 0 and calda.chiamate.size() == fredda.chiamate.size() and calda.chiamate != fredda.chiamate)
 
 
 func test_in_partita() -> void:

@@ -153,7 +153,7 @@ static func sell_player(sv: StatoCarriera, id: int) -> bool:
 	sv.cash += v
 	sv.d["sellN"] = sv.int0("sellN") + 1
 	leave_squad(sv, [p["full"]])
-	sv.chem = maxf(0.0, sv.chem - 2.0)
+	Forza.cambia_chem(sv, -2.0)
 	Notizie.news(sv, "Ceduto %s per %d crediti." % [p.get("label") if p.get("label") else p.get("name"), v])
 	return true
 
@@ -240,7 +240,7 @@ static func offer_answer(sv: StatoCarriera, ctx: ContestoCarriera, yes: bool) ->
 				rec.erase(k)
 			rost[of["team"]].append(rec)   # lo ritroverai da avversario
 		leave_squad(sv, [p["full"]])
-		sv.chem = maxf(0.0, sv.chem - 3.0)
+		Forza.cambia_chem(sv, -3.0)
 		Notizie.news(sv, "%s passa a %s per %d crediti." % [Notizie.pname(p), of["team"], of["price"]])
 		return "Affare fatto: %s passa a %s per %d crediti." % [Notizie.pname(p), of["team"], of["price"]]
 	var t: Variant = Dati.italia()["team"].get(of["team"])

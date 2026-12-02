@@ -11,8 +11,8 @@ const FAC_REWARDS: Array[String] = ["camp", "viv"]
 const EVT_GAP: int = 4
 const EVT_P: float = 0.16
 # peso di ogni imprevisto nel sorteggio (l'ordine e' quello della PWA)
-const EVT_ORDINE: Array[String] = ["sponsor", "sponsor2", "flu", "provino", "amichevole", "tifosi", "multa", "esame", "stage", "aumento", "maltempo", "spirito"]
-const EVT_PESO: Dictionary = {"sponsor": 3, "sponsor2": 2, "flu": 3, "provino": 2, "amichevole": 3, "tifosi": 2, "multa": 2, "esame": 3, "stage": 2, "aumento": 2, "maltempo": 2, "spirito": 2}
+const EVT_ORDINE: Array[String] = ["sponsor", "sponsor2", "flu", "provino", "amichevole", "tifosi", "multa", "esame", "stage", "aumento", "maltempo", "spirito", "gruppo", "volontari"]
+const EVT_PESO: Dictionary = {"gruppo": 2, "volontari": 2, "sponsor": 3, "sponsor2": 2, "flu": 3, "provino": 2, "amichevole": 3, "tifosi": 2, "multa": 2, "esame": 3, "stage": 2, "aumento": 2, "maltempo": 2, "spirito": 2}
 
 
 ## PWA: keepShare(k). La quota della stagione appena finita in cui la struttura e' rimasta al livello del premio (0..1).
@@ -185,7 +185,18 @@ static func evt_ok(sv: StatoCarriera, id: String) -> bool:
 			return sv.squad.size() >= 7
 		"maltempo":
 			return not sv.d.get("tTeam") and AllenamentiCarriera.train_open(sv)
+		"gruppo":   # imprevisti positivi: solo con il morale alto (scelta dell'app)
+			return sv.mor >= Forza.MOR_ALTO and not RegolePwa.solo_pwa
+		"volontari":
+			return sv.mor >= Forza.MOR_ALTO and not RegolePwa.solo_pwa and sv.squad.any(func(p: Dictionary) -> bool: return int(p["age"]) <= 24 and int(p.get("inj", 0)) == 0)
 	return true
+
+
+## Il peso di un imprevisto nel sorteggio. Con il morale alto le richieste di premio sono meno frequenti e, da 85 in su, spariscono (scelta dell'app).
+static func evt_peso(sv: StatoCarriera, id: String) -> float:
+	if id == "aumento" and sv.mor >= Forza.MOR_ALTO and not RegolePwa.solo_pwa:
+		return 0.0 if sv.mor >= 85.0 else float(EVT_PESO[id]) / 2.0
+	return float(EVT_PESO[id])
 
 
 ## PWA: EVT[id].mk(). I dati sorteggiati (null = non puo' capitare).
@@ -267,6 +278,10 @@ static func evt_testo(sv: StatoCarriera, id: String, a: Dictionary) -> Array:
 			return ["Un allenatore ospite", "Un tecnico di fama passa in città e propone uno stage per i più giovani."]
 		"aumento":
 			return ["Richiesta di un premio", _nome(sv, a["f"], "Un titolare") + " ritiene di meritare un riconoscimento per quanto sta dando."]
+		"gruppo":
+			return ["Spogliatoio carico", "L’ambiente è ottimo: dopo la seduta i giocatori si fermano a scherzare e a lavorare insieme, e la squadra lo sente."]
+		"volontari":
+			return ["Sessione extra volontaria", "Alcuni giocatori, carichi dopo i risultati, chiedono di restare ad allenarsi oltre il programma."]
 		"maltempo":
 			return ["Campo allagato", "Ha piovuto tutta la settimana: l’allenamento di squadra di questa giornata salta. Restano i lavori individuali."]
 	return ["Premio Spirit of the Game", "Le avversarie vi hanno votato come la squadra più corretta dell’ultimo turno."]
@@ -299,6 +314,10 @@ static func evt_opzioni(sv: StatoCarriera, id: String, a: Dictionary) -> Array:
 			return [{"t": "Organizza lo stage (%d crediti)" % a["c"], "ok": sv.cash >= a["c"]}, {"t": "Solo una chiacchierata: +3 affiatamento", "ok": true}]
 		"aumento":
 			return [{"t": "Premio di %d crediti: +4 morale" % a["c"], "ok": sv.cash >= a["c"]}, {"t": "Non ora: −5 morale", "ok": true}]
+		"gruppo":
+			return [{"t": "Ottimo!", "ok": true}]
+		"volontari":
+			return [{"t": "Falli lavorare: −6 condizione, i giovani migliorano", "ok": true}, {"t": "Meglio riposare: +4 condizione", "ok": true}]
 		"maltempo":
 			return [{"t": "Pazienza", "ok": true}]
 	return [{"t": "Grazie!", "ok": true}]
@@ -309,7 +328,7 @@ static func evt_applica(sv: StatoCarriera, ctx: ContestoCarriera, id: String, a:
 	if id == "bonus":
 		sv.cash -= int(a["c"])
 		sv.mor = clampf(sv.mor + 2.0, 0.0, 100.0)
-		sv.chem = clampf(sv.chem + 0.5, 0.0, 100.0)
+		Forza.cambia_chem(sv, 0.5)
 		return "Premio pagato: −%d crediti, spogliatoio contento." % int(a["c"])
 	if id.begins_with("sc_"):
 		return Scuse.applica(sv, id.trim_prefix("sc_"), a, i)
@@ -338,7 +357,7 @@ static func evt_applica(sv: StatoCarriera, ctx: ContestoCarriera, id: String, a:
 		"amichevole":
 			if i == 0:
 				sv.cash += a["c"]
-				sv.chem = clampf(sv.chem + 3.0, 0.0, 100.0)
+				Forza.cambia_chem(sv, 3.0)
 				_all_cond(sv, -12.0)
 				return "Bel torneo: gruppo più unito, gambe più pesanti."
 			_all_cond(sv, 6.0)
@@ -363,7 +382,7 @@ static func evt_applica(sv: StatoCarriera, ctx: ContestoCarriera, id: String, a:
 				sv.cash -= a["c"]
 				var n: int = GiocatoriGenerati.boost_young(sv, ctx, 24, 2)
 				return "%d giovani migliorano in due statistiche." % n
-			sv.chem = clampf(sv.chem + 3.0, 0.0, 100.0)
+			Forza.cambia_chem(sv, 3.0)
 			return "+3 affiatamento."
 		"aumento":
 			if i == 0:
@@ -372,6 +391,17 @@ static func evt_applica(sv: StatoCarriera, ctx: ContestoCarriera, id: String, a:
 				return "Premio pagato: l’ambiente apprezza."
 			sv.mor = clampf(sv.mor - 5.0, 0.0, 100.0)
 			return "Richiesta respinta: qualche muso lungo."
+		"gruppo":
+			Forza.cambia_chem(sv, 2.0)
+			_all_cond(sv, 4.0)
+			return "+2 affiatamento e +4 di condizione a tutti."
+		"volontari":
+			if i == 0:
+				_all_cond(sv, -6.0)
+				var m: int = GiocatoriGenerati.boost_young(sv, ctx, 24, 1)
+				return "%d giovani migliorano in una statistica." % m
+			_all_cond(sv, 4.0)
+			return "Un po’ di riposo in più: +4 di condizione a tutti."
 		"maltempo":
 			sv.d["tTeam"] = true
 			return "Niente seduta di squadra fino alla prossima partita."
@@ -390,11 +420,11 @@ static func roll_event(sv: StatoCarriera, ctx: ContestoCarriera, force: bool = f
 	var ids: Array = EVT_ORDINE.filter(func(id: String) -> bool: return id != last and evt_ok(sv, id))
 	var tot: float = 0.0
 	for id in ids:
-		tot += float(EVT_PESO[id])
+		tot += evt_peso(sv, id)
 	var r: float = ctx.rng.prossimo() * tot
 	var pick: String = ids[0] if not ids.is_empty() else ""
 	for id in ids:
-		r -= float(EVT_PESO[id])
+		r -= evt_peso(sv, id)
 		if r <= 0.0:
 			pick = id
 			break
@@ -442,6 +472,7 @@ static func dyn_after_match(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 		else:
 			chi = ", ".join(tired.slice(0, 4).map(func(p: Dictionary) -> String: return Notizie.pname(p))) + (" e altri" if tired.size() > 4 else "") + " sono molto affaticati"
 		Notizie.alert_add(sv, "tired", chi + ": con il Recupero o una partita in panchina il rischio di infortunio rientra.")
+	Litigi.dopo_partita(sv, ctx)
 	roll_event(sv, ctx)
 	Scuse.roll(sv, ctx)
 	if ctx.lega_tick.is_valid():

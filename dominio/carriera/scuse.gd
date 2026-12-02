@@ -74,20 +74,51 @@ static func nome(sv: StatoCarriera, a: Dictionary) -> String:
 	return Notizie.pname(p) if p != null else "Un giocatore"
 
 
-## PWA: SCUSE[id].t(a). [titolo, testo].
+## PWA: SCUSE[id].t(a). [titolo, testo]. Nell'app i titoli sono quelli delle vignette e la scusa «fumo» e' anonima (scelta dell'app, docs/DIFFERENZE-NOTE.md).
 static func testo(sv: StatoCarriera, id: String, a: Dictionary) -> Array:
 	var n: String = nome(sv, a)
+	var pwa: bool = RegolePwa.solo_pwa
 	match id:
 		"rave":
-			return ["Notte lunga", "%s la sera prima della partita era a un rave." % n]
+			return ["Notte lunga" if pwa else "Serata tecno", "%s la sera prima della partita era a un rave." % n]
 		"judo":
 			return ["Lezione di judo", "%s ha una lezione di judo proprio il giorno della prossima partita." % n]
 		"basket":
-			return ["Basket al parchetto", "%s ha preso una storta giocando a basket con gli amici al parchetto." % n]
+			return ["Basket al parchetto" if pwa else "Baskettino", "%s ha preso una storta giocando a basket con gli amici al parchetto." % n]
 		"fumo":
-			return ["Riflessi lenti", "%s ha fumato troppe canne prima di giocare." % n]
+			if pwa:
+				return ["Riflessi lenti", "%s ha fumato troppe canne prima di giocare." % n]
+			return ["Testa tra le nuvole", "Anonimo ha la testa tra le nuvole: ieri sera ha esagerato."]
 	var p: Variant = _giocatore(sv, a)
-	return ["Vacanze in coppia", "%s deve andare in vacanza con %s e chiede un aumento di stipendio del %d%%." % [n, "il fidanzato" if (p != null and p.get("f")) else "la fidanzata", int(Js.arrotonda(SCUSE_RAISE * 100.0))]]
+	return ["Vacanze in coppia" if pwa else "Vacanza", "%s deve andare in vacanza con %s e chiede un aumento di stipendio del %d%%." % [n, "il fidanzato" if (p != null and p.get("f")) else "la fidanzata", int(Js.arrotonda(SCUSE_RAISE * 100.0))]]
+
+
+## La battuta che il giocatore dice nella vignetta (scelta dell'app, la PWA non ha le vignette).
+static func frase(id: String) -> String:
+	match id:
+		"rave":
+			return "Che serata, mister… ho ancora la musica nelle orecchie."
+		"judo":
+			return "Mister, il giorno della partita ho lezione di judo: non ci sono."
+		"basket":
+			return "Ahi! Giocavo a basket con gli amici e ho preso una storta."
+		"fumo":
+			return "Scusa mister… ho la testa annebbiata."
+	return "Mister, devo andare in vacanza: mi serve un aumento."
+
+
+## Cio' che succede con la scusa (le righe della vignetta). I numeri sono quelli di HANG_*, SCUSE_RAISE e SCUSE_NO.
+static func effetto(id: String) -> Array:
+	match id:
+		"rave":
+			return ["Statistiche −15% nella prossima partita."]
+		"judo":
+			return ["Salta la prossima partita."]
+		"basket":
+			return ["Infortunio: salta due partite."]
+		"fumo":
+			return ["Statistiche −20% nella prossima partita."]
+	return ["Se accetti: stipendio +20% fino a fine stagione.", "Se rifiuti: morale −6."]
 
 
 ## PWA: SCUSE[id].o(a). Le etichette delle scelte.

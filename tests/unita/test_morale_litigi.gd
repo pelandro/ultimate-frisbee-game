@@ -1,0 +1,306 @@
+extends Collaudo
+## Morale e affiatamento (scelte dell'app, docs/DIFFERENZE-NOTE.md): la reazione ai break dentro la partita (MoralePartita), i litigi sotto soglia (Litigi), gli allenamenti e gli
+## imprevisti con il morale alto, il colore della barra del morale.
+
+
+class Mock:
+	var s: Dictionary = {}
+
+
+func area() -> String:
+	return "carriera"
+
+
+func _carriera() -> StatoCarriera:
+	return AvvioCarriera.avvia("BFD La Fotta Offence", ContestoCarriera.new(777), {"coach": null})
+
+
+func _squadra() -> Array:
+	var l: Array = []
+	for i in 3:
+		var m: Mock = Mock.new()
+		for k in Campo.KEYS:
+			m.s[k] = 60.0
+		l.append(m)
+	return l
+
+
+func _partita(morale: float, livello: int) -> StatoPartita:
+	var g: StatoPartita = StatoPartita.new()
+	g.mor_car = morale
+	g.lvl = [0.0, float(livello)]
+	return g
+
+
+func _stat(sq: Array) -> float:
+	return float((sq[0] as Mock).s[Campo.KEYS[0]])
+
+
+func test_reazione_al_break() -> void:
+	var alta: Array = _squadra()
+	var g: StatoPartita = _partita(95.0, 0)
+	MoralePartita.dopo_meta(g, alta, 1, 1)   # l'avversaria segna dopo aver battuto il pull: break subito
+	ok("morale alto: dopo un break subito la squadra si carica (statistiche in piu')", _stat(alta) > 60.0 and g.mor_off > 0, str(_stat(alta)))
+	var bassa: Array = _squadra()
+	var g2: StatoPartita = _partita(15.0, 1)
+	MoralePartita.dopo_meta(g2, bassa, 1, 1)
+	ok("morale basso: dopo un break subito la squadra si sfalda (statistiche in meno)", _stat(bassa) < 60.0 and g2.mor_off < 0, str(_stat(bassa)))
+	var media: Array = _squadra()
+	var mio: Array = _squadra()
+	var g4: StatoPartita = _partita(95.0, 0)
+	MoralePartita.dopo_meta(g4, mio, 0, 0)   # un break fatto
+	ok("morale alto: anche un break fatto carica la squadra", _stat(mio) > 60.0)
+	var g3: StatoPartita = _partita(55.0, 1)
+	MoralePartita.dopo_meta(g3, media, 1, 1)
+	uguale("morale nella norma: nessun effetto", 60.0, _stat(media))
+	MoralePartita.dopo_meta(g2, bassa, 0, 1)   # la meta dopo (non e' un break): l'effetto si spegne di un passo alla volta
+	ok("l'effetto dura un punto e poi si spegne", _stat(bassa) > 57.0 and absf(g2.mor_off) < 3.0)
+	var fuori: Array = _squadra()
+	MoralePartita.dopo_meta(_partita(-1.0, 0), fuori, 1, 1)
+	uguale("fuori dalla carriera (morale -1) non cambia niente", 60.0, _stat(fuori))
+
+
+func test_difficolta_e_morale_nella_partita() -> void:
+	var facile: StatoPartita = _partita(60.0, 0)
+	var estrema: StatoPartita = _partita(60.0, 3)
+	MoralePartita.dopo_meta(facile, _squadra(), 1, 0)
+	MoralePartita.dopo_meta(estrema, _squadra(), 1, 0)
+	ok("un punto subito abbassa il morale di piu' alla difficolta' alta", estrema.mor_car < facile.mor_car, "%s %s" % [estrema.mor_car, facile.mor_car])
+	var f2: StatoPartita = _partita(60.0, 0)
+	var e2: StatoPartita = _partita(60.0, 3)
+	MoralePartita.dopo_meta(f2, _squadra(), 0, 1)
+	MoralePartita.dopo_meta(e2, _squadra(), 0, 1)
+	ok("un punto segnato alza il morale di piu' alla difficolta' bassa", f2.mor_car > e2.mor_car and e2.mor_car > 60.0, "%s %s" % [f2.mor_car, e2.mor_car])
+
+
+func test_gravita_dei_litigi() -> void:
+	uguale("sopra 50 non si litiga", -1, Litigi.gravita(60.0))
+	uguale("sotto 50: lieve", 0, Litigi.gravita(45.0))
+	uguale("sotto 40: medio", 1, Litigi.gravita(35.0))
+	uguale("sotto 30: serio", 2, Litigi.gravita(25.0))
+	uguale("sotto 20: gravissimo", 3, Litigi.gravita(10.0))
+	ok("piu' e' grave, piu' pesa in campo", Litigi.PENA[0] < Litigi.PENA[1] and Litigi.PENA[1] < Litigi.PENA[2] and Litigi.PENA[2] < Litigi.PENA[3])
+
+
+func _litigio(sv: StatoCarriera, t: int, chem: float) -> void:
+	sv.chem = chem
+	sv.d["lit"] = {"a": sv.squad[0]["full"], "b": sv.squad[1]["full"], "c0": chem, "n": 0, "t": t}
+
+
+func test_litigi_nascono() -> void:
+	var sv: StatoCarriera = _carriera()
+	var ctx: ContestoCarriera = ContestoCarriera.new(5)
+	sv.chem = 80.0
+	for i in 40:
+		Litigi.dopo_partita(sv, ctx)
+	ok("con l'affiatamento alto non si litiga mai", Litigi.attivo(sv) == null)
+	sv.chem = 10.0
+	for i in 60:
+		if Litigi.attivo(sv) != null:
+			break
+		Litigi.dopo_partita(sv, ctx)
+	ok("con l'affiatamento basso prima o poi due giocatori litigano", Litigi.attivo(sv) != null)
+	uguale("la gravita' e' quella dell'affiatamento: gravissimo", 3, int(Litigi.attivo(sv)["t"]))
+	uguale("la coppia ha due giocatori della rosa", 2, Litigi.coppia(sv).size())
+	ok("c'e' l'avviso nelle notizie, detto dai giocatori", (sv.d["alerts"] as Array).any(func(a: Dictionary) -> bool: return str(a["txt"]).contains("«")))
+	vicino("la pena in campo e' quella della gravita'", Litigi.PENA[3], Litigi.pena(sv))
+
+
+func test_litigio_lieve_si_risolve_da_solo() -> void:
+	var sv: StatoCarriera = _carriera()
+	var ctx: ContestoCarriera = ContestoCarriera.new(5)
+	_litigio(sv, 0, 45.0)
+	sv.chem = 45.0 + Litigi.SALITA + 1.0
+	Litigi.dopo_partita(sv, ctx)
+	ok("lieve: se l'affiatamento risale fanno pace da soli", Litigi.attivo(sv) == null)
+
+
+func test_litigio_serio_non_si_risolve_da_solo() -> void:
+	var sv: StatoCarriera = _carriera()
+	var ctx: ContestoCarriera = ContestoCarriera.new(5)
+	_litigio(sv, 2, 25.0)
+	sv.chem = 60.0   # l'affiatamento e' risalito molto, ma sotto 30 non basta
+	var cassa: int = sv.cash
+	Litigi.dopo_partita(sv, ctx)
+	ok("serio: anche con l'affiatamento risalito non fanno pace da soli", Litigi.attivo(sv) != null)
+	Litigi.dopo_partita(sv, ctx)
+	ok("serio: alla seconda partita interviene il club, che paga", Litigi.attivo(sv) == null and sv.cash < cassa, "%d %d" % [cassa, sv.cash])
+
+
+func test_litigio_gravissimo_cede_un_giocatore() -> void:
+	var sv: StatoCarriera = _carriera()
+	var ctx: ContestoCarriera = ContestoCarriera.new(5)
+	_litigio(sv, 3, 10.0)
+	var rosa: int = sv.squad.size()
+	var cassa: int = sv.cash
+	Litigi.dopo_partita(sv, ctx)
+	uguale("gravissimo: alla partita dopo il club cede uno dei due", rosa - 1, sv.squad.size())
+	ok("...e incassa solo una parte del suo valore", sv.cash > cassa and Litigi.attivo(sv) == null)
+
+
+func test_litigio_finisce_se_uno_lascia() -> void:
+	var sv: StatoCarriera = _carriera()
+	_litigio(sv, 1, 35.0)
+	sv.d["lit"]["a"] = "Nessuno Qui"
+	Litigi.dopo_partita(sv, ContestoCarriera.new(5))
+	ok("se uno dei due lascia la squadra il litigio finisce", Litigi.attivo(sv) == null)
+
+
+func test_regole_della_pwa_fermano_le_novita() -> void:
+	var sv: StatoCarriera = _carriera()
+	RegolePwa.solo_pwa = true
+	sv.chem = 5.0
+	var ctx: ContestoCarriera = ContestoCarriera.new(5)
+	for i in 30:
+		Litigi.dopo_partita(sv, ctx)
+	sv.mor = 100.0
+	var senza_litigi: bool = Litigi.attivo(sv) == null
+	var allenamento: float = Forza.mor_allenamento(sv)
+	var gruppo: bool = Dinamica.evt_ok(sv, "gruppo")
+	var g: StatoPartita = _partita(95.0, 0)
+	var sq: Array = _squadra()
+	MoralePartita.dopo_meta(g, sq, 1, 1)
+	RegolePwa.solo_pwa = false
+	ok("con le regole della PWA: niente litigi", senza_litigi)
+	uguale("...allenamenti normali", 1.0, allenamento)
+	ok("...niente imprevisti positivi", not gruppo)
+	uguale("...niente reazione ai break", 60.0, _stat(sq))
+
+
+func test_serie_negativa_di_lancio() -> void:
+	var sim: MatchSim = MatchSim.new()
+	var p: GiocatoreSim = GiocatoreSim.new()
+	sim.lanci.register_throw(p, false, "")
+	sim.lanci.register_throw(p, false, "")
+	ok("due lanci sbagliati di fila: serie negativa", p.cold)
+	sim.lanci.register_throw(p, true, "")
+	sim.lanci.register_throw(p, true, "")
+	ok("fuori dalla carriera bastano due lanci riusciti (come nella PWA)", not p.cold)
+	for chem in [[40.0, 4], [75.0, 3], [90.0, 2]]:
+		var q: GiocatoreSim = GiocatoreSim.new()
+		sim.g.chem_car = chem[0]
+		sim.lanci.register_throw(q, false, "")
+		sim.lanci.register_throw(q, false, "")
+		for i in int(chem[1]) - 1:
+			sim.lanci.register_throw(q, true, "")
+		var ancora: bool = q.cold
+		sim.lanci.register_throw(q, true, "")
+		ok("con affiatamento %d servono %d lanci riusciti per uscirne" % [int(chem[0]), int(chem[1])], ancora and not q.cold)
+
+
+func test_morale_alto_in_carriera() -> void:
+	var sv: StatoCarriera = _carriera()
+	sv.mor = 60.0
+	uguale("sotto 70 gli allenamenti rendono come sempre", 1.0, Forza.mor_allenamento(sv))
+	sv.mor = 100.0
+	vicino("al massimo del morale gli allenamenti rendono il 15% in piu'", 1.15, Forza.mor_allenamento(sv))
+	sv.mor = 50.0
+	ok("gli imprevisti positivi richiedono il morale alto", not Dinamica.evt_ok(sv, "gruppo") and not Dinamica.evt_ok(sv, "volontari"))
+	sv.mor = 80.0
+	ok("con il morale alto gli imprevisti positivi possono capitare", Dinamica.evt_ok(sv, "gruppo"))
+	vicino("le richieste di premio dimezzano con il morale alto", 1.0, Dinamica.evt_peso(sv, "aumento"))
+	sv.mor = 90.0
+	vicino("...e spariscono dall'85", 0.0, Dinamica.evt_peso(sv, "aumento"))
+	sv.mor = 40.0
+	vicino("con il morale normale pesano come nella PWA", 2.0, Dinamica.evt_peso(sv, "aumento"))
+
+
+func test_colore_barra_morale() -> void:
+	var rosso: Color = RiquadriCasa.colore_morale(0.0)
+	var verde: Color = RiquadriCasa.colore_morale(100.0)
+	ok("la barra e' rossa al minimo", rosso.r > rosso.g and rosso.r > rosso.b)
+	ok("la barra e' verde al massimo", verde.g > verde.r and verde.g > verde.b)
+
+
+func test_affiatamento_per_difficolta() -> void:
+	var guadagni: Array = []
+	var perdite: Array = []
+	for k: String in ["easy", "med", "hard", "xtr"]:
+		var sv: StatoCarriera = _carriera()
+		sv.d["diff"] = k
+		sv.chem = 50.0
+		Forza.cambia_chem(sv, 3.0)
+		guadagni.append(sv.chem - 50.0)
+		sv.chem = 50.0
+		Forza.cambia_chem(sv, -3.0)
+		perdite.append(50.0 - sv.chem)
+	vicino("facile: +3 intero", 3.0, float(guadagni[0]))
+	vicino("estrema: +3 diventa 2,1", 2.1, float(guadagni[3]))
+	vicino("facile: -3 intero", 3.0, float(perdite[0]))
+	vicino("estrema: -3 diventa 4,5", 4.5, float(perdite[3]))
+	ok("piu' sali di difficolta', meno si guadagna", guadagni[0] > guadagni[1] and guadagni[1] > guadagni[2] and guadagni[2] > guadagni[3])
+	ok("piu' sali di difficolta', piu' si perde", perdite[0] < perdite[1] and perdite[1] < perdite[2] and perdite[2] < perdite[3])
+	var sv2: StatoCarriera = _carriera()
+	sv2.d["diff"] = "xtr"
+	sv2.chem = 99.0
+	Forza.cambia_chem(sv2, 3.0)
+	vicino("l'affiatamento non supera 100", 100.0, sv2.chem)
+	sv2.chem = 1.0
+	Forza.cambia_chem(sv2, -3.0)
+	vicino("...ne' scende sotto 0", 0.0, sv2.chem)
+	RegolePwa.solo_pwa = true
+	sv2.chem = 50.0
+	Forza.cambia_chem(sv2, -3.0)
+	RegolePwa.solo_pwa = false
+	vicino("con le regole della PWA la difficolta' non conta", 47.0, sv2.chem)
+
+
+func test_pagina_guida() -> void:
+	var p: PackedScene = load("res://app/schermate/guida_squadra.tscn") as PackedScene
+	ok("la pagina «Morale e affiatamento» esiste", p != null)
+	var b: HBoxContainer = RiquadriCasa._tasto_info()
+	ok("il tasto «?» c'e'", b.find_child("info_affiatamento", true, false) != null)
+	b.free()
+
+
+func test_vignette_e_battute() -> void:
+	var sv: StatoCarriera = _carriera()
+	sv.chem = 10.0
+	sv.d["lit"] = null
+	var ctx: ContestoCarriera = ContestoCarriera.new(5)
+	for i in 30:
+		Litigi.dopo_partita(sv, ctx)
+		if Litigi.attivo(sv) != null:
+			break
+	ok("un litigio fa nascere la vignetta", sv.d.get("vig") is Dictionary and str(sv.d["vig"]["k"]).begins_with("litigio"))
+	ok("la vignetta ha le battute dei due giocatori", (sv.d["vig"]["r"] as Array).size() == 2)
+	ok("l'avviso e' detto dai giocatori", str((sv.d["alerts"] as Array)[0]["txt"]).contains("«"))
+	for k: String in ["rave", "judo", "basket", "fumo", "ferie"]:
+		ok("la scusa %s ha la sua battuta" % k, Scuse.frase(k) != "")
+	RegolePwa.solo_pwa = true
+	var t: Array = Scuse.testo(sv, "fumo", {"f": sv.squad[0]["full"]})
+	RegolePwa.solo_pwa = false
+	ok("con le regole della PWA il testo della scusa e' quello originale", str(t[1]).contains("canne"))
+	var t2: Array = Scuse.testo(sv, "fumo", {"f": sv.squad[0]["full"]})
+	ok("nell'app la scusa e' anonima e parla di nuvole", str(t2[1]).begins_with("Anonimo") and str(t2[1]).contains("nuvole") and not str(t2[1]).contains("canne"))
+	uguale("titolo nuovo della scusa", "Testa tra le nuvole", str(t2[0]))
+
+
+func test_finta_e_soglia_facile() -> void:
+	vicino("sopra 40 non salta mai", 0.0, FintaAllenamento.probabilita(40.0))
+	vicino("a 30 la probabilita' sale", 0.06 + 10.0 * 0.007, FintaAllenamento.probabilita(30.0))
+	vicino("la probabilita' ha un tetto", FintaAllenamento.P_MAX, FintaAllenamento.probabilita(0.0))
+	var sv: StatoCarriera = _carriera()
+	sv.mor = 0.0
+	var ctx: ContestoCarriera = ContestoCarriera.new(3)
+	var salti: int = 0
+	for i in 60:
+		sv.mor = 10.0
+		if FintaAllenamento.prova(sv, ctx, sv.squad[0]):
+			salti += 1
+			vicino("la multa abbassa il morale", 10.0 - FintaAllenamento.MULTA_MORALE, sv.mor)
+	ok("con il morale a 10 qualche seduta viene saltata", salti > 0 and salti < 60)
+	ok("nasce la vignetta della foto finta", sv.d["vig"]["k"] == "finta")
+	sv.mor = 80.0
+	var ancora: bool = false
+	for i in 40:
+		ancora = ancora or FintaAllenamento.prova(sv, ctx, sv.squad[0])
+	ok("con il morale alto nessuno fa il furbo", not ancora)
+	sv.d["diff"] = "easy"
+	vicino("a Facile bastano 4 punti per far pace", 4.0, Litigi.salita(sv))
+	sv.d["diff"] = "med"
+	vicino("a Medio bastano 4 punti", 4.0, Litigi.salita(sv))
+	sv.d["diff"] = "hard"
+	vicino("da Difficile ne servono 6", 6.0, Litigi.salita(sv))
+	for t in 4:
+		ok("il litigio di gravita' %d ha titolo, battute e effetti" % t, Litigi.TITOLI_LITE[t] != "" and (Litigi.FRASI_LITE[t] as Array).size() == 2 and (Litigi.EFFETTI_LITE[t] as Array).size() == 1)

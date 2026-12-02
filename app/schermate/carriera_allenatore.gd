@@ -49,10 +49,11 @@ func _ready() -> void:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 8)
 	scorri.add_child(col)
-	var w: Label = TemaPixel.etichetta(perche, 18, TemaPixel.MUTE)
+	var w: Label = TemaPixel.etichetta(perche, 19, TemaPixel.MUTE)
 	w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(w)
 	_msg = TemaPixel.etichetta("", 15, TemaPixel.BAD)
+	_msg.visible = false   # riservato ai messaggi: finche' e' vuoto non occupa una riga
 	col.add_child(_msg)
 	if nuova:   # la difficolta' si sceglie in cima, dopo la squadra (PWA: .codiff)
 		_diff_box = VBoxContainer.new()
@@ -63,29 +64,37 @@ func _ready() -> void:
 	var lato: PanelContainer = PanelContainer.new()
 	lato.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#304564"), Color.BLACK, 3, Vector2(10, 8)))
 	lato.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lato.size_flags_stretch_ratio = 0.8
+	lato.size_flags_stretch_ratio = 1.1
 	lato.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	due.add_child(lato)
+	var dentro: HBoxContainer = HBoxContainer.new()   # il volto a sinistra e i campi a destra: il pannello e' basso e tutta la pagina sta in uno schermo
+	dentro.add_theme_constant_override("separation", 12)
+	lato.add_child(dentro)
 	var campi: VBoxContainer = VBoxContainer.new()
-	campi.add_theme_constant_override("separation", 6)
-	lato.add_child(campi)
+	campi.add_theme_constant_override("separation", 4)
+	dentro.add_child(campi)
+	var testi: VBoxContainer = VBoxContainer.new()
+	testi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	testi.alignment = BoxContainer.ALIGNMENT_CENTER
+	testi.add_theme_constant_override("separation", 4)
+	dentro.add_child(testi)
 	var cornice: PanelContainer = PanelContainer.new()   # PWA: .coprev, il bordo oro attorno al volto
 	cornice.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#273852"), TemaPixel.ACCENT, 3, Vector2(4, 4)))
 	cornice.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	campi.add_child(cornice)
 	_anteprima = Control.new()
-	_anteprima.custom_minimum_size = Vector2(96, 96)
+	_anteprima.custom_minimum_size = Vector2(100, 100)
 	cornice.add_child(_anteprima)
-	_nome_coach = TemaPixel.etichetta("", 8, TemaPixel.ACCENT, true)
+	_nome_coach = TemaPixel.etichetta("", 9, TemaPixel.ACCENT, true)
 	_nome_coach.uppercase = true
 	_nome_coach.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_nome_coach.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	campi.add_child(_nome_coach)
-	_n = _campo(campi, "Nome", "n", Allenatore.COACH_N)
-	_s = _campo(campi, "Cognome", "s", Allenatore.COACH_S)
+	_n = _campo(testi, "Nome", "n", Allenatore.COACH_N)
+	_s = _campo(testi, "Cognome", "s", Allenatore.COACH_S)
 	var destra: VBoxContainer = VBoxContainer.new()
 	destra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	destra.size_flags_stretch_ratio = 1.6
+	destra.size_flags_stretch_ratio = 1.2
 	destra.add_theme_constant_override("separation", 10)
 	due.add_child(destra)
 	_facce = GridContainer.new()
@@ -137,8 +146,8 @@ func _aggiorna_nome() -> void:
 func _disegna() -> void:
 	for c in _anteprima.get_children():
 		c.queue_free()
-	var p: TextureRect = Ritratti.controllo({"look": bozza["lk"]}, 84)
-	p.custom_minimum_size = Vector2(96, 96)
+	var p: TextureRect = Ritratti.controllo({"look": bozza["lk"]}, 88)
+	p.custom_minimum_size = Vector2(100, 100)
 	_anteprima.add_child(p)
 	_aggiorna_nome()
 	for c in _facce.get_children():
@@ -147,7 +156,7 @@ func _disegna() -> void:
 	var facce: Array = Allenatore.facce()
 	for i in facce.size():
 		var b: Button = Button.new()
-		b.custom_minimum_size = Vector2(70, 70)
+		b.custom_minimum_size = Vector2(54, 68)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_stylebox_override("normal", TemaPixel.riquadro(Color("#18253a"), Color.BLACK, 3))
 		b.add_theme_stylebox_override("hover", TemaPixel.riquadro(Color("#18253a"), Color.BLACK, 3))
@@ -181,9 +190,9 @@ func _disegna() -> void:
 				bozza["diff"] = k
 				_disegna())
 			riga.add_child(bd)
-		var nota: Label = TemaPixel.etichetta(str(Forza.CAR_DIFF[bozza["diff"]]["txt"]) + " Non potrai cambiarla durante la carriera.", 13, TemaPixel.MUTE)
+		var nota: Label = TemaPixel.etichetta(str(Forza.CAR_DIFF[bozza["diff"]]["txt"]) + " Non potrai cambiarla durante la carriera.", 17, TemaPixel.MUTE)
 		nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		nota.custom_minimum_size = Vector2(220, 0)
+		nota.custom_minimum_size = Vector2(260, 0)
 		nota.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		riga.add_child(nota)
 		_diff_box.add_child(riga)

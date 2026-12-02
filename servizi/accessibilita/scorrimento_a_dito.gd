@@ -1,5 +1,5 @@
 extends Node
-## Scorrere con il dito ovunque, come sul web (autoload «Scorrimento»). In Godot il trascinamento arriva alla lista che scorre solo se i riquadri e i
+## Scorrere con il dito ovunque, come sul web, senza barra di scorrimento (autoload «Scorrimento»). In Godot il trascinamento arriva alla lista che scorre solo se i riquadri e i
 ## pulsanti al suo interno lo lasciano passare: qui ogni controllo che entra in un'area che scorre viene impostato su «lascia passare». I pulsanti restano
 ## premibili e, quando il dito comincia a trascinare, annullano il tocco da soli. Restano fermi i controlli che il dito lo usano per se' (barre, campi di testo).
 
@@ -14,8 +14,20 @@ func _enter_tree() -> void:   # prima delle altre scene: anche i controlli della
 func _su_nodo(n: Node) -> void:
 	if n is ScrollContainer:
 		(n as ScrollContainer).scroll_deadzone = SOGLIA
+		_nascondi_barre.call_deferred(n.get_instance_id())
 	if n is Control:
 		_lascia_passare.call_deferred(n.get_instance_id())   # dopo: chi crea il controllo puo' ancora impostarlo
+
+
+## Niente barra grigia di scorrimento: si scorre con il dito e la barra non toglie piu' spazio alla pagina. Le liste che non scorrono (DISABLED) restano cosi'.
+func _nascondi_barre(id: int) -> void:
+	var s: ScrollContainer = instance_from_id(id) as ScrollContainer
+	if s == null:
+		return
+	if s.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO:
+		s.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	if s.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO:
+		s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 
 
 func _lascia_passare(id: int) -> void:

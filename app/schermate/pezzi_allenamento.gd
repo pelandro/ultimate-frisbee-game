@@ -183,6 +183,9 @@ static func riepilogo(esiti: Array, nota: String) -> PanelContainer:
 	var fermi: Array = []
 	for r in esiti:
 		var nome: String = str(r["p"].get("label", r["p"]["name"]))
+		if r.has("finta"):
+			col.add_child(testo("%s ha mandato una foto finta: la società lo multa e il morale scende" % nome, 15, Color("#ff9a9a")))
+			continue
 		if int(r.get("gain", 0)) > 0:
 			col.add_child(testo("%s: %s" % [nome, ", ".join((r["changes"] as Array).map(func(x: Dictionary) -> String: return "%s %d→%d" % [Overall.LBL.get(x["k"], x["k"]), int(x["from"]), int(x["to"])]))], 15, Color("#8dffbd")))
 		if r.has("rest"):

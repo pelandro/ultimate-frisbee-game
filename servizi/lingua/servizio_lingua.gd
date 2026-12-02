@@ -72,7 +72,11 @@ static func applica(codice: String) -> void:
 	chiudi()
 	_ricchi = {}
 	if l != "it":
-		_ricchi = Dati.tabella("lingua_" + l).get("blk", {})
+		_ricchi = Dati.tabella("lingua_" + l).get("blk", {}).duplicate()
+		var col: int = COLONNE.find(l)
+		var app: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FILE_APP))
+		for it_html in app.get("ricchi", {}):   # i paragrafi cambiati dall'app (la chiave e' il testo nuovo, come in TestiManuale.PARAGRAFI_NUOVI)
+			_ricchi[it_html] = app["ricchi"][it_html][col]
 	if l == "it":
 		Traduttore.imposta("it")
 	else:

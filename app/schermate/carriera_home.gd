@@ -184,6 +184,8 @@ func _decisioni() -> void:
 		_sponsor(sv, sp)
 	elif not esonerato and sv.d.get("evt") is Dictionary:
 		_imprevisto(sv)
+	elif not esonerato and sv.d.get("vig") is Dictionary:
+		_vignetta(sv)
 	elif stampa is Dictionary and not esonerato:
 		conferenza(stampa, _mostra)
 	elif Posta.urgenti(sv) > 0:
@@ -234,6 +236,12 @@ func _imprevisto(sv: StatoCarriera) -> void:
 	var e: Dictionary = sv.d["evt"]
 	var t: Array = Dinamica.evt_testo(sv, e["id"], e["a"])
 	var col: VBoxContainer = FinestreEventi.apri(self, "Imprevisto", str(t[0]), str(t[1]))
+	if str(e["id"]).begins_with("sc_"):   # una scusa: la vignetta con la battuta del giocatore
+		var sc: String = str(e["id"]).trim_prefix("sc_")
+		var chi: String = "Anonimo" if sc == "fumo" else Scuse.nome(sv, e["a"])
+		var v: VBoxContainer = Vignetta.pannello(sc, [[chi, Scuse.frase(sc)]], Scuse.effetto(sc), _aspetti([] if sc == "fumo" else [str(e["a"].get("f", ""))]))
+		col.add_child(v)
+		col.move_child(v, 1)
 	var ops: Array = Dinamica.evt_opzioni(sv, e["id"], e["a"])
 	for i in ops.size():
 		var b: Button = FinestreEventi.scelta(str(ops[i]["t"]) if ops[i]["ok"] else "%s · fondi insufficienti" % ops[i]["t"], i == 0)
@@ -245,6 +253,48 @@ func _imprevisto(sv: StatoCarriera) -> void:
 			CarrieraApp.salva()
 			_esito_imprevisto(str(t[0]), str(t[1]), res))
 		col.add_child(b)
+
+
+## Gli aspetti dei giocatori (dal nome completo) per gli omini della vignetta; un nome vuoto o sconosciuto da' l'omino qualunque.
+func _aspetti(nomi: Array) -> Array:
+	var out: Array = []
+	for n: Variant in nomi:
+		out.append(Aspetto.make_look(str(n), false) if str(n) != "" else Aspetto.DEF_LOOK)
+	return out
+
+
+## La vignetta di un litigio (o dell'avvertimento prima dell'intervento del club): si apre da sola all'arrivo, una volta.
+func _vignetta(sv: StatoCarriera) -> void:
+	var v: Dictionary = sv.d["vig"]
+	var col: VBoxContainer = FinestreEventi.apri(self, "Spogliatoio", str(v["t"]), str(v["s"]))
+	var litigio: bool = str(v["k"]).begins_with("litigio")
+	var effetti: Array = v.get("e", [])
+	# Per i litigi la vignetta ha solo «Continua»: le conseguenze stanno nella finestra che segue (come si risolve e' nella pagina «?»).
+	col.add_child(Vignetta.pannello(str(v["k"]), v["r"], [] if litigio else effetti, _aspetti(v.get("f", []))))
+	var ok: Button = FinestreEventi.scelta("Continua", true)
+	ok.pressed.connect(func() -> void:
+		sv.d.erase("vig")
+		CarrieraApp.salva()
+		if litigio and not effetti.is_empty():
+			_cosa_succede(effetti)
+			return
+		chiudi_finestra()
+		_mostra())
+	col.add_child(ok)
+
+
+## La finestra «Cosa succede» dopo la vignetta di un litigio.
+func _cosa_succede(righe: Array) -> void:
+	var col: VBoxContainer = FinestreEventi.apri(self, "Spogliatoio", "Cosa succede", "")
+	for r: Variant in righe:
+		var l: Label = TemaPixel.etichetta("• " + str(r), 19, Color("#e4ebf6"))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(l)
+	var ok: Button = FinestreEventi.scelta("Continua", true)
+	ok.pressed.connect(func() -> void:
+		chiudi_finestra()
+		_mostra())
+	col.add_child(ok)
 
 
 ## Lo stesso riquadro, con l'esito al posto delle scelte e «Continua» (PWA: #evRes, #evOk).

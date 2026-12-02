@@ -295,7 +295,7 @@ static func sign_player(sv: StatoCarriera, ctx: ContestoCarriera, i: int) -> boo
 	sv.d["lineD"] = lD
 	RosaLinee.fix_lines(sv)
 	var nuovo: Dictionary = sv.squad[sv.squad.size() - 1]
-	sv.d["chem"] = maxf(0.0, sv.chem - (4.0 - 2.0 * float(fit_of(sv, nuovo))))
+	Forza.cambia_chem(sv, -(4.0 - 2.0 * float(fit_of(sv, nuovo))))
 	Notizie.news(sv, "Acquistato %s (%s, %d) per %d crediti%s." % [o.get("label"), Overall.POS_NAME[Overall.pos_of(o)], Overall.ovr(o), int(m["price"]), (" da " + str(m["from"])) if Js.vero(m.get("from")) else ((" da " + str(m["fc"])) if m.get("fc") else "")])
 	return true
 

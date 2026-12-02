@@ -181,9 +181,28 @@ static func barre(sv: StatoCarriera) -> VBoxContainer:
 	col.add_theme_constant_override("separation", 0)
 	var tifosi: int = int(Js.arrotonda(Tifosi.fans_of(sv)))
 	col.add_child(_barra("Tifosi", Tifosi.fans_of(sv), Color("#ff9a3a"), TemaPixel.etichetta("%d%%" % tifosi, 18)))
-	col.add_child(_barra("Morale", sv.mor, TemaPixel.GOOD, SegniGiocatore.umore(Tifosi.team_mood_key(sv))))
+	col.add_child(_barra("Morale", sv.mor, colore_morale(sv.mor), TemaPixel.etichetta(str(int(Js.arrotonda(sv.mor))), 18)))
 	col.add_child(_barra("Affiatamento", sv.chem, Color("#5ac8ff"), TemaPixel.etichetta(str(int(Js.arrotonda(sv.chem))), 18)))
+	col.add_child(_tasto_info())
 	return col
+
+
+## Il «?» sotto la barra dell'affiatamento: apre la pagina che spiega morale, affiatamento e litigi.
+static func _tasto_info() -> HBoxContainer:
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.alignment = BoxContainer.ALIGNMENT_END
+	var b: Button = TemaPixel.pulsante("?", "hud")
+	b.name = "info_affiatamento"
+	b.add_theme_font_size_override("font_size", 16)
+	b.custom_minimum_size = Vector2(40, 26)
+	b.pressed.connect(func() -> void: b.get_tree().change_scene_to_file("res://app/schermate/guida_squadra.tscn"))
+	riga.add_child(b)
+	return riga
+
+
+## Il colore della barra del morale: rosso al minimo, verde al massimo, passando dal giallo.
+static func colore_morale(valore: float) -> Color:
+	return Color.from_hsv(0.36 * clampf(valore, 0.0, 100.0) / 100.0, 0.72, 0.95)
 
 
 static func _barra(nome: String, valore: float, colore: Color, coda: Control) -> HBoxContainer:
