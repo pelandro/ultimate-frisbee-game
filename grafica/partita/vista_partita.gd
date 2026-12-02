@@ -19,7 +19,14 @@ var gesto_mira: Variant = null
 var aggancio: Variant = null
 var elastico_difesa: Variant = null
 var look: Dictionary = {}
-var _chiave_look: String = ""
+var _chiave_look: int = 0
+var _squadra_look: Variant
+var _avversaria_look: Variant
+var _meteo_look: int = -1
+var _in_partita_look: bool = false
+var _impianto_look: Dictionary = {}
+var _kit_ut_look: Dictionary = {}
+var _kit_premi_look: Dictionary = {}
 ## Dall'interfaccia: {mira, ang, kind, pow, tgt} (vedi DisegnoOmini.disegna_giocatori) e se la tua squadra difende.
 var ingresso: Dictionary = {}
 var dt_disegno: float = 0.0
@@ -131,11 +138,21 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 ## PWA: la chiave di matchLook: si ricalcola solo quando cambiano squadre, stadio o tempo.
 func _aggiorna_look() -> void:
 	var g: StatoPartita = sim.g
+	var impianto: Dictionary = Stadio.venue_now(g)
 	var uk: Dictionary = Stadio.kit_ut
-	var k: String = "%s|%s|%s|%s|%s|%s" % [str(g.my_name), str(g.opp_name), str(g.vn), int(g.wx), (str(uk["shirt"]) + str(uk["shorts"]) + str(uk["socks"]) + str(uk["shirtB"]) + str(uk["pat"])) if not uk.is_empty() else "", not Stadio.kit_premi.is_empty()]
-	if k != _chiave_look:
-		_chiave_look = k
-		look = Stadio.match_look(g)
+	var premi: Dictionary = Stadio.kit_premi
+	if _chiave_look != 0 and _squadra_look == g.my_name and _avversaria_look == g.opp_name and _meteo_look == int(g.wx) \
+			and _in_partita_look == g.in_match and _impianto_look == impianto and _kit_ut_look == uk and _kit_premi_look == premi:
+		return
+	_squadra_look = g.my_name
+	_avversaria_look = g.opp_name
+	_meteo_look = int(g.wx)
+	_in_partita_look = g.in_match
+	_impianto_look = impianto.duplicate(true)
+	_kit_ut_look = uk.duplicate(true)
+	_kit_premi_look = premi.duplicate(true)
+	_chiave_look += 1
+	look = Stadio.match_look(g)
 
 
 ## Dal ciclo dell'app, prima del disegno: i giocatori (animazione e nodi trattenuti) si aggiornano qui, cosi' il disco trova la mano di questo

@@ -5,6 +5,7 @@ extends Control
 ## (22-tema-azzurro.css, #title): azzurro in alto e in basso, due riflettori negli angoli, righe da vecchio schermo.
 
 var _sim: MatchSim
+var _sessione: SessioneMotore
 var _cam: CameraPartita = CameraPartita.new()
 var _contenitore: SubViewportContainer
 var _vp: SubViewport
@@ -61,7 +62,7 @@ func _init() -> void:
 func _ready() -> void:
 	_sim = MatchSim.new()
 	_sim.rng = Rng.new(1)
-	var sessione: SessioneMotore = SessioneMotore.new(_sim)
+	_sessione = SessioneMotore.new(_sim)
 	_contenitore = SubViewportContainer.new()
 	_contenitore.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_contenitore.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -74,11 +75,17 @@ func _ready() -> void:
 	_vista = VistaPartita.new()
 	_vista.solo_scenario = true
 	_vp.add_child(_vista)
-	_vista.prepara(_sim, _cam, sessione.comandi)
+	_vista.prepara(_sim, _cam, _sessione.comandi)
 	_velo = Velo.new()
 	add_child(_velo)
 	resized.connect(_ridimensiona)
 	_ridimensiona()
+
+
+func _exit_tree() -> void:
+	if _sessione != null:
+		_sessione.chiudi()
+		_sessione = null
 
 
 ## Mette un nodo sul campo, sotto il velo del menu.

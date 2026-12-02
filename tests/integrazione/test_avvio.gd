@@ -43,3 +43,15 @@ func test_la_scena_di_avvio_parte() -> void:
 		ok("«Altro» si richiude", not menu.visible)
 	radice.queue_free()
 	await albero.process_frame
+
+
+func test_lo_stadio_del_titolo_viene_liberato() -> void:
+	var riferimenti: Array[WeakRef] = []
+	for i in 3:
+		var sfondo: SfondoStadio = SfondoStadio.new()
+		albero.root.add_child(sfondo)
+		riferimenti.append(weakref(sfondo._sim))
+		sfondo.queue_free()
+		await albero.process_frame
+	ok("chiudere ripetutamente il titolo libera ogni simulazione dello stadio",
+		riferimenti.all(func(r: WeakRef) -> bool: return r.get_ref() == null))

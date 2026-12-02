@@ -14,6 +14,7 @@ const SP: Array = [null, null, null, null, [11, 20], [10, 21], [9, 22], [8, 23],
 
 static var _indice: Dictionary = {}
 static var _foglio: Texture2D = null
+static var _ritagli: Dictionary = {}
 static var _cache: Dictionary = {}
 
 
@@ -570,11 +571,13 @@ static func _foglio_tex() -> Texture2D:
 static func texture(p: Dictionary, club_carriera: String = "") -> Texture2D:
 	var n: int = trova(p)
 	if n >= 0:
-		var cols: int = int(_tabella()["cols"])
-		var at: AtlasTexture = AtlasTexture.new()
-		at.atlas = _foglio_tex()
-		at.region = Rect2(float((n % cols) * 32), float(int(floorf(float(n) / float(cols))) * 32), 32.0, 32.0)
-		return at
+		if not _ritagli.has(n):
+			var cols: int = int(_tabella()["cols"])
+			var at: AtlasTexture = AtlasTexture.new()
+			at.atlas = _foglio_tex()
+			at.region = Rect2(float((n % cols) * 32), float(int(floorf(float(n) / float(cols))) * 32), 32.0, 32.0)
+			_ritagli[n] = at
+		return _ritagli[n]
 	var lk: Dictionary = p.get("look") if p.get("look") is Dictionary else Aspetto.DEF_LOOK
 	var club: String = str(p["club"]) if Js.vero(p.get("club")) else club_carriera
 	var key: String = "|".join([str(p.get("full", p.get("label", p.get("name", "")))), str(lk["hair"]), str(lk["skin"]), str(int(lk.get("style", 0))), str(int(lk.get("beard", 0))), str(lk["band"]) if Js.vero(lk.get("band")) else "", "f" if Js.vero(p.get("f")) else "", club])

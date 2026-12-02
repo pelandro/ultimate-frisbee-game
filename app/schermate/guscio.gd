@@ -112,6 +112,7 @@ func imposta_titolo(t: String) -> void:
 
 func svuota() -> void:
 	for c in corpo.get_children():
+		corpo.remove_child(c)
 		c.queue_free()
 
 

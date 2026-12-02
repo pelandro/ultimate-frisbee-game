@@ -36,8 +36,11 @@ static func trait_for(nome: String, st: Dictionary, ruolo: String) -> String:
 		["iron", st["res"] - m - 3],
 		["poser", (st["lan"] + st["spa"]) / 2.0 - m - (3 if h else 12)],
 	]
-	c = Js.ordina_stabile(c, func(a: Array, b: Array) -> float: return b[1] - a[1])
-	return c[0][0] if c[0][1] >= 2 else ""
+	var migliore: Array = c[0]
+	for i in range(1, c.size()):
+		if c[i][1] > migliore[1]:
+			migliore = c[i]
+	return migliore[0] if migliore[1] >= 2 else ""
 
 
 ## PWA: hasT
