@@ -58,10 +58,10 @@ func test_senza_scena_si_risolve_col_caso() -> void:
 		var preso: bool = sim.greatest.prova(f, {"x": 40.0, "y": -1.0}, _candidati(sim, f))
 		if not preso:
 			ok("il Greatest prende in mano il disco (seme %d)" % seme, false)
-		if sim.g.holder != null and sim.g.holder.t == 0:
+		if sim.g.flight != null and sim.g.flight.get("greatest") == true:
 			presi += 1
-			if float(sim.g.st["cmp"][0]) < cmp0 + 2.0:
-				ok("a ogni Greatest riuscito il passaggio vale due completamenti (seme %d)" % seme, false)
+			if float(sim.g.st["cmp"][0]) < cmp0 + 1.0 or sim.g.flight["thrower"] != sim.t[0][2]:
+				ok("il rilancio parte dal giocatore che ha preso (seme %d)" % seme, false)
 		else:
 			persi += 1
 			if not (sim.g.poss == 1 or sim.g.walk != null):
@@ -130,3 +130,17 @@ func test_salta_la_scena_non_si_blocca() -> void:
 	uguale("la scena e' sul salto", "sal", spec["sk"])
 	ses.stacco.salta()
 	ok("«Salta» chiude le due barre e il gioco riparte", ses.stacco.cine == null and sim.g.mode == "play")
+
+
+func test_la_difficolta_restringe_il_raggio() -> void:
+	var trovati: Array = []
+	for lvl in 4:
+		var sim: MatchSim = _partita(5)
+		sim.g.lvl = [0.0, float(lvl)]
+		var f: Dictionary = _volo(sim, false)
+		sim.t[0][2].y = 2.5   # a circa 2,3 m oltre la portata: ci arriva Facile, non Estrema
+		trovati.append(sim.greatest.candidato(f, {"x": 40.0, "y": -1.0}, _candidati(sim, f)) != null)
+	uguale("l'attaccante piu' lontano lo prova solo a Facile e Medio", [true, true, false, false], trovati)
+	var sim2: MatchSim = _partita(5)
+	sim2.g.lvl = [0.0, 3.0]
+	ok("a Estrema le tue probabilita' scendono e quelle del computer salgono", sim2.greatest._k(0) < 1.0 and sim2.greatest._k(1) > 1.0)

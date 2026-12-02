@@ -16,6 +16,13 @@ const SK_BRACCIATA: Dictionary = {"L": [[[-0.05, 0.0], [-0.2, 0.4], [-0.52, 0.55
 	"A": [[[-0.08, -0.48], [0.2, -0.72], [0.38, -0.9]], [[0.1, -0.48], [-0.3, -0.72], [-0.78, -0.8]]], "sh": [-0.04, -0.52], "dv": true}
 
 
+## Le stesse pose per il tuffo: il corpo resta in orizzontale, la bracciata va all'indietro lungo il corpo (verso le gambe, cioe' verso il campo).
+const SK_CARICA_T: Dictionary = {"L": [[[-0.03, 0.0], [-0.06, 0.5], [-0.03, 0.96]], [[0.04, 0.0], [0.1, 0.52], [0.22, 0.94]]],
+	"A": [[[-0.08, -0.48], [-0.06, -0.95], [-0.03, -1.4]], [[0.1, -0.48], [0.32, -0.72], [0.2, -0.98]]], "sh": [0.0, -0.52], "dv": true}
+const SK_BRACCIATA_T: Dictionary = {"L": [[[-0.03, 0.0], [-0.06, 0.5], [-0.03, 0.96]], [[0.04, 0.0], [0.1, 0.52], [0.22, 0.94]]],
+	"A": [[[-0.08, -0.48], [-0.06, -0.95], [-0.03, -1.4]], [[0.1, -0.48], [0.4, -0.06], [0.34, 0.55]]], "sh": [0.0, -0.52], "dv": true}
+
+
 static func _ri(x: float) -> int:
 	return int(Js.arrotonda(x))
 
@@ -89,26 +96,23 @@ static func disegna(d: DisegnoStacco, c: Dictionary, u: float, gy: int, cx: int,
 	var lanciato: bool = presa and c["locked"] and t >= rilascio
 	if presa and v > Atleta.DV_CT:
 		var carica: float = _agevola((v - Atleta.DV_CT) / 0.9)
-		pose = Atleta.sk_mix(Atleta.sk_of(pose, 0.0), SK_CARICA, carica)
-		rot = lerpf(rot, 0.4, carica)
-		hip += 0.28 * carica
+		var p_car: Dictionary = SK_CARICA if salto else SK_CARICA_T
+		var p_br: Dictionary = SK_BRACCIATA if salto else SK_BRACCIATA_T
+		pose = Atleta.sk_mix(Atleta.sk_of(pose, 0.0), p_car, carica)
+		if salto:   # in salto si gira un po' in aria; nel tuffo il corpo resta com'e', si lancia da quella posizione
+			rot = lerpf(rot, 0.4, carica)
+			hip += 0.28 * carica
 		if c["locked"] and t >= t_lock:
 			var br: float = _agevola((t - t_lock) / 0.2)
-			pose = Atleta.sk_mix(SK_CARICA, SK_BRACCIATA, br)
-			rot = lerpf(rot, 0.3, br)
+			pose = Atleta.sk_mix(p_car, p_br, br)
+			if salto:
+				rot = lerpf(rot, 0.3, br)
 	if presa and not aim and t > rilascio + 0.2:
-		hip = maxf(0.9, hip - 0.6 * minf(1.0, (t - rilascio - 0.2) / 1.0))   # dopo il lancio scende piano
+		var giu: float = minf(1.0, (t - rilascio - 0.2) / 1.0)
+		hip = maxf(0.9 if salto else 0.27, hip - (0.6 if salto else 0.55) * giu)   # dopo il lancio scende piano
 	var dx: float = float(z["x"])
 	var tt: float = float(z["tt"])
 	d.disegna_atleta(dx, gy, hip, 1, pose, rot, tt, u, null, false, gp)
-	# ---- il compagno entra da sinistra e si ferma ad aspettare il lancio
-	var xt: float = cx - 3.4 * u
-	var tm: float = 0.0
-	if presa:
-		tm = _agevola((t - bar0) / 1.6)
-		var tx: float = lerpf(-0.8 * u, xt, tm)
-		var ric: bool = tm >= 1.0
-		d.disegna_atleta(tx, gy + _ri(0.4 * u), 0.9, 1, "ready" if ric else "run", 0.0, run_tt if not ric else t, u * 1.04, null, false, tgt)
 	# ---- il disco
 	var hand: Dictionary = Atleta.held_at(dx, gy, hip, 1, rot, u, pose)
 	if not d.solo_richieste:
@@ -130,7 +134,7 @@ static func disegna(d: DisegnoStacco, c: Dictionary, u: float, gy: int, cx: int,
 		elif not lanciato:
 			Atleta.held_disc(d.p, dx, gy, hip, 1, rot, u, pose, gp, t * 9.0)
 		else:
-			_volo(d, c, out, Vector2(hand["x"], hand["y"]), Vector2(xt, gy - 1.2 * u), gy, u, t - rilascio, tgt)
+			_volo(d, c, Vector2(hand["x"], hand["y"]), gy, u, t - rilascio)
 	# ---- anello all'istante della presa
 	if presa and not d.solo_richieste:
 		var tc: float = (t - bar0) - Atleta.DV_CT / RALLENTA
@@ -140,8 +144,6 @@ static func disegna(d: DisegnoStacco, c: Dictionary, u: float, gy: int, cx: int,
 			d.p.pring(_ri(Ce.x), _ri(Ce.y), r, _ri(r * 0.8), "#ffffff" if kk < 0.5 else "#fff3b0", 2 if kk < 0.6 else 1)
 	# ---- esito
 	var res: Dictionary = {"plates": [{"x": cx + 1.6 * u, "p": gp, "col": d.kits[gp.t].get("man", d.kits[gp.t]["shirt"])}], "benefit": false, "result": ""}
-	if presa:
-		res["plates"].append({"x": xt, "p": tgt, "col": d.kits[tgt.t].get("man", d.kits[tgt.t]["shirt"])})
 	if out is Dictionary:
 		var ok: bool = out["caught"] and out["ok"]
 		res["benefit"] = ok
@@ -152,33 +154,23 @@ static func disegna(d: DisegnoStacco, c: Dictionary, u: float, gy: int, cx: int,
 	return res
 
 
-## Il disco rilanciato: va verso il compagno in un arco; se il lancio e' riuscito finisce nella sua mano, altrimenti cade vicino o lontano.
-static func _volo(d: DisegnoStacco, c: Dictionary, out: Variant, da: Vector2, a: Vector2, gy: int, u: float, tv: float, tgt: GiocatoreSim) -> void:
+## Il disco rilanciato: parte dalla mano in un arco verso sinistra (verso il campo) ed esce dalla scena; il resto si vede dall'alto, sul campo.
+static func _volo(d: DisegnoStacco, c: Dictionary, da: Vector2, gy: int, u: float, tv: float) -> void:
 	if d.solo_richieste:
 		return
-	var ok: bool = out is Dictionary and bool(out["ok"])
 	var f: float = clampf(tv / T_LANCIO, 0.0, 1.0)
-	var fine: Vector2 = a
-	if not ok:
-		var kind: String = String(out["kind"]) if out is Dictionary else "nero"
-		var lato: float = 1.0 if (out is Dictionary and float(out["mx"]) > tgt.x) else -1.0
-		fine = Vector2(a.x + lato * u * (0.9 if kind == "giallo" else 2.2), gy - 0.15 * u)
-	var alto: Vector2 = Vector2((da.x + fine.x) / 2.0, minf(da.y, fine.y) - 1.4 * u)
+	var fine: Vector2 = Vector2(-4.0 * u, gy - 3.2 * u)
+	var alto: Vector2 = Vector2((da.x + fine.x) / 2.0, minf(da.y, fine.y) - 1.2 * u)
 	var q: Vector2 = DisegnoStacco.bez(da, alto, fine, f)
-	if f >= 1.0 and ok:
-		var hh: Dictionary = Atleta.held_at(a.x, gy + _ri(0.4 * u), 0.9, 1, 0.0, u * 1.04, "ready")
-		Atleta.disc_sprite(d.p, hh["x"], hh["y"], 0.17 * u, 0.0)
-		return
 	Atleta.disc_sprite(d.p, q.x, q.y, 0.17 * u, c["t"] * 9.0)
 	if f < 1.0:
 		d._scia(da, alto, fine, f)
 
 
-## La scritta GREATEST in alto, sempre visibile; dopo la presa lampeggia piano (oro e bianco).
+## La scritta GREATEST in alto, sempre visibile e sempre gialla.
 static func titolo(d: DisegnoStacco, c: Dictionary, cx: int, h: float) -> void:
-	var lampo: bool = int(c["stage"]) == 2 and int(float(c["t"]) * 6.0) % 2 == 0
 	var a: float = DisegnoStacco.ease_out(clampf(float(c["t"]) / 0.3, 0.0, 1.0))
-	d._testo("GREATEST", cx, h * 0.215, _ri(h * 0.085), "#fff" if lampo else "#ffd23f", a)
+	d._testo("GREATEST", cx, h * 0.215, _ri(h * 0.085), "#ffd23f", a)
 	if int(c["stage"]) == 2 and String(c["quality1"]) != "" and c["phase"] == "aim":
 		var b1: float = float(c["bonus1"])
 		d._testo("Presa: " + String(c["quality1"]), cx, h * 0.3, 10, "#6dff9e" if b1 >= 1.0 else ("#ffe27a" if b1 >= 0.5 else "#ff8a8a"), a)
