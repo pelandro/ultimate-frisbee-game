@@ -145,6 +145,8 @@ func land_disc() -> void:
 		duel(f, a_l[0], d_l[0], reach)
 		return
 	if out:
+		if s.greatest.prova(f, l, atk):
+			return   # Greatest: un attaccante vicino prova a prendere il disco che esce e a rilanciarlo (novita' dell'app)
 		out_turn(f)   # nessuno lo prende restando in campo: e' fuori (i tuffi oltre la linea non valgono)
 		return
 	dive_chain(f, l, atk, def, reach)

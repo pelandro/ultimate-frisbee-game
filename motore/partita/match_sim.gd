@@ -28,6 +28,7 @@ var eroi: Superpoteri
 var lanci: Lanci
 var intercetti: Intercetti
 var prese: Prese
+var greatest: Greatest
 var ia_lanc: IaLanciatore
 var punto: Punto
 var rose: RoseSim
@@ -52,6 +53,7 @@ func _init() -> void:
 	lanci = Lanci.new(self)
 	intercetti = Intercetti.new(self)
 	prese = Prese.new(self)
+	greatest = Greatest.new(self)
 	ia_lanc = IaLanciatore.new(self)
 	punto = Punto.new(self)
 	rose = RoseSim.new(self)
@@ -66,7 +68,7 @@ func defman() -> bool:
 
 ## Scioglie il ciclo di riferimenti tra la partita e i suoi sistemi (da chiamare quando la partita non serve piu').
 func chiudi() -> void:
-	for sistema in [mov, playbook, schier, ia_att, ia_def, gittata, atl, intesa, vento, durata, poser, pavimento, eroi, lanci, intercetti, prese, ia_lanc, punto, rose, prep, tmo]:
+	for sistema in [mov, playbook, schier, ia_att, ia_def, gittata, atl, intesa, vento, durata, poser, pavimento, eroi, lanci, intercetti, prese, greatest, ia_lanc, punto, rose, prep, tmo]:
 		sistema.chiudi()
 	# anche i giocatori si tengono a vicenda (il difensore marca l'attaccante, mark; l'attaccante ricorda il suo marcatore, mk_a): in JavaScript ci
 	# pensa il garbage collector, in Godot (conteggio dei riferimenti) resterebbero in memoria. Questi campi il motore li azzera a ogni punto.

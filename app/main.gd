@@ -231,8 +231,8 @@ func _costruisci_menu() -> void:
 	var v: VBoxContainer = VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	pan.add_child(v)
-	# una voce per riga con la sua icona; «Allenamento» c'e' solo nell'app (nella web si arriva al campo di allenamento da altre strade)
-	for voce in [["Guida", "aiuto", "guida"], ["Guida passo passo", "libro", "tutorial"], ["Allenamento", "train", "allenamento"], ["", "musica", ""], ["Impostazioni", "ingranaggio", "impostazioni"]]:
+	# una voce per riga con la sua icona; l'Amministrazione chiede il codice una volta per dispositivo (prima stava nella classifica online)
+	for voce in [["Guida", "aiuto", "guida"], ["Guida passo passo", "libro", "tutorial"], ["Amministrazione", "ingranaggio", "ut_admin"], ["", "musica", ""], ["Impostazioni", "ingranaggio", "impostazioni"]]:
 		var b: Button = _pulsante_musica() if voce[0] == "" else TemaPixel.pulsante(voce[0], "sec")
 		b.custom_minimum_size = Vector2(0, 40)
 		IconaSezione.su_pulsante(b, voce[1])

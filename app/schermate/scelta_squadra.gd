@@ -5,6 +5,10 @@ extends Control
 
 signal scelta(nome: String)
 
+const ALTEZZA_MIN: float = 38.0
+const ALTEZZA_MAX: float = 52.0
+const ALTEZZA_BANDIERA: float = 48.0
+
 var _div: String
 var _mia: String
 var _altra: String
@@ -14,6 +18,8 @@ var _cerca: LineEdit
 var _leghe: HFlowContainer
 var _gruppi: HFlowContainer
 var _griglia: GridContainer
+var _scorri: ScrollContainer
+var _altezza_carta: float = ALTEZZA_MIN
 var _righe: CostruzioneProgressiva = CostruzioneProgressiva.new()
 
 
@@ -58,10 +64,11 @@ func _init(titolo: String, divisione: String, mia: String, altra: String) -> voi
 	testa.add_child(chiudi)
 	_leghe = _fila(col)
 	_gruppi = _fila(col)
-	var scorri: ScrollContainer = ScrollContainer.new()
-	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(scorri)
+	_scorri = ScrollContainer.new()
+	_scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(_scorri)
+	var scorri: ScrollContainer = _scorri
 	_griglia = GridContainer.new()
 	_griglia.columns = 4
 	_griglia.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -93,20 +100,7 @@ func _disegna() -> void:
 		var b: Button = TemaPixel.pulsante(SchermataPartitaVeloce.linguetta(lk), "sec")
 		b.add_theme_font_size_override("font_size", 17)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var qui: bool = lk == _lega
-		for stato in ["normal", "hover", "pressed"]:
-			b.add_theme_stylebox_override(stato, TemaPixel.riquadro(Color(0, 0, 0, 0), TemaPixel.ACCENT if qui else TemaPixel.BORDO, 4 if qui else 2, Vector2(10, 3)))
-		for k in ["font_color", "font_hover_color", "font_pressed_color"]:
-			b.add_theme_color_override(k, TemaPixel.ACCENT if qui else Color.WHITE)
-		b.add_theme_color_override("font_shadow_color", Color.BLACK)
-		b.add_theme_constant_override("shadow_offset_x", 2)
-		b.add_theme_constant_override("shadow_offset_y", 2)
-		var fondo: Control = Control.new()   # la bandiera sta dietro il testo del pulsante
-		fondo.show_behind_parent = true
-		fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fondo.draw.connect(func() -> void: Bandiere.disegna(fondo, Rect2(Vector2(2, 2), fondo.size - Vector2(4, 4)), lk))
-		b.add_child(fondo)
+		Bandiere.linguetta(b, lk, lk == _lega, ALTEZZA_BANDIERA)
 		b.pressed.connect(func() -> void:
 			_lega = lk
 			_disegna())
@@ -134,7 +128,9 @@ func _disegna_squadre() -> void:
 			nomi.append_array(SchermataPartitaVeloce.club(lk).filter(func(n: String) -> bool: return IdentitaClub.chiave(n).contains(cercato)))
 	else:
 		nomi = SchermataPartitaVeloce.club(_lega, _gruppo)
+	_altezza_carta = _calcola_altezza(nomi.size())
 	_righe.avvia(nomi.size(), func(i: int) -> bool: return _carta(nomi[i]), 4)
+	_riempi.call_deferred(nomi.size())
 	if nomi.is_empty():
 		_griglia.add_child(TemaPixel.etichetta("Nessuna squadra trovata.", 17, TemaPixel.MUTE))
 
@@ -144,7 +140,7 @@ func _carta(n: String) -> bool:
 		return false
 	var riga: HBoxContainer = HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 6)
-	var s: SchedaScelta = SchedaScelta.new(riga, "", Vector2(8, 3), 40.0)
+	var s: SchedaScelta = SchedaScelta.new(riga, "", Vector2(8, 3), _altezza_carta)
 	s.name = "squadra"
 	s.set_meta("club", n)
 	if n == _mia:
@@ -168,6 +164,23 @@ func _carta(n: String) -> bool:
 		queue_free())
 	_griglia.add_child(s)
 	return true
+
+
+## I riquadri si alzano fin dove serve a riempire l'area (con poche righe restavano schiacciati in alto, con lo spazio vuoto sotto). Mai sotto l'altezza minima.
+func _riempi(quante: int) -> void:
+	await get_tree().process_frame
+	if not is_inside_tree() or _scorri == null or quante <= 0:
+		return
+	_altezza_carta = _calcola_altezza(quante)
+	for c in _griglia.get_children():
+		if c is SchedaScelta:
+			(c as SchedaScelta).alza_altezza_minima(_altezza_carta)
+
+
+func _calcola_altezza(quante: int) -> float:
+	var righe: int = maxi(1, ceili(float(quante) / float(_griglia.columns)))
+	var spazio: float = _scorri.size.y - float(righe - 1) * 6.0
+	return clampf(floorf(spazio / float(righe)), ALTEZZA_MIN, ALTEZZA_MAX)
 
 
 func _svuota(c: Node) -> void:

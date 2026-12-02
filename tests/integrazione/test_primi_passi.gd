@@ -195,7 +195,7 @@ func test_tutorial_e_guida() -> void:
 	await albero.process_frame
 	for i in 7:
 		guida.mostra(i)
-	ok("la Guida sopra la partita ha le sette schede e «Chiudi»", guida.scheda == 6 and guida.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == "Chiudi"))
+	ok("la Guida sopra la partita mostra sei schede (senza «Inizio») e «Chiudi»", guida.scheda == 6 and guida._schede.filter(func(b: Button) -> bool: return b.visible).size() == 6 and guida.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == "Chiudi"))
 	guida.queue_free()
 	await albero.process_frame
 	Salvataggi.elimina(TestiManuale.percorso)

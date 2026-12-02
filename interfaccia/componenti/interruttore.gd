@@ -22,6 +22,7 @@ func _init(titolo: String, testo_acceso: String, testo_spento: String) -> void:
 	var testi: VBoxContainer = VBoxContainer.new()
 	testi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	testi.add_theme_constant_override("separation", 0)
+	testi.alignment = BoxContainer.ALIGNMENT_CENTER   # se la riga si allarga, il testo resta a meta' altezza
 	riga.add_child(testi)
 	var testa: HBoxContainer = HBoxContainer.new()
 	testa.add_theme_constant_override("separation", 4)

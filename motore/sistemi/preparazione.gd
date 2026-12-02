@@ -174,10 +174,10 @@ func set_squad(lista: Array) -> void:
 		p.hang = float(o.get("hang", 0.0))
 		p.raise = float(o.get("raise", 0.0))
 		p.tr = _t(o.get("tr"))
-		if o.get("star") == true:
+		if Js.vero(o.get("star")):
 			p.star = true
 			p.nat = o.get("nat")
-		if o.get("ae") == true:
+		if Js.vero(o.get("ae")):
 			p.ae = 1.0
 		p.aw = o["aw"] if o.get("aw") != null else []
 		p.ra = o.get("ra")

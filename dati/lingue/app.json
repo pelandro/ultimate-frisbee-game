@@ -13,6 +13,10 @@
     ]
   },
  "testi": {
+    "Greatest!": ["Greatest!", "Greatest !", "Greatest!"],
+    "Salto mancato": ["Jump missed", "Saut manqué", "Sprung verpasst"],
+    "Lancio sbagliato": ["Bad throw", "Mauvais lancer", "Fehlwurf"],
+    "Amministrazione": ["Administration", "Administration", "Verwaltung"],
     "Caricamento…": ["Loading…", "Chargement…", "Wird geladen…"],
     "Impossibile aprire la schermata.": ["Could not open this screen.", "Impossible d’ouvrir cet écran.", "Diese Ansicht konnte nicht geöffnet werden."],
     "Preparazione delle squadre…": ["Preparing teams…", "Préparation des équipes…", "Teams werden vorbereitet…"],

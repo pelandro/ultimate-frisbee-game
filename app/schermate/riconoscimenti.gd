@@ -13,6 +13,8 @@ var _sotto: Label
 var _linguette: HFlowContainer
 var _griglia: HFlowContainer
 var _info: Label
+var _scorri: ScrollContainer
+var _cornice: MarginContainer
 
 
 func _ready() -> void:
@@ -32,11 +34,15 @@ func _ready() -> void:
 	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	corpo.add_child(scorri)
+	_scorri = scorri
+	_cornice = MarginContainer.new()   # il margine sopra tiene il contenuto a meta' altezza quando avanza spazio
+	_cornice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scorri.add_child(_cornice)
 	_griglia = HFlowContainer.new()
 	_griglia.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_griglia.alignment = FlowContainer.ALIGNMENT_CENTER
 	_griglia.add_theme_constant_override("h_separation", 18)
-	scorri.add_child(_griglia)
+	_cornice.add_child(_griglia)
 	_info = TemaPixel.etichetta("", 16, Color("#c9d6ea"))
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.custom_minimum_size = Vector2(0, 40)
@@ -108,6 +114,9 @@ func mostra() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var k: String = l["k"]
 		b.pressed.connect(func() -> void: apri_scheda(k))
+		b.custom_minimum_size.y = 44
+		if k != "UT" and k != "AL":   # i campionati hanno la loro bandiera dietro il nome; Ultimate Team e Altro restano pulsanti normali
+			Bandiere.linguetta(b, k, k == scheda, 44.0)
 		_linguette.add_child(b)
 	if scheda == "AL":
 		_mostra_altro()
@@ -115,6 +124,34 @@ func mostra() -> void:
 		_mostra_ut()
 	else:
 		_mostra_campionato()
+	_riempi.call_deferred()
+
+
+## Con lo spazio avanzato i badge si distanziano e il contenuto scende a meta' altezza, invece di restare schiacciato in alto con il vuoto sotto.
+func _riempi() -> void:
+	await get_tree().process_frame
+	if not is_inside_tree() or _scorri == null:
+		return
+	_cornice.add_theme_constant_override("margin_top", 0)
+	var griglie: Array = _griglia.get_children().filter(func(n: Node) -> bool: return n is GridContainer)
+	for g in griglie:
+		(g as GridContainer).add_theme_constant_override("v_separation", 2)
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	var libero: float = _scorri.size.y - _cornice.get_combined_minimum_size().y
+	if libero <= 8.0:
+		return
+	var righe: int = 1
+	for g in griglie:
+		righe = maxi(righe, ceili(float((g as GridContainer).get_child_count()) / float((g as GridContainer).columns)))
+	var distanza: float = 2.0
+	if righe > 1:
+		distanza = clampf(2.0 + libero * 0.6 / float(righe - 1), 2.0, 30.0)
+		for g in griglie:
+			(g as GridContainer).add_theme_constant_override("v_separation", int(distanza))
+		libero -= (distanza - 2.0) * float(righe - 1)
+	_cornice.add_theme_constant_override("margin_top", int(clampf(libero * 0.4, 0.0, 60.0)))
 
 
 func _mostra_campionato() -> void:
@@ -210,6 +247,7 @@ func _mostra_altro() -> void:
 	riga.add_child(man)
 	var col: VBoxContainer = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
+	col.custom_minimum_size.x = 250.0   # senza, la nota andava a capo ogni due parole
 	col.add_child(TemaPixel.intestazione("Divisa Oro Nero", 17))
 	if Js.vero(premi.get("k")):
 		var addosso: bool = Premi.indossa_divisa(premi)
@@ -222,7 +260,9 @@ func _mostra_altro() -> void:
 		col.add_child(_interruttore("stadio_oro", "Acceso" if acceso else "Spento", acceso, func() -> void: PremiApp.accendi_stadio(not acceso)))
 	else:
 		col.add_child(TemaPixel.etichetta("Per i sostenitori", 14, TemaPixel.MUTE))
-	col.add_child(TemaPixel.etichetta("In carriera, al posto del campo di livello 6", 13, TemaPixel.MUTE))
+	var nota_campo: Label = TemaPixel.etichetta("In carriera, al posto del campo di livello 6", 13, TemaPixel.MUTE)
+	nota_campo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(nota_campo)
 	riga.add_child(col)
 	_griglia.add_child(riga)
 	for c in Riconoscimenti.altro()["comps"]:

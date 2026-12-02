@@ -70,8 +70,10 @@ func _prossimo(conto: Dictionary, who: Variant, ghost: bool) -> int:
 
 
 ## Mette in calcolo le immagini che mancano. richieste: [[face, pose, rot, tt, hu, ghost, who]] (come le raccoglie DisegnoStacco).
-func prepara(richieste: Array, kits: Array) -> void:
-	_raccogli(false)
+## subito: si aspetta il calcolo e si disegna l'immagine di questo fotogramma, mai la precedente; serve quando qualcosa si disegna sopra l'omino in base alla sua posa
+## (il disco in mano nel lancio del Greatest): con l'immagine in ritardo il braccio e il disco non sarebbero piu' insieme.
+func prepara(richieste: Array, kits: Array, subito: bool = false) -> void:
+	_raccogli(subito)
 	_conto.clear()
 	if _gruppo != -1:
 		return   # il giro precedente non ha finito: si disegna con quello che c'e'
@@ -102,7 +104,7 @@ func prepara(richieste: Array, kits: Array) -> void:
 	_risultati.resize(_lavoro.size())
 	if thread:
 		_gruppo = WorkerThreadPool.add_group_task(_calcola, _lavoro.size(), -1, true, "omini delle scene")
-		if urgente:
+		if urgente or subito:
 			_raccogli(true)
 	else:
 		for i in _lavoro.size():

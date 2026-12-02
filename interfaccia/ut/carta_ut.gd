@@ -8,6 +8,9 @@ const COLORI_RARITA: Dictionary = {"com": Color("#9aa8a0"), "unc": Color("#6fd08
 var _fronte: Control
 var _dorso: Control
 var rarita: String = "com"
+## Vero quando la carta si vede (di faccia in su, o girata).
+var girata: bool = true
+var _stile_rarita: StyleBox
 
 
 ## Una carta giocatore.
@@ -95,21 +98,57 @@ static func eroe(o: Dictionary) -> CartaUt:
 
 func _imposta(contenuto: Control) -> void:
 	custom_minimum_size = Vector2(100, 84)
-	add_theme_stylebox_override("panel", TemaPixel.riquadro(TemaPixel.PANEL, COLORI_RARITA[rarita], 3, Vector2(4, 5)))
+	_stile_rarita = TemaPixel.riquadro(TemaPixel.PANEL, COLORI_RARITA[rarita], 3, Vector2(4, 5))
+	add_theme_stylebox_override("panel", _stile_rarita)
 	_fronte = contenuto
 	add_child(_fronte)
 
 
-## Mostra il dorso (un disco) al posto della carta, finche' non si chiama `gira()`.
+## Mostra il dorso (un disco) al posto della carta, finche' non si chiama `gira()` o non la si tocca. Il bordo e' neutro: il colore della rarita' si scopre solo girando (suspense).
 func faccia_giu(qualita: int) -> void:
+	girata = false
 	_fronte.visible = false
+	add_theme_stylebox_override("panel", TemaPixel.riquadro(TemaPixel.PANEL, TemaPixel.BORDO, 3, Vector2(4, 5)))
 	_dorso = DiscoUt.new(qualita, "")
 	_dorso.custom_minimum_size = Vector2(80, 64)
 	add_child(_dorso)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			gira())   # un tocco sulla carta coperta la gira subito
 
 
+## Gira la carta: si stringe di lato, si scopre e si riapre con un rimbalzo; le carte rare, epiche e leggendarie fanno uno scoppio del loro colore. Senza animazioni (accessibilita') compare e basta.
 func gira() -> void:
+	if girata:
+		return
+	girata = true
+	if not is_inside_tree() or Animazioni.ridotto():
+		_scopri()
+		return
+	pivot_offset = size / 2.0
+	var tw: Tween = create_tween()
+	tw.tween_property(self, "scale:x", 0.0, 0.09)
+	tw.tween_callback(_scopri)
+	tw.tween_property(self, "scale:x", 1.0, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if rarita == "rar" or rarita == "epi" or rarita == "leg":
+		tw.tween_callback(_festa)
+
+
+## Lo scoppio di quadratini del colore della rarita' e, per Epico e Leggenda, un salto della carta.
+func _festa() -> void:
+	var s: ScoppioUt = ScoppioUt.new()
+	add_child(s)
+	s.avvia(COLORI_RARITA[rarita], 14 if rarita == "rar" else (26 if rarita == "epi" else 44), 120.0 if rarita == "rar" else 190.0)
+	if rarita != "rar":
+		var salto: Tween = create_tween()
+		salto.tween_property(self, "scale:y", 1.18, 0.1)
+		salto.tween_property(self, "scale:y", 1.0, 0.25).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+
+func _scopri() -> void:
 	if _dorso != null:
 		_dorso.queue_free()
 		_dorso = null
 	_fronte.visible = true
+	add_theme_stylebox_override("panel", _stile_rarita)
