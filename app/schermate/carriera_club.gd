@@ -120,9 +120,7 @@ func _stato_club(col: VBoxContainer, sv: StatoCarriera) -> void:
 	var tifosi: float = Tifosi.fans_of(sv)
 	col.add_child(PezziClub.barra("Tifosi", tifosi, Color("#ff9a3a"), PezziClub.valore("%d%%" % int(Js.arrotonda(tifosi)))))
 	col.add_child(PezziClub.barra("Reputazione", float(sv.rep), Color("#ffd23f"), PezziClub.valore("%d" % int(Js.arrotonda(float(sv.rep))))))
-	var faccia: SegniGiocatore = SegniGiocatore.umore(Tifosi.team_mood_key(sv))
-	faccia.tooltip_text = str(Tifosi.MOOD_TXT[Tifosi.team_mood_key(sv)])
-	col.add_child(PezziClub.barra("Morale", float(sv.mor), Color("#4fe58f"), faccia))
+	col.add_child(PezziClub.barra("Morale", float(sv.mor), RiquadriCasa.colore_morale(float(sv.mor)), PezziClub.valore("%d" % int(Js.arrotonda(float(sv.mor))))))
 	col.add_child(PezziClub.barra("Affiatamento", float(sv.chem), Color("#5ac8ff"), PezziClub.valore("%d" % int(Js.arrotonda(float(sv.chem))))))
 
 

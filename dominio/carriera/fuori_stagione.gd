@@ -46,7 +46,7 @@ static func off_train(sv: StatoCarriera, ctx: ContestoCarriera, sessions: int) -
 		for p in sv.squad:
 			Allenamenti.train_category(random, p, team_option, Staff.train_mul(sv, ctx, p) * intensity)
 		if team_option["id"] == "tat":
-			sv.chem = clampf(sv.chem + 3.0, 0.0, 100.0)
+			Forza.cambia_chem(sv, 3.0)
 		var individual: Array = []
 		for p in sv.squad:
 			var mul: float = Staff.train_mul(sv, ctx, p, true) * 1.5 * intensity

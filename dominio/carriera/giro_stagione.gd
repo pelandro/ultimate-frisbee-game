@@ -440,7 +440,7 @@ static func record_result(sv: StatoCarriera, ctx: ContestoCarriera, win: bool, s
 	sv.d["lastUp"] = inc_pre["up"] + inc_pre["stf"]
 	EconomiaPartita.econ_after_match(sv, ctx, inc_pre)
 	sv.mor = clampf(sv.mor + (6.0 if win else -5.0) + (60.0 - sv.mor) * 0.1 - EconomiaPartita.red_pen(sv), 0.0, 100.0)
-	sv.chem = clampf(sv.chem + 0.5, 0.0, 100.0)
+	Forza.cambia_chem(sv, 0.5)
 	for p in sv.squad:
 		var sh: float = fat_share(p, su + so)
 		var cond: float = 100.0 if p.get("cond") == null else float(p["cond"])

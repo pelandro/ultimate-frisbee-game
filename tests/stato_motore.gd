@@ -167,10 +167,14 @@ static func albero(sim: MatchSim) -> Dictionary:
 	return {"rng": sim.rng.stato(), "g": _oggetto(sim.g, ctx), "sq": sq, "t0": t0, "t1": t1, "opp": opp, "opp_ln": opp_ln}
 
 
+## I campi di StatoPartita che esistono solo nell'app (novita' di docs/DIFFERENZE-NOTE.md): la PWA non li ha, quindi non entrano nell'impronta.
+const CAMPI_SOLO_APP: Array[String] = ["mor_car", "mor_off", "litigio", "litigio_pena", "chem_car"]
+
+
 static func _oggetto(obj: Object, ctx: Dictionary) -> Dictionary:
 	var d: Dictionary = {}
 	for pr in obj.get_property_list():
-		if (int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE) == 0:
+		if (int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE) == 0 or (obj is StatoPartita and CAMPI_SOLO_APP.has(pr["name"])):
 			continue
 		var v: Variant = _valore(obj.get(pr["name"]), ctx, 1, false)
 		if v != null:

@@ -246,7 +246,7 @@ func apply_form(dbl: Variant = null) -> void:
 		# affiatamento e morale (solo carriera, g.form_b da -1,5 a +1,5) spostano di poco la forma del giorno della tua squadra
 		var fb: float = 0.0
 		if p.t == 0:
-			fb = g.form_b - RoseSim.COND_PEN * (100.0 - p.cond) - (RoseSim.DBL_PEN if (dbl != null and dbl.has(p.id)) else 0.0)
+			fb = g.form_b - RoseSim.COND_PEN * (100.0 - p.cond) - (RoseSim.DBL_PEN if (dbl != null and dbl.has(p.id)) else 0.0) - (g.litigio_pena if g.litigio.has(p.full) else 0.0)
 		var hk: float = 1.0 - _n(p.hang) if (p.t == 0 and _n(p.hang) != 0.0) else 1.0   # serata storta (carriera): statistiche ridotte in questa partita
 		for k in Campo.KEYS:
 			var extra: float = 0.0

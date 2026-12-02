@@ -55,6 +55,7 @@ func _esegui() -> int:
 			print("  %s  (area %s, livello %s)" % [percorso.trim_prefix("res://"), t.area(), t.livello()])
 			continue
 		print("\n== %s  (area %s, livello %s)" % [percorso.trim_prefix("res://"), t.area(), t.livello()])
+		RegolePwa.solo_pwa = percorso.contains("/tests/parita/")   # i test di parita' provano la PWA: le novita' dell'app si fermano
 		for m in (script as GDScript).get_script_method_list():
 			var nome: String = m["name"]
 			if nome.begins_with("test_"):
