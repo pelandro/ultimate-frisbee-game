@@ -272,4 +272,31 @@ func test_vignette_e_battute() -> void:
 	RegolePwa.solo_pwa = false
 	ok("con le regole della PWA il testo della scusa e' quello originale", str(t[1]).contains("canne"))
 	var t2: Array = Scuse.testo(sv, "fumo", {"f": sv.squad[0]["full"]})
-	ok("nell'app la scusa parla di testa annebbiata", str(t2[1]).contains("annebbiata") and not str(t2[1]).contains("canne"))
+	ok("nell'app la scusa e' anonima e parla di nuvole", str(t2[1]).begins_with("Anonimo") and str(t2[1]).contains("nuvole") and not str(t2[1]).contains("canne"))
+	uguale("titolo nuovo della scusa", "Testa tra le nuvole", str(t2[0]))
+
+
+func test_finta_e_soglia_facile() -> void:
+	vicino("sopra 40 non salta mai", 0.0, FintaAllenamento.probabilita(40.0))
+	vicino("a 30 la probabilita' sale", 0.06 + 10.0 * 0.007, FintaAllenamento.probabilita(30.0))
+	vicino("la probabilita' ha un tetto", FintaAllenamento.P_MAX, FintaAllenamento.probabilita(0.0))
+	var sv: StatoCarriera = _carriera()
+	sv.mor = 0.0
+	var ctx: ContestoCarriera = ContestoCarriera.new(3)
+	var salti: int = 0
+	for i in 60:
+		sv.mor = 10.0
+		if FintaAllenamento.prova(sv, ctx, sv.squad[0]):
+			salti += 1
+			vicino("la multa abbassa il morale", 10.0 - FintaAllenamento.MULTA_MORALE, sv.mor)
+	ok("con il morale a 10 qualche seduta viene saltata", salti > 0 and salti < 60)
+	ok("nasce la vignetta della foto finta", sv.d["vig"]["k"] == "finta")
+	sv.mor = 80.0
+	var ancora: bool = false
+	for i in 40:
+		ancora = ancora or FintaAllenamento.prova(sv, ctx, sv.squad[0])
+	ok("con il morale alto nessuno fa il furbo", not ancora)
+	sv.d["diff"] = "easy"
+	vicino("a Facile bastano 4 punti per far pace", 4.0, Litigi.salita(sv))
+	sv.d["diff"] = "hard"
+	vicino("nelle altre difficolta' ne servono 6", 6.0, Litigi.salita(sv))

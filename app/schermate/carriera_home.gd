@@ -240,7 +240,8 @@ func _imprevisto(sv: StatoCarriera) -> void:
 	var col: VBoxContainer = FinestreEventi.apri(self, "Imprevisto", str(t[0]), str(t[1]))
 	if str(e["id"]).begins_with("sc_"):   # una scusa: la vignetta con la battuta del giocatore
 		var sc: String = str(e["id"]).trim_prefix("sc_")
-		var v: VBoxContainer = Vignetta.pannello(sc, [[Scuse.nome(sv, e["a"]), Scuse.frase(sc)]])
+		var chi: String = "Anonimo" if sc == "fumo" else Scuse.nome(sv, e["a"])
+		var v: VBoxContainer = Vignetta.pannello(sc, [[chi, Scuse.frase(sc)]], Scuse.effetto(sc), _aspetti([] if sc == "fumo" else [str(e["a"].get("f", ""))]))
 		col.add_child(v)
 		col.move_child(v, 1)
 	var ops: Array = Dinamica.evt_opzioni(sv, e["id"], e["a"])
@@ -256,11 +257,19 @@ func _imprevisto(sv: StatoCarriera) -> void:
 		col.add_child(b)
 
 
+## Gli aspetti dei giocatori (dal nome completo) per gli omini della vignetta; un nome vuoto o sconosciuto da' l'omino qualunque.
+func _aspetti(nomi: Array) -> Array:
+	var out: Array = []
+	for n: Variant in nomi:
+		out.append(Aspetto.make_look(str(n), false) if str(n) != "" else Aspetto.DEF_LOOK)
+	return out
+
+
 ## La vignetta di un litigio (o dell'avvertimento prima dell'intervento del club): si apre da sola all'arrivo, una volta.
 func _vignetta(sv: StatoCarriera) -> void:
 	var v: Dictionary = sv.d["vig"]
 	var col: VBoxContainer = FinestreEventi.apri(self, "Spogliatoio", str(v["t"]), str(v["s"]))
-	col.add_child(Vignetta.pannello(str(v["k"]), v["r"]))
+	col.add_child(Vignetta.pannello(str(v["k"]), v["r"], str(v.get("e", "")), _aspetti(v.get("f", []))))
 	var ok: Button = FinestreEventi.scelta("Continua", true)
 	ok.pressed.connect(func() -> void:
 		sv.d.erase("vig")

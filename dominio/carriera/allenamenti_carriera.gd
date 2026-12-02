@@ -64,6 +64,8 @@ static func train_apply(sv: StatoCarriera, ctx: ContestoCarriera, p: Dictionary,
 			p["inj"] = _inj(p) - 1
 			heal = true
 		return {"p": p, "c": opt, "changes": [], "gain": 0, "rest": int(Js.arrotonda(p["cond"] - before)), "heal": heal}
+	if single and FintaAllenamento.prova(sv, ctx, p):   # morale basso: salta la seduta con una foto finta
+		return {"p": p, "c": opt, "changes": [], "gain": 0, "finta": true}
 	var it: Dictionary = tr_int(sv)
 	var r: Dictionary = Allenamenti.train_category(ctx.rng, p, opt, Staff.train_mul(sv, ctx, p, single) * (1.5 if single else 1.0) * it["g"] * Forza.mor_allenamento(sv))
 	var costo: float = Js.arrotonda((Allenamenti.TRAIN_COST1 if single else Allenamenti.TRAIN_COST) * it["c"] * (1.15 if r["spec"] else 1.0) * Staff.tr_cost_k(sv))

@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Vignette con gli omini della partita, effetti e foto finta**: le vignette usano gli stessi omini del gioco e hanno i titoli «Serata tecno», «Lezione di judo», «Baskettino», «Testa tra le nuvole» (con il mozzicone, a nome «Anonimo») e «Vacanza», più una riga con l'effetto. Con il morale sotto 40 chi si allena da solo può saltare la seduta e mandare una **foto finta**: la società lo multa e il morale scende di 4 (con vignetta). A Facile i litigi lievi e medi si risolvono da soli con 4 punti di affiatamento invece di 6. La nota dell'allenamento «Tattica» mostra l'affiatamento davvero guadagnato (cambia con la difficoltà).
+
 - **Vignette per scuse e litigi**: quando un giocatore trova una scusa o due compagni litigano, arrivando alla schermata Partita si apre da sola una vignetta disegnata con la scena e le battute dei giocatori; gli avvisi sui litigi sono ora dette dai giocatori. La scusa «Riflessi lenti» parla di testa annebbiata. Nella pagina «Morale e affiatamento» i titoli sono più evidenti e le prime righe di Morale e Affiatamento sono tolte.
 
 - **Affiatamento più duro con la difficoltà e pagina «?»**: più sali di difficoltà, più l'affiatamento scende facilmente (perdite ×1,15 / ×1,3 / ×1,5) e sale a fatica (guadagni ×0,9 / ×0,8 / ×0,7). Sotto la barra dell'affiatamento nella schermata Partita c'è un tasto «?» che apre la pagina «Morale e affiatamento», con la spiegazione ordinata di morale, affiatamento, difficoltà, litigi e reazioni in partita, tradotta in inglese, francese e tedesco.

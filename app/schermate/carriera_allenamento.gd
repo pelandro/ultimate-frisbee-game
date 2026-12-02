@@ -352,8 +352,10 @@ func _avvia(sv: StatoCarriera, ctx: ContestoCarriera, opt: Dictionary, singolo: 
 				_esiti.append(AllenamentiCarriera.train_apply(sv, ctx, p, opt, false))
 		sv.d["tTeam"] = true
 		if opt["id"] == "tat":
+			var prima: float = sv.chem
 			Forza.cambia_chem(sv, 3.0)
-			_nota = "Affiatamento +3."
+			var guadagno: float = snappedf(sv.chem - prima, 0.1)
+			_nota = "Affiatamento +%s." % [str(guadagno).replace(".", ",") if guadagno != floorf(guadagno) else str(int(guadagno))]
 		if opt["id"] == "rec":
 			sv.d["mor"] = clampf(sv.mor + 2.0, 0.0, 100.0)
 			_nota = "Morale +2."

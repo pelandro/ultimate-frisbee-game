@@ -7,10 +7,10 @@ const SEZIONI: Array = [
 	["Morale", [
 		"Sale con le vittorie (+6), la conferenza stampa e le scelte giuste negli eventi; scende con le sconfitte (−5) e con le scelte sbagliate.",
 		"Alto (da 70 in su): ci si allena di più (fino a +15% di punti), arrivano meno richieste di aumento (nessuna da 85) e possono capitare imprevisti positivi.",
-		"Basso: la squadra rende meno in campo e i giocatori accampano più scuse.",
+		"Basso: la squadra rende meno in campo e i giocatori accampano più scuse (vignette: serata tecno, judo, baskettino, testa tra le nuvole, vacanza). Sotto 40 può anche capitare che chi si allena da solo salti la seduta e mandi una foto finta: la società lo multa e il morale scende ancora.",
 	]],
 	["Affiatamento", [
-		"Sale con gli allenamenti tattici (+3), con alcuni eventi positivi (da +2 a +3) e un poco a ogni partita (+0,5).",
+		"Sale con l’allenamento di squadra «Tattica» (+3, una volta a partita: gli allenamenti individuali non contano), con alcuni eventi positivi (da +2 a +3) e un poco a ogni partita (+0,5).",
 		"Scende a ogni acquisto (da −2 a −4, meno se il nuovo è adatto al ruolo) e a ogni giocatore che parte (−2 o −3).",
 		"A fine stagione torna un po’ verso 50.",
 		"In partita pesa sulla forma, insieme al morale: alto aiuta anche a uscire prima dalle serie negative di lancio.",
@@ -24,7 +24,7 @@ const SEZIONI: Array = [
 	]],
 	["Litigi", [
 		"Sotto 50 di affiatamento, dopo una partita due giocatori possono litigare: più è basso, più è probabile, grave e costoso.",
-		"Sotto 50 (lieve): pena piccola in campo. Fanno pace da soli se l’affiatamento sale di 6 o torna a 50; altrimenti il club interviene dopo 3 partite.",
+		"Sotto 50 (lieve): pena piccola in campo. Fanno pace da soli se l’affiatamento sale di 6 (di 4 a Facile) o torna a 50; altrimenti il club interviene dopo 3 partite.",
 		"Sotto 40 (medio): pena media. Stessa regola, ma l’intervento del club costa di più.",
 		"Sotto 30 (serio): pena alta. Non si risolve da solo: il club interviene alla seconda partita e costa ancora di più.",
 		"Sotto 20 (gravissimo): pena altissima. Alla partita dopo il club cede uno dei due, quello con l’Overall più basso, a metà del suo valore.",
