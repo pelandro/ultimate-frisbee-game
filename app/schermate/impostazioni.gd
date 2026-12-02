@@ -55,9 +55,11 @@ func _mostra() -> void:
 	corpo.add_child(scorri)
 	_col = VBoxContainer.new()
 	_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_col.size_flags_vertical = Control.SIZE_EXPAND_FILL   # i riquadri arrivano in fondo allo schermo invece di restare schiacciati in alto
 	scorri.add_child(_col)
 	var blocchi: HBoxContainer = HBoxContainer.new()
 	blocchi.add_theme_constant_override("separation", 10)
+	blocchi.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_col.add_child(blocchi)
 	match scheda:
 		"game":
@@ -85,7 +87,7 @@ func _blocco(dove: Container, titolo: String, quota: float) -> VBoxContainer:
 	var p: PanelContainer = PanelContainer.new()
 	p.add_theme_stylebox_override("panel", TemaPixel.riquadro(TemaPixel.PANEL, Color("#192a41"), 2, Vector2(12, 10)))
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	p.size_flags_stretch_ratio = quota
 	dove.add_child(p)
 	var col: VBoxContainer = VBoxContainer.new()
@@ -263,6 +265,7 @@ func _lingua(dove: VBoxContainer) -> void:
 func _interruttore(dove: VBoxContainer, chiave: String, titolo: String, testo_acceso: String, testo_spento: String) -> void:
 	var s: Interruttore = Interruttore.new(titolo, testo_acceso, testo_spento)
 	s.name = "interruttore_" + chiave
+	s.size_flags_vertical = Control.SIZE_EXPAND_FILL   # con lo spazio avanzato le righe si allargano in parti uguali
 	s.imposta(bool(_imp.ottieni(chiave)))
 	s.pressed.connect(func() -> void:
 		if chiave == "statistiche":

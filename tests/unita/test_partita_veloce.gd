@@ -36,3 +36,15 @@ func test_stesso_seme_stessa_partita() -> void:
 		if a.t[0][i].name != b.t[0][i].name or a.t[1][i].x != b.t[1][i].x or a.t[0][i].y != b.t[0][i].y:
 			uguali = false
 	ok("stesso seme, stessi giocatori e stesse posizioni", uguali)
+
+
+## Le rose estere segnano l'età stimata («ae») con un numero, non con un booleano: la squadra deve nascere lo stesso (prima il confronto interrompeva
+## la creazione e in campo mancava la tua squadra).
+func test_squadra_estera_con_eta_stimata_in_campo() -> void:
+	var rosa: Array = SchermataPartitaVeloce.rosa("Wall City", 9)
+	ok("la rosa di prova ha giocatori con l'età stimata numerica", rosa.any(func(o: Dictionary) -> bool: return o.get("ae") is int or o.get("ae") is float))
+	var sim: MatchSim = MatchSim.new()
+	sim.rng = Rng.new(77)
+	sim.prep.avvia_veloce("Wall City", "BFD La Fotta Offence", rosa, SchermataPartitaVeloce.rosa("BFD La Fotta Offence", 7), 0, 7, 0)
+	uguale("sette in campo per squadra", [7, 7], [sim.t[0].size(), sim.t[1].size()])
+	ok("l'età stimata arriva ai giocatori", sim.sq.any(func(p: GiocatoreSim) -> bool: return p.ae != null))

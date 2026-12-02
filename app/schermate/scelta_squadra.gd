@@ -5,6 +5,9 @@ extends Control
 
 signal scelta(nome: String)
 
+const ALTEZZA_MIN: float = 40.0
+const ALTEZZA_MAX: float = 76.0
+
 var _div: String
 var _mia: String
 var _altra: String
@@ -14,6 +17,7 @@ var _cerca: LineEdit
 var _leghe: HFlowContainer
 var _gruppi: HFlowContainer
 var _griglia: GridContainer
+var _scorri: ScrollContainer
 
 
 func _init(titolo: String, divisione: String, mia: String, altra: String) -> void:
@@ -57,10 +61,11 @@ func _init(titolo: String, divisione: String, mia: String, altra: String) -> voi
 	testa.add_child(chiudi)
 	_leghe = _fila(col)
 	_gruppi = _fila(col)
-	var scorri: ScrollContainer = ScrollContainer.new()
-	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(scorri)
+	_scorri = ScrollContainer.new()
+	_scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(_scorri)
+	var scorri: ScrollContainer = _scorri
 	_griglia = GridContainer.new()
 	_griglia.columns = 4
 	_griglia.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -161,6 +166,20 @@ func _disegna_squadre() -> void:
 			scelta.emit(n)
 			queue_free())
 		_griglia.add_child(s)
+	_riempi.call_deferred(nomi.size())
+
+
+## I riquadri si alzano fin dove serve a riempire l'area (con poche righe restavano schiacciati in alto, con lo spazio vuoto sotto). Mai sotto l'altezza minima.
+func _riempi(quante: int) -> void:
+	await get_tree().process_frame
+	if not is_inside_tree() or _scorri == null or quante <= 0:
+		return
+	var righe: int = ceili(float(quante) / float(_griglia.columns))
+	var spazio: float = _scorri.size.y - float(righe - 1) * 6.0
+	var alto: float = clampf(floorf(spazio / float(righe)), ALTEZZA_MIN, ALTEZZA_MAX)
+	for c in _griglia.get_children():
+		if c is SchedaScelta:
+			(c as SchedaScelta).alza_altezza_minima(alto)
 
 
 func _svuota(c: Node) -> void:

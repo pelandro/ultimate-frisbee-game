@@ -50,6 +50,12 @@ func riga(testo: String, dimensione: int, colore: Color = TemaPixel.INK) -> Labe
 	return l
 
 
+## Chi sa di avere spazio avanzato alza la scheda (resta cosi' anche quando il contenuto cambia).
+func alza_altezza_minima(h: float) -> void:
+	_altezza_minima = maxf(_altezza_minima, h)
+	_misura()
+
+
 func _misura() -> void:
 	custom_minimum_size.y = maxf(_altezza_minima, _margini.get_combined_minimum_size().y)
 

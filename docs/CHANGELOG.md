@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Correzioni dal telefono**: con le squadre estere (Wall City, USA, Belgio, Francia, Regno Unito...) in campo mancava **la tua squadra** e il pull dei Primi passi non partiva: un confronto sbagliato sull'età stimata dei giocatori interrompeva la creazione della squadra (ora `Js.vero`, come nella PWA, con un test apposta). Impostazioni, Riconoscimenti e la scelta squadra della partita veloce ora riempiono l'altezza dello schermo: riquadri e interruttori si allargano, i badge si distanziano e il contenuto scende a metà altezza, invece di restare schiacciati in alto.
+
 - **Vignette rifatte**: quattro vignette per i litigi (una per gravità, con la rissa senza maglia al livello più alto), judo con due judoka, vacanza in coppia con occhiali e cappello, «Testa tra le nuvole» con sigaretta, occhi rossi e nuvoletta di fumo. Sotto ogni vignetta il riquadro «Cosa succede» elenca le conseguenze. I litigi lievi e medi fanno pace da soli con +4 di affiatamento a Facile **e a Medio** (+6 da Difficile).
 
 - **Vignette con gli omini della partita, effetti e foto finta**: le vignette usano gli stessi omini del gioco e hanno i titoli «Serata tecno», «Lezione di judo», «Baskettino», «Testa tra le nuvole» (con il mozzicone, a nome «Anonimo») e «Vacanza», più una riga con l'effetto. Con il morale sotto 40 chi si allena da solo può saltare la seduta e mandare una **foto finta**: la società lo multa e il morale scende di 4 (con vignetta). A Facile i litigi lievi e medi si risolvono da soli con 4 punti di affiatamento invece di 6. La nota dell'allenamento «Tattica» mostra l'affiatamento davvero guadagnato (cambia con la difficoltà).
