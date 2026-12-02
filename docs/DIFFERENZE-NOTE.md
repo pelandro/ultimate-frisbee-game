@@ -117,3 +117,13 @@ Nella PWA il livello storico di ogni club («blasone», `SV.hist[nome]`, 08-evol
 ## Indicatori delle serie (02/12/2026)
 
 - **Scelta voluta, diversa dalla PWA**: la serie atletica è solo lineette in movimento dietro chi corre (la PWA ha anche il cerchio arancione da fermi). La serie di lancio resta la stella, come nella PWA. Cambiano `grafica/omini/serie_a_terra.gd`, la figura dei Primi passi e un paragrafo di Tutorial e Guida (`TestiManuale.PARAGRAFI_NUOVI`, con le traduzioni in `dati/lingue/app.json`). Da fermi la serie atletica non ha nessun segno: da decidere con il proprietario se serve.
+
+## Morale e affiatamento più rilevanti (02/12/2026)
+
+Scelte dell'app, decise dal proprietario; la PWA non le ha. Con morale e affiatamento nella norma (morale 45-65, affiatamento almeno 35) non cambia niente: il bilanciamento di partenza resta quello della PWA.
+
+- **Litigi** (`dominio/carriera/litigi.gd`): con l'affiatamento sotto 35, dopo una partita (40%) due giocatori sani litigano. La notizia è l'avvertenza; finché dura rendono 1 punto di forma in meno in partita (`Preparazione.PENA_LITIGIO`) e le partite simulate perdono 0,4. Fanno pace da soli se l'affiatamento sale di 6 (o torna a 50); dopo 3 partite interviene il club (costa 20 crediti × fattore della serie, +8 affiatamento). Lo stato è in `sv.d["lit"]`, quindi nei salvataggi vecchi manca e va bene.
+- **Morale dentro la partita** (`motore/sistemi/morale_partita.gd`): parte dal morale della carriera; +3 a ogni meta segnata e −3 a ogni meta subita (±6 con un break), scalato dalla difficoltà (più alta: sale meno, scende di più). Dopo un break subito, con morale alto (oltre 65) la squadra si carica (fino a +2/+3 a tutte le statistiche per il punto dopo), con morale basso (sotto 45) si sfalda (fino a −3/−4); dopo un proprio break con morale alto c'è un piccolo slancio. L'effetto dura un punto. Le partite simulate non lo usano.
+- **Morale alto (70 o più)** (`Forza.MOR_ALTO`): allenamenti fino al 15% più produttivi (`Forza.mor_allenamento`), richieste di premio dimezzate (e assenti da 85: `Dinamica.evt_peso`), due imprevisti positivi nuovi («Spogliatoio carico», «Sessione extra volontaria»; compaiono solo con il morale alto, quindi i sorteggi con morale normale sono identici a quelli della PWA).
+- **Barra del morale**: dal rosso (minimo) al verde (massimo), senza la faccina, con il valore (Casa e Società).
+

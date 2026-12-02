@@ -4,6 +4,8 @@ extends SistemaSim
 ## 12-allenamenti-rose.js (setSquad, applyRoster, applyForm, restoreForm, newGame).
 
 ## La rosa di base della tua squadra (ROSTERS[0] della PWA, 14 giocatori): con initTeams e' la rosa all'avvio, prima di setSquad.
+## Punti di forma in meno, in una partita, per ognuno dei due giocatori che stanno litigando (dominio/carriera/litigi.gd).
+const PENA_LITIGIO: float = 1.0
 const ROSTER_BASE_TUA: Array = [
 	["Giulia","H",88,80,72,58,52,70,58,68,84,94,78,90,27,64],
 	["Matteo","H",82,74,86,62,58,66,60,64,78,91,74,85,24,62],
@@ -246,7 +248,7 @@ func apply_form(dbl: Variant = null) -> void:
 		# affiatamento e morale (solo carriera, g.form_b da -1,5 a +1,5) spostano di poco la forma del giorno della tua squadra
 		var fb: float = 0.0
 		if p.t == 0:
-			fb = g.form_b - RoseSim.COND_PEN * (100.0 - p.cond) - (RoseSim.DBL_PEN if (dbl != null and dbl.has(p.id)) else 0.0)
+			fb = g.form_b - RoseSim.COND_PEN * (100.0 - p.cond) - (RoseSim.DBL_PEN if (dbl != null and dbl.has(p.id)) else 0.0) - (PENA_LITIGIO if g.litigio.has(p.full) else 0.0)
 		var hk: float = 1.0 - _n(p.hang) if (p.t == 0 and _n(p.hang) != 0.0) else 1.0   # serata storta (carriera): statistiche ridotte in questa partita
 		for k in Campo.KEYS:
 			var extra: float = 0.0

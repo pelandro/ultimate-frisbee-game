@@ -148,6 +148,7 @@ func score_goal(team: int, p: GiocatoreSim, kind: Variant = null) -> void:
 			g.ai_rec[k3] = [0, 0]
 		g.ai_rec[k3][0] += 1
 	g.score[team] += 1
+	MoralePartita.dopo_meta(g, s.sq, team, int(g.pull_team))
 	g.mode = "banner"
 	s.ganci.emetti("sfx", ["goal", team])
 	s.ganci.emetti("shake", [7 if team == 0 else 4])

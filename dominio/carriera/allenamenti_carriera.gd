@@ -65,7 +65,7 @@ static func train_apply(sv: StatoCarriera, ctx: ContestoCarriera, p: Dictionary,
 			heal = true
 		return {"p": p, "c": opt, "changes": [], "gain": 0, "rest": int(Js.arrotonda(p["cond"] - before)), "heal": heal}
 	var it: Dictionary = tr_int(sv)
-	var r: Dictionary = Allenamenti.train_category(ctx.rng, p, opt, Staff.train_mul(sv, ctx, p, single) * (1.5 if single else 1.0) * it["g"])
+	var r: Dictionary = Allenamenti.train_category(ctx.rng, p, opt, Staff.train_mul(sv, ctx, p, single) * (1.5 if single else 1.0) * it["g"] * Forza.mor_allenamento(sv))
 	var costo: float = Js.arrotonda((Allenamenti.TRAIN_COST1 if single else Allenamenti.TRAIN_COST) * it["c"] * (1.15 if r["spec"] else 1.0) * Staff.tr_cost_k(sv))
 	p["cond"] = clampf(_cond(p) - costo, 0.0, 100.0)
 	if ctx.rng.prossimo() < (Allenamenti.train_risk(p) * it["r"] + (0.004 if it["r"] > 1.0 else 0.0)) * Staff.staff_injury_k(sv):
@@ -91,7 +91,7 @@ static func train_forecast(sv: StatoCarriera, ctx: ContestoCarriera, lista: Arra
 		if opt["id"] == "rec":
 			cond += minf(100.0 - _cond(p), Allenamenti.REST_GAIN + (8.0 if single else 0.0) + float(Economia.fac_recovery(sv)) + float(Staff.phys_recovery(sv)))
 			continue
-		pts += Allenamenti.train_expect(p, opt, Staff.train_mul(sv, ctx, p, single) * (1.5 if single else 1.0) * it["g"])
+		pts += Allenamenti.train_expect(p, opt, Staff.train_mul(sv, ctx, p, single) * (1.5 if single else 1.0) * it["g"] * Forza.mor_allenamento(sv))
 		cond -= Js.arrotonda((Allenamenti.TRAIN_COST1 if single else Allenamenti.TRAIN_COST) * it["c"] * (1.15 if Progressione.spec_bonus(p, opt["keys"]) > 0.0 else 1.0) * Staff.tr_cost_k(sv))
 		var r: float = (Allenamenti.train_risk(p) * it["r"] + (0.004 if it["r"] > 1.0 else 0.0)) * fis
 		risk = 1.0 - (1.0 - risk) * (1.0 - r)

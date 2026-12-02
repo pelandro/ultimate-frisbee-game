@@ -180,9 +180,14 @@ static func barre(sv: StatoCarriera) -> VBoxContainer:
 	col.add_theme_constant_override("separation", 0)
 	var tifosi: int = int(Js.arrotonda(Tifosi.fans_of(sv)))
 	col.add_child(_barra("Tifosi", Tifosi.fans_of(sv), Color("#ff9a3a"), TemaPixel.etichetta("%d%%" % tifosi, 18)))
-	col.add_child(_barra("Morale", sv.mor, TemaPixel.GOOD, SegniGiocatore.umore(Tifosi.team_mood_key(sv))))
+	col.add_child(_barra("Morale", sv.mor, colore_morale(sv.mor), TemaPixel.etichetta(str(int(Js.arrotonda(sv.mor))), 18)))
 	col.add_child(_barra("Affiatamento", sv.chem, Color("#5ac8ff"), TemaPixel.etichetta(str(int(Js.arrotonda(sv.chem))), 18)))
 	return col
+
+
+## Il colore della barra del morale: rosso al minimo, verde al massimo, passando dal giallo.
+static func colore_morale(valore: float) -> Color:
+	return Color.from_hsv(0.36 * clampf(valore, 0.0, 100.0) / 100.0, 0.72, 0.95)
 
 
 static func _barra(nome: String, valore: float, colore: Color, coda: Control) -> HBoxContainer:

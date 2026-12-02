@@ -8,6 +8,15 @@
     ]
   },
  "testi": {
+    "Spogliatoio carico": ["Fired-up locker room", "Vestiaire en confiance", "Motivierte Kabine"],
+    "L’ambiente è ottimo: dopo la seduta i giocatori si fermano a scherzare e a lavorare insieme, e la squadra lo sente.": ["The atmosphere is great: after practice the players stay to joke and work together, and the team feels it.", "L’ambiance est excellente : après la séance, les joueurs restent plaisanter et travailler ensemble, et l’équipe le sent.", "Die Stimmung ist großartig: Nach dem Training bleiben die Spieler, scherzen und arbeiten zusammen, und das Team spürt es."],
+    "+2 affiatamento e +4 di condizione a tutti.": ["+2 chemistry and +4 condition for everyone.", "+2 cohésion et +4 de condition pour tous.", "+2 Zusammenhalt und +4 Kondition für alle."],
+    "Sessione extra volontaria": ["Voluntary extra session", "Séance supplémentaire volontaire", "Freiwillige Zusatzeinheit"],
+    "Alcuni giocatori, carichi dopo i risultati, chiedono di restare ad allenarsi oltre il programma.": ["Some players, fired up by the results, ask to stay and train beyond the schedule.", "Certains joueurs, motivés par les résultats, demandent à rester s’entraîner au-delà du programme.", "Einige Spieler, beflügelt von den Ergebnissen, bitten darum, über das Programm hinaus zu trainieren."],
+    "Falli lavorare: −6 condizione, i giovani migliorano": ["Let them work: −6 condition, the young players improve", "Laisse-les travailler : −6 de condition, les jeunes progressent", "Lass sie arbeiten: −6 Kondition, die Jungen werden besser"],
+    "Meglio riposare: +4 condizione": ["Better rest: +4 condition", "Mieux vaut se reposer : +4 de condition", "Lieber ausruhen: +4 Kondition"],
+    "Un po’ di riposo in più: +4 di condizione a tutti.": ["A bit more rest: +4 condition for everyone.", "Un peu plus de repos : +4 de condition pour tous.", "Etwas mehr Ruhe: +4 Kondition für alle."],
+    "Ottimo!": ["Great!", "Parfait !", "Super!"],
     "Apri pacchetti e vinci la coppa": ["Open packs and win the cup", "Ouvre des paquets et gagne la coupe", "Öffne Packs und gewinne den Pokal"],
     "Contro il computer": ["Against the computer", "Contre l’ordinateur", "Gegen den Computer"],
     "Online · con gli eroi": ["Online · with heroes", "En ligne · avec les héros", "Online · mit Helden"],
@@ -202,6 +211,11 @@
   "Lo sponsor paga durante il campionato. La lega premia ogni vittoria, di più nelle partite importanti.": ["The sponsor pays during the championship. The league rewards every win, more in important matches.", "Le sponsor paie pendant le championnat. La ligue récompense chaque victoire, davantage dans les matchs importants.", "Der Sponsor zahlt während der Meisterschaft. Die Liga belohnt jeden Sieg, in wichtigen Spielen stärker."]
  },
  "modelli": [
+    ["Avvertenza: {0} e {1} hanno litigato. Lo spogliatoio è teso e finché dura rendono meno in campo. Se l’affiatamento non risale, dovrà intervenire il club.", "Warning: {0} and {1} had a fight. The locker room is tense and while it lasts they play worse. If chemistry does not recover, the club will have to step in.", "Avertissement : {0} et {1} se sont disputés. Le vestiaire est tendu et, tant que cela dure, ils jouent moins bien. Si la cohésion ne remonte pas, le club devra intervenir.", "Warnung: {0} und {1} haben gestritten. Die Kabine ist angespannt und solange es dauert, spielen sie schlechter. Steigt der Zusammenhalt nicht, muss der Verein eingreifen."],
+    ["{0} e {1} hanno fatto pace da soli: l’affiatamento è risalito.", "{0} and {1} made peace on their own: chemistry is back up.", "{0} et {1} se sont réconciliés tout seuls : la cohésion est remontée.", "{0} und {1} haben sich von selbst versöhnt: Der Zusammenhalt ist gestiegen."],
+    ["{0} e {1} non hanno ancora fatto pace: alla prossima partita interverrà il club.", "{0} and {1} have not made peace yet: the club will step in at the next match.", "{0} et {1} ne se sont pas encore réconciliés : le club interviendra au prochain match.", "{0} und {1} haben sich noch nicht versöhnt: Beim nächsten Spiel greift der Verein ein."],
+    ["Il club è intervenuto nel litigio tra {0} e {1}: incontro con i due giocatori (−{#2} crediti), affiatamento in risalita.", "The club stepped in on the fight between {0} and {1}: meeting with the two players (−{2} credits), chemistry on the rise.", "Le club est intervenu dans la dispute entre {0} et {1} : réunion avec les deux joueurs (−{2} crédits), la cohésion remonte.", "Der Verein hat im Streit zwischen {0} und {1} eingegriffen: Gespräch mit beiden Spielern (−{2} Credits), der Zusammenhalt steigt."],
+    ["{#0} giovani migliorano in una statistica.", "{0} young players improve in one stat.", "{0} jeunes progressent dans une statistique.", "{0} junge Spieler verbessern sich in einem Wert."],
     ["Retrocedono le ultime {#0}.", "The bottom {0} are relegated.", "Les {0} dernières sont reléguées.", "Die letzten {0} steigen ab."],
     ["playoff fra le prime {#0}", "playoffs among the top {0}", "play-offs entre les {0} premières", "Playoffs der ersten {0}"],
     ["Su questo dispositivo la condivisione non è disponibile. File salvato in: {0}", "Sharing is not available on this device. File saved in: {0}", "Le partage n’est pas disponible sur cet appareil. Fichier enregistré dans : {0}", "Teilen ist auf diesem Gerät nicht verfügbar. Datei gespeichert in: {0}"],

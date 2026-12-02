@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Morale e affiatamento contano di più**: con l’affiatamento basso due giocatori possono **litigare** (avvertenza nelle notizie; rendono meno in campo; fanno pace da soli se l’affiatamento risale, altrimenti interviene il club). In partita il morale cambia a ogni punto (con la difficoltà che pesa) e dopo un **break** la squadra con morale alto si carica, quella con morale basso si sfalda. Con il morale alto ci si allena meglio, ci sono meno richieste di premi e capitano imprevisti positivi. La barra del morale va dal rosso al verde e mostra il valore.
+
 - **Allenatore e scelta squadra più chiari, niente barre di scorrimento**: «Il tuo allenatore» sta in una sola schermata (volto e campi affiancati, spiegazione della difficoltà più grande). Nella scelta della squadra le schede delle squadre sono più grandi e usano meglio lo spazio. Le barre grigie di scorrimento sono sparite ovunque: si scorre con il dito e la pagina guadagna spazio.
 
 - **Schermate che usano tutto lo spazio**: gli slot della Carriera, «Scegli la divisione», «Scegli il campionato» e la Partita veloce non restano più schiacciati in alto ma riempiono o centrano l’altezza. «Scegli la divisione» ha due schede grandi con l’elenco dei campionati e le loro bandierine. **Ultimate Team** ha tre schede grandi affiancate (icona, titolo, spiegazione, dove si gioca) e «Torneo contro l’IA» non è più gialla se non è selezionata.
