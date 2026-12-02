@@ -107,18 +107,18 @@ static func frase(id: String) -> String:
 	return "Mister, devo andare in vacanza: mi serve un aumento."
 
 
-## Cio' che succede con la scusa (la riga gialla della vignetta). I numeri sono quelli di HANG_*, SCUSE_RAISE e SCUSE_NO.
-static func effetto(id: String) -> String:
+## Cio' che succede con la scusa (le righe della vignetta). I numeri sono quelli di HANG_*, SCUSE_RAISE e SCUSE_NO.
+static func effetto(id: String) -> Array:
 	match id:
 		"rave":
-			return "Effetto: nella prossima partita le sue statistiche calano del 15%."
+			return ["Statistiche −15% nella prossima partita."]
 		"judo":
-			return "Effetto: salta la prossima partita."
+			return ["Salta la prossima partita."]
 		"basket":
-			return "Effetto: infortunio, salta due partite."
+			return ["Infortunio: salta due partite."]
 		"fumo":
-			return "Effetto: nella prossima partita le sue statistiche calano del 20%."
-	return "Effetto: se accetti, stipendio +20% fino a fine stagione; se rifiuti, morale −6."
+			return ["Statistiche −20% nella prossima partita."]
+	return ["Se accetti: stipendio +20% fino a fine stagione.", "Se rifiuti: morale −6."]
 
 
 ## PWA: SCUSE[id].o(a). Le etichette delle scelte.

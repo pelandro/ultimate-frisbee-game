@@ -262,7 +262,7 @@ func test_vignette_e_battute() -> void:
 		Litigi.dopo_partita(sv, ctx)
 		if Litigi.attivo(sv) != null:
 			break
-	ok("un litigio fa nascere la vignetta", sv.d.get("vig") is Dictionary and sv.d["vig"]["k"] == "litigio")
+	ok("un litigio fa nascere la vignetta", sv.d.get("vig") is Dictionary and str(sv.d["vig"]["k"]).begins_with("litigio"))
 	ok("la vignetta ha le battute dei due giocatori", (sv.d["vig"]["r"] as Array).size() == 2)
 	ok("l'avviso e' detto dai giocatori", str((sv.d["alerts"] as Array)[0]["txt"]).contains("«"))
 	for k: String in ["rave", "judo", "basket", "fumo", "ferie"]:
@@ -298,5 +298,9 @@ func test_finta_e_soglia_facile() -> void:
 	ok("con il morale alto nessuno fa il furbo", not ancora)
 	sv.d["diff"] = "easy"
 	vicino("a Facile bastano 4 punti per far pace", 4.0, Litigi.salita(sv))
+	sv.d["diff"] = "med"
+	vicino("a Medio bastano 4 punti", 4.0, Litigi.salita(sv))
 	sv.d["diff"] = "hard"
-	vicino("nelle altre difficolta' ne servono 6", 6.0, Litigi.salita(sv))
+	vicino("da Difficile ne servono 6", 6.0, Litigi.salita(sv))
+	for t in 4:
+		ok("il litigio di gravita' %d ha titolo, battute e effetti" % t, Litigi.TITOLI_LITE[t] != "" and (Litigi.FRASI_LITE[t] as Array).size() == 2 and (Litigi.EFFETTI_LITE[t] as Array).size() == 3)

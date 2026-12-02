@@ -24,7 +24,7 @@ const SEZIONI: Array = [
 	]],
 	["Litigi", [
 		"Sotto 50 di affiatamento, dopo una partita due giocatori possono litigare: più è basso, più è probabile, grave e costoso.",
-		"Sotto 50 (lieve): pena piccola in campo. Fanno pace da soli se l’affiatamento sale di 6 (di 4 a Facile) o torna a 50; altrimenti il club interviene dopo 3 partite.",
+		"Sotto 50 (lieve): pena piccola in campo. Fanno pace da soli se l’affiatamento sale di 4 (di 6 da Difficile) o torna a 50; altrimenti il club interviene dopo 3 partite.",
 		"Sotto 40 (medio): pena media. Stessa regola, ma l’intervento del club costa di più.",
 		"Sotto 30 (serio): pena alta. Non si risolve da solo: il club interviene alla seconda partita e costa ancora di più.",
 		"Sotto 20 (gravissimo): pena altissima. Alla partita dopo il club cede uno dei due, quello con l’Overall più basso, a metà del suo valore.",

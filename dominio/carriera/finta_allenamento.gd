@@ -27,6 +27,6 @@ static func prova(sv: StatoCarriera, ctx: ContestoCarriera, p: Dictionary) -> bo
 	sv.mor = clampf(sv.mor - MULTA_MORALE, 0.0, 100.0)
 	var n: String = Notizie.pname(p)
 	Notizie.alert_add(sv, "mood", "%s: «%s» Società: «%s»" % [n, FRASI[0], FRASI[1]], {"imp": true})
-	sv.d["vig"] = {"k": "finta", "t": "Foto falsa", "s": "Ha saltato l’allenamento e ha mandato una foto finta.", "e": "Effetto: salta l’allenamento e il morale scende di 4.",
+	sv.d["vig"] = {"k": "finta", "t": "Foto falsa", "s": "Ha saltato l’allenamento e ha mandato una foto finta.", "e": ["Salta l’allenamento.", "Morale −4 per la multa della società."],
 		"f": [str(p["full"])], "r": [[n, FRASI[0]], ["Società", FRASI[1]]]}
 	return true

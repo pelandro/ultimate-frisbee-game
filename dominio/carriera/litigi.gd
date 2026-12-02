@@ -15,19 +15,32 @@ const MALUS_SIMULATA: Array[float] = [0.15, 0.3, 0.45, 0.6]   # punti di forza i
 const PARTITE_MAX: Array[int] = [3, 3, 2, 1]   # partite dopo le quali il club interviene
 const COSTO_CLUB: Array[float] = [15.0, 25.0, 40.0, 0.0]   # in crediti, per il fattore della serie
 const AFFIATAMENTO_CLUB: Array[float] = [8.0, 8.0, 10.0, 12.0]
-const SALITA: float = 6.0   # di quanto deve crescere l'affiatamento perche' facciano pace da soli (4 a Facile)
+const SALITA: float = 6.0   # di quanto deve crescere l'affiatamento perche' facciano pace da soli (4 a Facile e Medio)
 const SALITA_FACILE: float = 4.0
 const PACE_ALTA: float = 50.0   # oppure basta che torni a questo valore
 const QUOTA_CESSIONE: float = 0.5   # della valutazione, nella cessione forzata (gravita' 3)
-# Le battute dei due giocatori (le dicono nella vignetta e nell'avviso): la lite e, una partita prima dell'intervento del club, l'avvertimento.
-const FRASI_LITE: Array[String] = ["Ma che passaggio era? Così non si gioca!", "Se ti smarcassi ogni tanto, te la passerei!"]
+# Le battute dei due giocatori (le dicono nella vignetta e nell'avviso), una coppia per gravita'; e, una partita prima dell'intervento del club, l'avvertimento.
+const FRASI_LITE: Array = [
+	["Ma che passaggio era? Così non si gioca!", "Se ti smarcassi ogni tanto, te la passerei!"],
+	["Basta, mi hai stufato! Sbagli sempre tu!", "Io? Impara a giocare di squadra!"],
+	["Ripetilo se hai il coraggio!", "Lo ripeto quando vuoi!"],
+	["Ti faccio nero, vieni qua!", "Ti aspetto, fatti sotto!"],
+]
 const FRASI_AVVISO: Array[String] = ["Mister, tra noi due non è cambiato niente.", "O ci pensa il club alla prossima partita, o qui non si risolve."]
+const TITOLI_LITE: Array[String] = ["Lite nello spogliatoio", "Lite accesa", "Si mettono le mani addosso", "Rissa nello spogliatoio"]
+## Cosa succede, per gravita' (le righe della vignetta): pena in campo (PENA), come finisce (SALITA, PARTITE_MAX) e a che prezzo.
+const EFFETTI_LITE: Array = [
+	["In campo: −0,5 di forma ai due.", "Pace da soli se l’affiatamento sale di 4 (di 6 da Difficile) o torna a 50.", "Altrimenti dopo 3 partite interviene il club e paga."],
+	["In campo: −1 di forma ai due.", "Pace da soli se l’affiatamento sale di 4 (di 6 da Difficile) o torna a 50.", "Altrimenti dopo 3 partite interviene il club, a un costo maggiore."],
+	["In campo: −1,5 di forma ai due.", "Non si risolve da solo.", "Alla seconda partita interviene il club, a un costo ancora maggiore."],
+	["In campo: −2 di forma ai due.", "Non si risolve da solo.", "Alla partita dopo il club cede il meno forte dei due, a metà del suo valore."],
+]
 const NOMI: Array[String] = ["lieve", "medio", "serio", "gravissimo"]
 
 
-## Quanto deve risalire l'affiatamento perche' i due facciano pace da soli: 4 punti a Facile (un allenamento e due partite bastano), 6 nelle altre difficolta'.
+## Quanto deve risalire l'affiatamento perche' i due facciano pace da soli: 4 punti a Facile e Medio (un allenamento e due partite bastano), 6 nelle altre difficolta'.
 static func salita(sv: StatoCarriera) -> float:
-	return SALITA_FACILE if int(Forza.car_diff(sv)["ai"]) == 0 else SALITA
+	return SALITA_FACILE if int(Forza.car_diff(sv)["ai"]) <= 1 else SALITA
 
 
 ## La gravita' per un affiatamento: -1 se non c'e' rischio di litigi.
@@ -84,8 +97,9 @@ static func dopo_partita(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	sv.d["lit"] = {"a": a["full"], "b": b["full"], "c0": sv.chem, "n": 0, "t": t}
 	var n1: String = Notizie.pname(a)
 	var n2: String = Notizie.pname(b)
-	Notizie.alert_add(sv, "mood", "%s: «%s» %s: «%s»" % [n1, FRASI_LITE[0], n2, FRASI_LITE[1]], {"imp": true})
-	sv.d["vig"] = {"k": "litigio", "t": "Lite nello spogliatoio", "s": "", "e": "Effetto: finché dura rendono meno in campo.", "f": [a["full"], b["full"]], "r": [[n1, FRASI_LITE[0]], [n2, FRASI_LITE[1]]]}
+	var frasi: Array = FRASI_LITE[t]
+	Notizie.alert_add(sv, "mood", "%s: «%s» %s: «%s»" % [n1, frasi[0], n2, frasi[1]], {"imp": true})
+	sv.d["vig"] = {"k": "litigio%d" % t, "t": TITOLI_LITE[t], "s": "", "e": EFFETTI_LITE[t], "f": [a["full"], b["full"]], "r": [[n1, frasi[0]], [n2, frasi[1]]]}
 
 
 static func _avanza(sv: StatoCarriera, l: Dictionary) -> void:
@@ -107,7 +121,7 @@ static func _avanza(sv: StatoCarriera, l: Dictionary) -> void:
 		_il_club_interviene(sv, l, a, b, n1, n2)
 	elif int(l["n"]) == int(PARTITE_MAX[t]) - 1:
 		Notizie.alert_add(sv, "mood", "%s: «%s» %s: «%s»" % [n1, FRASI_AVVISO[0], n2, FRASI_AVVISO[1]], {"imp": true})
-		sv.d["vig"] = {"k": "litigio", "t": "Lo spogliatoio è ancora in tensione", "s": "Alla prossima partita interverrà il club.", "e": "", "f": [str(l["a"]), str(l["b"])], "r": [[n1, FRASI_AVVISO[0]], [n2, FRASI_AVVISO[1]]]}
+		sv.d["vig"] = {"k": "litigio%d" % t, "t": "Lo spogliatoio è ancora in tensione", "s": "", "e": ["Alla prossima partita interverrà il club."], "f": [str(l["a"]), str(l["b"])], "r": [[n1, FRASI_AVVISO[0]], [n2, FRASI_AVVISO[1]]]}
 
 
 static func _il_club_interviene(sv: StatoCarriera, l: Dictionary, a: int, b: int, n1: String, n2: String) -> void:

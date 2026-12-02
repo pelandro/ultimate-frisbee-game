@@ -269,7 +269,7 @@ func _aspetti(nomi: Array) -> Array:
 func _vignetta(sv: StatoCarriera) -> void:
 	var v: Dictionary = sv.d["vig"]
 	var col: VBoxContainer = FinestreEventi.apri(self, "Spogliatoio", str(v["t"]), str(v["s"]))
-	col.add_child(Vignetta.pannello(str(v["k"]), v["r"], str(v.get("e", "")), _aspetti(v.get("f", []))))
+	col.add_child(Vignetta.pannello(str(v["k"]), v["r"], v.get("e", []), _aspetti(v.get("f", []))))
 	var ok: Button = FinestreEventi.scelta("Continua", true)
 	ok.pressed.connect(func() -> void:
 		sv.d.erase("vig")
