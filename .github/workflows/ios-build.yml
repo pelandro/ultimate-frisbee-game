@@ -1,0 +1,117 @@
+name: iOS manuale · ShipThis (consuma un utilizzo)
+# Mantieni il solo workflow_dispatch. Serve un nuovo avvio esplicito dopo un errore.
+on:
+  workflow_dispatch:
+    inputs:
+      conferma:
+        description: Confermo di voler usare un utilizzo ShipThis per una IPA demo
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shipthis-ios
+  cancel-in-progress: false
+
+jobs:
+  ipa:
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'branch'
+    name: Genera IPA demo con ShipThis
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GAME_ID: ${{ vars.SHIPTHIS_GAME_ID }}
+      APP_BUNDLE_ID_IOS: ${{ vars.APP_BUNDLE_ID_IOS }}
+    steps:
+      - name: Verifica conferma, tentativo e configurazione
+        env:
+          CONFERMA: ${{ inputs.conferma }}
+          SHIPTHIS_TOKEN: ${{ secrets.SHIPTHIS_TOKEN }}
+        run: |
+          if [[ "$CONFERMA" != true || "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            echo "::error::Se vuoi autorizzare un nuovo utilizzo ShipThis, usa Run workflow e seleziona la conferma. Re-run jobs è disabilitato."
+            exit 1
+          fi
+          if [[ -z "$SHIPTHIS_TOKEN" || -z "$GAME_ID" || -z "$APP_BUNDLE_ID_IOS" ]]; then
+            echo "::error::Configura SHIPTHIS_TOKEN, SHIPTHIS_GAME_ID e APP_BUNDLE_ID_IOS. Vedi docs/MOBILE_CI.md."
+            exit 1
+          fi
+          if [[ ! "$GAME_ID" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
+            echo "::error::SHIPTHIS_GAME_ID deve essere il UUID completo del progetto."
+            exit 1
+          fi
+          if [[ ! "$APP_BUNDLE_ID_IOS" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]]; then
+            echo "::error::APP_BUNDLE_ID_IOS deve essere un identificativo in formato dominio invertito."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepara il progetto Godot per ShipThis
+        run: |
+          mkdir -p "$RUNNER_TEMP/progetto-ios" build/ios
+          git archive HEAD -- . ':!legacy-pwa' ':!docs' ':!.github' ':!.claude' ':!.githooks' ':!tests' ':!tools' \
+            | tar -xf - -C "$RUNNER_TEMP/progetto-ios"
+          test -f "$RUNNER_TEMP/progetto-ios/project.godot"
+          node tools/build-info.js --piattaforma iOS --tipo release --uscita "$RUNNER_TEMP/progetto-ios/build_info.json"
+
+          NUMERO_BUILD="$(git rev-list --count HEAD)" node - "$RUNNER_TEMP/progetto-ios/export_presets.cfg" <<'JS'
+          const fs = require('node:fs');
+          const { imposta } = require('./tools/prepara-export.js');
+          const preset = process.argv[2];
+          const configurato = imposta(fs.readFileSync(preset, 'utf8'), 'iOS', {
+            'application/bundle_identifier': process.env.APP_BUNDLE_ID_IOS,
+            'application/version': process.env.NUMERO_BUILD
+          });
+          fs.writeFileSync(preset, configurato);
+          JS
+          VERSIONE="$(node tools/godot-scarica.js --versione)"
+          echo "VERSIONE_GODOT=${VERSIONE%-stable}" >> "$GITHUB_ENV"
+      - name: Installa la CLI ufficiale
+        run: npm install --prefix "$RUNNER_TEMP/shipthis-cli" --no-audit --no-fund shipthis@0.1.64
+      - name: Invia una singola build iOS e scarica l'IPA
+        working-directory: ${{ runner.temp }}/progetto-ios
+        env:
+          SHIPTHIS_TOKEN: ${{ secrets.SHIPTHIS_TOKEN }}
+        # L'Action ufficiale non espone i flag di download e di esclusione della pubblicazione.
+        run: |
+          "$RUNNER_TEMP/shipthis-cli/node_modules/.bin/shipthis" game ship \
+            --gameId "$GAME_ID" --gameEngineVersion "$VERSIONE_GODOT" \
+            --platform ios --follow --useDemoCredentials --skipPublish \
+            --download "$GITHUB_WORKSPACE/build/ios/PixelUltimate-demo.ipa"
+      - name: Controlla l'IPA e registra il bundle effettivo
+        run: |
+          python3 - <<'PY'
+          import os
+          import plistlib
+          import re
+          import zipfile
+
+          with zipfile.ZipFile("build/ios/PixelUltimate-demo.ipa") as ipa:
+              manifests = [name for name in ipa.namelist()
+                           if re.fullmatch(r"Payload/[^/]+\.app/Info\.plist", name)]
+              if len(manifests) != 1:
+                  raise SystemExit("IPA priva di un Info.plist univoco nella cartella Payload.")
+              bundle = plistlib.loads(ipa.read(manifests[0])).get("CFBundleIdentifier", "")
+              if not re.fullmatch(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", bundle):
+                  raise SystemExit("Identificativo mancante o non valido nell'IPA.")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write(f"### IPA demo · {bundle}\n\n")
+              summary.write("Firma demo. Compatibilità su iPhone da verificare dopo la rifirma.\n")
+              if bundle != os.environ["APP_BUNDLE_ID_IOS"]:
+                  summary.write("ShipThis ha usato un bundle diverso da quello richiesto. "
+                                "Verifica l'identificativo finale in Sideloadly prima di aggiornare.\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa-demo
+          path: build/ios/PixelUltimate-demo.ipa
+          retention-days: 30
+          if-no-files-found: error

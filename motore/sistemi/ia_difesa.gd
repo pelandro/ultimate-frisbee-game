@@ -62,8 +62,12 @@ func auto_ctrl() -> void:
 		if g.sprint != null and g.sprint["p"].t == 0:
 			g.ctrl = g.sprint["p"]
 		else:
-			var l: Array = Js.ordina_stabile(t[0], func(a: GiocatoreSim, b: GiocatoreSim) -> float: return a._t - b._t)
-			g.ctrl = l[0]
+			var piu_vicino: GiocatoreSim = t[0][0]
+			for i in range(1, t[0].size()):
+				var candidato: GiocatoreSim = t[0][i]
+				if candidato._t < piu_vicino._t:
+					piu_vicino = candidato
+			g.ctrl = piu_vicino
 		return
 	var h: GiocatoreSim = g.holder
 	if h == null:

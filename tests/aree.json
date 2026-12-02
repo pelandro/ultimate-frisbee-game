@@ -56,7 +56,10 @@
         "tests/riferimenti/progressione.json",
         "motore/formule/allenamenti.gd"
       ],
-      "collegate": []
+      "collegate": [
+        "motore",
+        "carriera"
+      ]
     },
     "campionati": {
       "percorsi": [
@@ -93,7 +96,9 @@
         "tests/riferimenti/rose_"
       ],
       "collegate": [
-        "formule"
+        "formule",
+        "carriera",
+        "app"
       ]
     },
     "motore": {
@@ -121,7 +126,9 @@
       ],
       "collegate": [
         "nucleo",
-        "formule"
+        "formule",
+        "app",
+        "carriera"
       ]
     },
     "carriera": {
@@ -167,7 +174,8 @@
       ],
       "collegate": [
         "formule",
-        "campionati"
+        "campionati",
+        "app"
       ]
     }
   },

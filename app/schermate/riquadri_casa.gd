@@ -79,6 +79,7 @@ static func meteo_txt(sv: StatoCarriera, m: Dictionary) -> String:
 	var sim: MatchSim = MatchSim.new()
 	var vento: Array = PartitaCarriera.career_wind(sv, sim, m)
 	var tempo: int = PartitaCarriera.career_weather(sv, sim, m)
+	sim.chiudi()
 	var pezzi: Array[String] = []
 	if tempo != 0:
 		pezzi.append(Traduttore.tr_testo(str(Vento.WX_N[tempo])).to_lower() + " (prese più difficili)")

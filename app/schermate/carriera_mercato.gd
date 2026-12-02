@@ -195,25 +195,29 @@ func righe(sv: StatoCarriera, mercato: Array) -> Array:
 	var out: Array = range(mercato.size()).filter(func(i: int) -> bool: return (_scheda == "all" or _categoria(mercato[i]) == _scheda) and (not solo_possibili or Mercato.can_sign(sv, mercato[i]) == ""))
 	if ordine == "def":
 		return out
-	return Js.ordina_stabile(out, func(a: int, b: int) -> float: return _confronta(mercato[a], mercato[b]))
+	# Calcola Overall e potenziale una volta per giocatore, anche se il
+	# confronto dell'ordinamento richiama lo stesso giocatore più volte.
+	var valori: PackedFloat64Array = PackedFloat64Array()
+	valori.resize(mercato.size())
+	for i in out:
+		valori[i] = _valore_ordine(mercato[i])
+	return Js.ordina_stabile(out, func(a: int, b: int) -> float: return valori[a] - valori[b])
 
 
-func _confronta(a: Dictionary, b: Dictionary) -> float:
-	var x: Dictionary = a["o"]
-	var y: Dictionary = b["o"]
+func _valore_ordine(m: Dictionary) -> float:
+	var o: Dictionary = m["o"]
 	match ordine:
 		"price":
-			return float(a["price"]) - float(b["price"])
+			return float(m["price"])
 		"ovr":
-			return float(Overall.ovr_x(y) - Overall.ovr_x(x))
+			return -float(Overall.ovr_x(o))
 		"pot":
-			var px: Array = Progressione.pot_range(x)
-			var py: Array = Progressione.pot_range(y)
-			return float(py[0] + py[1]) - float(px[0] + px[1])
+			var limiti: Array = Progressione.pot_range(o)
+			return -float(limiti[0] + limiti[1])
 		"age":
-			return float(x["age"]) - float(y["age"])
+			return float(o["age"])
 		"val":
-			return float(Overall.ovr_x(y)) / maxf(1.0, float(b["price"])) - float(Overall.ovr_x(x)) / maxf(1.0, float(a["price"]))
+			return -float(Overall.ovr_x(o)) / maxf(1.0, float(m["price"]))
 	return 0.0
 
 
