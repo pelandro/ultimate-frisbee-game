@@ -241,7 +241,7 @@ func disegna(c: Dictionary) -> void:
 		var spot: Dictionary = {"a": _ri(cx - 0.7 * u) if both else ax, "d": _ri(cx + (0.25 if both else -0.05) * u) if run_d else dxp}
 		var gyk: Dictionary = {"a": gy, "d": gy + _ri(0.45 * u) if (run_d and both) else gy}
 		var huk: Dictionary = {"a": u, "d": u * 1.06 if (run_d and both) else u}
-		var far: Callable = func(tm: float) -> float: return 1.5 if both else 3.4 - 1.4 * clampf(tm / 2.4, 0.0, 1.0)   # distanza dal punto di stacco mentre corre (in u)
+		var far: Callable = func(tm: float) -> float: return 1.5 if both else ((3.0 - 2.0 * clampf(tm / 1.6, 0.0, 1.0)) if greatest else 3.4 - 1.4 * clampf(tm / 2.4, 0.0, 1.0))   # distanza dal punto di stacco mentre corre (in u)
 		var jst: Callable = func(k: String, v: float) -> Dictionary:   # posizione, anca, posa e inclinazione del giocatore k al tempo v dello stacco (v<0: attesa)
 			var x0: float = spot[k]
 			var amp: float = hi if ((k == "a") == win_a) else lo
@@ -293,7 +293,7 @@ func disegna(c: Dictionary) -> void:
 			var b1: Vector2 = bez(P0, P1, Vector2(C["x"], C["y"]), pd)
 			dp = {"x": b1.x, "y": b1.y}
 		elif win_a and greatest and DisegnoGreatest.lanciato(c):
-			dp = {"volo": Atleta.held_at(wcur["x"], gyk["a"], wcur["hip"], wcur["fc"], wcur["rot"], huk["a"], wcur["pose"])}   # rilanciato: parte dalla mano
+			dp = {"volo": Atleta.held_at_arm(wcur["x"], gyk["a"], wcur["hip"], wcur["fc"], wcur["rot"], huk["a"], wcur["pose"])}   # rilanciato: parte dalla mano
 		elif win_a:
 			dp = {"held": [wcur["x"], gyk["a"], wcur["hip"], wcur["fc"], wcur["rot"], huk["a"], wcur["pose"], A]}
 		else:
@@ -306,7 +306,7 @@ func disegna(c: Dictionary) -> void:
 		elif dp.has("held"):
 			var hd: Array = dp["held"]
 			if not solo_richieste:
-				Atleta.held_disc(p, hd[0], hd[1], hd[2], hd[3], hd[4], hd[5], hd[6], hd[7], c["t"] * 9.0)
+				Atleta.held_disc(p, hd[0], hd[1], hd[2], hd[3], hd[4], hd[5], hd[6], hd[7], c["t"] * 9.0, greatest and int(c["stage"]) == 2)
 		elif not solo_richieste:
 			Atleta.disc_sprite(p, dp["x"], dp["y"], 0.17 * u, c["t"] * 9.0)
 		plates = [{"x": cx - 2.7 * u, "p": A, "col": kits[A.t].get("man", kits[A.t]["shirt"])}, {"x": cx + 2.7 * u, "p": Dd, "col": kits[Dd.t].get("man", kits[Dd.t]["shirt"])}]
@@ -435,7 +435,7 @@ func disegna(c: Dictionary) -> void:
 			var r1: Vector2 = bez(P0c, P1c, E, pd3)
 			dp3 = {"x": r1.x, "y": r1.y}
 		elif ok and greatest and DisegnoGreatest.lanciato(c):
-			dp3 = {"volo": Atleta.held_at(dpz["dx"], gy, dpz["hip"], 1, dpz["rot"], u, dpz["pose"])}   # rilanciato: parte dalla mano
+			dp3 = {"volo": Atleta.held_at_arm(dpz["dx"], gy, dpz["hip"], 1, dpz["rot"], u, dpz["pose"])}   # rilanciato: parte dalla mano
 		elif ok:
 			dp3 = {"held": [dpz["dx"], gy, dpz["hip"], 1, dpz["rot"], u, dpz["pose"], dv]}
 		else:
@@ -448,7 +448,7 @@ func disegna(c: Dictionary) -> void:
 		elif dp3.has("held"):
 			var hd3: Array = dp3["held"]
 			if not solo_richieste:
-				Atleta.held_disc(p, hd3[0], hd3[1], hd3[2], hd3[3], hd3[4], hd3[5], hd3[6], hd3[7], c["t"] * 9.0)
+				Atleta.held_disc(p, hd3[0], hd3[1], hd3[2], hd3[3], hd3[4], hd3[5], hd3[6], hd3[7], c["t"] * 9.0, greatest and int(c["stage"]) == 2)
 		elif not solo_richieste:
 			Atleta.disc_sprite(p, dp3["x"], dp3["y"], 0.17 * u, c["t"] * 9.0)
 		if not aim and vt > 0.4 and not solo_richieste and not tieni:
@@ -506,7 +506,7 @@ func disegna(c: Dictionary) -> void:
 		p.px(x0 + 4, y0 + 4, 6, 6, Pittore.OUT)
 		p.px(x0 + 5, y0 + 5, 4, 4, pl["col"])
 		p.ptext(nome, x0 + 13, y0 + 3, {"f": "p", "a": "l", "c": "#fff", "o": false})
-	if not aim_r and vfx >= ct and (not greatest or int(c["stage"]) == 2 or vtn >= ct):
+	if not aim_r and vfx >= ct and (not greatest or ((int(c["stage"]) == 2 or vtn >= ct) and not benefit)):   # nel Greatest riuscito niente scritta verde
 		var age: float = vfx - ct
 		var dy: float = h * 0.13 if greatest else 0.0   # nel Greatest la scritta in alto resta e l'esito scende
 		p.px(0, _ri(h * 0.17 + dy), w, _ri(h * 0.13), "rgba(22,26,43,%s)" % Js.to_fixed(0.55 * minf(1.0, age * 5.0), 3))

@@ -36,6 +36,8 @@ func _initialize() -> void:
 	for i in 60:
 		await process_frame
 	var sim: MatchSim = sc.sim
+	# nel filmato a fotogrammi fissi i processori non fanno in tempo a calcolare gli omini tra un fotogramma e l'altro: si calcolano subito, come su un telefono veloce
+	sc.vista._paralleli.thread = false
 	var g: StatoPartita = sim.g
 	var ses: SessioneMotore = sc.sessione
 	g.opt["cine"] = true

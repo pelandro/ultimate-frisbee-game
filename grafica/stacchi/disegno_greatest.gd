@@ -6,6 +6,7 @@ extends RefCounted
 ## Lo stato (tempi, barre, esito) lo tiene Stacco (`stage`, `bar0`, `out`); qui si legge soltanto.
 
 const T_LANCIO: float = 0.9   # secondi di volo del disco rilanciato
+const T_BRACCIATA: float = 0.32   # durata della bracciata: il disco resta in mano finche' il braccio non l'ha lanciato
 
 ## Posa «carica»: il braccio che prende viene portato davanti al corpo, pronto alla bracciata.
 const SK_CARICA: Dictionary = {"L": [[[-0.05, 0.0], [-0.13, 0.42], [-0.42, 0.66]], [[0.06, 0.0], [-0.03, 0.45], [-0.3, 0.74]]],
@@ -55,6 +56,36 @@ static func tempo_posa(c: Dictionary, vtn: float, ct: float) -> float:
 	return vtn
 
 
+## Fonde due coppie di gambe (stessa forma di Atleta.SK_*["L"]).
+static func _mix_gambe(a: Array, b: Array, k: float) -> Array:
+	var out: Array = []
+	for i in 2:
+		var l: Array = []
+		for j in 3:
+			l.append(Atleta._mx(a[i][j], b[i][j], k))
+		out.append(l)
+	return out
+
+
+## Il braccio che lancia ruota attorno alla spalla (non si «accorcia»): ogni segmento (spalla-gomito, gomito-mano) cambia direzione lungo il giro piu' corto
+## e la lunghezza cambia piano; l'avambraccio resta un po' indietro (frustata) e raggiunge il braccio alla fine. Le pose sono nel sistema del corpo, come Atleta.SK_*.
+static func _braccio(a: Array, b: Array, k: float) -> Array:
+	var out: Array = [a[0]]
+	var pre: Array = a[0]
+	for i in 2:
+		var va: Array = [a[i + 1][0] - a[i][0], a[i + 1][1] - a[i][1]]
+		var vb: Array = [b[i + 1][0] - b[i][0], b[i + 1][1] - b[i][1]]
+		var ta: float = atan2(va[1], va[0])
+		var tb: float = atan2(vb[1], vb[0])
+		var dt: float = fposmod(tb - ta + PI, TAU) - PI
+		var kk: float = k if i == 0 else pow(k, 1.5)   # l'avambraccio parte un attimo dopo
+		var an: float = ta + dt * kk
+		var ln: float = lerpf(MathJs.hypot(va[0], va[1]), MathJs.hypot(vb[0], vb[1]), k)
+		pre = [pre[0] + cos(an) * ln, pre[1] + sin(an) * ln]
+		out.append(pre)
+	return out
+
+
 ## Le gambe in volo: non restano rigide, pedalano piano (rallentatore), un po' sfasate fra loro; amp = quanto (0 = ferme come nella posa di partenza).
 static func _gambe(L: Array, fase: float, amp: float) -> Array:
 	var out: Array = []
@@ -91,13 +122,17 @@ static func ritocca(z: Dictionary, c: Dictionary, salto: bool, vtn: float, ct: f
 	var bras: float = 0.0   # avanzamento della bracciata
 	var scatto: float = 0.0   # lo strappo del corpo durante la bracciata (campana)
 	if ril >= 0.0:
-		var t_lock: float = ril - 0.2
+		var t_lock: float = ril - T_BRACCIATA
 		if t >= t_lock:
-			bras = _agevola((t - t_lock) / 0.2)
+			bras = _agevola((t - t_lock) / T_BRACCIATA)
 			pose = Atleta.sk_mix(p_car, p_br, bras)
-			scatto = sin(PI * clampf((t - t_lock) / 0.6, 0.0, 1.0))
+			(pose["A"] as Array)[1] = _braccio(p_car["A"][1], p_br["A"][1], bras)
+			scatto = sin(PI * clampf((t - t_lock) / (3.0 * T_BRACCIATA), 0.0, 1.0))
 	var fase: float = (t - float(c["bar0"])) * 4.2
-	pose["L"] = _gambe(base["L"], fase, vivo * (0.8 + 0.9 * scatto))
+	# le ginocchia si piegano per caricare il lancio (come nella carica del tuffo), poi si distendono con la bracciata; nel frattempo pedalano piano
+	var gambe: Array = _mix_gambe(base["L"], Atleta.SK_LOAD["L"], (0.35 if salto else 0.85) * carica)
+	gambe = _mix_gambe(gambe, Atleta.SK_PUSH["L"], 0.8 * bras)
+	pose["L"] = _gambe(gambe, fase, vivo * (0.6 + 0.7 * scatto))
 	# busto: si inarca nella carica, scatta in avanti con la bracciata, dondola appena
 	var inarca: float = (0.2 if salto else 0.12) * carica
 	var avanti: float = (0.28 if salto else 0.15) * bras
@@ -106,7 +141,7 @@ static func ritocca(z: Dictionary, c: Dictionary, salto: bool, vtn: float, ct: f
 	# continua a scivolare in avanti, piano: con i piedi oltre la linea bianca alla fine della scena
 	var tau: float = 1.2 if salto else 1.0
 	var chiave: String = "x" if salto else "dx"
-	r[chiave] = float(z[chiave]) + (0.9 if salto else 3.0) * u * (1.0 - exp(-q / tau))
+	r[chiave] = float(z[chiave]) + (1.5 if salto else 3.0) * u * (1.0 - exp(-q / tau))
 	if ril >= 0.0 and t > ril + 0.2:
 		var giu: float = minf(1.0, (t - ril - 0.2) / 1.0)
 		hip = maxf(0.9 if salto else 0.27, hip - (0.6 if salto else 0.55) * giu)   # dopo il lancio scende piano
@@ -118,7 +153,7 @@ static func ritocca(z: Dictionary, c: Dictionary, salto: bool, vtn: float, ct: f
 ## L'istante in cui il disco lascia la mano (la seconda barra toccata + 0,2 s di bracciata); -1 se non e' ancora il momento di saperlo.
 static func rilascio(c: Dictionary) -> float:
 	if int(c["stage"]) == 2 and bool(c["locked"]):
-		return float(c.get("lock_t", c["t"])) + 0.2
+		return float(c.get("lock_t", c["t"])) + T_BRACCIATA
 	return -1.0
 
 
@@ -148,28 +183,38 @@ static func volo(d: DisegnoStacco, c: Dictionary, da: Vector2, gy: int, u: float
 static func fuori_campo(d: DisegnoStacco, u: float, gt: int, cx: int, w: float, h: float, salto: bool, sd: float) -> void:
 	if d.solo_richieste:
 		return
-	var xl: float = cx - 1.35 * u if salto else cx + 1.8 * u - 1.4 * u * sd
+	var xl: float = cx - 0.65 * u if salto else cx + 1.8 * u - 1.4 * u * sd
 	d.p.px(_ri(xl) - 1, gt, maxi(7, _ri(0.16 * u)), _ri(h) - gt, "#ffffff")
-	# il muro: dalla cima dei cartelloni del fondo fino al bordo basso, inclinato verso destra scendendo
-	var y0: int = gt - _ri(0.75 * u)
-	var y1: int = _ri(h)
-	var xt: float = w * 0.905
-	var xb: float = w * 0.94
-	var seg: int = maxi(8, _ri(0.95 * u))
-	var cols: Array = ["#1b2748", "#f4a6c6", "#2f63d6", "#ffd23f"]
-	for y in range(y0, y1):
-		var xs: int = _ri(xt + (xb - xt) * float(y - y0) / float(y1 - y0))
-		var k: int = (y - y0) / seg
-		var dentro: int = (y - y0) % seg
-		var col: String = cols[k % cols.size()]
-		d.p.px(xs - 2, y, 2, 1, Pittore.OUT)
-		d.p.px(xs, y, _ri(w) - xs + 2, 1, col)
-		if dentro == 0:
-			d.p.px(xs, y, _ri(w) - xs + 2, 1, Pittore.OUT)   # il filo fra un cartellone e il successivo
-		elif dentro == 1:
-			d.p.px(xs, y, _ri(w) - xs + 2, 1, "rgba(255,255,255,.35)")
-		elif dentro >= 3 and dentro <= 5 and k % 2 == 0:
-			d.p.px(xs + 10, y, maxi(6, _ri(w) - xs - 22), 1, "#ffffff" if col == "#1b2748" or col == "#2f63d6" else "#1b2748")   # la scritta, a righe
+	_muro(d, u, gt, w, h)
+
+
+## Il muro di cartelloni: cartelloni dritti (bordi verticali, come quelli del fondo) disposti lungo una linea che parte dall'angolo in fondo a destra, dove finisce la fila
+## dei cartelloni frontali, e viene verso chi guarda, un po' di lato: i cartelloni piu' vicini sono piu' larghi e piu' alti (prospettiva).
+static func _muro(d: DisegnoStacco, u: float, gt: int, w: float, h: float) -> void:
+	var xf: float = w * 0.89   # l'angolo lontano: fine della fila dei cartelloni del fondo
+	var xn: float = w * 1.04   # il lato vicino: oltre il bordo dello schermo
+	var bh: float = 0.75 * u   # altezza dei cartelloni del fondo
+	var N: int = 5
+	var cols: Array = ["#1b2748", "#f4a6c6", "#2f63d6", "#ffd23f", "#1b2748"]
+	var tinte: Array = ["#ffd23f", "#8a2a4a", "#ffffff", "#1b2748", "#ffd23f"]
+	# il bordo alto continua la fila del fondo (stessa altezza all'angolo) e sale appena verso chi guarda; il piede scende fino al bordo basso dello schermo:
+	# i cartelloni vicini sono molto piu' alti e larghi (prospettiva), con lo spessore vero di un cartellone e non una striscia
+	for k in N:
+		var s0: float = 1.0 - pow(1.0 - float(k) / N, 1.6)
+		var s1: float = 1.0 - pow(1.0 - float(k + 1) / N, 1.6)
+		var xa: int = _ri(xf + (xn - xf) * s0)
+		var xb: int = _ri(xf + (xn - xf) * s1)
+		for xx in range(xa, xb + 1):
+			var s: float = lerpf(s0, s1, float(xx - xa) / float(maxi(1, xb - xa)))
+			var yg: int = _ri(gt + (h - gt) * s)
+			var yt: int = _ri(gt - bh - 0.25 * u * s)
+			var alt: int = yg - yt
+			d.p.px(xx, yt, 1, alt, cols[k])
+			d.p.px(xx, yt + alt * 3 / 10, 1, maxi(1, alt / 4), tinte[k])   # la fascia dell'annuncio
+			d.p.px(xx, yt + 1, 1, maxi(1, alt / 12), "rgba(255,255,255,.3)")   # bordo alto piu' chiaro
+			d.p.px(xx, yt, 1, 1, Pittore.OUT)
+			d.p.px(xx, yg - 1, 1, 1, Pittore.OUT)
+		d.p.px(xa, _ri(gt - bh - 0.25 * u * s0), 2, _ri(gt + (h - gt) * s0) - _ri(gt - bh - 0.25 * u * s0), Pittore.OUT)   # il filo verticale fra un cartellone e l'altro
 
 
 ## Il testo e il colore dell'esito (dopo la seconda barra, o subito se la presa e' mancata).

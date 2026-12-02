@@ -207,6 +207,30 @@ static func held_at(x: float, gy: float, hip_h: float, face: int, rot: float, hu
 	return {"x": p["x"] + ax * k, "y": p["y"] + ay * k, "hx": p["x"], "hy": p["y"]}
 
 
+## Greatest (novita' dell'app): come held_at, ma il disco sta in fondo all'avambraccio, nella direzione in cui punta (gomito -> mano), non lungo il busto:
+## cosi' resta attaccato alla mano anche quando il braccio ruota per il lancio. Con il braccio in avanti del tuffo e' lo stesso punto di held_at.
+static func held_at_arm(x: float, gy: float, hip_h: float, face: int, rot: float, hu: float, pose: Variant) -> Dictionary:
+	var S: Dictionary = sk_of(pose, 0.0)
+	var arm: Array = S["A"][0 if (S.has("ch") and S["ch"] == 0) else 1]
+	var cr: float = cos(rot)
+	var sr: float = sin(rot)
+	var bx: float = _ri(x)
+	var by: float = _ri(gy - hip_h * hu)
+	var el: Array = arm[1]
+	var h: Array = arm[2]
+	var ex: float = bx + face * (cr * el[0] - sr * el[1]) * hu
+	var ey: float = by + (sr * el[0] + cr * el[1]) * hu
+	var hx: float = bx + face * (cr * h[0] - sr * h[1]) * hu
+	var hy: float = by + (sr * h[0] + cr * h[1]) * hu
+	var dl: float = maxf(0.001, MathJs.hypot(hx - ex, hy - ey))
+	var ax: float = (hx - ex) / dl
+	var ay: float = (hy - ey) / dl
+	var rx: float = maxf(5.0, _ri(0.17 * hu * 1.7))
+	var ry: float = maxf(2.0, _ri(rx * 0.42))
+	var k: float = (1.0 / MathJs.hypot(ax / rx, ay / ry) - 1.0) if GRIP_RIM else 0.0
+	return {"x": hx + ax * k, "y": hy + ay * k, "hx": hx, "hy": hy}
+
+
 ## PWA: discSprite(x,y,r,spin). Disco grande a pixel (come quello del campo, ingrandito).
 static func disc_sprite(p: Pittore, x: float, y: float, r: float, spin: float) -> void:
 	var xi: int = _ri(x)
@@ -222,8 +246,8 @@ static func disc_sprite(p: Pittore, x: float, y: float, r: float, spin: float) -
 
 
 ## PWA: heldDisc. Disco in mano, con la mano sopra il bordo.
-static func held_disc(p: Pittore, x: float, gy: float, hip_h: float, face: int, rot: float, hu: float, pose: Variant, who: Variant, spin: float) -> void:
-	var q: Dictionary = held_at(x, gy, hip_h, face, rot, hu, pose)
+static func held_disc(p: Pittore, x: float, gy: float, hip_h: float, face: int, rot: float, hu: float, pose: Variant, who: Variant, spin: float, lungo_braccio: bool = false) -> void:
+	var q: Dictionary = held_at_arm(x, gy, hip_h, face, rot, hu, pose) if lungo_braccio else held_at(x, gy, hip_h, face, rot, hu, pose)
 	disc_sprite(p, q["x"], q["y"], 0.17 * hu, spin)
 	if not GRIP_RIM:
 		return

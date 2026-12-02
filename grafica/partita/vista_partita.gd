@@ -236,7 +236,9 @@ func _aggiorna_cine() -> bool:
 	_stacco.richieste.clear()
 	_stacco.disegna(cine)
 	_stacco.solo_richieste = false
-	_paralleli.prepara(_stacco.richieste, _stacco.kits)
+	# nel lancio del Greatest il disco sta sulla mano: l'omino si calcola in questo fotogramma e non si usa l'immagine precedente
+	var subito: bool = cine["spec"]["kind"] == "greatest" and int(cine["stage"]) == 2
+	_paralleli.prepara(_stacco.richieste, _stacco.kits, subito)
 	strato_stacco.queue_redraw()
 	return true
 
