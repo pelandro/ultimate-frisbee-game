@@ -55,25 +55,62 @@ static func tempo_posa(c: Dictionary, vtn: float, ct: float) -> float:
 	return vtn
 
 
-## Dopo la presa: il braccio che ha preso si porta davanti al corpo (carica), poi la bracciata all'indietro quando si tocca la seconda barra;
-## dopo il lancio il giocatore scende piano. z = {pose, hip, ...} del giocatore, ritorna una copia ritoccata.
-static func ritocca(z: Dictionary, c: Dictionary, salto: bool, vtn: float, ct: float) -> Dictionary:
+## Le gambe in volo: non restano rigide, pedalano piano (rallentatore), un po' sfasate fra loro; amp = quanto (0 = ferme come nella posa di partenza).
+static func _gambe(L: Array, fase: float, amp: float) -> Array:
+	var out: Array = []
+	for i in 2:
+		var s: float = sin(fase + i * PI)
+		var s2: float = sin(fase + i * PI + 0.9)
+		var anca: Array = L[i][0]
+		var gin: Array = (L[i][1] as Array).duplicate()
+		var piede: Array = (L[i][2] as Array).duplicate()
+		gin[0] += 0.1 * amp * s
+		gin[1] -= 0.05 * amp * (0.5 + 0.5 * s)
+		piede[0] += 0.24 * amp * s2
+		piede[1] -= 0.16 * amp * (0.5 + 0.5 * s2)
+		out.append([anca, gin, piede])
+	return out
+
+
+## Dopo la presa il corpo non e' un blocco: le gambe pedalano, il busto si inarca quando il braccio si carica e scatta con la bracciata, l'anca ondeggia,
+## e il giocatore continua a scivolare in avanti piano (oltre la linea bianca, con i piedi). Poi il braccio che ha preso si porta davanti al corpo (carica)
+## e spazza all'indietro (bracciata); dopo il lancio il giocatore scende piano. z = {pose, hip, rot, x o dx, ...}; ritorna una copia ritoccata.
+static func ritocca(z: Dictionary, c: Dictionary, salto: bool, vtn: float, ct: float, u: float) -> Dictionary:
 	if int(c["stage"]) != 2 or vtn <= ct:
 		return z
 	var r: Dictionary = z.duplicate()
 	var t: float = float(c["t"])
-	var carica: float = _agevola((vtn - ct) / 0.9)
+	var q: float = vtn - ct
+	var carica: float = _agevola(q / 0.9)
+	var vivo: float = _agevola(q / 0.5)   # le gambe e il busto prendono vita subito dopo la presa
 	var p_car: Dictionary = SK_CARICA if salto else SK_CARICA_T
 	var p_br: Dictionary = SK_BRACCIATA if salto else SK_BRACCIATA_T
-	var pose: Variant = Atleta.sk_mix(Atleta.sk_of(z["pose"], 0.0), p_car, carica)
+	var base: Dictionary = Atleta.sk_of(z["pose"], 0.0)
+	var pose: Dictionary = Atleta.sk_mix(base, p_car, carica)
 	var ril: float = rilascio(c)
+	var bras: float = 0.0   # avanzamento della bracciata
+	var scatto: float = 0.0   # lo strappo del corpo durante la bracciata (campana)
 	if ril >= 0.0:
 		var t_lock: float = ril - 0.2
 		if t >= t_lock:
-			pose = Atleta.sk_mix(p_car, p_br, _agevola((t - t_lock) / 0.2))
-		if t > ril + 0.2:
-			var giu: float = minf(1.0, (t - ril - 0.2) / 1.0)
-			r["hip"] = maxf(0.9 if salto else 0.27, float(z["hip"]) - (0.6 if salto else 0.55) * giu)   # dopo il lancio scende piano
+			bras = _agevola((t - t_lock) / 0.2)
+			pose = Atleta.sk_mix(p_car, p_br, bras)
+			scatto = sin(PI * clampf((t - t_lock) / 0.6, 0.0, 1.0))
+	var fase: float = (t - float(c["bar0"])) * 4.2
+	pose["L"] = _gambe(base["L"], fase, vivo * (0.8 + 0.9 * scatto))
+	# busto: si inarca nella carica, scatta in avanti con la bracciata, dondola appena
+	var inarca: float = (0.2 if salto else 0.12) * carica
+	var avanti: float = (0.28 if salto else 0.15) * bras
+	r["rot"] = float(z["rot"]) - inarca + avanti + 0.04 * sin(fase * 0.5) * vivo
+	var hip: float = float(z["hip"]) + 0.04 * sin(fase) * vivo + 0.05 * scatto
+	# continua a scivolare in avanti, piano: con i piedi oltre la linea bianca alla fine della scena
+	var tau: float = 1.2 if salto else 1.0
+	var chiave: String = "x" if salto else "dx"
+	r[chiave] = float(z[chiave]) + (0.9 if salto else 3.0) * u * (1.0 - exp(-q / tau))
+	if ril >= 0.0 and t > ril + 0.2:
+		var giu: float = minf(1.0, (t - ril - 0.2) / 1.0)
+		hip = maxf(0.9 if salto else 0.27, hip - (0.6 if salto else 0.55) * giu)   # dopo il lancio scende piano
+	r["hip"] = hip
 	r["pose"] = pose
 	return r
 
@@ -104,26 +141,35 @@ static func volo(d: DisegnoStacco, c: Dictionary, da: Vector2, gy: int, u: float
 		d._scia(da, alto, fine, f)
 
 
-## Il fuori campo, fermo nel mondo: la linea bianca (dal prato fino in fondo allo schermo) e, davanti a chi corre, un muro di cartelloni pubblicitari.
+## Il fuori campo, fermo nel mondo: la linea bianca (dal prato fino in fondo allo schermo) e, in fondo a destra, il muro di cartelloni pubblicitari: una striscia
+## perpendicolare al verso di corsa (dalla fine del campo fino al bordo basso dello schermo, un po' inclinata come in prospettiva).
 ## Nel tuffo il mondo scorre come il prato (sd), cosi' la linea si avvicina a chi corre; la posizione e' scelta perche' chi si tuffa stacchi sempre prima di pestarla
-## e la presa avvenga oltre la linea, qualunque sia il momento del tocco. Nel salto (sfondo fermo) la linea sta ferma.
+## e, dopo il lancio, abbia i piedi oltre la linea. Nel salto (sfondo fermo) la linea sta ferma.
 static func fuori_campo(d: DisegnoStacco, u: float, gt: int, cx: int, w: float, h: float, salto: bool, sd: float) -> void:
 	if d.solo_richieste:
 		return
-	var xl: float = cx - 1.35 * u if salto else cx - 1.3 * u + 1.4 * u * (2.6 - sd)
+	var xl: float = cx - 1.35 * u if salto else cx + 1.8 * u - 1.4 * u * sd
 	d.p.px(_ri(xl) - 1, gt, maxi(7, _ri(0.16 * u)), _ri(h) - gt, "#ffffff")
-	var b_h: int = _ri(0.75 * u)
-	var xw: int = _ri(cx + 3.0 * u)
-	var top: int = gt - b_h - _ri(0.7 * u)
-	var largo: int = _ri(w) - xw + 4
-	d.p.px(xw - 3, top - 3, largo + 3, gt - top + _ri(0.45 * u) + 6, Pittore.OUT)
-	d.p.px(xw, top, largo, gt - top + _ri(0.45 * u), "#1b2748")
-	d.p.px(xw, top, largo, 3, "#ffd23f")
-	d.p.px(xw, top + _ri((gt - top) / 2.0), largo, 2, "#32467f")
-	d.p.px(xw + 10, top + 12, 12, 3, "#ffd23f")
-	d.p.px(xw + 10, top + 18, 12, 3, "#ffd23f")
-	d.p.ptext("PIXEL", xw + 28, top + 8, {"f": "P", "c": "#ffffff", "a": "l", "o": false})
-	d.p.ptext("ULTIMATE", xw + 10, top + _ri((gt - top) / 2.0) + 8, {"f": "p", "c": "#ffd23f", "a": "l", "o": false})
+	# il muro: dalla cima dei cartelloni del fondo fino al bordo basso, inclinato verso destra scendendo
+	var y0: int = gt - _ri(0.75 * u)
+	var y1: int = _ri(h)
+	var xt: float = w * 0.905
+	var xb: float = w * 0.94
+	var seg: int = maxi(8, _ri(0.95 * u))
+	var cols: Array = ["#1b2748", "#f4a6c6", "#2f63d6", "#ffd23f"]
+	for y in range(y0, y1):
+		var xs: int = _ri(xt + (xb - xt) * float(y - y0) / float(y1 - y0))
+		var k: int = (y - y0) / seg
+		var dentro: int = (y - y0) % seg
+		var col: String = cols[k % cols.size()]
+		d.p.px(xs - 2, y, 2, 1, Pittore.OUT)
+		d.p.px(xs, y, _ri(w) - xs + 2, 1, col)
+		if dentro == 0:
+			d.p.px(xs, y, _ri(w) - xs + 2, 1, Pittore.OUT)   # il filo fra un cartellone e il successivo
+		elif dentro == 1:
+			d.p.px(xs, y, _ri(w) - xs + 2, 1, "rgba(255,255,255,.35)")
+		elif dentro >= 3 and dentro <= 5 and k % 2 == 0:
+			d.p.px(xs + 10, y, maxi(6, _ri(w) - xs - 22), 1, "#ffffff" if col == "#1b2748" or col == "#2f63d6" else "#1b2748")   # la scritta, a righe
 
 
 ## Il testo e il colore dell'esito (dopo la seconda barra, o subito se la presa e' mancata).
@@ -141,7 +187,4 @@ static func esito(c: Dictionary) -> Dictionary:
 ## La scritta GREATEST in alto, sempre visibile e sempre gialla.
 static func titolo(d: DisegnoStacco, c: Dictionary, cx: int, h: float) -> void:
 	var a: float = DisegnoStacco.ease_out(clampf(float(c["t"]) / 0.3, 0.0, 1.0))
-	d._testo("GREATEST", cx, h * 0.215, _ri(h * 0.085), "#ffd23f", a)
-	if int(c["stage"]) == 2 and String(c["quality1"]) != "" and c["phase"] == "aim":
-		var b1: float = float(c["bonus1"])
-		d._testo("Presa: " + String(c["quality1"]), cx, h * 0.3, 10, "#6dff9e" if b1 >= 1.0 else ("#ffe27a" if b1 >= 0.5 else "#ff8a8a"), a)
+	d._testo("GREATEST", cx, h * 0.125, _ri(h * 0.085), "#ffd23f", a)

@@ -115,7 +115,9 @@ func _barra(c: Dictionary, w: float, h: float) -> void:
 	# istruzione ed esito in una linguetta attaccata alla cornice della barra; l'esito entra come un timbro
 	var top: float = by - bh / 2.0 - 5
 	p.alfa_globale = al
-	if c["locked"]:
+	if c["locked"] and c["spec"]["kind"] == "greatest":
+		pass   # nel Greatest niente linguetta dell'esito (Perfetto, Buono...): la scena si vede meglio
+	elif c["locked"]:
 		var age: float = c["t"] - (c["lock_t"] if c.has("lock_t") else c["t"])
 		var bonus: float = c["bonus"]
 		var qc: String = "#6dff9e" if bonus >= 1.0 else ("#ffe27a" if bonus >= 0.5 else "#ff8a8a")
@@ -263,7 +265,7 @@ func disegna(c: Dictionary) -> void:
 		var za: Dictionary = jst.call("a", v)
 		var zd: Dictionary = jst.call("d", v)
 		if greatest:
-			za = DisegnoGreatest.ritocca(za, c, true, vtn, ct)   # dopo la presa: carica e bracciata del lancio
+			za = DisegnoGreatest.ritocca(za, c, true, vtn, ct, u)   # dopo la presa: carica e bracciata del lancio
 		var solo: bool = Js.vero(sp.get("solo"))   # nel Greatest chi salta e' solo (nessun difensore)
 		if not aim and not tieni:
 			for gk in [3, 2, 1]:
@@ -402,7 +404,7 @@ func disegna(c: Dictionary) -> void:
 			E = Vector2(ha3["x"], ha3["y"])   # presa: il disco arriva nella mano
 		var dpz: Dictionary = dpose2.call(-1.0 if aim else vt)
 		if greatest:
-			dpz = DisegnoGreatest.ritocca(dpz, c, false, vtn, ct)   # dopo la presa: carica e bracciata del lancio
+			dpz = DisegnoGreatest.ritocca(dpz, c, false, vtn, ct, u)   # dopo la presa: carica e bracciata del lancio
 		if not aim and vt < 0.75 and not tieni:
 			for gk in [3, 2, 1]:
 				var qq2: Dictionary = dpose2.call(vt - gk * 0.04)
@@ -496,6 +498,8 @@ func disegna(c: Dictionary) -> void:
 		var pw2: int = tw + 22
 		var ph: int = 14
 		var x0: int = _ri(pl["x"] - pw2 / 2.0)
+		if greatest:
+			x0 = _ri(w * 0.02)   # il nome sta in alto a sinistra: la scritta GREATEST sale e non copre chi salta
 		var y0: int = _ri(h * 0.085)
 		p.pbox(x0, y0, pw2, ph, Pittore.OUT)
 		p.pbox(x0 + 1, y0 + 1, pw2 - 2, ph - 2, "#232b4a")
