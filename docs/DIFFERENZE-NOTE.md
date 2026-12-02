@@ -134,3 +134,10 @@ Scelte dell'app, decise dal proprietario; la PWA non le ha. Nel gioco sono sempr
 - **Barra del morale**: dal rosso (minimo) al verde (massimo), senza la faccina, con il valore (Casa e Società).
 - **Overall minimo 42 nei pacchetti di Ultimate Team** (`CarteUt.OVR_MINIMO`, `_alza_al_minimo`): i giocatori veri del catalogo sotto 42 hanno tutte le statistiche alzate di 1 alla volta fino a 42 (massimo 99). Nella PWA le carte più deboli stavano a 38-39.
 - **Apertura pacchetti** (`app/schermate/ut_pacchetto.gd`, `interfaccia/ut/carta_ut.gd`, `scoppio_ut.gd`): bordo neutro finché la carta è coperta, giro animato, scoppio di colore e suspense: solo grafica, nessun cambio di numeri.
+
+## Il Greatest (novità dell'app)
+
+- Il disco che esce dal campo con un attaccante a meno di 3 m oltre la portata (`Greatest.EXTRA`) apre una scena a due barre (presa, poi lancio all'indietro): `motore/sistemi/greatest.gd`, due fasi in `Stacco`, disegno in `grafica/stacchi/disegno_greatest.gd`. Nella PWA quel disco è semplicemente fuori.
+- Con `RegolePwa.solo_pwa` il Greatest è spento, così le estrazioni casuali e i test di parità restano uguali alla PWA.
+- Il lancio all'indietro non rifà il volo vero del disco: si decide con le due barre (verde/giallo/nero) e con il Lancio del giocatore. Se arriva, il compagno prende il disco con `catch_by` (conta due completamenti: il passaggio fuori campo e il rilancio); se non arriva, turnover come «Disco a terra».
+

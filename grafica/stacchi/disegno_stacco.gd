@@ -132,6 +132,8 @@ func _barra(c: Dictionary, w: float, h: float) -> void:
 		p.ptext(q, w / 2.0, ty + _ri((th - fh) / 2.0) + (1 if f == "P" else 0), {"f": f, "c": qc, "o": false})
 	else:
 		var txt: String = "TOCCA NEL VERDE"
+		if c["spec"]["kind"] == "greatest":
+			txt = "PRENDI IL DISCO!" if c["stage"] == 1 else "LANCIA AL COMPAGNO!"
 		var tw2: int = Pittore.ptw(txt, "p") + 12
 		var tx2: int = _ri(w / 2.0 - tw2 / 2.0)
 		var ty2: float = top - 14.0
@@ -164,6 +166,7 @@ func disegna(c: Dictionary) -> void:
 	var gy: int = _ri(fy0 + (gy0 - fy0) * Z)
 	var W: float = w * Z
 	var jump: bool = sp["kind"] == "jump"
+	var greatest: bool = sp["kind"] == "greatest"
 	var ct: float = 0.36 if jump else 0.45
 	var aim: bool = c["phase"] == "aim"
 	var vt: float = 0.0 if aim else slow_t(c["rt"], ct)
@@ -172,7 +175,10 @@ func disegna(c: Dictionary) -> void:
 	var SD: float = 0.0 if (jump and not (run_a and run_d)) else (c["t"] if aim else float(c.get("res_t0", 0.0)) + (vt - vt * vt if vt <= 0.5 else 0.25))   # lo sfondo scorre nel tuffo e nel salto in cui corrono tutti e due
 	var shx: int = 0
 	var shy: int = 0
-	if not solo_richieste and not aim and vt >= ct and vt < ct + 0.3:
+	if greatest:
+		if c["stage"] == 2:
+			SD = float(c["bar0"]) + (c["t"] - float(c["bar0"])) * 0.2   # tra le due barre anche lo sfondo va al rallentatore
+	if not solo_richieste and not aim and vt >= ct and vt < ct + 0.3 and not greatest:
 		var a: float = (1.0 - (vt - ct) / 0.3) * u * 0.1
 		shx = _ri((fx.rng.prossimo() - 0.5) * a)
 		shy = _ri((fx.rng.prossimo() - 0.5) * a)
@@ -294,6 +300,11 @@ func disegna(c: Dictionary) -> void:
 		if not aim:
 			benefit = (A.t if win_a else Dd.t) == 0
 			result = "Presa in salto!" if win_a else "Bloccato in salto!"
+	elif greatest:
+		var gr: Dictionary = DisegnoGreatest.disegna(self, c, u, gy, cx, w, h, W, SD, vt)
+		plates = gr["plates"]
+		benefit = gr["benefit"]
+		result = gr["result"]
 	elif sp["kind"] == "dive2":
 		var Aa: GiocatoreSim = sp["a"]
 		var Dd2: GiocatoreSim = sp["d"]
@@ -449,14 +460,16 @@ func disegna(c: Dictionary) -> void:
 	if tela is CanvasItem:
 		(tela as CanvasItem).draw_set_transform(Vector2.ZERO)
 	# lampo all'impatto e bande nere
-	if not aim and vt >= ct and vt < ct + 0.12:
+	if not aim and vt >= ct and vt < ct + 0.12 and not greatest:
 		p.px(0, 0, w, h, "rgba(255,255,255,%s)" % Js.to_fixed(0.3 * (1.0 - (vt - ct) / 0.12), 3))
 	var bar: int = _ri(h * 0.07 * ease_out(clampf(c["t"] / 0.35, 0.0, 1.0)) * (clampf(1.0 - (c["rt"] - 1.15) / 0.25, 0.0, 1.0) if c["phase"] == "res" else 1.0))
 	p.px(0, 0, w, bar, "#000")
 	p.px(0, h - bar, w, bar, "#000")
 	# titolo e nomi
 	var ta: float = clampf(1.0 - (c["t"] - 0.9) / 0.5, 0.0, 1.0) * ease_out(clampf(c["t"] / 0.3, 0.0, 1.0))
-	if ta > 0.0 and c["phase"] == "aim":
+	if greatest:
+		DisegnoGreatest.titolo(self, c, cx, h)
+	elif ta > 0.0 and c["phase"] == "aim":
 		_testo("Salto" if jump else "Tuffo", cx, h * 0.27, _ri(h * 0.085), "#fff", ta)
 	for pl in plates:
 		var nome: String = pl["p"].name
@@ -472,8 +485,9 @@ func disegna(c: Dictionary) -> void:
 		p.ptext(nome, x0 + 13, y0 + 3, {"f": "p", "a": "l", "c": "#fff", "o": false})
 	if not aim and vt >= ct:
 		var age: float = vt - ct
-		p.px(0, _ri(h * 0.17), w, _ri(h * 0.13), "rgba(22,26,43,%s)" % Js.to_fixed(0.55 * minf(1.0, age * 5.0), 3))
-		_testo(result, cx, h * 0.235, _ri(h * 0.1), "#6dff9e" if benefit else "#ff8a8a", 1.0)
+		var dy: float = h * 0.13 if greatest else 0.0   # nel Greatest la scritta in alto resta e l'esito scende
+		p.px(0, _ri(h * 0.17 + dy), w, _ri(h * 0.13), "rgba(22,26,43,%s)" % Js.to_fixed(0.55 * minf(1.0, age * 5.0), 3))
+		_testo(result, cx, h * 0.235 + dy, _ri(h * 0.1), "#6dff9e" if benefit else "#ff8a8a", 1.0)
 	if c["timing"] and (aim or c["locked"]):
 		_barra(c, w, h)
 

@@ -17,7 +17,7 @@ func inizia(spec: Dictionary) -> void:
 	g.mode = "cine"
 	var timing: bool = spec["kind"] == "jump" or Js.vero(spec.get("timing"))
 	# ampiezza della zona verde: dipende dal Salto (duello in aria) o dal Tuffo del tuo giocatore
-	var sk: String = "sal" if spec["kind"] == "jump" else "tuf"
+	var sk: String = "sal" if (spec["kind"] == "jump" or spec.get("sk") == "sal") else "tuf"
 	var mp: GiocatoreSim
 	if spec["kind"] == "jump":
 		mp = spec["a"] if spec["a"].t == 0 else spec["d"]
@@ -29,14 +29,23 @@ func inizia(spec: Dictionary) -> void:
 	var hw: float = (0.012 + 0.058 * k) * dk   # verde: da 2,4% (Salto o Tuffo 40) a 14% (100) della barra a Facile
 	cine = {"yw": 0.09 * dk, "spec": spec, "t": 0.0, "rt": 0.0, "phase": "aim", "timing": timing, "locked": false, "pos": 0.0, "bonus": 0.0,
 		"quality": "", "out": null, "aim_end": 2.4 if timing else 1.0, "hw": hw, "sp": 2.3 - 1.0 * k,
-		"stat_txt": ("Salto " if sk == "sal" else "Tuffo ") + Js.stringa(stat)}
+		"stat_txt": ("Salto " if sk == "sal" else "Tuffo ") + Js.stringa(stat), "stage": 1, "bar0": 0.0, "bonus1": 0.0, "quality1": ""}
+	if spec["kind"] == "greatest":
+		# seconda barra (lancio): verde dipende soprattutto dal Lancio, un po' da Tuffo o Salto
+		var sl: float = 0.7 * s.atl.ath_stat(mp, "lan") + 0.3 * stat
+		var k2: float = clampf((sl - 40.0) / 60.0, 0.0, 1.0)
+		cine["hw2"] = (0.012 + 0.058 * k2) * dk
+		cine["sp2"] = 2.3 - 1.0 * k2
+		cine["hw1"] = hw
+		cine["sp1"] = cine["sp"]
+		cine["stat_txt2"] = "Lancio " + Js.stringa(s.atl.ath_stat(mp, "lan"))
 	s.ganci.emetti("vibe", [25])
 
 
 ## PWA: cineTap. Il tocco ferma la barra: verde 1, giallo da 0,5 a 1, nero 0.
 func tocco() -> bool:
 	var c: Variant = cine
-	if c == null or c["phase"] != "aim" or not c["timing"] or c["locked"] or c["t"] < 0.8:
+	if c == null or c["phase"] != "aim" or not c["timing"] or c["locked"] or c["t"] < c["bar0"] + 0.8:
 		return false
 	var q: float = absf(c["pos"] - 0.5)
 	c["locked"] = true
@@ -51,13 +60,45 @@ func tocco() -> bool:
 	c["quality"] = "Perfetto!" if b >= 1.0 else ("Buono" if b >= 0.5 else ("Quasi" if b > 0.0 else "Fuori tempo"))
 	s.ganci.emetti("sfx", ["timing", 1 if b >= 1.0 else (0.4 if b >= 0.5 else 0)])
 	c["aim_end"] = c["t"] + 0.45
+	if c["stage"] == 2:
+		s.ganci.emetti("vibe", [18])
 	return true
 
 
 ## PWA: cineResolve(c).
 func _risolvi(c: Dictionary) -> void:
 	var spec: Dictionary = c["spec"]
+	if spec["kind"] == "greatest":
+		_risolvi_greatest(c, spec)
+		return
 	c["out"] = spec["fixed"] if spec.has("fixed") else (spec["resolve"] as Callable).call(c["bonus"])
+	c["phase"] = "res"
+	c["rt"] = 0.0
+	c["res_t0"] = c["t"]
+
+
+## Greatest: la prima barra decide la presa; se riesce parte la seconda (il giocatore resta in aria, il tempo va al rallentatore), altrimenti la scena finisce.
+func _risolvi_greatest(c: Dictionary, spec: Dictionary) -> void:
+	if c["stage"] == 1:
+		var o1: Dictionary = (spec["resolve"] as Callable).call(c["bonus"])
+		c["bonus1"] = c["bonus"]
+		c["quality1"] = c["quality"]
+		if o1["caught"]:
+			c["stage"] = 2   # preso: seconda barra, senza atterrare
+			c["bar0"] = c["t"]
+			c["aim_end"] = c["t"] + 2.4
+			c["locked"] = false
+			c["pos"] = 0.0
+			c["bonus"] = 0.0
+			c["quality"] = ""
+			c["hw"] = c["hw2"]
+			c["sp"] = c["sp2"]
+			c["stat_txt"] = c["stat_txt2"]
+			s.ganci.emetti("vibe", [25])
+			return
+		c["out"] = o1
+	else:
+		c["out"] = (spec["resolve2"] as Callable).call(c["bonus"])
 	c["phase"] = "res"
 	c["rt"] = 0.0
 	c["res_t0"] = c["t"]
@@ -71,7 +112,7 @@ func aggiorna(dt: float) -> void:
 	c["t"] += dt
 	if c["phase"] == "aim":
 		if c["timing"] and not c["locked"]:
-			var ph: float = fmod((c["t"] - 0.8) * c["sp"], 2.0)
+			var ph: float = fmod((c["t"] - c["bar0"] - 0.8) * c["sp"], 2.0)
 			c["pos"] = 0.0 if ph < 0.0 else (ph if ph < 1.0 else 2.0 - ph)
 			if c["t"] >= c["aim_end"]:
 				c["locked"] = true
@@ -103,6 +144,6 @@ func salta() -> void:
 	var c: Variant = cine
 	if c == null:
 		return
-	if c["phase"] == "aim":
-		_risolvi(c)
+	while c["phase"] == "aim":
+		_risolvi(c)   # Greatest: due barre, senza tocco valgono entrambe «nessun tocco»
 	fine()

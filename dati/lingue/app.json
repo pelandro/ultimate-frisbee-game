@@ -13,6 +13,9 @@
     ]
   },
  "testi": {
+  "Greatest!": ["Greatest!", "Greatest !", "Greatest!"],
+  "Salto mancato": ["Jump missed", "Saut manqué", "Sprung verpasst"],
+  "Lancio sbagliato": ["Bad throw", "Mauvais lancer", "Fehlwurf"],
   "Amministrazione": ["Administration", "Administration", "Verwaltung"],
     "Sotto 50 (lieve): pena piccola in campo. Fanno pace da soli se l’affiatamento sale di 4 (di 6 da Difficile) o torna a 50; altrimenti il club interviene dopo 3 partite.": ["Below 50 (mild): small penalty on the field. They make up on their own if chemistry rises by 4 (6 from Hard) or returns to 50; otherwise the club steps in after 3 matches.", "Sous 50 (léger) : petite pénalité sur le terrain. Ils se réconcilient seuls si la cohésion gagne 4 points (6 à partir de Difficile) ou revient à 50 ; sinon le club intervient après 3 matchs.", "Unter 50 (leicht): kleiner Abzug auf dem Feld. Sie versöhnen sich allein, wenn die Teamchemie um 4 (ab Schwer um 6) steigt oder auf 50 zurückkehrt; sonst greift der Verein nach 3 Spielen ein."],
     "Lite accesa": ["Heated argument", "Dispute houleuse", "Hitziger Streit"],

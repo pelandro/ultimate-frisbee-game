@@ -13,6 +13,7 @@ const UT_FIRST_N: int = 14   # il primo pacchetto in assoluto: due linee intere
 const UT_FIRST_ROLES: Array = ["H", "H", "H", "H", "H", "C", "C", "C", "C", "C", "C", "D", "D", "D"]
 
 static var _catalogo: Array = []
+static var _catalogo_solo_pwa: bool = false   # con quali regole e' stato costruito: se cambiano (le prove di parita' le spengono) si ricostruisce
 static var _club: Array = []   # i club ancora da leggere durante la preparazione a passi
 static var _fatti: int = 0
 static var _visti: Dictionary = {}
@@ -91,8 +92,12 @@ static func catalogo() -> Array:
 ## Costruisce il catalogo un po' alla volta (`quanti` club a chiamata), per non fermare il telefono per secondi: chi apre Ultimate Team la chiama a ogni fotogramma. Vero quando e' pronto.
 static func prepara(quanti: int) -> bool:
 	if not _catalogo.is_empty():
-		return true
+		if _catalogo_solo_pwa == RegolePwa.solo_pwa:
+			return true
+		_catalogo = []   # costruito con altre regole (alzato al minimo o no): si rifa'
+		_club = []
 	if _club.is_empty():
+		_catalogo_solo_pwa = RegolePwa.solo_pwa
 		_club = Mondo.all_clubs(StatoCarriera.new())
 		_fatti = 0
 		_visti = {}
