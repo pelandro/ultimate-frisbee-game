@@ -8,18 +8,6 @@ extends SistemaSim
 const EXTRA: float = 3.0   # oltre la portata normale, fin dove l'attaccante prova ancora a raggiungere il disco (m)
 const P_AUTO_PRESA: float = 0.3    # senza scena (squadra del computer, scene spente): probabilita' di base della presa
 const P_AUTO_LANCIO: float = 0.3   # idem per il lancio
-const DIFF_K: Array = [1.0, 0.85, 0.7, 0.55]   # difficolta' (Facile, Medio, Difficile, Estrema): raggio d'azione e probabilita' del tuo Greatest; per il computer si inverte
-
-
-## Difficolta' della partita (0..3), come in Stacco.
-func _lvl() -> int:
-	return clampi(int(g.lvl[1]), 0, 3) if g.lvl.size() > 1 and g.lvl[1] != null else 0
-
-
-## Fattore di difficolta' per la squadra `team`: la tua (0) peggiora con la difficolta', quella del computer migliora.
-func _k(team: int) -> float:
-	var k: float = DIFF_K[_lvl()]
-	return k if team == 0 else 2.0 - k
 
 
 ## Un attaccante abbastanza vicino al punto in cui il disco esce: lo restituisce (con la distanza), altrimenti null.
@@ -28,7 +16,7 @@ func candidato(f: Dictionary, l: Dictionary, atk: Array) -> Variant:
 	var bd: float = 1e9
 	for p in atk:
 		var d: float = MathJs.hypot(p.x - l["x"], p.y - l["y"])
-		if d <= s.prese.reach_of(f, p) + EXTRA * _k(p.t) and d < bd:
+		if d <= s.prese.reach_of(f, p) + EXTRA and d < bd:
 			bd = d
 			best = p
 	if best == null:
@@ -72,8 +60,7 @@ func prova(f: Dictionary, l: Dictionary, atk: Array) -> bool:
 	var hi: bool = bool(f["high"])
 	var sk: String = "sal" if hi else "tuf"
 	var fuori: float = maxf(0.0, cd["d"] - s.prese.reach_of(f, gp))
-	var kd: float = _k(gp.t)
-	var p0: float = clampf((0.3 + 0.6 * s.atl.ath_stat(gp, sk) / 100.0 - 0.1 * fuori) * kd, 0.05, 0.95)
+	var p0: float = clampf(0.3 + 0.6 * s.atl.ath_stat(gp, sk) / 100.0 - 0.1 * fuori, 0.08, 0.95)
 	var sl: float = s.atl.ath_stat(gp, "lan")
 	# il caso si estrae tutto adesso (sempre nello stesso ordine): cosi' la scena non cambia le estrazioni successive
 	var r1: float = s.rng.prossimo()   # presa
@@ -83,11 +70,11 @@ func prova(f: Dictionary, l: Dictionary, atk: Array) -> bool:
 	var r5: float = s.rng.prossimo()   # computer: presa
 	var r6: float = s.rng.prossimo()   # computer: lancio
 	var resolve: Callable = func(b: float) -> Dictionary:
-		return {"caught": b > 0.0 and r1 < clampf((p0 * 0.6 + 0.4 * b) * kd, 0.05, 0.97)}
+		return {"caught": b > 0.0 and r1 < clampf(p0 * 0.6 + 0.4 * b, 0.05, 0.97)}
 	var resolve2: Callable = func(b: float) -> Dictionary:
 		var kind: String = "verde" if b >= 1.0 else ("giallo" if b > 0.0 else "nero")
 		var p_ok: float = 0.95 if b >= 1.0 else (0.35 + 0.45 * (b - 0.5) / 0.5 if b > 0.0 else 0.08)
-		p_ok = clampf((p_ok + 0.1 * clampf((sl - 60.0) / 40.0, -1.0, 1.0)) * kd, 0.03, 0.97)
+		p_ok = clampf(p_ok + 0.1 * clampf((sl - 60.0) / 40.0, -1.0, 1.0), 0.03, 0.97)
 		var ang: float = r3 * TAU
 		var dist: float = (2.5 + 4.0 * r4) if kind != "nero" else (6.0 + 6.0 * r4)
 		return {"caught": true, "ok": r2 < p_ok, "kind": kind, "to": tgt, "mx": tgt.x + MathJs.cos(ang) * dist, "my": tgt.y + MathJs.sin(ang) * dist}
@@ -98,7 +85,7 @@ func prova(f: Dictionary, l: Dictionary, atk: Array) -> bool:
 		s.ganci.emetti("cine", [{"kind": "greatest", "diver": gp, "to": tgt, "sk": sk, "jump": hi, "timing": true, "resolve": resolve, "resolve2": resolve2, "apply": apply}])
 		return true
 	# senza scena: la presa e il lancio riescono in base alle statistiche (squadra del computer)
-	var b1: float = 1.0 if r5 < P_AUTO_PRESA + 0.4 * s.atl.ath_stat(gp, sk) / 100.0 * clampf(1.0 - 0.1 * fuori, 0.3, 1.0) * kd else 0.0
+	var b1: float = 1.0 if r5 < P_AUTO_PRESA + 0.4 * s.atl.ath_stat(gp, sk) / 100.0 * clampf(1.0 - 0.1 * fuori, 0.3, 1.0) else 0.0
 	var out: Dictionary = resolve.call(b1)
 	if out["caught"]:
 		out = resolve2.call(1.0 if r6 < P_AUTO_LANCIO + 0.5 * sl / 100.0 else (0.5 if r6 < 0.75 else 0.0))

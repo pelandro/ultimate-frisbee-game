@@ -132,15 +132,12 @@ func test_salta_la_scena_non_si_blocca() -> void:
 	ok("«Salta» chiude le due barre e il gioco riparte", ses.stacco.cine == null and sim.g.mode == "play")
 
 
-func test_la_difficolta_restringe_il_raggio() -> void:
+func test_il_raggio_non_cambia_con_la_difficolta() -> void:
 	var trovati: Array = []
 	for lvl in 4:
 		var sim: MatchSim = _partita(5)
 		sim.g.lvl = [0.0, float(lvl)]
 		var f: Dictionary = _volo(sim, false)
-		sim.t[0][2].y = 2.5   # a circa 2,3 m oltre la portata: ci arriva Facile, non Estrema
+		sim.t[0][2].y = 3.0   # a circa 2,8 m oltre la portata: dentro i 3 m a ogni difficolta' (la difficolta' agisce solo sulle barre)
 		trovati.append(sim.greatest.candidato(f, {"x": 40.0, "y": -1.0}, _candidati(sim, f)) != null)
-	uguale("l'attaccante piu' lontano lo prova solo a Facile e Medio", [true, true, false, false], trovati)
-	var sim2: MatchSim = _partita(5)
-	sim2.g.lvl = [0.0, 3.0]
-	ok("a Estrema le tue probabilita' scendono e quelle del computer salgono", sim2.greatest._k(0) < 1.0 and sim2.greatest._k(1) > 1.0)
+	uguale("l'attaccante a 3 m dalla portata lo prova a tutte le difficolta'", [true, true, true, true], trovati)
