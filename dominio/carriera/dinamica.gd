@@ -328,7 +328,7 @@ static func evt_applica(sv: StatoCarriera, ctx: ContestoCarriera, id: String, a:
 	if id == "bonus":
 		sv.cash -= int(a["c"])
 		sv.mor = clampf(sv.mor + 2.0, 0.0, 100.0)
-		sv.chem = clampf(sv.chem + 0.5, 0.0, 100.0)
+		Forza.cambia_chem(sv, 0.5)
 		return "Premio pagato: −%d crediti, spogliatoio contento." % int(a["c"])
 	if id.begins_with("sc_"):
 		return Scuse.applica(sv, id.trim_prefix("sc_"), a, i)
@@ -357,7 +357,7 @@ static func evt_applica(sv: StatoCarriera, ctx: ContestoCarriera, id: String, a:
 		"amichevole":
 			if i == 0:
 				sv.cash += a["c"]
-				sv.chem = clampf(sv.chem + 3.0, 0.0, 100.0)
+				Forza.cambia_chem(sv, 3.0)
 				_all_cond(sv, -12.0)
 				return "Bel torneo: gruppo più unito, gambe più pesanti."
 			_all_cond(sv, 6.0)
@@ -382,7 +382,7 @@ static func evt_applica(sv: StatoCarriera, ctx: ContestoCarriera, id: String, a:
 				sv.cash -= a["c"]
 				var n: int = GiocatoriGenerati.boost_young(sv, ctx, 24, 2)
 				return "%d giovani migliorano in due statistiche." % n
-			sv.chem = clampf(sv.chem + 3.0, 0.0, 100.0)
+			Forza.cambia_chem(sv, 3.0)
 			return "+3 affiatamento."
 		"aumento":
 			if i == 0:
@@ -392,7 +392,7 @@ static func evt_applica(sv: StatoCarriera, ctx: ContestoCarriera, id: String, a:
 			sv.mor = clampf(sv.mor - 5.0, 0.0, 100.0)
 			return "Richiesta respinta: qualche muso lungo."
 		"gruppo":
-			sv.chem = clampf(sv.chem + 2.0, 0.0, 100.0)
+			Forza.cambia_chem(sv, 2.0)
 			_all_cond(sv, 4.0)
 			return "+2 affiatamento e +4 di condizione a tutti."
 		"volontari":

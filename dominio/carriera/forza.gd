@@ -46,6 +46,20 @@ static func mor_allenamento(sv: StatoCarriera) -> float:
 	return 1.0 + clampf((sv.mor - MOR_ALTO) / (100.0 - MOR_ALTO), 0.0, 1.0) * 0.15
 
 
+## Piu' sali di difficolta' e piu' e' facile perdere affiatamento e difficile guadagnarlo (scelta dell'app, docs/DIFFERENZE-NOTE.md). Indice = Forza.car_diff(sv)["ai"].
+const CHEM_GUADAGNO: Array = [1.0, 0.9, 0.8, 0.7]
+const CHEM_PERDITA: Array = [1.0, 1.15, 1.3, 1.5]
+
+
+## Cambia l'affiatamento di `delta` (positivo o negativo) tenendo conto della difficolta'. Con le regole della PWA (test di parita') il valore e' quello di prima.
+static func cambia_chem(sv: StatoCarriera, delta: float) -> void:
+	var f: float = 1.0
+	if not RegolePwa.solo_pwa:
+		var i: int = clampi(int(car_diff(sv)["ai"]), 0, 3)
+		f = float((CHEM_GUADAGNO if delta > 0.0 else CHEM_PERDITA)[i])
+	sv.chem = clampf(sv.chem + delta * f, 0.0, 100.0)
+
+
 ## PWA: squadPower(). Potenza della tua squadra: tutta la rosa, senza penalita' di giornata.
 static func squad_power(sv: StatoCarriera) -> float:
 	return Potenza.power_of_vals(sv.squad.map(func(p: Dictionary) -> float: return Potenza.mean9(p)))

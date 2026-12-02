@@ -195,7 +195,7 @@ static func auto_train(sv: StatoCarriera, ctx: ContestoCarriera) -> String:
 					hurt += 1
 		sv.d["tTeam"] = true
 		if opt["id"] == "tat":
-			sv.chem = clampf(sv.chem + 3.0, 0.0, 100.0)
+			Forza.cambia_chem(sv, 3.0)
 		if opt["id"] == "rec":
 			sv.mor = clampf(sv.mor + 2.0, 0.0, 100.0)
 		parts.append("squadra: " + opt["name"])

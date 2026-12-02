@@ -210,3 +210,44 @@ func test_colore_barra_morale() -> void:
 	var verde: Color = RiquadriCasa.colore_morale(100.0)
 	ok("la barra e' rossa al minimo", rosso.r > rosso.g and rosso.r > rosso.b)
 	ok("la barra e' verde al massimo", verde.g > verde.r and verde.g > verde.b)
+
+
+func test_affiatamento_per_difficolta() -> void:
+	var guadagni: Array = []
+	var perdite: Array = []
+	for k: String in ["easy", "med", "hard", "xtr"]:
+		var sv: StatoCarriera = _carriera()
+		sv.d["diff"] = k
+		sv.chem = 50.0
+		Forza.cambia_chem(sv, 3.0)
+		guadagni.append(sv.chem - 50.0)
+		sv.chem = 50.0
+		Forza.cambia_chem(sv, -3.0)
+		perdite.append(50.0 - sv.chem)
+	vicino("facile: +3 intero", 3.0, float(guadagni[0]))
+	vicino("estrema: +3 diventa 2,1", 2.1, float(guadagni[3]))
+	vicino("facile: -3 intero", 3.0, float(perdite[0]))
+	vicino("estrema: -3 diventa 4,5", 4.5, float(perdite[3]))
+	ok("piu' sali di difficolta', meno si guadagna", guadagni[0] > guadagni[1] and guadagni[1] > guadagni[2] and guadagni[2] > guadagni[3])
+	ok("piu' sali di difficolta', piu' si perde", perdite[0] < perdite[1] and perdite[1] < perdite[2] and perdite[2] < perdite[3])
+	var sv2: StatoCarriera = _carriera()
+	sv2.d["diff"] = "xtr"
+	sv2.chem = 99.0
+	Forza.cambia_chem(sv2, 3.0)
+	vicino("l'affiatamento non supera 100", 100.0, sv2.chem)
+	sv2.chem = 1.0
+	Forza.cambia_chem(sv2, -3.0)
+	vicino("...ne' scende sotto 0", 0.0, sv2.chem)
+	RegolePwa.solo_pwa = true
+	sv2.chem = 50.0
+	Forza.cambia_chem(sv2, -3.0)
+	RegolePwa.solo_pwa = false
+	vicino("con le regole della PWA la difficolta' non conta", 47.0, sv2.chem)
+
+
+func test_pagina_guida() -> void:
+	var p: PackedScene = load("res://app/schermate/guida_squadra.tscn") as PackedScene
+	ok("la pagina «Morale e affiatamento» esiste", p != null)
+	var b: HBoxContainer = RiquadriCasa._tasto_info()
+	ok("il tasto «?» c'e'", b.find_child("info_affiatamento", true, false) != null)
+	b.free()

@@ -352,7 +352,7 @@ func _avvia(sv: StatoCarriera, ctx: ContestoCarriera, opt: Dictionary, singolo: 
 				_esiti.append(AllenamentiCarriera.train_apply(sv, ctx, p, opt, false))
 		sv.d["tTeam"] = true
 		if opt["id"] == "tat":
-			sv.d["chem"] = clampf(sv.chem + 3.0, 0.0, 100.0)
+			Forza.cambia_chem(sv, 3.0)
 			_nota = "Affiatamento +3."
 		if opt["id"] == "rec":
 			sv.d["mor"] = clampf(sv.mor + 2.0, 0.0, 100.0)
