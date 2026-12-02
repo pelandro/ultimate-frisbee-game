@@ -46,6 +46,10 @@ func test_reazione_al_break() -> void:
 	MoralePartita.dopo_meta(g2, bassa, 1, 1)
 	ok("morale basso: dopo un break subito la squadra si sfalda (statistiche in meno)", _stat(bassa) < 60.0 and g2.mor_off < 0, str(_stat(bassa)))
 	var media: Array = _squadra()
+	var mio: Array = _squadra()
+	var g4: StatoPartita = _partita(95.0, 0)
+	MoralePartita.dopo_meta(g4, mio, 0, 0)   # un break fatto
+	ok("morale alto: anche un break fatto carica la squadra", _stat(mio) > 60.0)
 	var g3: StatoPartita = _partita(55.0, 1)
 	MoralePartita.dopo_meta(g3, media, 1, 1)
 	uguale("morale nella norma: nessun effetto", 60.0, _stat(media))
@@ -69,7 +73,21 @@ func test_difficolta_e_morale_nella_partita() -> void:
 	ok("un punto segnato alza il morale di piu' alla difficolta' bassa", f2.mor_car > e2.mor_car and e2.mor_car > 60.0, "%s %s" % [f2.mor_car, e2.mor_car])
 
 
-func test_litigi_nascono_e_si_risolvono() -> void:
+func test_gravita_dei_litigi() -> void:
+	uguale("sopra 50 non si litiga", -1, Litigi.gravita(60.0))
+	uguale("sotto 50: lieve", 0, Litigi.gravita(45.0))
+	uguale("sotto 40: medio", 1, Litigi.gravita(35.0))
+	uguale("sotto 30: serio", 2, Litigi.gravita(25.0))
+	uguale("sotto 20: gravissimo", 3, Litigi.gravita(10.0))
+	ok("piu' e' grave, piu' pesa in campo", Litigi.PENA[0] < Litigi.PENA[1] and Litigi.PENA[1] < Litigi.PENA[2] and Litigi.PENA[2] < Litigi.PENA[3])
+
+
+func _litigio(sv: StatoCarriera, t: int, chem: float) -> void:
+	sv.chem = chem
+	sv.d["lit"] = {"a": sv.squad[0]["full"], "b": sv.squad[1]["full"], "c0": chem, "n": 0, "t": t}
+
+
+func test_litigi_nascono() -> void:
 	var sv: StatoCarriera = _carriera()
 	var ctx: ContestoCarriera = ContestoCarriera.new(5)
 	sv.chem = 80.0
@@ -82,21 +100,92 @@ func test_litigi_nascono_e_si_risolvono() -> void:
 			break
 		Litigi.dopo_partita(sv, ctx)
 	ok("con l'affiatamento basso prima o poi due giocatori litigano", Litigi.attivo(sv) != null)
+	uguale("la gravita' e' quella dell'affiatamento: gravissimo", 3, int(Litigi.attivo(sv)["t"]))
 	uguale("la coppia ha due giocatori della rosa", 2, Litigi.coppia(sv).size())
 	ok("c'e' l'avvertenza nelle notizie", (sv.d["alerts"] as Array).any(func(a: Dictionary) -> bool: return str(a["txt"]).begins_with("Avvertenza")))
-	sv.chem = 10.0 + Litigi.SALITA + 1.0
+	vicino("la pena in campo e' quella della gravita'", Litigi.PENA[3], Litigi.pena(sv))
+
+
+func test_litigio_lieve_si_risolve_da_solo() -> void:
+	var sv: StatoCarriera = _carriera()
+	var ctx: ContestoCarriera = ContestoCarriera.new(5)
+	_litigio(sv, 0, 45.0)
+	sv.chem = 45.0 + Litigi.SALITA + 1.0
 	Litigi.dopo_partita(sv, ctx)
-	ok("se l'affiatamento risale in fretta fanno pace da soli", Litigi.attivo(sv) == null)
-	# il club interviene se non cambia niente
-	sv.chem = 10.0
-	sv.d["lit"] = {"a": sv.squad[0]["full"], "b": sv.squad[1]["full"], "c0": 10.0, "n": 0}
+	ok("lieve: se l'affiatamento risale fanno pace da soli", Litigi.attivo(sv) == null)
+
+
+func test_litigio_serio_non_si_risolve_da_solo() -> void:
+	var sv: StatoCarriera = _carriera()
+	var ctx: ContestoCarriera = ContestoCarriera.new(5)
+	_litigio(sv, 2, 25.0)
+	sv.chem = 60.0   # l'affiatamento e' risalito molto, ma sotto 30 non basta
 	var cassa: int = sv.cash
-	for i in Litigi.PARTITE_MAX:
-		Litigi.dopo_partita(sv, ctx)
-	ok("dopo qualche partita interviene il club: costa crediti e riporta affiatamento", Litigi.attivo(sv) == null and sv.cash < cassa and sv.chem >= 10.0 + Litigi.AFFIATAMENTO_CLUB - 1.0, "%d %d %f" % [cassa, sv.cash, sv.chem])
-	sv.d["lit"] = {"a": "Nessuno Qui", "b": sv.squad[1]["full"], "c0": 10.0, "n": 0}
 	Litigi.dopo_partita(sv, ctx)
+	ok("serio: anche con l'affiatamento risalito non fanno pace da soli", Litigi.attivo(sv) != null)
+	Litigi.dopo_partita(sv, ctx)
+	ok("serio: alla seconda partita interviene il club, che paga", Litigi.attivo(sv) == null and sv.cash < cassa, "%d %d" % [cassa, sv.cash])
+
+
+func test_litigio_gravissimo_cede_un_giocatore() -> void:
+	var sv: StatoCarriera = _carriera()
+	var ctx: ContestoCarriera = ContestoCarriera.new(5)
+	_litigio(sv, 3, 10.0)
+	var rosa: int = sv.squad.size()
+	var cassa: int = sv.cash
+	Litigi.dopo_partita(sv, ctx)
+	uguale("gravissimo: alla partita dopo il club cede uno dei due", rosa - 1, sv.squad.size())
+	ok("...e incassa solo una parte del suo valore", sv.cash > cassa and Litigi.attivo(sv) == null)
+
+
+func test_litigio_finisce_se_uno_lascia() -> void:
+	var sv: StatoCarriera = _carriera()
+	_litigio(sv, 1, 35.0)
+	sv.d["lit"]["a"] = "Nessuno Qui"
+	Litigi.dopo_partita(sv, ContestoCarriera.new(5))
 	ok("se uno dei due lascia la squadra il litigio finisce", Litigi.attivo(sv) == null)
+
+
+func test_regole_della_pwa_fermano_le_novita() -> void:
+	var sv: StatoCarriera = _carriera()
+	RegolePwa.solo_pwa = true
+	sv.chem = 5.0
+	var ctx: ContestoCarriera = ContestoCarriera.new(5)
+	for i in 30:
+		Litigi.dopo_partita(sv, ctx)
+	sv.mor = 100.0
+	var senza_litigi: bool = Litigi.attivo(sv) == null
+	var allenamento: float = Forza.mor_allenamento(sv)
+	var gruppo: bool = Dinamica.evt_ok(sv, "gruppo")
+	var g: StatoPartita = _partita(95.0, 0)
+	var sq: Array = _squadra()
+	MoralePartita.dopo_meta(g, sq, 1, 1)
+	RegolePwa.solo_pwa = false
+	ok("con le regole della PWA: niente litigi", senza_litigi)
+	uguale("...allenamenti normali", 1.0, allenamento)
+	ok("...niente imprevisti positivi", not gruppo)
+	uguale("...niente reazione ai break", 60.0, _stat(sq))
+
+
+func test_serie_negativa_di_lancio() -> void:
+	var sim: MatchSim = MatchSim.new()
+	var p: GiocatoreSim = GiocatoreSim.new()
+	sim.lanci.register_throw(p, false, "")
+	sim.lanci.register_throw(p, false, "")
+	ok("due lanci sbagliati di fila: serie negativa", p.cold)
+	sim.lanci.register_throw(p, true, "")
+	sim.lanci.register_throw(p, true, "")
+	ok("fuori dalla carriera bastano due lanci riusciti (come nella PWA)", not p.cold)
+	for chem in [[40.0, 4], [75.0, 3], [90.0, 2]]:
+		var q: GiocatoreSim = GiocatoreSim.new()
+		sim.g.chem_car = chem[0]
+		sim.lanci.register_throw(q, false, "")
+		sim.lanci.register_throw(q, false, "")
+		for i in int(chem[1]) - 1:
+			sim.lanci.register_throw(q, true, "")
+		var ancora: bool = q.cold
+		sim.lanci.register_throw(q, true, "")
+		ok("con affiatamento %d servono %d lanci riusciti per uscirne" % [int(chem[0]), int(chem[1])], ancora and not q.cold)
 
 
 func test_morale_alto_in_carriera() -> void:

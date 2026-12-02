@@ -186,15 +186,15 @@ static func evt_ok(sv: StatoCarriera, id: String) -> bool:
 		"maltempo":
 			return not sv.d.get("tTeam") and AllenamentiCarriera.train_open(sv)
 		"gruppo":   # imprevisti positivi: solo con il morale alto (scelta dell'app)
-			return sv.mor >= Forza.MOR_ALTO
+			return sv.mor >= Forza.MOR_ALTO and not RegolePwa.solo_pwa
 		"volontari":
-			return sv.mor >= Forza.MOR_ALTO and sv.squad.any(func(p: Dictionary) -> bool: return int(p["age"]) <= 24 and int(p.get("inj", 0)) == 0)
+			return sv.mor >= Forza.MOR_ALTO and not RegolePwa.solo_pwa and sv.squad.any(func(p: Dictionary) -> bool: return int(p["age"]) <= 24 and int(p.get("inj", 0)) == 0)
 	return true
 
 
 ## Il peso di un imprevisto nel sorteggio. Con il morale alto le richieste di premio sono meno frequenti e, da 85 in su, spariscono (scelta dell'app).
 static func evt_peso(sv: StatoCarriera, id: String) -> float:
-	if id == "aumento" and sv.mor >= Forza.MOR_ALTO:
+	if id == "aumento" and sv.mor >= Forza.MOR_ALTO and not RegolePwa.solo_pwa:
 		return 0.0 if sv.mor >= 85.0 else float(EVT_PESO[id]) / 2.0
 	return float(EVT_PESO[id])
 

@@ -450,6 +450,13 @@ func handblock(th: GiocatoreSim, q: GiocatoreSim, cat: String) -> void:
 	s.prese.turnover(q.t, th.x, th.y, q, "Handblock!", q.t)
 
 
+## Quanti lanci riusciti di fila servono per uscire da una serie negativa: due come nella PWA, ma nell'app (carriera) sono quattro, e con l'affiatamento alto tornano a tre e poi a due.
+func _riuscite_per_uscire() -> float:
+	if g.chem_car < 0.0:
+		return 2.0
+	return 4.0 if g.chem_car < 70.0 else (3.0 if g.chem_car < 85.0 else 2.0)
+
+
 ## PWA: registerThrow(p,ok,cat). Serie positiva (8 lanci riusciti di fila) e negativa (2 errori di fila).
 func register_throw(p: GiocatoreSim, ok: bool, cat: String) -> void:
 	if cat != "" and not p.m.is_empty():
@@ -457,8 +464,8 @@ func register_throw(p: GiocatoreSim, ok: bool, cat: String) -> void:
 	if ok:
 		p.run += 1.0
 		p.miss = 0.0
-		if p.cold and p.run >= 2.0:
-			p.cold = false   # due lanci riusciti: torna normale
+		if p.cold and p.run >= _riuscite_per_uscire():
+			p.cold = false   # lanci riusciti di fila: torna normale (due nella PWA, di piu' nell'app: vedi _riuscite_per_uscire)
 		elif not p.cold and p.run >= 8.0:
 			p.hot = true   # serie positiva
 	else:

@@ -11,7 +11,6 @@ const PESO_META: float = 3.0
 const PESO_BREAK: float = 6.0
 const REAZIONE_ALTA: float = 2.5   # statistiche in piu' al massimo del morale (facile)
 const REAZIONE_BASSA: float = 3.0   # statistiche in meno al minimo del morale (difficolta' media)
-const SLANCIO: float = 1.5   # dopo un tuo break, con il morale alto
 const PIU: Array = [1.25, 1.0, 0.85, 0.7]   # quanto sale il morale, per livello di difficolta'
 const MENO: Array = [0.75, 1.0, 1.25, 1.5]   # quanto scende
 
@@ -23,7 +22,7 @@ static func intensita(morale: float) -> float:
 
 ## Dopo una meta: aggiorna il morale della partita e, se serve, sposta le statistiche della tua squadra. `team` ha segnato; `pull_team` ha battuto il pull.
 static func dopo_meta(g: StatoPartita, mia_squadra: Array, team: int, pull_team: int) -> void:
-	if g.mor_car < 0.0:
+	if g.mor_car < 0.0 or RegolePwa.solo_pwa:
 		return
 	var liv: int = clampi(int(g.lvl[1]), 0, 3)
 	var break_mio: bool = team == 0 and pull_team == 0
@@ -34,8 +33,8 @@ static func dopo_meta(g: StatoPartita, mia_squadra: Array, team: int, pull_team:
 	var forza: float = intensita(g.mor_car)
 	if break_subito:
 		nuovo = int(Js.arrotonda(REAZIONE_ALTA * forza * float(PIU[liv]))) if g.mor_car > CENTRO else -int(Js.arrotonda(REAZIONE_BASSA * forza * float(MENO[liv])))
-	elif break_mio and g.mor_car > CENTRO:
-		nuovo = int(Js.arrotonda(SLANCIO * forza * float(PIU[liv])))
+	elif break_mio and g.mor_car > CENTRO:   # un tuo break carica la squadra come un break subito la carica: con il morale basso, invece, non cambia niente
+		nuovo = int(Js.arrotonda(REAZIONE_ALTA * forza * float(PIU[liv])))
 	_sposta(g, mia_squadra, nuovo)
 
 

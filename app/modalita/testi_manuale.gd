@@ -14,6 +14,8 @@ static var lette: Dictionary = {}
 
 ## Paragrafi dell'app che non sono piu' quelli della PWA (docs/DIFFERENZE-NOTE.md): il testo vecchio e quello nuovo. Le traduzioni dei nuovi stanno in dati/lingue/app.json («ricchi»).
 const PARAGRAFI_NUOVI: Dictionary = {
+	"Con 8 passaggi riusciti di fila lanci meglio fino al primo errore. Dopo 2 lanci sbagliati di fila lanci peggio finché completi 2 passaggi di fila. Tre difese, tre tuffi o tre prese in salto migliorano Difesa, Tuffo e Salto per 5 mete, compresa quella in corso.":
+		"Con 8 passaggi riusciti di fila lanci meglio fino al primo errore. Dopo 2 lanci sbagliati di fila lanci peggio finché completi 4 passaggi di fila (con l’affiatamento alto ne bastano 3, o 2). Tre difese, tre tuffi o tre prese in salto migliorano Difesa, Tuffo e Salto per 5 mete, compresa quella in corso.",
 	"<b>Serie atletica</b>. Tre difese, tre tuffi o tre prese in salto accendono la scia arancione. Ogni tipo conta a sé. Difesa, Tuffo e Salto migliorano per cinque mete, compresa quella in corso.":
 		"<b>Serie atletica</b>. Tre difese, tre tuffi o tre prese in salto accendono le lineette arancioni che si muovono dietro chi corre. Ogni tipo conta a sé. Difesa, Tuffo e Salto migliorano per cinque mete, compresa quella in corso.",
 }

@@ -41,6 +41,8 @@ static func team_form_b(sv: StatoCarriera) -> float:
 
 ## Con il morale alto ci si impegna di piu' in allenamento: da 70 in su i punti guadagnati crescono fino al 15% in piu' (scelta dell'app, docs/DIFFERENZE-NOTE.md). Sotto 70 vale 1.
 static func mor_allenamento(sv: StatoCarriera) -> float:
+	if RegolePwa.solo_pwa:
+		return 1.0
 	return 1.0 + clampf((sv.mor - MOR_ALTO) / (100.0 - MOR_ALTO), 0.0, 1.0) * 0.15
 
 
