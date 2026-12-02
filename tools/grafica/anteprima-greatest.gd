@@ -27,6 +27,8 @@ func _initialize() -> void:
 	var dove: String = OS.get_environment("SALVA")
 	var salto: bool = OS.get_environment("SALTO") == "1"
 	var esito: String = OS.get_environment("ESITO") if OS.get_environment("ESITO") != "" else "ok"
+	PrimiPassi.spento = true   # senza il tutorial «Primi passi» (copre la scena e spegne il Greatest)
+	PrimiPassi.salva()
 	PartitaApp.misura = false
 	PartitaApp.livello_stadio = 3
 	var sc: Node = (load("res://app/partita/partita.tscn") as PackedScene).instantiate()
@@ -56,6 +58,7 @@ func _initialize() -> void:
 	print("Greatest aperto: ", presi, " modo ", g.mode)
 	var c: Dictionary = ses.stacco.cine
 	var spec: Dictionary = c["spec"]
+	c["hw"] = maxf(float(c["hw"]), 0.1)   # il verde un po' piu' largo: nel filmato a 30 fotogrammi il cursore non lo salta
 	var r2: Callable = spec["resolve2"]
 	var fin: Callable = func(b: float) -> Dictionary:
 		var o: Dictionary = (r2.call(1.0 if esito != "nero" else 0.0) as Dictionary).duplicate()

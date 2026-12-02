@@ -175,15 +175,18 @@ func disegna(c: Dictionary) -> void:
 	var SD: float = 0.0 if (jump and not (run_a and run_d)) else (c["t"] if aim else float(c.get("res_t0", 0.0)) + (vt - vt * vt if vt <= 0.5 else 0.25))   # lo sfondo scorre nel tuffo e nel salto in cui corrono tutti e due
 	var shx: int = 0
 	var shy: int = 0
+	var cv: float = -1.0 if aim else vt   # tempo dello stacco (per scossa e lampo)
 	if greatest:
 		ct = 0.36 if sp["jump"] else 0.45
-		if c["stage"] == 2 or (aim and c.get("caught1") == true):
-			# dopo la presa riuscita lo sfondo rallenta come nelle scene normali (SD = res_t0 + vt - vt^2) e poi quasi si ferma
-			var lk: float = float(c.get("lock1", c["bar0"]))
-			var vg: float = slow_t(maxf(0.0, c["t"] - lk), ct)
-			SD = lk + (vg - vg * vg if vg <= 0.5 else 0.25 + 0.1 * (vg - 0.5))
-	if not solo_richieste and not aim and vt >= ct and vt < ct + 0.3 and not greatest:
-		var a: float = (1.0 - (vt - ct) / 0.3) * u * 0.1
+		cv = -1.0
+		if c["stage"] == 2 or (aim and c.get("caught1") == true) or not aim:
+			# lo sfondo frena come nelle scene normali (SD = res_t0 + vt - vt^2) e poi quasi si ferma; cv = il tempo dello stacco
+			var lk: float = float(c["bar0"]) if c["stage"] == 2 else (float(c["aim_end"]) if aim else float(c.get("res_t0", c["t"])))
+			cv = slow_t(c["t"] - lk, ct)
+			if cv >= 0.0:
+				SD = lk + (cv - cv * cv if cv <= 0.5 else 0.25 + 0.1 * (cv - 0.5))
+	if not solo_richieste and cv >= ct and cv < ct + 0.3:
+		var a: float = (1.0 - (cv - ct) / 0.3) * u * 0.1
 		shx = _ri((fx.rng.prossimo() - 0.5) * a)
 		shy = _ri((fx.rng.prossimo() - 0.5) * a)
 	var tela: Object = p.tela
@@ -464,8 +467,8 @@ func disegna(c: Dictionary) -> void:
 	if tela is CanvasItem:
 		(tela as CanvasItem).draw_set_transform(Vector2.ZERO)
 	# lampo all'impatto e bande nere
-	if not aim and vt >= ct and vt < ct + 0.12 and not greatest:
-		p.px(0, 0, w, h, "rgba(255,255,255,%s)" % Js.to_fixed(0.3 * (1.0 - (vt - ct) / 0.12), 3))
+	if cv >= ct and cv < ct + 0.12:
+		p.px(0, 0, w, h, "rgba(255,255,255,%s)" % Js.to_fixed(0.3 * (1.0 - (cv - ct) / 0.12), 3))
 	var bar: int = _ri(h * 0.07 * ease_out(clampf(c["t"] / 0.35, 0.0, 1.0)) * (clampf(1.0 - (c["rt"] - 1.15) / 0.25, 0.0, 1.0) if c["phase"] == "res" else 1.0))
 	p.px(0, 0, w, bar, "#000")
 	p.px(0, h - bar, w, bar, "#000")
