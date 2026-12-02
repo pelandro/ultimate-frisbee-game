@@ -4,13 +4,15 @@ extends RefCounted
 ## mentre si gira e con una bracciata lo rilancia all'indietro, verso un compagno. Prima barra = presa, seconda barra = lancio.
 ## Lo stato della scena (tempi, barre, esito) lo tiene Stacco (`stage`, `bar0`, `out`); qui si legge soltanto. Lo chiama DisegnoStacco.disegna.
 
-const RALLENTA: float = 0.5   # tra le due barre il tempo del giocatore va a meta' velocita'
-const ARIA: float = 0.55      # quanto sale il salto (in u) sopra la corsa
+const RALLENTA: float = 1.0   # la presa va alla velocita' delle scene normali; il rallentatore e' il volo sospeso dopo la presa
+const ARIA: float = 0.8      # quanto sale il salto (in u) sopra la corsa (la scena del salto normale arriva a 1,16)
+const CT_SALTO: float = 0.36  # istante della presa nel salto (come ct della scena del salto)
+const TK: float = 0.16        # ultimi passi di corsa prima dello stacco
 const T_LANCIO: float = 0.9   # secondi di volo del disco rilanciato
 
 ## Posa «carica»: il braccio che prende viene portato davanti al corpo, pronto alla bracciata.
 const SK_CARICA: Dictionary = {"L": [[[-0.05, 0.0], [-0.13, 0.42], [-0.42, 0.66]], [[0.06, 0.0], [-0.03, 0.45], [-0.3, 0.74]]],
-	"A": [[[-0.08, -0.48], [0.2, -0.72], [0.38, -0.9]], [[0.1, -0.48], [0.2, -0.22], [0.44, -0.36]]], "sh": [0.0, -0.52], "dv": true}
+	"A": [[[-0.08, -0.48], [0.2, -0.72], [0.38, -0.9]], [[0.1, -0.48], [0.04, -0.95], [-0.1, -1.3]]], "sh": [0.0, -0.52], "dv": true}
 ## Posa «bracciata»: il braccio spazza all'indietro, verso il campo (a sinistra), il busto resta girato verso fuori.
 const SK_BRACCIATA: Dictionary = {"L": [[[-0.05, 0.0], [-0.2, 0.4], [-0.52, 0.55]], [[0.06, 0.0], [-0.08, 0.46], [-0.4, 0.66]]],
 	"A": [[[-0.08, -0.48], [0.2, -0.72], [0.38, -0.9]], [[0.1, -0.48], [-0.3, -0.72], [-0.78, -0.8]]], "sh": [-0.04, -0.52], "dv": true}
@@ -37,20 +39,14 @@ static func _moto(salto: bool, v: float, xs: float, xc: float, tt: float) -> Dic
 	if not salto:
 		var d: Dictionary = Atleta.dive_mo(v, xs, xc, tt)
 		return {"x": d["dx"], "hip": d["hip"], "rot": d["rot"], "pose": d["pose"], "tt": tt}
+	# come il salto in corsa della scena normale: ultimi passi, poi stacco; il punto piu' alto e' nell'istante della presa
 	if v <= 0.0:
 		return {"x": xs, "hip": 0.9, "rot": 0.0, "pose": "run", "tt": tt}
-	var k: float = clampf(v / Atleta.DV_CT, 0.0, 1.0)
-	var caduta: float = clampf((v - Atleta.DV_CT) / 0.45, 0.0, 1.0)   # dopo il picco, se la presa e' mancata, ricade
-	var vx: float = lerpf(xs, xc, _agevola(k)) + 0.3 * maxf(0.0, v - Atleta.DV_CT)
-	var carica: float = 0.16   # prima si abbassa sulle gambe, poi spinge e sale
-	if v < carica:
-		var e: float = _agevola(v / carica)
-		return {"x": vx, "hip": 0.9 - 0.24 * e, "rot": 0.2 * e, "pose": Atleta.sk_mix(Atleta.skel_of("run", tt), Atleta.SK_LOAD, e), "tt": tt}
-	var e2: float = _agevola(clampf((v - carica) / (Atleta.DV_CT - carica), 0.0, 1.0))
-	var salita: float = sin(clampf((v - carica) / (Atleta.DV_CT - carica), 0.0, 1.0) * PI / 2.0)
-	var su: Dictionary = Atleta.sk_mix(Atleta.SK_LOAD, Atleta.skel_of("up", 0.0), e2)
-	su["dv"] = false   # la testa non si alza come nel tuffo
-	return {"x": vx, "hip": lerpf(0.66, 0.9, e2) + ARIA * salita * (1.0 - 0.9 * caduta * caduta), "rot": lerpf(0.2, 0.3, e2), "pose": su, "tt": tt}
+	var vx: float = lerpf(xs, xc, clampf(v / CT_SALTO, 0.0, 1.0)) + 0.3 * maxf(0.0, v - CT_SALTO)
+	if v < TK:
+		return {"x": vx, "hip": 0.9, "rot": 0.12, "pose": "run", "tt": tt}
+	var jr: float = clampf((v - TK) / (2.0 * (CT_SALTO - TK)), 0.0, 1.0)
+	return {"x": vx, "hip": 0.9 + pow(sin(PI * jr), 0.7) * ARIA, "rot": 0.42, "pose": "up", "tt": tt}
 
 
 ## Disegna la scena. Restituisce {plates, benefit, result} per la parte comune di DisegnoStacco (nomi, esito).
@@ -64,11 +60,12 @@ static func disegna(d: DisegnoStacco, c: Dictionary, u: float, gy: int, cx: int,
 	var out: Variant = c["out"] if c["out"] is Dictionary else null
 	var presa: bool = stage == 2 or (aim and c.get("caught1") == true)   # la prima barra e' andata bene: lo stacco parte subito al tocco
 	var l2: bool = stage == 2 and bool(c["locked"])   # la seconda barra e' stata toccata
+	var ct: float = CT_SALTO if salto else Atleta.DV_CT
 	var xs: float = cx - 2.6 * u
 	var xc: float = cx + 0.6 * u if salto else Atleta.dive_at(cx + 0.9 * u, u)
 	var run_tt: float = sd * 11.0
 	# il punto della presa: la mano di chi arriva, nell'istante DV_CT
-	var zc: Dictionary = _moto(salto, Atleta.DV_CT, xs, xc, run_tt)
+	var zc: Dictionary = _moto(salto, ct, xs, xc, run_tt)
 	var hc: Dictionary = Atleta.held_at(zc["x"], gy, zc["hip"], 1, zc["rot"], u, zc["pose"])
 	var Ce: Vector2 = Vector2(hc["x"], hc["y"])
 	var P0: Vector2 = Vector2(cx - W * 0.42, gy - 3.6 * u)
@@ -90,12 +87,12 @@ static func disegna(d: DisegnoStacco, c: Dictionary, u: float, gy: int, cx: int,
 	if v < 0.0:
 		pd = clampf(t / 2.7, 0.0, 0.85)
 	else:
-		pd = lerpf(pd0, 1.0, _agevola(v / Atleta.DV_CT))
-		disc_in = v < Atleta.DV_CT
+		pd = lerpf(pd0, 1.0, _agevola(v / ct))
+		disc_in = v < ct
 	# nel volo di attesa (dopo la presa) il giocatore non atterra: resta al picco e deriva piano
 	var vm: float = v
-	if presa and v > Atleta.DV_CT:
-		vm = Atleta.DV_CT + 0.08 * (1.0 - exp(-(v - Atleta.DV_CT) / 0.6))
+	if presa and v > ct:
+		vm = ct + 0.04 * (1.0 - exp(-(v - ct) / 0.6))
 	var z: Dictionary = _moto(salto, vm, xs, xc, run_tt if vm <= 0.0 else t)
 	var pose: Variant = z["pose"]
 	var rot: float = z["rot"]
@@ -104,24 +101,25 @@ static func disegna(d: DisegnoStacco, c: Dictionary, u: float, gy: int, cx: int,
 	var t_lock: float = float(c.get("lock_t", t)) if l2 else 1e9
 	var rilascio: float = t_lock + 0.2
 	var lanciato: bool = l2 and t >= rilascio
-	if presa and v > Atleta.DV_CT:
-		var carica: float = _agevola((v - Atleta.DV_CT) / 0.9)
+	if presa and v > ct:
+		var carica: float = _agevola((v - ct) / 0.9)
 		var p_car: Dictionary = SK_CARICA if salto else SK_CARICA_T
 		var p_br: Dictionary = SK_BRACCIATA if salto else SK_BRACCIATA_T
 		pose = Atleta.sk_mix(Atleta.sk_of(pose, 0.0), p_car, carica)
-		if salto:   # in salto si gira un po' in aria; nel tuffo il corpo resta com'e', si lancia da quella posizione
-			rot = lerpf(rot, 0.4, carica)
-			hip += 0.28 * carica
+		# si lancia dalla posizione della presa: il busto non scende ne' si gira, e la mano col disco resta alta
 		if l2 and t >= t_lock:
 			var br: float = _agevola((t - t_lock) / 0.2)
 			pose = Atleta.sk_mix(p_car, p_br, br)
-			if salto:
-				rot = lerpf(rot, 0.3, br)
 	if presa and not aim and t > rilascio + 0.2:
 		var giu: float = minf(1.0, (t - rilascio - 0.2) / 1.0)
 		hip = maxf(0.9 if salto else 0.27, hip - (0.6 if salto else 0.55) * giu)   # dopo il lancio scende piano
 	var dx: float = float(z["x"])
 	var tt: float = float(z["tt"])
+	# la linea bianca del fuori campo, poco dopo il piede che stacca: arriva col prato e si ferma li'; il giocatore parte prima e la scavalca
+	if not d.solo_richieste:
+		var xl: float = xs + 0.6 * u
+		var xr: int = _ri(maxf(xl, xl + 1.9 * u - sd * 1.4 * u))
+		d.p.px(xr, gy - _ri(0.3 * u) - 2, maxi(5, _ri(0.08 * u)), _ri(0.75 * u), "#ffffff")
 	d.disegna_atleta(dx, gy, hip, 1, pose, rot, tt, u, null, false, gp)
 	# ---- il disco
 	var hand: Dictionary = Atleta.held_at(dx, gy, hip, 1, rot, u, pose)
@@ -130,12 +128,12 @@ static func disegna(d: DisegnoStacco, c: Dictionary, u: float, gy: int, cx: int,
 			var cp: Vector2 = DisegnoStacco.bez(P0, P1, Ce, pd) if (aim or not presa) else Ce
 			if aim or pd < 1.0 or not (out is Dictionary and out["caught"]):
 				if out is Dictionary and not out["caught"]:
-					var tm2: float = maxf(0.0, vt - Atleta.DV_CT)
-					var fin: Vector2 = Vector2(Ce.x + u * 3.0 * tm2, minf(gy - 0.15 * u, Ce.y + u * 5.0 * tm2 * tm2)) if vt >= Atleta.DV_CT else cp
+					var tm2: float = maxf(0.0, vt - ct)
+					var fin: Vector2 = Vector2(Ce.x + u * 3.0 * tm2, minf(gy - 0.15 * u, Ce.y + u * 5.0 * tm2 * tm2)) if vt >= ct else cp
 					Atleta.disc_sprite(d.p, fin.x, fin.y, 0.17 * u, t * 9.0)
 				else:
 					Atleta.disc_sprite(d.p, cp.x, cp.y, 0.17 * u, t * 9.0)
-			if aim or vt < Atleta.DV_CT:
+			if aim or vt < ct:
 				d._scia(P0, P1, Ce, pd)
 		elif disc_in:
 			var ci: Vector2 = DisegnoStacco.bez(P0, P1, Ce, pd)
@@ -147,7 +145,7 @@ static func disegna(d: DisegnoStacco, c: Dictionary, u: float, gy: int, cx: int,
 			_volo(d, c, Vector2(hand["x"], hand["y"]), gy, u, t - rilascio)
 	# ---- anello all'istante della presa
 	if presa and not d.solo_richieste:
-		var tc: float = (t - lock1) - Atleta.DV_CT / RALLENTA
+		var tc: float = (t - lock1) - ct / RALLENTA
 		if tc >= 0.0 and tc < 0.4:
 			var kk: float = tc / 0.4
 			var r: int = _ri(u * (0.3 + kk * 1.2))

@@ -18,7 +18,7 @@ func _tocca_verde(ses: SessioneMotore) -> void:
 		var c: Variant = ses.stacco.cine
 		if c == null or c["locked"]:
 			return
-		if c["t"] >= float(c["bar0"]) + 0.8 and absf(float(c["pos"]) - 0.5) <= float(c["hw"]) * 0.6:
+		if c["t"] >= float(c["bar0"]) + 0.8 and absf(float(c["pos"]) - 0.5) <= float(c["hw"]):
 			ses.comando("stacco_tocco")
 			return
 
