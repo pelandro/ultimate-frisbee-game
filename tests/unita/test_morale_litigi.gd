@@ -303,4 +303,4 @@ func test_finta_e_soglia_facile() -> void:
 	sv.d["diff"] = "hard"
 	vicino("da Difficile ne servono 6", 6.0, Litigi.salita(sv))
 	for t in 4:
-		ok("il litigio di gravita' %d ha titolo, battute e effetti" % t, Litigi.TITOLI_LITE[t] != "" and (Litigi.FRASI_LITE[t] as Array).size() == 2 and (Litigi.EFFETTI_LITE[t] as Array).size() == 3)
+		ok("il litigio di gravita' %d ha titolo, battute e effetti" % t, Litigi.TITOLI_LITE[t] != "" and (Litigi.FRASI_LITE[t] as Array).size() == 2 and (Litigi.EFFETTI_LITE[t] as Array).size() == 1)

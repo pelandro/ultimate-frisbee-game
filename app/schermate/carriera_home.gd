@@ -269,11 +269,31 @@ func _aspetti(nomi: Array) -> Array:
 func _vignetta(sv: StatoCarriera) -> void:
 	var v: Dictionary = sv.d["vig"]
 	var col: VBoxContainer = FinestreEventi.apri(self, "Spogliatoio", str(v["t"]), str(v["s"]))
-	col.add_child(Vignetta.pannello(str(v["k"]), v["r"], v.get("e", []), _aspetti(v.get("f", []))))
+	var litigio: bool = str(v["k"]).begins_with("litigio")
+	var effetti: Array = v.get("e", [])
+	# Per i litigi la vignetta ha solo «Continua»: le conseguenze stanno nella finestra che segue (come si risolve e' nella pagina «?»).
+	col.add_child(Vignetta.pannello(str(v["k"]), v["r"], [] if litigio else effetti, _aspetti(v.get("f", []))))
 	var ok: Button = FinestreEventi.scelta("Continua", true)
 	ok.pressed.connect(func() -> void:
 		sv.d.erase("vig")
 		CarrieraApp.salva()
+		if litigio and not effetti.is_empty():
+			_cosa_succede(effetti)
+			return
+		chiudi_finestra()
+		_mostra())
+	col.add_child(ok)
+
+
+## La finestra «Cosa succede» dopo la vignetta di un litigio.
+func _cosa_succede(righe: Array) -> void:
+	var col: VBoxContainer = FinestreEventi.apri(self, "Spogliatoio", "Cosa succede", "")
+	for r: Variant in righe:
+		var l: Label = TemaPixel.etichetta("• " + str(r), 19, Color("#e4ebf6"))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(l)
+	var ok: Button = FinestreEventi.scelta("Continua", true)
+	ok.pressed.connect(func() -> void:
 		chiudi_finestra()
 		_mostra())
 	col.add_child(ok)

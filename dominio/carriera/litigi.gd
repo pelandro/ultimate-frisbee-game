@@ -28,12 +28,12 @@ const FRASI_LITE: Array = [
 ]
 const FRASI_AVVISO: Array[String] = ["Mister, tra noi due non è cambiato niente.", "O ci pensa il club alla prossima partita, o qui non si risolve."]
 const TITOLI_LITE: Array[String] = ["Lite nello spogliatoio", "Lite accesa", "Si mettono le mani addosso", "Rissa nello spogliatoio"]
-## Cosa succede, per gravita' (le righe della vignetta): pena in campo (PENA), come finisce (SALITA, PARTITE_MAX) e a che prezzo.
+## Cosa succede, per gravita' (la finestra dopo la vignetta): la pena in campo (PENA). Come si risolve sta nella pagina «?», non qui.
 const EFFETTI_LITE: Array = [
-	["In campo: −0,5 di forma ai due.", "Pace da soli se l’affiatamento sale di 4 (di 6 da Difficile) o torna a 50.", "Altrimenti dopo 3 partite interviene il club e paga."],
-	["In campo: −1 di forma ai due.", "Pace da soli se l’affiatamento sale di 4 (di 6 da Difficile) o torna a 50.", "Altrimenti dopo 3 partite interviene il club, a un costo maggiore."],
-	["In campo: −1,5 di forma ai due.", "Non si risolve da solo.", "Alla seconda partita interviene il club, a un costo ancora maggiore."],
-	["In campo: −2 di forma ai due.", "Non si risolve da solo.", "Alla partita dopo il club cede il meno forte dei due, a metà del suo valore."],
+	["In campo: −0,5 di forma ai due."],
+	["In campo: −1 di forma ai due."],
+	["In campo: −1,5 di forma ai due."],
+	["In campo: −2 di forma ai due."],
 ]
 const NOMI: Array[String] = ["lieve", "medio", "serio", "gravissimo"]
 
@@ -121,7 +121,7 @@ static func _avanza(sv: StatoCarriera, l: Dictionary) -> void:
 		_il_club_interviene(sv, l, a, b, n1, n2)
 	elif int(l["n"]) == int(PARTITE_MAX[t]) - 1:
 		Notizie.alert_add(sv, "mood", "%s: «%s» %s: «%s»" % [n1, FRASI_AVVISO[0], n2, FRASI_AVVISO[1]], {"imp": true})
-		sv.d["vig"] = {"k": "litigio%d" % t, "t": "Lo spogliatoio è ancora in tensione", "s": "", "e": ["Alla prossima partita interverrà il club."], "f": [str(l["a"]), str(l["b"])], "r": [[n1, FRASI_AVVISO[0]], [n2, FRASI_AVVISO[1]]]}
+		sv.d["vig"] = {"k": "litigio%d" % t, "t": "Lo spogliatoio è ancora in tensione", "s": "", "e": [], "f": [str(l["a"]), str(l["b"])], "r": [[n1, FRASI_AVVISO[0]], [n2, FRASI_AVVISO[1]]]}
 
 
 static func _il_club_interviene(sv: StatoCarriera, l: Dictionary, a: int, b: int, n1: String, n2: String) -> void:
