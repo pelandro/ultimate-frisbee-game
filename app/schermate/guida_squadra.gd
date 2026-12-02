@@ -5,13 +5,11 @@ extends GuscioSchermata
 
 const SEZIONI: Array = [
 	["Morale", [
-		"L’umore della squadra, da 0 a 100: la barra va dal rosso (al minimo) al verde (al massimo).",
 		"Sale con le vittorie (+6), la conferenza stampa e le scelte giuste negli eventi; scende con le sconfitte (−5) e con le scelte sbagliate.",
 		"Alto (da 70 in su): ci si allena di più (fino a +15% di punti), arrivano meno richieste di aumento (nessuna da 85) e possono capitare imprevisti positivi.",
 		"Basso: la squadra rende meno in campo e i giocatori accampano più scuse.",
 	]],
 	["Affiatamento", [
-		"Quanto la squadra gioca davvero da squadra, da 0 a 100. Si parte da 50.",
 		"Sale con gli allenamenti tattici (+3), con alcuni eventi positivi (da +2 a +3) e un poco a ogni partita (+0,5).",
 		"Scende a ogni acquisto (da −2 a −4, meno se il nuovo è adatto al ruolo) e a ogni giocatore che parte (−2 o −3).",
 		"A fine stagione torna un po’ verso 50.",
@@ -53,12 +51,32 @@ func _ready() -> void:
 	colonna.add_theme_constant_override("separation", 3)
 	scorri.add_child(colonna)
 	for sezione: Array in SEZIONI:
-		colonna.add_child(TemaPixel.intestazione(str(sezione[0]), 21))
+		colonna.add_child(_titolo_sezione(str(sezione[0])))
 		for riga: String in sezione[1]:
-			var l: Label = TemaPixel.etichetta("• " + riga, 18, Color("#dde6f1"))
+			var rientro: MarginContainer = MarginContainer.new()
+			rientro.add_theme_constant_override("margin_left", 14)
+			var l: Label = TemaPixel.etichetta("• " + riga, 17, Color("#c4d0e2"))
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			colonna.add_child(l)
+			rientro.add_child(l)
+			colonna.add_child(rientro)
 		var spazio: Control = Control.new()
 		spazio.custom_minimum_size = Vector2(0, 8)
 		colonna.add_child(spazio)
+
+
+## Il titolo di una sezione: una fascia scura con la barra dorata a sinistra, cosi' si distingue dal testo sotto.
+func _titolo_sezione(testo: String) -> PanelContainer:
+	var p: PanelContainer = PanelContainer.new()
+	var stile: StyleBoxFlat = StyleBoxFlat.new()
+	stile.bg_color = Color("#1a2640")
+	stile.border_color = TemaPixel.ACCENT
+	stile.border_width_left = 6
+	stile.content_margin_left = 12
+	stile.content_margin_right = 10
+	stile.content_margin_top = 3
+	stile.content_margin_bottom = 3
+	p.add_theme_stylebox_override("panel", stile)
+	var l: Label = TemaPixel.etichetta(testo, 25, TemaPixel.ACCENT, true)
+	p.add_child(l)
+	return p

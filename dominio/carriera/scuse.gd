@@ -85,9 +85,25 @@ static func testo(sv: StatoCarriera, id: String, a: Dictionary) -> Array:
 		"basket":
 			return ["Basket al parchetto", "%s ha preso una storta giocando a basket con gli amici al parchetto." % n]
 		"fumo":
-			return ["Riflessi lenti", "%s ha fumato troppe canne prima di giocare." % n]
+			if RegolePwa.solo_pwa:
+				return ["Riflessi lenti", "%s ha fumato troppe canne prima di giocare." % n]
+			return ["Riflessi lenti", "%s ha la testa annebbiata: ieri sera ha esagerato." % n]
 	var p: Variant = _giocatore(sv, a)
 	return ["Vacanze in coppia", "%s deve andare in vacanza con %s e chiede un aumento di stipendio del %d%%." % [n, "il fidanzato" if (p != null and p.get("f")) else "la fidanzata", int(Js.arrotonda(SCUSE_RAISE * 100.0))]]
+
+
+## La battuta che il giocatore dice nella vignetta (scelta dell'app, la PWA non ha le vignette).
+static func frase(id: String) -> String:
+	match id:
+		"rave":
+			return "Che serata, mister… ho ancora la musica nelle orecchie."
+		"judo":
+			return "Mister, il giorno della partita ho lezione di judo: non ci sono."
+		"basket":
+			return "Ahi! Giocavo a basket con gli amici e ho preso una storta."
+		"fumo":
+			return "Scusa mister… ho la testa annebbiata."
+	return "Mister, devo andare in vacanza: mi serve un aumento."
 
 
 ## PWA: SCUSE[id].o(a). Le etichette delle scelte.

@@ -102,7 +102,7 @@ func test_litigi_nascono() -> void:
 	ok("con l'affiatamento basso prima o poi due giocatori litigano", Litigi.attivo(sv) != null)
 	uguale("la gravita' e' quella dell'affiatamento: gravissimo", 3, int(Litigi.attivo(sv)["t"]))
 	uguale("la coppia ha due giocatori della rosa", 2, Litigi.coppia(sv).size())
-	ok("c'e' l'avvertenza nelle notizie", (sv.d["alerts"] as Array).any(func(a: Dictionary) -> bool: return str(a["txt"]).begins_with("Avvertenza")))
+	ok("c'e' l'avviso nelle notizie, detto dai giocatori", (sv.d["alerts"] as Array).any(func(a: Dictionary) -> bool: return str(a["txt"]).contains("«")))
 	vicino("la pena in campo e' quella della gravita'", Litigi.PENA[3], Litigi.pena(sv))
 
 
@@ -251,3 +251,25 @@ func test_pagina_guida() -> void:
 	var b: HBoxContainer = RiquadriCasa._tasto_info()
 	ok("il tasto «?» c'e'", b.find_child("info_affiatamento", true, false) != null)
 	b.free()
+
+
+func test_vignette_e_battute() -> void:
+	var sv: StatoCarriera = _carriera()
+	sv.chem = 10.0
+	sv.d["lit"] = null
+	var ctx: ContestoCarriera = ContestoCarriera.new(5)
+	for i in 30:
+		Litigi.dopo_partita(sv, ctx)
+		if Litigi.attivo(sv) != null:
+			break
+	ok("un litigio fa nascere la vignetta", sv.d.get("vig") is Dictionary and sv.d["vig"]["k"] == "litigio")
+	ok("la vignetta ha le battute dei due giocatori", (sv.d["vig"]["r"] as Array).size() == 2)
+	ok("l'avviso e' detto dai giocatori", str((sv.d["alerts"] as Array)[0]["txt"]).contains("«"))
+	for k: String in ["rave", "judo", "basket", "fumo", "ferie"]:
+		ok("la scusa %s ha la sua battuta" % k, Scuse.frase(k) != "")
+	RegolePwa.solo_pwa = true
+	var t: Array = Scuse.testo(sv, "fumo", {"f": sv.squad[0]["full"]})
+	RegolePwa.solo_pwa = false
+	ok("con le regole della PWA il testo della scusa e' quello originale", str(t[1]).contains("canne"))
+	var t2: Array = Scuse.testo(sv, "fumo", {"f": sv.squad[0]["full"]})
+	ok("nell'app la scusa parla di testa annebbiata", str(t2[1]).contains("annebbiata") and not str(t2[1]).contains("canne"))

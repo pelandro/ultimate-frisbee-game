@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Vignette per scuse e litigi**: quando un giocatore trova una scusa o due compagni litigano, arrivando alla schermata Partita si apre da sola una vignetta disegnata con la scena e le battute dei giocatori; gli avvisi sui litigi sono ora dette dai giocatori. La scusa «Riflessi lenti» parla di testa annebbiata. Nella pagina «Morale e affiatamento» i titoli sono più evidenti e le prime righe di Morale e Affiatamento sono tolte.
+
 - **Affiatamento più duro con la difficoltà e pagina «?»**: più sali di difficoltà, più l'affiatamento scende facilmente (perdite ×1,15 / ×1,3 / ×1,5) e sale a fatica (guadagni ×0,9 / ×0,8 / ×0,7). Sotto la barra dell'affiatamento nella schermata Partita c'è un tasto «?» che apre la pagina «Morale e affiatamento», con la spiegazione ordinata di morale, affiatamento, difficoltà, litigi e reazioni in partita, tradotta in inglese, francese e tedesco.
 
 - **Morale e affiatamento contano di più**: sotto 50 di affiatamento due giocatori possono **litigare**, con quattro livelli di gravità (50, 40, 30, 20): più è basso, più pesa in campo e più costa risolverlo; sotto 30 non passa da solo e sotto 20 il club cede uno dei due. Le **serie negative di lancio** finiscono dopo 4 passaggi riusciti (3 o 2 con affiatamento alto). In partita il morale cambia a ogni punto (con la difficoltà che pesa) e dopo un **break** (subito o fatto) la squadra con morale alto si carica, dopo uno subito quella con morale basso si sfalda. Con il morale alto ci si allena meglio, ci sono meno richieste di premi e capitano imprevisti positivi. La barra del morale va dal rosso al verde e mostra il valore.

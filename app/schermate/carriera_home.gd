@@ -184,6 +184,8 @@ func _decisioni() -> void:
 		_sponsor(sv, sp)
 	elif not esonerato and sv.d.get("evt") is Dictionary:
 		_imprevisto(sv)
+	elif not esonerato and sv.d.get("vig") is Dictionary:
+		_vignetta(sv)
 	elif stampa is Dictionary and not esonerato:
 		conferenza(stampa, _mostra)
 	elif Posta.urgenti(sv) > 0:
@@ -236,6 +238,11 @@ func _imprevisto(sv: StatoCarriera) -> void:
 	var e: Dictionary = sv.d["evt"]
 	var t: Array = Dinamica.evt_testo(sv, e["id"], e["a"])
 	var col: VBoxContainer = FinestreEventi.apri(self, "Imprevisto", str(t[0]), str(t[1]))
+	if str(e["id"]).begins_with("sc_"):   # una scusa: la vignetta con la battuta del giocatore
+		var sc: String = str(e["id"]).trim_prefix("sc_")
+		var v: VBoxContainer = Vignetta.pannello(sc, [[Scuse.nome(sv, e["a"]), Scuse.frase(sc)]])
+		col.add_child(v)
+		col.move_child(v, 1)
 	var ops: Array = Dinamica.evt_opzioni(sv, e["id"], e["a"])
 	for i in ops.size():
 		var b: Button = FinestreEventi.scelta(str(ops[i]["t"]) if ops[i]["ok"] else "%s · fondi insufficienti" % ops[i]["t"], i == 0)
@@ -247,6 +254,20 @@ func _imprevisto(sv: StatoCarriera) -> void:
 			CarrieraApp.salva()
 			_esito_imprevisto(str(t[0]), str(t[1]), res))
 		col.add_child(b)
+
+
+## La vignetta di un litigio (o dell'avvertimento prima dell'intervento del club): si apre da sola all'arrivo, una volta.
+func _vignetta(sv: StatoCarriera) -> void:
+	var v: Dictionary = sv.d["vig"]
+	var col: VBoxContainer = FinestreEventi.apri(self, "Spogliatoio", str(v["t"]), str(v["s"]))
+	col.add_child(Vignetta.pannello(str(v["k"]), v["r"]))
+	var ok: Button = FinestreEventi.scelta("Continua", true)
+	ok.pressed.connect(func() -> void:
+		sv.d.erase("vig")
+		CarrieraApp.salva()
+		chiudi_finestra()
+		_mostra())
+	col.add_child(ok)
 
 
 ## Lo stesso riquadro, con l'esito al posto delle scelte e «Continua» (PWA: #evRes, #evOk).

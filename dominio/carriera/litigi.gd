@@ -18,6 +18,9 @@ const AFFIATAMENTO_CLUB: Array[float] = [8.0, 8.0, 10.0, 12.0]
 const SALITA: float = 6.0   # di quanto deve crescere l'affiatamento perche' facciano pace da soli
 const PACE_ALTA: float = 50.0   # oppure basta che torni a questo valore
 const QUOTA_CESSIONE: float = 0.5   # della valutazione, nella cessione forzata (gravita' 3)
+# Le battute dei due giocatori (le dicono nella vignetta e nell'avviso): la lite e, una partita prima dell'intervento del club, l'avvertimento.
+const FRASI_LITE: Array[String] = ["Ma che passaggio era? Così non si gioca!", "Se ti smarcassi ogni tanto, te la passerei!"]
+const FRASI_AVVISO: Array[String] = ["Mister, tra noi due non è cambiato niente.", "O ci pensa il club alla prossima partita, o qui non si risolve."]
 const NOMI: Array[String] = ["lieve", "medio", "serio", "gravissimo"]
 
 
@@ -73,7 +76,10 @@ static func dopo_partita(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	sani.remove_at(i)
 	var b: Dictionary = sani[int(floorf(ctx.rng.prossimo() * sani.size()))]
 	sv.d["lit"] = {"a": a["full"], "b": b["full"], "c0": sv.chem, "n": 0, "t": t}
-	Notizie.alert_add(sv, "mood", "Avvertenza: %s e %s hanno litigato. Lo spogliatoio è teso e finché dura rendono meno in campo. Se l’affiatamento non risale, dovrà intervenire il club." % [Notizie.pname(a), Notizie.pname(b)], {"imp": true})
+	var n1: String = Notizie.pname(a)
+	var n2: String = Notizie.pname(b)
+	Notizie.alert_add(sv, "mood", "%s: «%s» %s: «%s»" % [n1, FRASI_LITE[0], n2, FRASI_LITE[1]], {"imp": true})
+	sv.d["vig"] = {"k": "litigio", "t": "Lite nello spogliatoio", "s": "Finché dura rendono meno in campo.", "r": [[n1, FRASI_LITE[0]], [n2, FRASI_LITE[1]]]}
 
 
 static func _avanza(sv: StatoCarriera, l: Dictionary) -> void:
@@ -94,7 +100,8 @@ static func _avanza(sv: StatoCarriera, l: Dictionary) -> void:
 	elif int(l["n"]) >= int(PARTITE_MAX[t]):
 		_il_club_interviene(sv, l, a, b, n1, n2)
 	elif int(l["n"]) == int(PARTITE_MAX[t]) - 1:
-		Notizie.alert_add(sv, "mood", "%s e %s non hanno ancora fatto pace: alla prossima partita interverrà il club." % [n1, n2])
+		Notizie.alert_add(sv, "mood", "%s: «%s» %s: «%s»" % [n1, FRASI_AVVISO[0], n2, FRASI_AVVISO[1]], {"imp": true})
+		sv.d["vig"] = {"k": "litigio", "t": "Lo spogliatoio è ancora in tensione", "s": "Alla prossima partita interverrà il club.", "r": [[n1, FRASI_AVVISO[0]], [n2, FRASI_AVVISO[1]]]}
 
 
 static func _il_club_interviene(sv: StatoCarriera, l: Dictionary, a: int, b: int, n1: String, n2: String) -> void:
