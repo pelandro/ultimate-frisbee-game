@@ -5,6 +5,9 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Menu più reattivi**: le schermate si caricano in sottofondo e quelle più probabili vengono preparate in anticipo. Partita veloce mostra subito le impostazioni. Rosa, Mercato e selezione delle squadre completano le liste senza fermare i comandi.
+- **Stadio e partita**: lo sfondo del titolo si aggiorna fino a 30 Hz, con i comandi alla frequenza dello schermo. In partita si ridisegnano bandierine e riflessi della pioggia quando servono.
+
 - **Dimensione dell’interfaccia** (Impostazioni › Schermo e audio), come sul web: più piccola, automatica, più grande, molto più grande. Sul telefono l’ultima si ferma dove le schermate stanno ancora intere.
 - **Si scorre con il dito ovunque**, come sul web: anche partendo da un pulsante o da un riquadro, senza dover usare la barra (e senza premere per sbaglio).
 - **Scene laterali più fluide**: salto e tuffo andavano a scatti e rallentati sui telefoni di fascia media. Ora le immagini dei giocatori si riusano e si calcolano senza fermare il gioco, e il pubblico dello sfondo si ridisegna solo quando serve.

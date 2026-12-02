@@ -1,6 +1,10 @@
 {
  "_nota": "Scritte che esistono solo nell'app (le altre vengono dai dizionari della PWA, dati/json/lingua_*.json). Ordine delle traduzioni: en, fr, de. Si corregge a mano.",
  "testi": {
+    "Caricamento…": ["Loading…", "Chargement…", "Wird geladen…"],
+    "Impossibile aprire la schermata.": ["Could not open this screen.", "Impossible d’ouvrir cet écran.", "Diese Ansicht konnte nicht geöffnet werden."],
+    "Preparazione delle squadre…": ["Preparing teams…", "Préparation des équipes…", "Teams werden vorbereitet…"],
+    "Preparazione delle carte…": ["Preparing cards…", "Préparation des cartes…", "Karten werden vorbereitet…"],
     "sparo": ["deep shot", "lancer long", "Weitwurf"],
     "oltre 9 s": ["over 9 s", "plus de 9 s", "über 9 s"],
     "Vai all’EUCF": ["Go to the EUCF", "Aller à l’EUCF", "Zur EUCF"],

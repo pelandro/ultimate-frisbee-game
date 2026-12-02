@@ -168,6 +168,11 @@ func test_guida_dalle_schermate() -> void:
 			b.pressed.emit()
 			await albero.process_frame
 			var g: SchermataGuida = sc.get_node_or_null("Guida") as SchermataGuida
+			if g != null and v[1] != "":
+				for i in 300:
+					if g.voce_di(v[1]) != null:
+						break
+					await albero.process_frame
 			if g == null or g.scheda != 5:
 				male.append(v[0] + ": la guida non si apre sulla scheda Carriera")
 			elif v[1] != "" and g.voce_di(v[1]) == null:

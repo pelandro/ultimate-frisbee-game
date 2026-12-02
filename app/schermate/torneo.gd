@@ -27,11 +27,13 @@ func _ready() -> void:
 
 ## La forza di ogni club costa qualche millisecondo: si scrive nella lista poco alla volta, senza fermare il telefono.
 func _process(_delta: float) -> void:
-	var t0: int = Time.get_ticks_msec()
-	while not _senza_forza.is_empty() and Time.get_ticks_msec() - t0 < 8:
-		var i: int = _senza_forza.pop_back()
+	var fine: int = Time.get_ticks_usec() + CostruzioneProgressiva.BUDGET_US
+	while not _senza_forza.is_empty() and Time.get_ticks_usec() < fine:
+		var i: int = _senza_forza.back()
 		var squadre: Tendina = _tendine["team"]
-		_scrivi_forza(squadre, i)
+		if SchermataPartitaVeloce.prepara_forza(str(squadre.get_item_metadata(i))):
+			_senza_forza.pop_back()
+			_scrivi_forza(squadre, i)
 	if _senza_forza.is_empty():
 		set_process(false)
 
@@ -188,7 +190,8 @@ func _filtra() -> void:
 		if squadre.get_item_metadata(i) != null:
 			_senza_forza.append(i)
 	if squadre.selected >= 0:
-		_scrivi_forza(squadre, squadre.selected)
+		_senza_forza.erase(squadre.selected)
+		_senza_forza.append(squadre.selected)
 	set_process(true)
 	_vai.disabled = nomi.is_empty()
 	_dichiara_genere()
@@ -220,16 +223,18 @@ func _tabellone(col: VBoxContainer) -> void:
 		r.add_theme_constant_override("separation", 8)
 		var gioca: SchedaScelta = _grande("gioca", "Gioca: %s" % Torneo.nome_turno((Torneo.turno_corrente() as Array).size()), "Contro %s · forza %d (tu %d)" % [opp, SchermataPartitaVeloce.forza(opp), SchermataPartitaVeloce.forza(T["team"])], true)
 		gioca.pressed.connect(func() -> void:
-			PartitaApp.torneo_attivo = true
-			PartitaApp.veloce = {}
-			PartitaApp.allenamento_cfg = {}
-			PartitaApp.misura = false
-			PartitaApp.livello_stadio = -1
-			get_tree().change_scene_to_file("res://app/partita/partita.tscn"))
+			Navigazione.apri(Navigazione.PARTITA, func() -> void:
+				PartitaApp.torneo_attivo = true
+				PartitaApp.veloce = {}
+				PartitaApp.allenamento_cfg = {}
+				PartitaApp.misura = false
+				PartitaApp.livello_stadio = -1))
 		r.add_child(gioca)
 		var sim: SchedaScelta = _grande("simula", "Simula", "partita", false)
 		sim.size_flags_stretch_ratio = 0.35
 		sim.pressed.connect(func() -> void:
+			if Navigazione.sta_aprendo(Navigazione.PARTITA):
+				return
 			StatisticheAnonime.istanza.conta("torneo", true)
 			var x: Dictionary = Torneo.simula_la_tua(Rng.new(int(Time.get_unix_time_from_system()) & 0x7FFFFFFF))
 			Torneo.messaggio = "%s %d – %d %s. %s" % [T["team"], x["su"], x["so"], x["contro"], x["messaggio"]]

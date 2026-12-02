@@ -70,6 +70,7 @@ Indice: [Repository e CI](#repository-e-ci) · [Motore e stato](#motore-e-stato)
 - Tutto il testo visibile passa da `Testi.prepara()`; una scritta nuova entra anche nei dizionari delle lingue; la moneta non si scrive a mano.
 - Tono e parole fisse dei testi: `legacy-pwa/docs/STILE-TESTI.md`. Guida, tutorial, Primi passi e `docs/CHANGELOG.md` si aggiornano con la modifica.
 - `project.godot` (autoload, mappa degli input, finestra, renderer, orientamento: le prova `tests/unita/test_progetto.gd`) ed `export_presets.cfg` sono contratti: una modifica si annuncia e `npm run confronto` la segnala.
+- Le schermate dell’app si aprono con `Navigazione.apri()`; il callback facoltativo imposta i dati della destinazione dopo l’accettazione del cambio e prima del suo `_ready()`. Creazione di nodi, stato condiviso e salvataggi restano sul thread principale. Vedi [Prestazioni e navigazione](PRESTAZIONI-MOBILE.md).
 
 ## Grafica e audio
 

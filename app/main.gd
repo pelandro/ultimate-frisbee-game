@@ -158,10 +158,10 @@ func _costruisci() -> void:
 	griglia.custom_minimum_size = Vector2(minf(680.0, utile.x * 0.84), 0)
 	griglia.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(griglia)
-	_voce(griglia, "coppa", "Carriera", "Scegli lo slot e la squadra", func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_slot.tscn"))
-	_voce(griglia, "disco", "Partita veloce", "Scegli le squadre e vai in campo", func() -> void: get_tree().change_scene_to_file("res://app/schermate/partita_veloce.tscn"))
-	_voce(griglia, "carte", "Ultimate Team", "Apri pacchetti e vinci il torneo", func() -> void: get_tree().change_scene_to_file("res://app/schermate/ut_modalita.tscn"))
-	_voce(griglia, "torneo", "Torneo", "Crea il tuo torneo", func() -> void: get_tree().change_scene_to_file("res://app/schermate/torneo.tscn"))
+	_voce(griglia, "coppa", "Carriera", "Scegli lo slot e la squadra", func() -> void: Navigazione.apri("res://app/schermate/carriera_slot.tscn"))
+	_voce(griglia, "disco", "Partita veloce", "Scegli le squadre e vai in campo", func() -> void: Navigazione.apri("res://app/schermate/partita_veloce.tscn"))
+	_voce(griglia, "carte", "Ultimate Team", "Apri pacchetti e vinci il torneo", func() -> void: Navigazione.apri("res://app/schermate/ut_modalita.tscn"))
+	_voce(griglia, "torneo", "Torneo", "Crea il tuo torneo", func() -> void: Navigazione.apri("res://app/schermate/torneo.tscn"))
 	# in fondo la versione e i crediti
 	var piede: HBoxContainer = HBoxContainer.new()
 	_versione = TemaPixel.etichetta("Versione " + Build.descrizione(), 14, TemaPixel.MUTE)
@@ -202,7 +202,7 @@ func _pulsante_riconoscimenti() -> Button:
 	if testo != "":
 		var largo: float = TemaPixel.font(TemaPixel.FONT_TESTO).get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 		b.custom_minimum_size.x = 56.0 + largo
-	b.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/riconoscimenti.tscn"))
+	b.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/riconoscimenti.tscn"))
 	return b
 
 
@@ -238,7 +238,7 @@ func _costruisci_menu() -> void:
 		IconaSezione.su_pulsante(b, voce[1])
 		if voce[0] != "":
 			var scena: String = "res://app/schermate/%s.tscn" % voce[2]
-			b.pressed.connect(func() -> void: get_tree().change_scene_to_file(scena))
+			b.pressed.connect(func() -> void: Navigazione.apri(scena))
 		v.add_child(b)
 
 
@@ -304,21 +304,21 @@ func _voce(dove: GridContainer, icona: String, titolo: String, sotto: String, az
 
 
 func _apri_banco() -> void:
-	get_tree().change_scene_to_file("res://app/diagnostica/banco_prestazioni.tscn")
+	Navigazione.apri("res://app/diagnostica/banco_prestazioni.tscn")
 
 
 func _apri_banco_motore() -> void:
-	get_tree().change_scene_to_file("res://app/diagnostica/banco_motore.tscn")
+	Navigazione.apri("res://app/diagnostica/banco_motore.tscn")
 
 
 func _apri_partita() -> void:
-	PartitaApp.veloce = {}
-	PartitaApp.misura = false
-	PartitaApp.livello_stadio = -1
-	get_tree().change_scene_to_file("res://app/partita/partita.tscn")
+	Navigazione.apri(Navigazione.PARTITA, func() -> void:
+		PartitaApp.veloce = {}
+		PartitaApp.misura = false
+		PartitaApp.livello_stadio = -1)
 
 
 func _apri_misura() -> void:
-	PartitaApp.veloce = {}
-	PartitaApp.misura = true
-	get_tree().change_scene_to_file("res://app/partita/partita.tscn")
+	Navigazione.apri(Navigazione.PARTITA, func() -> void:
+		PartitaApp.veloce = {}
+		PartitaApp.misura = true)

@@ -16,7 +16,7 @@ func _ready() -> void:
 		return
 	var fatto: Button = TemaPixel.pulsante("Fatto", "go")
 	fatto.name = "fatto"
-	fatto.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_home.tscn"))
+	fatto.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/carriera_home.tscn"))
 	_testata.add_child(fatto)
 	_mostra()
 
@@ -79,14 +79,14 @@ func _mostra() -> void:
 	imp.name = "impostazioni"
 	imp.pressed.connect(func() -> void:
 		SchermataImpostazioni.ritorno = scene_file_path
-		get_tree().change_scene_to_file("res://app/schermate/impostazioni.tscn"))
+		Navigazione.apri("res://app/schermate/impostazioni.tscn"))
 	_riga_scelte(b_imp).add_child(imp)
 
 	var b_salva: VBoxContainer = _blocco(col, "Salvataggi")
 	_nota(b_salva, "la carriera si salva da sola; il file serve per cambiare dispositivo")
 	var slot: Button = TemaPixel.pulsante("Scegli lo slot", "sec")
 	slot.name = "slot"
-	slot.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/carriera_slot.tscn"))
+	slot.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/carriera_slot.tscn"))
 	var scelte: HFlowContainer = _riga_scelte(b_salva)
 	scelte.add_child(slot)
 	var esporta: Button = TemaPixel.pulsante("Esporta su file", "sec")
@@ -189,7 +189,7 @@ func _riga_testo(testo: String) -> Label:
 ## PWA: il gestore di «hNew». La carriera vecchia resta finche' non si comincia e si salva quella nuova.
 func _ricomincia() -> void:
 	conferma("Sostituire la carriera?", "La sostituzione avviene quando inizi e salvi la nuova carriera.", "Scegli la nuova squadra", true, func() -> void:
-		get_tree().change_scene_to_file("res://app/schermate/carriera_squadra.tscn"))
+		Navigazione.apri("res://app/schermate/carriera_squadra.tscn"))
 
 
 ## PWA: una sezione di #opts: la riga di separazione, il titolo giallo a pixel e sotto il contenuto.

@@ -29,7 +29,7 @@ static func apri_modifica(sv: StatoCarriera) -> void:
 
 func _ready() -> void:
 	if bozza.is_empty():
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_squadra.tscn" if not CarrieraApp.attiva() else "res://app/schermate/carriera_home.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/carriera_squadra.tscn" if not CarrieraApp.attiva() else "res://app/schermate/carriera_home.tscn")
 		return
 	var nuova: bool = bozza["mode"] == "new"
 	ContestoTesti.dichiara(self, Mondo.club_donne(str(bozza["team"])) if nuova else Mondo.donne_ora(CarrieraApp.sv))
@@ -191,13 +191,14 @@ func _disegna() -> void:
 
 ## PWA: il gestore di «coGo».
 func _conferma() -> void:
-	var c: Dictionary = Allenatore.norm({"n": bozza["n"], "s": bozza["s"], "lk": bozza["lk"]}, func() -> float: return UtApp.rng().prossimo())
-	var b: Dictionary = bozza
-	bozza = {}
-	if b["mode"] == "new":
-		CarrieraApp.nuova(str(b["team"]), CarrieraApp.slot, c, str(b["diff"]), bool(b["relief"]))
-		get_tree().change_scene_to_file("res://app/schermate/carriera_home.tscn")
+	if bozza.is_empty() or Navigazione.sta_aprendo("res://app/schermate/carriera_home.tscn"):
 		return
-	CarrieraApp.sv.d["coach"] = c
-	CarrieraApp.salva()
-	get_tree().change_scene_to_file("res://app/schermate/carriera_home.tscn")
+	var b: Dictionary = bozza.duplicate()
+	Navigazione.apri("res://app/schermate/carriera_home.tscn", func() -> void:
+		var c: Dictionary = Allenatore.norm({"n": b["n"], "s": b["s"], "lk": b["lk"]}, func() -> float: return UtApp.rng().prossimo())
+		bozza = {}
+		if b["mode"] == "new":
+			CarrieraApp.nuova(str(b["team"]), CarrieraApp.slot, c, str(b["diff"]), bool(b["relief"]))
+		else:
+			CarrieraApp.sv.d["coach"] = c
+			CarrieraApp.salva())

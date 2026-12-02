@@ -23,7 +23,7 @@ func costruisci(titolo: String, indietro_a: String = "res://app/main.tscn", musi
 			if al_indietro.is_valid():
 				al_indietro.call()
 			else:
-				get_tree().change_scene_to_file(indietro_a))
+				Navigazione.apri(indietro_a))
 		_testata.add_child(indietro)
 	_titolo = TemaPixel.titolo(titolo)
 	_titolo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -77,7 +77,7 @@ func costruisci_finestra(titolo: String, chiudi_verso: String, larghezza: float 
 	chiudi.name = "chiudi"
 	chiudi.add_theme_font_size_override("font_size", 22)
 	chiudi.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	chiudi.pressed.connect(func() -> void: get_tree().change_scene_to_file(chiudi_verso))
+	chiudi.pressed.connect(func() -> void: Navigazione.apri(chiudi_verso))
 	_testata.add_child(chiudi)
 	corpo = VBoxContainer.new()
 	corpo.size_flags_vertical = Control.SIZE_EXPAND_FILL

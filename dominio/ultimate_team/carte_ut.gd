@@ -86,17 +86,25 @@ static func catalogo() -> Array:
 	return _catalogo
 
 
-## Costruisce il catalogo un po' alla volta (`quanti` club a chiamata), per non fermare il telefono per secondi: chi apre Ultimate Team la chiama a ogni fotogramma. Vero quando e' pronto.
+static func pronto() -> bool:
+	return not _catalogo.is_empty()
+
+
+## Costruisce il catalogo un po' alla volta (`quanti` passi a chiamata), per non fermare il telefono per secondi: chi apre Ultimate Team la chiama a ogni fotogramma. Vero quando e' pronto.
 static func prepara(quanti: int) -> bool:
-	if not _catalogo.is_empty():
+	if pronto():
 		return true
 	if _club.is_empty():
 		_club = Mondo.all_clubs(StatoCarriera.new())
 		_fatti = 0
 		_visti = {}
 		_in_corso = []
-	var fine: int = mini(_club.size(), _fatti + quanti)
-	while _fatti < fine:
+	for i in quanti:
+		if _fatti == _club.size():
+			break
+		# Le rose italiane usano la mappa completa: la sua preparazione consuma un passo.
+		if not Precocita.pronta() and Dati.italia()["real"].has(_club[_fatti]) and not Precocita.prepara_passo():
+			continue
 		_aggiungi_club(_club[_fatti])
 		_fatti += 1
 	if _fatti < _club.size():

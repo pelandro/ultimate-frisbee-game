@@ -211,7 +211,7 @@ func _pagina_indice() -> void:
 		griglia.add_child(_scheda_capitolo(c))
 	if prossima != null:
 		_bottone("Continua da dove eri" if fatte > 0 else "Comincia", "go", func() -> void: mostra(prossima["c"]["id"], prossima["l"]["id"]))
-	_bottone("Guida", "sec", func() -> void: get_tree().change_scene_to_file("res://app/schermate/guida.tscn"))
+	_bottone("Guida", "sec", func() -> void: Navigazione.apri("res://app/schermate/guida.tscn"))
 	if fatte > 0:
 		var z: Button = _bottone("Azzera i progressi", "sec", Callable(self, "_azzera"))
 		z.name = "Azzera"
