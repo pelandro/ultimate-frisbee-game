@@ -18,8 +18,11 @@ on:
     branches: [main]
   merge_group:
   workflow_dispatch:   # pulsante «Run workflow»: esegue tutte le aree; lo usa anche aggiorna-rami.yml per riprovare un ramo riallineato
+# Eventi diversi sulla stessa ref non devono cancellarsi a vicenda:
+# una verifica manuale su main non deve annullare quella avviata dal push.
+# I push successivi sulla stessa ref continuano invece a sostituire le verifiche obsolete.
 concurrency:
-  group: verifica-${{ github.ref }}
+  group: verifica-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 permissions:
   contents: read
