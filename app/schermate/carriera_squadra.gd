@@ -45,7 +45,7 @@ func _indietro() -> void:
 	elif _div != "":
 		_div = ""
 	else:
-		get_tree().change_scene_to_file("res://app/schermate/carriera_slot.tscn")
+		Navigazione.apri("res://app/schermate/carriera_slot.tscn")
 		return
 	_mostra()
 
@@ -427,4 +427,4 @@ func _mostra_subentro(col: Container) -> void:
 func _inizia(nome: String, subentro: bool = false) -> void:
 	ripresa = {"div": _div, "lega": _lega, "gruppo": _gruppo}
 	SchermataCarrieraAllenatore.apri_nuova(nome, subentro)   # prima l'allenatore e la difficolta': la carriera nasce con «Inizia la carriera»
-	get_tree().change_scene_to_file("res://app/schermate/carriera_allenatore.tscn")
+	Navigazione.apri("res://app/schermate/carriera_allenatore.tscn")

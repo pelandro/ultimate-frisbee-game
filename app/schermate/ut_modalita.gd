@@ -4,13 +4,22 @@ extends GuscioSchermata
 ## (nel codice «Real player») e Superpoteri (le stesse sfide, con gli eroi). Le due modalita' online passano da `UtOnline` (servizio online).
 
 
-## Il catalogo delle carte si prepara mentre si sceglie come giocare (un club a fotogramma): aprendo un pacchetto e' gia' pronto, senza attese sul telefono.
+var _prima_preparazione: int
+
+
+## Il catalogo delle carte si prepara dopo il primo disegno, mentre si sceglie come giocare.
 func _process(_delta: float) -> void:
-	if CarteUt.prepara(1):
-		set_process(false)
+	if Engine.get_process_frames() < _prima_preparazione:
+		return
+	var fine: int = Time.get_ticks_usec() + CostruzioneProgressiva.BUDGET_US
+	while Time.get_ticks_usec() < fine:
+		if CarteUt.prepara(1):
+			set_process(false)
+			return
 
 
 func _ready() -> void:
+	_prima_preparazione = Engine.get_process_frames() + 2
 	costruisci("Ultimate Team", "res://app/main.tscn")
 	var larga: bool = get_viewport_rect().size.x >= 640.0
 	var scatola: BoxContainer = HBoxContainer.new() if larga else VBoxContainer.new()   # tre schede affiancate; su uno schermo stretto una sotto l'altra
@@ -21,18 +30,26 @@ func _ready() -> void:
 		_voce("mod_computer", "schermo", "Torneo contro l’IA", "Apri pacchetti e vinci la coppa", "Contro il computer", func() -> void:
 			UtApp.usa(false, false)
 			UtApp.entra()
-			get_tree().change_scene_to_file("res://app/schermate/ut_computer.tscn")),
+			_apri_modalita("res://app/schermate/ut_computer.tscn")),
 		_voce("mod_online", "roster", "Sfide online", "Affronta le squadre degli altri giocatori, guidate dall’IA e sali in classifica", "Online", func() -> void:
 			UtApp.online.msg = ""
 			UtApp.entra_online(false)
-			get_tree().change_scene_to_file("res://app/schermate/ut_real.tscn")),
+			_apri_modalita("res://app/schermate/ut_real.tscn")),
 		_voce("mod_eroi", "fulmine", "Superpoteri", "La tua squadra di Sfide online con gli eroi dei pacchetti", "Online · con gli eroi", func() -> void:
 			UtApp.online.msg = ""
 			UtApp.entra_online(true)
-			get_tree().change_scene_to_file("res://app/schermate/ut_real.tscn")),
+			_apri_modalita("res://app/schermate/ut_real.tscn")),
 	]:
 		scheda.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		scatola.add_child(scheda)
+
+
+func _apri_modalita(percorso: String) -> void:
+	if (UtApp.ut["packs"] as Array).is_empty():
+		Navigazione.apri(percorso)
+	else:
+		UtPacchetto.indietro = percorso
+		Navigazione.apri("res://app/schermate/ut_pacchetto.tscn")
 
 
 ## Una scheda della scelta: icona grande, titolo, spiegazione e un'etichetta che dice dove si gioca. Sono tutte uguali (nessuna dorata): la modalita' si sceglie toccandola.

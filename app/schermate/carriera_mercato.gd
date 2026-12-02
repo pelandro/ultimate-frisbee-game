@@ -20,15 +20,28 @@ var _nota: String = ""
 var _info: bool = false
 var _novita: bool = false   # la riga delle notizie di mercato aperta (PWA: details.mknews)
 var _scorri: ScrollContainer
+var _righe: CostruzioneProgressiva
+var _ripristina: int
+static var _carriera_vista: int = 0
+static var _scheda_salvata: String = "all"
+static var _posizione_salvata: int = 0
 
 
 func _ready() -> void:
 	if not CarrieraApp.attiva():
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/carriera_slot.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/carriera_slot.tscn")
 		return
 	sezione = "market"
 	costruisci("Mercato")
 	aiuto("Mercato")
+	var id: int = CarrieraApp.sv.get_instance_id()
+	if id == _carriera_vista:
+		_scheda = _scheda_salvata
+		_ripristina = _posizione_salvata
+	_carriera_vista = id
+	_righe = CostruzioneProgressiva.new()
+	_righe.completata.connect(_torna)
+	add_child(_righe)
 	if Consigli.mercato_nuovo(CarrieraApp.sv):   # PWA: showScreen('market'): il mercato nuovo ora e' visto
 		CarrieraApp.sv.d["mkSeen"] = CarrieraApp.sv.d.get("mkN")
 		CarrieraApp.salva()
@@ -64,7 +77,8 @@ func _breve(perche: String) -> String:
 
 ## PWA: renderMarket.
 func _mostra() -> void:
-	var dove: int = _scorri.scroll_vertical if _scorri != null and is_instance_valid(_scorri) else 0
+	if is_instance_valid(_scorri) and _scorri.scroll_vertical > 0:
+		_ripristina = _scorri.scroll_vertical
 	svuota()
 	var sv: StatoCarriera = CarrieraApp.sv
 	Tifosi.mk_reprice(sv)
@@ -96,22 +110,31 @@ func _mostra() -> void:
 	var colonne: Callable = func() -> void: griglia.columns = maxi(1, int((scorri.size.x - 14.0 + 8.0) / (PezziMercato.LARGA + 8.0)))
 	scorri.resized.connect(colonne)
 	var visibili: Array = righe(sv, mercato)
-	for i in visibili:
-		griglia.add_child(_carta(sv, i))
 	colonna.add_child(griglia)
 	colonne.call_deferred()
+	_righe.avvia(visibili.size(), func(i: int) -> bool:
+		griglia.add_child(_carta(sv, visibili[i]))
+		return true, 4)
 	if visibili.is_empty():
 		var vuoto: String = "Nessun giocatore in questa categoria: il mercato si rinnova ogni 5 giornate."
 		if solo_possibili:
 			vuoto = "Nessun acquisto disponibile con questi filtri. Prova un’altra categoria o togli «Solo chi posso prendere»."
 		colonna.add_child(_riga_testo(vuoto, 16, TemaPixel.MUTE))
-	_torna.call_deferred(dove)
 
 
-func _torna(dove: int) -> void:
+func _torna() -> void:
+	var ultimo: ScrollContainer = _scorri
 	await get_tree().process_frame
-	if _scorri != null and is_instance_valid(_scorri):
-		_scorri.scroll_vertical = dove
+	if is_instance_valid(ultimo) and _scorri == ultimo:
+		if ultimo.scroll_vertical == 0:
+			ultimo.scroll_vertical = _ripristina
+		_ripristina = 0
+
+
+func _exit_tree() -> void:
+	_scheda_salvata = _scheda
+	if is_instance_valid(_scorri):
+		_posizione_salvata = _scorri.scroll_vertical if _scorri.scroll_vertical > 0 else _ripristina
 
 
 ## PWA: .rtop del mercato: la «i», quanti in rosa e fin dove arriva la reputazione (scritte separate, come i nodi di testo del web).

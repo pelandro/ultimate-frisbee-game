@@ -12,11 +12,11 @@ var _sinistra: VBoxContainer
 
 func _ready() -> void:
 	if not UtApp.caricata() or not Js.vero(UtApp.ut.get("rp")):
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/ut_modalita.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/ut_modalita.tscn")
 		return
 	if not (UtApp.ut["packs"] as Array).is_empty():   # i pacchetti arrivati (traguardi, Negozio) si aprono subito
 		UtPacchetto.indietro = "res://app/schermate/ut_real.tscn"
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/ut_pacchetto.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/ut_pacchetto.tscn")
 		return
 	var onl: UtOnline = UtApp.online
 	costruisci(onl.modo(), "res://app/schermate/ut_modalita.tscn")
@@ -118,7 +118,7 @@ func _mostra() -> void:
 		negozio.name = "negozio"
 		negozio.add_theme_font_size_override("font_size", 17)
 		negozio.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		negozio.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/ut_negozio.tscn"))
+		negozio.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/ut_negozio.tscn"))
 		_sinistra.add_child(negozio)
 	if not p.is_empty() and not onl.hm and not spento:
 		_obiettivi()
@@ -166,7 +166,7 @@ func _tasto(nome: String, disegno: String, titolo: String, sotto: String, princi
 
 func _vai(nome: String, disegno: String, titolo: String, sotto: String, scena: String) -> SchedaScelta:
 	var b: SchedaScelta = _tasto(nome, disegno, titolo, sotto, false)
-	b.pressed.connect(func() -> void: get_tree().change_scene_to_file(scena))
+	b.pressed.connect(func() -> void: Navigazione.apri(scena))
 	return b
 
 
@@ -331,6 +331,8 @@ func _conferma_nome() -> void:
 
 ## PWA: uoStart(). Cerca un avversario con i tuoi punti e comincia la partita.
 func _inizia() -> void:
+	if Navigazione.sta_aprendo(Navigazione.PARTITA):
+		return
 	var onl: UtOnline = UtApp.online
 	var ut: Dictionary = UtApp.ut
 	if onl.busy:
@@ -399,13 +401,13 @@ func _inizia() -> void:
 
 ## PWA: uoLaunch(o, ros). La partita comincia.
 func _lancia(o: Dictionary, ros: Array) -> void:
-	UtApp.sfida = {"opp": o, "ros": ros}
 	UtApp.online.busy = false
-	PartitaApp.ut_attivo = true
-	PartitaApp.veloce = {}
-	PartitaApp.allenamento_cfg = {}
-	PartitaApp.torneo_attivo = false
-	PartitaApp.carriera_attiva = false
-	PartitaApp.misura = false
-	PartitaApp.livello_stadio = -1
-	get_tree().change_scene_to_file("res://app/partita/partita.tscn")
+	Navigazione.apri(Navigazione.PARTITA, func() -> void:
+		UtApp.sfida = {"opp": o, "ros": ros}
+		PartitaApp.ut_attivo = true
+		PartitaApp.veloce = {}
+		PartitaApp.allenamento_cfg = {}
+		PartitaApp.torneo_attivo = false
+		PartitaApp.carriera_attiva = false
+		PartitaApp.misura = false
+		PartitaApp.livello_stadio = -1)

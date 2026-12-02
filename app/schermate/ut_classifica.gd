@@ -12,7 +12,7 @@ var _versione: int = 0
 
 func _ready() -> void:
 	if not UtApp.caricata() or not Js.vero(UtApp.ut.get("rp")):
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/ut_modalita.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/ut_modalita.tscn")
 		return
 	costruisci("Classifica online", "res://app/schermate/ut_real.tscn")
 	var agg: Button = TemaPixel.pulsante("Aggiorna", "sec")
@@ -27,7 +27,7 @@ func _ready() -> void:
 	corpo.add_child(_nota)
 	if UtAmministrazione.new(UtApp.online).visibile():   # PWA: uoAdminCheck
 		var adm: Button = TemaPixel.pulsante("Amministratore", "sec")
-		adm.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/ut_admin.tscn"))
+		adm.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/ut_admin.tscn"))
 		adm.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		corpo.add_child(adm)
 	var scorri: ScrollContainer = ScrollContainer.new()

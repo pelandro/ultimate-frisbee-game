@@ -32,6 +32,8 @@ var ingresso: Dictionary = {}
 var dt_disegno: float = 0.0
 var sopra: Sopra
 var strato_campo: StratoCampo
+var _bandiere: StratoBandiere
+var _gocce: StratoGocce
 var strato_tagli: StratoTagli
 var strato_oro: StratoOro
 var strato_scenario: StratoScenario
@@ -77,12 +79,12 @@ func prepara(partita: MatchSim, camera: CameraPartita, cmd: ComandiGiocatore) ->
 	strato_campo.vista = self
 	add_child(strato_campo)
 	campo = DisegnoCampo.new(Pittore.new(strato_campo), strato_campo.cam_strato)
-	var bandiere: StratoBandiere = StratoBandiere.new()   # sopra il campo, sotto tutto il resto
-	bandiere.vista = self
-	add_child(bandiere)
-	var gocce: StratoGocce = StratoGocce.new()
-	gocce.vista = self
-	add_child(gocce)
+	_bandiere = StratoBandiere.new()   # sopra il campo, sotto tutto il resto
+	_bandiere.vista = self
+	add_child(_bandiere)
+	_gocce = StratoGocce.new()
+	_gocce.vista = self
+	add_child(_gocce)
 	strato_scenario = StratoScenario.new()
 	strato_scenario.vista = self
 	add_child(strato_scenario)
@@ -153,6 +155,9 @@ func _aggiorna_look() -> void:
 	_kit_premi_look = premi.duplicate(true)
 	_chiave_look += 1
 	look = Stadio.match_look(g)
+	# Le bandierine possono essere disegnate anche prima dello strato del campo.
+	campo.pal = look["pal"]
+	campo.uni = look["uni"]
 
 
 ## Dal ciclo dell'app, prima del disegno: i giocatori (animazione e nodi trattenuti) si aggiornano qui, cosi' il disco trova la mano di questo
@@ -191,6 +196,8 @@ func aggiorna() -> void:
 
 
 func _aggiorna_strati() -> void:
+	_bandiere.aggiorna()
+	_gocce.aggiorna()
 	strato_campo.aggiorna()
 	strato_scenario.aggiorna()
 	strato_lato_vicino.aggiorna()
@@ -447,7 +454,7 @@ class StratoCampo:
 				_attesa += 1   # durante lo zoom il campo si ridisegna solo se la scala e' cambiata di piu' di SOGLIA_ZOOM (e al piu' ogni ATTESA_ZOOM + 1 fotogrammi): nel frattempo lo strato si adatta alla scala; a zoom fermo e' esatto
 			elif vista.posto_per_ridisegno(int(redraw_us / maxi(1, redraw_n)) if redraw_n > 0 else 8000):
 				ridisegna = true
-		var k: Array = [vista._chiave_look, g.dir[0], StratoBandiere.ci_sono(g), g.my_name, g.opp_name, g.in_match]   # le bandierine d'angolo non sono nel campo (StratoBandiere): cambiare vento non lo ridisegna
+		var k: Array = [vista._chiave_look, g.dir[0], vista._bandiere.attive, g.my_name, g.opp_name, g.in_match]   # le bandierine d'angolo non sono nel campo (StratoBandiere): cambiare vento non lo ridisegna
 		if k != _chiave:
 			_chiave = k
 			ridisegna = true
@@ -480,28 +487,28 @@ class StratoCampo:
 class StratoBandiere:
 	extends Node2D
 	var vista: VistaPartita
+	var attive: bool = false
+	var _luogo: Dictionary
 
-	## Ci sono le bandierine? (stadio di livello 4-5 o partita importante, in partita e fuori dagli allenamenti)
-	static func ci_sono(g: StatoPartita) -> bool:
-		var v: Dictionary = Stadio.venue_now(g)
-		return g.in_match and g.drill == null and (Stadio.vn_lv(v) >= 4 or v.get("big") == true)
-
-	func _process(_dt: float) -> void:
-		if vista != null and vista.sim != null:
+	func aggiorna() -> void:
+		var g: StatoPartita = vista.sim.g
+		var ora: bool = false
+		if g.in_match and g.drill == null:
+			_luogo = Stadio.venue_now(g)
+			ora = Stadio.vn_lv(_luogo) >= 4 or _luogo.get("big") == true
+		if ora or attive:
 			queue_redraw()
+		attive = ora
 
 	func _draw() -> void:
-		if vista == null or vista.sim == null or vista.look.is_empty():
+		if not attive or vista.look.is_empty():
 			return
 		var g: StatoPartita = vista.sim.g
-		if not ci_sono(g):
-			return
 		var cam: CameraPartita = vista.cam
-		var v: Dictionary = Stadio.venue_now(g)
 		var pit: Pittore = vista.pittore_strato(self)
 		for xw in [0.0, Campo.FIELD_L]:
 			for yw in [0.0, Campo.FIELD_W]:
-				vista.campo.corner_flag(g, v, cam.sxw(xw), cam.syw(yw), pit)
+				vista.campo.corner_flag(g, _luogo, cam.sxw(xw), cam.syw(yw), pit)
 
 
 ## I cerchi delle gocce nelle pozzanghere (pioggia): cambiano a ogni fotogramma, quindi stanno in un nodo a parte (le pozzanghere sono nel campo). PWA: drawPuddles.
@@ -537,17 +544,18 @@ class StratoGocce:
 	extends Node2D
 	var vista: VistaPartita
 	var prato: PratoDettagli
+	var _attive: bool = false
 
-	func _process(_dt: float) -> void:
-		if vista != null and vista.sim != null:
+	func aggiorna() -> void:
+		var ora: bool = int(vista.sim.g.wx) == 1
+		if ora or _attive:
 			queue_redraw()
+		_attive = ora
 
 	func _draw() -> void:
-		if vista == null or vista.sim == null or vista.look.is_empty():
+		if not _attive or vista.look.is_empty():
 			return
 		var g: StatoPartita = vista.sim.g
-		if int(g.wx) != 1:
-			return
 		if prato == null:
 			prato = PratoDettagli.new(vista.pittore_strato(self), vista.cam)
 		prato.p = vista.pittore_strato(self)

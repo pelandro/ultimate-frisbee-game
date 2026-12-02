@@ -6,11 +6,11 @@ extends GuscioSchermata
 
 func _ready() -> void:
 	if not UtApp.caricata():
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/ut_modalita.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/ut_modalita.tscn")
 		return
 	if not (UtApp.ut["packs"] as Array).is_empty():
 		UtPacchetto.indietro = "res://app/schermate/ut_computer.tscn"
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/ut_pacchetto.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/ut_pacchetto.tscn")
 		return
 	costruisci("Ultimate Team", "res://app/schermate/ut_modalita.tscn")
 	_mostra()
@@ -40,7 +40,7 @@ func _mostra() -> void:
 		negozio.name = "negozio"
 		negozio.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		negozio.add_theme_font_size_override("font_size", 15)
-		negozio.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/ut_negozio.tscn"))
+		negozio.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/ut_negozio.tscn"))
 		destra.add_child(negozio)
 		_obiettivi(destra, ut)
 	_difficolta(destra, ut)
@@ -84,26 +84,26 @@ func _menu_ut(dove: VBoxContainer, ut: Dictionary, ha: bool) -> void:
 				["equipaggiamento", "maglia", "Equipaggiamento", ("%d/6 accessori · divisa" % accessori) if accessori > 0 else "Accessori e divisa", "res://app/schermate/ut_equipaggiamento.tscn"]]:
 			var b: SchedaScelta = RiquadriCasa.tasto(v[0], v[1], v[2], v[3], false, false, 56.0)
 			var scena: String = v[4]
-			b.pressed.connect(func() -> void: get_tree().change_scene_to_file(scena))
+			b.pressed.connect(func() -> void: Navigazione.apri(scena))
 			dove.add_child(b)
 	if ut["st"] != "play":
 		var nuovo: SchedaScelta = RiquadriCasa.tasto("nuovo_torneo", "coppa", "Nuovo torneo", "Tieni i tuoi giocatori e apri un nuovo pacchetto", true, false, 56.0)
 		nuovo.pressed.connect(func() -> void:
 			UltimateTeam.nuovo_torneo(ut)
 			UtApp.salva()
-			get_tree().change_scene_to_file("res://app/schermate/ut_computer.tscn"))
+			Navigazione.apri("res://app/schermate/ut_computer.tscn"))
 		dove.add_child(nuovo)
 
 
 func _gioca() -> void:
-	PartitaApp.ut_attivo = true
-	PartitaApp.veloce = {}
-	PartitaApp.allenamento_cfg = {}
-	PartitaApp.torneo_attivo = false
-	PartitaApp.carriera_attiva = false
-	PartitaApp.misura = false
-	PartitaApp.livello_stadio = -1
-	get_tree().change_scene_to_file("res://app/partita/partita.tscn")
+	Navigazione.apri(Navigazione.PARTITA, func() -> void:
+		PartitaApp.ut_attivo = true
+		PartitaApp.veloce = {}
+		PartitaApp.allenamento_cfg = {}
+		PartitaApp.torneo_attivo = false
+		PartitaApp.carriera_attiva = false
+		PartitaApp.misura = false
+		PartitaApp.livello_stadio = -1)
 
 
 func _difficolta(dove: VBoxContainer, ut: Dictionary) -> void:
@@ -194,6 +194,8 @@ func _turni(ut: Dictionary) -> void:
 
 ## PWA: simUTMatch + showSim. La partita si gioca da sola con la forza di oggi; poi il risultato.
 func _simula() -> void:
+	if Navigazione.sta_aprendo(Navigazione.PARTITA):
+		return
 	StatisticheAnonime.istanza.conta("utteam", true)
 	var r: Dictionary = UltimateTeam.sim_match(UtApp.ut, UtApp.rng())
 	if r.is_empty():
@@ -203,5 +205,5 @@ func _simula() -> void:
 	var ok: Button = TemaPixel.pulsante("Ok", "go")
 	ok.pressed.connect(func() -> void:
 		chiudi_finestra()
-		get_tree().change_scene_to_file("res://app/schermate/ut_computer.tscn"))
+		Navigazione.apri("res://app/schermate/ut_computer.tscn"))
 	col.add_child(ok)

@@ -6,7 +6,7 @@ extends GuscioSchermata
 
 func _ready() -> void:
 	if not UtApp.caricata():
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/ut_modalita.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/ut_modalita.tscn")
 		return
 	costruisci("Negozio", UtApp.casa())
 	_mostra()
@@ -57,9 +57,11 @@ func _pacchetto(ut: Dictionary, it: Dictionary) -> Control:
 	b.add_theme_font_size_override("font_size", 16)
 	b.disabled = int(ut["coins"]) < c
 	b.pressed.connect(func() -> void:
+		if Navigazione.sta_aprendo("res://app/schermate/ut_pacchetto.tscn"):
+			return
 		if UltimateTeam.compra(ut, it["k"]):
 			UtApp.salva()
 			UtPacchetto.indietro = "res://app/schermate/ut_negozio.tscn"   # si apre subito, poi si torna al Negozio
-			get_tree().change_scene_to_file("res://app/schermate/ut_pacchetto.tscn"))
+			Navigazione.apri("res://app/schermate/ut_pacchetto.tscn"))
 	v.add_child(b)
 	return p

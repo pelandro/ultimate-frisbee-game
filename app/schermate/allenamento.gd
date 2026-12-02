@@ -16,7 +16,7 @@ func _ready() -> void:
 	m.add_child(esterno)
 	var testa: HBoxContainer = HBoxContainer.new()
 	var indietro: Button = TemaPixel.pulsante("‹ Indietro", "sec")
-	indietro.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/main.tscn"))
+	indietro.pressed.connect(func() -> void: Navigazione.apri("res://app/main.tscn"))
 	testa.add_child(indietro)
 	var t: Label = TemaPixel.titolo("Allenamento")
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -53,11 +53,11 @@ func _scheda(dove: VBoxContainer, titolo: String, testo: String) -> VBoxContaine
 
 
 func _avvia(genere: String, lezione: int = 0) -> void:
-	PartitaApp.allenamento_cfg = {"genere": genere, "lezione": lezione}
-	PartitaApp.veloce = {}
-	PartitaApp.misura = false
-	PartitaApp.livello_stadio = -1
-	get_tree().change_scene_to_file("res://app/partita/partita.tscn")
+	Navigazione.apri(Navigazione.PARTITA, func() -> void:
+		PartitaApp.allenamento_cfg = {"genere": genere, "lezione": lezione}
+		PartitaApp.veloce = {}
+		PartitaApp.misura = false
+		PartitaApp.livello_stadio = -1)
 
 
 func _lezioni(dove: VBoxContainer) -> void:
@@ -144,5 +144,5 @@ func _guidata(dove: VBoxContainer) -> void:
 		if imp != null:
 			imp.imposta("suggerimenti", true)
 		PartitaApp.veloce = {}
-		get_tree().change_scene_to_file("res://app/schermate/partita_veloce.tscn"))
+		Navigazione.apri("res://app/schermate/partita_veloce.tscn"))
 	v.add_child(b)

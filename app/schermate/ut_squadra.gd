@@ -10,7 +10,7 @@ var _msg: String = ""
 
 func _ready() -> void:
 	if not UtApp.caricata():
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/ut_modalita.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/ut_modalita.tscn")
 		return
 	costruisci("La tua squadra", UtApp.casa())
 	var migliori: Button = TemaPixel.pulsante("Migliori 7", "sec")

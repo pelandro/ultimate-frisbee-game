@@ -234,13 +234,17 @@ func test_schermata_real_player() -> void:
 	ok("ora si vedono punti, divisione e i traguardi", _testi(sc).any(func(x: String) -> bool: return x.begins_with("Carla · Divisione 10 · Punti: 1000")) and _testi(sc).any(func(x: String) -> bool: return x == "Traguardi"), "; ".join(_testi(sc).slice(0, 4)))
 	ok("«Inizia partita» e' attivo", sc.find_child("gioca", true, false) != null and not (sc.find_child("gioca", true, false) as Button).disabled)
 	(sc.find_child("gioca", true, false) as Button).pressed.emit()
-	await albero.process_frame
-	await albero.process_frame
-	await albero.process_frame
+	for i in 300:
+		if albero.current_scene is PartitaApp:
+			break
+		await albero.process_frame
 	ok("l'avversario e' Bruno e la sua squadra e' pronta", UtApp.sfida.is_empty() or UtApp.sfida["opp"]["n"] == "Bruno")
 	var partita: PartitaApp = albero.current_scene as PartitaApp
 	ok("la partita online comincia con i nomi, l'etichetta e la difficolta' fissa", partita != null and partita.online and partita.sim.g.my_name == "Carla" and partita.sim.g.opp_name == "Bruno" and str(partita.sim.g.match_label) == "Sfide online · 1000 punti" and int(partita.sim.g.lvl[1]) == ClassificaUt.UTO_DIFF, str(partita.sim.g.match_label if partita != null else "nessuna partita"))
 	ok("il profilo ricorda i punti dell'avversario (partita lasciata = sconfitta)", mio.p["op"] == 1000)
+	if partita == null:
+		sc.queue_free()
+		return
 	partita.sim.g.score = [float(partita.sim.g.target), 2.0]
 	partita.sessione.a_over.call()
 	await albero.process_frame

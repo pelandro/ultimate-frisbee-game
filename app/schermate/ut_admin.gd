@@ -22,7 +22,7 @@ var _esito: Label
 
 func _ready() -> void:
 	if not UtApp.caricata() or not Js.vero(UtApp.ut.get("rp")):
-		get_tree().change_scene_to_file.call_deferred("res://app/schermate/ut_modalita.tscn")
+		Navigazione.apri.call_deferred("res://app/schermate/ut_modalita.tscn")
 		return
 	_adm = UtAmministrazione.new(UtApp.online)
 	costruisci("Amministratore", "res://app/schermate/ut_classifica.tscn")

@@ -4,6 +4,12 @@ extends Control
 ## con tutto il campo inquadrato. La «partita» che gli serve e' finta e solo sua: non gioca e non tocca la simulazione di nessuno. Sopra c'e' il velo del menu
 ## (22-tema-azzurro.css, #title): azzurro in alto e in basso, due riflettori negli angoli, righe da vecchio schermo.
 
+const INTERVALLO: float = 1.0 / 30.0
+
+var _accumulato: float = 0.0
+var _da_disegnare: bool = true
+var _ridotte: bool = false
+var _ricontrolla_a: int = 0
 var _sim: MatchSim
 var _sessione: SessioneMotore
 var _cam: CameraPartita = CameraPartita.new()
@@ -71,6 +77,7 @@ func _ready() -> void:
 	_vp = SubViewport.new()
 	_vp.handle_input_locally = false
 	_vp.gui_disable_input = true
+	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_contenitore.add_child(_vp)
 	_vista = VistaPartita.new()
 	_vista.solo_scenario = true
@@ -110,11 +117,30 @@ func _ridimensiona() -> void:
 	_cam.cx = int(Js.arrotonda(_cam.x * _cam.s))
 	_velo.position = Vector2.ZERO
 	_velo.size = size
+	_da_disegnare = true
 
 
 func _process(delta: float) -> void:
-	var dt: float = minf(0.05, maxf(0.0, delta))
-	if not Animazioni.ridotto():
-		_sim.g.tick = float(_sim.g.tick) + dt   # nuvole e pubblico si muovono
-	_vista.dt_disegno = dt
+	if not is_visible_in_tree():
+		return
+	var ora: int = Time.get_ticks_msec()
+	if ora >= _ricontrolla_a:
+		var ridotte: bool = Animazioni.ridotto()
+		_da_disegnare = _da_disegnare or ridotte != _ridotte
+		_ridotte = ridotte
+		_ricontrolla_a = ora + 1000  # su Android la lettura delle preferenze di sistema attraversa JNI
+	if _ridotte:
+		if _da_disegnare:
+			_disegna()
+		return
+	var dt: float = clampf(delta, 0.0, 0.05)
+	_sim.g.tick = float(_sim.g.tick) + dt   # la velocità di nuvole e pubblico resta la stessa
+	_accumulato += dt
+	if _da_disegnare or _accumulato >= INTERVALLO:
+		_disegna()
+		_accumulato = fmod(_accumulato, INTERVALLO)
+
+func _disegna() -> void:
+	_da_disegnare = false
 	_vista.aggiorna()
+	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE

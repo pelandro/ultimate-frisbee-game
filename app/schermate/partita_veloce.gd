@@ -18,6 +18,7 @@ static var _forze: Dictionary = {}      # forza di ogni club (cache, come qPowCa
 var _col: VBoxContainer
 var _gioca: Button
 var _div_tasti: HBoxContainer
+var _preparazione: PreparazioneDivisione
 
 
 static func rosa(nome: String, minimo: int) -> Array:
@@ -107,33 +108,66 @@ static func _di_divisione(div: String) -> Array:
 	return out
 
 
-## PWA: qDivSet(d). Le due squadre devono essere della divisione: se non lo sono, la tua (carriera o Grem) e l'avversaria piu' vicina in forza, meglio se dello stesso campionato.
+## PWA: qDivSet(d). Stesso ordine dei club e primo minimo in caso di parità.
+class PreparazioneDivisione:
+	var div: String
+	var a: String
+	var b: String
+	var candidati: Array
+	var indice: int = 0
+	var distanza: float = INF
+
+	func _init(divisione: String) -> void:
+		div = divisione
+		var tutti: Array = SchermataPartitaVeloce._di_divisione(div)
+		a = SchermataPartitaVeloce.scelte["a"]
+		b = SchermataPartitaVeloce.scelte["b"]
+		if not tutti.has(a):
+			var mia: String = CarrieraApp.sv.team if CarrieraApp.attiva() else ""
+			a = mia if tutti.has(mia) else (str(tutti[1]) if div == "w" else "Grem")
+		if not tutti.has(b) or b == a:
+			var lega: String = SchermataPartitaVeloce.lega_di(a)
+			var altri: Array = tutti.filter(func(n: String) -> bool: return n != a)
+			var vicini: Array = altri.filter(func(n: String) -> bool: return SchermataPartitaVeloce.lega_di(n) == lega)
+			candidati = vicini if not vicini.is_empty() else altri
+
+	func completata() -> bool:
+		return indice >= candidati.size()
+
+	func passo() -> void:
+		var nome: String = candidati[indice]
+		if not SchermataPartitaVeloce.prepara_forza(a) or not SchermataPartitaVeloce.prepara_forza(nome):
+			return
+		var costo: float = absf(SchermataPartitaVeloce.forza_vera(nome) - SchermataPartitaVeloce.forza_vera(a))
+		if costo < distanza:
+			b = nome
+			distanza = costo
+		indice += 1
+
+	func applica() -> void:
+		SchermataPartitaVeloce.scelte["div"] = div
+		SchermataPartitaVeloce.scelte["a"] = a
+		SchermataPartitaVeloce.scelte["b"] = b
+
+
+## Si può riprendere la stessa preparazione da Partita veloce, Torneo e selettore squadre.
+static func prepara_forza(nome: String) -> bool:
+	if _forze.has(nome) or Precocita.pronta() or not Dati.italia()["real"].has(nome):
+		return true
+	return Precocita.prepara_passo()
+
+
 static func prepara_divisione(div: String) -> void:
-	scelte["div"] = div
-	var tutti: Array = _di_divisione(div)
-	if not tutti.has(scelte["a"]):
-		var mia: String = CarrieraApp.sv.team if CarrieraApp.attiva() else ""
-		scelte["a"] = mia if tutti.has(mia) else (str(tutti[1]) if div == "w" else "Grem")
-	if not tutti.has(scelte["b"]) or scelte["b"] == scelte["a"]:
-		var potenza: float = forza_vera(scelte["a"])
-		var lega: String = lega_di(scelte["a"])
-		var altri: Array = tutti.filter(func(n: String) -> bool: return n != scelte["a"])
-		var vicini: Array = altri.filter(func(n: String) -> bool: return lega_di(n) == lega)
-		var da: Array = vicini if not vicini.is_empty() else altri
-		var avversaria: String = da[0]
-		var distanza: float = absf(forza_vera(avversaria) - potenza)
-		for i in range(1, da.size()):
-			var costo: float = absf(forza_vera(da[i]) - potenza)
-			if costo < distanza:   # a parità di forza resta il primo club, come nell'ordinamento stabile
-				avversaria = da[i]
-				distanza = costo
-		scelte["b"] = avversaria
+	var lavoro: PreparazioneDivisione = PreparazioneDivisione.new(div)
+	while not lavoro.completata():
+		lavoro.passo()
+	lavoro.applica()
 
 
 func _ready() -> void:
-	if scelte["div"] == "":
-		scelte["div"] = "w" if CarrieraApp.attiva() and Mondo.donne_ora(CarrieraApp.sv) else "m"
-	prepara_divisione(scelte["div"])
+	var divisione: String = scelte["div"]
+	if divisione == "":
+		divisione = "w" if CarrieraApp.attiva() and Mondo.donne_ora(CarrieraApp.sv) else "m"
 	costruisci("Partita veloce")
 	_div_tasti = HBoxContainer.new()
 	_div_tasti.add_theme_constant_override("separation", 6)
@@ -154,28 +188,73 @@ func _ready() -> void:
 	_gioca.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_gioca.pressed.connect(_avvia)
 	corpo.add_child(_gioca)
-	_disegna()
+	_imposta_divisione(divisione)
 
 
 ## PWA: qDivSet dal selettore in alto.
 func _imposta_divisione(d: String) -> void:
-	prepara_divisione(d)
+	if _preparazione != null and _preparazione.div == d:
+		return
+	_preparazione = PreparazioneDivisione.new(d)
+	if _preparazione.completata():
+		_concludi_preparazione()
+		return
+	_disegna()
+	set_process(true)
+
+
+func _process(_delta: float) -> void:
+	var fine: int = Time.get_ticks_usec() + CostruzioneProgressiva.BUDGET_US
+	while not _preparazione.completata() and Time.get_ticks_usec() < fine:
+		_preparazione.passo()
+	if _preparazione.completata():
+		_concludi_preparazione()
+
+
+func _concludi_preparazione() -> void:
+	_preparazione.applica()
+	_preparazione = null
+	set_process(false)
 	_disegna()
 
 
-func _disegna() -> void:
-	ContestoTesti.dichiara(self, scelte["div"] == "w")
+func _disegna_divisioni(div: String) -> void:
+	ContestoTesti.dichiara(self, div == "w")
 	for c in _div_tasti.get_children():
 		_div_tasti.remove_child(c)
 		c.queue_free()
 	for d in [["m", "Maschile"], ["w", "Femminile"]]:
-		var b: Button = TemaPixel.pulsante(d[1], "acceso" if scelte["div"] == d[0] else "sec")
+		var b: Button = TemaPixel.pulsante(d[1], "acceso" if div == d[0] else "sec")
 		b.add_theme_font_size_override("font_size", 17)
 		b.pressed.connect(_imposta_divisione.bind(d[0]))
 		_div_tasti.add_child(b)
+
+
+func _svuota_colonna() -> void:
 	for c in _col.get_children():
 		_col.remove_child(c)
 		c.queue_free()
+
+
+func _disegna() -> void:
+	var pronta: bool = _preparazione == null
+	_disegna_divisioni(scelte["div"] if pronta else _preparazione.div)
+	_svuota_colonna()
+	if pronta:
+		_disegna_squadre()
+	else:
+		_col.add_child(TemaPixel.etichetta("Preparazione delle squadre…", 18, TemaPixel.MUTE))
+	var imp: VBoxContainer = _riquadro(_col, "Impostazioni della partita", TemaPixel.ACCENT)
+	_riga(imp, "Difficoltà", "d", DIFFICOLTA.map(func(t: String) -> Array: return [DIFFICOLTA.find(t), t]), NOTE_DIFFICOLTA[scelte["d"]])
+	_riga(imp, "Durata", "len", DURATE)
+	var pari: bool = pronta and scelte["a"] == scelte["b"]
+	if pronta:
+		_riga(imp, "Inizia in attacco", "s", [[0, scelte["a"]], [1, scelte["b"]]])
+	_gioca.disabled = not pronta or pari
+	_gioca.text = "Scegli due squadre diverse" if pari else "Gioca"
+
+
+func _disegna_squadre() -> void:
 	var squadre: HBoxContainer = HBoxContainer.new()
 	squadre.add_theme_constant_override("separation", 8)
 	_col.add_child(squadre)
@@ -192,12 +271,6 @@ func _disegna() -> void:
 		_disegna())
 	squadre.add_child(scambia)
 	_squadra(squadre, "b", "Avversaria · rossa", Color("#ff6b70"))
-	var imp: VBoxContainer = _riquadro(_col, "Impostazioni della partita", TemaPixel.ACCENT)
-	_riga(imp, "Difficoltà", "d", DIFFICOLTA.map(func(t: String) -> Array: return [DIFFICOLTA.find(t), t]), NOTE_DIFFICOLTA[scelte["d"]])
-	_riga(imp, "Durata", "len", DURATE)
-	_riga(imp, "Inizia in attacco", "s", [[0, scelte["a"]], [1, scelte["b"]]])
-	_gioca.disabled = scelte["a"] == scelte["b"]
-	_gioca.text = "Scegli due squadre diverse" if scelte["a"] == scelte["b"] else "Gioca"
 
 
 ## Un riquadro con la fascia del suo colore (PWA: .qpan). Ritorna la colonna del contenuto.
@@ -301,9 +374,14 @@ func _riga(dove: Container, titolo: String, chiave: String, voci: Array, nota: S
 
 
 func _avvia() -> void:
+	if _preparazione != null:
+		return
 	if scelte["a"] == scelte["b"]:
 		return
-	PartitaApp.veloce = {"a": scelte["a"], "b": scelte["b"], "rosa_a": rosa(scelte["a"], 9), "rosa_b": rosa(scelte["b"], 7), "d": scelte["d"], "len": scelte["len"], "s": scelte["s"]}
-	PartitaApp.misura = false
-	PartitaApp.livello_stadio = -1
-	get_tree().change_scene_to_file("res://app/partita/partita.tscn")
+	var configurazione: Dictionary = scelte.duplicate()
+	Navigazione.apri(Navigazione.PARTITA, func() -> void:
+		var a: String = configurazione["a"]
+		var b: String = configurazione["b"]
+		PartitaApp.veloce = {"a": a, "b": b, "rosa_a": rosa(a, 9), "rosa_b": rosa(b, 7), "d": configurazione["d"], "len": configurazione["len"], "s": configurazione["s"]}
+		PartitaApp.misura = false
+		PartitaApp.livello_stadio = -1)

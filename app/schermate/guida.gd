@@ -15,6 +15,9 @@ var scheda: int = 0
 var _schede: Array[Button] = []
 var _scorri: ScrollContainer
 var _lista: VBoxContainer
+var _righe: CostruzioneProgressiva
+var _versione: int = 0
+static var _tag: RegEx = RegEx.create_from_string("<[^>]*>")
 
 
 func _ready() -> void:
@@ -28,7 +31,9 @@ func _ready() -> void:
 	for i in dati.size():
 		var b: Button = TemaPixel.pulsante(str(dati[i]["t"]), "sec")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.pressed.connect(func() -> void: mostra(i))
+		b.pressed.connect(func() -> void:
+			chiave = ""
+			mostra(i))
 		riga.add_child(b)
 		_schede.append(b)
 	_scorri = ScrollContainer.new()
@@ -39,13 +44,15 @@ func _ready() -> void:
 	_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lista.add_theme_constant_override("separation", 8)
 	_scorri.add_child(_lista)
+	_righe = CostruzioneProgressiva.new()
+	_righe.completata.connect(_finita)
+	add_child(_righe)
 	mostra(apri_scheda)
 	apri_scheda = 0
-	if chiave != "":
-		_vai_a(chiave)
 
 
 func mostra(i: int) -> void:
+	_versione += 1
 	var dati: Array = TestiManuale.schede_guida()
 	scheda = clampi(i, 0, dati.size() - 1)
 	for k in _schede.size():
@@ -56,16 +63,32 @@ func mostra(i: int) -> void:
 		_lista.remove_child(n)
 		n.queue_free()
 	_scorri.scroll_vertical = 0
+	var voci: Array[Array] = []
 	for voce in dati[scheda]["v"]:
-		_voce(voce, 0)
+		_elenca(voci, voce, 0)
+	_righe.avvia(voci.size(), func(k: int) -> bool:
+		_voce(voci[k][0], voci[k][1])
+		return true, 6)
+
+
+func _elenca(voci: Array[Array], voce: Dictionary, livello: int) -> void:
+	voci.append([voce, livello])
+	for sotto in voce.get("s", []):
+		_elenca(voci, sotto, livello + 1)
+
+
+func _finita() -> void:
+	if chiave != "":
+		var parola: String = chiave
+		chiave = ""
+		_vai_a(parola)
 
 
 ## La voce della scheda aperta che comincia con `parola` (null se non c'e').
 func voce_di(parola: String) -> Control:
-	var tag: RegEx = RegEx.create_from_string("<[^>]*>")
 	for i in _lista.get_child_count():
 		var nodo: Control = _lista.get_child(i)
-		if tag.sub(str(nodo.get_meta("testo", "")), "", true).strip_edges().to_lower().begins_with(parola.to_lower()):
+		if _tag.sub(str(nodo.get_meta("testo", "")), "", true).strip_edges().to_lower().begins_with(parola.to_lower()):
 			return nodo
 	return null
 
@@ -98,7 +121,7 @@ func _riquadro() -> void:
 	if not sovrapposta:
 		var passo: Button = TemaPixel.pulsante("Guida passo passo", "sec")
 		passo.add_theme_font_size_override("font_size", 18)
-		passo.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/tutorial.tscn"))
+		passo.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/tutorial.tscn"))
 		testata.add_child(passo)
 	var chiudi: Button = TemaPixel.pulsante("Chiudi", "go")
 	chiudi.pressed.connect(_chiudi)
@@ -110,18 +133,19 @@ func _chiudi() -> void:
 		chiusa.emit()
 		queue_free()
 	else:
-		get_tree().change_scene_to_file("res://app/main.tscn")
+		Navigazione.apri("res://app/main.tscn")
 
 
 ## PWA: openGuide(tab,back,key), la parte che evidenzia la voce e la porta in cima.
 func _vai_a(parola: String) -> void:
+	var versione: int = _versione
 	var nodo: Control = voce_di(parola)
 	if nodo == null:
 		return
 	nodo.modulate = TemaPixel.ACCENT
 	for i in 3:   # le voci hanno la loro altezza dopo l'impaginazione
 		await get_tree().process_frame
-	if is_instance_valid(nodo):
+	if versione == _versione and is_instance_valid(nodo):
 		_scorri.scroll_vertical = int(nodo.position.y)
 
 
@@ -132,5 +156,3 @@ func _voce(voce: Dictionary, livello: int) -> void:
 	m.add_child(TestiManuale.testo_ricco(str(voce["x"]), 18 - livello, TemaPixel.INK, "• " if livello == 0 else "◦ "))
 	m.set_meta("testo", str(voce["x"]))
 	_lista.add_child(m)
-	for sotto in voce.get("s", []):
-		_voce(sotto, livello + 1)

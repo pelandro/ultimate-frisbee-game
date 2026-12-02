@@ -588,7 +588,11 @@ static func _stat(a: PackedFloat64Array) -> Dictionary:
 	var somma: float = 0.0
 	for x in o:
 		somma += x
-	return {"media": somma / maxi(1, o.size()), "p95": o[int(o.size() * 0.95)] if o.size() > 0 else 0.0, "max": o[o.size() - 1] if o.size() > 0 else 0.0}
+	if o.is_empty():
+		return {"media": 0.0, "mediana": 0.0, "p95": 0.0, "max": 0.0}
+	var n: int = o.size()
+	var mediana: float = (o[(n - 1) / 2] + o[n / 2]) / 2.0
+	return {"media": somma / n, "mediana": mediana, "p95": o[int(n * 0.95)], "max": o[n - 1]}
 
 
 func _fine_misura() -> void:
@@ -599,8 +603,8 @@ func _fine_misura() -> void:
 	var n: int = (_mis["dur"] as PackedFloat64Array).size()
 	var lenti: Array = _mis["lenti"]
 	var secondi: float = (Time.get_ticks_msec() - int(_mis["t0"])) / 1000.0
-	var testo: String = "Misura C3 · motore e grafica insieme · %s · %s · buffer %dx%d (x%d)\n%d fotogrammi in %.1f s (%.1f FPS)\nFotogramma: media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nMotore: media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nDisegno (script): media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nInterfaccia (script): media %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nScenografia: %d ridisegni, %.2f ms l'uno\nFotogrammi oltre 16,7 ms: %d (%.1f%%)" % [
-		OS.get_name(), RenderingServer.get_video_adapter_name(), cam.vw, cam.vh, _pxs, n, secondi, n / maxf(secondi, 0.001), d["media"], d["p95"], d["max"], m["media"], m["p95"], m["max"], gr["media"], gr["p95"], gr["max"], hd["media"], hd["p95"], hd["max"], vista.strato_scenario.redraw_n, vista.strato_scenario.redraw_us / 1000.0 / maxf(1.0, vista.strato_scenario.redraw_n), lenti.size(), lenti.size() * 100.0 / maxi(1, n)]
+	var testo: String = "Misura C3 · motore e grafica insieme · %s · %s · buffer %dx%d (x%d)\n%d fotogrammi in %.1f s (%.1f FPS)\nFotogramma: media %.2f ms · mediana %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nMotore: media %.2f ms · mediana %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nDisegno (script): media %.2f ms · mediana %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nInterfaccia (script): media %.2f ms · mediana %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nScenografia: %d ridisegni, %.2f ms l'uno\nFotogrammi oltre 16,7 ms: %d (%.1f%%)" % [
+		OS.get_name(), RenderingServer.get_video_adapter_name(), cam.vw, cam.vh, _pxs, n, secondi, n / maxf(secondi, 0.001), d["media"], d["mediana"], d["p95"], d["max"], m["media"], m["mediana"], m["p95"], m["max"], gr["media"], gr["mediana"], gr["p95"], gr["max"], hd["media"], hd["mediana"], hd["p95"], hd["max"], vista.strato_scenario.redraw_n, vista.strato_scenario.redraw_us / 1000.0 / maxf(1.0, vista.strato_scenario.redraw_n), lenti.size(), lenti.size() * 100.0 / maxi(1, n)]
 	# i fotogrammi che saltano davvero un aggiornamento dello schermo (a 60 Hz uno e' 16,7 ms: sopra 20 ms se ne e' perso uno, sopra 30 ms due)
 	var oltre_20: int = 0
 	var oltre_30: int = 0
@@ -673,7 +677,7 @@ func _ferma_primi() -> void:
 
 
 func _esci() -> void:
-	get_tree().change_scene_to_file("res://app/schermate/allenamento.tscn" if alle != null else (("res://app/schermate/ut_real.tscn" if online else "res://app/schermate/ut_computer.tscn") if ut else ("res://app/schermate/torneo.tscn" if torneo else ("res://app/schermate/carriera_home.tscn" if carriera else "res://app/main.tscn"))))
+	Navigazione.apri("res://app/schermate/allenamento.tscn" if alle != null else (("res://app/schermate/ut_real.tscn" if online else "res://app/schermate/ut_computer.tscn") if ut else ("res://app/schermate/torneo.tscn" if torneo else ("res://app/schermate/carriera_home.tscn" if carriera else "res://app/main.tscn"))))
 
 
 func _notification(what: int) -> void:
