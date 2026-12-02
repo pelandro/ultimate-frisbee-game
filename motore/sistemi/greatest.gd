@@ -82,7 +82,9 @@ func prova(f: Dictionary, l: Dictionary, atk: Array) -> bool:
 		_esito(f, gp, sk, out)
 	var scena: bool = gp.t == 0 and g.opt.get("cine", false) and not g.no_cine and s.ganci.acceso("cine")
 	if scena:
-		s.ganci.emetti("cine", [{"kind": "greatest", "diver": gp, "to": tgt, "sk": sk, "jump": hi, "timing": true, "resolve": resolve, "resolve2": resolve2, "apply": apply}])
+		# a, d, run_*, chase, att: i campi che leggono il tuffo e il salto normali (qui chi salta e' solo)
+		s.ganci.emetti("cine", [{"kind": "greatest", "diver": gp, "to": tgt, "sk": sk, "jump": hi, "timing": true, "resolve": resolve, "resolve2": resolve2, "apply": apply,
+			"a": gp, "d": gp, "run_a": true, "run_d": false, "solo": true, "chase": false, "att": true}])
 		return true
 	# senza scena: la presa e il lancio riescono in base alle statistiche (squadra del computer)
 	var b1: float = 1.0 if r5 < P_AUTO_PRESA + 0.4 * s.atl.ath_stat(gp, sk) / 100.0 * clampf(1.0 - 0.1 * fuori, 0.3, 1.0) else 0.0

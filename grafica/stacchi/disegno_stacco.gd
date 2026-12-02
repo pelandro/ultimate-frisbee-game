@@ -165,26 +165,22 @@ func disegna(c: Dictionary) -> void:
 	var u: float = u0 * Z   # lo zoom del vecchio stacco (1,5) e' gia' dentro le misure: si disegna tutto direttamente a pixel
 	var gy: int = _ri(fy0 + (gy0 - fy0) * Z)
 	var W: float = w * Z
-	var jump: bool = sp["kind"] == "jump"
 	var greatest: bool = sp["kind"] == "greatest"
+	var jump: bool = sp["kind"] == "jump" or (greatest and bool(sp["jump"]))
 	var ct: float = 0.36 if jump else 0.45
-	var aim: bool = c["phase"] == "aim"
-	var vt: float = 0.0 if aim else slow_t(c["rt"], ct)
+	var cs: Dictionary = DisegnoGreatest.vista(c) if greatest else c   # nel Greatest la presa e' la scena normale del tuffo o del salto: la si disegna dalla sua vista
+	var aim: bool = cs["phase"] == "aim"
+	var vtn: float = 0.0 if aim else slow_t(cs["rt"], ct)   # il tempo dello stacco, come nelle scene normali
+	var vt: float = DisegnoGreatest.tempo_posa(c, vtn, ct) if greatest else vtn   # nel Greatest, dopo la presa il giocatore resta in aria
+	var tieni: bool = greatest and vt != vtn   # sospeso in aria: niente scie ne' polvere
 	var run_a: bool = Js.vero(sp.get("run_a"))
 	var run_d: bool = Js.vero(sp.get("run_d"))
-	var SD: float = 0.0 if (jump and not (run_a and run_d)) else (c["t"] if aim else float(c.get("res_t0", 0.0)) + (vt - vt * vt if vt <= 0.5 else 0.25))   # lo sfondo scorre nel tuffo e nel salto in cui corrono tutti e due
+	var SD: float = 0.0 if (jump and not (run_a and run_d)) else (cs["t"] if aim else float(cs.get("res_t0", 0.0)) + (vt - vt * vt if vt <= 0.5 else 0.25))   # lo sfondo scorre nel tuffo e nel salto in cui corrono tutti e due
 	var shx: int = 0
 	var shy: int = 0
-	var cv: float = -1.0 if aim else vt   # tempo dello stacco (per scossa e lampo)
-	if greatest:
-		ct = 0.36 if sp["jump"] else 0.45
-		cv = -1.0
-		if c["stage"] == 2 or (aim and c.get("caught1") == true) or not aim:
-			# lo sfondo frena come nelle scene normali (SD = res_t0 + vt - vt^2) e poi quasi si ferma; cv = il tempo dello stacco
-			var lk: float = float(c["bar0"]) if c["stage"] == 2 else (float(c["aim_end"]) if aim else float(c.get("res_t0", c["t"])))
-			cv = slow_t(c["t"] - lk, ct)
-			if cv >= 0.0:
-				SD = lk + (cv - cv * cv if cv <= 0.5 else 0.25 + 0.1 * (cv - 0.5))
+	var cv: float = -1.0 if aim else vtn   # tempo dello stacco (per scossa e lampo)
+	var aim_r: bool = c["phase"] == "aim"   # la fase vera della scena (nel Greatest la presa e' gia' in «risultato» mentre la seconda barra e' ancora in «mira»)
+	var vfx: float = (ct + float(c["rt"])) if (greatest and not aim_r and int(c["stage"]) == 2) else vt   # per la folla e per il testo dell'esito
 	if not solo_richieste and cv >= ct and cv < ct + 0.3:
 		var a: float = (1.0 - (cv - ct) / 0.3) * u * 0.1
 		shx = _ri((fx.rng.prossimo() - 0.5) * a)
@@ -197,9 +193,9 @@ func disegna(c: Dictionary) -> void:
 	var gt: int = b_y + b_h
 	if not solo_richieste:
 		if sfondo_a_parte.is_valid():
-			sfondo_a_parte.call([w, b_y, b_h, u, SD, not aim and vt >= ct and benefit_ora, vt], float(c["t"]) + float(c["rt"]), Vector2(shx, shy))
+			sfondo_a_parte.call([w, b_y, b_h, u, SD, not aim and vfx >= ct and benefit_ora, vfx], float(c["t"]) + float(c["rt"]), Vector2(shx, shy))
 		else:
-			tribune.disegna(w, b_y, b_h, u, SD, not aim and vt >= ct and benefit_ora, vt)
+			tribune.disegna(w, b_y, b_h, u, SD, not aim and vfx >= ct and benefit_ora, vfx)
 	# prato: erba del campo, strisce di taglio che scorrono, puntini
 	p.px(-4, gt, w + 8, h - gt + 4, pal["grass"])
 	var sw: int = _ri(2.6 * u)
@@ -217,12 +213,14 @@ func disegna(c: Dictionary) -> void:
 		var dy: float = gt + 3 + ((hh >> 10) % 97) / 97.0 * (h - gt - 4)
 		p.px(_ri(dx), _ri(dy), 1, 1, pal["dot"])
 	p.px(-4, gt, w + 8, 1, Pittore.OUT)
+	if greatest:
+		DisegnoGreatest.fuori_campo(self, u, gt, cx, w, h, jump, SD)
 	var benefit: bool = false
 	var result: String = ""
 	var plates: Array = []
 	var impact: Variant = null
 	if jump:
-		var win_a: bool = c["out"] is String and c["out"] == "att"
+		var win_a: bool = cs["out"] is String and cs["out"] == "att"
 		var A: GiocatoreSim = sp["a"]
 		var Dd: GiocatoreSim = sp["d"]
 		var ax: int = _ri(cx - 0.8 * u)
@@ -235,9 +233,9 @@ func disegna(c: Dictionary) -> void:
 			return {"a": pk * (hi if win_a else lo), "d": pk * (lo if win_a else hi)}
 		var run: Dictionary = {"a": run_a, "d": run_d}
 		var both: bool = run_a and run_d
-		var bob: float = sin(c["t"] * 7.0) * 0.04
+		var bob: float = sin(cs["t"] * 7.0) * 0.04
 		var TK: float = 0.16
-		var t0: float = c.get("res_t0", c["t"])
+		var t0: float = cs.get("res_t0", cs["t"])
 		var spot: Dictionary = {"a": _ri(cx - 0.7 * u) if both else ax, "d": _ri(cx + (0.25 if both else -0.05) * u) if run_d else dxp}
 		var gyk: Dictionary = {"a": gy, "d": gy + _ri(0.45 * u) if (run_d and both) else gy}
 		var huk: Dictionary = {"a": u, "d": u * 1.06 if (run_d and both) else u}
@@ -264,16 +262,19 @@ func disegna(c: Dictionary) -> void:
 		var v: float = -1.0 if aim else vt
 		var za: Dictionary = jst.call("a", v)
 		var zd: Dictionary = jst.call("d", v)
-		if not aim:
+		if greatest:
+			za = DisegnoGreatest.ritocca(za, c, true, vtn, ct)   # dopo la presa: carica e bracciata del lancio
+		var solo: bool = Js.vero(sp.get("solo"))   # nel Greatest chi salta e' solo (nessun difensore)
+		if not aim and not tieni:
 			for gk in [3, 2, 1]:
 				var vg: float = vt - gk * 0.045
 				if vg <= 0.0:
 					continue
 				var al: float = 0.1 + (3 - gk) * 0.07
-				for par in [["a", A], ["d", Dd]]:
+				for par in ([["a", A]] if solo else [["a", A], ["d", Dd]]):
 					var z: Dictionary = jst.call(par[0], vg)
 					disegna_atleta(z["x"], gyk[par[0]], z["hip"], z["fc"], z["pose"], z["rot"], z["tt"], huk[par[0]], al, true, par[1])
-		for par2 in [["a", za, A], ["d", zd, Dd]]:
+		for par2 in ([["a", za, A]] if solo else [["a", za, A], ["d", zd, Dd]]):
 			var z2: Dictionary = par2[1]
 			disegna_atleta(z2["x"], gyk[par2[0]], z2["hip"], z2["fc"], z2["pose"], z2["rot"], z2["tt"], huk[par2[0]], null, false, par2[2])
 		var wcur: Dictionary = za if win_a else zd
@@ -289,29 +290,30 @@ func disegna(c: Dictionary) -> void:
 			pd = 0.88 + 0.12 * (vt / ct)
 			var b1: Vector2 = bez(P0, P1, Vector2(C["x"], C["y"]), pd)
 			dp = {"x": b1.x, "y": b1.y}
+		elif win_a and greatest and DisegnoGreatest.lanciato(c):
+			dp = {"volo": Atleta.held_at(wcur["x"], gyk["a"], wcur["hip"], wcur["fc"], wcur["rot"], huk["a"], wcur["pose"])}   # rilanciato: parte dalla mano
 		elif win_a:
-			dp = {"held": [wcur["x"], gyk["a"], wcur["hip"], wcur["fc"], wcur["rot"], huk["a"], "up", A]}
+			dp = {"held": [wcur["x"], gyk["a"], wcur["hip"], wcur["fc"], wcur["rot"], huk["a"], wcur["pose"], A]}
 		else:
 			var t2: float = vt - ct
 			dp = {"x": C["x"] + u * 5.5 * t2, "y": minf(gy - 0.2 * u, C["y"] - u * 3.2 * t2 + 0.5 * u * 16.0 * t2 * t2)}
 		if pd != null:
 			_scia(P0, P1, Vector2(C["x"], C["y"]), pd)
-		if dp.has("held"):
+		if dp.has("volo"):
+			DisegnoGreatest.volo(self, c, Vector2((dp["volo"] as Dictionary)["x"], (dp["volo"] as Dictionary)["y"]), gy, u)
+		elif dp.has("held"):
 			var hd: Array = dp["held"]
 			if not solo_richieste:
 				Atleta.held_disc(p, hd[0], hd[1], hd[2], hd[3], hd[4], hd[5], hd[6], hd[7], c["t"] * 9.0)
 		elif not solo_richieste:
 			Atleta.disc_sprite(p, dp["x"], dp["y"], 0.17 * u, c["t"] * 9.0)
 		plates = [{"x": cx - 2.7 * u, "p": A, "col": kits[A.t].get("man", kits[A.t]["shirt"])}, {"x": cx + 2.7 * u, "p": Dd, "col": kits[Dd.t].get("man", kits[Dd.t]["shirt"])}]
+		if greatest:
+			plates = [plates[0]]   # chi salta e' solo
 		impact = C
 		if not aim:
 			benefit = (A.t if win_a else Dd.t) == 0
 			result = "Presa in salto!" if win_a else "Bloccato in salto!"
-	elif greatest:
-		var gr: Dictionary = DisegnoGreatest.disegna(self, c, u, gy, cx, w, h, W, SD, vt)
-		plates = gr["plates"]
-		benefit = gr["benefit"]
-		result = gr["result"]
 	elif sp["kind"] == "dive2":
 		var Aa: GiocatoreSim = sp["a"]
 		var Dd2: GiocatoreSim = sp["d"]
@@ -387,7 +389,7 @@ func disegna(c: Dictionary) -> void:
 			result = "Presa in tuffo!" if out == "att" else ("Blocco in tuffo!" if out == "def" else "Tuffi mancati")
 	else:
 		var dv: GiocatoreSim = sp["diver"]
-		var ok: bool = c["out"] is bool and c["out"]
+		var ok: bool = cs["out"] is bool and cs["out"]
 		var xs2: float = cx - 2.6 * u
 		var Tt2: Vector2 = Vector2(cx + 0.9 * u, gy - 0.88 * u)
 		var E: Vector2 = Tt2 if ok else Vector2(Tt2.x + 1.5 * u, Tt2.y + 0.25 * u)
@@ -399,7 +401,9 @@ func disegna(c: Dictionary) -> void:
 			var ha3: Dictionary = Atleta.held_at(z3["dx"], gy, z3["hip"], 1, z3["rot"], u, z3["pose"])
 			E = Vector2(ha3["x"], ha3["y"])   # presa: il disco arriva nella mano
 		var dpz: Dictionary = dpose2.call(-1.0 if aim else vt)
-		if not aim and vt < 0.75:
+		if greatest:
+			dpz = DisegnoGreatest.ritocca(dpz, c, false, vtn, ct)   # dopo la presa: carica e bracciata del lancio
+		if not aim and vt < 0.75 and not tieni:
 			for gk in [3, 2, 1]:
 				var qq2: Dictionary = dpose2.call(vt - gk * 0.04)
 				if vt - gk * 0.04 <= 0.0:
@@ -428,6 +432,8 @@ func disegna(c: Dictionary) -> void:
 			pd3 = 0.85 + 0.15 * (vt / ct)
 			var r1: Vector2 = bez(P0c, P1c, E, pd3)
 			dp3 = {"x": r1.x, "y": r1.y}
+		elif ok and greatest and DisegnoGreatest.lanciato(c):
+			dp3 = {"volo": Atleta.held_at(dpz["dx"], gy, dpz["hip"], 1, dpz["rot"], u, dpz["pose"])}   # rilanciato: parte dalla mano
 		elif ok:
 			dp3 = {"held": [dpz["dx"], gy, dpz["hip"], 1, dpz["rot"], u, dpz["pose"], dv]}
 		else:
@@ -435,25 +441,31 @@ func disegna(c: Dictionary) -> void:
 			dp3 = {"x": E.x + u * 3.0 * t4, "y": minf(gy - 0.15 * u, E.y + u * 5.0 * t4 * t4)}
 		if pd3 != null:
 			_scia(P0c, P1c, E, pd3)
-		if dp3.has("held"):
+		if dp3.has("volo"):
+			DisegnoGreatest.volo(self, c, Vector2((dp3["volo"] as Dictionary)["x"], (dp3["volo"] as Dictionary)["y"]), gy, u)
+		elif dp3.has("held"):
 			var hd3: Array = dp3["held"]
 			if not solo_richieste:
 				Atleta.held_disc(p, hd3[0], hd3[1], hd3[2], hd3[3], hd3[4], hd3[5], hd3[6], hd3[7], c["t"] * 9.0)
 		elif not solo_richieste:
 			Atleta.disc_sprite(p, dp3["x"], dp3["y"], 0.17 * u, c["t"] * 9.0)
-		if not aim and vt > 0.4 and not solo_richieste:
+		if not aim and vt > 0.4 and not solo_richieste and not tieni:
 			_polvere(vt, [Vector2(dpz["dx"], gy)], u)
 		plates = [{"x": cx - 1.6 * u, "p": dv, "col": kits[dv.t].get("man", kits[dv.t]["shirt"])}]
 		impact = Vector2(E.x, E.y) if ok else Vector2(Tt2.x, Tt2.y)
 		if not aim:
 			benefit = (dv.t if ok else 1 - dv.t) == 0
 			result = ("Presa in tuffo!" if Js.vero(sp.get("att")) else "Blocco in tuffo!") if ok else "Tuffo mancato"
+	if greatest:
+		var es: Dictionary = DisegnoGreatest.esito(c)   # l'esito del Greatest dipende da tutte e due le barre
+		benefit = es["benefit"]
+		result = es["result"]
 	if solo_richieste:
 		return
 	benefit_ora = benefit
 	# impatto: anello e raggi a pixel
-	if impact != null and not aim and vt >= ct and vt - ct < 0.4:
-		var kk: float = (vt - ct) / 0.4
+	if impact != null and not aim and vtn >= ct and vtn - ct < 0.4:
+		var kk: float = (vtn - ct) / 0.4
 		var imp: Vector2 = Vector2(impact["x"], impact["y"]) if impact is Dictionary else (impact as Vector2)
 		var ix: int = _ri(imp.x)
 		var iy: int = _ri(imp.y)
@@ -490,12 +502,12 @@ func disegna(c: Dictionary) -> void:
 		p.px(x0 + 4, y0 + 4, 6, 6, Pittore.OUT)
 		p.px(x0 + 5, y0 + 5, 4, 4, pl["col"])
 		p.ptext(nome, x0 + 13, y0 + 3, {"f": "p", "a": "l", "c": "#fff", "o": false})
-	if not aim and vt >= ct:
-		var age: float = vt - ct
+	if not aim_r and vfx >= ct and (not greatest or int(c["stage"]) == 2 or vtn >= ct):
+		var age: float = vfx - ct
 		var dy: float = h * 0.13 if greatest else 0.0   # nel Greatest la scritta in alto resta e l'esito scende
 		p.px(0, _ri(h * 0.17 + dy), w, _ri(h * 0.13), "rgba(22,26,43,%s)" % Js.to_fixed(0.55 * minf(1.0, age * 5.0), 3))
 		_testo(result, cx, h * 0.235 + dy, _ri(h * 0.1), "#6dff9e" if benefit else "#ff8a8a", 1.0)
-	if c["timing"] and (aim or c["locked"]):
+	if c["timing"] and (aim_r or c["locked"]):
 		_barra(c, w, h)
 
 
