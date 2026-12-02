@@ -7,6 +7,8 @@ extends RefCounted
 
 const UT_LETTERS: String = "ABCDEFGHILMNOPRSTVZ"
 const UT_PK_ROLES: Array = ["H", "C", "H", "C", "D", "H", "C", "C", "D"]
+## Le carte dei pacchetti non scendono sotto questo Overall: i giocatori veri piu' bassi vengono alzati (dopo la migrazione a Godot, decisione del proprietario).
+const OVR_MINIMO: int = 42
 const UT_FIRST_N: int = 14   # il primo pacchetto in assoluto: due linee intere
 const UT_FIRST_ROLES: Array = ["H", "H", "H", "H", "H", "C", "C", "C", "C", "C", "C", "D", "D", "D"]
 
@@ -121,8 +123,20 @@ static func _aggiungi_club(n: Variant) -> void:
 		var c: Dictionary = {"n": o["n"], "full": full, "label": o["label"] if Js.vero(o.get("label")) else o["n"], "sur": o.get("sur"), "gen": false, "r": r, "age": age, "tl": 99, "tf": 99, "tv": 99,
 				"s": (o["s"] as Dictionary).duplicate(), "trait": o.get("trait"), "pos": o.get("pos"), "up": 0, "cl": n, "f": Js.vero(o.get("f"))}
 		c["ovr"] = Overall.ovr(c)
+		if not RegolePwa.solo_pwa:   # differenza voluta (docs/DIFFERENZE-NOTE.md); le prove di parita' la spengono
+			_alza_al_minimo(c)
 		_visti[full] = true
 		_in_corso.append({"c": c, "ps": Overall.pos_of(c), "ov": c["ovr"]})
+
+
+## Un'unita' in piu' a tutte le statistiche (fino a 99) finche' l'Overall non arriva al minimo delle carte dei pacchetti.
+static func _alza_al_minimo(c: Dictionary) -> void:
+	var giri: int = 0
+	while int(c["ovr"]) < OVR_MINIMO and giri < 60:
+		for k in Overall.KEYS:
+			c["s"][k] = mini(99, int(c["s"][k]) + 1)
+		c["ovr"] = Overall.ovr(c)
+		giri += 1
 
 
 ## /\\(g\\d+\\)/.test(full): i giocatori «generati» dei dati hanno un marcatore (g1), (g2)... nel nome.
@@ -152,6 +166,6 @@ static func real_pick(ps: String, target: float, rng: Rng, taken: Dictionary) ->
 static func card_for(role: String, ovr0: float, rng: Rng, taken: Dictionary) -> Dictionary:
 	var c: Variant = real_pick("H" if role == "H" else ("D" if role == "D" else "C"), ovr0, rng, taken)
 	if c == null:
-		c = ut_player(role, ovr0, rng)
+		c = ut_player(role, ovr0 if RegolePwa.solo_pwa else maxf(ovr0, float(OVR_MINIMO)), rng)
 	taken[c["full"]] = true
 	return c

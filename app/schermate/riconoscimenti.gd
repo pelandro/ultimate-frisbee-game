@@ -114,6 +114,9 @@ func mostra() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var k: String = l["k"]
 		b.pressed.connect(func() -> void: apri_scheda(k))
+		b.custom_minimum_size.y = 44
+		if k != "UT" and k != "AL":   # i campionati hanno la loro bandiera dietro il nome; Ultimate Team e Altro restano pulsanti normali
+			Bandiere.linguetta(b, k, k == scheda, 44.0)
 		_linguette.add_child(b)
 	if scheda == "AL":
 		_mostra_altro()

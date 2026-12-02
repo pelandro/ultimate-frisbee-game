@@ -38,6 +38,13 @@ func _exit_tree() -> void:
 	_vivo = false
 
 
+## Mentre il disco aspetta, i giocatori veri dei campionati si preparano un po' alla volta: la prima apertura non deve fermare il telefono per secondi.
+func _process(_dt: float) -> void:
+	if _stato == "closed" and not CarteUt.prepara(3):
+		return
+	set_process(false)
+
+
 func _svuota_zona() -> void:
 	for c in _zona.get_children():
 		c.queue_free()
@@ -141,11 +148,10 @@ func _rarita_di(p: Dictionary) -> String:
 func _apri() -> void:
 	if _stato != "closed":
 		return
+	set_process(false)
 	var ut: Dictionary = UtApp.ut
 	var q: int = CarteUt.ut_pk_q(_v)
 	var nome: String = _nome(_v)
-	_carte = UltimateTeam.open_pack(ut, UtApp.rng())
-	UtApp.salva()
 	_stato = "opening"
 	imposta_titolo(nome)
 	_bottone.visible = false
@@ -154,16 +160,50 @@ func _apri() -> void:
 	d.custom_minimum_size = Vector2(170, 130)
 	_centro(d)
 	var fermo: bool = Animazioni.ridotto()   # PWA: pkStill, niente carica del disco
+	var durata: float = 0.0 if fermo else float(CARICA[q])
 	if not fermo:
+		# il disco trema sempre di piu' e si gonfia: l'attesa si sente
+		d.pivot_offset = d.custom_minimum_size / 2.0
 		var tw: Tween = create_tween()
-		tw.tween_property(d, "rotation", 0.12, 0.08)
-		for i in 8:
-			tw.tween_property(d, "rotation", -0.12 if i % 2 == 0 else 0.12, 0.12)
-		tw.tween_property(d, "rotation", 0.0, 0.08)
-	var t: float = 0.0 if fermo else float(CARICA[q])
-	await get_tree().create_timer(t).timeout
+		for i in 10:
+			var forza: float = 0.05 + 0.014 * float(i)
+			tw.tween_property(d, "rotation", -forza if i % 2 == 0 else forza, durata / 12.0)
+		tw.tween_property(d, "rotation", 0.0, durata / 12.0)
+		create_tween().tween_property(d, "scale", Vector2(1.3, 1.3), durata).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var inizio: int = Time.get_ticks_msec()
+	while not CarteUt.prepara(4):   # se i giocatori non sono pronti il disco continua a tremare (non resta fermo)
+		await get_tree().process_frame
+		if not _vivo:
+			return
+	_carte = UltimateTeam.open_pack(ut, UtApp.rng())
+	UtApp.salva()
+	var resto: float = durata - float(Time.get_ticks_msec() - inizio) / 1000.0
+	if resto > 0.0:
+		await get_tree().create_timer(resto).timeout
 	if _vivo and _stato == "opening":
-		_scopri()
+		await _lampo(q)
+		if _vivo and _stato == "opening":
+			_scopri()
+
+
+## Il lampo bianco dell'apertura (piu' forte nei pacchetti migliori) e, dal quarto in su, la scossa dello schermo.
+func _lampo(q: int) -> void:
+	if Animazioni.ridotto():
+		return
+	var l: ColorRect = ColorRect.new()
+	l.color = Color(1, 1, 1, 0.9)
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(l)
+	var tw: Tween = create_tween()
+	tw.tween_property(l, "color:a", 0.0, 0.3 + 0.04 * float(q))
+	tw.tween_callback(l.queue_free)
+	if q >= 4:
+		var sc: Tween = create_tween()
+		for i in 6:
+			sc.tween_property(self, "position", Vector2(6.0 if i % 2 == 0 else -6.0, 0.0), 0.04)
+		sc.tween_property(self, "position", Vector2.ZERO, 0.04)
+	await get_tree().create_timer(0.12).timeout
 
 
 ## Le carte coperte che si girano una alla volta; la migliore per ultima.
@@ -214,17 +254,37 @@ func _scopri() -> void:
 	for i in carte_ui.size():
 		var rc: String = _rarita_di(_carte[i])
 		var grande: bool = rc == "epi" or rc == "leg"
-		if grande and not _salta:
-			await get_tree().create_timer(1.0 if rc == "leg" else 0.5).timeout
-		elif not _salta:
-			await get_tree().create_timer(0.32).timeout
+		var ultima: bool = i == carte_ui.size() - 1
+		if (carte_ui[i] as CartaUt).girata:
+			continue   # l'hai gia' girata toccandola
+		if not _salta:
+			# prima di una carta grande, e della migliore in fondo, la carta trema: suspense
+			await get_tree().create_timer(0.32 if not grande else 0.2).timeout
+			if (grande or ultima) and _vivo and _stato == "open" and not _salta:
+				await _suspense(carte_ui[i], 1.0 if rc == "leg" else (0.6 if grande else 0.35))
 		if not _vivo or _stato != "open":
 			return
 		carte_ui[i].gira()
 		if grande:
 			annuncio.visible = true
 			annuncio.text = "Leggenda!" if rc == "leg" else ("Nuovo eroe!" if (_carte[i].has("hk") and Js.vero(_carte[i].get("nw"))) else "Epico!")
+			annuncio.pivot_offset = annuncio.size / 2.0
+			annuncio.scale = Vector2(0.4, 0.4)
+			create_tween().tween_property(annuncio, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_bottone.text = ("Prossimo pacchetto (%d)" % (UtApp.ut["packs"] as Array).size()) if not (UtApp.ut["packs"] as Array).is_empty() else "Continua"
+
+
+## La carta coperta trema per `secondi` prima di girarsi.
+func _suspense(c: CartaUt, secondi: float) -> void:
+	if Animazioni.ridotto():
+		return
+	c.pivot_offset = c.size / 2.0
+	var tw: Tween = create_tween()
+	var giri: int = maxi(2, int(secondi / 0.06))
+	for i in giri:
+		tw.tween_property(c, "rotation", 0.07 if i % 2 == 0 else -0.07, 0.06)
+	tw.tween_property(c, "rotation", 0.0, 0.05)
+	await tw.finished
 
 
 func _avanti() -> void:

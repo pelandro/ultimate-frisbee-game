@@ -25,11 +25,6 @@ func _ready() -> void:
 	_nota = TemaPixel.etichetta("", 16, TemaPixel.MUTE)
 	_nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	corpo.add_child(_nota)
-	if UtAmministrazione.new(UtApp.online).visibile():   # PWA: uoAdminCheck
-		var adm: Button = TemaPixel.pulsante("Amministratore", "sec")
-		adm.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://app/schermate/ut_admin.tscn"))
-		adm.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		corpo.add_child(adm)
 	var scorri: ScrollContainer = ScrollContainer.new()
 	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

@@ -5,8 +5,9 @@ extends Control
 
 signal scelta(nome: String)
 
-const ALTEZZA_MIN: float = 40.0
-const ALTEZZA_MAX: float = 76.0
+const ALTEZZA_MIN: float = 38.0
+const ALTEZZA_MAX: float = 52.0
+const ALTEZZA_BANDIERA: float = 48.0
 
 var _div: String
 var _mia: String
@@ -96,20 +97,7 @@ func _disegna() -> void:
 		var b: Button = TemaPixel.pulsante(SchermataPartitaVeloce.linguetta(lk), "sec")
 		b.add_theme_font_size_override("font_size", 17)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var qui: bool = lk == _lega
-		for stato in ["normal", "hover", "pressed"]:
-			b.add_theme_stylebox_override(stato, TemaPixel.riquadro(Color(0, 0, 0, 0), TemaPixel.ACCENT if qui else TemaPixel.BORDO, 4 if qui else 2, Vector2(10, 3)))
-		for k in ["font_color", "font_hover_color", "font_pressed_color"]:
-			b.add_theme_color_override(k, TemaPixel.ACCENT if qui else Color.WHITE)
-		b.add_theme_color_override("font_shadow_color", Color.BLACK)
-		b.add_theme_constant_override("shadow_offset_x", 2)
-		b.add_theme_constant_override("shadow_offset_y", 2)
-		var fondo: Control = Control.new()   # la bandiera sta dietro il testo del pulsante
-		fondo.show_behind_parent = true
-		fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fondo.draw.connect(func() -> void: Bandiere.disegna(fondo, Rect2(Vector2(2, 2), fondo.size - Vector2(4, 4)), lk))
-		b.add_child(fondo)
+		Bandiere.linguetta(b, lk, lk == _lega, ALTEZZA_BANDIERA)
 		b.pressed.connect(func() -> void:
 			_lega = lk
 			_disegna())
@@ -143,7 +131,7 @@ func _disegna_squadre() -> void:
 	for n in nomi:
 		var riga: HBoxContainer = HBoxContainer.new()
 		riga.add_theme_constant_override("separation", 6)
-		var s: SchedaScelta = SchedaScelta.new(riga, "", Vector2(8, 3), 40.0)
+		var s: SchedaScelta = SchedaScelta.new(riga, "", Vector2(8, 3), 38.0)
 		s.name = "squadra"
 		s.set_meta("club", n)
 		if n == _mia:

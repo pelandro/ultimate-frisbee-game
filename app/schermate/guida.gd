@@ -5,8 +5,9 @@ extends GuscioSchermata
 
 signal chiusa
 
-## La scheda da mostrare all'apertura (0 Inizio, 1 Attacco, 2 Difesa, 3 Schemi, 4 Partita, 5 Carriera, 6 Modalita'); vale una volta.
+## La scheda da mostrare all'apertura (1 Attacco, 2 Difesa, 3 Schemi, 4 Partita, 5 Carriera, 6 Modalita'); vale una volta. La scheda 0 «Inizio» nei dati c'e' ancora, ma non si mostra piu' (0 = la prima visibile).
 static var apri_scheda: int = 0
+const PRIMA_VISIBILE: int = 1
 
 var sovrapposta: bool = false
 ## La parola con cui comincia la voce da mostrare (guida contestuale: il tasto «?» di una schermata porta al punto che la riguarda).
@@ -29,6 +30,7 @@ func _ready() -> void:
 		var b: Button = TemaPixel.pulsante(str(dati[i]["t"]), "sec")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func() -> void: mostra(i))
+		b.visible = i >= PRIMA_VISIBILE
 		riga.add_child(b)
 		_schede.append(b)
 	_scorri = ScrollContainer.new()
@@ -37,7 +39,7 @@ func _ready() -> void:
 	corpo.add_child(_scorri)
 	_lista = VBoxContainer.new()
 	_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_lista.add_theme_constant_override("separation", 8)
+	_lista.add_theme_constant_override("separation", 10)
 	_scorri.add_child(_lista)
 	mostra(apri_scheda)
 	apri_scheda = 0
@@ -47,11 +49,11 @@ func _ready() -> void:
 
 func mostra(i: int) -> void:
 	var dati: Array = TestiManuale.schede_guida()
-	scheda = clampi(i, 0, dati.size() - 1)
+	scheda = clampi(i, PRIMA_VISIBILE, dati.size() - 1)
 	for k in _schede.size():
 		TemaPixel.stile_pulsante(_schede[k], "acceso" if k == scheda else "sec")
 		_schede[k].add_theme_font_size_override("font_size", 18 if Traduttore.lingua == "it" else 15)   # in francese e tedesco le sette schede ci devono stare
-		_schede[k].custom_minimum_size.y = 32
+		_schede[k].custom_minimum_size.y = 38
 	for n in _lista.get_children():
 		_lista.remove_child(n)
 		n.queue_free()
@@ -125,12 +127,25 @@ func _vai_a(parola: String) -> void:
 		_scorri.scroll_vertical = int(nodo.position.y)
 
 
-func _voce(voce: Dictionary, livello: int) -> void:
-	var m: MarginContainer = MarginContainer.new()
-	m.mouse_filter = Control.MOUSE_FILTER_PASS
-	m.add_theme_constant_override("margin_left", livello * 18)
-	m.add_child(TestiManuale.testo_ricco(str(voce["x"]), 18 - livello, TemaPixel.INK, "• " if livello == 0 else "◦ "))
-	m.set_meta("testo", str(voce["x"]))
-	_lista.add_child(m)
+## Ogni voce e' un riquadro a se' (sfondo piu' chiaro, titolo in oro, testo piu' grande e con piu' aria tra le righe); le sotto-voci stanno dentro il suo riquadro.
+func _voce(voce: Dictionary, livello: int, dove: Container = null) -> void:
+	var testo: RichTextLabel = TestiManuale.testo_ricco(str(voce["x"]), 20 - livello * 2, TemaPixel.INK, "" if livello == 0 else "◦ ")
+	testo.text = testo.text.replace("[b]", "[color=#ffd23f]").replace("[/b]", "[/color]")   # il titolo della voce in oro: il grassetto finto si leggeva male
+	testo.add_theme_constant_override("line_separation", 5)
+	if livello > 0:
+		var rientro: MarginContainer = MarginContainer.new()
+		rientro.add_theme_constant_override("margin_left", 16)
+		rientro.add_child(testo)
+		dove.add_child(rientro)
+		return
+	var scheda_voce: PanelContainer = PanelContainer.new()
+	scheda_voce.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#2b405e"), Color("#192a41"), 2, Vector2(14, 10)))
+	scheda_voce.mouse_filter = Control.MOUSE_FILTER_PASS
+	scheda_voce.set_meta("testo", str(voce["x"]))
+	var colonna: VBoxContainer = VBoxContainer.new()
+	colonna.add_theme_constant_override("separation", 6)
+	scheda_voce.add_child(colonna)
+	colonna.add_child(testo)
+	_lista.add_child(scheda_voce)
 	for sotto in voce.get("s", []):
-		_voce(sotto, livello + 1)
+		_voce(sotto, livello + 1, colonna)

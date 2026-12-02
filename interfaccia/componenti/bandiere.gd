@@ -58,3 +58,21 @@ static func _banda_obliqua(ci: CanvasItem, r: Rect2, da: Vector2, a: Vector2, sp
 	var bordo: PackedVector2Array = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 	for pezzo in Geometry2D.intersect_polygons(banda, bordo):
 		ci.draw_colored_polygon(pezzo, colore)
+
+
+## Una linguetta di campionato con la bandiera dietro il testo: il bordo e il testo diventano oro sul campionato scelto. `altezza`: l'altezza minima del pulsante.
+static func linguetta(b: Button, lega: String, scelta: bool, altezza: float = 44.0) -> void:
+	for stato in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(stato, TemaPixel.riquadro(Color(0, 0, 0, 0), TemaPixel.ACCENT if scelta else TemaPixel.BORDO, 4 if scelta else 2, Vector2(10, 3)))
+	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(k, TemaPixel.ACCENT if scelta else Color.WHITE)
+	b.add_theme_color_override("font_shadow_color", Color.BLACK)
+	b.add_theme_constant_override("shadow_offset_x", 2)
+	b.add_theme_constant_override("shadow_offset_y", 2)
+	b.custom_minimum_size.y = altezza
+	var fondo: Control = Control.new()   # la bandiera sta dietro il testo del pulsante
+	fondo.show_behind_parent = true
+	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fondo.draw.connect(func() -> void: disegna(fondo, Rect2(Vector2(2, 2), fondo.size - Vector2(4, 4)), lega))
+	b.add_child(fondo)
