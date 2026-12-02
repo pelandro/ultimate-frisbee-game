@@ -102,18 +102,27 @@ func _mostra() -> void:
 		colonna.add_child(notizie)
 	if _nota != "":
 		colonna.add_child(TestataRosa.riga_avviso(_nota))
-	colonna.add_child(_barra_scelte(sv, mercato))
+	var esiti: Dictionary = {}
+	var possibili: int = 0
+	for i in mercato.size():
+		if _scheda == "all" or _categoria(mercato[i]) == _scheda:
+			var motivo: String = Mercato.can_sign(sv, mercato[i])
+			esiti[i] = motivo
+			possibili += int(motivo.is_empty())
+	colonna.add_child(_barra_scelte(possibili))
 	var griglia: GridContainer = GridContainer.new()
 	griglia.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	griglia.add_theme_constant_override("h_separation", 8)
 	griglia.add_theme_constant_override("v_separation", 8)
 	var colonne: Callable = func() -> void: griglia.columns = maxi(1, int((scorri.size.x - 14.0 + 8.0) / (PezziMercato.LARGA + 8.0)))
 	scorri.resized.connect(colonne)
-	var visibili: Array = righe(sv, mercato)
+	var visibili: Array = righe(sv, mercato, esiti)
+	var deboli: Dictionary = _deboli_per_ruolo(sv)
 	colonna.add_child(griglia)
 	colonne.call_deferred()
 	_righe.avvia(visibili.size(), func(i: int) -> bool:
-		griglia.add_child(_carta(sv, visibili[i]))
+		var k: int = visibili[i]
+		griglia.add_child(_carta(sv, k, esiti[k], deboli))
 		return true, 4)
 	if visibili.is_empty():
 		var vuoto: String = "Nessun giocatore in questa categoria: il mercato si rinnova ogni 5 giornate."
@@ -169,8 +178,12 @@ func _testata_mercato(sv: StatoCarriera) -> Control:
 func _linguette(mercato: Array) -> Control:
 	var tab: HBoxContainer = HBoxContainer.new()
 	tab.add_theme_constant_override("separation", 5)
+	var conteggi: Dictionary = {"all": mercato.size()}
+	for m: Dictionary in mercato:
+		var c: String = _categoria(m)
+		conteggi[c] = int(conteggi.get(c, 0)) + 1
 	for s in SCHEDE:
-		var n: int = mercato.size() if s[0] == "all" else mercato.filter(func(m: Dictionary) -> bool: return _categoria(m) == s[0]).size()
+		var n: int = conteggi.get(s[0], 0)
 		var b: Button = TemaPixel.pulsante("%s %d" % [s[1], n], "acceso" if _scheda == s[0] else "sec")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, 34)
@@ -214,8 +227,13 @@ func _notizie(sv: StatoCarriera) -> Control:
 
 
 ## PWA: le righe di renderMarket: gli indici del mercato nella categoria scelta, filtrati e ordinati.
-func righe(sv: StatoCarriera, mercato: Array) -> Array:
-	var out: Array = range(mercato.size()).filter(func(i: int) -> bool: return (_scheda == "all" or _categoria(mercato[i]) == _scheda) and (not solo_possibili or Mercato.can_sign(sv, mercato[i]) == ""))
+func righe(sv: StatoCarriera, mercato: Array, esiti: Dictionary = {}) -> Array:
+	var out: Array = []
+	for i in mercato.size():
+		if _scheda != "all" and _categoria(mercato[i]) != _scheda:
+			continue
+		if not solo_possibili or (esiti[i] if esiti.has(i) else Mercato.can_sign(sv, mercato[i])) == "":
+			out.append(i)
 	if ordine == "def":
 		return out
 	# Calcola Overall e potenziale una volta per giocatore, anche se il
@@ -245,10 +263,9 @@ func _valore_ordine(m: Dictionary) -> float:
 
 
 ## PWA: .rbar: «Solo chi posso prendere» (la casella) e «Ordina per» (la tendina).
-func _barra_scelte(sv: StatoCarriera, mercato: Array) -> Control:
+func _barra_scelte(possibili: int) -> Control:
 	var r: HFlowContainer = HFlowContainer.new()
 	r.add_theme_constant_override("h_separation", 12)
-	var possibili: int = mercato.filter(func(m: Dictionary) -> bool: return (_scheda == "all" or _categoria(m) == _scheda) and Mercato.can_sign(sv, m) == "").size()
 	var solo: Button = PezziMercato.casella("Solo chi posso prendere (%d)" % possibili, solo_possibili)
 	solo.name = "solo_possibili"
 	solo.pressed.connect(func() -> void:
@@ -272,25 +289,53 @@ func _barra_scelte(sv: StatoCarriera, mercato: Array) -> Control:
 
 
 ## PWA: la carta di renderMarket (.mcard).
-func _carta(sv: StatoCarriera, i: int) -> Control:
+func _carta(sv: StatoCarriera, i: int, perche: String, deboli: Dictionary) -> Control:
 	var m: Dictionary = sv.d["market"][i]
 	var o: Dictionary = m["o"]
-	var chiave: String = str(o["full"] if Js.vero(o.get("full")) else o.get("n"))
-	var perche: String = Mercato.can_sign(sv, m)
+	var chiave: String = _chiave_giocatore(o)
 	var c: Dictionary = {"m": m, "sv": sv, "volto": _per_ritratto(m), "perche": _breve(perche) if perche != "" else "", "pot": _pot_txt(o), "aperta": aperti.has(chiave)}
-	var stessi: Array = _stesso_ruolo(sv, Overall.pos_of(o))
-	if not stessi.is_empty():   # chi sostituirebbe: il piu' debole del suo ruolo
-		c["scarto"] = Overall.ovr(o) - Overall.ovr(stessi[0])
-		c["al_posto_di"] = _nome_breve(stessi[0])
+	var pos: String = Overall.pos_of(o)
+	c["pos"] = pos
+	c["ovr"] = Overall.ovr(o)
+	if deboli.has(pos):
+		c["scarto"] = c["ovr"] - deboli[pos][0]
+		c["al_posto_di"] = deboli[pos][1]
 	var p: PanelContainer = PezziMercato.carta(c)
 	p.name = "carta%d" % i
-	(p.find_child("dettagli", true, false) as Button).pressed.connect(func() -> void:
-		if aperti.has(chiave):
+	var dettagli: Button = p.find_child("dettagli", true, false) as Button
+	var corpo_carta: VBoxContainer = p.get_child(0) as VBoxContainer
+	dettagli.pressed.connect(func() -> void:
+		# La chiave dei dettagli è condivisa anche dalle rare carte omonime.
+		if (sv.d["market"] as Array).any(func(altra: Dictionary) -> bool:
+				return not is_same(altra, m) and _chiave_giocatore(altra["o"]) == chiave):
+			if aperti.has(chiave):
+				aperti.erase(chiave)
+			else:
+				aperti.append(chiave)
+			_mostra()
+			return
+		var visibile: Node = corpo_carta.get_node_or_null("aperti")
+		if visibile != null:
 			aperti.erase(chiave)
+			corpo_carta.remove_child(visibile)
+			visibile.queue_free()
+			dettagli.text = "Dettagli"
 		else:
-			aperti.append(chiave)
-		_mostra())
+			if not aperti.has(chiave):
+				aperti.append(chiave)
+			corpo_carta.add_child(PezziMercato.dettagli(sv, m))
+			_collega_osserva(p, sv, o)
+			dettagli.text = "Chiudi")
 	(p.find_child("compra", true, false) as Button).pressed.connect(func() -> void: _riepilogo(sv, m))
+	_collega_osserva(p, sv, o)
+	return p
+
+
+func _chiave_giocatore(o: Dictionary) -> String:
+	return str(o["full"] if Js.vero(o.get("full")) else o.get("n"))
+
+
+func _collega_osserva(p: Control, sv: StatoCarriera, o: Dictionary) -> void:
 	var osserva: Button = p.find_child("osserva", true, false) as Button
 	if osserva != null:
 		osserva.pressed.connect(func() -> void:
@@ -298,7 +343,16 @@ func _carta(sv: StatoCarriera, i: int) -> Control:
 				_nota = "Osservato %s: potenziale %s." % [str(o.get("label", o.get("n"))), _pot_txt(o)]
 				CarrieraApp.salva()
 			_mostra())
-	return p
+
+
+func _deboli_per_ruolo(sv: StatoCarriera) -> Dictionary:
+	var minimi: Dictionary = {}
+	for p: Dictionary in sv.squad:
+		var pos: String = Overall.pos_of(p)
+		var forza: int = Overall.ovr(p)
+		if not minimi.has(pos) or forza < minimi[pos][0]:
+			minimi[pos] = [forza, _nome_breve(p)]
+	return minimi
 
 
 func _riga_testo(testo: String, dimensione: int, colore: Color) -> Label:

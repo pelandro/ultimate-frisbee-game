@@ -35,3 +35,12 @@ func test_valori_noti() -> void:
 	uguale("i posti EUCF dell'Italia", 3, int(Dati.europa()["slots"]["IT"]))
 	uguale("le tre squadre UFA con forza di lega fissata", 3, (Dati.usa()["pow_fix"] as Dictionary).size())
 	vicino("la forza fissata di Montréal Mephisto (decimale esatto)", 86.6, float(Dati.usa()["pow_fix"]["Montréal Mephisto"]))
+
+
+func test_decodifica_copia_i_dati_dei_chiamanti() -> void:
+	var stringhe: Array[String] = ["f:3ff8000000000000"]
+	var ingresso: Dictionary = {"testi": stringhe, "numeri": [2.0]}
+	var risultato: Dictionary = Dati.decodifica(ingresso)
+	uguale("il marcatore binario si decodifica anche in un array tipizzato", 1.5, risultato["testi"][0])
+	uguale("i numeri JSON comuni diventano interi", TYPE_INT, typeof(risultato["numeri"][0]))
+	uguale("i contenitori e i valori originali restano leggibili", "f:3ff8000000000000", ingresso["testi"][0])

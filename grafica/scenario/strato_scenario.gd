@@ -51,7 +51,7 @@ func _ready() -> void:
 ## Dal ciclo dell'app, dopo l'aggiornamento della camera. Decide se lo strato va ridisegnato e lo sposta.
 func aggiorna() -> void:
 	var cam: CameraPartita = vista.cam
-	var g: StatoPartita = vista.sim.g
+	var g: StatoPartita = vista.stato
 	var c: CameraPartita = cam_sc
 	var visibile: float = cam.vw / cam.s
 	var in_zoom: bool = cam.z_p < 1.0 or absf(cam.dz) > 0.0005
@@ -120,7 +120,7 @@ func aggiorna() -> void:
 
 ## Il cielo (con le nuvole) dello stadio di oggi.
 func disegna_cielo(nodo: CanvasItem) -> void:
-	if vista == null or vista.sim == null or vista.look.is_empty():
+	if vista == null or vista.stato == null or vista.look.is_empty():
 		return
 	_prepara(nodo)
 	var t0: int = Time.get_ticks_usec()
@@ -134,7 +134,7 @@ func disegna_cielo(nodo: CanvasItem) -> void:
 
 
 func _prepara(nodo: CanvasItem) -> void:
-	var g: StatoPartita = vista.sim.g
+	var g: StatoPartita = vista.stato
 	var s: Scena = scena
 	s.p = vista.pittore_strato(nodo)
 	s.g = g
@@ -150,7 +150,7 @@ func _prepara(nodo: CanvasItem) -> void:
 
 
 func _draw() -> void:
-	if vista == null or vista.sim == null or vista.look.is_empty():
+	if vista == null or vista.stato == null or vista.look.is_empty():
 		return
 	_prepara(self)
 	var t0: int = Time.get_ticks_usec()

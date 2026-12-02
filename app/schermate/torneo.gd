@@ -26,17 +26,20 @@ func _ready() -> void:
 
 
 ## La forza di ogni club costa qualche millisecondo: si scrive nella lista poco alla volta, senza fermare il telefono.
-func _process(_delta: float) -> void:
-	var fine: int = Time.get_ticks_usec() + CostruzioneProgressiva.BUDGET_US
-	while not _senza_forza.is_empty() and Time.get_ticks_usec() < fine:
-		var i: int = _senza_forza.back()
-		var squadre: Tendina = _tendine["team"]
-		if SchermataPartitaVeloce.prepara_forza(str(squadre.get_item_metadata(i))):
-			_senza_forza.pop_back()
-			_scrivi_forza(squadre, i)
+func _prepara_forze() -> int:
 	if _senza_forza.is_empty():
-		set_process(false)
+		return LavoriInterfaccia.Esito.FINITO
+	var i: int = _senza_forza.back()
+	var squadre: Tendina = _tendine["team"]
+	if not SchermataPartitaVeloce.prepara_forza(str(squadre.get_item_metadata(i))):
+		return LavoriInterfaccia.Esito.ATTESA
+	_senza_forza.pop_back()
+	_scrivi_forza(squadre, i)
+	return LavoriInterfaccia.Esito.AVANZATO
 
+
+func _exit_tree() -> void:
+	Navigazione.lavori.annulla(get_instance_id())
 
 func _scrivi_forza(squadre: Tendina, i: int) -> void:
 	var n: String = str(squadre.get_item_metadata(i))
@@ -53,7 +56,7 @@ func _dichiara_genere() -> void:
 
 func _mostra() -> void:
 	_senza_forza.clear()
-	set_process(false)
+	Navigazione.lavori.annulla(get_instance_id())
 	if Torneo.attuale.is_empty() and (str(scelte["team"]) == "" or not Torneo.club().has(scelte["team"])):
 		scelte["team"] = CarrieraApp.sv.team if CarrieraApp.attiva() and Torneo.club().has(CarrieraApp.sv.team) else "Grem"
 	_dichiara_genere()
@@ -158,7 +161,9 @@ func _cambiata(chiave: String, valore: Variant) -> void:
 	scelte[chiave] = valore
 	if chiave == "team":
 		var squadre: Tendina = _tendine["team"]
-		_scrivi_forza(squadre, squadre.selected)
+		if _senza_forza.has(squadre.selected):
+			_senza_forza.erase(squadre.selected)
+			_senza_forza.append(squadre.selected)
 		_dichiara_genere()
 	_aggiorna_nota()
 
@@ -192,7 +197,7 @@ func _filtra() -> void:
 	if squadre.selected >= 0:
 		_senza_forza.erase(squadre.selected)
 		_senza_forza.append(squadre.selected)
-	set_process(true)
+	Navigazione.lavori.accoda(get_instance_id(), _prepara_forze)
 	_vai.disabled = nomi.is_empty()
 	_dichiara_genere()
 	_aggiorna_nota()

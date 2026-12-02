@@ -21,6 +21,8 @@ func mostra_posa(k: Variant) -> bool:
 	var e: Variant = pose.get(k)
 	if e == null:
 		return false
+	pose.erase(k)
+	pose[k] = e
 	_applica(e)
 	return true
 
@@ -52,7 +54,8 @@ func salva_posa(k: Variant, registro: RegistroDisegno, ax: int, ay: int, m: Vect
 		im.fill_rect(Rect2i(int(r.position.x) - minx, int(r.position.y) - miny, int(r.size.x), int(r.size.y)), registro.colori[i])
 	var e: Dictionary = {"tex": ImageTexture.create_from_image(im), "origine": Vector2i(minx - ax, miny - ay), "mano": m}
 	if k != null:
+		pose.erase(k)
 		if pose.size() >= MAX_POSE:
-			pose.clear()
+			pose.erase(pose.keys()[0])
 		pose[k] = e
 	_applica(e)

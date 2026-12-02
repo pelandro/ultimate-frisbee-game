@@ -12,7 +12,7 @@ var _chiave: String = ""
 
 
 func _draw() -> void:
-	if padre == null or padre.tribune.led.is_empty() or padre.vista == null or padre.vista.sim == null:
+	if padre == null or padre.tribune.led.is_empty() or padre.vista == null or padre.vista.stato == null:
 		return
 	var led: Dictionary = padre.tribune.led
 	var chiave: String = "%s|%s" % [led["home"], led["gold"]]
@@ -23,5 +23,5 @@ func _draw() -> void:
 		im.fill_rect(Rect2i(12, 0, 12, 2), Pittore.colore(str(led["gold"])))
 		_tex = ImageTexture.create_from_image(im)
 	var cam: CameraPartita = padre.cam_sc
-	var fase: int = posmod(cam.cx + Scena.ri(float(padre.vista.sim.g.tick) * 20.0), PASSO)   # le strisce partono da -fase (la PWA: x = -posmod(CX + ri(tick*20), 24))
+	var fase: int = posmod(cam.cx + Scena.ri(float(padre.vista.stato.tick) * 20.0), PASSO)   # le strisce partono da -fase (la PWA: x = -posmod(CX + ri(tick*20), 24))
 	draw_texture_rect_region(_tex, Rect2(0, int(led["y"]), cam.vw, 2), Rect2(fase, 0, cam.vw, 2))

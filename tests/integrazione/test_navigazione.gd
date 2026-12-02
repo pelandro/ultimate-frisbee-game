@@ -97,3 +97,45 @@ func test_righe_incrementali() -> void:
 	righe.queue_free()
 	await albero.process_frame
 	uguale("chiudendo la schermata non si eseguono altri callback", range(5), risultato)
+
+
+func test_lavori_condivisi_e_precocita() -> void:
+	var turni: Array[String] = []
+	var scheduler: LavoriInterfaccia = LavoriInterfaccia.new()
+	albero.root.add_child(scheduler)
+	scheduler.accoda(1, func() -> int:
+		turni.append("a")
+		return LavoriInterfaccia.Esito.AVANZATO)
+	scheduler.accoda(2, func() -> int:
+		turni.append("b")
+		return LavoriInterfaccia.Esito.ATTESA)
+	scheduler.accoda(3, func() -> int:
+		turni.append("c")
+		scheduler.annulla(1)
+		return LavoriInterfaccia.Esito.FINITO)
+	for i in 10:
+		if turni.size() >= 3:
+			break
+		await albero.process_frame
+	uguale("il lavoro in attesa cede il turno e gli altri avanzano in ordine", ["a", "b", "c"], turni.slice(0, 3))
+	scheduler.annulla(2)
+	scheduler.queue_free()
+	await albero.process_frame
+	ok("annullare un lavoro pronto interrompe anche i turni successivi", turni.count("a") == 1)
+
+	Precocita.azzera()
+	while not Precocita.prepara_passo():
+		pass
+	var seriale: Dictionary = Precocita._mappa
+	Precocita.azzera()
+	Navigazione.avvia_precocita()
+	for i in 600:
+		if Precocita.pronta():
+			break
+		await albero.process_frame
+	ok("la preparazione indipendente pubblica tutti i valori esatti", Precocita.pronta() and Precocita._mappa == seriale)
+	var versione: int = Precocita.revisione
+	Precocita.azzera()
+	Precocita.pubblica(seriale, versione)
+	ok("un calcolo di una revisione precedente non ripopola la mappa", not Precocita.pronta())
+	Precocita.pubblica(seriale, Precocita.revisione)

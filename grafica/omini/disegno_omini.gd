@@ -712,6 +712,7 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 			ap["arm_t0"] = 0.5
 	var nomi: Array = []
 	var visti: Dictionary = {}
+	var profondita: int = 0
 	for q in tutti:
 		var a: Dictionary = _a(q)
 		var C: Variant = cel[q] if (cel != null and cel.has(q)) else null
@@ -842,7 +843,10 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 		nodo.visible = true
 		nodo.self_modulate.a = 0.5 + 0.12 * sin(_tick * 9.0) if (ghost and g.hero_on) else 1.0
 		visti[q] = true
-		contenitore.move_child(nodo, -1)   # ordine di disegno: dall'alto in basso dello schermo, come nella PWA
+		# Lo stesso ordine dei visibili, lasciando in fondo gli omini fuori campo.
+		if nodo.get_index() != profondita:
+			contenitore.move_child(nodo, profondita)
+		profondita += 1
 		if dvp <= 0.45 and not (C != null and C.has("dive")):
 			a["hx"] = nodo.mano.x + x
 			a["hy"] = nodo.mano.y + y

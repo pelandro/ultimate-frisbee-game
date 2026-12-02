@@ -13,22 +13,42 @@ const CASI: Array = [
 
 
 func _initialize() -> void:
+	_verifica.call_deferred()
+
+
+func _verifica() -> void:
+	if DisplayServer.get_name() == "headless":
+		printerr("Per confrontare il pubblico serve un renderer attivo.")
+		quit(1)
+		return
+	var script_partita: GDScript = load("res://app/partita/partita.gd") as GDScript
+	var scena: PackedScene = load("res://app/partita/partita.tscn") as PackedScene
+	if script_partita == null or not script_partita.can_instantiate() or scena == null:
+		printerr("La scena di partita non è disponibile per il confronto.")
+		quit(1)
+		return
+	script_partita.set("misura", true)
 	var male: int = 0
 	for caso in CASI:
-		var diversi: int = await _confronta(int(caso[0]), str(caso[1]))
-		var ok: bool = diversi <= int(caso[2])
+		script_partita.set("livello_stadio", int(caso[0]))
+		var diversi: int = await _confronta(scena, int(caso[0]), str(caso[1]))
+		var ok: bool = diversi >= 0 and diversi <= int(caso[2])
 		print("%s livello %d, %s: %d pixel diversi (tolleranza %d)" % ["OK  " if ok else "MALE", caso[0], caso[1], diversi, caso[2]])
 		if not ok:
 			male += 1
 	quit(1 if male > 0 else 0)
 
 
-func _confronta(lv: int, modo: String) -> int:
-	PartitaApp.misura = true
-	PartitaApp.livello_stadio = lv
+func _confronta(scena: PackedScene, lv: int, modo: String) -> int:
 	PubblicoGpu.fermi = modo == "fermi"
-	var sc: Node = (load("res://app/partita/partita.tscn") as PackedScene).instantiate()
+	var sc: Node = scena.instantiate()
+	if sc.get_script() == null:
+		sc.free()
+		return -1
 	root.add_child(sc)
+	if sc.sim == null or sc.vista == null:
+		sc.queue_free()
+		return -1
 	for i in 45:
 		await process_frame
 	sc.set_process(false)   # la partita si ferma: stesso stato per i due disegni
@@ -37,7 +57,7 @@ func _confronta(lv: int, modo: String) -> int:
 		g.mode = "banner"
 		g.banner = {"team": 1, "t": 5.0, "kind": "goal", "txt": "META"}
 	g.tick = 37.3
-	var ss: StratoScenario = sc.vista.strato_scenario
+	var ss: Node = sc.vista.strato_scenario
 	var img: Array[Image] = []
 	for gpu in [false, true]:
 		PubblicoGpu.attivo = gpu
@@ -52,6 +72,8 @@ func _confronta(lv: int, modo: String) -> int:
 	var n: int = 0
 	var a: Image = img[0]
 	var b: Image = img[1]
+	if a == null or b == null or a.is_empty() or b.is_empty() or a.get_size() != b.get_size():
+		return -1
 	var dove: String = OS.get_environment("SALVA")   # SALVA=cartella: salva le due schermate di ogni caso
 	if dove != "":
 		a.save_png("%s/%d_%s_diretto.png" % [dove, lv, modo])

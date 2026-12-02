@@ -76,3 +76,18 @@ func test_schermata_e_rose() -> void:
 		if r9.size() < 9 or r7.size() < 7 or Potenza.roster_power(r9) < 30.0:
 			male.append("%s: rosa di %d/%d giocatori" % [nome, r9.size(), r7.size()])
 	ok("i club di ogni campionato hanno una rosa per la partita veloce", male.is_empty(), "; ".join(male))
+
+
+func test_cache_rosa_isolata_e_limitata() -> void:
+	var n: String = "Grem"
+	var prima: Array = SchermataPartitaVeloce.rosa(n, 9)
+	var originale: Dictionary = prima[0].duplicate(true)
+	prima[0]["s"]["lan"] = -1
+	uguale("una rosa consegnata al motore non modifica quella in cache", originale, SchermataPartitaVeloce.rosa(n, 9)[0])
+	for club: String in SchermataPartitaVeloce.club("IT").slice(0, SchermataPartitaVeloce.LIMITE_ROSE + 2):
+		SchermataPartitaVeloce.rosa(club, 9)
+	ok("la cache di rose resta limitata visitando più club", SchermataPartitaVeloce._rose.size() <= SchermataPartitaVeloce.LIMITE_ROSE)
+	var versione: int = Precocita.revisione
+	Precocita.azzera()
+	SchermataPartitaVeloce.rosa(n, 9)
+	ok("dopo un reset della mappa la cache contiene solo rose nuove", SchermataPartitaVeloce._revisione_cache > versione and SchermataPartitaVeloce._rose.size() == 1)

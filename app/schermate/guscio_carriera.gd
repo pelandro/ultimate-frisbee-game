@@ -137,7 +137,7 @@ func apri_aiuto(chiave: String) -> void:
 	if finestra_aperta() or get_node_or_null("Guida") != null:
 		return
 	SchermataGuida.apri_scheda = 5
-	var g: SchermataGuida = (load("res://app/schermate/guida.tscn") as PackedScene).instantiate()
+	var g: SchermataGuida = SchermataGuida.new()
 	g.name = "Guida"
 	g.sovrapposta = true
 	g.chiave = chiave

@@ -195,7 +195,7 @@ static func _tasto_info() -> HBoxContainer:
 	b.name = "info_affiatamento"
 	b.add_theme_font_size_override("font_size", 16)
 	b.custom_minimum_size = Vector2(40, 26)
-	b.pressed.connect(func() -> void: b.get_tree().change_scene_to_file("res://app/schermate/guida_squadra.tscn"))
+	b.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/guida_squadra.tscn"))
 	riga.add_child(b)
 	return riga
 
