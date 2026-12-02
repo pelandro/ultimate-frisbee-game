@@ -60,6 +60,10 @@ func tocco() -> bool:
 	c["quality"] = "Perfetto!" if b >= 1.0 else ("Buono" if b >= 0.5 else ("Quasi" if b > 0.0 else "Fuori tempo"))
 	s.ganci.emetti("sfx", ["timing", 1 if b >= 1.0 else (0.4 if b >= 0.5 else 0)])
 	c["aim_end"] = c["t"] + 0.45
+	if c["spec"]["kind"] == "greatest" and c["stage"] == 1:
+		# la presa si sa subito: chi ha preso parte con lo stacco al tocco (la grafica lo legge), la seconda barra arriva dopo
+		c["caught1"] = bool((c["spec"]["resolve"] as Callable).call(c["bonus"])["caught"])
+		c["lock1"] = c["t"]
 	if c["stage"] == 2:
 		s.ganci.emetti("vibe", [18])
 	return true

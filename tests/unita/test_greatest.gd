@@ -97,6 +97,7 @@ func test_le_due_barre() -> void:
 		guardia += 1
 		if not c["locked"] and c["t"] >= 0.8 and absf(float(c["pos"]) - 0.5) <= float(c["hw"]):
 			ok("il tocco sul verde viene accettato", ses.stacco.tocco())
+			ok("la presa riuscita si sa subito, cosi lo stacco parte al tocco", c.get("caught1") == true and float(c["lock1"]) == float(c["t"]))
 	uguale("dopo la presa c'e' la seconda barra", 2, c["stage"])
 	uguale("e la scena e' ancora in attesa del tocco", "aim", c["phase"])
 	ok("la seconda barra e' libera di nuovo", not c["locked"])
