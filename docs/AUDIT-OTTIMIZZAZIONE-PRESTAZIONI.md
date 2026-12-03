@@ -1,6 +1,6 @@
 # Audit delle prestazioni di Pixel Ultimate
 
-**Riferimento A/B** `aabdc7b` (PR #208), Godot `4.7.2.stable.official.ed1daf0bf`. Gli interventi partono dalla prima apertura, dai lavori progressivi e dal primo disegno della partita. I dati storici usano condizioni di prova proprie. I risultati sotto usano due checkout con la stessa strumentazione. Il ramo di consegna è stato riallineato a `b810bc2` e ricollaudato separatamente. [Misure della PR #208](PRESTAZIONI-ACCESSO-PARTITE.md)
+**Riferimento A/B** `aabdc7b` (PR #208), Godot `4.7.2.stable.official.ed1daf0bf`. Gli interventi partono dalla prima apertura, dai lavori progressivi e dal primo disegno della partita. I dati storici usano condizioni di prova proprie. I risultati sotto usano due checkout con la stessa strumentazione. La suite completa ha girato sul ramo con base `b810bc2`. L'integrazione successiva di `8ab6567` (PR #211) è verificata a parte. [Misure della PR #208](PRESTAZIONI-ACCESSO-PARTITE.md)
 
 ## Problemi individuati e interventi
 
@@ -155,7 +155,8 @@ Il p95 dello script di aggiornamento delle scene laterali descrive il percorso d
 - Partita veloce apre il campo più rapidamente alla prima partita, ma i primi 30 fotogrammi contengono ancora picchi. La seconda apertura risparmia meno tempo sul viewport e impiega più tempo prima di disegnare. Il tempo dei callback di preparazione della selezione resta un limite.
 - Nello stadio 5 il primo trasferimento dell’atlante popolato ricade nella ricostruzione del pubblico. La mediana della somma di questa fase e della preparazione del viewport passa da 122,3 a 104,4 ms. Presa singolarmente, la ricostruzione aumenta in tutte e cinque le repliche. Il beneficio osservato con più regolarità è la memoria. Pioggia e neve hanno una sola coppia ciascuna e i picchi osservati richiedono altre repliche.
 - Nello stress con renderer attivo, l’heap del ramo rimane a 115,39 MiB dalla seconda chiusura. Sul riferimento, dalla seconda alla decima chiusura, gli oggetti crescono di 176 e l’heap di 2,47 MiB. Dopo le chiusure la memoria texture torna allo stesso valore per entrambe le versioni. Il valore RSS oscilla e include anche allocazioni del processo che Godot non attribuisce all’heap.
-- Nella prova headless sul ramo di consegna tutte le dieci partite arrivano a 7–2. Dalla seconda alla decima chiusura restano 35 nodi, 2.231 oggetti, 289 risorse, circa 119,79 MiB di heap e nessun lavoro di interfaccia in attesa. RSS alla seconda e alla decima chiusura circa 343,9 MiB. La simulazione di questa prova è a 60 Hz. Il confronto della memoria texture si basa sulla prova separata con renderer attivo.
+- Nella prova headless prima della PR #211, tutte le dieci partite arrivano a 7–2. Dalla seconda alla decima chiusura restano 35 nodi, 2.231 oggetti, 289 risorse, circa 119,79 MiB di heap e nessun lavoro di interfaccia in attesa. RSS alla seconda e alla decima chiusura circa 343,9 MiB. La simulazione di questa prova è a 60 Hz. Il confronto della memoria texture si basa sulla prova separata con renderer attivo.
+- Sul ramo allineato alla PR #211, la stessa prova headless chiude nuovamente tutte e dieci le partite a 7–2. Dalla seconda chiusura rimangono 35 nodi, 2.228 oggetti, 286 risorse, 119,22 MiB di heap e nessun lavoro di interfaccia in attesa. RSS rimane intorno a 319,1 MiB. La differenza fra i due collaudi headless riguarda due basi diverse e non entra nel confronto A/B.
 
 ### C3 integrato, 3.570 intervalli a regime
 
@@ -179,12 +180,14 @@ La singola coppia C3 mostra percentili inferiori e un picco massimo superiore. L
 | Comando | Esito |
 | --- | --- |
 | `npm run controlli` | Superato sul ramo di consegna |
-| `npm run test:rapido` | Superato sul ramo di consegna, 483 controlli su 483 |
-| `npm test` | Superato sul ramo di consegna, 1.133 controlli su 1.133. Include navigazione, liste progressive, partita, ciclo di vita, sospensione e ripresa in app, impaginazione, salvataggi e parità selezionata |
+| `npm run test:rapido` | Superato su base `b810bc2`, 483 controlli su 483 |
+| `npm test` | Superato su base `b810bc2` con 1.133 controlli su 1.133 e ripetuto su base `8ab6567` con 1.152 su 1.152. Include navigazione, liste progressive, partita, ciclo di vita, sospensione e ripresa in app, impaginazione, salvataggi e parità selezionata |
 | `npm run test:completo` | Godot ha superato tutti i 1.155 controlli. Con Node 22 sono passati anche i controlli statici, le 29 verifiche degli strumenti di esportazione e i cinque generatori eseguiti senza browser. Il comando complessivo è uscito con errore perché il browser gestito rifiutava gli URL `file://` delle fixture. Le due verifiche fallite sono state ripetute con Chromium 158 e sono passate entrambe, con `node tools/parita/genera-grafica.js --verifica` e `npm run test:completo -- --solo=pwa` |
-| `npm run confronto` | Superato rispetto a `origin/main` alla revisione `b810bc2` |
+| `npm run confronto` | Riesaminato al riallineamento alla PR #211. In `PartitaApp` convivono i controlli dei Primi passi e i timer dell'audit. Il test di avvio verifica il nuovo menu «Altro» e la liberazione della scena partita |
 
 La ripetizione PWA completa ha superato 137 controlli del motore, 43 percorsi nel browser e 175 schermate a 7 risoluzioni. Ha superato anche i controlli sugli Overall e sui ritratti.
+
+Dopo la PR #211 sono stati ripetuti i 13 casi del pubblico con renderer attivo, due avvii di Partita veloce e lo stress headless da 105 cambi e dieci partite complete. L'esportazione Xcode è stata rigenerata e il nuovo pacchetto dati ha mostrato il titolo su Linux.
 
 | Prova con renderer attivo o esportazione | Esito |
 | --- | --- |

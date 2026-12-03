@@ -24,7 +24,7 @@ var _stretto: bool = false   # schermo stretto: i pulsanti di una riga vanno sot
 
 ## PWA: openAlerts(tab).
 func _init(scheda: String = "posta") -> void:
-	_scheda = "notizie" if scheda == "notizie" else "posta"
+	_scheda = scheda if scheda in ["notizie", "decisioni"] else "posta"
 
 
 func _ready() -> void:
@@ -35,6 +35,8 @@ func _ready() -> void:
 	Layout.applica(_margini)
 	add_child(_margini)
 	for a in CarrieraApp.sv.d.get("alerts", []):
+		if _scheda == "decisioni" and not Posta.al_open(CarrieraApp.sv, a):
+			continue
 		a["sh"] = 1   # gia' mostrato: l'apertura automatica avviene una volta sola
 	CarrieraApp.salva()
 	_mostra()
@@ -72,7 +74,8 @@ func _mostra() -> void:
 	var n_posta: int = posta.filter(non_letti).size()
 	var n_notizie: int = notizie.filter(non_letti).size()
 	_testata(sv, posta, notizie, n_posta)
-	_schede(n_posta, n_notizie)
+	if _scheda != "decisioni":
+		_schede(n_posta, n_notizie)
 	_scorri = ScrollContainer.new()
 	_scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_colonna.add_child(_scorri)
@@ -85,6 +88,12 @@ func _mostra() -> void:
 		for a in notizie:
 			a["seen"] = 1   # le notizie si leggono tutte insieme: aprire la scheda basta
 		CarrieraApp.salva()
+	elif _scheda == "decisioni":
+		var aperte: Array = posta.filter(func(a: Dictionary) -> bool: return Posta.al_open(sv, a))
+		if aperte.is_empty():
+			_corpo.add_child(_nota("Non ci sono altre decisioni da prendere."))
+		for g in Posta.al_groups(aperte):
+			_corpo.add_child(_riga(sv, g))
 	else:
 		_posta(sv, posta)
 	_limita.call_deferred()
@@ -99,7 +108,7 @@ func _testata(sv: StatoCarriera, posta: Array, notizie: Array, n_posta: int) -> 
 	testi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	testi.add_theme_constant_override("separation", 0)
 	riga.add_child(testi)
-	testi.add_child(TemaPixel.titolo("Posta", 23))
+	testi.add_child(TemaPixel.titolo("Decisioni da prendere" if _scheda == "decisioni" else "Posta", 23))
 	var sotto: String
 	if _scheda == "notizie":
 		sotto = "Le notizie su giocatori, club e mercato, per giornata" if not notizie.is_empty() else "Qui compaiono crescite, rientri, traguardi e mercato."
@@ -109,9 +118,10 @@ func _testata(sv: StatoCarriera, posta: Array, notizie: Array, n_posta: int) -> 
 		sotto = "%d %s" % [n_posta, "avvisi da leggere" if n_posta > 1 else "avviso da leggere"]
 	else:
 		sotto = "Niente da sistemare"
-	var s: Label = TemaPixel.etichetta(sotto, 18, TemaPixel.MUTE)
-	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	testi.add_child(s)
+	if _scheda != "decisioni":
+		var s: Label = TemaPixel.etichetta(sotto, 18, TemaPixel.MUTE)
+		s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		testi.add_child(s)
 	if _scheda == "posta":
 		var tutto: Button = TemaPixel.pulsante("Segna tutto come letto (%d)" % n_posta if n_posta > 0 else "Tutto letto", "sec")
 		tutto.name = "segna_letto"

@@ -81,7 +81,7 @@ func _pulsanti(col: VBoxContainer, sv: StatoCarriera, m: Variant) -> void:
 	var basso: HBoxContainer = HBoxContainer.new()
 	basso.add_theme_constant_override("separation", 10)
 	col.add_child(basso)
-	var righe: Array = Cruscotto.da_fare(sv)
+	var righe: Array = _righe_settimana(sv)
 	var quante: String = "Tutto in ordine" if righe.is_empty() else ("1 cosa da vedere" if righe.size() == 1 else "%d cose da vedere" % righe.size())
 	var settimana: SchedaScelta = RiquadriCasa.tasto("settimana", "elenco", "Questa settimana", quante, false, false, 60.0)
 	settimana.pressed.connect(_settimana.bind(sv))
@@ -130,9 +130,16 @@ func _avanti(sv: StatoCarriera, sospesa: bool) -> void:
 			sv.d["event"] = "camp")
 
 
+func _righe_settimana(sv: StatoCarriera) -> Array:
+	var righe: Array = Cruscotto.da_fare(sv)
+	var allenamento_disponibile: bool = AllenamentiCarriera.train_open(sv) and (
+		not Js.vero(sv.d.get("tTeam")) or sv.squad.filter(func(p: Dictionary) -> bool: return Js.vero(p.get("tr"))).size() < 3)
+	return righe.filter(func(r: Array) -> bool: return r[2] != "train" or allenamento_disponibile)
+
+
 ## PWA: renderTodo. «Questa settimana»: cio' che serve adesso, ogni riga porta alla schermata giusta; in fondo notizie e archivio degli avvisi.
 func _settimana(sv: StatoCarriera) -> void:
-	var righe: Array = Cruscotto.da_fare(sv)
+	var righe: Array = _righe_settimana(sv)
 	var col: VBoxContainer = finestra("Questa settimana", "" if not righe.is_empty() else ("Tutto in ordine: puoi giocare." if GiroStagione.next_match(sv) != null else "Niente da sistemare per ora."), 560.0)
 	righe.append(["ok", "Notizie e archivio degli avvisi", "news"])
 	for x in righe:
@@ -141,7 +148,10 @@ func _settimana(sv: StatoCarriera) -> void:
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.add_theme_font_size_override("font_size", 17)
 		b.add_theme_color_override("font_color", {"bad": TemaPixel.BAD, "warn": TemaPixel.ACCENT, "ok": TemaPixel.INK}[x[0]])
-		b.pressed.connect(_vai.bind(sv, str(x[2])))
+		var dove: String = str(x[2])
+		if dove == "alerts" and x[0] == "bad":
+			dove = "decisioni"
+		b.pressed.connect(_vai.bind(sv, dove))
 		col.add_child(b)
 	var chiudi: Button = TemaPixel.pulsante("Chiudi", "go")
 	chiudi.pressed.connect(chiudi_finestra)
@@ -153,8 +163,8 @@ func _vai(sv: StatoCarriera, dove: String) -> void:
 	if dove == "sponsor":
 		_sponsor(sv, sv.d["sp"])
 		return
-	if dove == "alerts" or dove == "news":
-		apri_posta("notizie" if dove == "news" else "posta")
+	if dove in ["alerts", "news", "decisioni"]:
+		apri_posta({"alerts": "posta", "news": "notizie", "decisioni": "decisioni"}[dove])
 		return
 	var scena: String = {"club": "club", "roster": "rosa", "train": "allenamento", "market": "mercato"}[dove]
 	Navigazione.apri("res://app/schermate/carriera_%s.tscn" % scena)
@@ -189,7 +199,9 @@ func _decisioni() -> void:
 	elif stampa is Dictionary and not esonerato:
 		conferenza(stampa, _mostra)
 	elif Posta.urgenti(sv) > 0:
-		apri_posta()
+		var scelta_urgente: bool = sv.d.get("alerts", []).any(func(a: Dictionary) -> bool:
+			return not Js.vero(a.get("sh")) and not Js.vero(a.get("seen")) and Posta.al_open(sv, a))
+		apri_posta("decisioni" if scelta_urgente else "posta")
 	elif esonerato:
 		_esonero(sv)
 

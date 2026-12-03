@@ -108,7 +108,7 @@ func giu(id: int, pos: Vector2) -> void:
 		return
 	if sprint_now:
 		return
-	if drag != null and id != aim_pid:   # un'altra dita mentre si mira: lancio alto
+	if drag != null and id != aim_pid:   # un altro dito mentre si mira: lancio alto
 		_finger_add(id)
 		return
 	var h: GiocatoreSim = g.holder
@@ -125,7 +125,7 @@ func giu(id: int, pos: Vector2) -> void:
 			ses.comando("alto", [1])
 
 
-## PWA: fingerAdd(id). Una seconda dita sul campo durante la mira: lancio alto (il tipo non scende mai).
+## PWA: fingerAdd(id). Un secondo dito sul campo durante la mira: lancio alto (il tipo non scende mai).
 func _finger_add(id: int) -> void:
 	drag["pids"][id] = true
 	drag["multi"] = true
@@ -286,8 +286,8 @@ func sync_aim_point() -> void:
 	var d: float = drag["d"]
 	_soglie(d)
 	if drag["dir_ok"]:
-		var wx: float = clampf(h.x + cos(drag["ang"]) * d, 0.5, Campo.FIELD_L - 0.5)
-		var wy: float = clampf(h.y + sin(drag["ang"]) * d, 0.5, Campo.FIELD_W - 0.5)
+		var wx: float = h.x + cos(drag["ang"]) * d
+		var wy: float = h.y + sin(drag["ang"]) * d
 		drag["x"] = cam.sxw(wx)
 		drag["y"] = cam.syw(wy)
 		drag["wx"] = wx

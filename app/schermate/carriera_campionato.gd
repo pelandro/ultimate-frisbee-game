@@ -169,10 +169,7 @@ func _pagina(sv: StatoCarriera) -> Control:
 					_mostra.call_deferred())
 			return vista
 	if Mondo.is_us(sv):
-		var conference: Control = VisteTorneo.conference(sv, _conf)
-		if _conf == sv.d["us"]["cf"] and Statistiche.ls_live(sv) and not Statistiche.ls_all(sv).is_empty():   # PWA: i migliori anche sotto la tua Conference
-			conference.add_child(VisteLega.statistiche(sv))
-		return conference
+		return VisteTorneo.conference(sv, _conf)
 	if Mondo.is_ln(sv):
 		return VisteLega.girone_lega(sv, _girone)
 	return VisteLega.classifica_italia(sv, _serie)

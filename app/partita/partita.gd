@@ -217,7 +217,7 @@ func _crea_partita() -> void:
 		gesti.velocita_carica = clampi(int(scelte.ottieni("carica_velocita")), 0, GestiPartita.CH_SPEEDS.size() - 1)
 		gesti.rallentamento = clampi(int(scelte.ottieni("carica_rallentamento")), 0, GestiPartita.CH_SLOWS.size() - 1)
 	fisici = ComandiFisici.new(sessione, gesti)
-	fisici.finestra_aperta = func() -> bool: return pannelli.aperto() or (primi != null and primi.spiega())
+	fisici.finestra_aperta = func() -> bool: return pannelli.aperto() or (primi != null and (primi.spiega() or primi.in_attesa()))
 	fisici.pausa = _tasto_pausa
 	audio = null if misura else get_node_or_null("/root/Audio") as ServizioAudio   # la misura C3 non suona (i tempi restano confrontabili con le precedenti); senza l'autoload (prove da riga di comando) neppure
 	if audio != null:
@@ -414,7 +414,7 @@ func _disegna_primi() -> void:
 	var barra: bool = primi.fase == "play"
 	var s: Dictionary = primi.passo
 	pannello_primi.mostra("Primi passi · %d di %d" % [primi.numero(), TestiManuale.passi().size()], str(s["t"]), str(s["a"] if barra else s["x"]), primi.nota,
-		"Salta questo passo" if barra else ("Prova" if primi.ha_prova() else "Capito"), barra, _figure_serie() if str(s["id"]) == "streaks" else [])
+		primi.testo_azione(), barra, _figure_serie() if str(s["id"]) == "streaks" else [])
 
 
 ## Le tre figure del passo «Le serie», con la tua divisa e il volto del primo dei tuoi (PWA: ppDrawStreaks).
@@ -468,7 +468,7 @@ func _process(delta: float) -> void:
 	if not misura:
 		fisici.fotogramma(ComandiFisici.leggi_controller())
 	sessione.fotogramma(dt, self)
-	if carriera and not _carriera_registrata:
+	if carriera and not _carriera_registrata and (primi == null or not primi.attivo()):
 		Sospensione.controlla_punto(CarrieraApp.sv, sim)   # PWA: capturePointCheckpoint
 	if _profila:
 		motore_us = Time.get_ticks_usec() - t0
@@ -533,7 +533,7 @@ func _input(evento: InputEvent) -> void:
 		if sessione != null and not (get_viewport().gui_get_focus_owner() is LineEdit or get_viewport().gui_get_focus_owner() is TextEdit) and fisici.tasto(evento):   # scrivendo, i tasti sono lettere
 			get_viewport().set_input_as_handled()
 		return
-	if sessione == null or pannelli.aperto() or (primi != null and primi.spiega()):
+	if sessione == null or pannelli.aperto() or (primi != null and (primi.spiega() or primi.in_attesa())):
 		return
 	if (evento is InputEventMouse) and evento.device == InputEvent.DEVICE_ID_EMULATION:
 		return   # il clic che Godot ricava da un tocco: il tocco e' gia' stato contato (altrimenti varrebbe come un secondo dito)
@@ -570,7 +570,7 @@ func _azzera_gesti() -> void:
 
 ## PWA: Esc o P. Toglie la pausa se e' aperta, altrimenti la mette durante il gioco.
 func _tasto_pausa() -> bool:
-	if get_children().any(func(c: Node) -> bool: return c is SchermataGuida):
+	if (primi != null and primi.attivo()) or get_children().any(func(c: Node) -> bool: return c is SchermataGuida):
 		return false
 	if pannelli.in_pausa():
 		pannelli.riprendi_da_pausa()
@@ -706,7 +706,7 @@ func _esci() -> void:
 
 func _notification(what: int) -> void:
 	# la partita ti aspetta: cambi app, torni indietro o perdi il fuoco -> pausa (PWA: visibilitychange)
-	if carriera and not _carriera_registrata and sessione != null and (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT):
+	if carriera and not _carriera_registrata and sessione != null and (primi == null or not primi.attivo()) and (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT):
 		if Sospensione.salva_da_sola(CarrieraApp.sv, sim):   # PWA: autoSusp (visibilitychange, pagehide): se poi continui a giocare non cambia nulla
 			CarrieraApp.salva()
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT:

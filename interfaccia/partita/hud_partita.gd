@@ -210,7 +210,7 @@ func aggiorna() -> void:
 	var gioco: bool = g.mode == "play" or g.mode == "banner" or g.mode == "ready"
 	var chiuso: bool = g.scheme_open or g.paused == true
 	var visibile: bool = gioco and not g.scheme_open
-	_pausa.visible = visibile and g.in_match
+	_pausa.visible = visibile and g.in_match and not Js.vero(g.primi)
 	_segnala.visible = g.in_match and visibile
 	var in_scena: bool = g.mode == "cine" or ses.replay.on != null
 	_salta.visible = in_scena and g.primi != "catchDive"
@@ -225,7 +225,7 @@ func aggiorna() -> void:
 	var man: bool = s.defman()
 	var hb_pronto: bool = difesa and s.lanci.hb_window() != null and g.hb_att == null
 	var tuffo_pronto: bool = difesa and g.dive_win != null and not g.dive_win["done"]
-	_timeout.visible = visibile and s.tmo.can_timeout(0) and not chiuso and not g.auto and g.freeze <= 0.0 and g.zoom_hold != true
+	_timeout.visible = visibile and (not Js.vero(g.primi) or g.primi == "next") and s.tmo.can_timeout(0) and not chiuso and not g.auto and g.freeze <= 0.0 and g.zoom_hold != true
 	_salta_dif.visible = visibile and cmd.can_skip_def()
 	_marcatura.visible = visibile and difesa
 	_testo(_marcatura, "Marcatura: anticipo" if int(g.dmode[0]) == 1 else "Marcatura: contenimento")

@@ -9,7 +9,7 @@ signal cambiato
 
 const PERCORSO: String = "user://primi_passi.json"
 const SALVATAGGIO_V: int = 1
-const DIFESE: Array = ["def", "handblock", "defDive"]
+const DIFESE: Array = ["handblock", "defDive"]
 
 static var percorso: String = PERCORSO
 static var fatti: Array = []   # id dei passi visti
@@ -19,13 +19,15 @@ var sessione: SessioneMotore
 ## Pulisce cio' che sta fuori dallo stato della partita (gesti, scritte sul campo, camera): lo collega l'interfaccia.
 var pulisci: Callable = Callable()
 var passo: Variant = null   # il passo in corso (PWA: ppCur) o null
-var fase: String = ""       # "info" (gioco fermo) o "play" (si prova)
+var fase: String = ""       # "info" (spiegazione) o "play" (prova ed esito)
 var nota: String = ""
 var _eventi: Dictionary = {}
 var _vero: Variant = null   # {campi, squadre}: la partita da rimettere a posto
 var _copie: CopiaStato = null
 var _t0: float = 0.0
-var _successo: float = 0.0
+var _taglio_da: float = -1.0
+var _lancio_alto: bool = false
+var _esito: String = ""
 var _ritentato: bool = false
 
 
@@ -87,8 +89,25 @@ func numero() -> int:
 	return 0
 
 
-## PWA: tutEv(k). Gesti che non lasciano traccia nello stato (chiamata, isolamento, schemi aperti).
+func in_attesa() -> bool:
+	return _esito != ""
+
+
+func testo_azione() -> String:
+	if spiega():
+		return "Prova" if ha_prova() else "Capito"
+	match _esito:
+		"ok": return "Avanti"
+		"errore": return "Riprova"
+	return "Salta questo passo"
+
+
+## PWA: tutEv(k). Gesti che non lasciano traccia nello stato (taglio e apertura degli schemi).
 func evento(nome: String) -> void:
+	if fase != "play" or in_attesa():
+		return
+	if nome == "call" and _taglio_da < 0.0:
+		_taglio_da = float(sessione.sim.g.tick)
 	_eventi[nome] = int(_eventi.get(nome, 0)) + 1
 
 
@@ -100,14 +119,17 @@ func avvia() -> void:
 	var campi: Dictionary = {}
 	for nome in CopiaStato.campi(g):
 		campi[nome] = g.get(nome)
-	_vero = {"campi": campi, "squadre": [sim.t[0], sim.t[1]]}
+	_vero = {"campi": campi, "squadre": [sim.t[0], sim.t[1]], "rosa": sim.sq, "avversari": sim.opp, "caso": sim.rng.stato()}
 	for nome in campi:
 		if nome != "opt":   # le impostazioni scelte durante le prove restano
 			g.set(nome, _copie.copia(campi[nome]))
 	sim.t[0] = _copie.copia(_vero["squadre"][0])
 	sim.t[1] = _copie.copia(_vero["squadre"][1])
+	sim.sq = _copie.copia(_vero["rosa"])
+	sim.opp = _copie.copia(_vero["avversari"])
 	g.score = [0, 0]
 	g.tmo = [0, 0]
+	g.target = maxf(2.0, g.target)
 	g.hero_on = false
 	g.hz = null
 	g.hk = null
@@ -126,24 +148,32 @@ func ferma() -> void:
 			g.set(nome, _vero["campi"][nome])
 	sim.t[0] = _vero["squadre"][0]
 	sim.t[1] = _vero["squadre"][1]
+	sim.sq = _vero["rosa"]
+	sim.opp = _vero["avversari"]
+	sim.rng.imposta_stato(_vero["caso"])
 	_vero = null
 	_copie.sciogli()
 	_copie = null
 	passo = null
 	fase = ""
+	_esito = ""
 	nota = ""
 	sessione.stacco.cine = null
 	cambiato.emit()
 
 
 ## PWA: clearMatchInput() con pm, band e cam.snap.
-func _pulisci_tutto() -> void:
+func _pulisci_comandi() -> void:
 	var g: StatoPartita = sessione.sim.g
 	sessione.comandi.pm = null
 	g.cdir = null
 	g.tkp = null
 	g.hold = false
 	g.high = false
+
+
+func _pulisci_tutto() -> void:
+	_pulisci_comandi()
 	if pulisci.is_valid():
 		pulisci.call()
 
@@ -165,6 +195,7 @@ func mostra() -> void:
 		g.mode = "play"
 	sessione.stacco.cine = null
 	fase = "info"
+	_esito = ""
 	nota = ""
 	g.primi = passo["id"]
 	g.primi_manual = false
@@ -189,11 +220,11 @@ func chiudi(tutto: bool) -> void:
 		mostra()
 
 
-## PWA: ppAction(). «Prova» o «Capito» dalla spiegazione; «Salta questo passo» durante la prova.
+## PWA: ppAction(). Apre o salta la prova, ripete quella fallita e prosegue da quella riuscita.
 func azione() -> void:
 	if passo == null:
 		return
-	if fase == "info" and ha_prova():
+	if _esito == "errore" or (spiega() and ha_prova()):
 		fase = "play"
 		nota = ""
 		_scenario()
@@ -209,19 +240,15 @@ func fatto() -> bool:
 	var g: StatoPartita = sessione.sim.g
 	match str(passo["id"]):
 		"pull":
-			return g.pull != null or g.mode == "play"
+			return g.pull == null and g.mode == "play" and g.holder != null
 		"throw", "stall":
 			return g.st["cmp"][0] > 0
 		"calls":
-			return _eventi.has("call")
-		"iso":
-			return _eventi.has("iso")
+			return _taglio_da >= 0.0 and float(g.tick) - _taglio_da >= 1.0
 		"alto":
-			return g.flight != null and int(g.flight["team"]) == 0 and Js.vero(g.flight.get("high"))
+			return _lancio_alto and g.flight == null and g.st["cmp"][0] > 0
 		"catchDive", "defDive":
 			return g.st["dive"][0] > 0
-		"def":
-			return g.primi_moved != null and float(g.primi_moved) >= 0.3
 		"handblock":
 			return g.st["hb"][0] > 0
 		"score":
@@ -239,7 +266,7 @@ func _scenario() -> void:
 	var g: StatoPartita = sim.g
 	var id: String = passo["id"]
 	var lato: int = 1 if DIFESE.has(id) else 0
-	_pulisci_tutto()
+	_pulisci_comandi()
 	sim.prep.reset_stats()
 	sim.schier.place_teams(1)
 	sim.vento.set_wind(0.0, 0.0)
@@ -247,7 +274,6 @@ func _scenario() -> void:
 	g.primi = id
 	g.primi_manual = lato != 0
 	g.primi_miss = false
-	g.primi_moved = 0.0
 	g.goal_wait = null
 	g.dive_cool = 0.0
 	g.slow_k = 1.0
@@ -258,10 +284,12 @@ func _scenario() -> void:
 	g.paused = false
 	if id != "pull" and id != "schemi":
 		_disponi(id, lato)
-	if pulisci.is_valid():
-		pulisci.call()
+	_pulisci_tutto()
 	_t0 = float(g.tick)
-	_successo = 0.0
+	_esito = ""
+	_taglio_da = -1.0
+	_lancio_alto = false
+	_eventi.clear()
 	_ritentato = false
 
 
@@ -293,12 +321,12 @@ func _disponi(id: String, lato: int) -> void:
 	g.hb_att = null
 	g.hb_ok = null
 	g.think = 1.8 if lato != 0 else 1.0
-	g.stall_t = 4.0 if id == "stall" else 0.0
+	g.stall_t = 0.0
 	g.disc["x"] = h.x
 	g.disc["y"] = h.y
 	g.disc["z"] = 1.0
 	sim.schier.assign_marks()
-	if id == "def" or id == "handblock":
+	if id == "handblock":
 		g.ctrl = dif[0]
 		g.ctrl_h = h
 		g.marker = dif[0]
@@ -333,14 +361,13 @@ func _lancio_da_tuffare() -> void:
 	var h: GiocatoreSim = g.holder
 	var p: GiocatoreSim = sim.t[0][0]
 	var d: float = float(g.dir[1])
-	var x: float = h.x + 12.0 * d
-	var y: float = h.y
+	# Il lancio passa accanto al difensore, nella posizione raggiunta durante la prova.
+	var x: float = clampf(p.x + 3.0 * d, 1.0, Campo.FIELD_L - 1.0)
+	var y: float = clampf(p.y - 2.0, 1.0, Campo.FIELD_W - 1.0)
 	sim.lanci.do_throw(h, x, y, null, 0)
 	if g.flight == null:
 		return
 	g.flight.merge({"tx": x, "ty": y, "cx": 0.0, "cy": 0.0, "T": 1.1, "H": 1.4, "high": false, "intended": null}, true)
-	p.x = x - 3.0 * d
-	p.y = y + 2.0
 	g.ctrl = p
 
 
@@ -351,22 +378,13 @@ func fotogramma(libero: bool, suggerimenti: bool) -> void:
 		if g.in_match and not g.auto and g.drill == null and not Js.vero(g.skip) and da_fare(suggerimenti) and g.mode == "ready" and g.paused != true and not g.scheme_open and libero:
 			avvia()
 		return
-	if fase != "play":
-		return
-	if _successo > 0.0:
-		if float(g.tick) >= _successo:
-			chiudi(false)
-		return
-	if g.paused == true or g.scheme_open:
+	if fase != "play" or in_attesa() or not libero or g.paused == true or g.scheme_open:
 		return
 	var id: String = passo["id"]
-	if fatto():
-		_successo = float(g.tick) + (1.4 if id == "score" else 0.85)
-		g.paused = true
-		_pulisci_tutto()
-		nota = "✓ Prova riuscita!"
-		sessione.sim.ganci.emetti("sfx", ["ui"])
-		cambiato.emit()
+	if id == "alto" and g.flight != null and int(g.flight["team"]) == 0 and g.flight.get("kind") in ["scoober", "hammer"]:
+		_lancio_alto = true
+	if g.mode != "cine" and fatto():
+		_mostra_esito(true)
 		return
 	if id == "defDive" and g.holder != null and g.holder.t == 1 and float(g.tick) - _t0 > 1.2 and not _ritentato:
 		_lancio_da_tuffare()
@@ -380,6 +398,14 @@ func fotogramma(libero: bool, suggerimenti: bool) -> void:
 		perso = int(g.poss) != 0 or (id == "alto" and g.st["thr"][0] > 0)
 	var finito: bool = g.mode == "play" and g.flight == null and g.pull == null and (Js.vero(g.primi_miss) or perso)
 	if finito and id != "pull" and id != "schemi":
-		_scenario()
-		nota = "Riprova."
-		cambiato.emit()
+		_mostra_esito(false)
+
+
+func _mostra_esito(riuscito: bool) -> void:
+	_esito = "ok" if riuscito else "errore"
+	sessione.sim.g.paused = true
+	_pulisci_comandi()
+	nota = "✓ Prova riuscita!" if riuscito else "Prova da ripetere."
+	if riuscito:
+		sessione.sim.ganci.emetti("sfx", ["ui"])
+	cambiato.emit()

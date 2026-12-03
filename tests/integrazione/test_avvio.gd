@@ -38,7 +38,7 @@ func test_la_scena_di_avvio_parte() -> void:
 	if menu != null and altro != null:
 		altro.pressed.emit()
 		var dentro: Array = menu.find_children("*", "Button", true, false).map(func(b: Node) -> String: return (b as Button).text)
-		ok("«Altro» si apre con tutte le voci", menu.visible and ["Guida", "Guida passo passo", "Amministrazione", "Impostazioni"].all(func(v: String) -> bool: return dentro.has(v)) and menu.find_child("musica", true, false) != null, str(dentro))
+		ok("«Altro» si apre con tutte le voci", menu.visible and ["Guida", "Amministrazione", "Impostazioni"].all(func(v: String) -> bool: return dentro.has(v)) and not dentro.has("Guida passo passo") and menu.find_child("musica", true, false) != null, str(dentro))
 		altro.pressed.emit()
 		ok("«Altro» si richiude", not menu.visible)
 	radice.queue_free()
