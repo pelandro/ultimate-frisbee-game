@@ -60,18 +60,18 @@ func _mostra() -> void:
 	if spento:
 		info = "%s non è disponibile in questa versione del gioco." % onl.modo()
 	elif not p.is_empty():
-		info = "%s · %s · Punti: %d · Vittorie %d · Sconfitte %d" % [p["name"], ClassificaUt.uto_div_name(int(ClassificaUt.uto_div(int(p["p"]))["n"])), int(p["p"]), int(p["w"]), int(p["l"])]
+		info = "%s · %s · ★ %d · Vittorie %d · Sconfitte %d" % [p["name"], ClassificaUt.uto_div_name(int(ClassificaUt.uto_div(int(p["p"]))["n"])), int(p["p"]), int(p["w"]), int(p["l"])]
 		if ha:
 			info += " · Forza: %d" % UltimateTeam.power(ut)
 		if not (ut["col"] as Array).is_empty():
-			info += " · Gettoni: %d" % int(ut["coins"])
+			info += " · %s %d · ◆ %d" % [TraduzioneGioco.MONETA, int(ut["coins"]), int(ut["eq"]["gemme"])]
 	else:
 		info = "Scegli il tuo nome per cominciare: lo vedranno gli altri giocatori. Si sceglie una volta sola."
 	_etichetta(info, 16, TemaPixel.INK)
 	if not p.is_empty() and onl.stagioni_attive() and str(p["s"]) != "":
 		var sg: int = int(p["sg"])
 		var resta: int = onl_giorni_alla_fine()
-		_etichetta("Stagione: %s · finisce %s · partite della stagione: %d%s · record: %d punti" % [ClassificaUt.uto_season_name(p["s"]), "oggi" if resta <= 1 else "tra %d giorni" % resta, sg,
+		_etichetta("Stagione: %s · finisce %s · partite della stagione: %d%s · record: ★ %d" % [ClassificaUt.uto_season_name(p["s"]), "oggi" if resta <= 1 else "tra %d giorni" % resta, sg,
 				(" (ne servono %d per la classifica)" % ClassificaUt.UTO_SEASON_G) if sg < ClassificaUt.UTO_SEASON_G else "", maxi(int(p["b"]), int(p["p"]))], 15, Color("#c9d6ea"))
 	if p.is_empty() and not spento:
 		var riga: HBoxContainer = HBoxContainer.new()
@@ -110,7 +110,7 @@ func _mostra() -> void:
 		if onl.hm:
 			_vai("eroi", "fulmine", "Eroi", EroiUt.ut_hero_sub(ut), "res://app/schermate/ut_eroi.tscn")
 		var n_acc: int = _accessori(ut)
-		_vai("equipaggiamento", "maglia", "Equipaggiamento", ("%d accessori" % n_acc) if n_acc > 0 else "Accessori e divisa", "res://app/schermate/ut_equipaggiamento.tscn")
+		_vai("equipaggiamento", "maglia", "Equipaggiamento", ("%d accessori" % n_acc) if n_acc > 0 else "Accessori", "res://app/schermate/ut_equipaggiamento.tscn")
 	var cl: SchedaScelta = _vai("classifica", "coppa", "Classifica", "I migliori giocatori online", "res://app/schermate/ut_classifica.tscn")
 	cl.disabled = spento or rete_ko
 	if ha_carte:
@@ -268,7 +268,7 @@ func _traguardo(disco: DiscoUt, punti: int, testo: String, stato: String, mancan
 	colonna.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	colonna.add_theme_constant_override("separation", -4)
 	r.add_child(colonna)
-	colonna.add_child(TemaPixel.etichetta("%d punti" % punti, 16, TemaPixel.INK))
+	colonna.add_child(TemaPixel.etichetta("%d punti ★" % punti, 16, TemaPixel.INK))
 	var det: Label = TemaPixel.etichetta(testo, 13, Color("#dde6f1"))
 	det.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	det.add_theme_constant_override("line_spacing", -4)
@@ -286,7 +286,7 @@ func _traguardo(disco: DiscoUt, punti: int, testo: String, stato: String, mancan
 func _segno_tu(pt: int) -> HBoxContainer:
 	var r: HBoxContainer = HBoxContainer.new()
 	r.add_theme_constant_override("separation", 6)
-	var testo: Label = TemaPixel.etichetta("Tu: %d punti" % pt, 14, TemaPixel.ACCENT)
+	var testo: Label = TemaPixel.etichetta("Tu: %d punti ★" % pt, 14, TemaPixel.ACCENT)
 	testo.autowrap_mode = TextServer.AUTOWRAP_OFF
 	for i in 2:
 		var barra: ColorRect = ColorRect.new()

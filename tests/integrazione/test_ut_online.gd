@@ -231,7 +231,7 @@ func test_schermata_real_player() -> void:
 	await albero.process_frame
 	await albero.process_frame
 	ok("il nome e' salvato, con la squadra online", not mio.p.is_empty() and mio.p["name"] == "Carla" and db.radice["ut"]["teams"].has(mio.p["id"]) and mio.msg == "Nome salvato: Carla.", mio.msg)
-	ok("ora si vedono punti, divisione e i traguardi", _testi(sc).any(func(x: String) -> bool: return x.begins_with("Carla · Divisione 10 · Punti: 1000")) and _testi(sc).any(func(x: String) -> bool: return x == "Traguardi"), "; ".join(_testi(sc).slice(0, 4)))
+	ok("ora si vedono punti, divisione e i traguardi", _testi(sc).any(func(x: String) -> bool: return x.begins_with("Carla · Divisione 10 · ★ 1000")) and _testi(sc).any(func(x: String) -> bool: return x == "Traguardi"), "; ".join(_testi(sc).slice(0, 4)))
 	ok("«Inizia partita» e' attivo", sc.find_child("gioca", true, false) != null and not (sc.find_child("gioca", true, false) as Button).disabled)
 	(sc.find_child("gioca", true, false) as Button).pressed.emit()
 	for i in 300:

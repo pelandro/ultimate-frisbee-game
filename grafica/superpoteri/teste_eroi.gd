@@ -318,3 +318,49 @@ static func _tele(r: Callable, o: Dictionary) -> void:
 	r.call(hx0 - 1, t - 6, 8, 1, pk)
 	for p in [[2, -5, 1, 6], [-1, -3, 2, 1], [4, -4, 2, 1], [5, -2, 2, 1], [-2, -1, 2, 1], [7, -3, 1, 2]]:   # le pieghe
 		r.call(hx0 + p[0], t + p[1], p[2], p[3], pd)
+
+
+const TINTE_COSTUMI: Dictionary = {"alieno": "#8cd55b", "drago": "#e05c42", "robot": "#9ba8b5", "scheletro": "#f0e2b9", "astronauta": "#edf4fa"}
+
+
+static func tinta_costume(id: String, pelle: String) -> String:
+	return str(TINTE_COSTUMI.get(id, pelle))
+
+
+## Maschere cosmetiche di Ultimate Team, con gli stessi pixel della posa in campo.
+static func costume(id: String, r: Callable, hx: int, testa: int, x: int, bacino: int, verso: int, vista: int, tinta: String, ombra: String) -> bool:
+	if not TINTE_COSTUMI.has(id) and id != "pirata":
+		return false
+	r.call(hx + 1, testa - 1, 4, 1, ombra)
+	r.call(hx, testa, 6, 5, tinta)
+	r.call(hx + 1, testa + 5, 4, 1, ombra)
+	if id == "alieno":
+		if vista != 1:
+			r.call(hx + 1, testa + 2, 2, 2, OUT)
+			r.call(hx + 4, testa + 2, 2, 2, OUT)
+	elif id == "drago":
+		r.call(hx, testa - 3, 1, 3, "#ffda8b")
+		r.call(hx + 5, testa - 3, 1, 3, "#ffda8b")
+		var coda: int = x - verso * 5
+		r.call(coda - 1, bacino - 8, 3, 2, ombra)
+		r.call(coda - verso * 2, bacino - 10, 2, 3, tinta)
+		if vista != 1:
+			r.call(hx + (4 if verso > 0 else 1), testa + 2, 1, 1, OUT)
+	elif id != "alieno":
+		match id:
+			"robot", "astronauta":
+				if vista != 1:
+					var visiera: String = "#56c6ed" if id == "robot" else "#e8ac36"
+					r.call(hx, testa + 1, 6, 3, OUT)
+					r.call(hx + 1, testa + 2, 4, 1, visiera)
+			"scheletro":
+				if vista != 1:
+					r.call(hx + 1, testa + 2, 1, 2, OUT)
+					r.call(hx + 4, testa + 2, 1, 2, OUT)
+					r.call(hx + 2, testa + 5, 2, 1, ombra)
+			"pirata":
+				r.call(hx, testa, 6, 2, "#c74439")
+				r.call(hx + (0 if verso > 0 else 5), testa + 2, 1, 2, "#c74439")
+				if vista != 1:
+					r.call(hx + (4 if verso > 0 else 1), testa + 2, 2, 2, OUT)
+	return true

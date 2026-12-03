@@ -364,7 +364,8 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 		for i in n + 1:
 			var u: float = float(i) / n
 			ops.append([_ri(ax + (bx - ax) * u), _ri(ay + (by2 - ay) * u), 2, 2, c2 if (c2 != "" and u >= cut) else c])
-	var skin: String = lk["skin"]
+	var costume: String = str(un.get("skin", ""))
+	var skin: String = TesteEroi.tinta_costume(costume, str(lk["skin"]))
 	var skin2: String = Pittore.shade(skin, -0.16)
 	var hair: String = lk["hair"]
 	var shirt: String = un["shirt"]
@@ -502,7 +503,9 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 	var style: int = int(lk.get("style", 0))
 	var bald: bool = style == 4
 	var eroe: String = str(ex["hero"]) if Js.vero(ex.get("hero")) else ""   # superpoteri: testa, collo, coda o tentacoli dell'animale
-	if eroe == "" or not TesteEroi.disegna(eroe, rr, {"x": x, "by": by, "sy": sy, "T": t_top, "hx0": hx0, "f": f, "view": view, "lean": lean, "skin": skin, "skin2": skin2, "t": _tick}):
+	if eroe == "" and TesteEroi.costume(costume, rr, hx0, t_top, x, by, f, view, skin, skin2):
+		pass
+	elif eroe == "" or not TesteEroi.disegna(eroe, rr, {"x": x, "by": by, "sy": sy, "T": t_top, "hx0": hx0, "f": f, "view": view, "lean": lean, "skin": skin, "skin2": skin2, "t": _tick}):
 		rr.call(hx0 + 1, t_top, 4, 1, skin)
 		rr.call(hx0, t_top + 1, 6, 4, skin)
 		rr.call(hx0 + 1, t_top + 5, 4, 1, skin)

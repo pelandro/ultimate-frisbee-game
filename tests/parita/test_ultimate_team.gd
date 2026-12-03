@@ -208,12 +208,17 @@ func test_torneo() -> void:
 	ok("obiettivi (avanzamento e stato), Negozio e tabelle del torneo identici alla PWA", m6.is_empty(), "; ".join(m6))
 
 
+## Il riferimento PWA copre accessori e colori. Il portafoglio cosmetico è specifico di Godot.
+static func _eq_parita(e: Dictionary) -> Dictionary:
+	return {"own": e["own"], "on": e["on"], "kit": e["kit"]}
+
+
 func test_equipaggiamento() -> void:
 	var r: Dictionary = Riferimenti.carica("carriera_ut_equip")
 	var male: Array[String] = []
 	var rotti: Array = [null, null, 0, {}, {"own": {"boot": 5, "glove": 9, "band": 0}, "on": {"boot": 2, "glove": 0, "band": 1, "coach": 1}, "kit": {"s": "#e8383d", "p": "bad", "c": "#101827", "b": "#fff", "m": "str"}}, {"own": {"boot": 7, "drink": 2}, "on": {"boot": 1, "drink": 1, "prep": 0}, "kit": {"m": "oro", "s": "#f2f5fa"}}]
 	for i in rotti.size():
-		var d: String = Riferimenti.prima_differenza(EquipaggiamentoUt.eq_init(rotti[i]), r["init"][i])
+		var d: String = Riferimenti.prima_differenza(_eq_parita(EquipaggiamentoUt.eq_init(rotti[i])), r["init"][i])
 		if d != "":
 			male.append("stato %d: %s" % [i, d])
 	ok("equipaggiamento: stato valido anche da dati vecchi o rovinati", male.is_empty(), "; ".join(male))
@@ -230,7 +235,7 @@ func test_equipaggiamento() -> void:
 		var p: Dictionary = r["gain"][k]
 		var it: Array = EquipaggiamentoUt.eq_draw(k % 7, 1 + (k % 4), Rng.new(500 + k))
 		var coins: int = EquipaggiamentoUt.eq_gain(e, it)
-		var d3: String = Riferimenti.prima_differenza({"it": it, "coins": coins, "e": e, "bonus": EquipaggiamentoUt.eq_bonus(e)}, p)
+		var d3: String = Riferimenti.prima_differenza({"it": it, "coins": coins, "e": _eq_parita(e), "bonus": EquipaggiamentoUt.eq_bonus(e)}, p)
 		if d3 != "":
 			m3.append("passo %d: %s" % [k, d3])
 			break
@@ -255,7 +260,7 @@ func test_equipaggiamento() -> void:
 		var a: Dictionary = r["apri"][ia]
 		var rng: Rng = Rng.new(int(semi_apri[ia]))
 		var it2: Array = EquipaggiamentoUt.ut_eq_open(ut, int(a["v"]), rng)
-		var d5: String = Riferimenti.prima_differenza({"it": it2, "coins": ut["coins"], "msg": ut["eqMsg"], "eq": ut["eq"]}, {"it": a["it"], "coins": a["coins"], "msg": a["msg"], "eq": a["eq"]})
+		var d5: String = Riferimenti.prima_differenza({"it": it2, "coins": ut["coins"], "msg": ut["eqMsg"], "eq": _eq_parita(ut["eq"])}, {"it": a["it"], "coins": a["coins"], "msg": a["msg"], "eq": a["eq"]})
 		if d5 != "":
 			m5.append("pacchetto %d: %s" % [a["v"], d5])
 			break

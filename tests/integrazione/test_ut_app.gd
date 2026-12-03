@@ -76,6 +76,12 @@ func test_giro_di_ultimate_team() -> void:
 		var s: Control = _scena(p)
 		await albero.process_frame
 		ok("%s si apre con i suoi pulsanti" % p.get_file(), s.find_children("*", "Button", true, false).size() >= 2)
+		if p.ends_with("ut_negozio.tscn"):
+			ok("Skin si apre dal Negozio", _premi(s, "Skin"))
+			await albero.process_frame
+			var skin: Array = s.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+			ok("il catalogo mostra i colori, Alieno e Dragone", skin.has("Colori divisa") and skin.has("Alieno") and skin.has("Dragone"))
+			ok("Pacchetti riapre il catalogo originale", _premi(s, "Pacchetti"))
 		s.queue_free()
 		await albero.process_frame
 	# l'equipaggiamento: un accessorio trovato si indossa e si toglie, il colore della maglia si salva
@@ -96,6 +102,11 @@ func test_giro_di_ultimate_team() -> void:
 	await albero.process_frame
 	# una partita vera: la divisa scelta (maglia rossa: l'avversaria gioca in bianco), la vittoria entra nel torneo e si salva
 	eq["kit"] = {"s": "#e8383d", "p": "#f2f5fa", "c": "#e8383d", "b": "#101827", "m": "str"}
+	ok("prima dello sblocco si usa il blu", EquipaggiamentoUt.divisa(eq)["s"] == "#2f7bff")
+	ok("zero gemme: non puoi sbloccare i colori", not EquipaggiamentoUt.scegli_skin(eq, "colori"))
+	for i in 5:
+		EquipaggiamentoUt.gemme_partita(eq, true)
+	ok("lo sblocco usa solo le gemme", EquipaggiamentoUt.scegli_skin(eq, "colori") and eq["gemme"] == 0)
 	var turno0: int = int(UtApp.ut["round"])
 	PartitaApp.ut_attivo = true
 	var partita: PartitaApp = _scena("res://app/partita/partita.tscn") as PartitaApp
@@ -110,6 +121,7 @@ func test_giro_di_ultimate_team() -> void:
 	await albero.process_frame
 	uguale("la vittoria avanza il torneo", turno0 + 1, int(UtApp.ut["round"]))
 	ok("la vittoria e' salvata", int(ArchivioUt.carica(false, false, Rng.new(1))["round"]) == turno0 + 1)
+	uguale("la vittoria dà 20 gemme", 20, int(ArchivioUt.carica(false, false, Rng.new(1))["eq"]["gemme"]))
 	partita.queue_free()
 	await albero.process_frame
 	ok("fuori dalla partita la divisa torna quella dei club", Stadio.kit_ut.is_empty())

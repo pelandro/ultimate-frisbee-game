@@ -162,8 +162,9 @@ func _crea_partita() -> void:
 		var r_ut: int = mini(int(u["round"]), 5)
 		var opp: Dictionary = u["opp"][r_ut] if r_ut < (u["opp"] as Array).size() else {"name": ""}
 		var mia: Array = (u["col"] as Array).map(func(c: Dictionary) -> Dictionary: return EquipaggiamentoUt.eq_apply(c, u["eq"]))   # l'equipaggiamento vale solo in partita
-		var kit: Dictionary = (u["eq"] as Dictionary)["kit"]   # PWA: utKitNow (EQ_KIT_HOT: con la maglia rossa o arancione l'avversaria gioca in bianco)
-		Stadio.kit_ut = {"shirt": kit["s"], "shorts": kit["p"], "socks": kit["c"], "shirtB": kit["b"], "pat": "" if kit["m"] == "uni" else kit["m"], "hot": EquipaggiamentoUt.EQ_KIT_HOT.has(kit["s"])}
+		Stadio.kit_premi = {}   # in Ultimate Team vale la skin scelta nel Negozio
+		var kit: Dictionary = EquipaggiamentoUt.divisa(u["eq"])   # PWA: utKitNow (EQ_KIT_HOT: con la maglia rossa o arancione l'avversaria gioca in bianco)
+		Stadio.kit_ut = {"skin": u["eq"]["skin"], "shirt": kit["s"], "shorts": kit["p"], "socks": kit["c"], "shirtB": kit["b"], "pat": "" if kit["m"] == "uni" else kit["m"], "hot": EquipaggiamentoUt.EQ_KIT_HOT.has(kit["s"])}
 		if not UtApp.sfida.is_empty():   # Real player o Superpoteri: la squadra di un altro giocatore (PWA: uoLaunch)
 			var sf: Dictionary = UtApp.sfida
 			UtApp.sfida = {}
