@@ -29,6 +29,17 @@ static func _tabella() -> Dictionary:
 		_corretta = true
 		_sostituisci(t["tutorial"])
 		_sostituisci(t["guida"])
+		_sostituisci(t["passi"])
+		for passo in t["passi"]:
+			match str(passo["id"]):
+				"iso", "def":
+					passo.erase("a")
+				"alto":
+					passo["a"] = "Completa un passaggio con un lancio alto."
+				"stall":
+					passo["a"] = "Passa prima che il conteggio arrivi a 10."
+				"throw":
+					passo["x"] = "Trascina all’indietro come con una fionda e rilascia per lanciare. Il cerchio mostra la zona in cui può cadere il disco."
 	return t
 
 

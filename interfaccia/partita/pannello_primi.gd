@@ -12,6 +12,8 @@ var _spazio: float = 0.0
 var _radice: Control = null
 var _ok: Button
 var _esci: Button
+var _nota: Label
+var _passo_barra: String = ""
 
 
 func _ready() -> void:
@@ -25,6 +27,7 @@ func copre(pos: Vector2) -> bool:
 
 
 func nascondi() -> void:
+	_passo_barra = ""
 	if _radice != null:
 		remove_child(_radice)
 		_radice.queue_free()
@@ -38,8 +41,12 @@ func _imposta_spazio(h: float) -> void:
 		spazio_cambiato.emit(h)
 
 
-## `barra`: durante la prova. `testo_ok`: «Prova», «Capito» o «Salta questo passo». `figure`: le figure con la didascalia (il passo «Le serie»).
+## Durante la prova la barra conserva lo spazio del messaggio, anche prima dell’esito.
 func mostra(contatore: String, titolo: String, testo: String, nota: String, testo_ok: String, barra: bool, figure: Array = []) -> void:
+	if barra and _radice != null and _passo_barra == contatore:
+		_aggiorna_barra(nota, testo_ok)
+		return
+	_passo_barra = contatore if barra else ""
 	if _radice != null:
 		remove_child(_radice)
 		_radice.queue_free()
@@ -64,8 +71,11 @@ func mostra(contatore: String, titolo: String, testo: String, nota: String, test
 		testi.add_child(linea)
 	else:
 		testi.add_child(corpo_testo)
-	if nota != "":
-		testi.add_child(_riga(nota, 18, TemaPixel.GOOD))
+	if barra:
+		_nota = _riga(" ", 16, TemaPixel.GOOD)
+		_nota.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_nota.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		testi.add_child(_nota)
 	_ok = TemaPixel.pulsante(testo_ok, "sec" if barra else "go")
 	_ok.pressed.connect(func() -> void: azione_chiesta.emit())
 	_esci = TemaPixel.pulsante("Esci dal tutorial", "sec")
@@ -105,11 +115,15 @@ func mostra(contatore: String, titolo: String, testo: String, nota: String, test
 		m.add_theme_constant_override("margin_bottom", int(Layout.sicuri().get("bottom", 0)))
 		m.add_child(pan)
 		_radice.add_child(m)
-		m.resized.connect(func() -> void: _imposta_spazio(m.size.y))
+		m.resized.connect(func() -> void:
+			if m.get_parent() == _radice:
+				_imposta_spazio(m.size.y))
 		add_child(_radice)
 		for b in [_ok, _esci]:
 			_basso(b)   # nell'albero: lo stile del tema e' gia' quello vero
-		_imposta_spazio.call_deferred(m.get_combined_minimum_size().y)
+		_ok.custom_minimum_size.x = _ok.get_combined_minimum_size().x
+		_aggiorna_barra(nota, testo_ok)
+		_imposta_spazio(m.get_combined_minimum_size().y)
 	else:
 		_radice.mouse_filter = Control.MOUSE_FILTER_STOP
 		_radice.add_child(TemaPixel.velo())
@@ -120,6 +134,12 @@ func mostra(contatore: String, titolo: String, testo: String, nota: String, test
 		_radice.add_child(centro)
 		add_child(_radice)
 		_imposta_spazio(0.0)
+
+
+func _aggiorna_barra(nota: String, testo_ok: String) -> void:
+	_ok.text = testo_ok
+	_nota.text = nota if nota != "" else " "
+	_nota.add_theme_color_override("font_color", TemaPixel.GOOD if nota.begins_with("✓") else TemaPixel.INK)
 
 
 func _riga(testo: String, dimensione: int, colore: Color) -> Label:

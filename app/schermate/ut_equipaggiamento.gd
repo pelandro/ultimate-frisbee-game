@@ -9,6 +9,7 @@ const COLORI_NOMI: Dictionary = {"#2f7bff": "blu", "#e8383d": "rosso", "#ff8a1f"
 
 var _sel: String = "boot"
 var _msg: String = ""
+var _scorri: ScrollContainer
 
 
 func _ready() -> void:
@@ -20,6 +21,7 @@ func _ready() -> void:
 
 
 func _mostra() -> void:
+	var posizione: int = _scorri.scroll_vertical if is_instance_valid(_scorri) else 0
 	svuota()
 	var ut: Dictionary = UtApp.ut
 	var e: Dictionary = ut["eq"]
@@ -31,14 +33,10 @@ func _mostra() -> void:
 	var info: Label = TemaPixel.etichetta("Bonus a tutta la squadra: %s · Gettoni: %d" % [" · ".join(parti) if not parti.is_empty() else "nessun accessorio: li trovi nei pacchetti equipaggiamento", int(ut["coins"])], 15, TemaPixel.MUTE)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	corpo.add_child(info)
-	var scorri: ScrollContainer = ScrollContainer.new()
-	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	corpo.add_child(scorri)
 	var riga: HBoxContainer = HBoxContainer.new()
-	riga.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	riga.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	riga.add_theme_constant_override("separation", 10)
-	scorri.add_child(riga)
+	corpo.add_child(riga)
 	# il manichino con i sei posti attorno (.eqdoll)
 	var manichino: PanelContainer = _riquadro()
 	manichino.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -51,14 +49,22 @@ func _mostra() -> void:
 	man.on = e["on"]
 	var premi: Dictionary = PremiApp.stato()
 	man.oro = Premi.indossa_divisa(premi)
-	man.custom_minimum_size = Vector2(112, 224)
-	attorno.add_child(_posti(e, EQ_SIDE[0]))
+	# Il manichino fisso deve stare anche nel paesaggio più basso, con i margini di sicurezza.
+	var altezza_utile: float = get_viewport_rect().size.y - Layout.margine("top") - Layout.margine("bottom")
+	var compatto: bool = altezza_utile < 350.0
+	man.custom_minimum_size = Vector2(112, 162 if compatto else 224)
+	attorno.add_child(_posti(e, EQ_SIDE[0], compatto))
 	attorno.add_child(man)
-	attorno.add_child(_posti(e, EQ_SIDE[1]))
+	attorno.add_child(_posti(e, EQ_SIDE[1], compatto))
+	_scorri = ScrollContainer.new()
+	_scorri.name = "scorri_accessori"
+	_scorri.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	riga.add_child(_scorri)
 	var lato: VBoxContainer = VBoxContainer.new()
 	lato.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lato.add_theme_constant_override("separation", 10)
-	riga.add_child(lato)
+	_scorri.add_child(lato)
 	# la rarita' da indossare per il posto scelto (.eqpick)
 	var it_s: Dictionary = EquipaggiamentoUt.eq_item(_sel)
 	var col: VBoxContainer = _blocco(lato, "%s · %s" % [it_s["n"], Overall.LBL[it_s["st"]]])
@@ -116,6 +122,7 @@ func _mostra() -> void:
 		var m2: Label = TemaPixel.etichetta(_msg, 15, TemaPixel.GOOD)
 		m2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		corpo.add_child(m2)
+	_scorri.set_deferred("scroll_vertical", posizione)
 
 
 func _riquadro() -> PanelContainer:
@@ -165,18 +172,18 @@ func _scheda(nome: String, icona: IconaAccessorio, titolo: String, sotto: String
 
 
 ## Una colonna di tre posti accanto al manichino (.eqslots).
-func _posti(e: Dictionary, chiavi: Array) -> VBoxContainer:
+func _posti(e: Dictionary, chiavi: Array, compatto: bool) -> VBoxContainer:
 	var v: VBoxContainer = VBoxContainer.new()
 	v.custom_minimum_size = Vector2(122, 0)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 8)
+	v.add_theme_constant_override("separation", 5 if compatto else 8)
 	for k in chiavi:
 		var it: Dictionary = EquipaggiamentoUt.eq_item(k)
 		var r: Variant = e["on"].get(k)
 		var rar: int = int(r) if r != null else -1
 		var sotto: String = ("+%d %s" % [int(EquipaggiamentoUt.EQ_PLUS[rar]), Overall.LBL[it["st"]]]) if rar >= 0 else ("%s · vuoto" % Overall.LBL[it["st"]])
 		var bordo: Color = Color(str(ManichinoUt.COLORI_RARITA[rar])) if rar >= 0 else Color("#405b82")
-		var b: SchedaScelta = _scheda("posto_%s" % k, IconaAccessorio.new(k, rar, 30.0), str(it["n"]), sotto, bordo, k == _sel, 58.0)
+		var b: SchedaScelta = _scheda("posto_%s" % k, IconaAccessorio.new(k, rar, 25.0 if compatto else 30.0), str(it["n"]), sotto, bordo, k == _sel, 47.0 if compatto else 58.0)
 		var chiave: String = k
 		b.pressed.connect(func() -> void:
 			_sel = chiave
