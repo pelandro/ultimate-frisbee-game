@@ -1,11 +1,9 @@
 class_name SchermataUtEquipaggiamento
 extends GuscioSchermata
-## L'equipaggiamento di Ultimate Team (PWA: schermata «utEquip», renderEquip): il manichino con gli accessori, i sei posti (tocchi un posto e scegli quale rarita' indossare, o lo togli) e i colori della divisa, che la
-## tua squadra veste nelle partite di Ultimate Team. Provvisoria (tappa M6).
+## Il manichino di Ultimate Team mostra i sei accessori e permette di scegliere la rarità da indossare.
 
 const EQ_SIDE: Array = [["coach", "band", "glove"], ["prep", "drink", "boot"]]   # a sinistra e a destra del manichino
 const FONDO_POSTO: Color = Color("#3a5374")
-const COLORI_NOMI: Dictionary = {"#2f7bff": "blu", "#e8383d": "rosso", "#ff8a1f": "arancione", "#2fbf5a": "verde", "#9be22d": "verde lime", "#ffd23f": "giallo", "#8a4dff": "viola", "#f2f5fa": "bianco", "#8d97ab": "grigio", "#101827": "nero"}
 
 var _sel: String = "boot"
 var _msg: String = ""
@@ -30,7 +28,7 @@ func _mostra() -> void:
 	for k in Overall.SHOW:
 		if b.has(k):
 			parti.append("%s +%d" % [Overall.LBL[k], int(b[k])])
-	var info: Label = TemaPixel.etichetta("Bonus a tutta la squadra: %s · Gettoni: %d" % [" · ".join(parti) if not parti.is_empty() else "nessun accessorio: li trovi nei pacchetti equipaggiamento", int(ut["coins"])], 15, TemaPixel.MUTE)
+	var info: Label = TemaPixel.etichetta("Bonus a tutta la squadra: %s · %s %d" % [" · ".join(parti) if not parti.is_empty() else "nessun accessorio: li trovi nei pacchetti equipaggiamento", TraduzioneGioco.MONETA, int(ut["coins"])], 15, TemaPixel.MUTE)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	corpo.add_child(info)
 	var riga: HBoxContainer = HBoxContainer.new()
@@ -45,10 +43,8 @@ func _mostra() -> void:
 	attorno.add_theme_constant_override("separation", 8)
 	manichino.add_child(attorno)
 	var man: ManichinoUt = ManichinoUt.new()
-	man.kit = e["kit"]
+	man.kit = EquipaggiamentoUt.divisa(e)
 	man.on = e["on"]
-	var premi: Dictionary = PremiApp.stato()
-	man.oro = Premi.indossa_divisa(premi)
 	# Il manichino fisso deve stare anche nel paesaggio più basso, con i margini di sicurezza.
 	var altezza_utile: float = get_viewport_rect().size.y - Layout.margine("top") - Layout.margine("bottom")
 	var compatto: bool = altezza_utile < 350.0
@@ -84,40 +80,6 @@ func _mostra() -> void:
 			UtApp.salva()
 			_mostra())
 		col.add_child(off)
-	col = _blocco(lato, "Divisa")
-	if Js.vero(premi.get("k")):   # PWA: premiEqRow: chi ha la divisa la toglie o la rimette anche da qui
-		var addosso: bool = man.oro
-		col.add_child(TemaPixel.etichetta("Divisa Oro Nero", 14, TemaPixel.MUTE))
-		var oro: Button = TemaPixel.pulsante("Indossata" if addosso else "Indossa", "acceso" if addosso else "sec")
-		oro.name = "indossa_oro"
-		oro.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		oro.pressed.connect(func() -> void:
-			PremiApp.vesti(not addosso)
-			_mostra())
-		col.add_child(oro)
-	col.add_child(_riga_colori(e, "s", "Maglia"))
-	if str(e["kit"]["m"]) != "uni":
-		col.add_child(_riga_colori(e, "b", "Secondo colore della maglia"))
-	var pat: HFlowContainer = HFlowContainer.new()
-	pat.add_theme_constant_override("h_separation", 4)
-	for m in EquipaggiamentoUt.EQ_KIT_PAT:
-		var bm: Button = TemaPixel.pulsante(str(m[1]), "acceso" if e["kit"]["m"] == m[0] else "sec")
-		bm.add_theme_font_size_override("font_size", 14)
-		bm.pressed.connect(func() -> void:
-			PremiApp.vesti(false)   # scegli colori o motivo: la Oro Nero si toglie, cosi' li vedi
-			e["kit"]["m"] = m[0]
-			_msg = ""
-			UtApp.salva()
-			_mostra())
-		pat.add_child(bm)
-	col.add_child(TemaPixel.etichetta("Motivo della maglia", 14, TemaPixel.MUTE))
-	col.add_child(pat)
-	col.add_child(_riga_colori(e, "p", "Pantaloncini"))
-	col.add_child(_riga_colori(e, "c", "Calzettoni"))
-	if EquipaggiamentoUt.EQ_KIT_HOT.has(e["kit"]["s"]):
-		var h: Label = TemaPixel.etichetta("Con la maglia rossa o arancione l’avversaria gioca in bianco.", 14, TemaPixel.MUTE)
-		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		col.add_child(h)
 	if _msg != "":
 		var m2: Label = TemaPixel.etichetta(_msg, 15, TemaPixel.GOOD)
 		m2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -210,30 +172,3 @@ func _rarita(e: Dictionary, it: Dictionary, r: int, indossata: bool) -> SchedaSc
 		UtApp.salva()
 		_mostra())
 	return b
-
-
-func _riga_colori(e: Dictionary, z: String, nome: String) -> Control:
-	var v: VBoxContainer = VBoxContainer.new()
-	v.add_child(TemaPixel.etichetta(nome, 14, TemaPixel.MUTE))
-	var r: HFlowContainer = HFlowContainer.new()
-	r.add_theme_constant_override("h_separation", 4)
-	r.add_theme_constant_override("v_separation", 4)
-	for c in EquipaggiamentoUt.EQ_KIT_COL:
-		var b: Button = Button.new()
-		b.custom_minimum_size = Vector2(29, 28)
-		b.tooltip_text = str(COLORI_NOMI.get(c, ""))
-		var sb: StyleBoxFlat = StyleBoxFlat.new()
-		sb.bg_color = Color(c)
-		sb.set_border_width_all(4 if e["kit"][z] == c else 2)
-		sb.border_color = TemaPixel.ACCENT if e["kit"][z] == c else Color.BLACK
-		for s in ["normal", "hover", "pressed", "focus"]:
-			b.add_theme_stylebox_override(s, sb)
-		b.pressed.connect(func() -> void:
-			PremiApp.vesti(false)
-			e["kit"][z] = c
-			_msg = ""
-			UtApp.salva()
-			_mostra())
-		r.add_child(b)
-	v.add_child(r)
-	return v

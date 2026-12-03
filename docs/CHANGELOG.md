@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Ultimate Team**: in Negozio trovi Pacchetti e Skin. Guadagni 20 gemme quando vinci e 5 quando perdi una partita completata. Con le gemme sblocchi i colori della divisa, Alieno, Dragone, Robot, Scheletro, Pirata e Astronauta. Le skin cambiano l’aspetto in campo.
+
 - **Carriera**: il «?» è accanto ad Affiatamento. In «Questa settimana» leggi notizie e avvisi e rispondi alle decisioni. Puoi confermare un ritiro o scegliere di non intervenire e chiudere la relativa decisione.
 
 - **Apertura di Mercato e Rosa**. Le schermate di carriera preparano i menu secondari quando si aprono e aggiornano le barre una volta per ridisegno. La Rosa calcola una volta i valori usati per ordinare i giocatori. Le riscritture degli slot riconoscono i file già verificati.

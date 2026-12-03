@@ -127,12 +127,9 @@ func test_assegnati_e_ricevuti() -> void:
 	ArchivioUt.cartella = CARTELLA + "ut/"
 	UtApp.ut = _squadra()
 	var eq: Control = await _apri("res://app/schermate/ut_equipaggiamento.tscn")
-	_pulsante(eq, "indossa_oro").pressed.emit()
-	await albero.process_frame
-	ok("la divisa si rimette dall'Equipaggiamento, anche sul manichino", Premi.indossa_divisa(PremiApp.stato()) and (eq.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is ManichinoUt and not n.is_queued_for_deletion())[0] as ManichinoUt).oro)
-	var colore: Button = eq.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.tooltip_text == "rosso" and not b.is_queued_for_deletion())[0]
-	colore.pressed.emit()
-	ok("scegliendo un colore la Oro Nero si toglie", not Premi.indossa_divisa(PremiApp.stato()))
+	ok("la divisa premio resta disponibile dai Riconoscimenti", _pulsante(eq, "indossa_oro") == null)
+	var selettori: Array = eq.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.tooltip_text == "rosso")
+	ok("Equipaggiamento non offre i colori della divisa", selettori.is_empty())
 	await _chiudi(eq)
 
 	# la schermata dell'amministratore: ricerca, un premio, tutti i trovati con conferma, il proprio profilo

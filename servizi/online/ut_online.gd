@@ -517,11 +517,13 @@ func registra(ut: Dictionary, win: bool, mete: int) -> String:
 	var ob: Dictionary = {"coins": 0, "done": []} if hm else passo_obiettivi(win, mete)
 	var dv1: int = int(ClassificaUt.uto_div(np)["n"])
 	ut["coins"] = int(ut["coins"]) + int(ob["coins"])
+	var gemme: int = EquipaggiamentoUt.gemme_partita(ut["eq"], win)
 	var grown: Array = UltimateTeam.grow_cards(ut)
 	var pk: int = traguardi(ut)
 	ArchivioUt.salva(ut)
 	var m: String = "%s · %s contro %s (%d punti): %s%d punti, ora ne hai %d. +%d gettoni%s." % [modo(), "vittoria" if win else "sconfitta", opp["n"], int(opp["p"]), "+" if reale >= 0 else "", reale, np, int(c["base"]) + int(c["bonus"]),
 			(" (%d in più perché l’avversario aveva più punti di te)" % int(c["bonus"])) if int(c["bonus"]) != 0 else ""]
+	m += " +%d ◆" % gemme
 	if pk != 0:
 		var premio: String = ((("%d pacchetti eroi" % pk) if pk > 1 else "un pacchetto eroi") + " da aprire") if hm else (((("%d serie di pacchetti premio (giocatori e accessori)" % pk) if pk > 1 else "un pacchetto di giocatori e uno di accessori") + " da aprire") + (", e da ora puoi potenziare le carte" if int(ut["ms"]) == pk else ""))
 		m += " Traguardo dei %d punti raggiunto: %s." % [ClassificaUt.uto_mile_pts(int(ut["ms"])), premio]

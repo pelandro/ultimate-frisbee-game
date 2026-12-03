@@ -4,6 +4,21 @@ extends GuscioSchermata
 ## separati). Un pacchetto comprato si apre subito.
 
 
+const COLORI_NOMI: Dictionary = {"#2f7bff": "blu", "#e8383d": "rosso", "#ff8a1f": "arancione", "#2fbf5a": "verde", "#9be22d": "verde lime", "#ffd23f": "giallo", "#8a4dff": "viola", "#f2f5fa": "bianco", "#8d97ab": "grigio", "#101827": "nero"}
+
+const RITRATTI_SKIN: Dictionary = {
+	"alieno": preload("res://assets/immagini/skin_ut/alieno.png"),
+	"drago": preload("res://assets/immagini/skin_ut/drago.png"),
+	"robot": preload("res://assets/immagini/skin_ut/robot.png"),
+	"scheletro": preload("res://assets/immagini/skin_ut/scheletro.png"),
+	"pirata": preload("res://assets/immagini/skin_ut/pirata.png"),
+	"astronauta": preload("res://assets/immagini/skin_ut/astronauta.png"),
+}
+
+
+var _skin: bool = false
+
+
 func _ready() -> void:
 	if not UtApp.caricata():
 		Navigazione.apri.call_deferred("res://app/schermate/ut_modalita.tscn")
@@ -15,11 +30,29 @@ func _ready() -> void:
 func _mostra() -> void:
 	svuota()
 	var ut: Dictionary = UtApp.ut
-	corpo.add_child(TemaPixel.etichetta("Gettoni: %d" % int(ut["coins"]), 20, TemaPixel.ACCENT))
+	var e: Dictionary = ut["eq"]
+	corpo.add_child(TemaPixel.etichetta("%s %d   ◆ %d" % [TraduzioneGioco.MONETA, int(ut["coins"]), int(e["gemme"])], 20, TemaPixel.ACCENT))
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	corpo.add_child(riga)
+	var menu: VBoxContainer = VBoxContainer.new()
+	menu.custom_minimum_size.x = 130
+	riga.add_child(menu)
+	for titolo in ["Pacchetti", "Skin"]:
+		var scheda_skin: bool = titolo == "Skin"
+		var tasto: Button = TemaPixel.pulsante(titolo, "acceso" if scheda_skin == _skin else "sec")
+		tasto.pressed.connect(func() -> void:
+			_skin = scheda_skin
+			_mostra())
+		menu.add_child(tasto)
 	var scorri: ScrollContainer = ScrollContainer.new()
 	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	corpo.add_child(scorri)
+	scorri.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	riga.add_child(scorri)
+	if _skin:
+		_mostra_skin(scorri, e)
+		return
 	var griglia: HFlowContainer = HFlowContainer.new()   # PWA: .shopl, carte affiancate e centrate
 	griglia.alignment = FlowContainer.ALIGNMENT_CENTER
 	griglia.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -52,7 +85,7 @@ func _pacchetto(ut: Dictionary, it: Dictionary) -> Control:
 	spazio.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(spazio)
 	var c: int = int(it["cost"][1 if Js.vero(ut.get("rp")) else 0])
-	var b: Button = TemaPixel.pulsante("Compra · %d gettoni" % c, "go")
+	var b: Button = TemaPixel.pulsante("Compra · %d %s" % [c, TraduzioneGioco.MONETA], "go")
 	b.name = "compra_%s" % it["k"]
 	b.add_theme_font_size_override("font_size", 16)
 	b.disabled = int(ut["coins"]) < c
@@ -65,3 +98,100 @@ func _pacchetto(ut: Dictionary, it: Dictionary) -> Control:
 			Navigazione.apri("res://app/schermate/ut_pacchetto.tscn"))
 	v.add_child(b)
 	return p
+
+
+func _mostra_skin(scorri: ScrollContainer, e: Dictionary) -> void:
+	var col: VBoxContainer = VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scorri.add_child(col)
+	var carte: HFlowContainer = HFlowContainer.new()
+	carte.add_theme_constant_override("h_separation", 8)
+	carte.add_theme_constant_override("v_separation", 8)
+	col.add_child(carte)
+	for id in EquipaggiamentoUt.SKIN:
+		var voce: Array = EquipaggiamentoUt.SKIN[id]
+		var posseduta: bool = id == "blu" or e["skin_own"].has(id)
+		var indossata: bool = id == e["skin"]
+		var testo: String = ("Indossata" if indossata else "Indossa") if posseduta else "◆ %d" % int(voce[1])
+		var carta: PanelContainer = PanelContainer.new()
+		carta.add_theme_stylebox_override("panel", TemaPixel.riquadro(RiquadriCasa.FONDO, TemaPixel.BORDO, 2, Vector2(8, 6)))
+		var interno: VBoxContainer = VBoxContainer.new()
+		carta.add_child(interno)
+		carte.add_child(carta)
+		var nome: Label = TemaPixel.etichetta(str(voce[0]), 17, TemaPixel.INK)
+		nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		interno.add_child(nome)
+		var ritratto: Texture2D = RITRATTI_SKIN.get(id)
+		if ritratto != null:
+			var immagine: TextureRect = TextureRect.new()
+			immagine.texture = ritratto
+			immagine.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			immagine.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			immagine.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			immagine.custom_minimum_size = Vector2(70, 108)
+			interno.add_child(immagine)
+		else:
+			var modello: ManichinoUt = ManichinoUt.new()
+			modello.custom_minimum_size = Vector2(70, 108)
+			modello.kit = e["kit"] if id == "colori" else EquipaggiamentoUt.EQ_KIT0
+			interno.add_child(modello)
+		var bottone: Button = TemaPixel.pulsante(testo, "acceso" if indossata else "sec")
+		bottone.disabled = indossata or (not posseduta and int(e["gemme"]) < int(voce[1]))
+		bottone.pressed.connect(func() -> void:
+			var scegli: Callable = func() -> void:
+				if EquipaggiamentoUt.scegli_skin(e, id):
+					UtApp.salva()
+					_mostra()
+			if posseduta:
+				scegli.call()
+			else:
+				conferma(Traduttore.tr_testo(voce[0]), "◆ %d" % int(voce[1]), "Conferma", false, scegli))
+		interno.add_child(bottone)
+	if e["skin"] != "colori":
+		return
+	col.add_child(_riga_colori(e, "s", "Maglia"))
+	if str(e["kit"]["m"]) != "uni":
+		col.add_child(_riga_colori(e, "b", "Secondo colore della maglia"))
+	var pat: HFlowContainer = HFlowContainer.new()
+	pat.add_theme_constant_override("h_separation", 4)
+	for m in EquipaggiamentoUt.EQ_KIT_PAT:
+		var bm: Button = TemaPixel.pulsante(str(m[1]), "acceso" if e["kit"]["m"] == m[0] else "sec")
+		bm.add_theme_font_size_override("font_size", 14)
+		bm.pressed.connect(func() -> void:
+			e["kit"]["m"] = m[0]
+			UtApp.salva()
+			_mostra())
+		pat.add_child(bm)
+	col.add_child(TemaPixel.etichetta("Motivo della maglia", 14, TemaPixel.MUTE))
+	col.add_child(pat)
+	col.add_child(_riga_colori(e, "p", "Pantaloncini"))
+	col.add_child(_riga_colori(e, "c", "Calzettoni"))
+	if EquipaggiamentoUt.EQ_KIT_HOT.has(e["kit"]["s"]):
+		var h: Label = TemaPixel.etichetta("Con la maglia rossa o arancione l’avversaria gioca in bianco.", 14, TemaPixel.MUTE)
+		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(h)
+
+
+func _riga_colori(e: Dictionary, z: String, nome: String) -> Control:
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_child(TemaPixel.etichetta(nome, 14, TemaPixel.MUTE))
+	var r: HFlowContainer = HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 4)
+	r.add_theme_constant_override("v_separation", 4)
+	for c in EquipaggiamentoUt.EQ_KIT_COL:
+		var b: Button = Button.new()
+		b.custom_minimum_size = Vector2(29, 28)
+		b.tooltip_text = str(COLORI_NOMI.get(c, ""))
+		var sb: StyleBoxFlat = StyleBoxFlat.new()
+		sb.bg_color = Color(c)
+		sb.set_border_width_all(4 if e["kit"][z] == c else 2)
+		sb.border_color = TemaPixel.ACCENT if e["kit"][z] == c else Color.BLACK
+		for s in ["normal", "hover", "pressed", "focus"]:
+			b.add_theme_stylebox_override(s, sb)
+		b.pressed.connect(func() -> void:
+			e["kit"][z] = c
+			UtApp.salva()
+			_mostra())
+		r.add_child(b)
+	v.add_child(r)
+	return v

@@ -28,6 +28,36 @@ const EQ_KIT0: Dictionary = {"s": "#2f7bff", "p": "#f2f5fa", "c": "#2f7bff", "b"
 const EQ_KIT_ORO: Dictionary = {"s": "#282331", "p": "#282331", "c": "#ffcb3d", "b": "#ffcb3d", "m": "oro"}   # la divisa Oro Nero sul manichino (KIT_ORO in campo)
 
 
+const SKIN: Dictionary = {
+	"blu": ["Blu standard", 0], "colori": ["Colori divisa", 100],
+	"robot": ["Robot", 450], "scheletro": ["Scheletro", 500], "pirata": ["Pirata", 350],
+	"astronauta": ["Astronauta", 600], "alieno": ["Alieno", 700], "drago": ["Dragone", 900],
+}
+
+
+static func gemme_partita(e: Dictionary, vittoria: bool) -> int:
+	var premio: int = 20 if vittoria else 5
+	e["gemme"] = int(e.get("gemme", 0)) + premio
+	return premio
+
+
+static func scegli_skin(e: Dictionary, id: String) -> bool:
+	if not SKIN.has(id):
+		return false
+	if id != "blu" and not e["skin_own"].has(id):
+		var prezzo: int = SKIN[id][1]
+		if int(e["gemme"]) < prezzo:
+			return false
+		e["gemme"] -= prezzo
+		e["skin_own"].append(id)
+	e["skin"] = id
+	return true
+
+
+static func divisa(e: Dictionary) -> Dictionary:
+	return e["kit"] if e.get("skin") == "colori" else EQ_KIT0
+
+
 ## PWA: eqCode(q,n). Il numero di un pacchetto equipaggiamento: qualita' + 10 x accessori + 300.
 static func eq_code(q: int, n: int) -> int:
 	return clampi(q, 0, 6) + 10 * clampi(n, 1, 9) + 100 * EQ_PK
@@ -35,8 +65,17 @@ static func eq_code(q: int, n: int) -> int:
 
 ## PWA: eqInit(o). Lo stato valido anche da un salvataggio vecchio o rovinato.
 static func eq_init(o: Variant = null) -> Dictionary:
-	var e: Dictionary = {"own": {}, "on": {}, "kit": EQ_KIT0.duplicate()}
+	var e: Dictionary = {"own": {}, "on": {}, "kit": EQ_KIT0.duplicate(), "gemme": 0, "skin": "blu", "skin_own": []}
 	if o is Dictionary:
+		e["gemme"] = maxi(0, int(o.get("gemme", 0)))
+		var possedute: Variant = o.get("skin_own")
+		if possedute is Array:
+			for id in possedute:
+				if id is String and id != "blu" and SKIN.has(id) and not e["skin_own"].has(id):
+					e["skin_own"].append(id)
+		var attiva: Variant = o.get("skin")
+		if e["skin_own"].has(attiva):
+			e["skin"] = attiva
 		for it in EQ_ITEMS:
 			var k: String = it["k"]
 			var own: Variant = o.get("own")

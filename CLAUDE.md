@@ -89,6 +89,7 @@ Punti di controllo previsti: dopo scheletro e fondamenta (M3), dopo il motore (M
 ## Anteprime grafiche
 
 Prima di pubblicare una modifica grafica, invia al giocatore un'anteprima visiva: una schermata reale del gioco in locale quando possibile; se non puoi ottenerla, una bozza fedele alla grafica originale, dichiarata come bozza.
+Ogni modifica grafica mantiene lo stile originale di Pixel Ultimate, salvo richiesta esplicita. Riusa tema, font, palette e componenti del gioco anche nelle anteprime.
 
 ## Cosa non fare senza chiedere
 
