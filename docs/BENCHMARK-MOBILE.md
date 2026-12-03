@@ -1,0 +1,86 @@
+# Benchmark di Pixel Ultimate su Android e iOS
+
+## Preparazione
+
+Usare almeno un Android di fascia bassa, uno di fascia media e un iPhone compatibile. Per ogni prova annotare commit, versione di Godot e dell’OS, modello, GPU, renderer, risoluzione e frequenza effettiva dello schermo, modalità energetica, livello batteria, temperatura ambiente, preset, impostazioni di gioco e percorso di input. Tenere costanti luminosità, orientamento, rete, audio e condizioni di alimentazione. Usare dati di prova e disattivare statistiche anonime e suggerimenti quando la prova li esclude. Per misurare il primo avvio assoluto usare una nuova installazione di prova. Per misurare il primo avvio del processo con dati esistenti, ripristinare lo stesso profilo di prova e terminare l’app tra una replica e la successiva.
+
+Confrontare A e B sullo stesso telefono con almeno cinque coppie e alternare l’ordine. Fare una serie con il diario attivo su entrambe le build per attribuire i picchi e una serie con la build rappresentativa senza diario o debugger per misurare la cadenza. Conservare una traccia per replica. Riportare mediana e dispersione tra repliche insieme alle statistiche di ciascuna replica.
+
+## Diario di una sessione
+
+Esportare in debug con i preset descritti in [build Android](BUILD-ANDROID.md) e [build iOS](BUILD-IOS.md). Su una copia locale del progetto aggiungere in fondo a `project.godot` questo blocco prima dell’esportazione.
+
+```ini
+[diagnostica]
+
+profila_sessione=true
+```
+
+Per le prove controllate in **Partita veloce**, aggiungere allo stesso blocco queste opzioni e creare una build per ciascuna combinazione della matrice. Il meteo usa 0 sereno, 1 pioggia e 2 neve. Stadio, riempimento e meteo omessi seguono i dati della partita. La partita controllata conserva regole e input normali. In una partita normale il diario è attivo anche con `campione_veloce` omesso.
+
+```ini
+campione_veloce=true
+seme=2026
+stadio=5
+meteo=0
+riempimento=100
+```
+
+A fine prova tornare al titolo e mandare l’app in background per chiudere la finestra di campionamento. Il file `user://profilazione-*.jsonl` si aggiorna ogni 30 secondi, ai cambi scena, in background e alla chiusura ordinata. Una terminazione forzata può perdere la finestra aperta. Su Android recuperare il file con Device Explorer nell’area privata del pacchetto di debug. Su iOS usare Devices and Simulators in Xcode per scaricare il container e cercarvi il file. L’avvio verboso di Godot stampa il percorso completo. [Percorsi dati Godot](https://docs.godotengine.org/en/4.7/tutorials/io/data_paths.html) · [Android Device Explorer](https://developer.android.com/studio/debug/device-file-explorer)
+
+Per controllare il diario in locale o ripetere il flusso di tre partite veloci su un desktop con renderer attivo, usare la stessa versione di Godot indicata in `.godot-version`.
+
+```bash
+export XDG_DATA_HOME="$(mktemp -d)"
+godot --path . -- --profila-sessione
+
+godot --path . --audio-driver Dummy --resolution 844x390 --disable-vsync --max-fps 60 \
+  --script res://tools/grafica/misura-accesso-partita.gd -- --profila-sessione --seme-prova
+
+python3 tools/grafica/riassumi-profilazione.py percorso/profilazione-123.jsonl
+python3 tools/grafica/riassumi-profilazione.py percorso/profilazione-123.jsonl --per-fase
+```
+
+La tabella TSV ricompone gli intervalli di tutte le finestre della stessa visita e calcola FPS come 1000 diviso la media in ms. Riporta media, p50, p95, p99, massimo e conteggi strettamente oltre 16,67, 20 e 33,33 ms. La prima visita e i ritorni hanno indici distinti. Le righe `inizio` contengono i primi 30 intervalli dopo il primo disegno della scena e le righe `regime` contengono gli intervalli successivi. Il JSONL conserva a parte l’intervallo che attraversa il cambio scena e i tempi dal clic al primo disegno. I frame che attraversano l’apertura o la chiusura di un effetto sono classificati secondo lo stato osservato a fine disegno.
+
+## Matrice da eseguire su ogni dispositivo
+
+| Prova | Sequenza | Dati specifici |
+| --- | --- | --- |
+| Primo avvio e primo accesso | Processo terminato. Avviare, raggiungere il titolo e aprire Partita veloce. Attendere 1,5 s dopo l’abilitazione di Gioca e avviare. In un giro separato premere Gioca appena possibile. | Tempo di lancio, titolo visibile e interattivo, clic → primo disegno, clic → formazioni interattive. |
+| Secondo accesso | Tornare al titolo senza terminare il processo e ripetere stessi club, difficoltà, durata, primo attacco e input. | Visita 2 confrontata con visita 1 dello stesso processo. |
+| Stadi 1 e 5 | Due serie serene a riempimento 85%, poi stadio 5 al 100%. Usare gli stessi club e lo stesso seme. Ripetere accessi a freddo e ritorni per ciascun caso. | Prima costruzione del pubblico, ricostruzioni, durata di celle e posti, chiamata di invio atlante, buffer istanze, texture e memoria. |
+| Pioggia e neve | Stadio 5 al 100%, tre serie con meteo 0, 1 e 2. Ripetere la sequenza pull, possesso, mira lunga, lancio e difesa. | Primo disegno e regime degli effetti, fotogrammi durante lo zoom, tempi degli strati e picchi CPU/GPU. |
+| Replay, mete e scene laterali | Con “Salti, tuffi e replay” attivi e riduzione animazioni del sistema disattivata, eseguire una meta, un tuffo e i passaggi tra campo e sequenze laterali. Far partire i replay disponibili e ripetere gli eventi nello stesso processo. | Ora del primo utilizzo e delle ripetizioni, tipi effettivamente osservati, dettaglio nativo dei picchi. |
+| Partita completa | Giocare la durata massima selezionabile con animazioni attive. Percorrere pull, lanci alti e bassi, difesa, tuffi, mete, esultanze, intervallo e riepilogo. Registrare input e punteggio. Per gli eventi non comparsi, aggiungere una replica mirata con lo stesso input tra A e B. | Distribuzione della partita, distribuzione per fase, pose e risorse vive dopo il ritorno al titolo. |
+| Navigazione | Titolo, Partita veloce, Carriera (slot, Home, Rosa, Mercato, Campionato, Società), Torneo, Ultimate Team (modalità, CPU, squadra, negozio), Allenamento, Guida, Tutorial e Impostazioni. Usare un salvataggio fissato e una condizione di rete dichiarata. Ripetere ciascun accesso subito dopo il ritorno e dopo almeno sei scene distinte. | Prima apertura, ritorno immediato e ritorno dopo pressione sulla cache. Segnare primo disegno, primo comando utile e fine delle liste separatamente. |
+| Memoria e temperatura | Almeno 30 min consecutivi alternando partite nello stadio 5 pieno e il percorso di navigazione. Aggiungere una prova distinta di ritorno dal background. Ripartire da una temperatura iniziale comparabile per A e B. | Memoria al titolo iniziale, in partita e dopo ogni ritorno. Frequenze e stato termico all’inizio e poi almeno ogni 5 min. Confrontare i primi e gli ultimi 5 min con attività equivalenti. |
+
+Annotare sulle tracce native i passaggi della matrice. Per il controllo desktop automatizzato di stadi, riempimento e meteo usare anche `misura-menu.gd` con `partita --giri=2 --stadio=5 --meteo=2 --riempimento=100 --fotogrammi=600 --profila-prestazioni` dopo `--`. Per le schermate usare i percorsi e i comandi elencati nell’[audit mobile precedente](PRESTAZIONI-AUDIT-MOBILE.md). Le misure automatiche C3 escludono replay e scene laterali.
+
+## Attribuire i picchi
+
+- **Rendering e presentazione.** Il diario misura il tempo monotono fra segnali `frame_post_draw` di Godot. Per Android usare Perfetto con scheduling, frequenze, tracce del buffer grafico e FrameTimeline quando il layer dell’app è coperto. FrameTimeline richiede Android 12 o successivo e la documentazione segnala un limite per SurfaceView. Verificare che gli eventi della superficie del gioco siano presenti prima di pubblicare tempi di presentazione. Su iOS usare Instruments sul render loop e sulle tracce disponibili per il backend attivo. [Perfetto FrameTimeline](https://perfetto.dev/docs/data-sources/frametimeline) · [Apple, Understanding hitches in your app](https://developer.apple.com/documentation/xcode/understanding-hitches-in-your-app)
+- **CPU e GPU.** Usare i tempi script del diario per motore, HUD, omini, strati ed effetti e il massimo di ogni fase con il relativo timestamp. Per distinguere esecuzione CPU da attesa, controllare thread principale, thread di rendering e driver in Perfetto o Time Profiler. Usare Godot Debugger per i callback GDScript in una replica dedicata. Per GPU usare il profiler supportato dall’API, dal driver e dal dispositivo. Con Compatibility, annotare eventuali catture OpenGL ES via ANGLE separatamente e indicare “n/d” quando manca la misura GPU sul driver effettivo. [Godot CPU](https://docs.godotengine.org/en/4.7/tutorials/performance/cpu_optimization.html) · [Godot Debugger](https://docs.godotengine.org/en/4.7/tutorials/scripting/debug/debugger_panel.html) · [Android GPU Inspector](https://developer.android.com/agi)
+- **Risorse.** Salvare heap, risorse vive, nodi, oggetti e stime del renderer ai checkpoint. Il campo `scena_memoria` indica la scena presente durante la lettura del contatore, anche al cambio scena. Completare con PSS/RSS da `adb shell dumpsys meminfo <pacchetto>` oppure con footprint e Allocations su iOS. Per creazioni e distruzioni usare le allocazioni native osservabili da Perfetto/heapprofd o Instruments. Il diario conta le creazioni di texture degli omini, le espulsioni logiche dalla loro cache e le ricostruzioni del pubblico. La differenza fra due conteggi di risorse vive è un saldo. Per un conteggio esatto delle creazioni e dei rilasci di un’altra classe Godot, aggiungere marcatori di vita a quella classe e riportarne la copertura. [Android Game Performance](https://developer.android.com/games/optimize/gameperformance)
+- **Primo utilizzo.** Allineare il massimo d’intervallo, `clic_us`, i callback sopra 4,5 ms e le fasi di avvio agli eventi osservati. I marcatori del diario sono nel clock monotono di Godot. Per allineare la traccia nativa usare anche un evento comune, ad esempio il tocco su Gioca o il ritorno al titolo. I contatori di scena, pubblico e pose sono cumulativi per visita. Una posa differita può generare più miss e una posa dinamica può creare una texture senza interrogare la cache. Il costo di invio dell’atlante misura la durata della chiamata lato CPU.
+
+Per ogni intervento selezionare un picco tracciato e dichiarare quale misura deve migliorare. Per il pubblico confrontare il costo complessivo e dove ricade tra caricamento e gioco, mantenendo MultiMesh. Per shader ed effetti verificare il primo uso anche su un processo freddo e misurare quanto costa anticiparlo. Per pose e navigazione, confrontare i miss, le nuove texture e i singoli callback a parità di input. Per lo zoom confrontare i ridisegni per strato prima di valutare il budget di 9.000 µs. Verificare che l’intervento conservi input, resa degli effetti, regole e risultati del motore. Confrontare i tempi e la memoria insieme alla prova termica prima di integrare.
+
+## Riferimento iniziale
+
+Il C3 citato nella revisione conta 3.570 intervalli, 44,8 FPS medi, 22,32 ms di media, p50 di 21,91 ms, p95 di 32,01 ms e p99 di 37,63 ms. Il massimo a regime è 132,68 ms. Gli intervalli oltre 16,67, 20 e 33,33 ms sono rispettivamente 2.929, 2.189 e 148. Il campione proviene da Linux con Mesa llvmpipe. [Audit di riferimento](AUDIT-OTTIMIZZAZIONE-PRESTAZIONI.md#c3-integrato-3570-intervalli-a-regime)
+
+Il diario e il riepilogo possono essere collaudati sullo stesso renderer. I valori di presentazione, GPU, temperatura e memoria su Android e iOS richiedono le prove in matrice.
+
+## Collaudo Linux del diario
+
+Una sessione su Godot 4.7.2, Compatibility e llvmpipe è partita da un profilo temporaneo e ha aperto tre partite veloci nello stesso processo. Il campione ha usato seme 2026, stadio 5, neve e riempimento al 100%, con 3.010 istanze del pubblico a ogni accesso. I tempi registrati per la prima ricostruzione di ogni partita sono in millisecondi.
+
+| Accesso | Ricostruzione | Celle e posti | Invio atlante lato CPU | Buffer istanze |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 591,4 | 544,8 | 3,9 | 42,8 |
+| 2 | 600,2 | 590,5 | 2,6 | 7,1 |
+| 3 | 540,7 | 531,4 | 2,4 | 6,8 |
+
+Celle e posti hanno assorbito tra il 92% e il 98% del tempo misurato in ciascuna ricostruzione. Il carico concorrente sul computer e l’uso di un renderer software limitano l’interpretazione dei valori assoluti. La prima verifica su telefono deve stabilire se la stessa fase pesa sul thread principale e in quale fotogramma cade rispetto alla presentazione.

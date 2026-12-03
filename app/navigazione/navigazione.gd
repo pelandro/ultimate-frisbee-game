@@ -24,6 +24,7 @@ signal fallita(percorso: String)
 ## Tempi dell'ultimo cambio, misurati dal clic. Le attese di caricamento e disegno includono la cadenza dei fotogrammi.
 var ultimi_tempi: Dictionary = {}
 var profila: bool = false
+var _registrazione: RegistrazionePrestazioni
 var _risorsa_pronta_us: int = 0
 
 var _cache: Dictionary[String, PackedScene] = {}
@@ -61,9 +62,25 @@ func avvia_precocita() -> void:
 
 
 func _exit_tree() -> void:
+	if _registrazione != null:
+		RenderingServer.frame_post_draw.disconnect(_registra_fotogramma)
+		_registrazione.sospendi()
 	if _precocita != null:
 		_precocita.wait_to_finish()
 		_precocita = null
+
+
+func _notification(cosa: int) -> void:
+	if cosa == NOTIFICATION_APPLICATION_PAUSED and _registrazione != null:
+		_registrazione.sospendi()
+
+
+func registra_sessione() -> bool:
+	return _registrazione != null
+
+
+func _registra_fotogramma() -> void:
+	_registrazione.fotogramma(get_tree().current_scene)
 
 
 func precocita_in_corso() -> bool:
@@ -71,7 +88,16 @@ func precocita_in_corso() -> bool:
 
 
 func _ready() -> void:
-	profila = OS.is_debug_build() and OS.get_cmdline_user_args().has("--profila-prestazioni")
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if OS.is_debug_build() and DisplayServer.get_name() != "headless" and (
+			args.has("--profila-sessione") or bool(ProjectSettings.get_setting("diagnostica/profila_sessione", false))):
+		_registrazione = RegistrazionePrestazioni.new()
+		if _registrazione.apri():
+			RenderingServer.frame_post_draw.connect(_registra_fotogramma)
+			lavori.passo_lento.connect(_registra_passo_lento)
+		else:
+			_registrazione = null
+	profila = OS.is_debug_build() and (args.has("--profila-prestazioni") or _registrazione != null)
 	lavori.profila = profila
 	if profila:
 		get_tree().node_added.connect(_misura_ingresso)
@@ -243,6 +269,14 @@ func _primo_disegno(generazione: int) -> void:
 	await RenderingServer.frame_post_draw
 	if generazione == _generazione:
 		ultimi_tempi["disegnata_us"] = Time.get_ticks_usec() - int(ultimi_tempi["clic_us"])
+		if _registrazione != null:
+			_registrazione.evento("navigazione", ultimi_tempi.duplicate())
+
+
+func _registra_passo_lento(id: int, nome: String, durata_us: int) -> void:
+	var nodo: Node = instance_from_id(id) as Node
+	_registrazione.evento("callback_lento", {"lavoro": str(nodo.get_path()) if nodo != null and nodo.is_inside_tree() else str(id),
+		"metodo": nome, "durata_us": durata_us})
 
 
 func _prevedo(percorso: String) -> void:
