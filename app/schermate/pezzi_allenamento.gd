@@ -99,7 +99,7 @@ static func indirizzo(nome: String, righe: Array, scelto: bool, attiva: bool) ->
 static func giocatore(p: Dictionary, scelto: bool, bloccato: bool) -> SchedaScelta:
 	var r: HBoxContainer = HBoxContainer.new()
 	r.add_theme_constant_override("separation", 10)
-	var b: SchedaScelta = SchedaScelta.new(r, "", Vector2(10, 4), 40.0)
+	var b: SchedaScelta = SchedaScelta.new(r, "", Vector2(10, 7), 52.0)
 	var s: StyleBoxFlat = TemaPixel.riquadro(Color("#425e86") if scelto else TemaPixel.CHIP, TemaPixel.ACCENT if scelto else TemaPixel.BORDO, 3)
 	for stato in ["normal", "hover", "pressed", "disabled"]:
 		b.add_theme_stylebox_override(stato, s)
@@ -116,11 +116,11 @@ static func giocatore(p: Dictionary, scelto: bool, bloccato: bool) -> SchedaScel
 	r.add_child(spunta)
 	var nomi: VBoxContainer = VBoxContainer.new()
 	nomi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nomi.add_theme_constant_override("separation", -4)
+	nomi.add_theme_constant_override("separation", 0)
 	r.add_child(nomi)
 	var pot: Array = Progressione.pot_range(p)
 	var potenziale: String = str(int(pot[0])) if pot[0] == pot[1] else "%d–%d" % [int(pot[0]), int(pot[1])]
-	for pezzo in [[str(p.get("label", p["name"])), 18, TemaPixel.INK], ["%s · %d anni · OVR %d · pot. %s" % [Overall.POS_NAME[Overall.pos_of(p)], int(p["age"]), Overall.ovr(p), potenziale], 13, Color(1, 1, 1, 0.85)]]:
+	for pezzo in [[str(p.get("label", p["name"])), 21, TemaPixel.INK], ["%s · %d anni · OVR %d · pot. %s" % [Overall.POS_NAME[Overall.pos_of(p)], int(p["age"]), Overall.ovr(p), potenziale], 15, Color(1, 1, 1, 0.85)]]:
 		var l: Label = _fisso(pezzo[0], pezzo[1], pezzo[2])
 		l.clip_text = true
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

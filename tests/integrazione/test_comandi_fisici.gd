@@ -85,6 +85,34 @@ func test_tasti_in_partita() -> void:
 	await albero.process_frame
 
 
+func test_lancio_fuori_campo() -> void:
+	var p: PartitaApp = await _partita()
+	var g: StatoPartita = p.sim.g
+	var h: GiocatoreSim = g.holder
+	if h == null:
+		ok("c’è un lanciatore per la prova", false)
+		p.queue_free()
+		return
+	h.y = 3.0
+	for q in p.sim.t[0] + p.sim.t[1]:
+		if q != h:
+			q.y = Campo.MID
+	g.marker = null
+	p.gesti.giu(100, Vector2(400.0, 100.0))
+	p.gesti.muovi(100, Vector2(400.0, 220.0))
+	p.gesti.sync_aim_point()
+	ok("la mira attraversa la linea laterale", p.gesti.drag != null and float(p.gesti.drag.get("wy", 0.0)) < 0.0)
+	p.gesti.su(100, Vector2(400.0, 220.0))
+	ok("il disco parte verso il fuori senza agganciare un compagno", g.flight != null and float(g.flight["ty"]) < 0.0 and g.flight["intended"] == null)
+	for i in 200:
+		if g.flight == null:
+			break
+		p.sim.punto.update(1.0 / 60.0)
+	ok("il disco fuori cambia il possesso", g.flight == null and g.poss == 1)
+	p.queue_free()
+	await albero.process_frame
+
+
 func test_controller_in_partita() -> void:
 	var p: PartitaApp = await _partita()
 	var g: StatoPartita = p.sim.g

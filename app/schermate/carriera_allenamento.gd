@@ -12,6 +12,7 @@ var _selezionati: Array = []
 var _esiti: Array = []
 var _nota: String = ""
 var _info: bool = false   # le spiegazioni dietro la «i»
+var _scorri_giocatori: ScrollContainer
 var _scorri: ScrollContainer   # la pagina si ricostruisce a ogni tocco: si ricorda dove si era
 
 
@@ -42,29 +43,23 @@ func _opzione(id: String) -> Dictionary:
 ## PWA: renderTrain.
 func _mostra() -> void:
 	var dove: int = _scorri.scroll_vertical if _scorri != null and is_instance_valid(_scorri) else 0
+	var dove_giocatori: int = _scorri_giocatori.scroll_vertical if is_instance_valid(_scorri_giocatori) else 0
 	svuota()
 	var sv: StatoCarriera = CarrieraApp.sv
 	var aperto: bool = AllenamentiCarriera.train_open(sv)
 	var left: int = _restanti(sv)
 	var singolo: bool = _modo == "individuali"
-	var scorri: ScrollContainer = ScrollContainer.new()
-	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	corpo.add_child(scorri)
-	_scorri = scorri
-	var pagina: VBoxContainer = VBoxContainer.new()
-	pagina.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pagina.add_theme_constant_override("separation", 8)
-	scorri.add_child(pagina)
-	pagina.add_child(_striscia(sv, aperto, left))
+	corpo.add_child(_striscia(sv, aperto, left))
 	var riga: HBoxContainer = HBoxContainer.new()
+	riga.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	riga.add_theme_constant_override("separation", 14)
-	pagina.add_child(riga)
+	corpo.add_child(riga)
+	_scorri = _colonna_scorribile(riga, "scorri_seduta")
+	_scorri.size_flags_stretch_ratio = 1.0
 	var sinistra: VBoxContainer = VBoxContainer.new()
 	sinistra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sinistra.size_flags_stretch_ratio = 1.3
 	sinistra.add_theme_constant_override("separation", 6)
-	riga.add_child(sinistra)
+	_scorri.add_child(sinistra)
 	sinistra.add_child(_riquadro_singoli(sv, left) if singolo else _riquadro_squadra(sv, aperto))
 	if singolo:
 		sinistra.add_child(_indirizzi(sv, aperto, true))
@@ -74,18 +69,30 @@ func _mostra() -> void:
 				sinistra.add_child(conferma_s)
 	if not _esiti.is_empty() or _nota != "":
 		sinistra.add_child(PezziAllenamento.riepilogo(_esiti, _nota))
+	_scorri_giocatori = _colonna_scorribile(riga, "scorri_giocatori")
+	_scorri_giocatori.size_flags_stretch_ratio = 1.15
 	var elenco: VBoxContainer = VBoxContainer.new()
 	elenco.name = "elenco"
 	elenco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	elenco.add_theme_constant_override("separation", 6)
-	riga.add_child(elenco)
+	_scorri_giocatori.add_child(elenco)
 	var ordine: Array = Js.ordina_stabile(range(sv.squad.size()), func(a: int, b: int) -> float: return Overall.ovr_x(sv.squad[b]) - Overall.ovr_x(sv.squad[a]))
 	for i in ordine:
 		var voce: SchedaScelta = PezziAllenamento.giocatore(sv.squad[i], _selezionati.has(i), Js.vero(sv.squad[i].get("tr")) or not aperto)
 		voce.name = "giocatore%d" % i
 		voce.pressed.connect(_tocca.bind(i))
 		elenco.add_child(voce)
+	_scorri_giocatori.set_deferred("scroll_vertical", dove_giocatori)
 	_torna.call_deferred(dove)
+
+
+func _colonna_scorribile(riga: HBoxContainer, nome: String) -> ScrollContainer:
+	var scorrimento: ScrollContainer = ScrollContainer.new()
+	scorrimento.name = nome
+	scorrimento.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scorrimento.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	riga.add_child(scorrimento)
+	return scorrimento
 
 
 ## Dopo la ricostruzione si torna dov'era; se c'e' una conferma da leggere la si porta in vista (PWA: trCfShow).

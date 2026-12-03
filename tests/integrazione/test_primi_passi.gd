@@ -47,18 +47,17 @@ func _gioca(id: String, n: int) -> void:
 		"throw", "stall":
 			if mio and n % 30 == 5:
 				sim.lanci.do_throw(h, sim.t[0][1].x, sim.t[0][1].y, sim.t[0][1], 0)
-		"calls", "iso":
+		"calls":
 			if mio and n == 20:
-				s.comando("chiamata", [sim.t[0][3].x, sim.t[0][3].y - 1.4, id == "iso"])
+				s.comando("chiamata", [sim.t[0][3].x, sim.t[0][3].y - 1.4, false])
 		"alto":
 			if mio and n % 30 == 5:
-				sim.lanci.do_throw(h, h.x + 20.0, h.y, null, 1)
+				var q: GiocatoreSim = sim.t[0][1]
+				sim.lanci.do_throw(h, q.x, q.y, q, 1)
 		"catchDive":
 			var c: Variant = s.stacco.cine
 			if c != null and c["phase"] == "aim" and absf(float(c["pos"]) - 0.5) <= float(c["hw"]):
 				s.comando("stacco_tocco")
-		"def":
-			s.comando("dir_difesa", [0.0, 1.0 if (n / 30) % 2 == 0 else -1.0])
 		"handblock":
 			var w: Variant = sim.lanci.hb_window()
 			if w != null and g.hb_att == null and (float(w["remain"]) - 0.12) / (float(w["tot"]) - 0.12) <= 0.05:
@@ -100,6 +99,7 @@ func test_primi_passi_in_partita() -> void:
 	var g: StatoPartita = sim.g
 	g.mode = "ready"
 	var prima: String = _impronta()
+	var caso: int = sim.rng.stato()
 	_primi.fotogramma(true, false)
 	ok("coi Suggerimenti spenti non partono", not _primi.attivo())
 	_primi.fotogramma(true, true)
@@ -107,6 +107,7 @@ func test_primi_passi_in_partita() -> void:
 	var superati: Array = []
 	var bloccati: Array = []
 	var giri: int = 0
+	var voli_visti: Dictionary = {}
 	while _primi.passo != null and giri < 20:
 		giri += 1
 		var id: String = _primi.passo["id"]
@@ -117,9 +118,18 @@ func test_primi_passi_in_partita() -> void:
 		_primi.azione()   # «Prova»
 		var n: int = 0
 		while n < 20000 and _primi.passo != null and str(_primi.passo["id"]) == id:
-			if _primi.fase == "play" and g.paused != true or id == "next" or id == "schemi":
+			if _primi.in_attesa():
+				if _primi.testo_azione() == "Avanti":
+					for i in 150:
+						_fotogramma()
+					ok("%s aspetta Avanti dopo la riuscita" % id, _primi.passo["id"] == id and g.paused == true)
+				_primi.azione()
+				continue
+			if g.paused != true or id == "next" or id == "schemi":
 				_gioca(id, n % 600)
 			_fotogramma()
+			if (id == "pull" and g.pull != null) or (id == "alto" and g.flight != null):
+				voli_visti[id] = not _primi.in_attesa()
 			n += 1
 		if _primi.passo != null and str(_primi.passo["id"]) == id:
 			bloccati.append(id)
@@ -127,7 +137,8 @@ func test_primi_passi_in_partita() -> void:
 		else:
 			superati.append(id)
 	ok("tutte le prove si superano coi comandi del giocatore", bloccati.is_empty() and superati.size() == TestiManuale.passi().size(), "superati %d, bloccati %s" % [superati.size(), str(bloccati)])
-	ok("finiti i passi la partita torna com'era", not _primi.attivo() and _impronta() == prima)
+	ok("pull e lancio alto non si fermano con il disco ancora in volo", voli_visti.get("pull", false) and voli_visti.get("alto", false))
+	ok("finiti i passi la partita torna com'era", not _primi.attivo() and _impronta() == prima and sim.rng.stato() == caso)
 	ok("e non ripartono piu'", PrimiPassi.spento and not PrimiPassi.da_fare(true))
 	PrimiPassi.carica()
 	ok("i progressi restano sul dispositivo", PrimiPassi.spento and PrimiPassi.fatti.size() == TestiManuale.passi().size())
@@ -150,9 +161,17 @@ func test_primi_passi_in_partita() -> void:
 	g.mode = "ready"
 	_primi.fotogramma(true, true)
 	_primi.azione()
+	await albero.process_frame
+	await albero.process_frame
+	var spazio: float = _partita._spazio_primi
+	var barra: Control = _partita.pannello_primi._radice
 	sim.prese.turnover(1, 50.0, 18.0, null, "", 1)
 	_fotogramma()
-	ok("persa la prova si ricomincia con «Riprova.»", str(_primi.passo["id"]) == "throw" and _primi.nota == "Riprova." and int(g.poss) == 0 and g.holder != null)
+	ok("persa la prova resta in vista l’esito, senza subire mete", _primi.testo_azione() == "Riprova" and g.paused == true and g.score == [0, 0])
+	await albero.process_frame
+	ok("l’esito mantiene la stessa barra e la stessa inquadratura", _partita.pannello_primi._radice == barra and is_equal_approx(_partita._spazio_primi, spazio))
+	_primi.azione()
+	ok("«Riprova» rimette il disco al lanciatore", str(_primi.passo["id"]) == "throw" and int(g.poss) == 0 and g.holder != null)
 	await albero.process_frame
 	ok("durante la prova la barra stringe il campo e lascia i tocchi al campo sopra", _partita.pannello_primi.copre(Vector2(10, _partita.size.y - 2)) and not _partita.pannello_primi.copre(Vector2(10, 10)))
 	_partita.queue_free()
@@ -167,6 +186,8 @@ func test_tutorial_e_guida() -> void:
 	TestiManuale.percorso = "user://prova_tutorial.json"
 	Salvataggi.elimina(TestiManuale.percorso)
 	ok("sei capitoli, 26 lezioni, 16 passi, sette schede di Guida", TestiManuale.capitoli().size() == 6 and TestiManuale.lezioni().size() == 26 and TestiManuale.passi().size() == 16 and TestiManuale.schede_guida().size() == 7)
+	var prove: Array = TestiManuale.passi().filter(func(s: Dictionary) -> bool: return s.has("a"))
+	ok("isolamento e difesa manuale si leggono senza prova", prove.size() == 11 and not prove.any(func(s: Dictionary) -> bool: return s["id"] in ["iso", "def"]))
 	var t: SchermataTutorial = (load("res://app/schermate/tutorial.tscn") as PackedScene).instantiate() as SchermataTutorial
 	albero.root.add_child(t)
 	await albero.process_frame

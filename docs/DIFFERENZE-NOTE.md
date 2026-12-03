@@ -141,3 +141,5 @@ Scelte dell'app, decise dal proprietario; la PWA non le ha. Nel gioco sono sempr
 - Con `RegolePwa.solo_pwa` il Greatest è spento, così le estrazioni casuali e i test di parità restano uguali alla PWA.
 - Il lancio all'indietro non rifà il volo vero del disco: si decide con le due barre (verde/giallo/nero) e con il Lancio del giocatore. Se arriva, il compagno prende il disco con `catch_by` (conta due completamenti: il passaggio fuori campo e il rilancio); se non arriva, turnover come «Disco a terra».
 
+
+- **Mira fuori campo**. Nell’app la mira libera può superare le linee del campo. In quella posizione non aggancia compagni e non chiama un taglio. Le regole di gittata, dispersione e turnover si applicano come per gli altri lanci.

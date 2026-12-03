@@ -232,6 +232,8 @@ func aim_snap(th: GiocatoreSim, wx: float, wy: float, high: bool) -> Dictionary:
 
 ## PWA: computeAim(th,wx,wy,high,nc). Dove va il disco: sul compagno agganciato (con anticipo), sulla zona chiamata o dove hai indicato.
 func compute_aim(th: GiocatoreSim, wx: float, wy: float, high: bool, nc: bool = false) -> Dictionary:
+	if _mira_fuori(wx, wy):
+		return {"x": wx, "y": wy, "intended": null, "snap_r": 0.0}
 	var sn: Dictionary = aim_snap(th, wx, wy, high)
 	var best: GiocatoreSim = sn["best"]
 	if best == null:
@@ -243,6 +245,11 @@ func compute_aim(th: GiocatoreSim, wx: float, wy: float, high: bool, nc: bool = 
 	var dd: float = MathJs.hypot(best.x - th.x, best.y - th.y)
 	var tt: float = flight_time(dd, high or dd >= SPARO_D, dd >= SPARO_D)
 	return {"x": clampf(best.x + best.vx * tt * 0.8, 0.5, FIELD_L - 0.5), "y": clampf(best.y + best.vy * tt * 0.8, 0.5, FIELD_W - 0.5), "intended": best, "snap_r": sn["snap_r"]}
+
+
+## Una mira fuori campo resta libera: non aggancia giocatori e non chiama un taglio verso la linea.
+func _mira_fuori(x: float, y: float) -> bool:
+	return not RegolePwa.solo_pwa and (x < 0.0 or x > FIELD_L or y < 0.0 or y > FIELD_W)
 
 
 ## PWA: callMax(th). Distanza massima (m) tra la zona indicata e il compagno che viene chiamato a correrci.
@@ -275,7 +282,7 @@ func update_call(th: GiocatoreSim, wx: float, wy: float, high: bool, exact: bool
 		# senza l'orologio dell'interfaccia (G.tick undefined nella PWA) la differenza e' NaN: la chiamata non cade
 		if g.tick != null and c["off"] != null and float(g.tick) - float(c["off"]) > CALL_GRACE:
 			end_call()
-	if g.flight != null or g.holder != th:
+	if g.flight != null or g.holder != th or _mira_fuori(wx, wy):
 		end_call()
 		return
 	if MathJs.hypot(wx - th.x, wy - th.y) < 6.0 or compute_aim(th, wx, wy, high, true)["intended"] != null:

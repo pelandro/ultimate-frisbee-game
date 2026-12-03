@@ -5,9 +5,10 @@ extends Control
 
 signal scelta(nome: String)
 
-const ALTEZZA_MIN: float = 38.0
-const ALTEZZA_MAX: float = 52.0
+const ALTEZZA_MIN: float = 34.0
+const ALTEZZA_MAX: float = 46.0
 const ALTEZZA_BANDIERA: float = 48.0
+const ALTEZZA_GRUPPO: float = 34.0
 
 var _div: String
 var _mia: String
@@ -110,6 +111,7 @@ func _disegna() -> void:
 	for g in gruppi:
 		var b2: Button = TemaPixel.pulsante(str(g), "acceso" if g == _gruppo else "sec")
 		b2.add_theme_font_size_override("font_size", 16)
+		b2.custom_minimum_size.y = ALTEZZA_GRUPPO
 		b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b2.pressed.connect(func() -> void:
 			_gruppo = g

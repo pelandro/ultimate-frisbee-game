@@ -425,6 +425,17 @@ func _societa(pagina: VBoxContainer, sv: StatoCarriera) -> void:
 		col.add_child(PezziClub.titolo_pixel("Sfida della dirigenza"))
 		_testo(col, Dinamica.chal_txt(sv))
 		_testo(col, ("Riuscita: premio incassato." if Js.vero(chal.get("won")) else "Non riuscita in questa stagione.") if Js.vero(chal.get("done")) else "Facoltativa: %d crediti e reputazione se riesce, niente se non riesce." % int(chal.get("reward", 0)), TemaPixel.MUTE, 14)
+	# obiettivi dei giocatori (PWA: goalsHTML)
+	col.add_child(PezziClub.titolo_pixel("Obiettivi dei giocatori"))
+	var con_obiettivo: Array = sv.squad.filter(func(p: Dictionary) -> bool: return p.get("goal") is Dictionary and int(p["goal"].get("s", -1)) == sv.season)
+	if con_obiettivo.is_empty():
+		_testo(col, "Nessun obiettivo in questa stagione.", TemaPixel.MUTE, 15)
+	for p in con_obiettivo:
+		var g: Dictionary = p["goal"]
+		var ok_: bool = ProgressioneClub.goal_ok(p)
+		var stato: String = ("OK" if ok_ else "NO") if Js.vero(g.get("done")) else "%d/%d" % [int(Js.arrotonda(ProgressioneClub.goal_cur(p, g["id"]))), int(g["tgt"])]
+		_testo(col, "%s  %s: %s%s" % [stato, Notizie.pname(p), ProgressioneClub.goal_txt(g), (" · deluso %d %s" % [int(p["sad"]), "volta" if int(p["sad"]) == 1 else "volte"]) if int(p.get("sad", 0)) > 0 else ""], (TemaPixel.GOOD if ok_ else TemaPixel.BAD) if Js.vero(g.get("done")) else TemaPixel.INK, 15)
+
 	# conti delle partite (PWA: ledgerHTML)
 	col = PezziClub.scheda("Conti delle partite")
 	griglia.add_child(col.get_parent())
@@ -448,17 +459,6 @@ func _societa(pagina: VBoxContainer, sv: StatoCarriera) -> void:
 		rt.add_child(lt)
 		rt.add_child(TemaPixel.etichetta("%+d" % tot, 16, TemaPixel.GOOD if tot >= 0 else TemaPixel.BAD))
 		col.add_child(rt)
-	# obiettivi dei giocatori (PWA: goalsHTML)
-	col = PezziClub.scheda("Obiettivi dei giocatori")
-	griglia.add_child(col.get_parent())
-	var con_obiettivo: Array = sv.squad.filter(func(p: Dictionary) -> bool: return p.get("goal") is Dictionary and int(p["goal"].get("s", -1)) == sv.season)
-	if con_obiettivo.is_empty():
-		_testo(col, "Nessun obiettivo in questa stagione.", TemaPixel.MUTE, 15)
-	for p in con_obiettivo:
-		var g: Dictionary = p["goal"]
-		var ok_: bool = ProgressioneClub.goal_ok(p)
-		var stato: String = ("OK" if ok_ else "NO") if Js.vero(g.get("done")) else "%d/%d" % [int(Js.arrotonda(ProgressioneClub.goal_cur(p, g["id"]))), int(g["tgt"])]
-		_testo(col, "%s  %s: %s%s" % [stato, Notizie.pname(p), ProgressioneClub.goal_txt(g), (" · deluso %d %s" % [int(p["sad"]), "volta" if int(p["sad"]) == 1 else "volte"]) if int(p.get("sad", 0)) > 0 else ""], (TemaPixel.GOOD if ok_ else TemaPixel.BAD) if Js.vero(g.get("done")) else TemaPixel.INK, 15)
 
 
 ## PWA: budgetHTML(). Che cosa succede ai conti da qui alla fine del campionato.

@@ -294,14 +294,27 @@ func test_rosa_e_decisioni() -> void:
 	# la posta: un avviso con decisione compare e si risolve
 	Notizie.alert_add(sv, "off", "Un club offre crediti per un tuo giocatore.", {"full": sv.squad[0]["full"], "act": "unhappy", "seen": false})
 	sv.squad[0]["mood"] = 2
-	var posta: Control = _scena("res://app/schermate/carriera_posta.tscn")
+	sv.d["alerts"][0]["sh"] = 1   # già mostrato: verifica l’accesso da Questa settimana
+	var casa_decisioni: SchermataCarrieraHome = _scena("res://app/schermate/carriera_home.tscn") as SchermataCarrieraHome
+	(casa_decisioni.find_child("settimana", true, false) as Button).pressed.emit()
+	var scelta: Button = null
+	for nodo in casa_decisioni.find_children("*", "Button", true, false):
+		if (nodo as Button).text == "1 decisione da prendere":
+			scelta = nodo
+			break
+	ok("Questa settimana presenta la decisione", scelta != null)
+	if scelta == null:
+		casa_decisioni.queue_free()
+		return
+	scelta.pressed.emit()
+	var posta: Control = casa_decisioni._finestra
 	await albero.process_frame
-	ok("la posta mostra la decisione sul giocatore scontento", posta.find_child("risposta_prom", true, false) != null and posta.find_child("risposta_sell", true, false) != null, "; ".join(_pulsanti(posta)))
+	ok("la finestra contiene solo le decisioni e le relative scelte", posta.find_child("scheda_posta", true, false) == null and posta.find_child("segna_letto", true, false) == null and posta.find_child("risposta_prom", true, false) != null and posta.find_child("risposta_sell", true, false) != null, "; ".join(_pulsanti(posta)))
 	ok("aprirla non segna i messaggi come letti: serve toccarli o rispondere", not Js.vero(sv.d["alerts"][0].get("seen")) and Js.vero(sv.d["alerts"][0].get("sh")) and Posta.urgenti(sv) == 0)
 	(posta.find_child("risposta_prom", true, false) as Button).pressed.emit()
 	await albero.process_frame
 	ok("promettere spazio calma il giocatore", int(sv.squad[0]["mood"]) == 1 and int(sv.squad[0]["prom"]) == 1 and Js.vero(sv.d["alerts"][0].get("done")) and Js.vero(sv.d["alerts"][0].get("seen")))
-	posta.queue_free()
+	casa_decisioni.queue_free()
 	await albero.process_frame
 	# un'emergenza apre la Posta da sola sopra la schermata Partita, una volta
 	Notizie.alert_add(sv, "inj", "Un giocatore si è infortunato in allenamento: fuori per 2 giornate.")

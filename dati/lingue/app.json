@@ -13,6 +13,14 @@
     ]
   },
  "testi": {
+    "Completa un passaggio con un lancio alto.": ["Complete a high pass.", "Réussis une passe haute.", "Bringe einen hohen Pass an."],
+    "Passa prima che il conteggio arrivi a 10.": ["Pass before the count reaches 10.", "Fais une passe avant que le compte n’atteigne 10.", "Passe, bevor der Stall Count 10 erreicht."],
+    "Trascina all’indietro come con una fionda e rilascia per lanciare. Il cerchio mostra la zona in cui può cadere il disco.": ["Drag back like a slingshot and release to throw. The circle shows where the disc might land.", "Tire vers l’arrière comme avec un lance-pierre, puis relâche pour lancer. Le cercle indique où le disque peut tomber.", "Zieh wie bei einer Schleuder zurück und lass zum Werfen los. Der Kreis zeigt, wo die Scheibe landen kann."],
+    "Decisioni da prendere": ["Decisions to make", "Décisions à prendre", "Offene Entscheidungen"],
+    "Non ci sono altre decisioni da prendere.": ["There are no more decisions to make.", "Il n’y a plus de décision à prendre.", "Es stehen keine Entscheidungen mehr an."],
+    "Avanti": ["Next", "Suivant", "Weiter"],
+    "Riprova": ["Retry", "Réessaie", "Erneut versuchen"],
+    "Prova da ripetere.": ["Try again.", "Réessaie.", "Versuch es noch einmal."],
     "Greatest!": ["Greatest!", "Greatest !", "Greatest!"],
     "Salto mancato": ["Jump missed", "Saut manqué", "Sprung verpasst"],
     "Lancio sbagliato": ["Bad throw", "Mauvais lancer", "Fehlwurf"],
