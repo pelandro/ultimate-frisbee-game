@@ -1,5 +1,65 @@
 # Audit delle prestazioni di Pixel Ultimate
 
+## Prima apertura dello stadio e risposta dei pulsanti
+
+Il riferimento per questo passaggio è `2044342`. Come nella fase precedente, si misurano separatamente l'attesa della risorsa, l'interattività dei comandi e il primo fotogramma. [Guida Android sulle prestazioni dei giochi](https://developer.android.com/games/optimize/gameperformance?hl=it)
+
+- La traccia a freddo mostra il caricamento di dipendenze di `partita.gd` prima del disegno. La Guida in pausa e la festa del titolo ora caricano i propri script alla prima apertura. In questo modo l’ingresso in campo evita quel lavoro.
+- La selezione di Partita veloce conserva le rose già generate per le due squadre scelte anche quando la cache espelle una squadra durante il confronto delle forze. Se una rosa manca, il gioco la prepara con il percorso esistente. Difficoltà, durata e primo attacco aggiornano gli stili dei pulsanti e la nota sul posto.
+- Partita veloce carica la scena di gioco in sottofondo appena si apre il menu. Il menu può caricarsi indipendentemente dallo script della partita. La configurazione delle rose passa alla partita quando la scena è disponibile.
+- I pulsanti condividono le risorse dei cinque stili predefiniti. I controlli che cambiano i margini duplicano lo stile dello stato da personalizzare. La microprova su 1.000 pulsanti passa da 74,85 a 31,53 ms, mediana di dieci ripetizioni. Il callback di cambio difficoltà passa da 10,55 a 0,77 ms, mediana di sedici ripetizioni. Le due catture a 844 × 390 dopo la selezione hanno zero pixel diversi.
+
+Il confronto usa tre processi per variante e alterna l’ordine A/B. Ogni processo usa directory XDG nuove, Compatibility su Mesa llvmpipe a 844 × 390, audio Dummy e limite di 60 FPS. Per Partita veloce, «Gioca abilitato» parte dall’apertura del menu e «Primo disegno» parte dal clic. Per lo stadio 5, il tempo parte dal cambio scena C3. I numeri sono mediane in millisecondi.
+
+| Prova dal progetto | Gioca abilitato | Risorsa pronta | Primo disegno | p95 primi 30 intervalli | p95 a regime |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stadio 5, prima variante | — | 1.446,1 → 975,8 | 1.717,6 → 1.193,9 | 51,6 → 56,1 | 30,9 → 27,5 |
+| Prima Partita veloce, con riuso delle rose | 2.877,1 → 2.705,0 | 0 → 0 | 199,0 → 193,2 | 52,5 → 48,8 | 38,5 → 40,5 |
+
+La prima variante comprendeva il caricamento su richiesta e il riuso degli stili. Il precedente valore di 1.396 ms appartiene a un’altra serie A/B. Un confronto dal progetto fra le ultime due varianti, dopo aver disaccoppiato il menu dalla partita e anticipato il precaricamento, ha portato «Gioca abilitato» da 3.225,7 a 2.595,4 ms. Il tempo dal clic al primo disegno è passato da 211,1 a 234,4 ms.
+
+Il pacchetto dati esportato in modalità debug, eseguito su Linux con la stessa procedura, dà queste mediane.
+
+| Prova dal pacchetto | Gioca abilitato | Risorsa pronta | Primo disegno | p95 primi 30 intervalli | p95 a regime |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stadio 5 | — | 900,3 → 719,0 | 1.129,8 → 991,1 | 51,9 → 47,9 | 37,0 → 34,0 |
+| Prima Partita veloce | 2.565,7 → 2.499,1 | 0 → 0 | 183,5 → 183,7 | 41,8 → 39,9 | 47,3 → 36,8 |
+
+Nel pacchetto, il costo residuo dal clic di Partita veloce si concentra fra `_ready()` e il primo disegno. La scena è già in cache al momento del clic. Il massimo intervallo iniziale nello stadio 5 sale da 527,9 a 598,9 ms mentre il p95 scende. Il confronto visivo allo stadio passa in tutti i 13 casi con zero pixel diversi fra pubblico diretto e MultiMesh. Le misure di questo passaggio riguardano il renderer software Linux. I tempi su telefono restano da verificare.
+
+| Misura dal pacchetto | Stadio 5 | Prima Partita veloce |
+| --- | ---: | ---: |
+| FPS medi a regime | 35,0 → 40,2 | 29,5 → 32,1 |
+| Intervallo p50 a regime, ms | 28,15 → 23,80 | 31,89 → 31,43 |
+| Intervallo p99 a regime, ms | 40,89 → 47,26 | 89,94 → 46,63 |
+| Motore di gioco p95 a regime, ms | 1,80 → 1,57 | 1,90 → 1,70 |
+| Renderer viewport campo p95 a regime, CPU / GPU, ms | 4,92 / 5,34 → 4,70 / 4,82 | 12,87 / 14,35 → 11,88 / 13,14 |
+| Heap Godot / RSS, MiB | 94,10 / 362,69 → 93,78 / 360,14 | 98,70 / 367,36 → 98,34 / 371,85 |
+| Texture / memoria video stimate, MiB | 8,39 / 14,65 → 8,37 / 14,63 | 7,17 / 13,31 → 7,17 / 13,31 |
+
+Gli FPS sono calcolati dagli intervalli fra i disegni di ogni replica. Le misure dei viewport riportano i contatori di Godot. Anche il rendering attribuito alla GPU nella tabella viene eseguito dalla CPU su llvmpipe.
+
+Per le altre schermate, il confronto della prima variante dal progetto distingue il momento in cui i comandi rispondono dal completamento delle liste. I tempi delle schermate più brevi, con tre ripetizioni, sono sensibili alla variabilità del carico della macchina.
+
+| Schermata | Interattiva a freddo, ms | Interattiva al ritorno, ms | Completa a freddo, ms |
+| --- | ---: | ---: | ---: |
+| Titolo | 1.615,4 → 1.425,4 | 69,5 → 72,1 | 1.615,4 → 1.425,4 |
+| Mercato | 1.272,4 → 1.409,9 | 143,1 → 115,7 | 2.112,5 → 2.436,3 |
+| Rosa | 1.363,0 → 1.312,2 | 120,6 → 164,4 | 1.538,7 → 1.480,2 |
+| Home carriera | 2.009,0 → 2.221,7 | 160,5 → 148,9 | 2.009,0 → 2.221,7 |
+| Guida | 522,4 → 526,8 | 100,2 → 79,7 | 1.416,2 → 1.389,2 |
+| Tutorial | 494,9 → 422,9 | 53,8 → 75,0 | 494,9 → 422,9 |
+| Torneo | 1.703,1 → 1.415,9 | 84,2 → 83,1 | 15.069,1 → 15.051,7 |
+| Ultimate Team | 707,4 → 715,7 | 32,7 → 43,5 | 12.137,1 → 11.795,2 |
+
+Una seconda serie dal progetto conferma un aumento del tempo alla prima interazione per Mercato (1.567,1 → 1.613,9 ms) e Home carriera (2.072,8 → 2.153,4 ms). In questa serie cresce anche il tempo della Rosa (1.239,3 → 1.422,9 ms). Al ritorno, le tre schermate migliorano rispettivamente da 160,7 a 152,3 ms, da 128,3 a 115,3 ms e da 182,1 a 144,0 ms. Nella prima serie, Home carriera trascorre gran parte dell’attesa nel caricamento della risorsa e Mercato spende tempo sia nel caricamento sia in `_ready()`.
+
+Anche Home carriera ora carica la festa del titolo quando si conclude un campionato. Un confronto di sei coppie che isola questa modifica porta la prima interazione da 2.238,1 a 2.066,2 ms e il ritorno da 149,7 a 135,5 ms. Il test mirato della festa supera otto controlli su otto prima e dopo. Il runner isolato termina con un errore dell’allocatore in entrambe le versioni, dopo aver scritto gli esiti.
+
+Lo stress headless da 105 cambi schermata e dieci partite termina su entrambe le versioni. Dopo l’ultima partita l’heap riportato da Godot è 117,72 → 116,80 MiB e l’RSS è 317,51 → 294,49 MiB. Si tratta di una sessione per variante, senza misure di memoria video. Il confronto precede l’intervento specifico su Home carriera.
+
+I controlli statici della radice e di Godot passano. I test mirati di navigazione e Partita veloce passano 35 controlli su 35. Prima dell’ultimo intervento su Home carriera, `npm run test:rapido` passa 483 controlli su 483 e `npm test -- --solo=godot,radice` passa 1.155 su 1.155. Per la modifica di Home valgono il test mirato della festa e la prova esportata. L’esportazione debug finale lascia il progetto Xcode e il pacchetto dati, che su Linux supera la prova di apertura di Home carriera con renderer attivo. Xcode e uno smartphone sono necessari per la verifica del binario iOS. I tempi Android richiedono un dispositivo Android.
+
 ## Secondo passaggio su avvio e fluidità della partita
 
 Il confronto di questa iterazione parte da `10cdbfd`. Seguendo la guida Android, abbiamo misurato separatamente caricamento della risorsa, primo disegno, intervalli dei fotogrammi e invio dei dati di rendering. [Guida Android sulle prestazioni dei giochi](https://developer.android.com/games/optimize/gameperformance?hl=it)

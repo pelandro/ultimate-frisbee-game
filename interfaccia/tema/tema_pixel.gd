@@ -25,6 +25,7 @@ const FONT_MONETA: String = "res://assets/fonti/moneta.ttf"
 
 static var _tema: Theme = null
 static var _font: Dictionary = {}
+static var _stili_pulsante: Dictionary[String, Dictionary] = {}
 
 
 static func font(file: String) -> FontFile:
@@ -70,7 +71,7 @@ static func blocco(fondo: Color, bordo: Color, margine: Vector2, base: int = 0, 
 
 
 ## Un pulsante in un certo stile («hud»: nero con bordo bianco, in partita; «go»: giallo, l'azione principale; «sec»: azzurro grigio; «pericolo»: rosso scuro; «acceso»: scelto).
-static func stile_pulsante(b: Button, tipo: String) -> void:
+static func _crea_stili_pulsante(tipo: String) -> Dictionary:
 	var m: Vector2 = Vector2(16, 5) if tipo == "go" else Vector2(10, 3)
 	var fondo: Color = Color.BLACK
 	var testo: Color = Color.WHITE
@@ -104,14 +105,31 @@ static func stile_pulsante(b: Button, tipo: String) -> void:
 		stati["pressed"] = riquadro(fondo.darkened(0.12), Color.WHITE, 2, m)
 		stati["disabled"] = riquadro(fondo.darkened(0.4), Color.WHITE.darkened(0.4), 2, m)
 	stati["focus"] = riquadro(Color(0, 0, 0, 0), ACCENT, 2, m)
-	for k in stati:
-		b.add_theme_stylebox_override(k, stati[k])
+	return {"stati": stati, "testo": testo}
+
+
+static func stile_pulsante(b: Button, tipo: String) -> void:
+	if tipo not in ["go", "sec", "pericolo", "acceso"]:
+		tipo = "hud"
+	if not _stili_pulsante.has(tipo):
+		_stili_pulsante[tipo] = _crea_stili_pulsante(tipo)
+	var preset: Dictionary = _stili_pulsante[tipo]
+	var testo: Color = preset["testo"]
+	for k in preset["stati"]:
+		b.add_theme_stylebox_override(k, preset["stati"][k])
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(k, testo)
 	b.add_theme_color_override("font_disabled_color", Color(testo, 0.55) if tipo != "go" else Color(INK, 0.55))
 	b.add_theme_font_override("font", font(FONT_TESTO))
 	b.add_theme_font_size_override("font_size", 24 if tipo == "go" else 22)
 	b.focus_mode = Control.FOCUS_NONE
+
+
+## Se un controllo cambia i margini, copia il riquadro di quello stato.
+static func riquadro_personale(b: Button, stato: String) -> StyleBox:
+	var copia: StyleBox = b.get_theme_stylebox(stato).duplicate() as StyleBox
+	b.add_theme_stylebox_override(stato, copia)
+	return copia
 
 
 static func pulsante(testo: String, tipo: String = "hud") -> Button:

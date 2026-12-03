@@ -40,6 +40,7 @@ var pannelli: PannelliPartita
 ## I Primi passi (solo nelle partite giocate): la logica e il suo riquadro.
 var primi: PrimiPassi
 var pannello_primi: PannelloPrimi
+var _guida: Control
 var _spazio_primi: float = 0.0
 var _imp: Node = null
 var _mis: Dictionary = {}
@@ -61,6 +62,12 @@ var _coach: RiquadroAllenatore
 var _fine_velo: Control
 var _fine_testi: Array[Label] = []
 var _fine_riprova: Button
+
+
+static func configura_veloce(configurazione: Dictionary) -> void:
+	veloce = configurazione
+	misura = false
+	livello_stadio = -1
 
 
 func _ready() -> void:
@@ -428,10 +435,13 @@ func _figure_serie() -> Array:
 
 ## La Guida dalla pausa: sopra il campo, alla scheda di quello che stai facendo (PWA: paHelp).
 func _apri_guida() -> void:
-	SchermataGuida.apri_scheda = 2 if sessione.comandi.in_defense() else 1
-	var guida: SchermataGuida = SchermataGuida.new()
-	guida.sovrapposta = true
-	add_child(guida)
+	if is_instance_valid(_guida):
+		return
+	var script_guida: GDScript = load("res://app/schermate/guida.gd") as GDScript
+	script_guida.set("apri_scheda", 2 if sessione.comandi.in_defense() else 1)
+	_guida = script_guida.new() as Control
+	_guida.set("sovrapposta", true)
+	add_child(_guida)
 
 
 ## PWA: resize(). Circa 224 pixel di gioco in altezza, ingrandimento intero sui pixel veri dello schermo (non sulle unita' logiche di Godot,
@@ -570,7 +580,7 @@ func _azzera_gesti() -> void:
 
 ## PWA: Esc o P. Toglie la pausa se e' aperta, altrimenti la mette durante il gioco.
 func _tasto_pausa() -> bool:
-	if (primi != null and primi.attivo()) or get_children().any(func(c: Node) -> bool: return c is SchermataGuida):
+	if (primi != null and primi.attivo()) or is_instance_valid(_guida):
 		return false
 	if pannelli.in_pausa():
 		pannelli.riprendi_da_pausa()
@@ -665,12 +675,13 @@ func _fine_misura() -> void:
 func _dopo_la_partita() -> void:
 	var fin: Variant = sim.g.finish
 	if carriera and _carriera_registrata and fin is Dictionary and fin.get("title") is Dictionary:
-		var coppa: SchermataCoppa = SchermataCoppa.new(FestaTitolo.prepara(CarrieraApp.sv, fin["title"]))
+		var script_coppa: GDScript = load("res://interfaccia/festa/schermata_coppa.gd") as GDScript
+		var coppa: Control = script_coppa.new(FestaTitolo.prepara(CarrieraApp.sv, fin["title"])) as Control
 		var strato: CanvasLayer = CanvasLayer.new()
 		strato.layer = 20
 		add_child(strato)
 		strato.add_child(coppa)
-		coppa.chiusa.connect(_abbandona)
+		coppa.connect("chiusa", _abbandona)
 		return
 	_abbandona()
 

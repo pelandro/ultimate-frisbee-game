@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Prima apertura della partita e della carriera**. La Guida in pausa e la festa del titolo vengono caricate quando servono. Partita veloce prepara il campo mentre il menu è aperto, riusa le rose già calcolate e aggiorna le opzioni sul posto. I pulsanti condividono gli stili per ridurre il costo di creazione dei menu.
+
 - **Avvio delle partite**. La cache riusa la risorsa della scena quando si torna in campo. Le tribune inviano al renderer in blocco le posizioni e i dati dei tifosi.
 
 - **Prestazioni**. La preparazione delle rose riusa i calcoli degli attributi e delle forze. Lo stadio dimensiona la texture del pubblico alle celle usate e la partita libera i riferimenti alle esultanze quando si chiude. Il salvataggio verifica i decimali ricorrenti una volta per scrittura. La diagnostica distingue avvio, lavori dei menu e primi fotogrammi di gioco.

@@ -3,17 +3,17 @@ extends StyleBox
 ## Il riquadro «a blocco» della PWA (22-tema-azzurro.css): bordo, sfumatura di luce in alto, filo chiaro interno, spessore sotto il pulsante o ombra dietro il pannello.
 ## Spessore, alone e ombra si disegnano fuori dal rettangolo, come le box-shadow: non spostano niente nell'impaginazione.
 
-var fondo: Color = Color.TRANSPARENT
-var bordo: Color = Color.TRANSPARENT
-var spessore: int = 2
-var luce: float = 0.0   # quanto bianco in alto (sfumatura fino al 60% dell'altezza)
-var filo: float = 0.0   # filo chiaro di 3 pixel sotto il bordo superiore
-var ombra_dentro: float = 0.0   # filo scuro di 3 pixel sopra il bordo inferiore
-var base: int = 0   # spessore in basso, del colore `colore_base`
-var colore_base: Color = Color.TRANSPARENT
-var alone: int = 0   # contorno esterno del colore `colore_base` (pannelli)
-var ombra: int = 0   # ombra spostata in basso a destra (pannelli)
-var giu: int = 0   # pulsante premuto: il blocco scende
+@export_storage var fondo: Color = Color.TRANSPARENT
+@export_storage var bordo: Color = Color.TRANSPARENT
+@export_storage var spessore: int = 2
+@export_storage var luce: float = 0.0   # quanto bianco in alto (sfumatura fino al 60% dell'altezza)
+@export_storage var filo: float = 0.0   # filo chiaro di 3 pixel sotto il bordo superiore
+@export_storage var ombra_dentro: float = 0.0   # filo scuro di 3 pixel sopra il bordo inferiore
+@export_storage var base: int = 0   # spessore in basso, del colore `colore_base`
+@export_storage var colore_base: Color = Color.TRANSPARENT
+@export_storage var alone: int = 0   # contorno esterno del colore `colore_base` (pannelli)
+@export_storage var ombra: int = 0   # ombra spostata in basso a destra (pannelli)
+@export_storage var giu: int = 0   # pulsante premuto: il blocco scende
 
 
 func margini(m: Vector2) -> void:

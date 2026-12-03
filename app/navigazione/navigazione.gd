@@ -256,7 +256,8 @@ func _prevedo(percorso: String) -> void:
 		_previsti.append(SCHERMATE + nome + ".tscn")
 	if nome_scena in ["partita_veloce", "torneo", "ut_computer", "ut_real"]:
 		_previsti.push_front(PARTITA)
-	_precarica_da = Time.get_ticks_usec() + ATTESA_PRECARICA_US
+	var attesa: int = 0 if nome_scena == "partita_veloce" else ATTESA_PRECARICA_US
+	_precarica_da = Time.get_ticks_usec() + attesa
 	if not _previsti.is_empty():
 		set_process(true)
 
