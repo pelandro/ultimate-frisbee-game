@@ -48,6 +48,8 @@ var avvio_us: Dictionary[String, int] = {}
 var motore_us: int = 0
 var hud_us: int = 0
 var _profila: bool = false
+var _campione_veloce: bool = false
+var _seme_profilazione: int = 0
 var audio: ServizioAudio = null
 var alle: Allenamento = null
 var torneo: bool = false
@@ -78,6 +80,9 @@ func _ready() -> void:
 	ContestoTesti.dichiara(self, _al_femminile())
 	_crea_vista()
 	vista.profila = _profila
+	if Navigazione.registra_sessione():
+		vista.omini.misura_pose = MisuraPose.new()
+		vista.strato_scenario.gpu.profila_costruzione = true
 	var t2: int = _fase_avvio("vista_e_hud", t1)
 	_crea_primi()
 	get_viewport().size_changed.connect(_ridimensiona)
@@ -128,6 +133,7 @@ func _crea_partita() -> void:
 	elif _profila and OS.get_cmdline_user_args().has("--seme-prova"):
 		seme = 2026
 	sim.rng = Rng.new(seme)   # nella misura C3 il seme e' fisso: due misure sono confrontabili
+	_seme_profilazione = seme
 	var g: StatoPartita = sim.g
 	var imp: Node = null if misura else get_node_or_null("/root/Impostazioni")   # le scelte del giocatore: meteo e difesa valgono dall'inizio, le scene laterali dopo
 	if imp != null:
@@ -187,6 +193,10 @@ func _crea_partita() -> void:
 		g.match_label = "Torneo · " + Torneo.nome_turno((Torneo.turno_corrente() as Array).size())   # PWA: matchLabel
 		g.auto = false
 	elif not veloce.is_empty() and not misura:
+		_campione_veloce = Navigazione.registra_sessione() and bool(ProjectSettings.get_setting("diagnostica/campione_veloce", false))
+		if _campione_veloce:
+			_seme_profilazione = int(ProjectSettings.get_setting("diagnostica/seme", 2026))
+			sim.rng = Rng.new(_seme_profilazione)
 		sim.prep.avvia_veloce(veloce["a"], veloce["b"], veloce["rosa_a"], veloce["rosa_b"], int(veloce["d"]), int(veloce["len"]), int(veloce["s"]))
 		g.match_label = "Partita veloce"
 		g.auto = false
@@ -209,6 +219,8 @@ func _crea_partita() -> void:
 		g.vn["tier"] = 2 if livello_stadio >= 4 else (1 if livello_stadio >= 2 else 0)
 		g.vn["big"] = livello_stadio >= 4
 		g.vn["fill"] = 0.85
+	if _campione_veloce:
+		_prepara_campione_veloce(g)
 	var t2: int = _fase_avvio("rose_punto_e_stadio", t1)
 	sessione = SessioneMotore.new(sim)
 	var fermo: bool = Animazioni.ridotto()   # «riduci animazioni» del sistema
@@ -237,6 +249,21 @@ func _crea_partita() -> void:
 	sim.ganci.azzera_input = _azzera_gesti
 	sessione.verso = func(q: GiocatoreSim) -> int: return int(vista.omini._a(q)["fc"]) if vista != null else 1
 	_fase_avvio("sessione_comandi_e_audio", t2)
+
+
+## Condizioni iniziali ripetibili per una partita veloce giocata su una build diagnostica.
+func _prepara_campione_veloce(g: StatoPartita) -> void:
+	var stadio: int = int(ProjectSettings.get_setting("diagnostica/stadio", -1))
+	var meteo: int = int(ProjectSettings.get_setting("diagnostica/meteo", -1))
+	var riempimento: int = int(ProjectSettings.get_setting("diagnostica/riempimento", -1))
+	if stadio in [0, 1, 2, 3, 4, 5]:
+		g.vn["lv"] = stadio
+		g.vn["tier"] = 2 if stadio >= 4 else (1 if stadio >= 2 else 0)
+		g.vn["big"] = stadio >= 4
+	if meteo in [0, 1, 2]:
+		sim.vento.set_wx(meteo)
+	if riempimento >= 0:
+		g.vn["fill"] = clampf(riempimento / 100.0, 0.0, 1.0)
 
 
 func _crea_interfaccia() -> void:
@@ -595,6 +622,44 @@ func _tasto_pausa() -> bool:
 
 func _su_un_pulsante(pos: Vector2) -> bool:
 	return hud.copre(pos) or (pannello_primi != null and pannello_primi.copre(pos))
+
+
+func fase_profilazione() -> String:
+	if vista.replay_frame != null:
+		return "replay"
+	if vista.cine != null:
+		return "scena_laterale"
+	if cam.z_p < 1.0:
+		return "zoom"
+	return str(sim.g.mode)
+
+
+func campiona_profilazione(campioni: Dictionary, dati: Dictionary) -> void:
+	RegistrazionePrestazioni.aggiungi(campioni, "motore_script_ms", motore_us / 1000.0)
+	RegistrazionePrestazioni.aggiungi(campioni, "hud_script_ms", hud_us / 1000.0)
+	RegistrazionePrestazioni.aggiungi(campioni, "disegno_script_ms", vista.ultimo_disegno_us / 1000.0)
+	var voci: Array[String] = ["look_ms", "cine_ms", "omini_ms", "aggiorna_strati_ms", "effetti_ms"]
+	for i: int in voci.size():
+		RegistrazionePrestazioni.aggiungi(campioni, voci[i], vista.tempi_us[i] / 1000.0)
+	var gpu: PubblicoGpu = vista.strato_scenario.gpu
+	dati["campione_veloce"] = _campione_veloce
+	dati["seme_iniziale"] = _seme_profilazione
+	dati["stadio"] = Stadio.vn_lv(sim.g.vn)
+	dati["meteo"] = sim.g.wx
+	dati["riempimento"] = sim.g.vn.get("fill")
+	dati["avvio_us"] = avvio_us
+	dati["pubblico"] = {"costruzioni": gpu.costruzioni, "costruzione_us": gpu.costruzione_us,
+		"celle_e_posti_us": gpu.celle_e_posti_us, "invio_atlante_us": gpu.invio_atlante_us,
+		"buffer_istanze_us": gpu.buffer_istanze_us, "istanze": gpu.multimesh.instance_count}
+	dati["pose"] = vista.omini.misura_pose.contatori()
+	dati["ridisegni"] = {
+		"campo": [vista.strato_campo.redraw_n, vista.strato_campo.redraw_us],
+		"scenario": [vista.strato_scenario.redraw_n, vista.strato_scenario.redraw_us],
+		"cartelloni": [vista.strato_cartelloni.redraw_n, vista.strato_cartelloni.redraw_us],
+		"lato_vicino": [vista.strato_lato_vicino.redraw_n, vista.strato_lato_vicino.redraw_us],
+		"lato_lontano": [vista.strato_lato_lontano.redraw_n, vista.strato_lato_lontano.redraw_us],
+		"fondi": [vista.strato_fondi.redraw_n, vista.strato_fondi.redraw_us],
+	}
 
 
 # ---------------------------------------------------------------- misura C3 (motore e grafica insieme sul telefono)
