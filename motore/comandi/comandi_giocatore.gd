@@ -206,6 +206,8 @@ func tele(wx: Variant, wy: Variant = null) -> void:
 
 ## Superpoteri: tocco su un pulsante d'eroe (combo: l'aggancio a tempo e' riuscito).
 func eroe(k: String, combo: bool) -> bool:
+	if g.mode == "draft":
+		return DraftEroi.scegli(s, k)
 	return s.eroi.hero_use(0, k, combo)
 
 

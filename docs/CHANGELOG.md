@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Superpoteri**: scegli gli eroi al draft iniziale e dopo 2, 4 e 6 mete. Gli eroi sono riconoscibili in campo e caricano l’abilità con le loro giocate. Il tasto rosso attiva un potere, quello viola attiva la combo. Il livello massimo in partita è 3.
+
 - **Ultimate Team**: in Negozio trovi Pacchetti e Skin. Guadagni 20 gemme quando vinci e 5 quando perdi una partita completata. Con le gemme sblocchi i colori della divisa, Alieno, Dragone, Robot, Scheletro, Pirata e Astronauta. Le skin cambiano l’aspetto in campo.
 
 - **Carriera**: il «?» è accanto ad Affiatamento. In «Questa settimana» leggi notizie e avvisi e rispondi alle decisioni. Puoi confermare un ritiro o scegliere di non intervenire e chiudere la relativa decisione.

@@ -281,11 +281,46 @@ func test_partita_superpoteri() -> void:
 	PartitaApp.ut_attivo = true
 	var partita: PartitaApp = _scena("res://app/partita/partita.tscn") as PartitaApp
 	await albero.process_frame
-	var mine: Array = partita.sim.sq.filter(func(p: GiocatoreSim) -> bool: return p.hero != null)
-	var theirs: Array = partita.sim.t[1].filter(func(p: GiocatoreSim) -> bool: return p.hero != null)
-	ok("la partita ha i Superpoteri accesi", partita.sim.g.hero_on and str(partita.sim.g.match_label) == "Superpoteri · 1000 punti", str(partita.sim.g.match_label))
-	ok("i tuoi eroi sono quelli dati ai titolari, col loro livello", mine.size() == 2 and mine.any(func(p: GiocatoreSim) -> bool: return p.hero == "lupo" and int(p.hlv) == 2) and mine.any(func(p: GiocatoreSim) -> bool: return p.hero == "tele" and int(p.hlv) == 1))
-	ok("la squadra del computer porta tre eroi", theirs.size() == Superpoteri.HERO_N, str(theirs.size()))
+	var sim: MatchSim = partita.sim
+	ok("la partita ha i Superpoteri accesi", sim.g.hero_on and str(sim.g.match_label) == "Superpoteri · 1000 punti", str(sim.g.match_label))
+	ok("il draft iniziale ferma il pull e offre cinque eroi", sim.g.mode == "draft" and DraftEroi.opzioni(sim.g, 0).size() == 5)
+	var scelto: String = DraftEroi.opzioni(sim.g, 0)[0]
+	ok("una scelta non offerta viene rifiutata", not partita.sessione.comando("eroe", ["non valido", false]))
+	ok("la scelta sblocca il pull", partita.sessione.comando("eroe", [scelto, false]) and sim.g.mode == "ready")
+	ok("lo stesso eroe non si assegna alle due squadre nel primo giro", not sim.g.hk[1].has(scelto) and sim.g.hk[1].size() == 1)
+	var eroe: GiocatoreSim = sim.eroi.hero_of(0, scelto)
+	ok("l'eroe è visibile da subito", eroe != null and int(eroe.hlv) == 1 and EroiAspetto.visibile(sim.g, eroe))
+	sim.g.mode = "play"
+	var regola: Array = DraftEroi.CARICA[scelto]
+	ok("l'abilità parte scarica", not sim.eroi.hero_ready(0, scelto))
+	for i in int(regola[0]):
+		DraftEroi.azione(sim.g, eroe, regola[1][0])
+	ok("l'abilità si carica con le azioni", sim.eroi.hero_ready(0, scelto))
+	ok("l'abilità consuma la carica", partita.sessione.comando("eroe", [scelto, false]) and DraftEroi.carica(sim.g, 0, scelto) == 0.0)
+	for mete in [2, 4, 6]:
+		sim.g.score = [mete / 2.0, mete / 2.0]
+		sim.schier.start_point(0)
+		var offerte: Array = DraftEroi.opzioni(sim.g, 0)
+		ok("draft al totale di %d mete" % mete, sim.g.mode == "draft" and not offerte.is_empty())
+		var scelta: String = "+" + scelto if mete <= 4 else str(offerte[0])
+		ok("la scelta del draft viene applicata", DraftEroi.scegli(sim, scelta))
+	ok("il livello si ferma a tre e l'ultima scelta è al livello tre", sim.g.draft_eroi["squadre"][0][scelto] == 3 and sim.g.draft_eroi["livello"] == 3)
+	# Combo e cariche sullo stesso motore usato dall'interfaccia.
+	sim.g.draft_eroi["squadre"][0] = {"lupo": 2, "polpo": 2}
+	DraftEroi.applica(sim)
+	sim.g.mode = "play"
+	var polpo: GiocatoreSim = sim.eroi.hero_of(0, "polpo")
+	var lupo: GiocatoreSim = sim.eroi.hero_of(0, "lupo")
+	DraftEroi.azione(sim.g, polpo, "handblock")
+	DraftEroi.azione(sim.g, polpo, "tuffo")
+	ok("il Polpo somma handblock e tuffo", sim.eroi.hero_ready(0, "polpo"))
+	for i in 4:
+		DraftEroi.azione(sim.g, lupo, "passaggio")
+	ok("due cariche rendono disponibili le Chimere", sim.eroi.combo_ready(0, "polpo") and sim.eroi.combo_ready(0, "lupo"))
+	ok("un tocco attiva i due eroi e la combo", partita.sessione.comando("eroe", ["lupo", true]) and sim.eroi.chimera(polpo) and sim.eroi.chimera(lupo))
+	ok("le Chimere mantengono il potere e consumano le cariche", float(sim.g.cmb[0]["t"]) > 600.0 and DraftEroi.carica(sim.g, 0, "polpo") == 0.0 and DraftEroi.carica(sim.g, 0, "lupo") == 0.0)
+	sim.schier.start_point(0)
+	ok("le Chimere terminano al pull successivo", sim.g.cmb[0] == null)
 	partita.queue_free()
 	await albero.process_frame
 	UtApp.online = UtOnline.new()

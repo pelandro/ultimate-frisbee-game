@@ -444,6 +444,7 @@ func try_handblock() -> float:
 
 ## PWA: handblock(th,q,cat).
 func handblock(th: GiocatoreSim, q: GiocatoreSim, cat: String) -> void:
+	DraftEroi.azione(g, q, "handblock")
 	register_throw(th, false, cat)
 	q.m["dif"] += 1
 	s.atl.ath_success(q, "dif")
@@ -489,6 +490,7 @@ func register_throw(p: GiocatoreSim, ok: bool, cat: String) -> void:
 func do_throw(th: GiocatoreSim, ax: float, ay: float, intended: Variant, style: Variant = 0, exec: float = 0.0) -> void:
 	if g.goal_wait != null:
 		return   # presa in tuffo in meta: la meta e' gia' fatta, si aspetta solo che il tuffo finisca
+	DraftEroi.azione(g, th, "lancio")
 	end_call()
 	g.snap_q = null
 	var pl: Dictionary = plan_throw(th, ax, ay, style, exec)
@@ -508,7 +510,8 @@ func do_throw(th: GiocatoreSim, ax: float, ay: float, intended: Variant, style: 
 		if g.primi == "handblock":
 			blocked = ha != null and ha["qual"] >= 0.6
 		else:
-			blocked = s.rng.prossimo() < hb_prob(th, info, mk, ha) * sp["hb"]
+			blocked = s.rng.prossimo() < hb_prob(th, info, mk, ha) * sp["hb"] * s.eroi.bonus_handblock(mk)
+			s.eroi.fine_bonus(mk, "polpo")
 		if blocked:
 			handblock(th, mk, cat)
 			return
@@ -689,7 +692,7 @@ func update_disc(dt: float) -> void:
 			d["y"] = g.holder.y
 			d["z"] = 1.0
 		return
-	f["t"] += dt
+	f["t"] += dt * s.eroi.velocita_disco(f)
 	var u2: float = minf(1.0, f["t"] / f["T"])
 	var fs: float = flight_s(f, u2)
 	var pt: Dictionary = flight_at(f, fs)   # il disco parte veloce e rallenta e segue la sua curva

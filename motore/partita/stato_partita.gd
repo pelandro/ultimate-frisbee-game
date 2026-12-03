@@ -63,6 +63,7 @@ var drill: Variant = null  ## PWA: drill (null)
 var inj_k: float = 1.0  ## PWA: injK (number)
 var fix: Variant = null  ## PWA: fix (null)
 var finish: Variant = null  ## PWA: finish (null)
+var draft_eroi: Dictionary = {}
 var hero_on: bool = false  ## PWA: heroOn (boolean)
 var hz: Variant = null  ## PWA: hz (null|array)
 var dec: Variant = null  ## PWA: dec (null|array)

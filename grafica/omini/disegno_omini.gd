@@ -200,7 +200,7 @@ func _disegna_posa(q: GiocatoreSim, x: int, y: int, dvp: float, ddir: int, ghost
 	var prima: int = reg.rett.size()
 	if g.hero_on:
 		ex = ex.duplicate()
-		ex["hero"] = q.hero if (ghost or EroiAspetto.visibile(g, q)) else null
+		ex["hero"] = EroiAspetto.testa(g, q) if (ghost or EroiAspetto.visibile(g, q)) else null
 		ex["sc"] = EroiAspetto.scala(g, q)
 	if cel != null and cel.has("dive"):
 		puppet_dive(x, y, un, lk, int(cel["dive"]["dir"]), float(cel["dive"]["lift"]))
@@ -255,7 +255,7 @@ func cattura(s: MatchSim) -> Dictionary:
 		if q == g.holder:
 			holder = i
 		var a: Dictionary = _a(q)
-		lista.append({"team": q.t, "look": EroiAspetto.aspetto(g, q, look_of(q)), "hero": q.hero if EroiAspetto.visibile(g, q) else null, "scale": EroiAspetto.scala(g, q), "x": q.x, "y": q.y, "face": a["fc"] if a["fc"] != 0 else int(g.dir[q.t]), "speed": Vector2(q.vx, q.vy).length(),
+		lista.append({"team": q.t, "look": EroiAspetto.aspetto(g, q, look_of(q)), "hero": EroiAspetto.testa(g, q) if EroiAspetto.visibile(g, q) else null, "scale": EroiAspetto.scala(g, q), "x": q.x, "y": q.y, "face": a["fc"] if a["fc"] != 0 else int(g.dir[q.t]), "speed": Vector2(q.vx, q.vy).length(),
 			"phase": a["ph"], "pose": pose_of(g, q, {}), "dive": dive_prog(g, q), "dir": int(q.dv["dir"]) if q.dv != null else 1, "air": dive_air(g, q) if q.dv != null else 0.0})
 	var d: Dictionary = g.disc
 	return {"p": lista, "d": [d["x"], d["y"], d["z"]], "h": holder, "kind": g.flight["kind"] if g.flight != null else null}
@@ -723,7 +723,7 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 		var y: int = int(C["y"]) if C != null else cam.syw(q.y)
 		if x < -30 or x > cam.vw + 30:
 			continue
-		var ghost: bool = q.fake == true and q.t == 0
+		var ghost: bool = q.fake == true and q.t == 0 and g.draft_eroi.is_empty()
 		var sp: float = Vector2(q.vx, q.vy).length()
 		a["ph"] += sp * dt * 1.9
 		if absf(q.vx) > 0.6:

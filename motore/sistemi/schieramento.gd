@@ -337,3 +337,4 @@ func start_point(rec: int) -> void:
 		q.m["pts"] += 1
 	opp_schemes()
 	place_teams(rec)
+	DraftEroi.prossimo(s)

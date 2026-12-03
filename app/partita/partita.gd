@@ -198,7 +198,7 @@ func _crea_partita() -> void:
 		StatisticheAnonime.istanza.conta(modo_stat, false, int(g.opt.get("def", 0)), imp == null or bool(imp.ottieni("stacchi")))
 	g.opt["cine"] = not misura and (imp == null or bool(imp.ottieni("stacchi")))   # «Salti, tuffi e replay»: acceso di serie come nella PWA; nella misura C3 resta spento (nessuno tocca la barra: le misure restano confrontabili)
 	g.tick = 0.0
-	if (veloce.is_empty() and alle == null and not torneo and not carriera) or misura:   # la partita veloce e l'allenamento hanno gia' fatto partire il punto
+	if (veloce.is_empty() and alle == null and not torneo and not carriera and g.draft_eroi.is_empty()) or misura:   # la partita veloce e l'allenamento hanno gia' fatto partire il punto
 		sim.schier.start_point(int(g.start_rec))
 	if livello_stadio >= 0:
 		g.my_name = "Pixel FC"
@@ -370,7 +370,8 @@ func _crea_vista() -> void:
 
 ## PWA: HOOKS.hero (superpoteri): la nuvola, la scossa, il suono e il nome dell'eroe.
 func _eroe_trasformato(p: GiocatoreSim, k: String, acceso: bool) -> void:
-	vista.eroi.trasformazione(sim.g, p, k, acceso)
+	if sim.g.draft_eroi.is_empty():
+		vista.eroi.trasformazione(sim.g, p, k, acceso)
 	if not acceso:
 		sim.ganci.emetti("sfx", ["poof", 0])
 		return
@@ -392,7 +393,7 @@ func _combo_riuscita(squadra: int, k: String, p: GiocatoreSim) -> void:
 ## I Primi passi partono nella prima partita giocata, se i Suggerimenti sono accesi (PWA: ppTick).
 func _crea_primi() -> void:
 	_imp = null if misura else get_node_or_null("/root/Impostazioni")
-	if _imp == null or alle != null:
+	if _imp == null or alle != null or not sim.g.draft_eroi.is_empty():
 		return
 	PrimiPassi.carica()
 	primi = PrimiPassi.new(sessione)
@@ -472,6 +473,8 @@ func _process(delta: float) -> void:
 		if not misura:
 			return
 	var t0: int = Time.get_ticks_usec() if _profila else 0
+	if sim.g.mode == "draft" and not pannelli.aperto():
+		pannelli.apri_draft()
 	if primi != null:
 		primi.fotogramma(not pannelli.aperto(), bool(_imp.ottieni("suggerimenti")))
 	if segnalazione != null:
