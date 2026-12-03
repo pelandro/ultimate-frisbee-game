@@ -7,6 +7,17 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 - **Caricamenti e memoria**: la Carriera anticipa il caricamento della scena di partita quando c’è una gara da giocare. La preparazione delle rose riusa i calcoli degli scarti degli attributi. Il disegno dei giocatori e delle esultanze viene liberato alla chiusura della partita. L’atlante del pubblico viene creato alla prima tribuna che lo usa. Le rose con statistiche di carriera possono entrare in campo.
 
+- **Ultimate Team**: in Negozio trovi Pacchetti e Skin. Guadagni 20 gemme quando vinci e 5 quando perdi una partita completata. Con le gemme sblocchi i colori della divisa, Alieno, Dragone, Robot, Scheletro, Pirata e Astronauta. Le skin cambiano l’aspetto in campo.
+
+- **Carriera**: il «?» è accanto ad Affiatamento. In «Questa settimana» leggi notizie e avvisi e rispondi alle decisioni. Puoi confermare un ritiro o scegliere di non intervenire e chiudere la relativa decisione.
+
+- **Apertura di Mercato e Rosa**. Le schermate di carriera preparano i menu secondari quando si aprono e aggiornano le barre una volta per ridisegno. La Rosa calcola una volta i valori usati per ordinare i giocatori. Le riscritture degli slot riconoscono i file già verificati.
+
+- **Prima apertura della partita e della carriera**. La Guida in pausa e la festa del titolo vengono caricate quando servono. Partita veloce prepara il campo mentre il menu è aperto, riusa le rose già calcolate e aggiorna le opzioni sul posto. I pulsanti condividono gli stili per ridurre il costo di creazione dei menu.
+
+- **Avvio delle partite**. La cache riusa la risorsa della scena quando si torna in campo. Le tribune inviano al renderer in blocco le posizioni e i dati dei tifosi.
+
+- **Prestazioni**. La preparazione delle rose riusa i calcoli degli attributi e delle forze. Lo stadio dimensiona la texture del pubblico alle celle usate e la partita libera i riferimenti alle esultanze quando si chiude. Il salvataggio verifica i decimali ricorrenti una volta per scrittura. La diagnostica distingue avvio, lavori dei menu e primi fotogrammi di gioco.
 - **Campo e schermate**: la mira del lancio può uscire dal campo. Il manichino di Ultimate Team resta fisso e le due colonne di Allena scorrono separatamente, con schede dei giocatori più leggibili. In Lega USA i migliori compaiono solo in Statistiche. Questa settimana mostra gli allenamenti disponibili e apre direttamente le decisioni. Gli obiettivi dei giocatori sono riuniti con quelli della società in Conti. Le linguette delle serie sono più alte e la Guida passo passo si apre dalla Guida.
 
 - **Primi passi**: il pull si vede fino alla presa e il lancio alto conta quando arriva a un compagno. Dopo ogni prova leggi l’esito e scegli «Avanti» o «Riprova». Isolamento e movimento in difesa si spiegano senza esercizio. Lo stall parte da zero, la barra resta ferma quando compare l’esito e le prove non alterano la rosa o il caso della partita.

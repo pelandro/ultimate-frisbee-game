@@ -65,7 +65,9 @@ func mostra(i: int) -> void:
 		_lista.remove_child(n)
 		n.queue_free()
 	_scorri.scroll_vertical = 0
-	var voci: Array = dati[scheda]["v"]
+	var voci: Array = dati[scheda]["v"].duplicate()
+	if scheda == 6:
+		voci.append({"x": "<b>Skin di Ultimate Team</b>. Guadagni 20 gemme se vinci e 5 se perdi. In Negozio, apri Skin per cambiare aspetto o sbloccare i colori della divisa."})
 	_righe.avvia(voci.size(), func(k: int) -> bool:
 		_voce(voci[k], 0)
 		return true, 6)

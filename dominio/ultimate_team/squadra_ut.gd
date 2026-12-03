@@ -193,6 +193,7 @@ static func record(ut: Dictionary, win: bool) -> String:
 	var r: int = int(ut["round"])
 	var gain: int = 40 + 15 * r if win else 15
 	ut["coins"] = int(ut["coins"]) + gain
+	EquipaggiamentoUt.gemme_partita(ut["eq"], win)
 	if win:
 		ut["stat"]["w"] = int(ut["stat"]["w"]) + 1
 		if r >= 5:

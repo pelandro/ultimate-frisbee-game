@@ -64,6 +64,9 @@ var _budget_us: int = 0
 const BUDGET_ZOOM_US: int = 9000   # al massimo circa 9 ms di ridisegni dovuti allo zoom in un fotogramma: gli altri strati aspettano il fotogramma dopo (uno scatto solo invece di due)
 ## Quanto e' costato allo script l'ultimo disegno (microsecondi): per la misura C3.
 var ultimo_disegno_us: int = 0
+var profila: bool = false
+## Look, aggiornamento della scena laterale, omini, aggiornamento degli strati, disegno degli effetti.
+var tempi_us: PackedInt64Array = PackedInt64Array([0, 0, 0, 0, 0])
 
 
 func _ready() -> void:
@@ -179,16 +182,30 @@ func _aggiorna_look() -> void:
 func aggiorna() -> void:
 	var t0: int = Time.get_ticks_usec()
 	_aggiorna_look()
+	var t1: int = Time.get_ticks_usec() if profila else 0
+	if profila:
+		tempi_us[0] = t1 - t0
+		tempi_us[2] = 0
+		tempi_us[3] = 0
+		tempi_us[4] = 0
 	if solo_scenario:
 		_aggiorna_strati()
 		return
-	if _aggiorna_cine():
+	var cine_attiva: bool = _aggiorna_cine()
+	if profila:
+		tempi_us[1] = Time.get_ticks_usec() - t1
+	if cine_attiva:
 		ultimo_disegno_us = Time.get_ticks_usec() - t0
 		return
 	ingresso["kind"] = mira.aim_kind
 	ingresso["tgt"] = mira.aim_tgt
+	var t_omini: int = Time.get_ticks_usec() if profila else 0
 	omini.disegna_giocatori(sim, dt_disegno, look, ingresso, ingresso.get("difesa", false))
+	var t_strati: int = Time.get_ticks_usec() if profila else 0
 	_aggiorna_strati()
+	if profila:
+		tempi_us[2] = t_strati - t_omini
+		tempi_us[3] = Time.get_ticks_usec() - t_strati
 	var in_replay: bool = replay_frame != null
 	omini.contenitore.visible = not in_replay
 	strato_tagli.visible = not in_replay
@@ -331,11 +348,14 @@ func disegna_sopra(tela: CanvasItem) -> void:
 		omini.esultanze.sopra(p, g)   # stelline, maglia che gira e fumetto del grido (celOverlay: prima dei nomi)
 		omini.disegna_nomi(sim, ingresso)
 		omini.disegna_disco(sim)
+	var t_effetti: int = Time.get_ticks_usec() if profila else 0
 	eroi.disegna(p, sim)
 	effetti.update_fx(dt)
 	effetti.draw_fx(p, cam, pal)
 	meteo.pal = pal
 	meteo.tempo(g, omini.disc_scr)   # pioggia o neve (drawWeather)
+	if profila:
+		tempi_us[4] = Time.get_ticks_usec() - t_effetti
 	mira.draw_aim(sim, gesto_mira, aggancio)
 	if elastico_difesa != null and comandi.in_defense():
 		mira.draw_sling(elastico_difesa[0], elastico_difesa[1], false)

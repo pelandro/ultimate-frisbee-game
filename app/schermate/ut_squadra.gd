@@ -45,7 +45,7 @@ func _mostra() -> void:
 		barra.add_child(b)
 	corpo.add_child(barra)
 	var tip: String = {"sel": "tocca un giocatore per metterlo o toglierlo dai titolari", "up": "tocca una carta e scegli il potenziamento: ogni carta ne ha al massimo 4 (2 per linea), il prezzo è accanto al nome", "del": "tocca una riserva per scartarla e recuperare gettoni (i titolari non si scartano)"}[_modo]
-	var info: Label = TemaPixel.etichetta("Titolari: %d/7 · Forza: %d · Gettoni: %d — %s" % [(ut["sel"] as Array).size(), UltimateTeam.power(ut), int(ut["coins"]), _msg if _msg != "" else tip], 15, TemaPixel.MUTE)
+	var info: Label = TemaPixel.etichetta("Titolari: %d/7 · Forza: %d · %s %d — %s" % [(ut["sel"] as Array).size(), UltimateTeam.power(ut), TraduzioneGioco.MONETA, int(ut["coins"]), _msg if _msg != "" else tip], 15, TemaPixel.MUTE)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	corpo.add_child(info)
 	if _modo == "up" and _su >= 0 and _su < col.size():

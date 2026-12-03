@@ -14,7 +14,7 @@ const SHOUT: Array = ["SIII!", "BOOM!", "DAJE!", "VAI!", "EVVAI!", "GRANDE!"]
 const FIELD_L: float = Campo.FIELD_L
 const FIELD_W: float = Campo.FIELD_W
 
-# Il disegno possiede le esultanze. Il riferimento inverso non lo trattiene.
+## DisegnoOmini possiede le esultanze. Il riferimento inverso non lo trattiene.
 var _omini: WeakRef
 var omini: DisegnoOmini:
 	get:

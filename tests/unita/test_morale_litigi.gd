@@ -248,9 +248,10 @@ func test_affiatamento_per_difficolta() -> void:
 func test_pagina_guida() -> void:
 	var p: PackedScene = load("res://app/schermate/guida_squadra.tscn") as PackedScene
 	ok("la pagina «Morale e affiatamento» esiste", p != null)
-	var b: HBoxContainer = RiquadriCasa._tasto_info()
-	ok("il tasto «?» c'e'", b.find_child("info_affiatamento", true, false) != null)
-	b.free()
+	var barre: VBoxContainer = RiquadriCasa.barre(_carriera())
+	var b: Button = barre.find_child("info_affiatamento", true, false) as Button
+	ok("il tasto «?» è nella riga di Affiatamento", b != null and b.get_parent() == barre.get_child(2))
+	barre.free()
 
 
 func test_vignette_e_battute() -> void:

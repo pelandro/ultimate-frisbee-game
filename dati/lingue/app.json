@@ -1,6 +1,10 @@
 {
  "_nota": "Scritte che esistono solo nell'app (le altre vengono dai dizionari della PWA, dati/json/lingua_*.json). Ordine delle traduzioni: en, fr, de. Si corregge a mano.",
   "ricchi": {
+    "<b>Skin di Ultimate Team</b>. Guadagni 20 gemme se vinci e 5 se perdi. In Negozio, apri Skin per cambiare aspetto o sbloccare i colori della divisa.": ["<b>Ultimate Team skins</b>. Earn 20 gems for a win and 5 for a loss. Open Skins in the Shop to change your look or unlock kit colours.", "<b>Skins d’Ultimate Team</b>. Gagne 20 gemmes si tu gagnes et 5 si tu perds. Ouvre Skins dans la boutique pour changer d’apparence ou débloquer les couleurs de ta tenue.", "<b>Ultimate-Team-Skins</b>. Du erhältst 20 Edelsteine bei einem Sieg und 5 bei einer Niederlage. Öffne im Shop die Skins, um dein Aussehen zu ändern oder Trikotfarben freizuschalten."],
+    "In «Questa settimana» leggi notizie e avvisi e rispondi alle decisioni. Tocca un’attività per aprire la relativa schermata. «Consiglio» apre un suggerimento.": ["Read news and alerts and respond to decisions in “This Week”. Tap a task to open its screen. “Tip” shows a suggestion.", "Dans « Cette semaine », lis les actualités et les alertes et réponds aux décisions. Touche une tâche pour ouvrir son écran. « Conseil » affiche une suggestion.", "Unter „Diese Woche“ liest du Nachrichten und Hinweise und triffst Entscheidungen. Tippe auf eine Aufgabe, um ihre Ansicht zu öffnen. „Tipp“ zeigt einen Vorschlag."],
+    "In <b>Questa settimana</b> trovi attività, decisioni, notizie e avvisi. Puoi rispondere direttamente. Se lasci che un giocatore si ritiri, chiudi la decisione. Usa «Mostra l’archivio» per rileggere le notizie precedenti.": ["In <b>This Week</b> you’ll find tasks, decisions, news and alerts. You can respond there. If you let a player retire, the decision is closed. Use “Show archive” to reread older news.", "Dans <b>Cette semaine</b>, retrouve tâches, décisions, actualités et alertes. Tu peux y répondre directement. Si tu acceptes le départ d’un joueur à la retraite, la décision est close. Touche « Afficher les archives » pour relire les anciennes actualités.", "Unter <b>Diese Woche</b> findest du Aufgaben, Entscheidungen, Nachrichten und Hinweise. Du kannst direkt antworten. Wenn du einen Rücktritt akzeptierst, ist die Entscheidung erledigt. Unter „Archiv anzeigen“ kannst du frühere Nachrichten lesen."],
+    "Leggi avvisi, rientri e novità di mercato in <b>Questa settimana</b>. Rispondi alle decisioni nella stessa finestra. Per un ritiro puoi proporre un’altra stagione o lasciare che il giocatore si ritiri.": ["Read alerts, returns and market news in <b>This Week</b>. Respond to decisions in the same window. Offer a retiring player one more season or let them retire.", "Lis les alertes, les retours et les nouvelles du marché dans <b>Cette semaine</b>. Réponds dans la même fenêtre. Propose une saison de plus à un joueur qui part à la retraite ou accepte son départ.", "Lies Hinweise, Rückkehrmeldungen und Marktnachrichten unter <b>Diese Woche</b>. Triff Entscheidungen im selben Fenster. Biete einem Spieler vor dem Rücktritt eine weitere Saison an oder akzeptiere seinen Rücktritt."],
     "Con 8 passaggi riusciti di fila lanci meglio fino al primo errore. Dopo 2 lanci sbagliati di fila lanci peggio finché completi 4 passaggi di fila (con l’affiatamento alto ne bastano 3, o 2). Tre difese, tre tuffi o tre prese in salto migliorano Difesa, Tuffo e Salto per 5 mete, compresa quella in corso.": [
       "Complete 8 passes in a row to throw better until your next missed throw. After 2 missed throws in a row, you throw worse until you complete 4 passes in a row (with high chemistry 3 or 2 are enough). Three defensive plays, three dives or three jumping catches improve Defense, Dive and Jump for 5 points, including the current one.",
       "Après 8 passes réussies de suite, tu lances mieux jusqu’au prochain lancer raté. Après 2 lancers ratés de suite, tu lances moins bien jusqu’à réussir 4 passes de suite (avec une cohésion élevée, 3 ou 2 suffisent). Trois actions défensives, trois plongeons ou trois réceptions en saut améliorent la Défense, le Plongeon et le Saut pendant 5 points, point en cours compris.",
@@ -13,6 +17,22 @@
     ]
   },
  "testi": {
+    "Robot": ["Robot", "Robot", "Roboter"],
+    "Scheletro": ["Skeleton", "Squelette", "Skelett"],
+    "Pirata": ["Pirate", "Pirate", "Pirat"],
+    "Astronauta": ["Astronaut", "Astronaute", "Astronaut"],
+    "Blu standard": ["Standard blue", "Bleu standard", "Standardblau"],
+    "Colori divisa": ["Kit colours", "Couleurs de tenue", "Trikotfarben"],
+    "Alieno": ["Alien", "Extraterrestre", "Alien"],
+    "Dragone": ["Dragon", "Dragon", "Drache"],
+
+    "Notizie e avvisi": ["News and alerts", "Actualités et alertes", "Nachrichten und Hinweise"],
+    "Mostra l’archivio": ["Show archive", "Afficher les archives", "Archiv anzeigen"],
+    "Nascondi l’archivio": ["Hide archive", "Masquer les archives", "Archiv ausblenden"],
+    "Lascia che si ritiri": ["Let them retire", "Laisse le départ à la retraite", "Rücktritt akzeptieren"],
+    "Il ritiro resta confermato.": ["The player will retire as planned.", "Le départ à la retraite est maintenu.", "Der Rücktritt bleibt bestehen."],
+    "Non intervenire": ["Take no action", "Ne pas intervenir", "Nichts unternehmen"],
+    "Hai scelto di non intervenire.": ["You chose to take no action.", "Tu as choisi de ne pas intervenir.", "Du hast entschieden, nichts zu unternehmen."],
     "Completa un passaggio con un lancio alto.": ["Complete a high pass.", "Réussis une passe haute.", "Bringe einen hohen Pass an."],
     "Passa prima che il conteggio arrivi a 10.": ["Pass before the count reaches 10.", "Fais une passe avant que le compte n’atteigne 10.", "Passe, bevor der Stall Count 10 erreicht."],
     "Trascina all’indietro come con una fionda e rilascia per lanciare. Il cerchio mostra la zona in cui può cadere il disco.": ["Drag back like a slingshot and release to throw. The circle shows where the disc might land.", "Tire vers l’arrière comme avec un lance-pierre, puis relâche pour lancer. Le cercle indique où le disque peut tomber.", "Zieh wie bei einer Schleuder zurück und lass zum Werfen los. Der Kreis zeigt, wo die Scheibe landen kann."],

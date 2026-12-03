@@ -20,7 +20,7 @@ func _mostra() -> void:
 	svuota()
 	var ut: Dictionary = UtApp.ut
 	var ha: bool = not (ut["col"] as Array).is_empty()
-	var stato: Label = TemaPixel.etichetta(("Rosa: %d giocatori · Forza: %d (titolari %d/7) · Gettoni: %d" % [(ut["col"] as Array).size(), UltimateTeam.power(ut), (ut["sel"] as Array).size(), int(ut["coins"])]) if ha else "Apri il tuo primo pacchetto per iniziare.", 17, TemaPixel.INK)
+	var stato: Label = TemaPixel.etichetta(("Rosa: %d giocatori · Forza: %d (titolari %d/7) · %s %d" % [(ut["col"] as Array).size(), UltimateTeam.power(ut), (ut["sel"] as Array).size(), TraduzioneGioco.MONETA, int(ut["coins"])]) if ha else "Apri il tuo primo pacchetto per iniziare.", 17, TemaPixel.INK)
 	stato.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	corpo.add_child(stato)
 	_turni(ut)

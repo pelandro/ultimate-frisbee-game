@@ -8,6 +8,8 @@ const ASSESTAMENTO: int = 30
 const FREDDO_E_RITORNI: int = 4
 
 var _pronta: int = 0
+var _approfondita: bool = false
+var _nav: Node
 
 
 func _initialize() -> void:
@@ -21,6 +23,16 @@ func _misura() -> void:
 		quit(1)
 		return
 	var menu: String = argomenti[0]
+	_nav = root.get_node_or_null("Navigazione")
+	_approfondita = argomenti.has("--profila-prestazioni")
+	var giri: int = maxi(1, _opzione("giri", FREDDO_E_RITORNI))
+	var fotogrammi: int = clampi(_opzione("fotogrammi", FOTOGRAMMI), 1, SCADENZA)
+	if _approfondita:
+		RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
+	if menu == "partita":
+		PubblicoGpu.attivo = not argomenti.has("--pubblico-diretto")
+		await _misura_c3(giri, fotogrammi, _opzione("stadio", 5), _opzione("meteo", -1), _opzione("riempimento", -1))
+		return
 	ReteApp.collegata = true
 	var impostazioni: Node = root.get_node("Impostazioni")
 	impostazioni.set("primo_avvio", false)
@@ -46,8 +58,8 @@ func _misura() -> void:
 		quit(1)
 		return
 	scene_changed.connect(func() -> void: _pronta = Time.get_ticks_usec())
-	var servizio: Node = root.get_node_or_null("Navigazione")
-	for giro in FREDDO_E_RITORNI:
+	var servizio: Node = _nav
+	for giro in giri:
 		await RenderingServer.frame_post_draw
 		var inizio: int = Time.get_ticks_usec()
 		var precedente: int = inizio
@@ -55,8 +67,10 @@ func _misura() -> void:
 		var interattiva: int = 0
 		var caricamento: int = 0
 		var istanza: int = 0
-		var intervalli: Array[float] = []
+		var misure: Dictionary = {}
 		_pronta = 0
+		if _approfondita and servizio != null:
+			servizio.lavori.statistiche.clear()
 		if servizio == null:
 			var scena: PackedScene = load(percorso) as PackedScene
 			caricamento = Time.get_ticks_usec() - inizio
@@ -72,7 +86,9 @@ func _misura() -> void:
 		for f in SCADENZA:
 			await RenderingServer.frame_post_draw
 			var ora: int = Time.get_ticks_usec()
-			intervalli.append((ora - precedente) / 1000.0)
+			_aggiungi(misure, "intervalli_ms", (ora - precedente) / 1000.0)
+			if _approfondita:
+				_campiona_renderer(misure)
 			precedente = ora
 			if _pronta > 0 and primo == 0:
 				primo = ora
@@ -85,14 +101,14 @@ func _misura() -> void:
 				interattiva = ora
 				if menu == "partita_veloce" and argomenti.has("--avvio-immediato"):
 					print("GIOCA ABILITATO %.1f ms" % ((ora - inizio) / 1000.0))
-					quit(await _avvia_partita())
+					quit(await _avvia_partita(fotogrammi if _approfondita else 0))
 					return
 			if interattiva > 0 and completa == 0 and _finita(current_scene, lavori, menu):
 				completa = ora
 				frame_completa = f
 			if frame_completa >= 0 and f - frame_completa >= ASSESTAMENTO and stabile == 0:
 				stabile = ora
-			if f >= FOTOGRAMMI - 1 and stabile != 0:
+			if f >= fotogrammi - 1 and stabile != 0:
 				break
 		if primo == 0:
 			printerr("Scena non aperta durante la misura: " + percorso)
@@ -104,13 +120,25 @@ func _misura() -> void:
 			caricamento = tempi.get("attesa_risorse_us", 0)
 			istanza = tempi.get("istanza_us", 0)
 			attesa_processo = tempi.get("richiesta_risorse_us", 0)
-		var stat: Array = _stat(intervalli)
-		print("MENU %s %d invio=%.1f risorsa=%.1f istanza=%.1f pronta=%.1f visibile=%.1f interattiva=%.1f completa=%.1f stabile=%.1f media=%.1f mediana=%.1f p95=%.1f max=%.1f >16.7=%d >20=%d >30=%d" % [
-			menu, giro, attesa_processo / 1000.0, caricamento / 1000.0, istanza / 1000.0, (_pronta - inizio) / 1000.0,
-			(primo - inizio) / 1000.0, (interattiva - inizio) / 1000.0 if interattiva > 0 else -1.0, (completa - inizio) / 1000.0 if completa > 0 else -1.0,
-			(stabile - inizio) / 1000.0 if stabile > 0 else -1.0, stat[0], stat[1], stat[2], stat[3], stat[4], stat[5], stat[6]])
-		if argomenti.has("--avvio") and menu == "partita_veloce" and giro == 0 and interattiva > 0:
-			var esito: int = await _avvia_partita()
+		var tempi_menu: Dictionary = {
+			"menu": menu, "giro": giro, "invio_ms": attesa_processo / 1000.0, "risorsa_e_attesa_ms": caricamento / 1000.0,
+			"cambio_packed_ms": istanza / 1000.0, "pronta_ms": (_pronta - inizio) / 1000.0,
+			"visibile_ms": (primo - inizio) / 1000.0,
+			"interattiva_ms": (interattiva - inizio) / 1000.0 if interattiva > 0 else null,
+			"completa_ms": (completa - inizio) / 1000.0 if completa > 0 else null,
+			"stabile_ms": (stabile - inizio) / 1000.0 if stabile > 0 else null,
+			"misure": _riassunto(misure), "memoria": CampioniPrestazioni.memoria(),
+		}
+		if _approfondita and servizio != null:
+			tempi_menu["navigazione"] = servizio.ultimi_tempi
+			tempi_menu["lavori_in_attesa"] = servizio.lavori.get("_turni")
+			print("LAVORI ", JSON.stringify(servizio.lavori.statistiche))
+		print("MENU ", JSON.stringify(tempi_menu))
+		if menu == "main":
+			await _misura_altro(giro)
+		var partite: int = _opzione("partite", int(argomenti.has("--avvio")))
+		if menu == "partita_veloce" and giro < partite and interattiva > 0:
+			var esito: int = await _avvia_partita(fotogrammi if _approfondita else 0)
 			if esito != 0:
 				quit(esito)
 				return
@@ -119,14 +147,33 @@ func _misura() -> void:
 	quit()
 
 
-func _avvia_partita() -> int:
+func _misura_altro(giro: int) -> void:
+	var pulsante: Button = current_scene.find_child("altro", true, false) as Button
+	var menu: Control = current_scene.find_child("menu_altro", true, false) as Control
+	if pulsante == null or menu == null or menu.visible:
+		return
+	var inizio: int = Time.get_ticks_usec()
+	pulsante.pressed.emit()
+	await RenderingServer.frame_post_draw
+	if menu.is_visible_in_tree():
+		print("ALTRO ", JSON.stringify({"giro": giro, "visibile_ms": (Time.get_ticks_usec() - inizio) / 1000.0}))
+
+
+func _avvia_partita(fotogrammi: int) -> int:
 	var gioca: Button = current_scene.find_child("gioca", true, false) as Button
 	var istante: int = Time.get_ticks_usec()
 	gioca.pressed.emit()
+	return await _attendi_partita(istante, fotogrammi)
+
+
+func _attendi_partita(istante: int, fotogrammi: int) -> int:
 	for i in SCADENZA:
 		await RenderingServer.frame_post_draw
 		if current_scene != null and current_scene.scene_file_path == "res://app/partita/partita.tscn":
-			print("AVVIO PARTITA %.1f ms" % ((Time.get_ticks_usec() - istante) / 1000.0))
+			var prima: int = Time.get_ticks_usec()
+			print("AVVIO PARTITA %.1f ms" % ((prima - istante) / 1000.0))
+			if fotogrammi > 0:
+				await _campiona_partita(current_scene, fotogrammi, prima)
 			return 0
 	printerr("La partita non si è aperta durante la misura.")
 	return 1
@@ -179,13 +226,95 @@ func _finita(scena: Node, lavori: Array[Node], menu: String) -> bool:
 	return true
 
 
-func _stat(ms: Array[float]) -> Array:
-	ms.sort()
-	var n: int = ms.size()
-	var media: float = 0.0
-	for x: float in ms:
-		media += x / n
-	return [media, (ms[(n - 1) / 2] + ms[n / 2]) / 2.0, ms[ceili(n * 0.95) - 1], ms.back(),
-			ms.filter(func(x: float) -> bool: return x > 16.7).size(),
-			ms.filter(func(x: float) -> bool: return x > 20.0).size(),
-			ms.filter(func(x: float) -> bool: return x > 30.0).size()]
+func _opzione(nome: String, predefinito: int) -> int:
+	var prefisso: String = "--" + nome + "="
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with(prefisso) and a.trim_prefix(prefisso).is_valid_int():
+			return a.trim_prefix(prefisso).to_int()
+	return predefinito
+
+
+func _misura_c3(giri: int, fotogrammi: int, livello: int, meteo: int, riempimento: int) -> void:
+	if meteo in [0, 1, 2] or riempimento >= 0:
+		scene_changed.connect(func() -> void:
+			var stato: StatoPartita = current_scene.sim.g
+			if meteo in [0, 1, 2]:
+				stato.wx = meteo
+			if riempimento >= 0:
+				stato.vn["fill"] = clampf(riempimento / 100.0, 0.0, 1.0))
+	for giro: int in giri:
+		await RenderingServer.frame_post_draw
+		var istante: int = Time.get_ticks_usec()
+		_nav.call("apri", "res://app/partita/partita.tscn", func() -> void:
+			var script_partita: GDScript = load("res://app/partita/partita.gd") as GDScript
+			script_partita.set("misura", true)
+			script_partita.set("livello_stadio", clampi(livello, 0, 5)))
+		var esito: int = await _attendi_partita(istante, fotogrammi)
+		if esito != 0:
+			quit(esito)
+			return
+		unload_current_scene()
+		await process_frame
+	quit()
+
+
+func _campiona_partita(partita: Node, fotogrammi: int, prima: int) -> void:
+	var vp: RID = partita.viewport_gioco.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	var misure: Dictionary = {}
+	var primi: Dictionary = {}
+	var precedente: int = prima
+	var voci: Array[String] = ["look_ms", "cine_ms", "omini_ms", "aggiorna_strati_ms", "effetti_ms"]
+	for f: int in fotogrammi:
+		await RenderingServer.frame_post_draw
+		var ora: int = Time.get_ticks_usec()
+		var campione: Dictionary = primi if f < 30 else misure
+		_aggiungi(campione, "intervalli_ms", (ora - precedente) / 1000.0)
+		precedente = ora
+		_aggiungi(campione, "motore_script_ms", partita.motore_us / 1000.0)
+		_aggiungi(campione, "hud_script_ms", partita.hud_us / 1000.0)
+		_aggiungi(campione, "disegno_script_ms", partita.vista.ultimo_disegno_us / 1000.0)
+		for i: int in voci.size():
+			_aggiungi(campione, voci[i], partita.vista.tempi_us[i] / 1000.0)
+		_campiona_renderer(campione, vp)
+	print("PARTITA ", JSON.stringify({
+		"navigazione": _nav.get("ultimi_tempi"), "avvio_us": partita.avvio_us,
+		"squadre": [partita.sim.g.my_name, partita.sim.g.opp_name], "meteo": partita.sim.g.wx,
+		"stadio": Stadio.vn_lv(partita.sim.g.vn), "riempimento": partita.sim.g.vn.get("fill"),
+		"inizio": _riassunto(primi), "regime": _riassunto(misure), "memoria": CampioniPrestazioni.memoria(),
+		"pubblico": {"costruzioni": partita.vista.strato_scenario.gpu.costruzioni,
+			"costruzione_us": partita.vista.strato_scenario.gpu.costruzione_us},
+	}))
+
+
+func _campiona_renderer(misure: Dictionary, campo: RID = RID()) -> void:
+	_aggiungi(misure, "processo_godot_ms", 1000.0 * Performance.get_monitor(Performance.TIME_PROCESS))
+	_aggiungi(misure, "draw_calls", float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
+	_campiona_viewport(misure, root.get_viewport_rid(), "finestra")
+	if campo.is_valid():
+		_campiona_viewport(misure, campo, "campo")
+
+
+func _campiona_viewport(misure: Dictionary, viewport: RID, nome: String) -> void:
+	var cpu: float = RenderingServer.viewport_get_measured_render_time_cpu(viewport)
+	var gpu: float = RenderingServer.viewport_get_measured_render_time_gpu(viewport)
+	if cpu > 0.0:
+		_aggiungi(misure, nome + "_renderer_cpu_ms", cpu)
+	if gpu > 0.0:
+		_aggiungi(misure, nome + "_renderer_gpu_ms", gpu)
+
+
+func _aggiungi(misure: Dictionary, nome: String, valore: float) -> void:
+	if not misure.has(nome):
+		misure[nome] = PackedFloat64Array()
+	misure[nome].append(valore)
+
+
+func _riassunto(misure: Dictionary) -> Dictionary:
+	var risultato: Dictionary = {}
+	for nome: String in misure:
+		risultato[nome] = CampioniPrestazioni.statistiche(misure[nome])
+	var intervalli: Dictionary = risultato.get("intervalli_ms", {})
+	if intervalli.get("media", 0.0) > 0.0:
+		risultato["fps"] = 1000.0 / float(intervalli["media"])
+	return risultato

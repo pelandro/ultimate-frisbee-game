@@ -58,3 +58,29 @@ func test_lo_stadio_del_titolo_viene_liberato() -> void:
 	ok("lo sfondo del titolo crea solo gli strati di scenario", solo_scenario)
 	ok("chiudere ripetutamente il titolo libera lo stato dello scenario",
 		riferimenti.all(func(r: WeakRef) -> bool: return r.get_ref() == null))
+
+
+func test_la_partita_libera_la_grafica_e_i_giocatori() -> void:
+	var scena: PackedScene = load("res://app/partita/partita.tscn") as PackedScene
+	var misura_precedente: bool = PartitaApp.misura
+	PartitaApp.misura = true
+	var rimasti: Array[String] = []
+	for i in 3:
+		var partita: PartitaApp = scena.instantiate() as PartitaApp
+		albero.root.add_child(partita)
+		await albero.process_frame
+		var ids: Dictionary[String, int] = _id_risorse_partita(partita)
+		partita.queue_free()
+		await albero.process_frame
+		for nome: String in ids:
+			if is_instance_id_valid(ids[nome]):
+				rimasti.append("partita %d: %s" % [i + 1, nome])
+	PartitaApp.misura = misura_precedente
+	ok("la chiusura delle partite libera omini, esultanze, pose, stato e giocatori", rimasti.is_empty(), str(rimasti))
+
+
+func _id_risorse_partita(partita: PartitaApp) -> Dictionary[String, int]:
+	var omini: DisegnoOmini = partita.vista.omini
+	return {"omini": omini.get_instance_id(), "esultanze": omini.esultanze.get_instance_id(),
+		"pose": omini.esultanze._pose.get_instance_id(), "stato": partita.sim.g.get_instance_id(),
+		"giocatore": partita.sim.t[0][0].get_instance_id()}

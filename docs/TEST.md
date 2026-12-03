@@ -20,6 +20,10 @@ Regole: ogni test ha uno scopo concreto; si verifica il risultato reale (non l'e
 
 A fine corsa `npm test` stampa un riepilogo: per ogni area «eseguita: superata / FALLITA» oppure «saltata: motivo».
 
+## Misure con renderer attivo
+
+`tools/grafica/misura-menu.gd` misura prima visita, ritorni e prima partita con `--profila-prestazioni`. `tools/grafica/misura-memoria.gd` può aggiungere dieci partite ai 105 cambi di schermata. `tools/grafica/confronto-pubblico.gd` confronta i pixel dei due percorsi del pubblico e verifica che lo stadio senza file eviti l’atlante e che quello piccolo usi una texture di altezza ridotta. Le prove con renderer attivo si lanciano separatamente dalla suite headless. [Comandi e procedura mobile](AUDIT-OTTIMIZZAZIONE-PRESTAZIONI.md#riprodurre-il-confronto)
+
 ## Aree
 
 | Area | Quando si esegue | Contenuto oggi |

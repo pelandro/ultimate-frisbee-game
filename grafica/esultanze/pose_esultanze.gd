@@ -3,6 +3,7 @@ extends RefCounted
 ## Le pose e i movimenti di ogni esultanza, fotogramma per fotogramma. PWA: CEL_DO (spike, petto, ballo, tuffo, cielo, universo, mucchio), celGo, celTuffoD
 ## (20-ui/27-esultanze.js). Lo stato dell'esultanza in corso (E.st), la camera e il caso stanno in Esultanze.
 
+## Esultanze possiede le pose. Il riferimento inverso serve solo durante il disegno.
 var _esultanze: WeakRef
 var E: Esultanze:
 	get:

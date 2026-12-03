@@ -43,6 +43,16 @@ func test_schermata_e_rose() -> void:
 	albero.root.add_child(sc)
 	await _attendi_squadre(sc)
 	ok("si parte con Grem contro un'altra squadra italiana, e attacca l'avversaria", SchermataPartitaVeloce.scelte["a"] == "Grem" and SchermataPartitaVeloce.lega_di(SchermataPartitaVeloce.scelte["b"]) == "IT" and SchermataPartitaVeloce.scelte["s"] == 1, str(SchermataPartitaVeloce.scelte))
+	var squadra: Node = sc.find_child("scegli_a", true, false)
+	var gioca: Button = sc.find_child("gioca", true, false) as Button
+	var veloce: SchermataPartitaVeloce = sc as SchermataPartitaVeloce
+	var scelte: Dictionary = SchermataPartitaVeloce.scelte
+	ok("le rose pronte corrispondono alla generazione richiesta dalla partita", veloce._rosa_a == SchermataPartitaVeloce.rosa(scelte["a"], 9) and veloce._rosa_b == SchermataPartitaVeloce.rosa(scelte["b"], 7))
+	_premi(sc, "d_1")
+	_premi(sc, "len_11")
+	_premi(sc, "s_0")
+	uguale("le opzioni aggiornano la configurazione", [1, 11, 0], [SchermataPartitaVeloce.scelte["d"], SchermataPartitaVeloce.scelte["len"], SchermataPartitaVeloce.scelte["s"]])
+	ok("cambiare un'opzione mantiene le squadre già visibili e Gioca disponibile", is_same(squadra, sc.find_child("scegli_a", true, false)) and not gioca.disabled)
 	var prima: String = SchermataPartitaVeloce.scelte["b"]
 	_premi(sc, "scambia")
 	uguale("lo scambio inverte le due squadre", [prima, "Grem"], [SchermataPartitaVeloce.scelte["a"], SchermataPartitaVeloce.scelte["b"]])

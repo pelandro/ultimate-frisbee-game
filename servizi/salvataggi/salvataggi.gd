@@ -11,31 +11,48 @@ const FORMATO: String = "pixel-ultimate"
 const COPIE: int = 3
 const CARTELLA: String = "user://salvataggi/"
 
+const LIMITE_FILE_VERIFICATI: int = 16
+static var _file_verificati: Dictionary[String, Array] = {}
+static var _mutex_file_verificati: Mutex = Mutex.new()
 
+const LIMITE_DECIMALI: int = 2048
 const MARCA_DECIMALE: String = "§d:"   # prefisso dei decimali salvati come bit esatti (vedi codifica)
 
 
 ## Il JSON di Godot scrive e legge i decimali con circa 15 cifre: 0.1+0.2 tornerebbe 0.3 e una carriera lunga si sposterebbe a ogni salvataggio.
 ## I decimali che non tornano uguali dopo scrittura e lettura si salvano quindi come testo «§d:» + i 16 caratteri esadecimali dei loro bit; gli altri restano numeri normali (file leggibili, campioni vecchi validi).
 static func codifica(v: Variant) -> Variant:
+	return _codifica(v, {})
+
+
+static func _codifica(v: Variant, decimali: Dictionary[float, Variant]) -> Variant:
 	if v is Dictionary:
 		var d: Dictionary = {}
 		for k in v:
-			d[k] = codifica(v[k])
+			d[k] = _codifica(v[k], decimali)
 		return d
 	if v is Array:
 		var a: Array = []
 		for x in v:
-			a.append(codifica(x))
+			a.append(_codifica(x, decimali))
 		return a
 	if v is float:
 		var f: float = v
-		if is_finite(f) and float(JSON.parse_string("[" + JSON.stringify(f) + "]")[0]) == f:
-			return v
-		var b: PackedByteArray = PackedByteArray()
-		b.resize(8)
-		b.encode_double(0, f)
-		return MARCA_DECIMALE + b.hex_encode()
+		var finito: bool = is_finite(f)
+		if finito:
+			var precedente: Variant = decimali.get(f)
+			if precedente != null:
+				return precedente if precedente is String else v
+		var codice: Variant = v
+		if not finito or float(JSON.parse_string("[" + JSON.stringify(f) + "]")[0]) != f:
+			var b: PackedByteArray = PackedByteArray()
+			b.resize(8)
+			b.encode_double(0, f)
+			codice = MARCA_DECIMALE + b.hex_encode()
+		# I decimali ricorrenti condividono la verifica per questa sola scrittura.
+		if finito and decimali.size() < LIMITE_DECIMALI:
+			decimali[f] = codice
+		return codice
 	return v
 
 
@@ -83,11 +100,11 @@ static func scrivi(tipo: String, percorso: String, contenuto: Variant, versione:
 	f.store_string(testo)
 	f.close()
 	# verifica: il file scritto si rilegge e ha la stessa impronta
-	var letto: Dictionary = _leggi_file(tmp, tipo)
+	var letto: Dictionary = _leggi_file(tmp, tipo, false)
 	if not letto["ok"] or letto["sha256"] != involucro["sha256"]:
 		DirAccess.remove_absolute(_assoluto(tmp))
 		return ERR_FILE_CORRUPT
-	if FileAccess.file_exists(percorso) and not _leggi_file(percorso, tipo)["ok"]:
+	if FileAccess.file_exists(percorso) and not _principale_valido(percorso, tipo):
 		# il principale e' rotto: non deve prendere il posto di una copia buona. Si tiene da parte come .rotto (l'ultimo soltanto) per poterlo guardare.
 		if FileAccess.file_exists(percorso + ".rotto"):
 			DirAccess.remove_absolute(_assoluto(percorso + ".rotto"))
@@ -103,11 +120,31 @@ static func scrivi(tipo: String, percorso: String, contenuto: Variant, versione:
 		if FileAccess.file_exists(_percorso_copia(percorso, 1)):
 			DirAccess.remove_absolute(_assoluto(_percorso_copia(percorso, 1)))
 		DirAccess.rename_absolute(_assoluto(percorso), _assoluto(_percorso_copia(percorso, 1)))
-	return DirAccess.rename_absolute(_assoluto(tmp), _assoluto(percorso))
+	var esito: Error = DirAccess.rename_absolute(_assoluto(tmp), _assoluto(percorso))
+	if esito == OK:
+		var sha_file: String = testo.sha256_text()
+		_mutex_file_verificati.lock()
+		_file_verificati.erase(percorso)
+		if _file_verificati.size() >= LIMITE_FILE_VERIFICATI:
+			_file_verificati.erase(_file_verificati.keys()[0])
+		_file_verificati[percorso] = [tipo, sha_file]
+		_mutex_file_verificati.unlock()
+	return esito
+
+
+## Un file già verificato si riconosce dai byte effettivi. Se sono cambiati,
+## si controlla l'involucro prima di ammetterlo tra le copie.
+static func _principale_valido(percorso: String, tipo: String) -> bool:
+	_mutex_file_verificati.lock()
+	var noto: Array = _file_verificati.get(percorso, [])
+	_mutex_file_verificati.unlock()
+	if not noto.is_empty() and noto[0] == tipo and FileAccess.get_sha256(percorso) == noto[1]:
+		return true
+	return bool(_leggi_file(percorso, tipo, false)["ok"])
 
 
 ## Legge e controlla un file: {ok, errore, v, sha256, contenuto, futuro}. «futuro» = creato da una versione piu' recente (non si tocca).
-static func _leggi_file(percorso: String, tipo: String) -> Dictionary:
+static func _leggi_file(percorso: String, tipo: String, decodifica_contenuto: bool = true) -> Dictionary:
 	var r: Dictionary = {"ok": false, "errore": "", "v": 0, "sha256": "", "contenuto": null, "futuro": false}
 	if not FileAccess.file_exists(percorso):
 		r["errore"] = "non c'è"
@@ -126,7 +163,8 @@ static func _leggi_file(percorso: String, tipo: String) -> Dictionary:
 	r["ok"] = true
 	r["v"] = int(d.get("v", 0))
 	r["sha256"] = d["sha256"]
-	r["contenuto"] = decodifica(d["contenuto"])
+	if decodifica_contenuto:
+		r["contenuto"] = decodifica(d["contenuto"])
 	return r
 
 
