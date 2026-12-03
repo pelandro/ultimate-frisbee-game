@@ -5,6 +5,9 @@ extends GuscioCarriera
 
 const TESTO_SPONSOR: String = "Tre aziende vogliono il loro marchio sui cartelloni del tuo campo. Scegli il contratto: la quota fissa si paga durante il campionato. I bonus dipendono dai risultati di fine stagione."
 
+## Il navigatore riusa l'esito già calcolato per il pulsante principale.
+var partita_disponibile: bool = false
+
 var _stampa: Variant = null   # la conferenza stampa che aspetta, dopo una partita giocata
 
 
@@ -37,6 +40,7 @@ func _mostra() -> void:
 	riga.add_theme_constant_override("separation", 18)
 	scorri.add_child(riga)
 	var m: Variant = GiroStagione.next_match(sv)
+	partita_disponibile = m != null
 	var sinistra: VBoxContainer = _mezza(riga)
 	sinistra.add_theme_constant_override("separation", 6)
 	sinistra.add_child(RiquadriCasa.prossima(sv, CarrieraApp.ctx, m, _meteo_acceso()))

@@ -83,7 +83,7 @@ static func new_player(team: int, i: int, o: Dictionary) -> GiocatoreSim:
 	p.dev = o["dev"] if (o.get("dev") != null and o["dev"] != 0.0) else Tratti.dev_of(full)
 	p.cond = o["cond"] if o.get("cond") != null else 100.0
 	p.sk = o["sk"] if o.get("sk") != null else 1.0
-	p.car = o["car"] if (o.get("car") != null and o["car"] != 0) else null
+	p.car = o["car"] if Js.vero(o.get("car")) else null
 	p.m = new_counters()
 	p.st = 100.0
 	p.spr = false
