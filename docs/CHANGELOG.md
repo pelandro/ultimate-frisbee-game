@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Caricamenti e memoria**: la Carriera anticipa il caricamento della scena di partita quando c’è una gara da giocare. La preparazione delle rose riusa i calcoli degli scarti degli attributi. Il disegno dei giocatori e delle esultanze viene liberato alla chiusura della partita. L’atlante del pubblico viene creato alla prima tribuna che lo usa. Le rose con statistiche di carriera possono entrare in campo.
+
 - **Campo e schermate**: la mira del lancio può uscire dal campo. Il manichino di Ultimate Team resta fisso e le due colonne di Allena scorrono separatamente, con schede dei giocatori più leggibili. In Lega USA i migliori compaiono solo in Statistiche. Questa settimana mostra gli allenamenti disponibili e apre direttamente le decisioni. Gli obiettivi dei giocatori sono riuniti con quelli della società in Conti. Le linguette delle serie sono più alte e la Guida passo passo si apre dalla Guida.
 
 - **Primi passi**: il pull si vede fino alla presa e il lancio alto conta quando arriva a un compagno. Dopo ogni prova leggi l’esito e scegli «Avanti» o «Riprova». Isolamento e movimento in difesa si spiegano senza esercizio. Lo stall parte da zero, la barra resta ferma quando compare l’esito e le prove non alterano la rosa o il caso della partita.

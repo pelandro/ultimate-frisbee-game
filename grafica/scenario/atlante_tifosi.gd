@@ -20,17 +20,13 @@ var _sporco: bool = false
 var pieno: bool = false
 
 
-func _init() -> void:
-	immagine = Image.create_empty(LATO, LATO, false, Image.FORMAT_RGBA8)
-	texture = ImageTexture.create_from_image(immagine)
-
-
 func svuota() -> void:
-	immagine.fill(Color(0, 0, 0, 0))
+	if immagine != null:
+		immagine.fill(Color(0, 0, 0, 0))
 	_celle.clear()
 	_prossima = 0
 	pieno = false
-	_sporco = true
+	_sporco = false
 
 
 func quanti() -> int:
@@ -133,6 +129,8 @@ func _alloca() -> int:
 
 ## Scrive i rettangoli del registro nella cella, tagliati ai suoi bordi (un tifoso non puo' sporcare i vicini).
 func _scrivi(reg: RegistroDisegno, cella: int, dy: int = 0) -> void:
+	if immagine == null:
+		immagine = Image.create_empty(LATO, LATO, false, Image.FORMAT_RGBA8)
 	var ox: int = (cella % COLONNE) * CW
 	var oy: int = (cella / COLONNE) * CH
 	var area: Rect2i = Rect2i(ox, oy, CW, CH)
@@ -146,6 +144,11 @@ func _scrivi(reg: RegistroDisegno, cella: int, dy: int = 0) -> void:
 
 ## Carica sulla GPU quello che e' cambiato.
 func aggiorna() -> void:
-	if _sporco:
+	if not _sporco:
+		return
+	if texture == null:
+		# Il primo invio contiene già le celle usate dalla tribuna.
+		texture = ImageTexture.create_from_image(immagine)
+	else:
 		texture.update(immagine)
-		_sporco = false
+	_sporco = false

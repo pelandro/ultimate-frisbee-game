@@ -42,7 +42,6 @@ func _ready() -> void:
 	multimesh.mesh = mesh
 	multimesh.instance_count = 0
 	materiale.shader = load("res://grafica/scenario/tifosi.gdshader")
-	materiale.set_shader_parameter("atlante", atlante.texture)
 	istanza.multimesh = multimesh
 	istanza.material = materiale
 	istanza.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -121,7 +120,10 @@ func imposta(sc: Scena, pub: Pubblico, righe: Array) -> void:
 						istanze.append([yb, cl, wxm, fase, tipo + 128])
 	_inizi_riga.append(istanze.size())
 	_ascisse.resize(istanze.size())
+	var prima_texture: bool = atlante.texture == null
 	atlante.aggiorna()
+	if prima_texture and atlante.texture != null:
+		materiale.set_shader_parameter("atlante", atlante.texture)
 	multimesh.instance_count = 0
 	multimesh.instance_count = istanze.size()
 	for i in istanze.size():

@@ -13,17 +13,17 @@ const UT_OFF: Dictionary = {
 }
 
 
-static func _imposta(st: Dictionary, b: float, off: Dictionary, sc: float, rumore: Dictionary) -> void:
-	for k in Overall.KEYS:
-		st[k] = int(clampf(Js.arrotonda(b + off[k] * sc + rumore[k]), 25, 99))
+static func _imposta(st: Dictionary, b: float, scarti: Array[float], rumore: Array[float]) -> void:
+	for i in Overall.KEYS.size():
+		st[Overall.KEYS[i]] = int(clampf(Js.arrotonda(b + scarti[i] + rumore[i]), 25, 99))
 
 
 ## Gli estremi producono le stesse statistiche in tutto l'intervallo
 ## quando ogni valore dopo arrotondamento e clamp è identico.
-static func _stesso_esito(lo: float, hi: float, off: Dictionary, sc: float, rumore: Dictionary) -> bool:
-	for k in Overall.KEYS:
-		var minore: float = clampf(Js.arrotonda(lo + off[k] * sc + rumore[k]), 25, 99)
-		var maggiore: float = clampf(Js.arrotonda(hi + off[k] * sc + rumore[k]), 25, 99)
+static func _stesso_esito(lo: float, hi: float, scarti: Array[float], rumore: Array[float]) -> bool:
+	for i in Overall.KEYS.size():
+		var minore: float = clampf(Js.arrotonda(lo + scarti[i] + rumore[i]), 25, 99)
+		var maggiore: float = clampf(Js.arrotonda(hi + scarti[i] + rumore[i]), 25, 99)
 		if minore != maggiore:
 			return false
 	return true
@@ -33,23 +33,25 @@ static func _stesso_esito(lo: float, hi: float, off: Dictionary, sc: float, rumo
 static func ut_stats(ruolo: String, ovr: float, rng: Rng) -> Dictionary:
 	var sc: float = maxf(0.2, 1.0 - (ovr - 60.0) / 45.0) if ovr >= 60 else 1.0
 	var off: Dictionary = UT_OFF[ruolo]
-	var rumore: Dictionary = {}
+	var scarti: Array[float] = []
+	var rumore: Array[float] = []
 	for k in Overall.KEYS:
-		rumore[k] = (rng.prossimo() - 0.5) * 8
+		scarti.append(float(off[k]) * sc)
+		rumore.append((rng.prossimo() - 0.5) * 8)
 	var lo: float = 0.0
 	var hi: float = 150.0
 	var rr: String = "H" if ruolo == "H" else "C"   # il valore della carta e' l'Overall nel ruolo, non la media di tutte le statistiche
 	var st: Dictionary = {}
 	for i in 26:
-		if i == 14 and _stesso_esito(lo, hi, off, sc, rumore):
+		if i == 14 and _stesso_esito(lo, hi, scarti, rumore):
 			break
 		var mid: float = (lo + hi) / 2
-		_imposta(st, mid, off, sc, rumore)
+		_imposta(st, mid, scarti, rumore)
 		if maxf(Overall.rate(st, rr), Overall.rate(st, "D")) < ovr:
 			lo = mid
 		else:
 			hi = mid
-	_imposta(st, (lo + hi) / 2, off, sc, rumore)
+	_imposta(st, (lo + hi) / 2, scarti, rumore)
 	return st
 
 

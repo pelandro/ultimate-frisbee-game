@@ -224,13 +224,14 @@ func _primo_disegno(generazione: int) -> void:
 func _prevedo(percorso: String) -> void:
 	_previsti.clear()
 	if percorso == PARTITA:
-		_cache.erase(PARTITA)
-		_ordine.erase(PARTITA)
+		# La partita conserva solo il posto nella cache LRU. La vista,
+		# la simulazione e gli atlanti appartengono alla sua istanza.
 		return
 	var nome_scena: String = percorso.get_file().get_basename()
 	for nome: String in PREVISIONI.get(nome_scena, []):
 		_previsti.append(SCHERMATE + nome + ".tscn")
-	if nome_scena in ["partita_veloce", "torneo", "ut_computer", "ut_real"]:
+	var partita_carriera_disponibile: bool = nome_scena == "carriera_home" and bool(get_tree().current_scene.get("partita_disponibile"))
+	if partita_carriera_disponibile or nome_scena in ["partita_veloce", "torneo", "ut_computer", "ut_real", "allenamento"]:
 		_previsti.push_front(PARTITA)
 	_precarica_da = Time.get_ticks_usec() + ATTESA_PRECARICA_US
 	if not _previsti.is_empty():
