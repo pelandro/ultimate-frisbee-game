@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Avvio delle partite**. La cache riusa la risorsa della scena quando si torna in campo. Le tribune inviano al renderer in blocco le posizioni e i dati dei tifosi.
+
 - **Prestazioni**. La preparazione delle rose riusa i calcoli degli attributi e delle forze. Lo stadio dimensiona la texture del pubblico alle celle usate e la partita libera i riferimenti alle esultanze quando si chiude. Il salvataggio verifica i decimali ricorrenti una volta per scrittura. La diagnostica distingue avvio, lavori dei menu e primi fotogrammi di gioco.
 - **Campo e schermate**: la mira del lancio può uscire dal campo. Il manichino di Ultimate Team resta fisso e le due colonne di Allena scorrono separatamente, con schede dei giocatori più leggibili. In Lega USA i migliori compaiono solo in Statistiche. Questa settimana mostra gli allenamenti disponibili e apre direttamente le decisioni. Gli obiettivi dei giocatori sono riuniti con quelli della società in Conti. Le linguette delle serie sono più alte e la Guida passo passo si apre dalla Guida.
 

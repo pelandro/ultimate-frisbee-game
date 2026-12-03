@@ -139,12 +139,25 @@ func imposta(sc: Scena, pub: Pubblico, righe: Array) -> void:
 		materiale.set_shader_parameter("atlante", atlante.texture)
 	multimesh.instance_count = 0
 	multimesh.instance_count = istanze.size()
+	# Otto float per la trasformazione 2D e quattro per i dati dello shader.
+	# Un solo invio evita due chiamate al renderer per ogni posto.
+	const PASSO_BUFFER: int = 12
+	var buffer: PackedFloat32Array = PackedFloat32Array()
+	buffer.resize(istanze.size() * PASSO_BUFFER)
 	for i in istanze.size():
 		var d: Array = istanze[i]
 		_ascisse[i] = float(d[2])
-		multimesh.set_instance_transform_2d(i, Transform2D(0.0, Vector2(float(d[2]), float(d[0]))))   # posto in metri e riga in pixel, in precisione piena
+		var offset: int = i * PASSO_BUFFER
+		buffer[offset] = 1.0
+		buffer[offset + 3] = d[2]
+		buffer[offset + 5] = 1.0
+		buffer[offset + 7] = d[0]
 		var cella: int = d[1]
-		multimesh.set_instance_custom_data(i, Color(float(cella % AtlanteTifosi.COLONNE), float(cella / AtlanteTifosi.COLONNE), float(d[3]), float(d[4])))
+		buffer[offset + 8] = cella % AtlanteTifosi.COLONNE
+		buffer[offset + 9] = cella / AtlanteTifosi.COLONNE
+		buffer[offset + 10] = d[3]
+		buffer[offset + 11] = d[4]
+	multimesh.buffer = buffer
 	costruzioni += 1
 	costruzione_us += Time.get_ticks_usec() - t0
 

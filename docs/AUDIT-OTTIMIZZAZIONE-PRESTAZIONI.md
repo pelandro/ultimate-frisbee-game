@@ -1,5 +1,25 @@
 # Audit delle prestazioni di Pixel Ultimate
 
+## Secondo passaggio su avvio e fluidità della partita
+
+Il confronto di questa iterazione parte da `10cdbfd`. Seguendo la guida Android, abbiamo misurato separatamente caricamento della risorsa, primo disegno, intervalli dei fotogrammi e invio dei dati di rendering. [Guida Android sulle prestazioni dei giochi](https://developer.android.com/games/optimize/gameperformance?hl=it)
+
+- `Navigazione` mantiene la risorsa `PackedScene` della partita nella cache LRU da cinque risorse. Ogni ingresso crea una scena nuova. La prova headless con 105 cambi schermata e dieci sessioni mostra un numero stabile di oggetti e risorse dalla seconda chiusura. Alla decima l'heap passa da 118,82 a 117,72 MiB e l'RSS rimane intorno a 343,4 MiB.
+- `PubblicoGpu` invia trasformazioni e dati dello shader alla MultiMesh in un solo blocco. Nella prova isolata, dieci ripetizioni alternate con 3.000 istanze portano il costo CPU di preparazione e invio da 2,59 a 1,94 ms. I 13 confronti grafici su Compatibility rispettano le tolleranze esistenti.
+
+Il primo confronto di cinque coppie, svolto con altri collaudi attivi, ha mostrato code di fotogrammi più lunghe in diverse prove. Il confronto seguente ripete le stesse condizioni senza altri collaudi concorrenti. Sono riportate le mediane di tre processi per variante, alternando l'ordine A/B, a 844 × 390 su llvmpipe.
+
+| Scenario | Risorsa pronta dal clic | Primo disegno | p95 dei primi 30 intervalli | p95 a regime |
+| --- | ---: | ---: | ---: | ---: |
+| Prima Partita veloce | 0 → 0 ms | 182 → 179 ms | 40,1 → 62,6 ms | 33,5 → 34,9 ms |
+| Partita veloce successiva | 0 → 0 ms | 45,8 → 46,2 ms | 34,5 → 32,7 ms | 32,5 → 32,1 ms |
+| Stadio 5, prima partita C3 | 1.273 → 1.159 ms | 1.497 → 1.396 ms | 47,4 → 50,3 ms | 27,9 → 28,2 ms |
+| Stadio 5, partita C3 successiva | 20,8 → 0 ms | 55,9 → 39,8 ms | 32,7 → 29,5 ms | 24,2 → 23,9 ms |
+
+Partita veloce aveva già precaricato la risorsa al clic in entrambe le versioni. Il vantaggio più diretto della cache si vede nel ritorno allo stadio 5. Il costo completo di ricostruzione delle tribune comprende anche il lavoro sull'atlante. I primi intervalli di Partita veloce peggiorano ancora in questa prova, mentre a regime i risultati isolati sono vicini. L'avvio dell'app e le schermate di carriera mantengono le misure della fase precedente. Per attribuire i picchi residui a CPU, GPU o presentazione serve la matrice su Android descritta più avanti.
+
+`npm test -- --solo=godot,radice` è passato con 1.152 controlli Godot su 1.152. Il collaudo limitato all'area `app` ha registrato 704 controlli riusciti su entrambe le versioni, seguiti in entrambi i casi da un errore dell'allocatore all'uscita dal runner. Due prove con renderer attivo hanno inoltre verificato pioggia e neve. Il progetto Xcode è stato esportato nuovamente e il pacchetto dati ha mostrato il titolo su Linux.
+
 **Riferimento A/B** `aabdc7b` (PR #208), Godot `4.7.2.stable.official.ed1daf0bf`. Gli interventi partono dalla prima apertura, dai lavori progressivi e dal primo disegno della partita. I dati storici usano condizioni di prova proprie. I risultati sotto usano due checkout con la stessa strumentazione. La suite completa ha girato sul ramo con base `b810bc2`. L'integrazione successiva di `8ab6567` (PR #211) è verificata a parte. [Misure della PR #208](PRESTAZIONI-ACCESSO-PARTITE.md)
 
 ## Problemi individuati e interventi

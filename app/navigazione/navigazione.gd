@@ -248,8 +248,8 @@ func _primo_disegno(generazione: int) -> void:
 func _prevedo(percorso: String) -> void:
 	_previsti.clear()
 	if percorso == PARTITA:
-		_cache.erase(PARTITA)
-		_ordine.erase(PARTITA)
+		# La risorsa resta nella cache condivisa. La prossima partita crea
+		# comunque una scena nuova, senza tenere in vita quella in campo.
 		return
 	var nome_scena: String = percorso.get_file().get_basename()
 	for nome: String in PREVISIONI.get(nome_scena, []):
