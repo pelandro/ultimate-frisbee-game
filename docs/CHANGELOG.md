@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Apertura di Mercato e Rosa**. Le schermate di carriera preparano i menu secondari quando si aprono e aggiornano le barre una volta per ridisegno. La Rosa calcola una volta i valori usati per ordinare i giocatori. Le riscritture degli slot riconoscono i file già verificati.
+
 - **Prima apertura della partita e della carriera**. La Guida in pausa e la festa del titolo vengono caricate quando servono. Partita veloce prepara il campo mentre il menu è aperto, riusa le rose già calcolate e aggiorna le opzioni sul posto. I pulsanti condividono gli stili per ridurre il costo di creazione dei menu.
 
 - **Avvio delle partite**. La cache riusa la risorsa della scena quando si torna in campo. Le tribune inviano al renderer in blocco le posizioni e i dati dei tifosi.

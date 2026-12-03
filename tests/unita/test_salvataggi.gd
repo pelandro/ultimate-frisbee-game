@@ -76,6 +76,11 @@ func test_recupero() -> void:
 	ok("impronta sbagliata: copia precedente", r["ok"] and r["origine"] == "bak1")
 	_scrivi_testo(P + ".tmp", "scrittura interrotta {")   # un .tmp lasciato a meta' non disturba
 	ok("un .tmp lasciato a meta' non cambia l'ultimo buono", Salvataggi.leggi("carriera", P, 1)["ok"])
+	Salvataggi.scrivi("carriera", P, {"n": 4}, 1)
+	var originale: String = FileAccess.get_file_as_string(P)
+	_scrivi_testo(P, originale.replace('"n": 4', '"n": 9'))
+	Salvataggi.scrivi("carriera", P, {"n": 5}, 1)
+	ok("un file già verificato ma alterato a parità di lunghezza resta fuori dalla rotazione", FileAccess.get_file_as_string(P + ".rotto").contains('"n": 9') and Salvataggi._leggi_file(P + ".bak1", "carriera")["ok"])
 	_pulisci()
 	ok("senza nessun file: errore chiaro, niente salvataggio", not Salvataggi.leggi("carriera", P, 1)["ok"] and not Salvataggi.esiste(P))
 

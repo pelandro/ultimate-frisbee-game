@@ -1,5 +1,40 @@
 # Audit delle prestazioni di Pixel Ultimate
 
+## Prima apertura di Mercato e Rosa
+
+Il riferimento per questo passaggio è `7a4f907`. Le misure usano processi nuovi, profili temporanei, Compatibility su Mesa llvmpipe e una finestra di 844 × 390. Sono riportate le mediane di tre coppie A/B, con ordine alternato.
+
+| Problema | Intervento |
+| --- | --- |
+| Le schermate di carriera importavano Guida, Impostazioni, Tutorial e modifica dell’allenatore durante il caricamento | Il guscio comune carica la Guida su richiesta. Le altre schermate ricevono la configurazione quando la loro scena è disponibile in Navigazione |
+| L’apertura costruiva barra e colonna e le ricostruiva nello stesso giro | Gli aggiornamenti richiesti durante la costruzione del corpo vengono accorpati. Il primo aggiornamento usa già saldo e segnalini correnti |
+| L’ordinamento della Rosa ricalcolava Overall, potenziale e stipendio durante i confronti | Le chiavi si calcolano una volta per giocatore. Restano gli stessi criteri di parità e lo stesso ordinamento stabile |
+| La prima visita al Mercato salva lo stato del segnalino. Ogni riscrittura rianalizzava il salvataggio principale anche se era quello appena scritto dal gioco | L’impronta dell’intero file già verificato permette di riconoscere fino a sedici file. Se i byte cambiano, il gioco controlla di nuovo l’involucro prima della rotazione. Il file temporaneo viene verificato a ogni scrittura |
+
+| Dal progetto | Interattiva a freddo, ms | Interattiva al ritorno, ms | Completa a freddo, ms |
+| --- | ---: | ---: | ---: |
+| Mercato | 1.673,5 → 1.158,9 | 144,3 → 109,8 | 2.751,7 → 2.242,8 |
+| Rosa | 1.657,4 → 1.227,7 | 139,8 → 141,7 | 1.830,8 → 1.348,9 |
+
+| Dal pacchetto esportato | Interattiva a freddo, ms | Interattiva al ritorno, ms | Completa a freddo, ms |
+| --- | ---: | ---: | ---: |
+| Mercato | 1.255,2 → 913,2 | 107,4 → 114,7 | 2.071,7 → 1.776,0 |
+| Rosa | 1.010,6 → 880,6 | 159,6 → 85,9 | 1.235,1 → 976,3 |
+
+Nel pacchetto, il tempo di preparazione della risorsa scende da 796,0 a 530,8 ms per Mercato. Per Rosa il costo di `_ready()` scende da 131,5 a 58,2 ms. Una cattura per schermata dopo il completamento mostra zero pixel diversi fra le due versioni.
+
+Al completamento delle liste, i nodi restano 427 in Mercato e 345 in Rosa. L’heap Godot passa da 104,06 a 103,58 MiB in Mercato e da 100,03 a 99,56 MiB in Rosa. L’RSS scende da 446,54 a 438,90 MiB e da 445,60 a 436,56 MiB, rispettivamente.
+
+Nella prova headless con 105 cambi schermata e dieci partite, il numero di nodi, oggetti e risorse della stessa scena resta stabile tra la seconda e la decima chiusura. L’heap dopo l’ultima chiusura passa da 117,49 a 116,64 MiB e l’RSS da 320,13 a 314,78 MiB. La prova usa un processo per versione.
+
+Nella serie che isola il guscio e il riuso dell’espressione regolare dei ritratti, la risorsa di Mercato diventa disponibile in 1.077,7 → 620,6 ms e quella della Rosa in 1.030,2 → 708,2 ms. In Home carriera, `_ready()` scende da 80,5 a 41,2 ms, mentre l’interattività a freddo in quella serie passa da 2.045,2 a 2.203,2 ms.
+
+Nelle microprove headless, riscrivere lo stesso slot passa da 150,21 a 116,48 ms su diciotto riscritture per versione. Ordinare la stessa rosa 1.500 volte passa da 1.653,00 a 377,57 ms, mediana di dieci campioni. Gli indici coincidono per tutti e sei i criteri. Il test di recupero altera un file già verificato mantenendone la lunghezza e controlla che resti fuori dalla rotazione.
+
+L’esperimento che rimuove dal titolo le dipendenze usate dai comandi diagnostici riduce il primo avvio da 4.014,0 a 3.237,0 ms in cinque coppie. Nel percorso immediato dal titolo a Partita veloce, però, il tempo dal primo disegno del titolo a «Gioca» sale da 1.870,2 a 2.543,3 ms e il percorso fino al campo passa da 4.276,6 a 4.321,0 ms. L’esperimento resta fuori dalla modifica.
+
+`npm test` passa 1.156 controlli Godot su 1.156. I controlli mirati registrano 116 esiti positivi prima di un errore dell’allocatore alla chiusura del runner isolato. Una prova separata dei comandi contestuali di carriera termina regolarmente. I controlli grafici della PWA, i suoi 43 percorsi nel browser, l’impaginazione su sette risoluzioni e le prove di Overall e ritratti passano usando Chromium già presente nell’ambiente. I generatori dei riferimenti `math_js`, `motore_finestre`, `motore_partite` e `comandi` segnalano le stesse divergenze sul commit di riferimento.
+
 ## Prima apertura dello stadio e risposta dei pulsanti
 
 Il riferimento per questo passaggio è `2044342`. Come nella fase precedente, si misurano separatamente l'attesa della risorsa, l'interattività dei comandi e il primo fotogramma. [Guida Android sulle prestazioni dei giochi](https://developer.android.com/games/optimize/gameperformance?hl=it)

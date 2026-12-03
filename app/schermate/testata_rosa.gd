@@ -13,26 +13,30 @@ const ORDINI: Array = [["ovr", "Overall"], ["pot", "Potenziale"], ["age", "Età"
 
 ## L'ordine della rosa: gli indici in `sv.squad`. PWA: R_SORT, a parita' l'Overall e poi il nome.
 static func ordinati(sv: StatoCarriera, ordine: String) -> Array:
-	return Js.ordina_stabile(range(sv.squad.size()), func(a: int, b: int) -> float:
-		var pa: Dictionary = sv.squad[a]
-		var pb: Dictionary = sv.squad[b]
-		var d: float = 0.0
+	var indici: Array = range(sv.squad.size())
+	var valori: Array = []
+	var overall: PackedFloat64Array = PackedFloat64Array()
+	for p: Dictionary in sv.squad:
+		var valore: Variant = 0
 		match ordine:
 			"pot":
-				var x: Array = Progressione.pot_range(pa)
-				var y: Array = Progressione.pot_range(pb)
-				d = float(y[0] + y[1]) - float(x[0] + x[1])
+				var pot: Array = Progressione.pot_range(p)
+				valore = -float(pot[0] + pot[1])
 			"age":
-				d = float(pa["age"]) - float(pb["age"])
+				valore = float(p["age"])
 			"cond":
-				d = float(pa.get("cond", 100)) - float(pb.get("cond", 100))
+				valore = float(p.get("cond", 100))
 			"wage":
-				d = Economia.wage_of(pb) - Economia.wage_of(pa)
+				valore = -Economia.wage_of(p)
 			"ssn":
-				d = float(Statistiche.season_score(pb.get("car")) - Statistiche.season_score(pa.get("car")))
+				valore = -Statistiche.season_score(p.get("car"))
+		valori.append(valore)
+		overall.append(Overall.ovr_x(p))
+	return Js.ordina_stabile(indici, func(a: int, b: int) -> float:
+		var d: float = float(valori[a] - valori[b])
 		if d == 0.0:
-			d = Overall.ovr_x(pb) - Overall.ovr_x(pa)
-		return d if d != 0.0 else float(str(pa["name"]).naturalnocasecmp_to(str(pb["name"]))))
+			d = overall[b] - overall[a]
+		return d if d != 0.0 else float(str(sv.squad[a]["name"]).naturalnocasecmp_to(str(sv.squad[b]["name"]))))
 
 
 ## PWA: lineSum(k,lab). Il riquadro di una linea: quanti, la forza media e che cosa non va.

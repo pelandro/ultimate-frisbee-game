@@ -21,7 +21,8 @@ static func carta(sv: StatoCarriera, p: Dictionary) -> CartaGiocatore:
 	elif int(p.get("ret", 0)) == 1:
 		avviso = "ULT"
 		grave = false
-	return CartaGiocatore.new({"ruolo": Overall.pos_of(p), "ovr": Overall.ovr(p), "nome": str(p.get("nick")) if Js.vero(p.get("nick")) else str(p["name"]), "stelle": Tifosi.stars_of(Overall.ovr(p)),
+	var overall: int = Overall.ovr(p)
+	return CartaGiocatore.new({"ruolo": Overall.pos_of(p), "ovr": overall, "nome": str(p.get("nick")) if Js.vero(p.get("nick")) else str(p["name"]), "stelle": Tifosi.stars_of(overall),
 		"cond": float(p.get("cond", 100)), "umore": Tifosi.mood_key(sv, p), "attacco": (sv.d["lineO"] as Array).has(p["full"]), "difesa": (sv.d["lineD"] as Array).has(p["full"]), "avviso": avviso, "grave": grave},
 		Ritratti.controllo(p, 46, sv.team))
 

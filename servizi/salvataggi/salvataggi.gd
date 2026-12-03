@@ -11,6 +11,9 @@ const FORMATO: String = "pixel-ultimate"
 const COPIE: int = 3
 const CARTELLA: String = "user://salvataggi/"
 
+const LIMITE_FILE_VERIFICATI: int = 16
+static var _file_verificati: Dictionary[String, Array] = {}
+static var _mutex_file_verificati: Mutex = Mutex.new()
 
 const LIMITE_DECIMALI: int = 2048
 const MARCA_DECIMALE: String = "§d:"   # prefisso dei decimali salvati come bit esatti (vedi codifica)
@@ -101,7 +104,7 @@ static func scrivi(tipo: String, percorso: String, contenuto: Variant, versione:
 	if not letto["ok"] or letto["sha256"] != involucro["sha256"]:
 		DirAccess.remove_absolute(_assoluto(tmp))
 		return ERR_FILE_CORRUPT
-	if FileAccess.file_exists(percorso) and not _leggi_file(percorso, tipo, false)["ok"]:
+	if FileAccess.file_exists(percorso) and not _principale_valido(percorso, tipo):
 		# il principale e' rotto: non deve prendere il posto di una copia buona. Si tiene da parte come .rotto (l'ultimo soltanto) per poterlo guardare.
 		if FileAccess.file_exists(percorso + ".rotto"):
 			DirAccess.remove_absolute(_assoluto(percorso + ".rotto"))
@@ -117,7 +120,27 @@ static func scrivi(tipo: String, percorso: String, contenuto: Variant, versione:
 		if FileAccess.file_exists(_percorso_copia(percorso, 1)):
 			DirAccess.remove_absolute(_assoluto(_percorso_copia(percorso, 1)))
 		DirAccess.rename_absolute(_assoluto(percorso), _assoluto(_percorso_copia(percorso, 1)))
-	return DirAccess.rename_absolute(_assoluto(tmp), _assoluto(percorso))
+	var esito: Error = DirAccess.rename_absolute(_assoluto(tmp), _assoluto(percorso))
+	if esito == OK:
+		var sha_file: String = testo.sha256_text()
+		_mutex_file_verificati.lock()
+		_file_verificati.erase(percorso)
+		if _file_verificati.size() >= LIMITE_FILE_VERIFICATI:
+			_file_verificati.erase(_file_verificati.keys()[0])
+		_file_verificati[percorso] = [tipo, sha_file]
+		_mutex_file_verificati.unlock()
+	return esito
+
+
+## Un file già verificato si riconosce dai byte effettivi. Se sono cambiati,
+## si controlla l'involucro prima di ammetterlo tra le copie.
+static func _principale_valido(percorso: String, tipo: String) -> bool:
+	_mutex_file_verificati.lock()
+	var noto: Array = _file_verificati.get(percorso, [])
+	_mutex_file_verificati.unlock()
+	if not noto.is_empty() and noto[0] == tipo and FileAccess.get_sha256(percorso) == noto[1]:
+		return true
+	return bool(_leggi_file(percorso, tipo, false)["ok"])
 
 
 ## Legge e controlla un file: {ok, errore, v, sha256, contenuto, futuro}. «futuro» = creato da una versione piu' recente (non si tocca).
