@@ -138,8 +138,6 @@ func _alloca() -> int:
 
 ## Scrive i rettangoli del registro nella cella, tagliati ai suoi bordi (un tifoso non puo' sporcare i vicini).
 func _scrivi(reg: RegistroDisegno, cella: int, dy: int = 0) -> void:
-	if immagine == null:
-		immagine = Image.create_empty(LATO, LATO, false, Image.FORMAT_RGBA8)
 	var ox: int = (cella % COLONNE) * CW
 	var oy: int = (cella / COLONNE) * CH
 	var area: Rect2i = Rect2i(ox, oy, CW, CH)
