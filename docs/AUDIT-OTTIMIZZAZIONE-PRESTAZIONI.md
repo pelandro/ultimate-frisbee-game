@@ -33,7 +33,9 @@ Nelle microprove headless, riscrivere lo stesso slot passa da 150,21 a 116,48 ms
 
 L’esperimento che rimuove dal titolo le dipendenze usate dai comandi diagnostici riduce il primo avvio da 4.014,0 a 3.237,0 ms in cinque coppie. Nel percorso immediato dal titolo a Partita veloce, però, il tempo dal primo disegno del titolo a «Gioca» sale da 1.870,2 a 2.543,3 ms e il percorso fino al campo passa da 4.276,6 a 4.321,0 ms. L’esperimento resta fuori dalla modifica.
 
-`npm test` passa 1.156 controlli Godot su 1.156. I controlli mirati registrano 116 esiti positivi prima di un errore dell’allocatore alla chiusura del runner isolato. Una prova separata dei comandi contestuali di carriera termina regolarmente. I controlli grafici della PWA, i suoi 43 percorsi nel browser, l’impaginazione su sette risoluzioni e le prove di Overall e ritratti passano usando Chromium già presente nell’ambiente. I generatori dei riferimenti `math_js`, `motore_finestre`, `motore_partite` e `comandi` segnalano le stesse divergenze sul commit di riferimento.
+`npm test` passa 1.156 controlli Godot su 1.156 e `npm run test:rapido` ne passa 484 su 484. La parte Godot di `npm run test:completo` passa 1.178 controlli su 1.178, incluse le carriere di più stagioni e i passi lunghi del motore. I controlli mirati registrano 116 esiti positivi prima di un errore dell’allocatore alla chiusura del runner isolato. Una prova separata dei comandi contestuali di carriera termina regolarmente.
+
+Il comando completo esce con codice 1 per le divergenze nei quattro riferimenti PWA `math_js`, `motore_finestre`, `motore_partite` e `comandi`, riprodotte su `7a4f907`, e per l’assenza del binario Chromium atteso da Playwright nel primo tentativo. Ripetendo le verifiche interessate con Chromium già presente nell’ambiente, passano il controllo dei riferimenti grafici, i 43 percorsi nel browser, l’impaginazione su sette risoluzioni e le prove di Overall e ritratti.
 
 ## Prima apertura dello stadio e risposta dei pulsanti
 
