@@ -254,7 +254,8 @@ func _prevedo(percorso: String) -> void:
 	var nome_scena: String = percorso.get_file().get_basename()
 	for nome: String in PREVISIONI.get(nome_scena, []):
 		_previsti.append(SCHERMATE + nome + ".tscn")
-	if nome_scena in ["partita_veloce", "torneo", "ut_computer", "ut_real"]:
+	var partita_carriera_disponibile: bool = nome_scena == "carriera_home" and bool(get_tree().current_scene.get("partita_disponibile"))
+	if partita_carriera_disponibile or nome_scena in ["partita_veloce", "torneo", "ut_computer", "ut_real", "allenamento"]:
 		_previsti.push_front(PARTITA)
 	var attesa: int = 0 if nome_scena == "partita_veloce" else ATTESA_PRECARICA_US
 	_precarica_da = Time.get_ticks_usec() + attesa

@@ -176,3 +176,11 @@ func test_esultanze() -> void:
 	for k in tipi:
 		elenco.append("%s %d" % [k, tipi[k]])
 	ok("%d mete di prova (%s), %d fotogrammi di esultanza uguali alla PWA" % [_ref()["esultanze"].size(), ", ".join(elenco), fotogrammi], male.is_empty(), "; ".join(male.slice(0, 6)))
+
+
+func test_esultanze_liberate_con_il_disegno() -> void:
+	var disegno: DisegnoOmini = DisegnoOmini.new(null, null, null)
+	var esultanze: WeakRef = weakref(disegno.esultanze)
+	var pose: WeakRef = weakref(disegno.esultanze.get("_pose"))
+	disegno = null
+	ok("chiudendo il disegno si liberano esultanze e pose", esultanze.get_ref() == null and pose.get_ref() == null)

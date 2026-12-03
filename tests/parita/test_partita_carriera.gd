@@ -58,3 +58,14 @@ func test_avvio_partita_di_carriera() -> void:
 		if not altre.is_empty():
 			male.append(q + " | ".join(altre))
 	ok("avvio di una partita di carriera identico alla PWA (%d carriere)" % r["casi"].size(), male.is_empty(), "; ".join(male.slice(0, 5)))
+
+
+func test_creazione_giocatore_con_statistiche_carriera() -> void:
+	var dati: Dictionary = {
+		"name": "Prova", "role": "C", "age": 25, "tl": 60, "tf": 60, "tv": 60,
+		"s": {}, "trait": "", "car": {"gp": 3},
+	}
+	var giocatore: GiocatoreSim = Preparazione.new_player(0, 0, dati)
+	ok("il giocatore con statistiche di carriera entra in campo", giocatore != null)
+	if giocatore != null:
+		uguale("le statistiche di carriera passano al giocatore in campo", dati["car"], giocatore.car)

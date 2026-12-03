@@ -191,6 +191,10 @@ func _comandi(scena: Node, menu: String) -> bool:
 			return _tasto(scena, "solo_possibili") and _tasto(scena, "dettagli")
 		"carriera_rosa":
 			return _tasto(scena, "carta*")
+		"carriera_campionato":
+			return _tasto(scena, "linguetta_*")
+		"carriera_club":
+			return _tasto(scena, "info_*")
 		"carriera_home":
 			return _tasto(scena, "gioca")
 		"torneo":
