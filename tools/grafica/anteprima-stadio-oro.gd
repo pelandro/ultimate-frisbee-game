@@ -5,10 +5,15 @@ extends SceneTree
 
 
 func _initialize() -> void:
+	_anteprima.call_deferred()
+
+
+func _anteprima() -> void:
 	ReteApp.collegata = true   # le anteprime non aprono mai il collegamento vero
 	var dove: String = OS.get_environment("SALVA")
-	PartitaApp.misura = true
-	PartitaApp.livello_stadio = 5
+	var partita_script: GDScript = load("res://app/partita/partita.gd") as GDScript
+	partita_script.set("misura", true)
+	partita_script.set("livello_stadio", 5)
 	var sc: Node = (load("res://app/partita/partita.tscn") as PackedScene).instantiate()
 	root.add_child(sc)
 	await process_frame

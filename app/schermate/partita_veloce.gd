@@ -18,6 +18,10 @@ static var _forze: Dictionary = {}      # forza di ogni club (cache, come qPowCa
 var _col: VBoxContainer
 var _gioca: Button
 var _div_tasti: HBoxContainer
+var _divisione_visibile: String = ""
+var _riquadro_impostazioni: Control
+var _impostazioni: VBoxContainer
+var _nota_difficolta: Label
 var _preparazione: PreparazioneDivisione
 var _rosa_a: Array = []
 var _rosa_b: Array = []
@@ -165,6 +169,8 @@ class PreparazioneDivisione:
 	var forza_a: float
 	var forza_a_pronta: bool = false
 	var forze_pronte: bool = false
+	var rosa_a: Array = []
+	var rosa_b: Array = []
 
 	func _init(divisione: String) -> void:
 		div = divisione
@@ -188,12 +194,14 @@ class PreparazioneDivisione:
 			if progressivo and not SchermataPartitaVeloce.prepara_forza(a):
 				return false
 			forza_a = SchermataPartitaVeloce.forza_vera(a)
+			rosa_a = SchermataPartitaVeloce._rose.get(SchermataPartitaVeloce._chiave_rosa(a, 9), [])
 			forza_a_pronta = true
 			return true
 		if indice == candidati.size():
 			if progressivo and not SchermataPartitaVeloce.prepara_forza(b):
 				return false
 			SchermataPartitaVeloce.forza_vera(b)
+			rosa_b = SchermataPartitaVeloce._rose.get(SchermataPartitaVeloce._chiave_rosa(b, 7), [])
 			forze_pronte = true
 			return true
 		var nome: String = candidati[indice]
@@ -203,7 +211,10 @@ class PreparazioneDivisione:
 		if costo < distanza:
 			b = nome
 			distanza = costo
+			# Le altre rose possono uscire dalla cache mentre si cerca la rivale.
+			rosa_b = SchermataPartitaVeloce._rose.get(SchermataPartitaVeloce._chiave_rosa(b, 7), [])
 		indice += 1
+		forze_pronte = indice == candidati.size()
 		return true
 
 	func applica() -> void:
@@ -285,12 +296,16 @@ func _prepara_divisione() -> int:
 
 
 func _concludi_preparazione() -> void:
+	var scelta: PreparazioneDivisione = _preparazione
 	_preparazione.applica()
 	_preparazione = null
-	_disegna()
+	_disegna(scelta.rosa_a, scelta.rosa_b)
 
 
 func _disegna_divisioni(div: String) -> void:
+	if div == _divisione_visibile:
+		return
+	_divisione_visibile = div
 	ContestoTesti.dichiara(self, div == "w")
 	for c in _div_tasti.get_children():
 		_div_tasti.remove_child(c)
@@ -304,29 +319,41 @@ func _disegna_divisioni(div: String) -> void:
 
 func _svuota_colonna() -> void:
 	for c in _col.get_children():
+		if c == _riquadro_impostazioni:
+			continue
 		_col.remove_child(c)
 		c.queue_free()
 
 
-func _disegna() -> void:
+func _disegna(rosa_a_pronta: Array = [], rosa_b_pronta: Array = []) -> void:
 	var pronta: bool = _preparazione == null
 	if pronta:
 		Navigazione.lavori.annulla(get_instance_id())
 	_disegna_divisioni(scelte["div"] if pronta else _preparazione.div)
+	if _impostazioni == null:
+		_impostazioni = _riquadro(_col, "Impostazioni della partita", TemaPixel.ACCENT)
+		_riquadro_impostazioni = _col.get_child(-1) as Control
+		_nota_difficolta = _riga(_impostazioni, "Difficoltà", "d", DIFFICOLTA.map(func(t: String) -> Array: return [DIFFICOLTA.find(t), t]))
+		_riga(_impostazioni, "Durata", "len", DURATE)
+	var vecchio_attacco: Node = _impostazioni.get_node_or_null("attacco")
+	if vecchio_attacco != null:
+		_impostazioni.remove_child(vecchio_attacco)
+		vecchio_attacco.queue_free()
 	_svuota_colonna()
 	if pronta:
 		_disegna_squadre()
 	else:
 		_col.add_child(TemaPixel.etichetta("Preparazione delle squadre…", 18, TemaPixel.MUTE))
-	var imp: VBoxContainer = _riquadro(_col, "Impostazioni della partita", TemaPixel.ACCENT)
-	_riga(imp, "Difficoltà", "d", DIFFICOLTA.map(func(t: String) -> Array: return [DIFFICOLTA.find(t), t]), NOTE_DIFFICOLTA[scelte["d"]])
-	_riga(imp, "Durata", "len", DURATE)
+	_col.move_child(_riquadro_impostazioni, -1)
+	_nota_difficolta.text = NOTE_DIFFICOLTA[scelte["d"]]
+	_nota_difficolta.visible = not _nota_difficolta.text.is_empty()
 	var pari: bool = pronta and scelte["a"] == scelte["b"]
 	_gioca.disabled = true
 	if pronta:
-		_riga(imp, "Inizia in attacco", "s", [[0, scelte["a"]], [1, scelte["b"]]])
+		_riga(_impostazioni, "Inizia in attacco", "s", [[0, scelte["a"]], [1, scelte["b"]]])
+		_impostazioni.get_child(-1).name = "attacco"
 		if not pari:
-			_prepara_avvio()
+			_prepara_avvio(rosa_a_pronta, rosa_b_pronta)
 	_gioca.text = "Scegli due squadre diverse" if pari else "Gioca"
 
 
@@ -421,7 +448,7 @@ func _scegli(lato: String) -> void:
 
 
 ## Una scelta a pulsanti affiancati (PWA: .qrow, .qseg). `voci`: [[valore, testo], ...].
-func _riga(dove: Container, titolo: String, chiave: String, voci: Array, nota: String = "") -> void:
+func _riga(dove: Container, titolo: String, chiave: String, voci: Array) -> Label:
 	var r: HBoxContainer = HBoxContainer.new()
 	r.add_theme_constant_override("separation", 10)
 	dove.add_child(r)
@@ -439,21 +466,32 @@ func _riga(dove: Container, titolo: String, chiave: String, voci: Array, nota: S
 		b.name = "%s_%d" % [chiave, v[0]]
 		b.add_theme_font_size_override("font_size", 17)
 		b.pressed.connect(func() -> void:
+			if scelte[chiave] == v[0]:
+				return
+			var precedente: Button = tasti.get_node("%s_%d" % [chiave, scelte[chiave]]) as Button
+			TemaPixel.stile_pulsante(precedente, "sec")
+			precedente.add_theme_font_size_override("font_size", 17)
 			scelte[chiave] = v[0]
-			_disegna())
+			TemaPixel.stile_pulsante(b, "acceso")
+			b.add_theme_font_size_override("font_size", 17)
+			if chiave == "d":
+				_nota_difficolta.text = NOTE_DIFFICOLTA[scelte["d"]]
+				_nota_difficolta.visible = not _nota_difficolta.text.is_empty())
 		tasti.add_child(b)
-	if nota != "":
-		var n: Label = TemaPixel.etichetta(nota, 13, TemaPixel.MUTE)
-		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		n.custom_minimum_size = Vector2(220, 0)
-		tasti.add_child(n)
+	if chiave != "d":
+		return null
+	var nota: Label = TemaPixel.etichetta("", 13, TemaPixel.MUTE)
+	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nota.custom_minimum_size = Vector2(220, 0)
+	tasti.add_child(nota)
+	return nota
 
 
-func _prepara_avvio() -> void:
+func _prepara_avvio(rosa_a_pronta: Array, rosa_b_pronta: Array) -> void:
 	var a: String = scelte["a"]
 	var b: String = scelte["b"]
-	_rosa_a = _rose.get(_chiave_rosa(a, 9), [])
-	_rosa_b = _rose.get(_chiave_rosa(b, 7), [])
+	_rosa_a = rosa_a_pronta if not rosa_a_pronta.is_empty() else _rose.get(_chiave_rosa(a, 9), [])
+	_rosa_b = rosa_b_pronta if not rosa_b_pronta.is_empty() else _rose.get(_chiave_rosa(b, 7), [])
 	if not _rosa_a.is_empty() and not _rosa_b.is_empty():
 		_gioca.disabled = false
 		return
@@ -470,11 +508,10 @@ func _avvia() -> void:
 	if _gioca.disabled:
 		return
 	var configurazione: Dictionary = scelte.duplicate()
-	var rosa_a: Array = _rosa_a.duplicate(true)
-	var rosa_b: Array = _rosa_b.duplicate(true)
+	configurazione.erase("div")
+	configurazione["rosa_a"] = _rosa_a.duplicate(true)
+	configurazione["rosa_b"] = _rosa_b.duplicate(true)
 	Navigazione.apri(Navigazione.PARTITA, func() -> void:
-		var a: String = configurazione["a"]
-		var b: String = configurazione["b"]
-		PartitaApp.veloce = {"a": a, "b": b, "rosa_a": rosa_a, "rosa_b": rosa_b, "d": configurazione["d"], "len": configurazione["len"], "s": configurazione["s"]}
-		PartitaApp.misura = false
-		PartitaApp.livello_stadio = -1)
+		# La scena è già caricata quando Navigazione esegue il callback.
+		var script_partita: GDScript = load("res://app/partita/partita.gd") as GDScript
+		script_partita.configura_veloce(configurazione))

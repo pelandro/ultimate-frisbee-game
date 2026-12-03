@@ -358,8 +358,9 @@ func _simula(sv: StatoCarriera) -> void:
 
 
 ## La festa del titolo sopra la schermata principale; con «Continua» si torna qui.
-func festa(titolo: Dictionary) -> SchermataCoppa:
-	var coppa: SchermataCoppa = SchermataCoppa.new(FestaTitolo.prepara(CarrieraApp.sv, titolo))
-	coppa.chiusa.connect(_mostra)
+func festa(titolo: Dictionary) -> Control:
+	var script_coppa: GDScript = load("res://interfaccia/festa/schermata_coppa.gd") as GDScript
+	var coppa: Control = script_coppa.new(FestaTitolo.prepara(CarrieraApp.sv, titolo)) as Control
+	coppa.connect("chiusa", _mostra)
 	add_child(coppa)
 	return coppa

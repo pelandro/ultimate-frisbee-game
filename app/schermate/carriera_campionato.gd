@@ -193,7 +193,7 @@ func _linguette(voci: Array, attiva: String, scelta: Callable, piccole: bool = f
 		if piccole and voci.size() > 6:   # le otto Conference stanno in una fila (PWA: #usConfs, scritte piccole e strette)
 			b.add_theme_font_size_override("font_size", 13)
 			for stato in ["normal", "hover", "pressed"]:   # ogni pulsante ha i suoi riquadri: si stringono solo i margini ai lati
-				var stile: StyleBox = b.get_theme_stylebox(stato)
+				var stile: StyleBox = TemaPixel.riquadro_personale(b, stato)
 				stile.content_margin_left = 3
 				stile.content_margin_right = 3
 		var chiave: String = v[0]

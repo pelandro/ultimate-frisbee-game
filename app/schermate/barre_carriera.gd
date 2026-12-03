@@ -72,7 +72,7 @@ static func alta(sv: StatoCarriera, allenatore: Callable, menu: Callable) -> Con
 	m.name = "menu"
 	m.add_theme_font_size_override("font_size", 18)
 	for stato in ["normal", "hover", "pressed", "disabled"]:
-		m.get_theme_stylebox(stato).content_margin_left = 28   # il posto per le tre righe del disegno
+		TemaPixel.riquadro_personale(m, stato).content_margin_left = 28   # il posto per le tre righe del disegno
 	var righe: IconaSezione = IconaSezione.new("menu", 16.0, TemaPixel.INK)
 	righe.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	righe.position = Vector2(8, -8)

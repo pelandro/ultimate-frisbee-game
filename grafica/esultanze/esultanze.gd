@@ -14,7 +14,11 @@ const SHOUT: Array = ["SIII!", "BOOM!", "DAJE!", "VAI!", "EVVAI!", "GRANDE!"]
 const FIELD_L: float = Campo.FIELD_L
 const FIELD_W: float = Campo.FIELD_W
 
-var omini: DisegnoOmini
+## DisegnoOmini possiede le esultanze. Il riferimento inverso non lo trattiene.
+var _omini: WeakRef
+var omini: DisegnoOmini:
+	get:
+		return _omini.get_ref() as DisegnoOmini
 var cam: CameraPartita
 var fx: Effetti
 ## Dall'app, a ogni fotogramma: replay della meta in corso (RP.on), «riduci animazioni».
@@ -31,7 +35,7 @@ var _fr: Variant = null     # celFr: le pose del fotogramma (Dictionary giocator
 
 
 func _init(o: DisegnoOmini, c: CameraPartita, f: Effetti) -> void:
-	omini = o
+	_omini = weakref(o)
 	cam = c
 	fx = f
 	_pose = PoseEsultanze.new(self)

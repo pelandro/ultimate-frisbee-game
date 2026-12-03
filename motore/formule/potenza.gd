@@ -46,13 +46,27 @@ static func _contiene(lista: Array, o: Dictionary) -> bool:   # Array.includes s
 
 ## PWA: pickSeven. In campo i migliori 3 handler e i migliori 4 cutter; se ne mancano, i migliori rimasti.
 static func pick_seven(lista: Array, ruolo_di: Callable, valore_di: Callable) -> Array:
-	var per_valore: Callable = func(a: Dictionary, b: Dictionary) -> float: return valore_di.call(b) - valore_di.call(a)
-	var h: Array = Js.ordina_stabile(lista.filter(func(o: Dictionary) -> bool: return ruolo_di.call(o) == "H"), per_valore).slice(0, 3)
-	var c: Array = Js.ordina_stabile(lista.filter(func(o: Dictionary) -> bool: return ruolo_di.call(o) == "C"), per_valore).slice(0, 4)
-	var scelti: Array = h + c
+	# La rosa non cambia durante la scelta. Calcoliamo l'Overall una volta
+	# per giocatore, anche se compare più volte nei confronti dell'ordinamento.
+	var valutati: Array[Array] = []
+	var handler: Array[Array] = []
+	var cutter: Array[Array] = []
+	for giocatore: Dictionary in lista:
+		var voce: Array = [giocatore, float(valore_di.call(giocatore))]
+		valutati.append(voce)
+		var ruolo: String = ruolo_di.call(giocatore)
+		if ruolo == "H":
+			handler.append(voce)
+		elif ruolo == "C":
+			cutter.append(voce)
+	var per_valore: Callable = func(a: Array, b: Array) -> float: return b[1] - a[1]
+	var h: Array = Js.ordina_stabile(handler, per_valore).slice(0, 3)
+	var c: Array = Js.ordina_stabile(cutter, per_valore).slice(0, 4)
+	var scelti: Array = (h + c).map(func(voce: Array) -> Dictionary: return voce[0])
 	if scelti.size() < 7:
-		var resto: Array = Js.ordina_stabile(lista.filter(func(o: Dictionary) -> bool: return not _contiene(scelti, o)), per_valore)
-		scelti = scelti + resto.slice(0, 7 - scelti.size())
+		var resto: Array = valutati.filter(func(voce: Array) -> bool: return not _contiene(scelti, voce[0]))
+		for voce: Array in Js.ordina_stabile(resto, per_valore).slice(0, 7 - scelti.size()):
+			scelti.append(voce[0])
 	return scelti
 
 

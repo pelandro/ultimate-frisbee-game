@@ -40,10 +40,14 @@ var pannelli: PannelliPartita
 ## I Primi passi (solo nelle partite giocate): la logica e il suo riquadro.
 var primi: PrimiPassi
 var pannello_primi: PannelloPrimi
+var _guida: Control
 var _spazio_primi: float = 0.0
 var _imp: Node = null
 var _mis: Dictionary = {}
-var _hud_us: int = 0
+var avvio_us: Dictionary[String, int] = {}
+var motore_us: int = 0
+var hud_us: int = 0
+var _profila: bool = false
 var audio: ServizioAudio = null
 var alle: Allenamento = null
 var torneo: bool = false
@@ -60,15 +64,35 @@ var _fine_testi: Array[Label] = []
 var _fine_riprova: Button
 
 
+static func configura_veloce(configurazione: Dictionary) -> void:
+	veloce = configurazione
+	misura = false
+	livello_stadio = -1
+
+
 func _ready() -> void:
+	_profila = misura or Navigazione.profila
+	var t0: int = Time.get_ticks_usec() if _profila else 0
 	_crea_partita()
+	var t1: int = _fase_avvio("partita", t0)
 	ContestoTesti.dichiara(self, _al_femminile())
 	_crea_vista()
+	vista.profila = _profila
+	var t2: int = _fase_avvio("vista_e_hud", t1)
 	_crea_primi()
 	get_viewport().size_changed.connect(_ridimensiona)
 	_ridimensiona()
 	cam.snap = true
 	_prima_del_pull()
+	_fase_avvio("primi_layout_e_pull", t2)
+
+
+func _fase_avvio(nome: String, inizio: int) -> int:
+	if not _profila:
+		return 0
+	var ora: int = Time.get_ticks_usec()
+	avvio_us[nome] = ora - inizio
+	return ora
 
 
 ## PWA: le ultime righe di startMatch. Nella primissima partita della carriera gli schemi (se non partono i Primi passi);
@@ -96,8 +120,14 @@ func _al_femminile() -> bool:
 
 ## Una partita di prova: due rose generate, la tua squadra la guidi tu (come startMatch con G.auto = false).
 func _crea_partita() -> void:
+	var t0: int = Time.get_ticks_usec() if _profila else 0
 	sim = MatchSim.new()
-	sim.rng = Rng.new(2026 if misura else (int(Time.get_unix_time_from_system()) & 0x7FFFFFFF))   # nella misura C3 il seme e' fisso: due misure sono confrontabili
+	var seme: int = int(Time.get_unix_time_from_system()) & 0x7FFFFFFF
+	if misura:
+		seme = 2026
+	elif _profila and OS.get_cmdline_user_args().has("--seme-prova"):
+		seme = 2026
+	sim.rng = Rng.new(seme)   # nella misura C3 il seme e' fisso: due misure sono confrontabili
 	var g: StatoPartita = sim.g
 	var imp: Node = null if misura else get_node_or_null("/root/Impostazioni")   # le scelte del giocatore: meteo e difesa valgono dall'inizio, le scene laterali dopo
 	if imp != null:
@@ -105,6 +135,7 @@ func _crea_partita() -> void:
 		g.opt["def"] = int(imp.ottieni("difesa"))
 	Stadio.kit_ut = {}   # la divisa scelta vale solo nelle partite di Ultimate Team
 	Stadio.kit_premi = {} if misura else PremiApp.divisa_campo()   # la divisa Oro Nero dei sostenitori vale in tutte le modalita'
+	var t1: int = _fase_avvio("motore_e_impostazioni", t0)
 	if not allenamento_cfg.is_empty() and not misura:
 		alle = Allenamento.new()
 		alle.avvia(sim, str(allenamento_cfg["genere"]), int(allenamento_cfg.get("lezione", 0)))
@@ -177,6 +208,7 @@ func _crea_partita() -> void:
 		g.vn["tier"] = 2 if livello_stadio >= 4 else (1 if livello_stadio >= 2 else 0)
 		g.vn["big"] = livello_stadio >= 4
 		g.vn["fill"] = 0.85
+	var t2: int = _fase_avvio("rose_punto_e_stadio", t1)
 	sessione = SessioneMotore.new(sim)
 	var fermo: bool = Animazioni.ridotto()   # «riduci animazioni» del sistema
 	sessione.imposta_riduci_animazioni(fermo)
@@ -203,6 +235,7 @@ func _crea_partita() -> void:
 	sim.ganci.snap = func() -> void: cam.snap = true
 	sim.ganci.azzera_input = _azzera_gesti
 	sessione.verso = func(q: GiocatoreSim) -> int: return int(vista.omini._a(q)["fc"]) if vista != null else 1
+	_fase_avvio("sessione_comandi_e_audio", t2)
 
 
 func _crea_interfaccia() -> void:
@@ -307,6 +340,7 @@ func _aggiorna_allenamento() -> void:
 
 
 func _crea_vista() -> void:
+	var t0: int = Time.get_ticks_usec() if _profila else 0
 	contenitore = SubViewportContainer.new()
 	contenitore.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	contenitore.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -317,6 +351,7 @@ func _crea_vista() -> void:
 	vista = VistaPartita.new()
 	viewport_gioco.add_child(vista)
 	vista.prepara(sim, cam, sessione.comandi)
+	var t1: int = _fase_avvio("viewport_e_strati", t0)
 	sessione.replay.cattura = func() -> Dictionary: return vista.omini.cattura(sim)
 	_crea_interfaccia()
 	if not misura:
@@ -329,6 +364,7 @@ func _crea_vista() -> void:
 	sim.ganci.hero = _eroe_trasformato
 	sim.ganci.combo = _combo_riuscita
 	hud.combo_mancata.connect(func() -> void: sessione.a_toast.call("Combo mancata: tocca quando l’anello arriva sul pulsante"))
+	_fase_avvio("hud_e_ganci", t1)
 
 
 ## PWA: HOOKS.hero (superpoteri): la nuvola, la scossa, il suono e il nome dell'eroe.
@@ -399,10 +435,13 @@ func _figure_serie() -> Array:
 
 ## La Guida dalla pausa: sopra il campo, alla scheda di quello che stai facendo (PWA: paHelp).
 func _apri_guida() -> void:
-	SchermataGuida.apri_scheda = 2 if sessione.comandi.in_defense() else 1
-	var guida: SchermataGuida = SchermataGuida.new()
-	guida.sovrapposta = true
-	add_child(guida)
+	if is_instance_valid(_guida):
+		return
+	var script_guida: GDScript = load("res://app/schermate/guida.gd") as GDScript
+	script_guida.set("apri_scheda", 2 if sessione.comandi.in_defense() else 1)
+	_guida = script_guida.new() as Control
+	_guida.set("sovrapposta", true)
+	add_child(_guida)
 
 
 ## PWA: resize(). Circa 224 pixel di gioco in altezza, ingrandimento intero sui pixel veri dello schermo (non sulle unita' logiche di Godot,
@@ -426,7 +465,12 @@ func _process(delta: float) -> void:
 	if sessione == null:
 		return
 	var dt: float = minf(0.05, maxf(0.0, delta))
-	var t0: int = Time.get_ticks_usec()
+	if misura:
+		# Delta, disegno, HUD e motore appartengono al fotogramma precedente.
+		_misura(delta, motore_us)
+		if not misura:
+			return
+	var t0: int = Time.get_ticks_usec() if _profila else 0
 	if primi != null:
 		primi.fotogramma(not pannelli.aperto(), bool(_imp.ottieni("suggerimenti")))
 	if segnalazione != null:
@@ -436,8 +480,8 @@ func _process(delta: float) -> void:
 	sessione.fotogramma(dt, self)
 	if carriera and not _carriera_registrata and (primi == null or not primi.attivo()):
 		Sospensione.controlla_punto(CarrieraApp.sv, sim)   # PWA: capturePointCheckpoint
-	if misura:
-		_misura(delta, Time.get_ticks_usec() - t0)
+	if _profila:
+		motore_us = Time.get_ticks_usec() - t0
 	var g: StatoPartita = sim.g
 	var rp: Variant = sessione.ultimo_replay
 	vista.omini.esultanze.replay_on = sessione.replay.on != null
@@ -469,9 +513,10 @@ func _process(delta: float) -> void:
 	var dd: Variant = gesti.ddrag
 	vista.elastico_difesa = [dd["o"] * gesti.scala_buffer, dd["f"] * gesti.scala_buffer] if (dd != null and dd["mv"]) else null
 	vista.ingresso = {"mira": dr != null and dr["dir_ok"], "ang": dr["ang"] if dr != null else 0.0, "pow": vista.mira.aim_f, "difesa": sessione.comandi.in_defense()}
-	var th: int = Time.get_ticks_usec()
+	var th: int = Time.get_ticks_usec() if _profila else 0
 	hud.aggiorna()
-	_hud_us = Time.get_ticks_usec() - th
+	if _profila:
+		hud_us = Time.get_ticks_usec() - th
 	vista.aggiorna()
 
 
@@ -535,7 +580,7 @@ func _azzera_gesti() -> void:
 
 ## PWA: Esc o P. Toglie la pausa se e' aperta, altrimenti la mette durante il gioco.
 func _tasto_pausa() -> bool:
-	if (primi != null and primi.attivo()) or get_children().any(func(c: Node) -> bool: return c is SchermataGuida):
+	if (primi != null and primi.attivo()) or is_instance_valid(_guida):
 		return false
 	if pannelli.in_pausa():
 		pannelli.riprendi_da_pausa()
@@ -553,10 +598,10 @@ func _su_un_pulsante(pos: Vector2) -> bool:
 
 # ---------------------------------------------------------------- misura C3 (motore e grafica insieme sul telefono)
 
-## Un fotogramma misurato: durata vera (delta), costo del motore in questo fotogramma, costo dello script del disegno del fotogramma prima.
+## Il delta e i costi degli script sono quelli del fotogramma appena terminato.
 func _misura(delta: float, motore_us: int) -> void:
 	if _mis.is_empty():
-		_mis = {"n": 0, "dur": PackedFloat64Array(), "mot": PackedFloat64Array(), "gra": PackedFloat64Array(), "hud": PackedFloat64Array(), "lenti": [], "t0": Time.get_ticks_msec(), "etichetta": Label.new()}
+		_mis = {"n": 0, "dur": PackedFloat64Array(), "mot": PackedFloat64Array(), "gra": PackedFloat64Array(), "hud": PackedFloat64Array(), "primi": PackedFloat64Array(), "lenti": [], "t0": Time.get_ticks_msec(), "etichetta": Label.new()}
 		var l: Label = _mis["etichetta"]
 		l.position = Vector2(8, 34)
 		l.add_theme_color_override("font_color", Color.WHITE)
@@ -567,67 +612,56 @@ func _misura(delta: float, motore_us: int) -> void:
 	var dur: float = delta * 1000.0
 	var mot: float = motore_us / 1000.0
 	var gra: float = vista.ultimo_disegno_us / 1000.0
-	if n > 30:   # i primi fotogrammi caricano script e font: non contano
+	if n > 0 and n <= 30:
+		_mis["primi"].append(dur)
+	if n > 30:   # campione a regime, separato dai primi 30 fotogrammi
 		_mis["dur"].append(dur)
 		_mis["mot"].append(mot)
 		_mis["gra"].append(gra)
-		_mis["hud"].append(_hud_us / 1000.0)
+		_mis["hud"].append(hud_us / 1000.0)
 		if dur > 16.7:
-			var hu: float = _hud_us / 1000.0
-			var causa: String = "motore" if mot > 8.0 else ("disegno" if gra > 8.0 else ("interfaccia" if hu > 4.0 else ("motore e disegno" if mot + gra + hu > 10.0 else "GPU o sistema")))
-			_mis["lenti"].append("%d: %.1f ms (motore %.1f, disegno %.1f, interfaccia %.1f, modo %s) -> %s" % [n, dur, mot, gra, hu, sim.g.mode, causa])
+			_mis["lenti"].append("%d: %.1f ms (motore %.1f, disegno script %.1f, HUD %.1f, modo %s)" % [n, dur, mot, gra, hud_us / 1000.0, sim.g.mode])
 	_mis["n"] = n + 1
-	(_mis["etichetta"] as Label).text = "Misura C3 · fotogramma %d di %d" % [n, MISURA_FOTOGRAMMI]
+	if n % 60 == 0:
+		(_mis["etichetta"] as Label).text = "Misura C3 · fotogramma %d di %d" % [n, MISURA_FOTOGRAMMI]
 	if n >= MISURA_FOTOGRAMMI or sim.g.mode == "over":
 		_fine_misura()
 
 
-static func _stat(a: PackedFloat64Array) -> Dictionary:
-	var o: PackedFloat64Array = a.duplicate()
-	o.sort()
-	var somma: float = 0.0
-	for x in o:
-		somma += x
-	if o.is_empty():
-		return {"media": 0.0, "mediana": 0.0, "p95": 0.0, "max": 0.0}
-	var n: int = o.size()
-	var mediana: float = (o[(n - 1) / 2] + o[n / 2]) / 2.0
-	return {"media": somma / n, "mediana": mediana, "p95": o[int(n * 0.95)], "max": o[n - 1]}
-
-
 func _fine_misura() -> void:
-	var d: Dictionary = _stat(_mis["dur"])
-	var m: Dictionary = _stat(_mis["mot"])
-	var gr: Dictionary = _stat(_mis["gra"])
-	var hd: Dictionary = _stat(_mis["hud"])
+	var d: Dictionary = CampioniPrestazioni.statistiche(_mis["dur"])
+	var m: Dictionary = CampioniPrestazioni.statistiche(_mis["mot"])
+	var gr: Dictionary = CampioniPrestazioni.statistiche(_mis["gra"])
+	var hd: Dictionary = CampioniPrestazioni.statistiche(_mis["hud"])
 	var n: int = (_mis["dur"] as PackedFloat64Array).size()
 	var lenti: Array = _mis["lenti"]
 	var secondi: float = (Time.get_ticks_msec() - int(_mis["t0"])) / 1000.0
-	var testo: String = "Misura C3 · motore e grafica insieme · %s · %s · buffer %dx%d (x%d)\n%d fotogrammi in %.1f s (%.1f FPS)\nFotogramma: media %.2f ms · mediana %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nMotore: media %.2f ms · mediana %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nDisegno (script): media %.2f ms · mediana %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nInterfaccia (script): media %.2f ms · mediana %.2f ms · 95%% sotto %.2f ms · massimo %.2f ms\nScenografia: %d ridisegni, %.2f ms l'uno\nFotogrammi oltre 16,7 ms: %d (%.1f%%)" % [
-		OS.get_name(), RenderingServer.get_video_adapter_name(), cam.vw, cam.vh, _pxs, n, secondi, n / maxf(secondi, 0.001), d["media"], d["mediana"], d["p95"], d["max"], m["media"], m["mediana"], m["p95"], m["max"], gr["media"], gr["mediana"], gr["p95"], gr["max"], hd["media"], hd["mediana"], hd["p95"], hd["max"], vista.strato_scenario.redraw_n, vista.strato_scenario.redraw_us / 1000.0 / maxf(1.0, vista.strato_scenario.redraw_n), lenti.size(), lenti.size() * 100.0 / maxi(1, n)]
-	# i fotogrammi che saltano davvero un aggiornamento dello schermo (a 60 Hz uno e' 16,7 ms: sopra 20 ms se ne e' perso uno, sopra 30 ms due)
-	var oltre_20: int = 0
-	var oltre_30: int = 0
-	for dur_f in (_mis["dur"] as PackedFloat64Array):
-		if dur_f > 20.0:
-			oltre_20 += 1
-		if dur_f > 30.0:
-			oltre_30 += 1
-	testo += "\nOltre 20 ms: %d (%.1f%%) · oltre 30 ms: %d (%.1f%%)" % [oltre_20, oltre_20 * 100.0 / maxi(1, n), oltre_30, oltre_30 * 100.0 / maxi(1, n)]
+	var testo: String = "Misura C3 · %s · %s · buffer %dx%d (x%d)\n%d fotogrammi a regime (%.1f s di prova)" % [
+		OS.get_name(), RenderingServer.get_video_adapter_name(), cam.vw, cam.vh, _pxs, n, secondi]
+	if n > 0:
+		testo += " · %.1f FPS" % (1000.0 / maxf(d["media"], 0.001))
+		for campione: Array in [["Fotogramma", d], ["Motore", m], ["Disegno (script)", gr], ["Interfaccia (script)", hd]]:
+			var stat: Dictionary = campione[1]
+			testo += "\n%s: media %.2f ms · mediana %.2f ms · p95 %.2f ms · massimo %.2f ms" % [
+				campione[0], stat["media"], stat["mediana"], stat["p95"], stat["max"]]
+	else:
+		testo += "\nCampioni a regime non disponibili."
+	testo += "\nScenografia: %d ridisegni, %.2f ms l'uno" % [vista.strato_scenario.redraw_n,
+		vista.strato_scenario.redraw_us / 1000.0 / maxf(1.0, vista.strato_scenario.redraw_n)]
+	testo += "\nDistribuzione del delta (ms), a regime: %s" % JSON.stringify(d)
+	testo += "\nPrimi 30 intervalli (ms): %s" % JSON.stringify(CampioniPrestazioni.statistiche(_mis["primi"]))
+	testo += "\nPreparazione sul thread principale (µs): %s" % JSON.stringify(avvio_us)
 	testo += "\nCampo: %d ridisegni, %.2f ms l'uno" % [vista.strato_campo.redraw_n, vista.strato_campo.redraw_us / 1000.0 / maxf(1.0, vista.strato_campo.redraw_n)]
 	testo += "\nCartelloni: %d ridisegni, %.2f ms l'uno" % [vista.strato_cartelloni.redraw_n, vista.strato_cartelloni.redraw_us / 1000.0 / maxf(1.0, vista.strato_cartelloni.redraw_n)]
 	for nome_b in [["Lato vicino", vista.strato_lato_vicino], ["Lato lontano", vista.strato_lato_lontano], ["Fondi", vista.strato_fondi]]:
 		var nb: StratoMondo = nome_b[1]
 		testo += "\n%s: %d ridisegni, %.2f ms l'uno" % [nome_b[0], nb.redraw_n, nb.redraw_us / 1000.0 / maxf(1.0, nb.redraw_n)]
-	var cause: Dictionary = {}
-	for r in lenti:
-		var c: String = str(r).get_slice("-> ", 1)
-		cause[c] = int(cause.get(c, 0)) + 1
-	if not cause.is_empty():
-		testo += "\nCause: %s\nPrimi: %s" % [str(cause), "; ".join(lenti.slice(0, 8))]
 	var f: FileAccess = FileAccess.open("user://misura_partita.txt", FileAccess.WRITE)
-	f.store_string(testo + "\n" + "\n".join(lenti) + "\n")
-	f.close()
+	if f != null:
+		f.store_string(testo + "\n" + "\n".join(lenti) + "\n")
+		f.close()
+	else:
+		push_warning("Impossibile scrivere user://misura_partita.txt.")
 	(_mis["etichetta"] as Label).text = testo
 	misura = false
 	set_process(false)
@@ -641,12 +675,13 @@ func _fine_misura() -> void:
 func _dopo_la_partita() -> void:
 	var fin: Variant = sim.g.finish
 	if carriera and _carriera_registrata and fin is Dictionary and fin.get("title") is Dictionary:
-		var coppa: SchermataCoppa = SchermataCoppa.new(FestaTitolo.prepara(CarrieraApp.sv, fin["title"]))
+		var script_coppa: GDScript = load("res://interfaccia/festa/schermata_coppa.gd") as GDScript
+		var coppa: Control = script_coppa.new(FestaTitolo.prepara(CarrieraApp.sv, fin["title"])) as Control
 		var strato: CanvasLayer = CanvasLayer.new()
 		strato.layer = 20
 		add_child(strato)
 		strato.add_child(coppa)
-		coppa.chiusa.connect(_abbandona)
+		coppa.connect("chiusa", _abbandona)
 		return
 	_abbandona()
 

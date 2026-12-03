@@ -16,6 +16,7 @@ static var _indice: Dictionary = {}
 static var _foglio: Texture2D = null
 static var _ritagli: Dictionary = {}
 static var _cache: Dictionary = {}
+static var _re_chiave: RegEx = RegEx.create_from_string("[^a-z0-9]+")
 
 
 ## PWA: avKey(s). «Nome Cognome» senza accenti, minuscolo, solo lettere e cifre separate da uno spazio.
@@ -26,8 +27,7 @@ static func chiave(s: Variant) -> String:
 	for c in t:
 		d += str(norm[c]) if norm.has(c) else c
 	d = d.to_lower().replace("ß", "ss")
-	var re: RegEx = RegEx.create_from_string("[^a-z0-9]+")
-	return re.sub(d, " ", true).strip_edges()
+	return _re_chiave.sub(d, " ", true).strip_edges()
 
 
 static func _tabella() -> Dictionary:

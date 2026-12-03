@@ -51,7 +51,7 @@ static func su_pulsante(b: Button, quale: String) -> IconaSezione:
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	for stato in ["normal", "hover", "pressed", "focus", "disabled"]:
 		if b.has_theme_stylebox_override(stato):
-			b.get_theme_stylebox(stato).content_margin_left = 40.0   # ogni pulsante ha i suoi riquadri: non si toccano gli altri
+			TemaPixel.riquadro_personale(b, stato).content_margin_left = 40.0
 	var icona: IconaSezione = IconaSezione.new(quale, 20.0, TemaPixel.INK)
 	icona.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	icona.offset_left = 12

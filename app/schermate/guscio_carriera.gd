@@ -12,6 +12,7 @@ var _barra: Control = null
 var _colonna: Control = null
 var _sopra: VBoxContainer = null
 var _fascia_centro: HBoxContainer = null
+var _barre_in_attesa: bool = false
 
 
 ## In un campionato femminile le scritte della carriera sono al femminile (PWA: femNow). Si torna indietro con la colonna: niente «‹ Indietro».
@@ -43,12 +44,20 @@ func _telaio() -> VBoxContainer:
 	var esterno: VBoxContainer = VBoxContainer.new()
 	esterno.add_theme_constant_override("separation", 6)
 	m.add_child(esterno)
-	aggiorna_barre()
+	_programma_barre()
 	return esterno
+
+
+## La prima costruzione e i ridisegni nello stesso giro usano i dati più recenti.
+func _programma_barre() -> void:
+	if not _barre_in_attesa:
+		_barre_in_attesa = true
+		aggiorna_barre.call_deferred()
 
 
 ## Rifa' la barra e la colonna con il saldo e i segnalini di adesso.
 func aggiorna_barre() -> void:
+	_barre_in_attesa = false
 	if not CarrieraApp.attiva() or _sopra == null:
 		return
 	for vecchio in [_barra, _colonna]:
@@ -66,7 +75,7 @@ func aggiorna_barre() -> void:
 
 func svuota() -> void:
 	super.svuota()
-	aggiorna_barre.call_deferred()   # chi ridisegna il corpo ha di solito appena cambiato qualcosa
+	_programma_barre()   # chi ridisegna il corpo ha di solito appena cambiato qualcosa
 
 
 func _vai_sezione(s: String) -> void:
@@ -76,8 +85,9 @@ func _vai_sezione(s: String) -> void:
 
 ## PWA: hCoach. Il volto in alto: si tocca per cambiare nome o volto.
 func _allenatore() -> void:
-	SchermataCarrieraAllenatore.apri_modifica(CarrieraApp.sv)
-	Navigazione.apri("res://app/schermate/carriera_allenatore.tscn")
+	Navigazione.apri("res://app/schermate/carriera_allenatore.tscn", func() -> void:
+		var script_allenatore: GDScript = load("res://app/schermate/carriera_allenatore.gd") as GDScript
+		script_allenatore.apri_modifica(CarrieraApp.sv))
 
 
 ## PWA: hMenu. La tendina sotto «Menu»: Guida, Impostazioni, Opzioni della carriera e ritorno al titolo; toccando fuori si chiude.
@@ -98,8 +108,10 @@ func _menu() -> void:
 	for voce in [["Guida", "aiuto", func() -> void:
 				chiudi_finestra()
 				apri_aiuto("")], ["Impostazioni", "ingranaggio", func() -> void:
-				SchermataImpostazioni.ritorno = scene_file_path
-				Navigazione.apri("res://app/schermate/impostazioni.tscn")], ["Opzioni", "elenco", func() -> void:
+				var ritorno: String = scene_file_path
+				Navigazione.apri("res://app/schermate/impostazioni.tscn", func() -> void:
+					var script_impostazioni: GDScript = load("res://app/schermate/impostazioni.gd") as GDScript
+					script_impostazioni.set("ritorno", ritorno))], ["Opzioni", "elenco", func() -> void:
 				Navigazione.apri("res://app/schermate/carriera_opzioni.tscn")], ["Menu principale", "esci", func() -> void:
 				Navigazione.apri("res://app/main.tscn")]]:
 		var b: Button = TemaPixel.pulsante(voce[0], "sec")
@@ -136,11 +148,12 @@ func aiuto(chiave: String = "") -> void:
 func apri_aiuto(chiave: String) -> void:
 	if finestra_aperta() or get_node_or_null("Guida") != null:
 		return
-	SchermataGuida.apri_scheda = 5
-	var g: SchermataGuida = SchermataGuida.new()
+	var script_guida: GDScript = load("res://app/schermate/guida.gd") as GDScript
+	script_guida.set("apri_scheda", 5)
+	var g: Control = script_guida.new() as Control
 	g.name = "Guida"
-	g.sovrapposta = true
-	g.chiave = chiave
+	g.set("sovrapposta", true)
+	g.set("chiave", chiave)
 	add_child(g)
 
 
@@ -169,13 +182,15 @@ func fumetto(chiave: String, dopo: Callable = Callable()) -> bool:
 
 ## PWA: openTutLesson(id, back). La lezione della schermata; «Indietro» riporta qui.
 func _apri_lezione(id: String) -> void:
-	TestiManuale.carica()
-	for x in TestiManuale.lezioni():
-		if x["l"]["id"] == id:
-			SchermataTutorial.apri_capitolo = str(x["c"]["id"])
-			SchermataTutorial.apri_lezione = id
-	SchermataTutorial.ritorno = scene_file_path
-	Navigazione.apri("res://app/schermate/tutorial.tscn")
+	var ritorno: String = scene_file_path
+	Navigazione.apri("res://app/schermate/tutorial.tscn", func() -> void:
+		var script_tutorial: GDScript = load("res://app/schermate/tutorial.gd") as GDScript
+		TestiManuale.carica()
+		for x in TestiManuale.lezioni():
+			if x["l"]["id"] == id:
+				script_tutorial.set("apri_capitolo", str(x["c"]["id"]))
+				script_tutorial.set("apri_lezione", id)
+		script_tutorial.set("ritorno", ritorno))
 
 
 ## La finestra «Consiglio»: la cosa piu' utile adesso; «Un altro» passa alla seguente.
