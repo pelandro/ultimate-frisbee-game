@@ -154,6 +154,7 @@ static func classifica(sv: StatoCarriera, ctx: ContestoCarriera) -> SchedaScelta
 		col.add_child(_riga("Classifica provvisoria", 15, PICCOLA))
 	for r in righe_classifica(sv, ctx):
 		var fascia: PanelContainer = PanelContainer.new()
+		fascia.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		var stile: StyleBoxFlat = TemaPixel.riquadro(Color(1.0, 0.824, 0.247, 0.16) if r[2] else Color(0, 0, 0, 0), TemaPixel.ACCENT, 0, Vector2(0, 0))
 		if r[2]:
 			stile.border_width_left = 3
@@ -163,8 +164,11 @@ static func classifica(sv: StatoCarriera, ctx: ContestoCarriera) -> SchedaScelta
 		fascia.add_child(riga)
 		var nome: Label = _riga(str(r[0]), 19, TemaPixel.INK if r[2] else SCRITTA)
 		nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nome.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		riga.add_child(nome)
-		riga.add_child(TemaPixel.etichetta(str(r[1]), 19, TemaPixel.ACCENT))
+		var punti: Label = TemaPixel.etichetta(str(r[1]), 19, TemaPixel.ACCENT)
+		punti.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		riga.add_child(punti)
 		col.add_child(fascia)
 	var freccia: Label = TemaPixel.etichetta("›", 30, TemaPixel.ACCENT)
 	freccia.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -182,22 +186,19 @@ static func barre(sv: StatoCarriera) -> VBoxContainer:
 	var tifosi: int = int(Js.arrotonda(Tifosi.fans_of(sv)))
 	col.add_child(_barra("Tifosi", Tifosi.fans_of(sv), Color("#ff9a3a"), TemaPixel.etichetta("%d%%" % tifosi, 18)))
 	col.add_child(_barra("Morale", sv.mor, colore_morale(sv.mor), TemaPixel.etichetta(str(int(Js.arrotonda(sv.mor))), 18)))
-	col.add_child(_barra("Affiatamento", sv.chem, Color("#5ac8ff"), TemaPixel.etichetta(str(int(Js.arrotonda(sv.chem))), 18)))
-	col.add_child(_tasto_info())
+	col.add_child(_barra("Affiatamento", sv.chem, Color("#5ac8ff"), TemaPixel.etichetta(str(int(Js.arrotonda(sv.chem))), 18), _tasto_info()))
 	return col
 
 
-## Il «?» sotto la barra dell'affiatamento: apre la pagina che spiega morale, affiatamento e litigi.
-static func _tasto_info() -> HBoxContainer:
-	var riga: HBoxContainer = HBoxContainer.new()
-	riga.alignment = BoxContainer.ALIGNMENT_END
+## Il «?» accanto ad Affiatamento apre la guida su morale, affiatamento e litigi.
+static func _tasto_info() -> Button:
 	var b: Button = TemaPixel.pulsante("?", "hud")
 	b.name = "info_affiatamento"
 	b.add_theme_font_size_override("font_size", 16)
-	b.custom_minimum_size = Vector2(40, 26)
+	b.custom_minimum_size = Vector2(32, 24)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/guida_squadra.tscn"))
-	riga.add_child(b)
-	return riga
+	return b
 
 
 ## Il colore della barra del morale: rosso al minimo, verde al massimo, passando dal giallo.
@@ -205,7 +206,7 @@ static func colore_morale(valore: float) -> Color:
 	return Color.from_hsv(0.36 * clampf(valore, 0.0, 100.0) / 100.0, 0.72, 0.95)
 
 
-static func _barra(nome: String, valore: float, colore: Color, coda: Control) -> HBoxContainer:
+static func _barra(nome: String, valore: float, colore: Color, coda: Control, aiuto: Button = null) -> HBoxContainer:
 	var r: HBoxContainer = HBoxContainer.new()
 	r.add_theme_constant_override("separation", 8)
 	var l: Label = _riga(nome, 18, SCRITTA)
@@ -223,6 +224,12 @@ static func _barra(nome: String, valore: float, colore: Color, coda: Control) ->
 	fondo.custom_minimum_size = Vector2(36, 0)
 	fondo.add_child(coda)
 	r.add_child(fondo)
+	if aiuto == null:
+		var spazio: Control = Control.new()
+		spazio.custom_minimum_size.x = 32
+		r.add_child(spazio)
+	else:
+		r.add_child(aiuto)
 	return r
 
 

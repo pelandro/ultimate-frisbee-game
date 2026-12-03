@@ -114,10 +114,12 @@ func test_giro_della_carriera() -> void:
 	ok("ci sono «Simula», «Questa settimana» e «Consiglio»", ["gioca", "simula", "settimana", "consiglio"].all(func(n: String) -> bool: return casa.find_child(n, true, false) != null))
 	var linea: Node = casa.find_child("linea", true, false)
 	ok("la linea delle giornate ha l'ultima partita, quella di adesso e la prossima", linea != null and linea.get_child_count() == 3 and _testi(linea)[2].begins_with("G1 di "), str(_testi(linea) if linea != null else []))
+	Notizie.alert_add(CarrieraApp.sv, "up", "Una notizia da leggere direttamente nel riepilogo.")
 	(casa.find_child("settimana", true, false) as Button).pressed.emit()
 	await albero.process_frame
-	var righe: Array = Cruscotto.da_fare(CarrieraApp.sv).map(func(x: Array) -> String: return x[1])
-	ok("«Questa settimana» elenca cio' che serve e le notizie", not righe.is_empty() and righe.all(func(x: String) -> bool: return _pulsanti(casa).has(x)) and _pulsanti(casa).has("Notizie e archivio degli avvisi"), "; ".join(_pulsanti(casa)))
+	ok("«Questa settimana» mostra il testo della notizia nella stessa finestra", _testi(casa).has("Una notizia da leggere direttamente nel riepilogo.") and casa.find_child("scheda_notizie", true, false) == null)
+	var info: Button = casa.find_child("info_affiatamento", true, false) as Button
+	ok("il punto interrogativo è nella riga di Affiatamento", info != null and _testi(info.get_parent()).has("Affiatamento"))
 	casa.queue_free()
 	await albero.process_frame
 	# una partita fino alla fine
@@ -297,23 +299,22 @@ func test_rosa_e_decisioni() -> void:
 	sv.d["alerts"][0]["sh"] = 1   # già mostrato: verifica l’accesso da Questa settimana
 	var casa_decisioni: SchermataCarrieraHome = _scena("res://app/schermate/carriera_home.tscn") as SchermataCarrieraHome
 	(casa_decisioni.find_child("settimana", true, false) as Button).pressed.emit()
-	var scelta: Button = null
-	for nodo in casa_decisioni.find_children("*", "Button", true, false):
-		if (nodo as Button).text == "1 decisione da prendere":
-			scelta = nodo
-			break
-	ok("Questa settimana presenta la decisione", scelta != null)
-	if scelta == null:
-		casa_decisioni.queue_free()
-		return
-	scelta.pressed.emit()
 	var posta: Control = casa_decisioni._finestra
 	await albero.process_frame
-	ok("la finestra contiene solo le decisioni e le relative scelte", posta.find_child("scheda_posta", true, false) == null and posta.find_child("segna_letto", true, false) == null and posta.find_child("risposta_prom", true, false) != null and posta.find_child("risposta_sell", true, false) != null, "; ".join(_pulsanti(posta)))
-	ok("aprirla non segna i messaggi come letti: serve toccarli o rispondere", not Js.vero(sv.d["alerts"][0].get("seen")) and Js.vero(sv.d["alerts"][0].get("sh")) and Posta.urgenti(sv) == 0)
+	ok("Questa settimana contiene direttamente le scelte", posta.find_child("scheda_posta", true, false) == null and posta.find_child("risposta_prom", true, false) != null and posta.find_child("risposta_sell", true, false) != null)
+	ok("le decisioni restano da leggere finché non rispondi", not Js.vero(sv.d["alerts"][0].get("seen")) and Js.vero(sv.d["alerts"][0].get("sh")))
 	(posta.find_child("risposta_prom", true, false) as Button).pressed.emit()
 	await albero.process_frame
 	ok("promettere spazio calma il giocatore", int(sv.squad[0]["mood"]) == 1 and int(sv.squad[0]["prom"]) == 1 and Js.vero(sv.d["alerts"][0].get("done")) and Js.vero(sv.d["alerts"][0].get("seen")))
+	var pensionando: Dictionary = sv.squad[1]
+	pensionando["ret"] = 1
+	Notizie.alert_add(sv, "ret", "Questa sarà la sua ultima stagione.", {"full": pensionando["full"], "act": "stay"})
+	var ritiro: Dictionary = sv.d["alerts"][0]
+	var saldo: float = sv.cash
+	(posta as FinestraPosta)._mostra()
+	(posta.find_child("risposta_declina_ritiro", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	ok("rifiutare l’offerta di restare chiude la decisione senza cambiare ritiro e saldo", not Posta.al_open(sv, ritiro) and Js.vero(ritiro["seen"]) and pensionando["ret"] == 1 and sv.cash == saldo and posta.find_child("risposta_declina_ritiro", true, false) == null)
 	casa_decisioni.queue_free()
 	await albero.process_frame
 	# un'emergenza apre la Posta da sola sopra la schermata Partita, una volta
@@ -328,10 +329,9 @@ func test_rosa_e_decisioni() -> void:
 	for i in 3:
 		await albero.process_frame
 	var aperte: Array = casa_p.get_children().filter(func(c: Node) -> bool: return c is FinestraPosta)
-	ok("l'infortunio apre la Posta da sola e resta da leggere", aperte.size() == 1 and not Js.vero(sv.d["alerts"][0].get("seen")) and Js.vero(sv.d["alerts"][0].get("sh")))
+	ok("l’infortunio compare direttamente in Questa settimana", aperte.size() == 1 and _testi(aperte[0]).has("Un giocatore si è infortunato in allenamento: fuori per 2 giornate.") and Js.vero(sv.d["alerts"][0].get("sh")))
 	if aperte.size() == 1:
-		(aperte[0].find_child("segna_letto", true, false) as Button).pressed.emit()
-		ok("«Segna tutto come letto» legge la Posta", Posta.posta_unread(sv) == 0)
+		ok("la notizia mostrata in Questa settimana risulta letta", Posta.posta_unread(sv) == 0)
 		(aperte[0] as FinestraPosta).chiudi_posta()
 		for i in 3:
 			await albero.process_frame

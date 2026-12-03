@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Carriera**: il «?» è accanto ad Affiatamento. In «Questa settimana» leggi notizie e avvisi e rispondi alle decisioni. Puoi confermare un ritiro o scegliere di non intervenire e chiudere la relativa decisione.
+
 - **Apertura di Mercato e Rosa**. Le schermate di carriera preparano i menu secondari quando si aprono e aggiornano le barre una volta per ridisegno. La Rosa calcola una volta i valori usati per ordinare i giocatori. Le riscritture degli slot riconoscono i file già verificati.
 
 - **Prima apertura della partita e della carriera**. La Guida in pausa e la festa del titolo vengono caricate quando servono. Partita veloce prepara il campo mentre il menu è aperto, riusa le rose già calcolate e aggiorna le opzioni sul posto. I pulsanti condividono gli stili per ridurre il costo di creazione dei menu.
