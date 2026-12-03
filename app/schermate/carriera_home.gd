@@ -41,6 +41,7 @@ func _mostra() -> void:
 	sinistra.add_theme_constant_override("separation", 6)
 	sinistra.add_child(RiquadriCasa.prossima(sv, CarrieraApp.ctx, m, _meteo_acceso()))
 	var classifica: SchedaScelta = RiquadriCasa.classifica(sv, CarrieraApp.ctx)
+	classifica.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	classifica.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/carriera_campionato.tscn"))
 	sinistra.add_child(classifica)
 	sinistra.add_child(RiquadriCasa.barre(sv))
@@ -137,43 +138,24 @@ func _righe_settimana(sv: StatoCarriera) -> Array:
 	return righe.filter(func(r: Array) -> bool: return r[2] != "train" or allenamento_disponibile)
 
 
-## PWA: renderTodo. «Questa settimana»: cio' che serve adesso, ogni riga porta alla schermata giusta; in fondo notizie e archivio degli avvisi.
+## Riunisce attività, decisioni e notizie nello stesso riquadro.
 func _settimana(sv: StatoCarriera) -> void:
-	var righe: Array = _righe_settimana(sv)
-	var col: VBoxContainer = finestra("Questa settimana", "" if not righe.is_empty() else ("Tutto in ordine: puoi giocare." if GiroStagione.next_match(sv) != null else "Niente da sistemare per ora."), 560.0)
-	righe.append(["ok", "Notizie e archivio degli avvisi", "news"])
-	for x in righe:
-		var b: Button = TemaPixel.pulsante(str(x[1]), "sec")
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.add_theme_font_size_override("font_size", 17)
-		b.add_theme_color_override("font_color", {"bad": TemaPixel.BAD, "warn": TemaPixel.ACCENT, "ok": TemaPixel.INK}[x[0]])
-		var dove: String = str(x[2])
-		if dove == "alerts" and x[0] == "bad":
-			dove = "decisioni"
-		b.pressed.connect(_vai.bind(sv, dove))
-		col.add_child(b)
-	var chiudi: Button = TemaPixel.pulsante("Chiudi", "go")
-	chiudi.pressed.connect(chiudi_finestra)
-	col.add_child(chiudi)
+	apri_posta("settimana", _righe_settimana(sv), _vai.bind(sv))
 
 
-func _vai(sv: StatoCarriera, dove: String) -> void:
+func _vai(dove: String, sv: StatoCarriera) -> void:
 	chiudi_finestra()
 	if dove == "sponsor":
 		_sponsor(sv, sv.d["sp"])
-		return
-	if dove in ["alerts", "news", "decisioni"]:
-		apri_posta({"alerts": "posta", "news": "notizie", "decisioni": "decisioni"}[dove])
 		return
 	var scena: String = {"club": "club", "roster": "rosa", "train": "allenamento", "market": "mercato"}[dove]
 	Navigazione.apri("res://app/schermate/carriera_%s.tscn" % scena)
 
 
 ## PWA: openAlerts(tab). La Posta sopra la schermata Partita; chiudendola la schermata si ridisegna.
-func apri_posta(tab: String = "posta") -> void:
+func apri_posta(tab: String = "decisioni", attivita: Array = [], vai: Callable = Callable()) -> void:
 	chiudi_finestra()
-	var p: FinestraPosta = FinestraPosta.new(tab)
+	var p: FinestraPosta = FinestraPosta.new(tab, attivita, vai)
 	p.chiusa.connect(func() -> void:
 		chiudi_finestra()
 		_mostra())
@@ -183,6 +165,8 @@ func apri_posta(tab: String = "posta") -> void:
 
 ## Quello che aspetta una risposta prima di andare avanti: l'esonero, la scelta dello sponsor (a inizio stagione) o un imprevisto (PWA: renderHome, openEvt, openFired).
 func _decisioni() -> void:
+	if finestra_aperta():
+		return
 	var sv: StatoCarriera = CarrieraApp.sv
 	var stampa: Variant = _stampa   # PWA: pressNext vale solo per questo arrivo: se un'altra finestra e' aperta, la conferenza si perde
 	_stampa = null
@@ -201,7 +185,10 @@ func _decisioni() -> void:
 	elif Posta.urgenti(sv) > 0:
 		var scelta_urgente: bool = sv.d.get("alerts", []).any(func(a: Dictionary) -> bool:
 			return not Js.vero(a.get("sh")) and not Js.vero(a.get("seen")) and Posta.al_open(sv, a))
-		apri_posta("decisioni" if scelta_urgente else "posta")
+		if scelta_urgente:
+			apri_posta("decisioni")
+		else:
+			_settimana(sv)
 	elif esonerato:
 		_esonero(sv)
 

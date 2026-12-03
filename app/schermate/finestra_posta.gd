@@ -19,12 +19,17 @@ var _margini: MarginContainer
 var _colonna: VBoxContainer
 var _scorri: ScrollContainer
 var _corpo: VBoxContainer
+var _attivita: Array = []
+var _vai_attivita: Callable
+var _in_settimana: Dictionary = {}
 var _stretto: bool = false   # schermo stretto: i pulsanti di una riga vanno sotto il titolo
 
 
 ## PWA: openAlerts(tab).
-func _init(scheda: String = "posta") -> void:
-	_scheda = scheda if scheda in ["notizie", "decisioni"] else "posta"
+func _init(scheda: String = "posta", attivita: Array = [], vai_attivita: Callable = Callable()) -> void:
+	_scheda = scheda if scheda in ["notizie", "decisioni", "settimana"] else "posta"
+	_attivita = attivita
+	_vai_attivita = vai_attivita
 
 
 func _ready() -> void:
@@ -74,7 +79,7 @@ func _mostra() -> void:
 	var n_posta: int = posta.filter(non_letti).size()
 	var n_notizie: int = notizie.filter(non_letti).size()
 	_testata(sv, posta, notizie, n_posta)
-	if _scheda != "decisioni":
+	if _scheda in ["posta", "notizie"]:
 		_schede(n_posta, n_notizie)
 	_scorri = ScrollContainer.new()
 	_scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -83,7 +88,9 @@ func _mostra() -> void:
 	_corpo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_corpo.add_theme_constant_override("separation", 0)
 	_scorri.add_child(_corpo)
-	if _scheda == "notizie":
+	if _scheda == "settimana":
+		_settimana(sv, lista)
+	elif _scheda == "notizie":
 		_notizie(sv, notizie)
 		for a in notizie:
 			a["seen"] = 1   # le notizie si leggono tutte insieme: aprire la scheda basta
@@ -108,7 +115,8 @@ func _testata(sv: StatoCarriera, posta: Array, notizie: Array, n_posta: int) -> 
 	testi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	testi.add_theme_constant_override("separation", 0)
 	riga.add_child(testi)
-	testi.add_child(TemaPixel.titolo("Decisioni da prendere" if _scheda == "decisioni" else "Posta", 23))
+	var titolo: String = {"decisioni": "Decisioni da prendere", "settimana": "Questa settimana"}.get(_scheda, "Posta")
+	testi.add_child(TemaPixel.titolo(titolo, 23))
 	var sotto: String
 	if _scheda == "notizie":
 		sotto = "Le notizie su giocatori, club e mercato, per giornata" if not notizie.is_empty() else "Qui compaiono crescite, rientri, traguardi e mercato."
@@ -118,7 +126,7 @@ func _testata(sv: StatoCarriera, posta: Array, notizie: Array, n_posta: int) -> 
 		sotto = "%d %s" % [n_posta, "avvisi da leggere" if n_posta > 1 else "avviso da leggere"]
 	else:
 		sotto = "Niente da sistemare"
-	if _scheda != "decisioni":
+	if _scheda in ["posta", "notizie"]:
 		var s: Label = TemaPixel.etichetta(sotto, 18, TemaPixel.MUTE)
 		s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		testi.add_child(s)
@@ -187,10 +195,56 @@ func _posta(sv: StatoCarriera, posta: Array) -> void:
 				_corpo.add_child(_riga(sv, g))
 
 
-func _notizie(sv: StatoCarriera, notizie: Array) -> void:
+func _settimana(sv: StatoCarriera, lista: Array) -> void:
+	var decisioni: Array = []
+	var notizie: Array = []
+	var vecchie: Array = []
+	for a: Dictionary in lista:
+		if Posta.al_open(sv, a):
+			decisioni.append(a)
+		elif Posta.al_now(sv, a) or not Js.vero(a.get("seen")) or _in_settimana.has(a["id"]):
+			notizie.append(a)
+			_in_settimana[a["id"]] = true
+		else:
+			vecchie.append(a)
+	if not decisioni.is_empty():
+		_corpo.add_child(_gruppo_titolo("Decisioni da prendere", decisioni.size()))
+		for a in decisioni:
+			_corpo.add_child(_riga(sv, [a], true))
+	var mercato_nelle_notizie: bool = notizie.any(func(a: Dictionary) -> bool: return a["k"] == "mkt")
+	var da_fare: Array = _attivita.filter(func(r: Array) -> bool:
+		return r[2] not in ["alerts", "news"] and (r[2] != "market" or not mercato_nelle_notizie))
+	if not da_fare.is_empty():
+		_corpo.add_child(_gruppo_titolo("Da fare", -1))
+		for r in da_fare:
+			var b: Button = _piccolo(str(r[1]), "sec")
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.pressed.connect(_vai_attivita.bind(str(r[2])))
+			_corpo.add_child(b)
+	_corpo.add_child(_gruppo_titolo("Notizie e avvisi", -1))
+	if notizie.is_empty():
+		_corpo.add_child(_nota("Ancora nessuna notizia."))
+	else:
+		_notizie(sv, notizie, true)
+		for a in notizie:
+			a["seen"] = 1
+		CarrieraApp.salva()
+	if not vecchie.is_empty():
+		var b: Button = _piccolo("Nascondi l’archivio" if _archivio else "Mostra l’archivio", "sec")
+		b.name = "archivio_settimana"
+		b.pressed.connect(func() -> void:
+			_archivio = not _archivio
+			_mostra())
+		_corpo.add_child(b)
+		if _archivio:
+			_notizie(sv, vecchie, true)
+
+
+func _notizie(sv: StatoCarriera, notizie: Array, formato_esteso: bool = false) -> void:
 	var giorni: Array = []
 	var per_chiave: Dictionary = {}
-	for a in notizie.slice(0, 40):
+	for a in (notizie if formato_esteso else notizie.slice(0, 40)):
 		var k: String = "%d|%d" % [int(a["s"]), int(a["r"])]
 		if not per_chiave.has(k):
 			per_chiave[k] = {"s": int(a["s"]), "r": int(a["r"]), "l": []}
@@ -203,7 +257,7 @@ func _notizie(sv: StatoCarriera, notizie: Array) -> void:
 		var t: String = "Giornata %d" % d["r"] if d["s"] == sv.season else "Stagione %d · Giornata %d" % [d["s"], d["r"]]
 		_corpo.add_child(_gruppo_titolo(t, -1))
 		for g in Posta.al_groups(d["l"]):
-			_corpo.add_child(_riga(sv, g))
+			_corpo.add_child(_riga(sv, g, formato_esteso))
 
 
 func _nota(testo: String) -> Label:
@@ -233,7 +287,7 @@ func _gruppo_titolo(testo: String, quanti: int) -> Control:
 
 
 ## PWA: alLine(g). Etichetta, titolo corto (al tocco il testo intero) e il pulsante che serve.
-func _riga(sv: StatoCarriera, g: Array) -> Control:
+func _riga(sv: StatoCarriera, g: Array, formato_esteso: bool = false) -> Control:
 	var a: Dictionary = g[0]
 	var nuovo: bool = g.any(func(x: Dictionary) -> bool: return not Js.vero(x.get("seen")))
 	var aperto: bool = _aperti.has(int(a["id"]))
@@ -264,15 +318,21 @@ func _riga(sv: StatoCarriera, g: Array) -> Control:
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	col.add_theme_constant_override("separation", 4)
 	riga.add_child(col)
-	var titolo: String = Posta.al_group_title(sv, g)
+	var titolo: String = str(a["txt"]) if formato_esteso and g.size() == 1 else Posta.al_group_title(sv, g)
 	var colpi: Array = _colpi(a)
 	var altro: bool = g.size() > 1 or titolo != str(a.get("txt", "")).strip_edges() or not colpi.is_empty()
-	col.add_child(_titolo_riga(g, titolo, nuovo, altro, aperto))
+	if formato_esteso and not altro:
+		var testo: Label = TemaPixel.etichetta(titolo, 19, TemaPixel.INK)
+		testo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(testo)
+	else:
+		col.add_child(_titolo_riga(g, titolo, nuovo, altro, aperto))
 	if aperto:
 		for x in g:
-			var t: Label = TemaPixel.etichetta(str(x["txt"]), 18, TemaPixel.INK)
-			t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			col.add_child(t)
+			if not formato_esteso or g.size() > 1:
+				var t: Label = TemaPixel.etichetta(str(x["txt"]), 18, TemaPixel.INK)
+				t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				col.add_child(t)
 			for c in _colpi(x):
 				var l: Label = TemaPixel.etichetta("· " + str(c), 16, Color("#e5ecf4"))
 				l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -282,18 +342,19 @@ func _riga(sv: StatoCarriera, g: Array) -> Control:
 		res.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		col.add_child(res)
 	var azioni: Array = _azioni(sv, a) if g.size() == 1 else []
-	if azioni.is_empty() and _scheda == "posta" and Posta.AL_GO.has(a["k"]):
+	if azioni.is_empty() and (_scheda == "posta" or (_scheda == "settimana" and a["k"] == "mkt")) and Posta.AL_GO.has(a["k"]):
 		var dove: String = Posta.AL_GO[a["k"]]
 		var vai: Button = _piccolo(AL_GO_TXT[dove], "sec")
 		vai.pressed.connect(_vai.bind(g, dove))
 		azioni = [vai]
 	if not azioni.is_empty():
-		var pulsanti: Container = HFlowContainer.new() if _stretto else HBoxContainer.new()
-		pulsanti.add_theme_constant_override("h_separation" if _stretto else "separation", 8)
+		var sotto: bool = _stretto or azioni.size() >= 3
+		var pulsanti: Container = HFlowContainer.new() if sotto else HBoxContainer.new()
+		pulsanti.add_theme_constant_override("h_separation" if sotto else "separation", 8)
 		for b in azioni:
 			pulsanti.add_child(b)
 		pulsanti.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		(col if _stretto else riga).add_child(pulsanti)
+		(col if sotto else riga).add_child(pulsanti)
 	return fondo
 
 
@@ -355,11 +416,11 @@ func _azioni(sv: StatoCarriera, a: Dictionary) -> Array:
 			if sv.d.get("trade") is Dictionary:
 				voci = [["Accetta lo scambio", "go", "yes"], ["Rifiuta", "sec", "no"]]
 		"stay":
-			voci = [["Proponi un’altra stagione (%d crediti)" % VitaGiocatori.stay_cost(sv.squad[i]), "sec", "stay"]]
+			voci = [["Proponi un’altra stagione (%d crediti)" % VitaGiocatori.stay_cost(sv.squad[i]), "sec", "stay"], ["Lascia che si ritiri", "sec", "declina_ritiro"]]
 		"offer":
 			voci = [["Accetta (+%d)" % int(sv.d["offer"]["price"]), "go", "yes"], ["Rifiuta", "sec", "no"]]
 		"unhappy":
-			voci = [["Prometti spazio in campo", "sec", "prom"], ["Cedi (+%d)" % Economia.sell_value(sv, sv.squad[i]), "sec", "sell"]]
+			voci = [["Prometti spazio in campo", "sec", "prom"], ["Cedi (+%d)" % Economia.sell_value(sv, sv.squad[i]), "sec", "sell"], ["Non intervenire", "sec", "declina_malumore"]]
 	var out: Array = []
 	for v in voci:
 		var b: Button = _piccolo(v[0], v[1])
@@ -386,7 +447,10 @@ func _rispondi(a: Dictionary, d: String) -> void:
 		var i: int = RosaLinee.by_full(sv, str(a["full"])) if Js.vero(a.get("full")) else -1
 		if i < 0:
 			return
-		if d == "stay":
+		if d == "declina_ritiro" or d == "declina_malumore":
+			a["res"] = "Il ritiro resta confermato." if d == "declina_ritiro" else "Hai scelto di non intervenire."
+			a["done"] = 1
+		elif d == "stay":
 			var res: Dictionary = VitaGiocatori.ret_persuade(sv, ctx, sv.squad[i])
 			a["res"] = res["txt"]
 			if not res.get("again", false):
