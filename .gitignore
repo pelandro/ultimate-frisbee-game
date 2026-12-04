@@ -35,3 +35,6 @@ GoogleService-Info.plist
 
 # informazioni sulla build, scritte dalla pipeline (app/build.gd): mai nel repository
 /build_info.json
+
+# Registro Instagram locale, credenziali, bozze, allegati e ricevute d'invio
+/.instagram-dm/
