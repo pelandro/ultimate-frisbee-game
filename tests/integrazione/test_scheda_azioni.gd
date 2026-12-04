@@ -32,7 +32,7 @@ func test_scheda() -> void:
 	(s.find_child("linguetta_pre", true, false) as Button).pressed.emit()
 	await albero.process_frame
 	var prestazioni: Array = s.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
-	ok("le prestazioni mostrano i premi e l'umore", prestazioni.has("Titoli ×1") and prestazioni.any(func(x: String) -> bool: return x.begins_with("umore: ")))
+	ok("le prestazioni mostrano i premi e l'umore", prestazioni.has("Titoli ×1") and prestazioni.has("Umore") and prestazioni.has("Condizione e contratto"))
 	sv.squad[0]["sk"] = 1
 	sv.d["cash"] = 5000
 	(s.find_child("linguetta_svi", true, false) as Button).pressed.emit()

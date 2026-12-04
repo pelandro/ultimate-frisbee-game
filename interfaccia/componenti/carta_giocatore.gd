@@ -19,6 +19,7 @@ static func bollo_ovr(v: int, dimensione: int = 10) -> Label:
 	var l: Label = TemaPixel.etichetta(str(v), dimensione, Color("#1f2b3f"), true)
 	l.add_theme_stylebox_override("normal", TemaPixel.riquadro(colore_ovr(v), Color.BLACK, 2, Vector2(4, 2)))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return l
 

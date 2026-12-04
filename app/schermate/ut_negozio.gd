@@ -4,8 +4,6 @@ extends GuscioSchermata
 ## separati). Un pacchetto comprato si apre subito.
 
 
-const COLORI_NOMI: Dictionary = {"#2f7bff": "blu", "#e8383d": "rosso", "#ff8a1f": "arancione", "#2fbf5a": "verde", "#9be22d": "verde lime", "#ffd23f": "giallo", "#8a4dff": "viola", "#f2f5fa": "bianco", "#8d97ab": "grigio", "#101827": "nero"}
-
 const RITRATTI_SKIN: Dictionary = {
 	"alieno": preload("res://assets/immagini/skin_ut/alieno.png"),
 	"drago": preload("res://assets/immagini/skin_ut/drago.png"),
@@ -16,6 +14,8 @@ const RITRATTI_SKIN: Dictionary = {
 }
 
 
+const EQUIPAGGIAMENTO: String = "res://app/schermate/ut_equipaggiamento.tscn"
+
 var _skin: bool = false
 var _illimitato: bool = false
 
@@ -24,6 +24,7 @@ func _ready() -> void:
 	if not UtApp.caricata():
 		Navigazione.apri.call_deferred("res://app/schermate/ut_modalita.tscn")
 		return
+	_skin = UltimateTeam.shop_list(UtApp.ut).is_empty()
 	costruisci("Negozio", UtApp.casa())
 	_mostra()
 	_verifica_amministratore()
@@ -46,7 +47,8 @@ func _mostra() -> void:
 	var menu: VBoxContainer = VBoxContainer.new()
 	menu.custom_minimum_size.x = 130
 	riga.add_child(menu)
-	for titolo in ["Pacchetti", "Skin"]:
+	var pacchetti: Array = UltimateTeam.shop_list(ut)
+	for titolo in (["Skin"] if pacchetti.is_empty() else ["Pacchetti", "Skin"]):
 		var scheda_skin: bool = titolo == "Skin"
 		var tasto: Button = TemaPixel.pulsante(titolo, "acceso" if scheda_skin == _skin else "sec")
 		tasto.pressed.connect(func() -> void:
@@ -67,7 +69,7 @@ func _mostra() -> void:
 	griglia.add_theme_constant_override("h_separation", 10)
 	griglia.add_theme_constant_override("v_separation", 10)
 	scorri.add_child(griglia)
-	for it in UltimateTeam.shop_list(ut):
+	for it in pacchetti:
 		griglia.add_child(_pacchetto(ut, it))
 
 
@@ -124,7 +126,8 @@ func _mostra_skin(scorri: ScrollContainer, e: Dictionary) -> void:
 		var voce: Array = EquipaggiamentoUt.SKIN[id]
 		var posseduta: bool = id == "blu" or e["skin_own"].has(id)
 		var indossata: bool = id == e["skin"]
-		var testo: String = ("Indossata" if indossata else "Indossa") if posseduta else ("◆ ∞" if _illimitato else "◆ %d" % int(voce[1]))
+		var prezzo: String = "◆ ∞" if _illimitato else "◆ %d" % int(voce[1])
+		var testo: String = ("Personalizza" if id == "colori" else ("Indossata" if indossata else "Indossa")) if posseduta else prezzo
 		var carta: PanelContainer = PanelContainer.new()
 		carta.add_theme_stylebox_override("panel", TemaPixel.riquadro(RiquadriCasa.FONDO, TemaPixel.BORDO, 2, Vector2(8, 6)))
 		var interno: VBoxContainer = VBoxContainer.new()
@@ -148,62 +151,22 @@ func _mostra_skin(scorri: ScrollContainer, e: Dictionary) -> void:
 			modello.kit = EquipaggiamentoUt.divisa({"skin": id, "kit": e["kit"]})
 			interno.add_child(modello)
 		var bottone: Button = TemaPixel.pulsante(testo, "acceso" if indossata else "sec")
-		bottone.disabled = indossata or (not posseduta and not _illimitato and int(e["gemme"]) < int(voce[1]))
+		bottone.name = "skin_%s" % id
+		bottone.disabled = (indossata and id != "colori") or (not posseduta and not _illimitato and int(e["gemme"]) < int(voce[1]))
 		bottone.pressed.connect(func() -> void:
 			var scegli: Callable = func() -> void:
 				if EquipaggiamentoUt.scegli_skin(e, id, _illimitato):
 					UtApp.salva()
-					_mostra()
+					if id == "colori":
+						Navigazione.apri(EQUIPAGGIAMENTO)
+					else:
+						_mostra()
 			if posseduta:
 				scegli.call()
 			else:
-				conferma(Traduttore.tr_testo(voce[0]), testo, "Conferma", false, scegli))
+				var esempio: ManichinoUt = ManichinoUt.new()
+				esempio.name = "anteprima_campo"
+				esempio.custom_minimum_size = Vector2(90, 110)
+				esempio.divisa_campo = Stadio.divisa_ut({"skin": id, "kit": e["kit"]})
+				conferma(str(voce[0]), prezzo, "Conferma", false, scegli, [esempio]))
 		interno.add_child(bottone)
-	if e["skin"] != "colori":
-		return
-	col.add_child(_riga_colori(e, "s", "Maglia"))
-	if str(e["kit"]["m"]) != "uni":
-		col.add_child(_riga_colori(e, "b", "Secondo colore della maglia"))
-	var pat: HFlowContainer = HFlowContainer.new()
-	pat.add_theme_constant_override("h_separation", 4)
-	for m in EquipaggiamentoUt.EQ_KIT_PAT:
-		var bm: Button = TemaPixel.pulsante(str(m[1]), "acceso" if e["kit"]["m"] == m[0] else "sec")
-		bm.add_theme_font_size_override("font_size", 14)
-		bm.pressed.connect(func() -> void:
-			e["kit"]["m"] = m[0]
-			UtApp.salva()
-			_mostra())
-		pat.add_child(bm)
-	col.add_child(TemaPixel.etichetta("Motivo della maglia", 14, TemaPixel.MUTE))
-	col.add_child(pat)
-	col.add_child(_riga_colori(e, "p", "Pantaloncini"))
-	col.add_child(_riga_colori(e, "c", "Calzettoni"))
-	if EquipaggiamentoUt.EQ_KIT_HOT.has(e["kit"]["s"]):
-		var h: Label = TemaPixel.etichetta("Con la maglia rossa o arancione l’avversaria gioca in bianco.", 14, TemaPixel.MUTE)
-		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		col.add_child(h)
-
-
-func _riga_colori(e: Dictionary, z: String, nome: String) -> Control:
-	var v: VBoxContainer = VBoxContainer.new()
-	v.add_child(TemaPixel.etichetta(nome, 14, TemaPixel.MUTE))
-	var r: HFlowContainer = HFlowContainer.new()
-	r.add_theme_constant_override("h_separation", 4)
-	r.add_theme_constant_override("v_separation", 4)
-	for c in EquipaggiamentoUt.EQ_KIT_COL:
-		var b: Button = Button.new()
-		b.custom_minimum_size = Vector2(29, 28)
-		b.tooltip_text = str(COLORI_NOMI.get(c, ""))
-		var sb: StyleBoxFlat = StyleBoxFlat.new()
-		sb.bg_color = Color(c)
-		sb.set_border_width_all(4 if e["kit"][z] == c else 2)
-		sb.border_color = TemaPixel.ACCENT if e["kit"][z] == c else Color.BLACK
-		for s in ["normal", "hover", "pressed", "focus"]:
-			b.add_theme_stylebox_override(s, sb)
-		b.pressed.connect(func() -> void:
-			e["kit"][z] = c
-			UtApp.salva()
-			_mostra())
-		r.add_child(b)
-	v.add_child(r)
-	return v

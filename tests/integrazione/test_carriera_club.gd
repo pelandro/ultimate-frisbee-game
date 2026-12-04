@@ -59,10 +59,12 @@ func _giro(nome: String, seme: int, trofeo: String) -> void:
 	var club: Control = (load("res://app/schermate/carriera_club.tscn") as PackedScene).instantiate() as Control
 	albero.root.add_child(club)
 	await albero.process_frame
-	ok("%s: Società mostra sponsor, conti e obiettivi" % nome, _testi(club).any(func(t: String) -> bool: return t == "Sponsor e obiettivo") and _testi(club).any(func(t: String) -> bool: return t == "Conti delle partite"), "; ".join(_testi(club).slice(0, 6)))
-	_premi(club, "Strutture")
+	var generale: Array[String] = _testi(club)
+	ok("%s: Generale mostra sponsor, attività e obiettivi" % nome, generale.has("Sponsor e obiettivo") and generale.has("Attività di squadra") and generale.has("Obiettivi dei giocatori") and not generale.has("Conti delle partite"))
+	_premi(club, "Strutture e conti")
 	await albero.process_frame
-	ok("%s: Strutture ha il bilancio previsionale" % nome, _testi(club).any(func(t: String) -> bool: return t == "Bilancio previsionale"))
+	var conti: Array[String] = _testi(club)
+	ok("%s: Strutture e conti mostra bilancio e storico" % nome, conti.has("Bilancio previsionale") and conti.has("Conti delle partite"))
 	_premi(club, "Staff")
 	await albero.process_frame
 	ok("%s: Staff ha lo staff tecnico" % nome, _testi(club).any(func(t: String) -> bool: return t == "Staff tecnico"))

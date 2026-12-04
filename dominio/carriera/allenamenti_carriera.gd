@@ -175,8 +175,9 @@ static func prog_single_pick(sv: StatoCarriera, ctx: ContestoCarriera, n: int) -
 ## PWA: autoTrain(). Esegue il programma se acceso e se c'e' una sessione disponibile. Ritorna il riepilogo, oppure "" se non ha fatto nulla.
 static func auto_train(sv: StatoCarriera, ctx: ContestoCarriera) -> String:
 	var pr: Dictionary = prog_of(sv)
-	var in_coppa: bool = sv.event == "eu" and Eucf.eu_active(sv)   # a campionato chiuso si continua ad allenarsi finche' si gioca la coppa
-	if not pr.get("on") or (sv.d.get("done", false) and not in_coppa) or not train_open(sv):
+	if not pr.get("on") or not train_open(sv):
+		return ""
+	if sv.d.get("done", false) and GiroStagione.next_match(sv) == null:
 		return ""
 	var left: int = 3
 	for p in sv.squad:

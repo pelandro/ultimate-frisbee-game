@@ -7,6 +7,7 @@ const W: int = 32
 const H: int = 54
 const COLORI_RARITA: Array = ["#9aa8a0", "#4da3ff", "#b36bff"]
 
+var divisa_campo: Dictionary = {}
 var kit: Dictionary = EquipaggiamentoUt.EQ_KIT0.duplicate():
 	set(v):
 		kit = v
@@ -32,6 +33,12 @@ func _ombra(c: String, k: float) -> Color:
 
 
 func _draw() -> void:
+	if not divisa_campo.is_empty():
+		var scala: float = maxf(1.0, floorf(minf(size.x / 20.0, size.y / 30.0)))
+		draw_set_transform(Vector2(roundf(size.x / 2.0), roundf((size.y + 20.0 * scala) / 2.0)), 0.0, Vector2.ONE * scala)
+		DisegnoOmini.new(Pittore.new(self), null, null).puppet(0, 0, divisa_campo, DisegnoOmini.DEF_LOOK, 1, "idle", 0, 0, 0, {"view": 2})
+		draw_set_transform(Vector2.ZERO)
+		return
 	var g: Array = []
 	for y in H:
 		var riga: Array = []

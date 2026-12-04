@@ -94,10 +94,12 @@ static func attributi(sv: StatoCarriera, p: Dictionary, cambiato: Callable) -> A
 	var ruoli: HFlowContainer = HFlowContainer.new()
 	ruoli.add_theme_constant_override("h_separation", 6)
 	for r in ["H", "C", "D"]:
-		var mio: bool = Overall.pos_of(p) == r
 		var casella: PanelContainer = PanelContainer.new()
-		casella.add_theme_stylebox_override("panel", _riquadro(TemaPixel.ACCENT if mio else TemaPixel.CHIP, 2, Vector2(8, 2)))
-		casella.add_child(TemaPixel.etichetta("%s %d" % [Overall.POS_NAME[r], int(Js.arrotonda(Overall.rate(p["s"], r)))], 18, TemaPixel.PANEL if mio else Color("#dde6f1")))
+		casella.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#263953"), Color("#405775"), 1, Vector2(8, 3)))
+		var stima: Label = TemaPixel.etichetta("%s %d" % [Overall.POS_NAME[r], int(Js.arrotonda(Overall.rate(p["s"], r)))], 17, TemaPixel.INK)
+		stima.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stima.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		casella.add_child(stima)
 		ruoli.add_child(casella)
 	out.append(ruoli)
 	var tr: String = RapportoGiocatore._tratto(p)
@@ -171,33 +173,59 @@ static func _confronto(sv: StatoCarriera, p: Dictionary, cambiato: Callable) -> 
 	return [r, RapportoGiocatore.confronto(p, altri[scelto], Notizie.pname(p), Notizie.pname(altri[scelto]))]
 
 
-## PWA: le prestazioni di detailHTML: ultima partita, stagione, carriera, premi, umore e stipendio, obiettivo, intesa.
+## PWA: le prestazioni di detailHTML. I tre periodi affiancati usano le stesse righe per confrontare i valori.
 static func prestazioni(sv: StatoCarriera, p: Dictionary) -> Array:
-	var out: Array = []
 	var car: Variant = p.get("car")
 	var ultima: Variant = p.get("lm")
 	if ultima is Dictionary:
 		ultima = {"mp": 1, "g": ultima.get("g", 0), "a": ultima.get("a", 0), "b": ultima.get("b", 0)}
-	var tre: HBoxContainer = HBoxContainer.new()
-	tre.add_theme_constant_override("separation", 14)
+	var periodi: HBoxContainer = HBoxContainer.new()
+	periodi.add_theme_constant_override("separation", 8)
 	for voce in [["Ultima partita", ultima], ["Stagione", car.get("ss") if car is Dictionary else null], ["Carriera", car]]:
-		var v: VBoxContainer = VBoxContainer.new()
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.add_theme_constant_override("separation", 0)
-		v.add_child(TemaPixel.intestazione(voce[0], 16))
-		var x: Variant = voce[1]
-		if x is Dictionary and int(x.get("mp", 0)) > 0:
-			for dato in [["Partite", "mp"], ["Mete", "g"], ["Assist", "a"], ["Difese", "b"]]:
-				v.add_child(RapportoGiocatore.riga("%s: %d" % [Traduttore.tr_testo(dato[0]), int(x.get(dato[1], 0))]))
-			var punti: float = float(x.get("g", 0)) * 2.0 + float(x.get("a", 0)) * 2.0 + float(x.get("b", 0)) * 3.0
-			v.add_child(RapportoGiocatore.riga("%s: %.1f" % [Traduttore.tr_testo("Voto"), punti / int(x["mp"])]))
+		var v: VBoxContainer = _pannello(periodi, voce[0])
+		v.add_theme_constant_override("separation", 2)
+		var dati: Variant = voce[1]
+		if dati is Dictionary and int(dati.get("mp", 0)) > 0:
+			for campo in [["Partite", "mp"], ["Mete", "g"], ["Assist", "a"], ["Difese", "b"]]:
+				v.add_child(_dato(campo[0], str(int(dati.get(campo[1], 0)))))
+			var punti: float = float(dati.get("g", 0)) * 2.0 + float(dati.get("a", 0)) * 2.0 + float(dati.get("b", 0)) * 3.0
+			v.add_child(_dato("Voto", "%.1f" % (punti / int(dati["mp"]))))
 		else:
-			v.add_child(RapportoGiocatore.riga(Traduttore.tr_testo("nessuna partita"), TemaPixel.MUTE))
-		tre.add_child(v)
-	out.append(tre)
-	out.append_array(_premi(p))
-	out.append_array(_stato(sv, p))
-	return out
+			v.add_child(RapportoGiocatore.riga("nessuna partita", TemaPixel.MUTE))
+	var sotto: HBoxContainer = HBoxContainer.new()
+	sotto.add_theme_constant_override("separation", 8)
+	var stato: VBoxContainer = _pannello(sotto, "Condizione e contratto")
+	_aggiungi(stato, _stato(sv, p))
+	var traguardi: Array = _obiettivi_e_intesa(sv, p)
+	if not traguardi.is_empty():
+		_aggiungi(_pannello(sotto, "Obiettivi e intesa"), traguardi)
+	var premi: VBoxContainer = _pannello(sotto, "Premi")
+	_aggiungi(premi, _premi(p))
+	return [periodi, sotto]
+
+
+static func _pannello(genitore: Container, titolo: String) -> VBoxContainer:
+	var corpo: VBoxContainer = PezziClub.scheda(titolo)
+	genitore.add_child(corpo.get_parent())
+	return corpo
+
+
+static func _aggiungi(genitore: Container, elementi: Array) -> void:
+	for nodo in elementi:
+		genitore.add_child(nodo)
+
+
+static func _dato(titolo: String, valore: String) -> HBoxContainer:
+	var riga: HBoxContainer = HBoxContainer.new()
+	var nome: Label = RapportoGiocatore.riga(titolo, TemaPixel.MUTE)
+	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	riga.add_child(nome)
+	var cifra: Label = TemaPixel.etichetta(valore, 17, TemaPixel.INK)
+	cifra.custom_minimum_size.x = 34
+	cifra.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cifra.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	riga.add_child(cifra)
+	return riga
 
 
 static func _t(s: String) -> String:
@@ -218,10 +246,9 @@ static func _stato(sv: StatoCarriera, p: Dictionary) -> Array:
 	var stipendio: String = "%s %d %s" % [_t("stipendio"), int(Js.arrotonda(Economia.wage_of(p))), _t("a stagione")]
 	if Economia.wage_res(sv, idx):
 		stipendio += " " + _t("(riserva: ne paghi un quarto)" if Economia.wage_part(sv, idx) < 0.5 else "(riserva: ne paghi metà)")
-	var riga: String = "%s: %s · %s %d · %s" % [_t("umore"), _t(umore), _t("condizione"), int(Js.arrotonda(cond)), stipendio]
+	var out: Array = [_dato("Condizione", "%d / 100" % int(Js.arrotonda(cond))), _dato("Umore", _t(umore)), RapportoGiocatore.riga(stipendio)]
 	if int(p.get("injC", 0)) > 0:
-		riga += " · %s: %d" % [_t("infortuni seri"), int(p["injC"])]
-	var out: Array = [RapportoGiocatore.riga(riga)]
+		out.append(_dato("Infortuni seri", str(int(p["injC"]))))
 	if cond < 45.0:
 		out.append(RapportoGiocatore.riga(_t("Condizione bassa: rende meno, più prese mancate e rischio di infortunio."), TemaPixel.BAD))
 	if Js.vero(p.get("hang")):
@@ -231,6 +258,11 @@ static func _stato(sv: StatoCarriera, p: Dictionary) -> Array:
 	var inj: int = int(p.get("inj", 0))
 	if inj > 0:
 		out.append(RapportoGiocatore.riga("%s, %d %s" % [_t("indisponibile" if Js.vero(p.get("abs")) else "infortunat" + Notizie.oa(p)), inj, _t("partite" if inj > 1 else "partita")], TemaPixel.BAD))
+	return out
+
+
+static func _obiettivi_e_intesa(sv: StatoCarriera, p: Dictionary) -> Array:
+	var out: Array = []
 	var goal: Variant = p.get("goal")
 	if goal is Dictionary and int(goal.get("s", -1)) == sv.season:
 		var testo: String = "%s: %s (%d/%d)" % [_t("Obiettivo"), _t(ProgressioneClub.goal_txt(goal)), int(Js.arrotonda(ProgressioneClub.goal_cur(p, goal["id"]))), int(goal["tgt"])]
@@ -241,9 +273,7 @@ static func _stato(sv: StatoCarriera, p: Dictionary) -> Array:
 	if not intesa.is_empty():
 		var nomi: Array = intesa.map(func(x: Dictionary) -> String: return "%s (%d/%d %s)" % [Notizie.pname(sv.squad[x["q"]]), mini(int(Intesa.DUO_FULL), int(x["n"])), int(Intesa.DUO_FULL), _t("partite")])
 		out.append(RapportoGiocatore.riga("%s: %s" % [_t("Intesa"), ", ".join(nomi)], RapportoGiocatore.OSSERVA_AZZURRO))
-	var premi: Array = p.get("aw", []) if p.get("aw") is Array else []
-	if not premi.is_empty():
-		out.append(RapportoGiocatore.riga("%s: %s" % [_t("Premi"), ", ".join(premi.map(func(a: Dictionary) -> String: return "%s (S%d)" % [_t(str(a.get("k", ""))), int(a.get("s", 0))]))], TemaPixel.ACCENT))
+
 	return out
 
 
@@ -252,29 +282,38 @@ static func _stato(sv: StatoCarriera, p: Dictionary) -> Array:
 static func sviluppo(sv: StatoCarriera, p: Dictionary, indirizzo: Callable) -> Array:
 	var sk: int = int(p.get("sk", 0))
 	var sicuro: bool = sk >= 3
-	var riga: String = "%s %s%s · %s %s · %d %s" % [_t("Potenziale"), RapportoGiocatore.pot_txt(p), (" (%s)" % _t("certo")) if sicuro else "", _t("crescita"),
-		_t(Progressione.dev_label(float(p.get("dev", 1.0))) if sk >= 2 else "da osservare"), int(p["age"]), _t("anni")]
+	var pagina: VBoxContainer = VBoxContainer.new()
+	pagina.add_theme_constant_override("separation", 8)
+	var alto: HBoxContainer = HBoxContainer.new()
+	alto.add_theme_constant_override("separation", 8)
+	pagina.add_child(alto)
+	var profilo: VBoxContainer = _pannello(alto, "Crescita e potenziale")
+	profilo.add_child(_dato("Potenziale", RapportoGiocatore.pot_txt(p) + (" (%s)" % _t("certo") if sicuro else "")))
+	profilo.add_child(_dato("Crescita", _t(Progressione.dev_label(float(p.get("dev", 1.0))) if sk >= 2 else "da osservare")))
+	var ritiro: String = ""
 	if int(p.get("ret", 0)) == 1:
-		riga += " · " + _t("si ritira a fine stagione")
+		ritiro = "si ritira a fine stagione"
 	elif VitaGiocatori.ret_score(sv, p) > -1.5:
-		riga += " · " + _t("pensa al ritiro")
+		ritiro = "pensa al ritiro"
 	elif int(p["age"]) >= 30:
-		riga += " · " + _t("ritiro lontano")
+		ritiro = "ritiro lontano"
+	if ritiro != "":
+		profilo.add_child(RapportoGiocatore.riga(ritiro, TemaPixel.MUTE))
 	if int(p.get("ext", 0)) > 0:
-		riga += " · " + _t("ha superato il proprio limite (%d su %d)" % [int(p["ext"]), Maturita.EXT_MAX])
-	var out: Array = [RapportoGiocatore.riga(riga)]
-	out.append_array(_storico(p))
-	out.append(RapportoGiocatore.riga(RapportoGiocatore.limiti(p, sicuro)))
-	out.append_array(_indirizzo(sv, p, indirizzo))
-	out.append(TemaPixel.intestazione("Rapporto dell’osservatore", 16))
+		profilo.add_child(RapportoGiocatore.riga(_t("ha superato il proprio limite (%d su %d)" % [int(p["ext"]), Maturita.EXT_MAX])))
+	profilo.add_child(RapportoGiocatore.riga(RapportoGiocatore.limiti(p, sicuro)))
+	_aggiungi(_pannello(alto, "Indirizzo di sviluppo"), _indirizzo(sv, p, indirizzo))
+	var storico: VBoxContainer = _pannello(pagina, "Storico")
+	_aggiungi(storico, _storico(p))
+	var rapporto: VBoxContainer = _pannello(pagina, "Rapporto dell’osservatore")
 	for r in RapportoGiocatore.righe_osservatore(sv, p):
-		out.append(RapportoGiocatore.riga(r))
+		rapporto.add_child(RapportoGiocatore.riga(r))
 	var notizie: Array = (sv.d.get("alerts", []) as Array).filter(func(a: Dictionary) -> bool: return Js.vero(a.get("full")) and a["full"] == p["full"]).slice(0, 4)
 	if not notizie.is_empty():
-		out.append(TemaPixel.intestazione("Ultime notizie", 16))
+		var avvisi: VBoxContainer = _pannello(pagina, "Ultime notizie")
 		for a in notizie:
-			out.append(RapportoGiocatore.riga("S%d·G%d %s" % [int(a.get("s", 0)), int(a.get("r", 0)), _t(Posta.al_short(a))], TemaPixel.MUTE))
-	return out
+			avvisi.add_child(RapportoGiocatore.riga("S%d·G%d %s" % [int(a.get("s", 0)), int(a.get("r", 0)), _t(Posta.al_short(a))], TemaPixel.MUTE))
+	return [pagina]
 
 
 ## PWA: specHTML(p).
@@ -284,15 +323,15 @@ static func _indirizzo(sv: StatoCarriera, p: Dictionary, scegli: Callable) -> Ar
 	var ora: String = _t("nessuno")
 	if Progressione.SPECS.has(attuale):
 		ora = "%s (%s) · %s %d%%" % [_t(Progressione.SPECS[attuale]["n"]), _t(str(Progressione.SPECS[attuale]["d"]).split(":")[0]), _t("margine"), int(Js.arrotonda(Progressione.spec_room(p) * 100.0))]
-	var out: Array = [TemaPixel.intestazione("Indirizzo di sviluppo", 16), RapportoGiocatore.riga(ora),
-		RapportoGiocatore.riga(_t("Orienta gli allenamenti su poche statistiche (fino a +%d%%, meno con l’età e vicino al potenziale); le sedute dell’indirizzo costano il 15%% di condizione in più." % int(Js.arrotonda(Progressione.SPEC_B * 100.0))), TemaPixel.MUTE)]
+	var out: Array = [RapportoGiocatore.riga(ora),
+		RapportoGiocatore.riga("Gli attributi scelti crescono più in fretta. Le sedute mirate consumano più condizione.", TemaPixel.MUTE)]
 	var scelte: HFlowContainer = HFlowContainer.new()
 	scelte.add_theme_constant_override("h_separation", 6)
 	scelte.add_theme_constant_override("v_separation", 6)
 	for id in Progressione.SPECS:
 		var b: Button = TemaPixel.pulsante(Progressione.SPECS[id]["n"], "acceso" if attuale == id else "sec")
 		b.name = "spec_%s" % id
-		b.tooltip_text = Progressione.SPECS[id]["d"]
+		b.tooltip_text = _t(Progressione.SPECS[id]["d"])
 		b.add_theme_font_size_override("font_size", 16)
 		b.disabled = attuale == id or sv.cash < costo
 		b.pressed.connect(func() -> void: scegli.call(id))
@@ -304,16 +343,19 @@ static func _indirizzo(sv: StatoCarriera, p: Dictionary, scegli: Callable) -> Ar
 
 ## PWA: .medals e la riga «Premi» di detailHTML.
 static func _premi(p: Dictionary) -> Array:
-	var out: Array = [TemaPixel.intestazione("Premi", 16)]
+	var out: Array = []
 	var medaglie: Array = AzioniGiocatore.medals_of(p)
-	if medaglie.is_empty():
+	if not medaglie.is_empty():
+		var r: HFlowContainer = HFlowContainer.new()
+		r.add_theme_constant_override("h_separation", 12)
+		for m in medaglie:
+			r.add_child(TemaPixel.etichetta("%s ×%d" % [_t(m["lab"]), int(m["n"])], 16, Color(str(m["c"]))))
+		out.append(r)
+	var premi: Array = p.get("aw", []) if p.get("aw") is Array else []
+	if not premi.is_empty():
+		out.append(RapportoGiocatore.riga("%s: %s" % [_t("Premi"), ", ".join(premi.map(func(a: Dictionary) -> String: return "%s (S%d)" % [_t(str(a.get("k", ""))), int(a.get("s", 0))]))], TemaPixel.ACCENT))
+	if out.is_empty():
 		out.append(TemaPixel.etichetta("Ancora nessun premio o titolo.", 16, TemaPixel.MUTE))
-		return out
-	var r: HFlowContainer = HFlowContainer.new()
-	r.add_theme_constant_override("h_separation", 12)
-	for m in medaglie:
-		r.add_child(TemaPixel.etichetta("%s ×%d" % [Traduttore.tr_testo(m["lab"]), int(m["n"])], 16, Color(str(m["c"]))))
-	out.append(r)
 	return out
 
 
@@ -321,7 +363,7 @@ static func _premi(p: Dictionary) -> Array:
 static func _storico(p: Dictionary) -> Array:
 	var ora: int = Overall.ovr(p)
 	var h: Array = p.get("hist", []) if p.get("hist") is Array else []
-	var out: Array = [TemaPixel.intestazione("Storico", 16)]
+	var out: Array = []
 	if h.is_empty():
 		out.append(TemaPixel.etichetta("prima stagione con te (Overall %d)." % ora, 16, TemaPixel.MUTE))
 		return out

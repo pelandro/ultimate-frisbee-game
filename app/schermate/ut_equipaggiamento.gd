@@ -4,6 +4,7 @@ extends GuscioSchermata
 
 const EQ_SIDE: Array = [["coach", "band", "glove"], ["prep", "drink", "boot"]]   # a sinistra e a destra del manichino
 const FONDO_POSTO: Color = Color("#3a5374")
+const COLORI_NOMI: Dictionary = {"#2f7bff": "blu", "#e8383d": "rosso", "#ff8a1f": "arancione", "#2fbf5a": "verde", "#9be22d": "verde lime", "#ffd23f": "giallo", "#8a4dff": "viola", "#f2f5fa": "bianco", "#8d97ab": "grigio", "#101827": "nero"}
 
 var _sel: String = "boot"
 var _msg: String = ""
@@ -43,7 +44,9 @@ func _mostra() -> void:
 	attorno.add_theme_constant_override("separation", 8)
 	manichino.add_child(attorno)
 	var man: ManichinoUt = ManichinoUt.new()
-	man.kit = EquipaggiamentoUt.divisa(e)
+	man.name = "manichino_ut"
+	if e["skin"] != "blu":
+		man.divisa_campo = Stadio.divisa_ut(e)
 	man.on = e["on"]
 	# Il manichino fisso deve stare anche nel paesaggio più basso, con i margini di sicurezza.
 	var altezza_utile: float = get_viewport_rect().size.y - Layout.margine("top") - Layout.margine("bottom")
@@ -80,6 +83,8 @@ func _mostra() -> void:
 			UtApp.salva()
 			_mostra())
 		col.add_child(off)
+	if e["skin_own"].has("colori"):
+		_colori_divisa(lato, e)
 	if _msg != "":
 		var m2: Label = TemaPixel.etichetta(_msg, 15, TemaPixel.GOOD)
 		m2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -172,3 +177,61 @@ func _rarita(e: Dictionary, it: Dictionary, r: int, indossata: bool) -> SchedaSc
 		UtApp.salva()
 		_mostra())
 	return b
+
+
+func _colori_divisa(lato: VBoxContainer, e: Dictionary) -> void:
+	var col: VBoxContainer = _blocco(lato, "Colori divisa")
+	col.get_parent().name = "colori_divisa"
+	if e["skin"] != "colori":
+		var indossa: Button = TemaPixel.pulsante("Indossa", "sec")
+		indossa.pressed.connect(func() -> void:
+			if EquipaggiamentoUt.scegli_skin(e, "colori"):
+				UtApp.salva()
+				_mostra())
+		col.add_child(indossa)
+	col.add_child(_riga_colori(e, "s", "Maglia"))
+	if str(e["kit"]["m"]) != "uni":
+		col.add_child(_riga_colori(e, "b", "Secondo colore della maglia"))
+	var pat: HFlowContainer = HFlowContainer.new()
+	pat.add_theme_constant_override("h_separation", 4)
+	for m in EquipaggiamentoUt.EQ_KIT_PAT:
+		var bm: Button = TemaPixel.pulsante(str(m[1]), "acceso" if e["kit"]["m"] == m[0] else "sec")
+		bm.add_theme_font_size_override("font_size", 14)
+		bm.pressed.connect(func() -> void:
+			e["kit"]["m"] = m[0]
+			UtApp.salva()
+			_mostra())
+		pat.add_child(bm)
+	col.add_child(TemaPixel.etichetta("Motivo della maglia", 14, TemaPixel.MUTE))
+	col.add_child(pat)
+	col.add_child(_riga_colori(e, "p", "Pantaloncini"))
+	col.add_child(_riga_colori(e, "c", "Calzettoni"))
+	if EquipaggiamentoUt.EQ_KIT_HOT.has(e["kit"]["s"]):
+		var h: Label = TemaPixel.etichetta("Con la maglia rossa o arancione l’avversaria gioca in bianco.", 14, TemaPixel.MUTE)
+		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(h)
+
+
+func _riga_colori(e: Dictionary, z: String, nome: String) -> Control:
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_child(TemaPixel.etichetta(nome, 14, TemaPixel.MUTE))
+	var r: HFlowContainer = HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 4)
+	r.add_theme_constant_override("v_separation", 4)
+	for c in EquipaggiamentoUt.EQ_KIT_COL:
+		var b: Button = Button.new()
+		b.custom_minimum_size = Vector2(29, 28)
+		b.tooltip_text = Traduttore.tr_testo(str(COLORI_NOMI.get(c, "")))
+		var sb: StyleBoxFlat = StyleBoxFlat.new()
+		sb.bg_color = Color(c)
+		sb.set_border_width_all(4 if e["kit"][z] == c else 2)
+		sb.border_color = TemaPixel.ACCENT if e["kit"][z] == c else Color.BLACK
+		for s in ["normal", "hover", "pressed", "focus"]:
+			b.add_theme_stylebox_override(s, sb)
+		b.pressed.connect(func() -> void:
+			e["kit"][z] = c
+			UtApp.salva()
+			_mostra())
+		r.add_child(b)
+	v.add_child(r)
+	return v

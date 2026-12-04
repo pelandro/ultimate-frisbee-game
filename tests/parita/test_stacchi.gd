@@ -93,6 +93,8 @@ func _giocatore(t: int, i: int, nome: String) -> GiocatoreSim:
 ## Una scena intera (sfondo, prato, omini, disco, barra, testi): gli stessi stati della PWA, chiamata per chiamata (somme di controllo ogni 25).
 func test_scene_intere() -> void:
 	var male: Array[String] = []
+	var paralleli: AtletiInParallelo = AtletiInParallelo.new()
+	var muto: PittoreMuto = PittoreMuto.new()
 	var chiamate: int = 0
 	var nomi: Array = ["Cesare", "Davide", "Elio", "Fabio"]
 	var tot: int = _ref()["scene"].size()
@@ -145,6 +147,14 @@ func test_scene_intere() -> void:
 			cine["lock_t"] = float(c["t"]) - 0.2
 		if c["phase"] == "res":
 			cine["res_t0"] = float(c["t"])
+		# Lo stesso percorso della partita: raccogli le pose, prepara i pixel del fotogramma, poi disegna.
+		ds.fornitore = paralleli
+		ds.p = muto
+		ds.solo_richieste = true
+		ds.disegna(cine)
+		paralleli.prepara(ds.richieste, ds.kits)
+		ds.p = rec
+		ds.solo_richieste = false
 		ds.disegna(cine)
 		chiamate += rec.chiamate.size()
 		var nome: String = "scena %d (%s lv%d %s t=%s rt=%s)" % [idx, c["kind"], c["lv"], c["phase"], str(c["t"]), str(c["rt"])]

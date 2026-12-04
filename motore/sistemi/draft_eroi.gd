@@ -74,14 +74,19 @@ static func opzioni(g: StatoPartita, squadra: int) -> Array:
 	return out
 
 
+static func livello_scelta(g: StatoPartita, squadra: int, id: String) -> int:
+	var d: Dictionary = g.draft_eroi
+	if id.begins_with("+"):
+		var livello_attuale: int = int(d["squadre"][squadra].get(id.substr(1), 0))
+		return mini(LV_MAX, maxi(livello_attuale + 1, int(d["livello"]) + 1))
+	return int(d["livello"])
+
+
 static func _prendi(g: StatoPartita, squadra: int, id: String) -> void:
 	var d: Dictionary = g.draft_eroi
 	var propri: Dictionary = d["squadre"][squadra]
-	if id.begins_with("+"):
-		var k: String = id.substr(1)
-		propri[k] = mini(LV_MAX, maxi(int(propri[k]) + 1, int(d["livello"]) + 1))
-	else:
-		propri[id] = d["livello"]
+	propri[id.trim_prefix("+")] = livello_scelta(g, squadra, id)
+	if not id.begins_with("+"):
 		d["offerte"].erase(id)
 
 
