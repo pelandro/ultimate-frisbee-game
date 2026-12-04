@@ -262,7 +262,6 @@ func _aggiorna_cine() -> bool:
 		strato_stacco_fondo.visible = attiva
 		strato_stacco_fondo.azzera()
 		if not attiva:
-			_paralleli.chiudi()
 			cam.snap = true
 	if not attiva:
 		return false
@@ -272,9 +271,7 @@ func _aggiorna_cine() -> bool:
 	_stacco.richieste.clear()
 	_stacco.disegna(cine)
 	_stacco.solo_richieste = false
-	# nel lancio del Greatest il disco sta sulla mano: l'omino si calcola in questo fotogramma e non si usa l'immagine precedente
-	var subito: bool = cine["spec"]["kind"] == "greatest" and int(cine["stage"]) == 2
-	_paralleli.prepara(_stacco.richieste, _stacco.kits, subito)
+	_paralleli.prepara(_stacco.richieste, _stacco.kits)
 	strato_stacco.queue_redraw()
 	return true
 

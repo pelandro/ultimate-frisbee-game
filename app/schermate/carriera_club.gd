@@ -1,8 +1,6 @@
 class_name SchermataCarrieraClub
 extends GuscioCarriera
-## Il club (PWA: schermata «club», renderClub in 50-schermate/04-club.js e 13-staff.js e 23-conti-club.js): quattro schede. Conti (saldo, barre, sponsor e obiettivo, sfida della dirigenza, conti delle ultime partite,
-## avviso del rosso, obiettivi dei giocatori, bilancio previsionale), Strutture (Centro sportivo, Vivaio, Tribune), Staff (preparatore, fisioterapista, analista con i candidati) e Bacheca (trofei, albo d'oro,
-## stagioni, traguardi, record e Hall of Fame: `BachecaCarriera`). Provvisoria (tappa M6): mancano i volti.
+## La Società: Generale (stato del club, obiettivi, sponsor e attività), Strutture e conti, Staff e Bacheca.
 
 static var scheda: String = "man"   # man, str, stf, hon
 static var sotto: String = "hon"   # nella Bacheca: hon (stagioni), ach (traguardi), rec (record)
@@ -28,7 +26,7 @@ func _mostra() -> void:
 		corpo.add_child(TemaPixel.etichetta(_nota, 18, TemaPixel.ACCENT))
 	var tabs: HBoxContainer = HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 6)
-	for t in [["man", "Conti"], ["str", "Strutture"], ["stf", "Staff"], ["hon", "Bacheca"]]:
+	for t in [["man", "Generale"], ["str", "Strutture e conti"], ["stf", "Staff"], ["hon", "Bacheca"]]:
 		var b: Button = TemaPixel.pulsante(t[1], "acceso" if scheda == t[0] else "sec")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, 34)
@@ -141,9 +139,16 @@ func _strutture(pagina: VBoxContainer, sv: StatoCarriera) -> void:
 	var man: int = Economia.fac_upkeep(sv)
 	if man > 0:
 		_testo(col, "Manutenzione %d %s a partita." % [man, "credito" if man == 1 else "crediti"], TemaPixel.MUTE, 14)
+	var conti: VBoxContainer = VBoxContainer.new()
+	conti.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	conti.add_theme_constant_override("separation", 6)
+	griglia.add_child(conti)
 	var bil: VBoxContainer = PezziClub.scheda("Bilancio previsionale")
-	griglia.add_child(bil.get_parent())
+	conti.add_child(bil.get_parent())
 	_bilancio(bil, sv)
+	var storico: VBoxContainer = PezziClub.scheda("Conti delle partite")
+	conti.add_child(storico.get_parent())
+	_conti_partite(storico, sv)
 
 
 ## PWA: .fbar. Nome, tacche del livello e «Migliora», sotto la descrizione.
@@ -389,11 +394,17 @@ func _griglia(pagina: VBoxContainer) -> GridContainer:
 	return griglia
 
 
-## La scheda «Conti»: saldo e barre, sponsor e obiettivo, sfida della dirigenza, conti delle partite, avviso del rosso e obiettivi dei giocatori.
 func _societa(pagina: VBoxContainer, sv: StatoCarriera) -> void:
 	var griglia: GridContainer = _griglia(pagina)
+	var sinistra: VBoxContainer = VBoxContainer.new()
+	var destra: VBoxContainer = VBoxContainer.new()
+	for lato in [sinistra, destra]:
+		lato.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lato.add_theme_constant_override("separation", 6)
+		griglia.add_child(lato)
 	var col: VBoxContainer = PezziClub.scheda("")
-	griglia.add_child(col.get_parent())
+	sinistra.add_child(col.get_parent())
+	col.add_theme_constant_override("separation", 2)
 	_stato_club(col, sv)
 	# avviso del rosso (PWA: redNoteHTML)
 	if sv.cash < 0:
@@ -404,9 +415,18 @@ func _societa(pagina: VBoxContainer, sv: StatoCarriera) -> void:
 		var rosa: Button = TemaPixel.pulsante("Apri la rosa", "sec")
 		rosa.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/carriera_rosa.tscn"))
 		col.add_child(rosa)
-	# sponsor e obiettivo (PWA: sponsorCardHTML)
-	col = PezziClub.scheda("Sponsor e obiettivo")
-	griglia.add_child(col.get_parent())
+	var obiettivi: VBoxContainer = PezziClub.scheda("Obiettivi dei giocatori")
+	sinistra.add_child(obiettivi.get_parent())
+	_obiettivi_giocatori(obiettivi, sv)
+	var sponsor: VBoxContainer = PezziClub.scheda("Sponsor e obiettivo")
+	destra.add_child(sponsor.get_parent())
+	_sponsor(sponsor, sv)
+	var attivita: VBoxContainer = PezziClub.scheda("Attività di squadra")
+	destra.add_child(attivita.get_parent())
+	_attivita_squadra(attivita, sv)
+
+
+func _sponsor(col: VBoxContainer, sv: StatoCarriera) -> void:
 	var sp: Variant = sv.d.get("sp")
 	var ob: Variant = sv.d.get("obj")
 	if sp is Dictionary and sp.get("k"):
@@ -420,14 +440,14 @@ func _societa(pagina: VBoxContainer, sv: StatoCarriera) -> void:
 			var b: Button = TemaPixel.pulsante("Scegli lo sponsor", "go")
 			b.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/carriera_home.tscn"))
 			col.add_child(b)
-	_attivita_squadra(col, sv)
 	var chal: Variant = sv.d.get("chal")
 	if chal is Dictionary:
 		col.add_child(PezziClub.titolo_pixel("Sfida della dirigenza"))
 		_testo(col, Dinamica.chal_txt(sv))
 		_testo(col, ("Riuscita: premio incassato." if Js.vero(chal.get("won")) else "Non riuscita in questa stagione.") if Js.vero(chal.get("done")) else "Facoltativa: %d crediti e reputazione se riesce, niente se non riesce." % int(chal.get("reward", 0)), TemaPixel.MUTE, 14)
-	# obiettivi dei giocatori (PWA: goalsHTML)
-	col.add_child(PezziClub.titolo_pixel("Obiettivi dei giocatori"))
+
+
+func _obiettivi_giocatori(col: VBoxContainer, sv: StatoCarriera) -> void:
 	var con_obiettivo: Array = sv.squad.filter(func(p: Dictionary) -> bool: return p.get("goal") is Dictionary and int(p["goal"].get("s", -1)) == sv.season)
 	if con_obiettivo.is_empty():
 		_testo(col, "Nessun obiettivo in questa stagione.", TemaPixel.MUTE, 15)
@@ -437,9 +457,8 @@ func _societa(pagina: VBoxContainer, sv: StatoCarriera) -> void:
 		var stato: String = ("OK" if ok_ else "NO") if Js.vero(g.get("done")) else "%d/%d" % [int(Js.arrotonda(ProgressioneClub.goal_cur(p, g["id"]))), int(g["tgt"])]
 		_testo(col, "%s  %s: %s%s" % [stato, Notizie.pname(p), ProgressioneClub.goal_txt(g), (" · deluso %d %s" % [int(p["sad"]), "volta" if int(p["sad"]) == 1 else "volte"]) if int(p.get("sad", 0)) > 0 else ""], (TemaPixel.GOOD if ok_ else TemaPixel.BAD) if Js.vero(g.get("done")) else TemaPixel.INK, 15)
 
-	# conti delle partite (PWA: ledgerHTML)
-	col = PezziClub.scheda("Conti delle partite")
-	griglia.add_child(col.get_parent())
+
+func _conti_partite(col: VBoxContainer, sv: StatoCarriera) -> void:
 	var fin: Array = (sv.d.get("fin", []) as Array).slice(0, 8)
 	if fin.is_empty():
 		_testo(col, "Dopo la prima partita qui compaiono i conti di ogni giornata.", TemaPixel.MUTE, 15)
@@ -463,7 +482,6 @@ func _societa(pagina: VBoxContainer, sv: StatoCarriera) -> void:
 
 
 func _attivita_squadra(col: VBoxContainer, sv: StatoCarriera) -> void:
-	col.add_child(PezziClub.titolo_pixel("Attività di squadra"))
 	for id in Economia.ATTIVITA_SQUADRA:
 		var voce: Dictionary = Economia.ATTIVITA_SQUADRA[id]
 		var costo: int = Economia.costo_attivita(sv, id)
@@ -485,9 +503,13 @@ func _attivita_squadra(col: VBoxContainer, sv: StatoCarriera) -> void:
 		importo.add_theme_color_override("font_color", TemaPixel.ACCENT)
 		importo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		riga.add_child(bottone)
-		riga.add_child(importo)
+		var dettagli: VBoxContainer = VBoxContainer.new()
+		dettagli.add_theme_constant_override("separation", 0)
+		dettagli.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		dettagli.add_child(importo)
+		_testo(dettagli, effetto, TemaPixel.GOOD, 13).autowrap_mode = TextServer.AUTOWRAP_OFF
+		riga.add_child(dettagli)
 		col.add_child(riga)
-		_testo(col, effetto, TemaPixel.GOOD, 15)
 
 
 ## PWA: budgetHTML(). Che cosa succede ai conti da qui alla fine del campionato.

@@ -35,7 +35,7 @@ func _ready() -> void:
 			UtApp.online.msg = ""
 			UtApp.entra_online(false)
 			_apri_modalita("res://app/schermate/ut_real.tscn")),
-		_voce("mod_eroi", "fulmine", "Superpoteri", "La tua squadra di Sfide online con gli eroi dei pacchetti", "Online · con gli eroi", func() -> void:
+		_voce("mod_eroi", "fulmine", "Superpoteri", "Scegli gli eroi durante la partita con il draft", "Online · con gli eroi", func() -> void:
 			UtApp.online.msg = ""
 			UtApp.entra_online(true)
 			_apri_modalita("res://app/schermate/ut_real.tscn")),

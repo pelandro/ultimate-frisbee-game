@@ -189,9 +189,10 @@ func tocca_cambio(id: int) -> void:
 
 
 ## PWA: swapAll(). Cambia tutta la formazione in una volta (i 7 migliori della panchina).
-func cambia_tutti() -> void:
-	var ids: Variant = s.rose.block_ids(block_def())
-	if ids == null:
+func cambia_tutti(difesa: Variant = null) -> void:
+	var ids: Variant = s.rose.block_ids(block_def()) if difesa == null else (
+		s.rose.migliori_difensori() if difesa else s.rose.migliori_attaccanti())
+	if ids == null or ids.size() != 7:
 		return
 	s.rose.set_lineup(ids)
 	if g.in_match and g.lines != null and Js.vero(g.line_k):

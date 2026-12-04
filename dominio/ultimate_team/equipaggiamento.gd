@@ -28,6 +28,8 @@ const EQ_KIT0: Dictionary = {"s": "#2f7bff", "p": "#f2f5fa", "c": "#2f7bff", "b"
 const EQ_KIT_ORO: Dictionary = {"s": "#282331", "p": "#282331", "c": "#ffcb3d", "b": "#ffcb3d", "m": "oro"}   # la divisa Oro Nero sul manichino (KIT_ORO in campo)
 
 
+const GEMME_VITTORIA: int = 20
+const GEMME_SCONFITTA: int = 5
 const SKIN_TIFOSO: String = "tifoso"
 const KIT_TIFOSO: Dictionary = {"s": "#dca87f", "p": "#e9c252", "c": "#e9c252", "b": "#dca87f", "m": "uni"}
 
@@ -40,7 +42,7 @@ const SKIN: Dictionary = {
 
 
 static func gemme_partita(e: Dictionary, vittoria: bool) -> int:
-	var premio: int = 20 if vittoria else 5
+	var premio: int = GEMME_VITTORIA if vittoria else GEMME_SCONFITTA
 	e["gemme"] = int(e.get("gemme", 0)) + premio
 	return premio
 

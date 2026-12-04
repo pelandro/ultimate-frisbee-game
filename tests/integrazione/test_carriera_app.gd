@@ -145,6 +145,41 @@ func test_giro_della_carriera() -> void:
 	ArchivioCarriera.cartella = ArchivioCarriera.CARTELLA
 
 
+
+func test_programma_automatico_al_ritorno_in_partita() -> void:
+	ArchivioCarriera.cartella = "user://prova_auto_in_partita/"
+	CarrieraApp.chiudi()
+	CarrieraApp.nuova("Portland Rhino Slam!", 1, null, "med")
+	var sv: StatoCarriera = CarrieraApp.sv
+	Sponsor.sp_choose(sv, 1)
+	AllenamentiCarriera.prog_of(sv)["on"] = true
+	var casa: Control = _scena("res://app/schermate/carriera_home.tscn")
+	await albero.process_frame
+	uguale("aprendo Partita parte la seduta automatica", 3, sv.squad.filter(func(p: Dictionary) -> bool: return Js.vero(p.get("tr"))).size())
+	var salvata: StatoCarriera = ArchivioCarriera.carica(1)["stato"]
+	ok("la seduta di squadra è stata salvata", salvata != null and Js.vero(salvata.d.get("tTeam")))
+	var avvisi: int = (sv.d["alerts"] as Array).size()
+	casa.call("_mostra")
+	await albero.process_frame
+	uguale("ridisegnando Partita la stessa seduta non riparte", avvisi, (sv.d["alerts"] as Array).size())
+	sv.d["played"] = 1
+	sv.d["tTeam"] = false
+	for p in sv.squad:
+		p["tr"] = false
+	casa.call("_mostra")
+	await albero.process_frame
+	ok("a Medio dopo una sola partita aspetta la prossima sessione", not Js.vero(sv.d.get("tTeam")))
+	sv.d["played"] = int(Forza.car_diff(sv)["n"])
+	casa.call("_mostra")
+	await albero.process_frame
+	ok("la prossima sessione parte con il programma già acceso", Js.vero(sv.d.get("tTeam")) and sv.squad.any(func(p: Dictionary) -> bool: return Js.vero(p.get("tr"))))
+	casa.queue_free()
+	await albero.process_frame
+	CarrieraApp.chiudi()
+	ArchivioCarriera.elimina(1)
+	ArchivioCarriera.cartella = ArchivioCarriera.CARTELLA
+
+
 func test_rosa_e_decisioni() -> void:
 	ArchivioCarriera.cartella = "user://prova_carriera_app/"
 	for s in range(1, ArchivioCarriera.SLOT + 1):
@@ -227,11 +262,11 @@ func test_rosa_e_decisioni() -> void:
 	sv.d["cash"] = 5000
 	var club: Control = _scena("res://app/schermate/carriera_club.tscn")
 	await albero.process_frame
-	ok("il club ha le quattro schede", ["Conti", "Strutture", "Staff", "Bacheca"].all(func(n: String) -> bool: return _pulsanti(club).has(n)), "; ".join(_pulsanti(club)))
+	ok("il club ha le quattro schede", ["Generale", "Strutture e conti", "Staff", "Bacheca"].all(func(n: String) -> bool: return _pulsanti(club).has(n)), "; ".join(_pulsanti(club)))
 	_premi(club, "Staff")
 	await albero.process_frame
 	ok("la scheda Staff mostra i tre ruoli con «Scegli chi assumere» o «Cambia»", _pulsanti(club).filter(func(t: String) -> bool: return t == "Scegli chi assumere" or t == "Cambia").size() == 3, "; ".join(_pulsanti(club)))
-	_premi(club, "Strutture")
+	_premi(club, "Strutture e conti")
 	await albero.process_frame
 	ok("la scheda Strutture mostra le tre strutture da migliorare", _pulsanti(club).filter(func(t: String) -> bool: return t.begins_with("Migliora")).size() == 3, "; ".join(_pulsanti(club)))
 	var cassa1: int = sv.cash
@@ -260,9 +295,9 @@ func test_rosa_e_decisioni() -> void:
 	(club.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Rescindi").back() as Button).pressed.emit()
 	await albero.process_frame
 	ok("confermando, il ruolo resta vacante", sv.staff_lv("fit") == 0)
-	_premi(club, "Conti")
+	_premi(club, "Generale")
 	await albero.process_frame
-	ok("la scheda Conti ha saldo, tifosi, reputazione, morale e affiatamento", ["Tifosi", "Reputazione", "Morale", "Affiatamento"].all(func(n: String) -> bool: return club.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == n)))
+	ok("Generale mostra saldo, tifosi, reputazione, morale e affiatamento", ["Tifosi", "Reputazione", "Morale", "Affiatamento"].all(func(n: String) -> bool: return club.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == n)))
 	SchermataCarrieraClub.scheda = "man"
 	club.queue_free()
 	await albero.process_frame

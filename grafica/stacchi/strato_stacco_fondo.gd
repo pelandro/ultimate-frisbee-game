@@ -1,37 +1,27 @@
 class_name StratoStaccoFondo
 extends Node2D
-## Lo sfondo delle scene laterali (tribune, pubblico, cartelloni) su uno strato suo, sotto il resto della scena. Disegnarlo costa migliaia di rettangoli,
-## quindi si rifa' solo quando serve: se scorre al massimo un fotogramma si' e uno no, se e' fermo dieci volte al secondo (esultanza e bandiere).
-## Nella PWA si ridisegna a ogni fotogramma: l'aspetto e' lo stesso.
-
-const OGNI_FERMO: float = 0.1
+## Tribuna e cartelloni su uno strato proprio. Riusa lo sfondo fermo; durante la corsa o l’esultanza segue il fotogramma del prato.
 
 var disegno: DisegnoStacco
 var _dati: Array = []     ## [w, y, altezza dei cartelloni, u, scorrimento, esultanza, tempo]
-var _chiave: Array = []   ## cio' che si vede nell'ultimo disegno
-var _quando: float = -1.0
-var _fotogramma: int = -10
+var _chiave: Array = []
 
 
-## Chiesto da DisegnoStacco a ogni fotogramma. `adesso`: il tempo della scena.
-func chiedi(dati: Array, adesso: float, scossa: Vector2) -> void:
+func chiedi(dati: Array, scossa: Vector2) -> void:
 	position = scossa
-	_dati = dati
-	var chiave: Array = [dati[0], roundi(float(dati[4]) * float(dati[3])), dati[5]]
-	var n: int = Engine.get_process_frames()
-	if _quando >= 0.0 and adesso >= _quando:
-		var fermo: bool = chiave == _chiave and not bool(dati[5])
-		if (fermo and adesso - _quando < OGNI_FERMO) or n - _fotogramma < 2:
-			return
+	var chiave: Array = dati.slice(0, 7 if dati[5] else 6)
+	if disegno != null and StadioOro.attivo(disegno.sc.v):
+		chiave.append(disegno.sc.tick)   # le stelle si muovono anche se la tribuna è ferma
+	if chiave == _chiave:
+		return
 	_chiave = chiave
-	_quando = adesso
-	_fotogramma = n
+	_dati = dati
 	queue_redraw()
 
 
 ## Una scena nuova: lo sfondo di prima non vale piu'.
 func azzera() -> void:
-	_quando = -1.0
+	_chiave = []
 	_dati = []
 
 

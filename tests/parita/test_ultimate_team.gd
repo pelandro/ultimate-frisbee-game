@@ -200,8 +200,11 @@ func test_torneo() -> void:
 	for o in UltimateTeam.UT_OBJ:
 		obj.append({"id": o["id"], "txt": o["txt"], "rw": o["rw"], "ok": UltimateTeam.obj_ok(ut, o["id"]), "pr": UltimateTeam.obj_pr(ut, o["id"])})
 	var shop: Array = UltimateTeam.UT_SHOP.map(func(i: Dictionary) -> Dictionary: return {"k": i["k"], "n": i["n"], "cards": i["cards"], "code": i["code"], "q": i["q"], "role": i["role"], "cost": i["cost"], "hm": bool(i.get("hm", false)), "d": i["d"]})
+	# Il draft di Godot rende superfluo il pacchetto eroi a pagamento. Confronta il resto del catalogo con la PWA.
+	var shop_pwa: Array = (co["shop"] as Array).filter(func(it: Dictionary) -> bool: return not it["hm"])
+	ok("il Negozio di Superpoteri non vende pacchetti", UltimateTeam.shop_list({"hm": true}).is_empty())
 	var m6: Array[String] = []
-	for parte in [["obiettivi", obj, co["obj"]], ["Negozio", shop, co["shop"]], ["vendita", UltimateTeam.UT_SELL, co["sell"]], ["forze", UltimateTeam.UT_POWERS, co["powers"]], ["turni", UltimateTeam.UT_ROUNDS, co["rounds"]], ["testi", UltimateTeam.UT_TO, co["to"]]]:
+	for parte in [["obiettivi", obj, co["obj"]], ["Negozio", shop, shop_pwa], ["vendita", UltimateTeam.UT_SELL, co["sell"]], ["forze", UltimateTeam.UT_POWERS, co["powers"]], ["turni", UltimateTeam.UT_ROUNDS, co["rounds"]], ["testi", UltimateTeam.UT_TO, co["to"]]]:
 		var d6: String = Riferimenti.prima_differenza(parte[1], parte[2])
 		if d6 != "":
 			m6.append("%s: %s" % [parte[0], d6])

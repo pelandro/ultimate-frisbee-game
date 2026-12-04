@@ -364,21 +364,19 @@ static func riscuoti(ut: Dictionary, id: String) -> String:
 
 # ---- Negozio ----
 
-## PWA: UT_SHOP. I pacchetti in vendita: prezzo [torneo contro il computer, Real player] (i gettoni dell'una e dell'altra squadra sono separati); `hm` = solo Superpoteri.
+## PWA: UT_SHOP. I pacchetti in vendita: prezzo [torneo contro il computer, Real player].
 const UT_SHOP: Array = [
 	{"k": "std", "n": "Pacchetto", "cards": 5, "code": 1, "q": 1, "role": "", "cost": [90, 130], "d": "5 carte: handler, cutter e defender. Più sono forti, più sono rare."},
 	{"k": "oro", "n": "Pacchetto oro", "cards": 5, "code": 54, "q": 4, "role": "", "cost": [220, 320], "d": "5 carte con molte più probabilità di Rari, Epici e Leggende. Almeno un Raro garantito."},
 	{"k": "han", "n": "Pacchetto Handler", "cards": 3, "code": 131, "q": 1, "role": "H", "cost": [65, 90], "d": "3 carte, tutte Handler: per costruire il tuo gioco al disco."},
 	{"k": "cut", "n": "Pacchetto Cutter", "cards": 3, "code": 231, "q": 1, "role": "C", "cost": [65, 90], "d": "3 carte, tutte Cutter: per tagliare e correre in campo."},
 	{"k": "eq", "n": "Pacchetto equipaggiamento", "cards": 2, "code": 321, "q": 1, "role": "E", "cost": [120, 160], "d": "2 accessori diversi che potenziano tutta la squadra. I doppioni diventano gettoni."},
-	{"k": "eroi", "n": "Pacchetto eroi", "cards": 2, "code": 421, "q": 1, "role": "S", "cost": [0, 150], "hm": true, "d": "2 carte eroe: un eroe nuovo o un livello in più per uno che hai già."},
 ]
 
 
-## PWA: utShopList(). Nei Superpoteri si comprano solo eroi (i giocatori e gli accessori arrivano da Real player).
+## PWA: utShopList(). In Superpoteri il Negozio vende solo skin.
 static func shop_list(ut: Dictionary) -> Array:
-	var hm: bool = Js.vero(ut.get("hm"))
-	return UT_SHOP.filter(func(it: Dictionary) -> bool: return Js.vero(it.get("hm")) == hm)
+	return [] if Js.vero(ut.get("hm")) else UT_SHOP
 
 
 ## PWA: gestore di #shList. Compra un pacchetto: i gettoni diventano un pacchetto in attesa. Ritorna false se non si puo'.

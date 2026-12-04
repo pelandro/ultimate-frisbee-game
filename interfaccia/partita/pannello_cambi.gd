@@ -37,7 +37,20 @@ static func costruisci(p: PannelliPartita, infortunati: Array) -> void:
 			p._ricostruisci_cambi(infortunati))
 		titolo_campo.add_child(tutti)
 	col.add_child(titolo_campo)
-	var difensori: Array = _migliori_in_difesa(s)
+	var sani: int = s.sq.filter(func(q: GiocatoreSim) -> bool: return q.inj <= 0.0).size()
+	if sani >= 7:
+		var scelte: HFlowContainer = HFlowContainer.new()
+		scelte.alignment = FlowContainer.ALIGNMENT_END
+		scelte.add_theme_constant_override("h_separation", 6)
+		for def in [false, true]:
+			var b: Button = TemaPixel.pulsante("Migliori 7 difensori" if def else "Migliori 7 attaccanti", "sec")
+			b.add_theme_font_size_override("font_size", 17)
+			b.pressed.connect(func() -> void:
+				p.ses.comando("cambia_tutti", [def])
+				p._ricostruisci_cambi(infortunati))
+			scelte.add_child(b)
+		col.add_child(scelte)
+	var difensori: Array = s.rose.migliori_difensori()
 	var prima: Array = []
 	for q in s.t[0]:
 		prima.append(q)
@@ -87,13 +100,6 @@ static func _nota(testo: String) -> Label:
 	var l: Label = TemaPixel.etichetta(testo, 17, TemaPixel.MUTE)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
-
-
-## PWA: dTop. I 7 migliori in difesa della rosa (valutazione di ruolo D, senza la forma del giorno).
-static func _migliori_in_difesa(s: MatchSim) -> Array:
-	var sani: Array = s.sq.filter(func(q: GiocatoreSim) -> bool: return not (q.inj > 0.0))
-	sani = Js.ordina_stabile(sani, func(a: GiocatoreSim, b: GiocatoreSim) -> float: return Overall.rate(_vere(b), "D") - Overall.rate(_vere(a), "D"))
-	return sani.slice(0, 7).map(func(q: GiocatoreSim) -> int: return q.id)
 
 
 ## Le statistiche vere, senza la forma del giorno (PWA: p.b||p.s).

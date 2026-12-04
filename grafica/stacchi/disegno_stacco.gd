@@ -20,7 +20,7 @@ var fornitore: Variant = null
 ## Chiede i risultati invece di disegnare: elenca gli omini che servono (prova a vuoto per il calcolo in parallelo).
 var solo_richieste: bool = false
 var richieste: Array = []
-## Se valido, lo sfondo lo disegna un altro strato: riceve (dati dello sfondo, tempo della scena, scossa) al posto del disegno diretto.
+## Se valido, lo sfondo lo disegna un altro strato: riceve i dati dello sfondo e la scossa al posto del disegno diretto.
 var sfondo_a_parte: Callable
 
 
@@ -195,7 +195,7 @@ func disegna(c: Dictionary) -> void:
 	var gt: int = b_y + b_h
 	if not solo_richieste:
 		if sfondo_a_parte.is_valid():
-			sfondo_a_parte.call([w, b_y, b_h, u, SD, not aim and vfx >= ct and benefit_ora, vfx], float(c["t"]) + float(c["rt"]), Vector2(shx, shy))
+			sfondo_a_parte.call([w, b_y, b_h, u, SD, not aim and vfx >= ct and benefit_ora, vfx], Vector2(shx, shy))
 		else:
 			tribune.disegna(w, b_y, b_h, u, SD, not aim and vfx >= ct and benefit_ora, vfx)
 	# prato: erba del campo, strisce di taglio che scorrono, puntini
