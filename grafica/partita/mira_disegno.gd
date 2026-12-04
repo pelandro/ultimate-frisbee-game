@@ -45,7 +45,7 @@ func draw_sling(a: Vector2, b: Vector2, cancel: bool) -> void:
 
 
 ## PWA: drawAim(). m: {o, f (buffer), dir_ok, was, x, y (punto mirato nel buffer)} o null; snap: risultato di aimSnap o null.
-func draw_aim(s: MatchSim, m: Variant, snap: Variant) -> void:
+func draw_aim(s: MatchSim, m: Variant, snap: Variant, mostra_compagni: bool = true) -> void:
 	var g: StatoPartita = s.g
 	aim_tgt = null
 	var h: GiocatoreSim = g.holder
@@ -129,7 +129,8 @@ func draw_aim(s: MatchSim, m: Variant, snap: Variant) -> void:
 	p.pring(ex, ey, ur, ur, col, 1, 2)
 	p.px(ex - 1, ey - 1, 3, 3, Pittore.OUT)
 	p.px(ex, ey, 1, 1, "#ffffff")
-	_aim_assist(s, m, dist, pl, snap)
+	if mostra_compagni:
+		_aim_assist(s, m, dist, pl, snap)
 
 
 ## PWA: aimAssist(h,w,dist,pl). Compagno agganciato (anello e freccia; tratteggiato = chiamato), distanza e tipo di lancio.

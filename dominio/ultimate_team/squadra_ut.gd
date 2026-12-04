@@ -382,13 +382,14 @@ static func shop_list(ut: Dictionary) -> Array:
 
 
 ## PWA: gestore di #shList. Compra un pacchetto: i gettoni diventano un pacchetto in attesa. Ritorna false se non si puo'.
-static func compra(ut: Dictionary, k: String) -> bool:
+static func compra(ut: Dictionary, k: String, gratuito: bool = false) -> bool:
 	for it in shop_list(ut):
 		if it["k"] == k:
 			var c: int = int(it["cost"][1 if Js.vero(ut.get("rp")) else 0])
-			if int(ut["coins"]) < c:
-				return false
-			ut["coins"] = int(ut["coins"]) - c
+			if not gratuito:
+				if int(ut["coins"]) < c:
+					return false
+				ut["coins"] = int(ut["coins"]) - c
 			ut["packs"].append(int(it["code"]))
 			return true
 	return false

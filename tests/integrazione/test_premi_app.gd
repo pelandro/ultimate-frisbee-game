@@ -167,3 +167,37 @@ func test_assegnati_e_ricevuti() -> void:
 	_pulisci()
 	RegistroPremi.percorso = prima[0]
 	RegistroRiconoscimenti.percorso = prima[1]
+
+
+func test_skin_dell_invasione() -> void:
+	var percorso_precedente: String = RegistroPremi.percorso
+	RegistroPremi.percorso = CARTELLA + "tifoso.json"
+	Salvataggi.elimina(RegistroPremi.percorso)
+	var e: Dictionary = EquipaggiamentoUt.eq_init()
+	var skin: String = EquipaggiamentoUt.SKIN_TIFOSO
+	ok("la skin Tifoso non si compra nemmeno come amministratore", not EquipaggiamentoUt.scegli_skin(e, skin, true))
+	ok("il premio Tifoso si registra una sola volta", PremiApp.sblocca_tifoso() and not PremiApp.sblocca_tifoso())
+	var stato: Dictionary = PremiApp.stato()
+	Premi.applica(stato, {}, {"d": true}, 1000)
+	RegistroPremi.salva(stato)
+	ok("la sincronizzazione dei premi online conserva la skin Tifoso", Js.vero(PremiApp.stato().get("tifoso")))
+	Salvataggi.elimina(RegistroPremi.percorso)
+	RegistroPremi.percorso = percorso_precedente
+
+
+func test_finestra_invasione() -> void:
+	ok("l’invasione richiede più del 60% di tifosi e almeno Tribune 3",
+			InvasioneCampo.probabilita_invasione(60.0, 3) == 0.0 and InvasioneCampo.probabilita_invasione(100.0, 2) == 0.0)
+	ok("il sorteggio cresce fino a una volta su quindici",
+			is_equal_approx(InvasioneCampo.probabilita_invasione(60.001, 3), 1.0 / 40.0)
+			and is_equal_approx(InvasioneCampo.probabilita_invasione(100.0, 3), 1.0 / 15.0))
+	var scena: ScenaInvasione = ScenaInvasione.new(Vector2(50, 20), 1)
+	ok("si può lanciare solo durante l’inseguimento", not scena.lancia(scena.tifoso(0)))
+	scena.t = 3.8
+	ok("il disco parte una volta e arriva prima del placcaggio", scena.lancia(scena.tifoso(4.14)) and not scena.lancia(scena.tifoso(4.14)) and scena.impatto < ScenaInvasione.DURATA_CORSA)
+	var fuori_mira: ScenaInvasione = ScenaInvasione.new(Vector2(50, 20), 1)
+	fuori_mira.t = 3.8
+	ok("un disco fuori mira parte senza colpire il tifoso", fuori_mira.lancia(Vector2(10, 30)) and fuori_mira.impatto < 0.0)
+	var senza_lancio: ScenaInvasione = ScenaInvasione.new(Vector2(50, 20), 1)
+	senza_lancio.t = ScenaInvasione.DURATA
+	ok("la scena finisce anche rinunciando al lancio", senza_lancio.finita())

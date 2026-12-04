@@ -24,6 +24,9 @@ var altezza_logica: float = 390.0   # CH della PWA
 var scala_buffer: float = 0.5       # pixel del buffer per pixel logico (DPR/PXS)
 var drag: Variant = null
 var ddrag: Variant = null
+## Una scena può ricevere la mira del gesto normale con il tempo di gioco fermo.
+var lancio_scena: Callable
+var tempo_scena: float = 0.0
 var aim_pid: int = -1
 var ham_t: float = -9.0
 var tk_pid: int = -1   # superpoteri: il dito che guida il disco del telecinetico
@@ -44,6 +47,10 @@ func azzera() -> void:
 	ddrag = null
 	aim_pid = -1
 	tk_pid = -1
+
+
+func tempo_mira() -> float:
+	return float(_g().tick) + tempo_scena
 
 
 ## PWA: tkOk(). Il telecinetico e' trasformato e il tuo disco e' in volo: il dito sul campo indica dove guidarlo.
@@ -114,7 +121,7 @@ func giu(id: int, pos: Vector2) -> void:
 	var h: GiocatoreSim = g.holder
 	if h != null and h.t == 0 and g.flight == null and drag == null:
 		aim_pid = id
-		drag = {"o": pos, "f": pos, "s": float(g.tick), "d": 0.0, "dir_ok": false, "ang": 0.0, "was": false, "iso": false, "multi": false, "sl": true,
+		drag = {"o": pos, "f": pos, "s": tempo_mira(), "d": 0.0, "dir_ok": false, "ang": 0.0, "was": false, "iso": false, "multi": false, "sl": true,
 			"tw": _world(pos), "pids": {id: true}, "x": cam.sxw(h.x), "y": cam.syw(h.y), "btn": "throw"}
 		ses.comando("alto", [0])
 		if float(g.tick) - ham_t < HAM_WIN:   # doppio tocco: il secondo tocco, tenuto premuto, e' un lancio alto
@@ -191,12 +198,16 @@ func su(id: int, pos: Vector2) -> void:
 		sync_aim_point()
 		var d: Dictionary = drag
 		var w2: Vector2 = cam.to_world(d["x"], d["y"])
-		var exq: float = 1.18 if d["sl"] and float(g.tick) - d["s"] < 0.22 else 1.0   # lancio affrettato: solo trascinando
+		var exq: float = 1.18 if d["sl"] and tempo_mira() - d["s"] < 0.22 else 1.0   # lancio affrettato: solo trascinando
 		var tap_w: Variant = null
-		if d["sl"] and not d["was"] and not d["iso"] and not d["multi"] and float(g.tick) - d["s"] < 0.35:
+		if d["sl"] and not d["was"] and not d["iso"] and not d["multi"] and tempo_mira() - d["s"] < 0.35:
 			tap_w = [d["tw"].x, d["tw"].y]
 		drag = null
 		aim_pid = -1
+		if lancio_scena.is_valid():
+			lancio_scena.call(w2, d["dir_ok"])
+			ses.comando("alto", [false])
+			return
 		var esito: String = ses.comando("rilascia", [w2.x, w2.y, d["dir_ok"], exq, tap_w])
 		if esito == "doppio":
 			ham_t = float(g.tick)   # tocco sul campo libero: arma il doppio tocco del lancio alto
@@ -250,7 +261,7 @@ func carica_giu(alto: bool) -> bool:
 	if g.mode != "play" or g.freeze > 0.0 or g.zoom_hold == true or g.walk != null or g.flight != null or h == null or h.t != 0 or drag != null:
 		return false
 	aim_pid = PID_TASTI
-	drag = {"o": Vector2.ZERO, "f": Vector2.ZERO, "s": float(g.tick), "d": 0.0, "dir_ok": false, "ang": 0.0, "was": false, "iso": false, "multi": false, "sl": false,
+	drag = {"o": Vector2.ZERO, "f": Vector2.ZERO, "s": tempo_mira(), "d": 0.0, "dir_ok": false, "ang": 0.0, "was": false, "iso": false, "multi": false, "sl": false,
 		"tw": Vector2.ZERO, "pids": {}, "x": cam.sxw(h.x), "y": cam.syw(h.y), "btn": "hammer" if alto else "throw"}
 	ses.comando("alto", [alto])
 	return true
@@ -282,7 +293,7 @@ func sync_aim_point() -> void:
 	if drag == null or h == null:
 		return
 	if not drag["sl"]:
-		drag["d"] = distanza_carica(float(g.tick) - drag["s"], velocita_carica, rallentamento)
+		drag["d"] = distanza_carica(tempo_mira() - drag["s"], velocita_carica, rallentamento)
 	var d: float = drag["d"]
 	_soglie(d)
 	if drag["dir_ok"]:

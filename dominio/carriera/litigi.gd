@@ -10,8 +10,8 @@ extends RefCounted
 
 const SOGLIE: Array[float] = [50.0, 40.0, 30.0, 20.0]   # la gravita' t e' quante soglie l'affiatamento ha passato, meno una
 const PROBABILITA: Array[float] = [0.12, 0.25, 0.4, 0.6]   # a partita, per gravita'
-const PENA: Array[float] = [0.5, 1.0, 1.5, 2.0]   # punti di forma in meno in partita, per ognuno dei due
-const MALUS_SIMULATA: Array[float] = [0.15, 0.3, 0.45, 0.6]   # punti di forza in meno nelle partite simulate
+const PENA: Array[float] = [1.5, 2.5, 3.5, 5.0]   # punti di forma in meno in partita, per ognuno dei due
+const MALUS_SIMULATA: Array[float] = [0.45, 0.75, 1.05, 1.5]   # punti di forza in meno nelle partite simulate
 const PARTITE_MAX: Array[int] = [3, 3, 2, 1]   # partite dopo le quali il club interviene
 const COSTO_CLUB: Array[float] = [15.0, 25.0, 40.0, 0.0]   # in crediti, per il fattore della serie
 const AFFIATAMENTO_CLUB: Array[float] = [8.0, 8.0, 10.0, 12.0]
@@ -30,10 +30,10 @@ const FRASI_AVVISO: Array[String] = ["Mister, tra noi due non è cambiato niente
 const TITOLI_LITE: Array[String] = ["Lite nello spogliatoio", "Lite accesa", "Si mettono le mani addosso", "Rissa nello spogliatoio"]
 ## Cosa succede, per gravita' (la finestra dopo la vignetta): la pena in campo (PENA). Come si risolve sta nella pagina «?», non qui.
 const EFFETTI_LITE: Array = [
-	["In campo: −0,5 di forma ai due."],
-	["In campo: −1 di forma ai due."],
 	["In campo: −1,5 di forma ai due."],
-	["In campo: −2 di forma ai due."],
+	["In campo: −2,5 di forma ai due."],
+	["In campo: −3,5 di forma ai due."],
+	["In campo: −5 di forma ai due."],
 ]
 const NOMI: Array[String] = ["lieve", "medio", "serio", "gravissimo"]
 

@@ -374,7 +374,7 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 	var skin: String = TesteEroi.tinta_costume(costume, str(lk["skin"]))
 	var skin2: String = Pittore.shade(skin, -0.16)
 	var hair: String = lk["hair"]
-	var shirt: String = un["shirt"]
+	var shirt: String = skin if costume == EquipaggiamentoUt.SKIN_TIFOSO else un["shirt"]
 	var shirt2: String = Pittore.shade(shirt, -0.22)
 	var sock2: String = Pittore.shade(un["socks"], -0.22)
 	var shoe2: String = Pittore.shade(un["shoe"], 0.12)

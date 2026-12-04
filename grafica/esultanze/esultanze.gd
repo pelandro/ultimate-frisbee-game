@@ -360,11 +360,11 @@ func sopra(p: Pittore, g: StatoPartita) -> void:
 			top = int(R["y"]) - 24 - _ri(float(cp.get("hop", 0)) if cp != null else 0.0) + _ri(float(cp.get("crouch", 0)) if cp != null else 0.0) - (3 if R["pose"] == "cheer" else 0)
 		if in_mano:
 			top = mini(top, an["hy"] - 2)   # sopra il disco alzato
-		_fumetto(p, e["shout"], R["x"], top - 3, l)
+		fumetto(p, cam, e["shout"], R["x"], top - 3, l)
 
 
 ## PWA: celBubble(txt,x,y,l). Fumetto bianco col bordo nero e la punta verso la testa; compare con un piccolo scatto.
-func _fumetto(p: Pittore, txt: String, x: float, y: float, l: float) -> void:
+static func fumetto(p: Pittore, cam: CameraPartita, txt: String, x: float, y: float, l: float) -> void:
 	var w: int = Pittore.ptw(txt, "p") + 8
 	var h: int = 12
 	var pop: int = 2 if l < 0.07 else 0

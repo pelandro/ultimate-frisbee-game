@@ -9,18 +9,19 @@ static func disegna(p: Pittore, xf: float, yf: float, un: Dictionary, lk: Dictio
 	var ops: Array = []
 	var rr: Callable = func(a: int, w: int, b: int, h: int, c: String) -> void: ops.append([x + a if d > 0 else x - a - w, y + b, w, h, c])
 	var skin: String = lk["skin"]
+	var shirt: String = skin if un.get("skin") == EquipaggiamentoUt.SKIN_TIFOSO else un["shirt"]
 	rr.call(-11, 5, -4, 2, skin)
 	rr.call(-13, 3, -4, 2, un["shoe"])
 	rr.call(-10, 4, -2, 2, skin)
 	rr.call(-12, 3, -2, 2, un["shoe"])
 	rr.call(-6, 4, -6, 4, un["shorts"])
-	rr.call(-2, 7, -6, 4, un["shirt"])
+	rr.call(-2, 7, -6, 4, shirt)
 	if Js.vero(un.get("pat")):   # a motivi: il busto e' disteso
 		for j in 4:
 			for i in 7:
 				if EquipaggiamentoUt.eq_pat_hit(un["pat"], (j + 0.5) / 4.0, (6.5 - i) / 7.0):
 					rr.call(-2 + i, 1, -6 + j, 1, un["shirtB"])
-	rr.call(-2, 7, -3, 1, Pittore.shade(un["shirt"], -0.22))
+	rr.call(-2, 7, -3, 1, Pittore.shade(shirt, -0.22))
 	rr.call(5, 5, -7, 5, skin)
 	rr.call(5, 5, -8, 2, Pittore.shade(skin, -0.16) if int(lk.get("style", 0)) == 4 else lk["hair"])
 	rr.call(9, 1, -5, 1, Pittore.OUT)

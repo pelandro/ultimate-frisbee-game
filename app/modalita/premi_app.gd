@@ -11,6 +11,15 @@ static func stato() -> Dictionary:
 	return RegistroPremi.carica()
 
 
+## La skin segreta resta disponibile in tutti i negozi sul dispositivo.
+static func sblocca_tifoso() -> bool:
+	var s: Dictionary = stato()
+	if Js.vero(s.get("tifoso")):
+		return false
+	s["tifoso"] = true
+	return RegistroPremi.salva(s) == OK
+
+
 ## La divisa da usare in campo, in tutte le modalita' ({} = quella solita).
 static func divisa_campo() -> Dictionary:
 	return Stadio.KIT_ORO if Premi.indossa_divisa(stato()) else {}

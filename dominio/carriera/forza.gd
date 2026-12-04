@@ -60,6 +60,15 @@ static func cambia_chem(sv: StatoCarriera, delta: float) -> void:
 	sv.chem = clampf(sv.chem + delta * f, 0.0, 100.0)
 
 
+## Una sconfitta pesa sul gruppo anche quando il morale è già basso.
+static func spogliatoio_dopo_partita(sv: StatoCarriera, vittoria: bool) -> void:
+	var vecchie_regole: bool = RegolePwa.solo_pwa
+	var delta: float = 6.0 if vittoria else (-5.0 if vecchie_regole else -8.0)
+	var recupero: float = 0.1 if vittoria or vecchie_regole else 0.045
+	sv.mor = clampf(sv.mor + delta + (60.0 - sv.mor) * recupero - EconomiaPartita.red_pen(sv), 0.0, 100.0)
+	cambia_chem(sv, 0.5 if vecchie_regole else (1.5 if vittoria else -2.5))
+
+
 ## PWA: squadPower(). Potenza della tua squadra: tutta la rosa, senza penalita' di giornata.
 static func squad_power(sv: StatoCarriera) -> float:
 	return Potenza.power_of_vals(sv.squad.map(func(p: Dictionary) -> float: return Potenza.mean9(p)))

@@ -14,5 +14,5 @@ static func carica() -> Dictionary:
 	return Premi.leggi(letto["contenuto"]) if letto["ok"] else {}
 
 
-static func salva(stato: Dictionary) -> void:
-	Salvataggi.scrivi("premi", percorso, stato, SALVATAGGIO_V)
+static func salva(stato: Dictionary) -> Error:
+	return Salvataggi.scrivi("premi", percorso, stato, SALVATAGGIO_V)
