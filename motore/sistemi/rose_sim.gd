@@ -193,6 +193,19 @@ func block_ids(def: bool) -> Variant:
 	return ids
 
 
+## PWA: dTop. Valutazione difensiva della rosa, senza la forma temporanea.
+func migliori_difensori() -> Array:
+	var sani: Array = s.sq.filter(func(p: GiocatoreSim) -> bool: return p.inj <= 0.0)
+	return Js.ordina_stabile(sani, func(a: GiocatoreSim, b: GiocatoreSim) -> float:
+		return Overall.rate(b.b if b.b is Dictionary else b.s, "D") - Overall.rate(a.b if a.b is Dictionary else a.s, "D")
+	).slice(0, 7).map(func(p: GiocatoreSim) -> int: return p.id)
+
+
+func migliori_attaccanti() -> Array:
+	var sani: Array = s.sq.filter(func(p: GiocatoreSim) -> bool: return p.inj <= 0.0)
+	return pick_seven(sani, ovr_x).map(func(p: GiocatoreSim) -> int: return p.id)
+
+
 ## PWA: pickSeven(list,p=>p.role,meanOf) per i giocatori in campo: i migliori 3 handler e i migliori 4 cutter (se ne mancano, i migliori rimasti).
 func pick_seven(lista: Array, valore: Callable) -> Array:
 	var by_m: Callable = func(a: GiocatoreSim, b: GiocatoreSim) -> float: return valore.call(b) - valore.call(a)

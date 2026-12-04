@@ -216,15 +216,16 @@ func _settimana(sv: StatoCarriera, lista: Array) -> void:
 		return r[2] not in ["alerts", "news"] and (r[2] != "market" or not mercato_nelle_notizie))
 	if not da_fare.is_empty():
 		_corpo.add_child(_gruppo_titolo("Da fare", -1))
+		var griglia: GridContainer = GridContainer.new()
+		griglia.columns = 1 if da_fare.size() == 1 or get_viewport_rect().size.x < 560 else 2
+		griglia.add_theme_constant_override("h_separation", 8)
+		griglia.add_theme_constant_override("v_separation", 7)
+		_corpo.add_child(griglia)
 		for r in da_fare:
-			var b: Button = _piccolo(str(r[1]), "sec")
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			b.pressed.connect(_vai_attivita.bind(str(r[2])))
-			_corpo.add_child(b)
-	_corpo.add_child(_gruppo_titolo("Notizie e avvisi", -1))
+			griglia.add_child(_carta_attivita(r))
+	_corpo.add_child(_gruppo_titolo("Avvisi", -1))
 	if notizie.is_empty():
-		_corpo.add_child(_nota("Ancora nessuna notizia."))
+		_corpo.add_child(_nota("Nessun avviso."))
 	else:
 		_notizie(sv, notizie, true)
 		for a in notizie:
@@ -239,6 +240,35 @@ func _settimana(sv: StatoCarriera, lista: Array) -> void:
 		_corpo.add_child(b)
 		if _archivio:
 			_notizie(sv, vecchie, true)
+
+
+func _carta_attivita(r: Array) -> Control:
+	var dove: String = r[2]
+	var voce: Array = {
+		"train": ["Allenamento", "#ffb347"], "roster": ["Squadra", "#c9a0ff"], "club": ["Società", "#7fd8ff"],
+		"sponsor": ["Sponsor", "#ffd23f"], "market": ["Mercato", "#8fe3b0"],
+	}[dove]
+	var interno: VBoxContainer = VBoxContainer.new()
+	interno.alignment = BoxContainer.ALIGNMENT_CENTER
+	interno.add_theme_constant_override("separation", 5)
+	var carta: SchedaScelta = SchedaScelta.new(interno, "", Vector2(10, 7), 64.0)
+	carta.name = "attivita_" + dove
+	var colore: Color = Color("#ff8186") if r[0] == "bad" else Color(voce[1])
+	var targa: PanelContainer = PanelContainer.new()
+	targa.add_theme_stylebox_override("panel", TemaPixel.riquadro(colore, TemaPixel.BORDO, 2, Vector2(9, 3)))
+	targa.custom_minimum_size = Vector2(74, 25)
+	targa.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	targa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var titolo: Label = TemaPixel.etichetta(voce[0], 17, TemaPixel.ACCENT_INK)
+	titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titolo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	titolo.autowrap_mode = TextServer.AUTOWRAP_OFF
+	titolo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	targa.add_child(titolo)
+	interno.add_child(targa)
+	carta.riga(str(r[1]), 17)
+	carta.pressed.connect(_vai_attivita.bind(dove))
+	return carta
 
 
 func _notizie(sv: StatoCarriera, notizie: Array, formato_esteso: bool = false) -> void:
@@ -281,7 +311,11 @@ func _gruppo_titolo(testo: String, quanti: int) -> Control:
 	if quanti >= 0:
 		var q: PanelContainer = PanelContainer.new()
 		q.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#1d293c"), Color.BLACK, 2, Vector2(6, 1)))
-		q.add_child(TemaPixel.etichetta(str(quanti), 11, Color.WHITE, true))
+		q.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var numero: Label = TemaPixel.etichetta(str(quanti), 11, Color.WHITE, true)
+		numero.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		numero.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		q.add_child(numero)
 		r.add_child(q)
 	return m
 
@@ -311,6 +345,7 @@ func _riga(sv: StatoCarriera, g: Array, formato_esteso: bool = false) -> Control
 	var nome: Label = TemaPixel.etichetta(tipo[0], 16, Color("#1f2b3f"))
 	nome.autowrap_mode = TextServer.AUTOWRAP_OFF
 	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nome.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	targa.add_child(nome)
 	riga.add_child(targa)
 	var col: VBoxContainer = VBoxContainer.new()

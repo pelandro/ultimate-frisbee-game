@@ -113,23 +113,36 @@ func _mostra() -> void:
 		_vai("equipaggiamento", "maglia", "Equipaggiamento", ("%d accessori" % n_acc) if n_acc > 0 else "Accessori", "res://app/schermate/ut_equipaggiamento.tscn")
 	var cl: SchedaScelta = _vai("classifica", "coppa", "Classifica", "I migliori giocatori online", "res://app/schermate/ut_classifica.tscn")
 	cl.disabled = spento or rete_ko
-	if ha_carte:
-		var negozio: Button = TemaPixel.pulsante("Negozio", "sec")
-		negozio.name = "negozio"
-		negozio.add_theme_font_size_override("font_size", 17)
-		negozio.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		negozio.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/ut_negozio.tscn"))
-		_sinistra.add_child(negozio)
 	if not p.is_empty() and not onl.hm and not spento:
 		_obiettivi()
+	var destra: VBoxContainer = VBoxContainer.new()
+	destra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	destra.custom_minimum_size.x = 300
+	destra.add_theme_constant_override("separation", 5)
+	colonne.add_child(destra)
+	_traguardi(destra)
 	if ha_carte:
-		var g: Label = TemaPixel.etichetta("Vittoria %d gettoni (fino a +%d se l’avversario ha più punti), sconfitta %d." % [ClassificaUt.UTO_COIN_W, int(ClassificaUt.UTO_UPSET[0][1]), ClassificaUt.UTO_COIN_L], 15, TemaPixel.MUTE)
-		g.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_sinistra.add_child(g)
-	_traguardi(colonne)
+		_negozio_e_premi(destra)
 	var testo: String = "Nessuna connessione: %s ha bisogno di internet. Il resto del gioco funziona anche offline." % onl.modo() if (rete_ko and onl.msg == "") else (onl.msg if onl.msg != "" else ("Risultato in attesa di sincronizzazione." if (not p.is_empty() and p["dirty"]) else ""))
 	if testo != "":
-		_etichetta(testo, 16, TemaPixel.ACCENT)
+		_destra_testo(destra, testo, TemaPixel.ACCENT)
+
+
+func _negozio_e_premi(destra: VBoxContainer) -> void:
+	var negozio: Button = TemaPixel.pulsante("Negozio", "sec")
+	negozio.name = "negozio"
+	negozio.add_theme_font_size_override("font_size", 17)
+	negozio.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	negozio.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/ut_negozio.tscn"))
+	destra.add_child(negozio)
+	_destra_testo(destra, Traduttore.tr_testo("%s Vittoria +%d (bonus fino a +%d), sconfitta +%d") % [TraduzioneGioco.MONETA, ClassificaUt.UTO_COIN_W, int(ClassificaUt.UTO_UPSET[0][1]), ClassificaUt.UTO_COIN_L], TemaPixel.MUTE)
+	_destra_testo(destra, Traduttore.tr_testo("◆ Vittoria +%d, sconfitta +%d") % [EquipaggiamentoUt.GEMME_VITTORIA, EquipaggiamentoUt.GEMME_SCONFITTA], TemaPixel.MUTE)
+
+
+func _destra_testo(destra: VBoxContainer, testo: String, colore: Color) -> void:
+	var l: Label = TemaPixel.etichetta(testo, 14, colore)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	destra.add_child(l)
 
 
 func _etichetta(t: String, dim: int, colore: Color) -> Label:

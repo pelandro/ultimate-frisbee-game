@@ -24,8 +24,12 @@ func _ready() -> void:
 
 ## PWA: renderHome. Due colonne: a sinistra la prossima partita, la classifica e le barre; a destra i pulsanti.
 func _mostra() -> void:
-	svuota()
 	var sv: StatoCarriera = CarrieraApp.sv
+	var m: Variant = GiroStagione.next_match(sv)
+	# Come nella PWA, all’arrivo controlla la nuova sessione prima di mostrare le attività.
+	if m != null and not Sospensione.valida(sv) and AllenamentiCarriera.auto_train(sv, CarrieraApp.ctx) != "":
+		CarrieraApp.salva()
+	svuota()
 	if CarrieraApp.messaggio != "":
 		var avviso: Label = TemaPixel.etichetta(CarrieraApp.messaggio, 17, TemaPixel.ACCENT)
 		avviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -39,7 +43,6 @@ func _mostra() -> void:
 	riga.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	riga.add_theme_constant_override("separation", 18)
 	scorri.add_child(riga)
-	var m: Variant = GiroStagione.next_match(sv)
 	partita_disponibile = m != null
 	var sinistra: VBoxContainer = _mezza(riga)
 	sinistra.add_theme_constant_override("separation", 6)
@@ -137,9 +140,9 @@ func _avanti(sv: StatoCarriera, sospesa: bool) -> void:
 
 func _righe_settimana(sv: StatoCarriera) -> Array:
 	var righe: Array = Cruscotto.da_fare(sv)
-	var allenamento_disponibile: bool = AllenamentiCarriera.train_open(sv) and (
-		not Js.vero(sv.d.get("tTeam")) or sv.squad.filter(func(p: Dictionary) -> bool: return Js.vero(p.get("tr"))).size() < 3)
-	return righe.filter(func(r: Array) -> bool: return r[2] != "train" or allenamento_disponibile)
+	var allenamento_aperto: bool = AllenamentiCarriera.train_open(sv) and partita_disponibile and not Sospensione.valida(sv)
+	var restano: bool = not Js.vero(sv.d.get("tTeam")) or sv.squad.filter(func(p: Dictionary) -> bool: return Js.vero(p.get("tr"))).size() < 3
+	return righe.filter(func(r: Array) -> bool: return r[2] != "train" or (allenamento_aperto and restano))
 
 
 ## Riunisce attività, decisioni e notizie nello stesso riquadro.

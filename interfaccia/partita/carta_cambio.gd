@@ -3,7 +3,8 @@ extends Button
 ## La carta di un giocatore nei Cambi: ritratto (con la «D» se e' tra i 7 migliori in difesa), nome, ruolo, Overall e barra dell'energia. PWA: chip in renderLineupBox, .lu button.
 ## Riceve tutto gia' pronto da chi la crea.
 
-const MISURA: float = 128.0
+const MISURA: float = 140.0
+const ALTEZZA: float = 56.0
 
 var _tratteggio: bool = false
 
@@ -12,7 +13,7 @@ var _tratteggio: bool = false
 func _init(d: Dictionary, volto: Control) -> void:
 	focus_mode = Control.FOCUS_NONE
 	tooltip_text = str(d["nome"])
-	custom_minimum_size = Vector2(MISURA, 52)
+	custom_minimum_size = Vector2(MISURA, ALTEZZA)
 	var scelto: bool = d["stato"] == "sel"
 	var inchiostro: Color = Color("#1d1700") if scelto else Color.WHITE
 	var bordo: Color = Color("#d93a41") if d["infortunato"] else (TemaPixel.ACCENT if scelto else (Color.BLACK if d["in_campo"] else TemaPixel.BORDO))
@@ -37,6 +38,8 @@ func _init(d: Dictionary, volto: Control) -> void:
 	if d["difensore"]:
 		var dd: Label = TemaPixel.etichetta("D", 10, Color.WHITE)
 		dd.add_theme_stylebox_override("normal", TemaPixel.riquadro(Color("#7138b0"), Color.BLACK, 2, Vector2(3, 0)))
+		dd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		dd.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		dd.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		dd.tooltip_text = "Tra i 7 più forti in difesa"
 		faccia.add_child(dd)
@@ -68,7 +71,7 @@ func _init(d: Dictionary, volto: Control) -> void:
 	elif d["infortunato"]:
 		modulate.a = 0.8
 	_ignora_tocco(v)
-	var misura: Callable = func() -> void: custom_minimum_size = v.get_combined_minimum_size().max(Vector2(MISURA - 14.0, 0)) + Vector2(14, 9)
+	var misura: Callable = func() -> void: custom_minimum_size = v.get_combined_minimum_size().max(Vector2(MISURA - 14.0, ALTEZZA - 9.0)) + Vector2(14, 9)
 	v.minimum_size_changed.connect(misura)
 	misura.call_deferred()
 

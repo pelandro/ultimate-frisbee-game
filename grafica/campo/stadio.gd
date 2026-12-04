@@ -23,6 +23,14 @@ const WEAR_LV: Array = [1.0, 1.0, 1.0, 0.85, 0.05, 0.0]
 const TERRE: Array = [["#b4966a", "#c8ad80"], ["#a9825c", "#bf9a72"], ["#9d8b6c", "#b3a183"]]
 
 
+## Divisa di Ultimate Team usata in campo e nell’anteprima.
+static func divisa_ut(e: Dictionary) -> Dictionary:
+	var kit: Dictionary = EquipaggiamentoUt.divisa(e)
+	var un: Dictionary = UNI_BASE[0].duplicate()
+	un.merge({"skin": e["skin"], "shirt": kit["s"], "shorts": kit["p"], "socks": kit["c"], "shirtB": kit["b"], "pat": "" if kit["m"] == "uni" else kit["m"], "hot": EquipaggiamentoUt.EQ_KIT_HOT.has(kit["s"])}, true)
+	return un
+
+
 static func _tab() -> Dictionary:
 	return Dati.tabella("grafica")
 

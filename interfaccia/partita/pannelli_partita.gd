@@ -215,8 +215,7 @@ func di_segnalazione(testo: String) -> bool:
 
 func apri_draft() -> void:
 	var g: StatoPartita = _g()
-	var col: VBoxContainer = _apri("Draft degli eroi", "Scegli un eroe per questa partita.", minf(520.0, get_viewport_rect().size.x - 56.0))
-	var d: Dictionary = g.draft_eroi
+	var col: VBoxContainer = _apri("Draft degli eroi", "Scegli un eroe per questa partita.", minf(610.0, get_viewport_rect().size.x - 56.0))
 	var offerte: HFlowContainer = HFlowContainer.new()
 	offerte.add_theme_constant_override("h_separation", 6)
 	offerte.add_theme_constant_override("v_separation", 6)
@@ -224,15 +223,40 @@ func apri_draft() -> void:
 	for id in DraftEroi.opzioni(g, 0):
 		var k: String = id.trim_prefix("+")
 		var aumenta: bool = id.begins_with("+")
-		var livello: int = mini(3, maxi(int(d["squadre"][0].get(k, 0)) + 1, int(d["livello"]) + 1)) if aumenta else int(d["livello"])
-		var nome: String = Traduttore.tr_testo(Superpoteri.HERO[k]["n"])
-		var titolo: String = ("↑ " if aumenta else "") + "%s · %d" % [nome, livello]
-		var b: Button = TemaPixel.pulsante(titolo, "sec")
-		b.tooltip_text = Traduttore.tr_testo(DraftEroi.ABILITA[k])
+		var livello: int = DraftEroi.livello_scelta(g, 0, id)
+		var dentro: VBoxContainer = VBoxContainer.new()
+		dentro.alignment = BoxContainer.ALIGNMENT_CENTER
+		var b: SchedaScelta = SchedaScelta.new(dentro, "", Vector2(6, 6), 88.0)
+		b.name = "draft_" + ("aggiorna_" if aumenta else "") + k
+		b.custom_minimum_size.x = 112
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var titolo: Label = b.riga(("↑ " if aumenta else "") + Traduttore.tr_testo(Superpoteri.HERO[k]["n"]), 16)
+		titolo.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		titolo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		titolo.custom_minimum_size.y = 32
+		var immagine: IconaEroe = IconaEroe.new(k, Vector2(40, 32))
+		immagine.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		dentro.add_child(immagine)
+		dentro.add_child(_livello_draft(livello))
+		b.tooltip_text = "%s · %s" % [Traduttore.tr_testo("Livello %d su %d") % [livello, DraftEroi.LV_MAX], Traduttore.tr_testo(DraftEroi.ABILITA[k])]
 		b.pressed.connect(func() -> void:
 			if ses.comando("eroe", [id, false]):
 				_chiudi())
 		offerte.add_child(b)
+
+
+func _livello_draft(livello: int) -> Control:
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	riga.alignment = BoxContainer.ALIGNMENT_CENTER
+	for i in DraftEroi.LV_MAX:
+		var tacca: PanelContainer = PanelContainer.new()
+		tacca.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tacca.custom_minimum_size = Vector2(12, 12)
+		tacca.add_theme_stylebox_override("panel", TemaPixel.riquadro(TemaPixel.ACCENT if i < livello else Color("#768295"), TemaPixel.BORDO, 2, Vector2.ZERO))
+		riga.add_child(tacca)
+	return riga
 
 
 ## HOOKS.half: la partita e' a meta' (G.mode = «half»); il campo e' fermo da solo.

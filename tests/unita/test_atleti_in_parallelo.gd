@@ -1,5 +1,5 @@
 extends Collaudo
-## Le immagini degli omini delle scene laterali (AtletiInParallelo): la posa avanza a passi perche' le immagini si riusino, e il disegno non aspetta il calcolo.
+## La memoria riusa le pose identiche. Il disegno della partita usa i pixel del fotogramma corrente, anche quando il disco è in mano o ci sono le scie.
 
 
 func area() -> String:
@@ -16,32 +16,30 @@ class Chi:
 	var look: Dictionary = {}
 
 
-## Il ciclo della corsa si ripete: dopo il primo giro non si calcola piu' niente di nuovo.
-func test_la_corsa_riusa_le_immagini() -> void:
+func test_riusa_solo_le_pose_identiche() -> void:
 	var par: AtletiInParallelo = AtletiInParallelo.new()
-	par.thread = false
-	var kits: Array = [Stadio.UNI_BASE[0].duplicate(), Stadio.UNI_BASE[1].duplicate()]
+	var kits: Array = Stadio.UNI_BASE
 	var chi: Chi = Chi.new()
-	for i in 120:   # quattro secondi a 30 fotogrammi
-		par.prepara([[1, "run", 0.0, i / 30.0 * 11.0, 38.6, false, chi]], kits)
-	ok("la corsa usa al massimo 14 immagini in quattro secondi", par._memoria.size() > 6 and par._memoria.size() <= 14, str(par._memoria.size()))
-	var a: Array = AtletiInParallelo.a_passi([1, "up", 0.31, 5.0, 38.6, false, chi])
-	ok("il salto non dipende dal tempo", a == AtletiInParallelo.a_passi([1, "up", 0.31, 9.0, 38.6, false, chi]))
-	var tuffo: Dictionary = Atleta.dive_mo(0.2, 0.0, 80.0, 0.0)
-	var quasi: Dictionary = Atleta.dive_mo(0.2001, 0.0, 80.0, 0.0)
-	ok("due istanti vicinissimi del tuffo sono la stessa immagine", AtletiInParallelo.a_passi([1, tuffo["pose"], tuffo["rot"], 0.0, 38.6, false, chi])
-			== AtletiInParallelo.a_passi([1, quasi["pose"], quasi["rot"], 0.0, 38.6, false, chi]))
+	par.prepara([[1, "up", 0.31, 5.0, 38.6, false, chi], [1, "up", 0.31, 9.0, 38.6, false, chi]], kits)
+	uguale("la posa ferma riusa i pixel anche in due istanti diversi", 1, par._memoria.size())
+	par.prepara([[1, "run", 0.0, 0.03, 38.6, false, chi], [1, "run", 0.0, 0.06, 38.6, false, chi]], kits)
+	uguale("la corsa conserva due pose vicine senza arrotondarle", 3, par._memoria.size())
 
 
-## Con i processori in parallelo: il primo fotogramma aspetta (non c'e' ancora niente da mostrare), poi si va avanti con l'immagine precedente.
-func test_non_aspetta_il_calcolo() -> void:
+func test_corpo_e_scia_del_fotogramma_corrente() -> void:
 	var par: AtletiInParallelo = AtletiInParallelo.new()
-	var kits: Array = [Stadio.UNI_BASE[0].duplicate(), Stadio.UNI_BASE[1].duplicate()]
+	var kits: Array = Stadio.UNI_BASE
 	var chi: Chi = Chi.new()
-	par.prepara([[1, "ready", 0.0, 0.0, 38.6, false, chi]], kits)
-	ok("all'inizio della scena l'immagine c'e' subito", par._gruppo == -1 and par._memoria.size() == 1, str(par._memoria.size()))
-	par._ultimo[AtletiInParallelo._posto(chi, false, 0)] = par._memoria.values()[0]   # il primo disegno
-	par.prepara([[1, "up", 0.3, 0.0, 38.6, false, chi]], kits)
-	ok("la posa dopo si calcola senza fermare il gioco", par._gruppo != -1)
-	par.chiudi()
-	ok("a fine scena il calcolo si raccoglie", par._gruppo == -1 and par._memoria.size() == 2, str(par._memoria.size()))
+	var at: Atleta = Atleta.new()
+	var atteso: RegistratorePittore = RegistratorePittore.new()
+	var ottenuto: RegistratorePittore = RegistratorePittore.new()
+	for i in 12:
+		var t: float = i / 60.0 + 0.2
+		var corpo: Dictionary = Atleta.dive_mo(t, 0.0, 80.0, t * 11.0)
+		var scia: Dictionary = Atleta.dive_mo(t - 0.045, 0.0, 80.0, t * 11.0)
+		par.prepara([[1, corpo["pose"], corpo["rot"], t, 38.6, false, chi], [1, scia["pose"], scia["rot"], t, 38.6, true, chi]], kits)
+		for ghost in [false, true]:
+			var v: Dictionary = scia if ghost else corpo
+			at.disegna(atteso, kits, v["dx"], 150.0, v["hip"], 1, v["pose"], v["rot"], t, 38.6, 1.0, ghost, chi)
+			par.disegna(at, ottenuto, kits, v["dx"], 150.0, v["hip"], 1, v["pose"], v["rot"], t, 38.6, 1.0, ghost, chi)
+	ok("corpo e scia coincidono con il disegno diretto per ogni fotogramma del tuffo", ottenuto.chiamate == atteso.chiamate)

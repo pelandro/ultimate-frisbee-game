@@ -5,7 +5,12 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Carriera**: Prestazioni e Sviluppo hanno riquadri dedicati e le valutazioni dei ruoli hanno lo stesso stile. In Questa settimana le attività hanno targhette più grandi e il riepilogo è intitolato Avvisi. Il programma automatico esegue le sessioni disponibili al ritorno in Partita, inclusi i turni dei tornei a stagione in corso.
+- **Partita**: il draft mostra l’immagine di ogni eroe e tre quadratini per il livello. Nei Cambi le carte sono più grandi e puoi schierare i migliori sette in attacco o in difesa, dalla rosa disponibile.
 - **Overall**. I nuovi giocatori di Carriera e le squadre inventate hanno valori più coerenti fra handler e cutter. Le nuove carte difensore generate per Ultimate Team mantengono il proprio ruolo. I valori e i giocatori delle rose dei campionati restano quelli di partenza.
+- **Salti e tuffi**: nelle scene laterali, giocatori, disco, scie e tribune seguono le pose e lo scorrimento della versione web.
+- **Ultimate Team**: sblocca i colori della divisa in Negozio e cambiali in Equipaggiamento. La conferma d’acquisto e il manichino mostrano la skin come appare in campo. Nelle sfide online il Negozio e le ricompense sono accanto alla Classifica. In Superpoteri il Negozio vende solo skin.
+- **Carriera**: in Società, Generale raggruppa stato del club, obiettivi dei giocatori, sponsor e attività in riquadri separati. Il bilancio e i conti delle partite si trovano in Strutture e conti.
 
 - **Carriera**: in Conti, le attività di squadra sono sotto Sponsor. Il costo in crediti e il recupero di affiatamento sono indicati a parte. A casa, con Tribune di livello 3 o più e oltre il 60% di tifosi, può entrare un tifoso in campo. Quando grida «Passa!», usa il lancio normale per sbloccare la skin Tifoso nel Negozio.
 
