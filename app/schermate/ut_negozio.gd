@@ -17,6 +17,7 @@ const RITRATTI_SKIN: Dictionary = {
 
 
 var _skin: bool = false
+var _illimitato: bool = false
 
 
 func _ready() -> void:
@@ -25,13 +26,20 @@ func _ready() -> void:
 		return
 	costruisci("Negozio", UtApp.casa())
 	_mostra()
+	_verifica_amministratore()
+
+
+func _verifica_amministratore() -> void:
+	_illimitato = await UtAmministrazione.new(UtApp.online).verifica_negozio()
+	if _illimitato and is_inside_tree() and not is_queued_for_deletion():
+		_mostra()
 
 
 func _mostra() -> void:
 	svuota()
 	var ut: Dictionary = UtApp.ut
 	var e: Dictionary = ut["eq"]
-	corpo.add_child(TemaPixel.etichetta("%s %d   ◆ %d" % [TraduzioneGioco.MONETA, int(ut["coins"]), int(e["gemme"])], 20, TemaPixel.ACCENT))
+	corpo.add_child(TemaPixel.etichetta("%s %s   ◆ %s" % [TraduzioneGioco.MONETA, "∞" if _illimitato else str(int(ut["coins"])), "∞" if _illimitato else str(int(e["gemme"]))], 20, TemaPixel.ACCENT))
 	var riga: HBoxContainer = HBoxContainer.new()
 	riga.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	corpo.add_child(riga)
@@ -85,14 +93,14 @@ func _pacchetto(ut: Dictionary, it: Dictionary) -> Control:
 	spazio.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(spazio)
 	var c: int = int(it["cost"][1 if Js.vero(ut.get("rp")) else 0])
-	var b: Button = TemaPixel.pulsante("Compra · %d %s" % [c, TraduzioneGioco.MONETA], "go")
+	var b: Button = TemaPixel.pulsante("Compra · %s %s" % ["∞" if _illimitato else str(c), TraduzioneGioco.MONETA], "go")
 	b.name = "compra_%s" % it["k"]
 	b.add_theme_font_size_override("font_size", 16)
-	b.disabled = int(ut["coins"]) < c
+	b.disabled = not _illimitato and int(ut["coins"]) < c
 	b.pressed.connect(func() -> void:
 		if Navigazione.sta_aprendo("res://app/schermate/ut_pacchetto.tscn"):
 			return
-		if UltimateTeam.compra(ut, it["k"]):
+		if UltimateTeam.compra(ut, it["k"], _illimitato):
 			UtApp.salva()
 			UtPacchetto.indietro = "res://app/schermate/ut_negozio.tscn"   # si apre subito, poi si torna al Negozio
 			Navigazione.apri("res://app/schermate/ut_pacchetto.tscn"))
@@ -108,11 +116,15 @@ func _mostra_skin(scorri: ScrollContainer, e: Dictionary) -> void:
 	carte.add_theme_constant_override("h_separation", 8)
 	carte.add_theme_constant_override("v_separation", 8)
 	col.add_child(carte)
+	if Js.vero(PremiApp.stato().get("tifoso")) and not e["skin_own"].has(EquipaggiamentoUt.SKIN_TIFOSO):
+		e["skin_own"].append(EquipaggiamentoUt.SKIN_TIFOSO)
 	for id in EquipaggiamentoUt.SKIN:
+		if id == EquipaggiamentoUt.SKIN_TIFOSO and not e["skin_own"].has(id):
+			continue
 		var voce: Array = EquipaggiamentoUt.SKIN[id]
 		var posseduta: bool = id == "blu" or e["skin_own"].has(id)
 		var indossata: bool = id == e["skin"]
-		var testo: String = ("Indossata" if indossata else "Indossa") if posseduta else "◆ %d" % int(voce[1])
+		var testo: String = ("Indossata" if indossata else "Indossa") if posseduta else ("◆ ∞" if _illimitato else "◆ %d" % int(voce[1]))
 		var carta: PanelContainer = PanelContainer.new()
 		carta.add_theme_stylebox_override("panel", TemaPixel.riquadro(RiquadriCasa.FONDO, TemaPixel.BORDO, 2, Vector2(8, 6)))
 		var interno: VBoxContainer = VBoxContainer.new()
@@ -133,19 +145,19 @@ func _mostra_skin(scorri: ScrollContainer, e: Dictionary) -> void:
 		else:
 			var modello: ManichinoUt = ManichinoUt.new()
 			modello.custom_minimum_size = Vector2(70, 108)
-			modello.kit = e["kit"] if id == "colori" else EquipaggiamentoUt.EQ_KIT0
+			modello.kit = EquipaggiamentoUt.divisa({"skin": id, "kit": e["kit"]})
 			interno.add_child(modello)
 		var bottone: Button = TemaPixel.pulsante(testo, "acceso" if indossata else "sec")
-		bottone.disabled = indossata or (not posseduta and int(e["gemme"]) < int(voce[1]))
+		bottone.disabled = indossata or (not posseduta and not _illimitato and int(e["gemme"]) < int(voce[1]))
 		bottone.pressed.connect(func() -> void:
 			var scegli: Callable = func() -> void:
-				if EquipaggiamentoUt.scegli_skin(e, id):
+				if EquipaggiamentoUt.scegli_skin(e, id, _illimitato):
 					UtApp.salva()
 					_mostra()
 			if posseduta:
 				scegli.call()
 			else:
-				conferma(Traduttore.tr_testo(voce[0]), "◆ %d" % int(voce[1]), "Conferma", false, scegli))
+				conferma(Traduttore.tr_testo(voce[0]), testo, "Conferma", false, scegli))
 		interno.add_child(bottone)
 	if e["skin"] != "colori":
 		return

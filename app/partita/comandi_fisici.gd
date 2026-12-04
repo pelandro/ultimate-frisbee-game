@@ -89,7 +89,7 @@ func angolo_agganciato() -> Variant:
 	var a: Variant = angolo()
 	var g: StatoPartita = _g()
 	var h: GiocatoreSim = g.holder
-	if a == null or h == null or h.t != 0 or g.mode != "play" or g.flight != null:
+	if a == null or h == null or h.t != 0 or g.mode != "play" or g.flight != null or gesti.lancio_scena.is_valid():
 		return a
 	var q: GiocatoreSim = _verso(a, MAG_CONE)
 	return a if q == null else atan2(q.y - h.y, q.x - h.x)
@@ -100,7 +100,7 @@ func _spingi_direzione() -> void:
 	if not _viva or gesti.aim_pid != GestiPartita.PID_TASTI:
 		return
 	var a: Variant = angolo_agganciato()
-	var tick: float = float(_g().tick)
+	var tick: float = gesti.tempo_mira()
 	if a != null:
 		_ultimo_ang = a
 		_ultimo_t = tick
@@ -166,6 +166,8 @@ func _allinea() -> void:
 
 ## PWA: kbAction(c) e lo skip di Invio. true se il tasto ha fatto qualcosa.
 func _singolo(codice: Key) -> bool:
+	if gesti.lancio_scena.is_valid():
+		return false
 	var g: StatoPartita = _g()
 	if g.mode != "play":
 		return false
@@ -194,6 +196,8 @@ func _singolo(codice: Key) -> bool:
 
 ## PWA: vinMate() e quickCall sul compagno a cui punta la direzione.
 func _chiama(lunga: bool) -> void:
+	if gesti.lancio_scena.is_valid():
+		return
 	var a: Variant = angolo()
 	var h: GiocatoreSim = _g().holder
 	if a == null or h == null or h.t != 0:

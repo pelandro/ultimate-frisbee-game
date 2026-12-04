@@ -53,6 +53,18 @@ func test_amministratore() -> void:
 	var si: Dictionary = await adm.entra("codice-di-prova")
 	ok("un codice accettato si salva su questo dispositivo", si["ok"] and adm.codice() == "codice-di-prova")
 	ok("la scrittura porta il codice e l'ora del server", db.radice["ut"]["ctl"]["k"] == "codice-di-prova" and db.radice["ut"]["ctl"]["at"][".sv"] == "timestamp")
+	var ut: Dictionary = UltimateTeam.nuovo()
+	# Apri il negozio dal torneo locale, prima di caricare il profilo online.
+	s.p = {}
+	s.fb.dimentica_accesso()
+	var permesso: bool = await adm.verifica_negozio()
+	ok("il codice valido abilita il saldo illimitato anche dopo un avvio a freddo", permesso and not s.p.is_empty())
+	ok("un pacchetto amministratore non addebita gettoni", UltimateTeam.compra(ut, "std", permesso) and ut["coins"] == 0)
+	ok("una skin amministratore non addebita gemme", EquipaggiamentoUt.scegli_skin(ut["eq"], "drago", permesso) and ut["eq"]["gemme"] == 0)
+	db.rifiuta = ["ut"]
+	permesso = await adm.verifica_negozio()
+	ok("un codice rifiutato non abilita gli acquisti", not permesso and not UltimateTeam.compra(ut, "std", permesso) and not EquipaggiamentoUt.scegli_skin(ut["eq"], "alieno", permesso))
+	db.rifiuta = []
 	# i numeri
 	db.radice["ut"]["stats"] = {"2026-11-09": {"carriera": 10, "xcarriera": 4, "sfide": 3, "dauto": 5, "dmanual": 2, "dsalta": 1, "apre": 9}, "2026-11-10": {"carriera": 1, "utteam": 2, "dauto": 1, "apre": 2}, "2026-10-01": {"carriera": 99}}
 	var st: Dictionary = await adm.statistiche()

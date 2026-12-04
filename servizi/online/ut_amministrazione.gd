@@ -54,6 +54,18 @@ func entra(c: String) -> Dictionary:
 	return {"ok": false, "e": e, "rifiutato": Firebase.negato(e)}
 
 
+## Verifica il codice memorizzato prima di abilitare gli acquisti amministratore.
+func verifica_negozio() -> bool:
+	var c: String = codice()
+	if c.is_empty():
+		return false
+	# Nel torneo locale il profilo online potrebbe non essere stato ancora aperto.
+	if online.p.is_empty():
+		online.usa_profilo(false)
+	var e: Dictionary = await online.scrivi_db("PATCH", "ut", {"ctl": ctl(c)})
+	return e["ok"] and codice() == c
+
+
 ## PWA: «admReset». Chiude la stagione in corso per tutti e ne apre una nuova. {ok, nuova, chiusa}
 func chiudi_stagione() -> Dictionary:
 	var cur: String = online.stagione_corrente()

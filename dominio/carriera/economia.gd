@@ -142,3 +142,24 @@ static func buy_fac(sv: StatoCarriera, k: String) -> bool:
 	sv.d["fac"] = fac
 	Notizie.news(sv, "Struttura migliorata: %s al livello %d." % [FAC[k][0], fac[k]])
 	return true
+
+
+const ATTIVITA_SQUADRA: Dictionary = {
+	"cena": {"nome": "Cena di squadra", "prezzo": 15, "intesa": 5.0},
+	"vacanza": {"nome": "Vacanza di squadra", "prezzo": 32, "intesa": 12.0},
+}
+
+
+static func costo_attivita(sv: StatoCarriera, id: String) -> int:
+	return int(Js.arrotonda(float(ATTIVITA_SQUADRA[id]["prezzo"]) * float(SR_K[sv.sr])))
+
+
+static func organizza_attivita(sv: StatoCarriera, id: String) -> bool:
+	if not ATTIVITA_SQUADRA.has(id) or sv.chem >= 100.0:
+		return false
+	var costo: int = costo_attivita(sv, id)
+	if sv.cash < costo:
+		return false
+	sv.cash -= costo
+	sv.chem = minf(100.0, sv.chem + float(ATTIVITA_SQUADRA[id]["intesa"]))
+	return true

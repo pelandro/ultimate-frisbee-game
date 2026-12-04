@@ -420,6 +420,7 @@ func _societa(pagina: VBoxContainer, sv: StatoCarriera) -> void:
 			var b: Button = TemaPixel.pulsante("Scegli lo sponsor", "go")
 			b.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/carriera_home.tscn"))
 			col.add_child(b)
+	_attivita_squadra(col, sv)
 	var chal: Variant = sv.d.get("chal")
 	if chal is Dictionary:
 		col.add_child(PezziClub.titolo_pixel("Sfida della dirigenza"))
@@ -459,6 +460,34 @@ func _societa(pagina: VBoxContainer, sv: StatoCarriera) -> void:
 		rt.add_child(lt)
 		rt.add_child(TemaPixel.etichetta("%+d" % tot, 16, TemaPixel.GOOD if tot >= 0 else TemaPixel.BAD))
 		col.add_child(rt)
+
+
+func _attivita_squadra(col: VBoxContainer, sv: StatoCarriera) -> void:
+	col.add_child(PezziClub.titolo_pixel("Attività di squadra"))
+	for id in Economia.ATTIVITA_SQUADRA:
+		var voce: Dictionary = Economia.ATTIVITA_SQUADRA[id]
+		var costo: int = Economia.costo_attivita(sv, id)
+		var recupero: float = minf(100.0 - sv.chem, float(voce["intesa"]))
+		var nome: String = Traduttore.tr_testo(voce["nome"])
+		var effetto: String = Traduttore.tr_testo("+%s affiatamento") % str(snappedf(recupero, 0.1))
+		var prezzo: String = Traduttore.tr_testo("Costo: %d crediti") % costo
+		var moneta: String = "%d %s" % [costo, TraduzioneGioco.MONETA]
+		var riga: HBoxContainer = HBoxContainer.new()
+		var bottone: Button = TemaPixel.pulsante(nome, "sec")
+		bottone.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bottone.disabled = sv.cash < costo or recupero <= 0.0
+		bottone.pressed.connect(func() -> void:
+			conferma(nome, "%s · %s" % [effetto, prezzo], "Organizza", false, func() -> void:
+				if Economia.organizza_attivita(sv, id):
+					CarrieraApp.salva()
+					_mostra()))
+		var importo: Label = PezziClub.valore(moneta)
+		importo.add_theme_color_override("font_color", TemaPixel.ACCENT)
+		importo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		riga.add_child(bottone)
+		riga.add_child(importo)
+		col.add_child(riga)
+		_testo(col, effetto, TemaPixel.GOOD, 15)
 
 
 ## PWA: budgetHTML(). Che cosa succede ai conti da qui alla fine del campionato.

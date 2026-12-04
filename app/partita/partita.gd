@@ -59,6 +59,8 @@ var online: bool = false   # la partita di Ultimate Team e' una sfida online (Re
 var _ut_registrato: bool = false
 var carriera: bool = false
 var _carriera_registrata: bool = false
+var _invasione: InvasioneCampo
+var _premio_invasione: bool = false
 var _avvio_carriera: Dictionary = {}   # cio' che PartitaCarriera.avvia ha risposto, per quello che si apre prima del pull
 var _coach: RiquadroAllenatore
 var _fine_velo: Control
@@ -85,6 +87,8 @@ func _ready() -> void:
 		vista.strato_scenario.gpu.profila_costruzione = true
 	var t2: int = _fase_avvio("vista_e_hud", t1)
 	_crea_primi()
+	if carriera and sim.g.vn is Dictionary:
+		_invasione = InvasioneCampo.new(CarrieraApp.sv, sim.g.vn, str(sim.g.opp_name))
 	get_viewport().size_changed.connect(_ridimensiona)
 	_ridimensiona()
 	cam.snap = true
@@ -499,6 +503,8 @@ func _process(delta: float) -> void:
 		_misura(delta, motore_us)
 		if not misura:
 			return
+	if _fotogramma_invasione(dt):
+		return
 	var t0: int = Time.get_ticks_usec() if _profila else 0
 	if sim.g.mode == "draft" and not pannelli.aperto():
 		pannelli.apri_draft()
@@ -531,6 +537,16 @@ func _process(delta: float) -> void:
 	if alle != null:
 		alle.fotogramma()
 		_aggiorna_allenamento()
+	_aggiorna_mira()
+	var th: int = Time.get_ticks_usec() if _profila else 0
+	hud.aggiorna()
+	if _profila:
+		hud_us = Time.get_ticks_usec() - th
+	vista.aggiorna()
+
+
+func _aggiorna_mira(aggancia: bool = true) -> void:
+	var g: StatoPartita = sim.g
 	var dr: Variant = gesti.drag
 	var h: GiocatoreSim = g.holder
 	vista.gesto_mira = null
@@ -538,17 +554,62 @@ func _process(delta: float) -> void:
 	if dr != null and h != null and h.t == 0 and g.flight == null:
 		gesti.sync_aim_point()
 		vista.gesto_mira = {"o": dr["o"] * gesti.scala_buffer, "f": dr["f"] * gesti.scala_buffer, "dir_ok": dr["dir_ok"], "was": dr["was"], "sl": dr["sl"], "x": dr["x"], "y": dr["y"], "fc": vista.omini._a(h)["fc"] if vista.omini._a(h)["fc"] != 0 else 1}
-		if dr["dir_ok"] and not g.xtr:   # aimAssist della PWA: l'aggancio del compagno si ricalcola a ogni disegno e scrive G.snapQ
+		if aggancia and dr["dir_ok"] and not g.xtr:   # aimAssist della PWA: l'aggancio del compagno si ricalcola a ogni disegno e scrive G.snapQ
 			var w: Vector2 = cam.to_world(dr["x"], dr["y"])
 			vista.aggancio = sim.lanci.aim_snap(h, w.x, w.y, Js.vero(g.high))
 	var dd: Variant = gesti.ddrag
 	vista.elastico_difesa = [dd["o"] * gesti.scala_buffer, dd["f"] * gesti.scala_buffer] if (dd != null and dd["mv"]) else null
 	vista.ingresso = {"mira": dr != null and dr["dir_ok"], "ang": dr["ang"] if dr != null else 0.0, "pow": vista.mira.aim_f, "difesa": sessione.comandi.in_defense()}
-	var th: int = Time.get_ticks_usec() if _profila else 0
-	hud.aggiorna()
-	if _profila:
-		hud_us = Time.get_ticks_usec() - th
+
+
+## Il campo resta fermo durante la scena, incluso il conteggio dello stall.
+func _fotogramma_invasione(dt: float) -> bool:
+	var scena: ScenaInvasione = vista.invasione
+	if scena == null:
+		if _invasione == null or pannelli.aperto() or is_instance_valid(_guida) or (primi != null and primi.attivo()) or sessione.ultimo_replay != null or not _invasione.entra(sim.g):
+			return false
+		var h: GiocatoreSim = sim.g.holder
+		scena = ScenaInvasione.new(Vector2(h.x, h.y), 1.0 if h.y < Campo.MID else -1.0)
+		vista.invasione = scena
+		CarrieraApp.sv.d["invasione"] = _invasione.chiave
+		CarrieraApp.salva()
+		_invasione = null
+		_azzera_gesti()
+		gesti.lancio_scena = _lancio_invasione
+		vista.gesto_mira = null
+		vista.aggancio = null
+		vista.ingresso = {}
+		hud.hide()
+	scena.t += dt
+	if scena.impatto >= 0.0 and scena.t >= scena.impatto and not _premio_invasione:
+		_premio_invasione = true
+		scena.premio = PremiApp.sblocca_tifoso()
+	if scena.finita():
+		vista.invasione = null
+		gesti.lancio_scena = Callable()
+		gesti.tempo_scena = 0.0
+		_azzera_gesti()
+		sessione.comando("alto", [false])
+		hud.show()
+		return false
+	gesti.tempo_scena = scena.t
+	if scena.pronto():
+		fisici.fotogramma(ComandiFisici.leggi_controller())
+	elif gesti.drag != null:
+		_azzera_gesti()
+		sessione.comando("alto", [false])
+	_aggiorna_mira(false)
+	vista.dt_disegno = 0.0
 	vista.aggiorna()
+	return true
+
+
+func _lancio_invasione(punto: Vector2, direzione: bool) -> void:
+	var scena: ScenaInvasione = vista.invasione
+	if scena == null or not scena.pronto() or not direzione or punto.distance_to(scena.origine_disco) < 3.5:
+		return
+	var piano: Dictionary = sim.lanci.plan_throw(sim.g.holder, punto.x, punto.y, sim.g.high)
+	scena.lancia(Vector2(piano["tx"], piano["ty"]))
 
 
 # ---------------------------------------------------------------- la fonte del fotogramma (SessioneMotore.fotogramma)
@@ -570,6 +631,9 @@ func attesa_zoom() -> bool:
 # ---------------------------------------------------------------- tocchi (anche il mouse, per le prove sul computer)
 
 func _input(evento: InputEvent) -> void:
+	if vista != null and vista.invasione != null and not vista.invasione.pronto():
+		get_viewport().set_input_as_handled()
+		return
 	if evento is InputEventKey:
 		if sessione != null and not (get_viewport().gui_get_focus_owner() is LineEdit or get_viewport().gui_get_focus_owner() is TextEdit) and fisici.tasto(evento):   # scrivendo, i tasti sono lettere
 			get_viewport().set_input_as_handled()
@@ -611,6 +675,8 @@ func _azzera_gesti() -> void:
 
 ## PWA: Esc o P. Toglie la pausa se e' aperta, altrimenti la mette durante il gioco.
 func _tasto_pausa() -> bool:
+	if vista != null and vista.invasione != null:
+		return false
 	if (primi != null and primi.attivo()) or is_instance_valid(_guida):
 		return false
 	if pannelli.in_pausa():

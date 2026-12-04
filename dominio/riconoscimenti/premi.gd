@@ -5,7 +5,7 @@ extends RefCounted
 ## senza rete: off = chi ce l'ha ha scelto di non indossarla, knw = divisa appena arrivata e non ancora vista, so = Stadio d'Oro spento.
 ## PWA: 50-schermate/35-premi.js
 
-const CHIAVI: Array[String] = ["k", "d", "w", "off", "knw", "so"]
+const CHIAVI: Array[String] = ["k", "d", "w", "off", "knw", "so", "tifoso"]
 const BADGE: Array = [["SOST", "d"], ["PRIMA", "w"]]
 const ADM_PR: Array = [["d", "Sostenitore"], ["w", "Prima settimana"]]   # la divisa (k) segue Sostenitore
 const ADM_PAGE: int = 30

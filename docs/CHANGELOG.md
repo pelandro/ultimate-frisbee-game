@@ -5,6 +5,11 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Carriera**: in Conti, le attività di squadra sono sotto Sponsor. Il costo in crediti e il recupero di affiatamento sono indicati a parte. A casa, con Tribune di livello 3 o più e oltre il 60% di tifosi, può entrare un tifoso in campo. Quando grida «Passa!», usa il lancio normale per sbloccare la skin Tifoso nel Negozio.
+
+- **Carriera**: le sconfitte pesano di più su morale e affiatamento. In Società → Conti puoi organizzare una Cena di squadra o una Vacanza di squadra per recuperare affiatamento. I litigi tolgono più forma a chi è coinvolto.
+- **Ultimate Team**: nel Negozio l’amministratore verificato può aprire pacchetti e sbloccare skin senza consumare gettoni o gemme.
+
 - **Superpoteri**: scegli gli eroi al draft iniziale e dopo 2, 4 e 6 mete. Gli eroi sono riconoscibili in campo e caricano l’abilità con le loro giocate. Il tasto rosso attiva un potere, quello viola attiva la combo. Il livello massimo in partita è 3.
 - **Caricamenti e memoria**: la Carriera anticipa il caricamento della scena di partita quando c’è una gara da giocare. La preparazione delle rose riusa i calcoli degli scarti degli attributi. Il disegno dei giocatori e delle esultanze viene liberato alla chiusura della partita. L’atlante del pubblico viene creato alla prima tribuna che lo usa. Le rose con statistiche di carriera possono entrare in campo.
 

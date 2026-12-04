@@ -66,6 +66,9 @@ func mostra(i: int) -> void:
 		n.queue_free()
 	_scorri.scroll_vertical = 0
 	var voci: Array = dati[scheda]["v"].duplicate()
+	if scheda == 5:
+		voci.append({"x": "<b>Morale e affiatamento</b>. Le sconfitte abbassano entrambi. In Società, nella scheda Conti, puoi pagare una cena o una vacanza di squadra per recuperare affiatamento."})
+		voci.append({"x": "<b>Invasione di campo</b>. Nelle partite in casa, con Tribune dal livello 3 e più del 60% di tifosi, può entrare un tifoso. Quando grida «Passa!», miragli e lancia come fai in partita. La skin Tifoso si trova in Negozio, nella scheda Skin."})
 	if scheda == 6:
 		voci.append({"x": "<b>Superpoteri</b>. Scegli un eroe prima del pull e dopo 2, 4 e 6 mete totali. Hai cinque scelte all’inizio e quattro nei giri successivi. Al secondo e al terzo giro puoi potenziare un eroe. Ogni eroe si carica con le sue azioni: il pulsante diventa rosso quando è pronto. Se due eroi compatibili sono carichi, i pulsanti diventano viola. Toccane uno per attivare entrambi e la combo."})
 		voci.append({"x": "<b>Skin di Ultimate Team</b>. Guadagni 20 gemme se vinci e 5 se perdi. In Negozio, apri Skin per cambiare aspetto o sbloccare i colori della divisa."})

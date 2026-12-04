@@ -521,7 +521,7 @@ func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu
 	# colori
 	var skin: Array = rgb(lk["skin"])
 	var hair: Array = rgb(lk["hair"])
-	var cs: Array = rgb(un["shirt"])
+	var cs: Array = skin if un.get("skin") == EquipaggiamentoUt.SKIN_TIFOSO else rgb(un["shirt"])
 	var sorts: Array = rgb(un["shorts"])
 	var base: Array = [null, skin, tone(skin, -0.2), hair, cs, sorts, tone(sorts, -0.15), rgb(un["socks"]), rgb(un["shoe"]), [238, 242, 248], tone(hair, -0.4), tone(skin, -0.22), [20, 18, 30], tone(skin, -0.5), [255, 255, 255], skin, rgb(un["man"]) if man else skin]
 	var out: PackedByteArray = PackedByteArray()

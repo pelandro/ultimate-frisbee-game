@@ -305,3 +305,30 @@ func test_finta_e_soglia_facile() -> void:
 	vicino("da Difficile ne servono 6", 6.0, Litigi.salita(sv))
 	for t in 4:
 		ok("il litigio di gravita' %d ha titolo, battute e effetti" % t, Litigi.TITOLI_LITE[t] != "" and (Litigi.FRASI_LITE[t] as Array).size() == 2 and (Litigi.EFFETTI_LITE[t] as Array).size() == 1)
+
+
+func test_bilanciamento_spogliatoio() -> void:
+	var sv: StatoCarriera = _carriera()
+	sv.d["diff"] = "med"
+	sv.mor = 60.0
+	sv.chem = 50.0
+	for i in 3:
+		Forza.spogliatoio_dopo_partita(sv, false)
+	ok("tre sconfitte a Medio scendono sotto 40 di morale", sv.mor < 40.0)
+	vicino("tre sconfitte riducono l’affiatamento", 41.375, sv.chem)
+	var base: float = sv.chem
+	Forza.spogliatoio_dopo_partita(sv, true)
+	vicino("una vittoria aiuta l’affiatamento", base + 1.35, sv.chem)
+	sv.cash = 0
+	ok("senza crediti non si paga la cena", not Economia.organizza_attivita(sv, "cena"))
+	sv.cash = 250
+	var costo: int = Economia.costo_attivita(sv, "cena")
+	var vacanza: int = Economia.costo_attivita(sv, "vacanza")
+	ok("cena e vacanza costano meno dell’intervento serio", costo < vacanza and vacanza < int(Js.arrotonda(Litigi.COSTO_CLUB[2] * Economia.SR_K[sv.sr])))
+	base = sv.chem
+	ok("la cena addebita il prezzo e recupera cinque punti", Economia.organizza_attivita(sv, "cena") and sv.cash == 250 - costo)
+	vicino("recupero dopo la cena", base + 5.0, sv.chem)
+	sv.chem = 97.0
+	ok("la vacanza non supera cento di affiatamento", Economia.organizza_attivita(sv, "vacanza") and sv.chem == 100.0)
+	ok("al massimo non si può spendere ancora", not Economia.organizza_attivita(sv, "vacanza"))
+	ok("i malus crescono con la gravità", Litigi.PENA == [1.5, 2.5, 3.5, 5.0])

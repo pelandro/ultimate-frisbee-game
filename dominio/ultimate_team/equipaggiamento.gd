@@ -28,10 +28,14 @@ const EQ_KIT0: Dictionary = {"s": "#2f7bff", "p": "#f2f5fa", "c": "#2f7bff", "b"
 const EQ_KIT_ORO: Dictionary = {"s": "#282331", "p": "#282331", "c": "#ffcb3d", "b": "#ffcb3d", "m": "oro"}   # la divisa Oro Nero sul manichino (KIT_ORO in campo)
 
 
+const SKIN_TIFOSO: String = "tifoso"
+const KIT_TIFOSO: Dictionary = {"s": "#dca87f", "p": "#e9c252", "c": "#e9c252", "b": "#dca87f", "m": "uni"}
+
 const SKIN: Dictionary = {
 	"blu": ["Blu standard", 0], "colori": ["Colori divisa", 100],
 	"robot": ["Robot", 450], "scheletro": ["Scheletro", 500], "pirata": ["Pirata", 350],
 	"astronauta": ["Astronauta", 600], "alieno": ["Alieno", 700], "drago": ["Dragone", 900],
+	SKIN_TIFOSO: ["Tifoso", 0],
 }
 
 
@@ -41,21 +45,27 @@ static func gemme_partita(e: Dictionary, vittoria: bool) -> int:
 	return premio
 
 
-static func scegli_skin(e: Dictionary, id: String) -> bool:
+static func scegli_skin(e: Dictionary, id: String, gratuito: bool = false) -> bool:
 	if not SKIN.has(id):
 		return false
 	if id != "blu" and not e["skin_own"].has(id):
-		var prezzo: int = SKIN[id][1]
-		if int(e["gemme"]) < prezzo:
+		if id == SKIN_TIFOSO:
 			return false
-		e["gemme"] -= prezzo
+		var prezzo: int = SKIN[id][1]
+		if not gratuito:
+			if int(e["gemme"]) < prezzo:
+				return false
+			e["gemme"] -= prezzo
 		e["skin_own"].append(id)
 	e["skin"] = id
 	return true
 
 
 static func divisa(e: Dictionary) -> Dictionary:
-	return e["kit"] if e.get("skin") == "colori" else EQ_KIT0
+	match e.get("skin"):
+		"colori": return e["kit"]
+		SKIN_TIFOSO: return KIT_TIFOSO
+		_: return EQ_KIT0
 
 
 ## PWA: eqCode(q,n). Il numero di un pacchetto equipaggiamento: qualita' + 10 x accessori + 300.

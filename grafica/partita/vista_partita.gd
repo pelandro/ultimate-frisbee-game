@@ -45,6 +45,7 @@ var strato_fondi: StratoFondi
 var strato_replay: StratoReplay
 var replay_frame: Variant = null   # {p, d, h, kind} del replay in corso (ReplayMeta.interpola) o null
 var replay_etichetta: String = ""
+var invasione: ScenaInvasione
 ## Solo lo stadio, senza giocatori, disco e barra: lo sfondo della schermata del titolo (PWA: titleBg). Si imposta prima del primo `aggiorna()`.
 var solo_scenario: bool = false
 var stato: StatoPartita
@@ -201,6 +202,8 @@ func aggiorna() -> void:
 	ingresso["tgt"] = mira.aim_tgt
 	var t_omini: int = Time.get_ticks_usec() if profila else 0
 	omini.disegna_giocatori(sim, dt_disegno, look, ingresso, ingresso.get("difesa", false))
+	if invasione != null and invasione.sta_lanciando() and omini.nodi.has(sim.g.holder):
+		omini.nodi[sim.g.holder].hide()
 	var t_strati: int = Time.get_ticks_usec() if profila else 0
 	_aggiorna_strati()
 	if profila:
@@ -346,8 +349,17 @@ func disegna_sopra(tela: CanvasItem) -> void:
 		_etichetta_replay()
 	else:
 		omini.esultanze.sopra(p, g)   # stelline, maglia che gira e fumetto del grido (celOverlay: prima dei nomi)
-		omini.disegna_nomi(sim, ingresso)
-		omini.disegna_disco(sim)
+		if invasione == null:
+			omini.disegna_nomi(sim, ingresso)
+		if invasione == null or invasione.lancio < 0:
+			omini.disegna_disco(sim)
+		if invasione != null:
+			if invasione.sta_lanciando() and g.holder != null:
+				var h: GiocatoreSim = g.holder
+				var direzione: int = 1 if invasione.bersaglio_lancio().x >= h.x else -1
+				omini.puppet(cam.sxw(h.x), cam.syw(h.y), look["uni"][0], DisegnoOmini.look_of(h), direzione, "throw", 0.0, 0.0, 1.0 - (invasione.t - invasione.lancio), {})
+			invasione.disegna(omini, cam)
+			_scritte_invasione()
 	var t_effetti: int = Time.get_ticks_usec() if profila else 0
 	eroi.disegna(p, sim)
 	effetti.update_fx(dt)
@@ -356,7 +368,7 @@ func disegna_sopra(tela: CanvasItem) -> void:
 	meteo.tempo(g, omini.disc_scr)   # pioggia o neve (drawWeather)
 	if profila:
 		tempi_us[4] = Time.get_ticks_usec() - t_effetti
-	mira.draw_aim(sim, gesto_mira, aggancio)
+	mira.draw_aim(sim, gesto_mira, aggancio, invasione == null)
 	if elastico_difesa != null and comandi.in_defense():
 		mira.draw_sling(elastico_difesa[0], elastico_difesa[1], false)
 	mira.draw_sprint(g)
@@ -370,6 +382,23 @@ func disegna_sopra(tela: CanvasItem) -> void:
 	_barra()
 	p.tela = vero
 	ultimo_disegno_us += Time.get_ticks_usec() - t0
+
+
+func _scritte_invasione() -> void:
+	var c: String = "#ffd23f"
+	if invasione.t < 1.2:
+		for squadra in sim.t:
+			for q: GiocatoreSim in squadra:
+				p.ptext("!?", cam.sxw(q.x) + 8, cam.syw(q.y) - DisegnoOmini.PH - 7, {"f": "t", "c": c})
+	if invasione.premio:
+		ScenaInvasione.disegna_premio(p, cam)
+		return
+	if invasione.t >= ScenaInvasione.VIA_LIBERA:
+		return
+	var avviso: String = "Invasione di campo!"
+	var w: int = Pittore.ptw(avviso, "t") + 12
+	p.px((cam.vw - w) / 2.0, cam.bar + 5, w, 14, "#161a2b")
+	p.ptext(avviso, cam.vw / 2.0, cam.bar + 8, {"f": "t", "c": c})
 
 
 ## PWA: drawReplay(). Fascia nera con REPLAY lampeggiante, la didascalia dell'azione e l'invito a saltare.
