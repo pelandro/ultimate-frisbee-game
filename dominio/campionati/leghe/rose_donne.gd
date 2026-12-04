@@ -25,6 +25,7 @@ static func uw_roster(club: String, seed_str: String, _stagione: int) -> Array:
 			nm = sn[1]
 		var rng: Rng = Rng.new(Js.hash_str(seed_str + "|" + club + "|" + name))
 		roster.append(GiocatoriVeri.us_card(sur, nm, absi(age), role, float(overall), rng, {"f": true, "ae": 1} if age < 0 else {"f": true}))
+	RevisioneOvr.applica_tornei(club, roster)
 	return RoseLega.ln_roster_names(roster)
 
 
@@ -49,6 +50,7 @@ static func women_roster(club: String, seed_str: String, _stagione: int) -> Arra
 			if not ag[1]:
 				extra["ae"] = 1
 			out.append(GiocatoriVeri.us_card(sur, nm, ag[0], role, float(level), rng, extra))
+		RevisioneOvr.applica_tornei(club, out)
 		return RoseLega.ln_roster_names(out)
 	for r in (leghe["pl"]["IW"][club] as Array).slice(0, RosaLinee.SQ_MAX):
 		var sur2: String = r[0]

@@ -28,7 +28,11 @@ static func ut_player(role: String, ovr: float, rng: Rng) -> Dictionary:
 	var st: Dictionary = StatisticheDaOverall.ut_stats(role, ovr, rng)
 	var r: String = "H" if role == "H" else "C"   # carte specializzate: Handler, Cutter e Defender (un cutter costruito per difendere)
 	var age: int = 18 + int(floorf(rng.prossimo() * 14.0))
-	return {"n": nm, "full": nm, "label": nm, "gen": true, "r": r, "age": age, "tl": 99, "tf": 99, "tv": 99, "s": st, "ovr": int(Js.arrotonda(Overall.ovr_x({"s": st, "r": r}))), "trait": Tratti.trait_for(nm, st, r), "up": 0}
+	var carta: Dictionary = {"n": nm, "full": nm, "label": nm, "gen": true, "r": r, "age": age, "tl": 99, "tf": 99, "tv": 99, "s": st, "trait": Tratti.trait_for(nm, st, r), "up": 0}
+	if role == "D" and not RegolePwa.solo_pwa:
+		carta["pos"] = "D"
+	carta["ovr"] = Overall.ovr(carta)
+	return carta
 
 
 ## PWA: utRar(o). La rarita' di una carta secondo l'Overall: [nome, chiave].

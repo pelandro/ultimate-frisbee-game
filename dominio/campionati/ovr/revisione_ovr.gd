@@ -4,6 +4,56 @@ extends RefCounted
 ## PWA: ovrKey, ovrOutSet, ovrAgeData, ovrPart, ovrEntries (30-carriera/00-ovr-2026.js); ovrSet, ovrFix (38-ovr/01-applica.js). Le rose italiane si compongono a parte (ovrMergeIT, gia' nei dati).
 ## `stagione` e' SV.season: le stelle invecchiano di una stagione per ogni stagione di carriera passata.
 
+## Premi e statistiche Open, Women e Mixed. Riscontri in docs/OVERALL-PREMI-TORNEI-2026.md.
+const TARGET_TORNEI: Dictionary = {
+	"Clapham Ultimate": {"foord justin": 93},
+	"Mooncatchers": {"daan de marree": 98},
+	"Wall City": {"greenwald hartley": 92},
+	"Boston Brute Squad": {"levke walczak": 96},
+	"Monkey Women": {"agathe crouzat": 86},
+}
+const TARGET_MERCATO: Dictionary = {"foord justin": 93, "go johnson tannor": 92, "daan de marree": 98}
+
+
+static func target_torneo(club: String, nome: String, base: int) -> int:
+	if RegolePwa.solo_pwa or not TARGET_TORNEI.has(club):
+		return base
+	return int(TARGET_TORNEI[club].get(chiave(nome), base))
+
+
+## Dopo la selezione della rosa, così il nuovo valore non cambia il taglio o la stima dei compagni.
+static func applica_tornei(club: String, rosa: Array) -> void:
+	if RegolePwa.solo_pwa or not TARGET_TORNEI.has(club):
+		return
+	for p: Dictionary in rosa:
+		if p.get("gen", false):
+			continue
+		var prima: int = Overall.ovr(p)
+		var dopo: int = target_torneo(club, p["full"], prima)
+		if dopo <= prima:
+			continue
+		var incremento: int = dopo - prima
+		var stats: Dictionary = p["s"]
+		while Overall.ovr(p) < dopo:
+			for k in Overall.KEYS:
+				stats[k] = mini(99, int(stats[k]) + 1)
+		for talento: String in ["tl", "tf", "tv"]:
+			p[talento] = minf(99.0, float(p[talento]) + incremento)
+
+
+static func stelle_mercato() -> Array:
+	if RegolePwa.solo_pwa:
+		return Dati.stelle()
+	var stelle: Array = []
+	for r: Array in Dati.stelle():
+		var target: int = int(TARGET_MERCATO.get(chiave(str(r[0]) + " " + str(r[1])), 0))
+		if target > 0:
+			r = r.duplicate()
+			r[4] = target
+		stelle.append(r)
+	return stelle
+
+
 static var _entries: Dictionary = {}
 static var _parti: Dictionary = {}
 static var _dual: Dictionary = {}

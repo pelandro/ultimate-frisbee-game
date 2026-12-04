@@ -45,10 +45,15 @@ static func pos_of(x: Dictionary) -> String:
 	return "D" if rate(s, "D") >= rate(s, role_r(x)) + 2 else role_r(x)
 
 
+## Valuta anche gli scarti di un profilo: prima dei limiti, uno spostamento
+## uguale su tutti gli attributi sposta il risultato dello stesso valore.
+static func valuta(st: Dictionary, ruolo: String) -> float:
+	return maxf(rate(st, ruolo), rate(st, "D"))
+
+
 ## PWA: ovrX = Overall con i decimali nel ruolo migliore (il proprio o difensore)
 static func ovr_x(x: Dictionary) -> float:
-	var s: Dictionary = x["s"]
-	return maxf(rate(s, role_r(x)), rate(s, "D"))
+	return valuta(x["s"], role_r(x))
 
 
 ## PWA: ovr = Math.round(ovrX)
