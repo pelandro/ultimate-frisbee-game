@@ -156,7 +156,7 @@
     "country": "Belgio",
     "source": "https://www.belgianultimate.be/where-to-play/",
     "reference_image": "https://www.belgianultimate.be/wp-content/uploads/2019/02/14680760_1679179632397676_6344283003969573212_n-300x300.jpg",
-    "note": "Torre del marchio federale; eliminato il lettering piccolo.",
+    "note": "Torre blu della reference federale, senza lettering.",
     "evidence": "logo"
   },
   {
@@ -164,7 +164,7 @@
     "country": "Belgio",
     "source": "https://live.ultimatefederation.eu/2026-eucf",
     "reference_image": "https://live.ultimatefederation.eu/assets/images/sports/66/teams/13318/6ac5eb8d_freezzz-beezzz.webp",
-    "note": "Usato il monogramma giallo/nero recente; esiste anche un vecchio logo rosso a celle.",
+    "note": "Insetto stilizzato nero isolato dalla base gialla.",
     "evidence": "logo"
   },
   {
@@ -172,7 +172,7 @@
     "country": "Belgio",
     "source": "https://www.belgianultimate.be/where-to-play/",
     "reference_image": "http://www.belgianultimate.be/wp-content/uploads/2015/12/Gentle.jpg",
-    "note": "Cerchi e tre traiettorie verdi: geometria già molto adatta all'arcade.",
+    "note": "Tre anelli verdi aperti e prolungati in diagonale, come nel marchio.",
     "evidence": "logo"
   },
   {
@@ -180,7 +180,7 @@
     "country": "Belgio",
     "source": "https://www.belgianultimate.be/where-to-play/",
     "reference_image": "http://www.belgianultimate.be/wp-content/uploads/2015/12/Gentle.jpg",
-    "note": "Stesso marchio del club; seconda formazione distinta dalla sigla.",
+    "note": "Stesso marchio verde della prima formazione.",
     "evidence": "club"
   },
   {
@@ -188,7 +188,7 @@
     "country": "Belgio",
     "source": "https://www.belgianultimate.be/clubs-wallonia/",
     "reference_image": "https://www.belgianultimate.be/wp-content/uploads/2025/04/blackbirds_logo.png",
-    "note": "Solo uccello ad ali aperte; rimossa la scritta.",
+    "note": "Silhouette nera ad ali aperte, condivisa dalle due formazioni Open.",
     "evidence": "logo"
   },
   {
@@ -236,7 +236,7 @@
     "country": "Francia",
     "source": "https://www.magicdiscangers.com/",
     "reference_image": "https://static.wixstatic.com/media/fc5e60_0d6a740310ee4ba498b2abd17892f610~mv2.png/v1/fill/w_350,h_249,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/Logo-MAGIC-DISC-ANGERS-ULTIMATE-2018-A4_.png",
-    "note": "Disco inclinato e stelle; rimossa la sagoma dello scudo.",
+    "note": "Disco inclinato bordeaux con ANGERS sotto.",
     "evidence": "logo"
   },
   {
@@ -244,7 +244,7 @@
     "country": "Francia",
     "source": "https://puc-ultimate.fr/fr",
     "reference_image": "https://puc-ultimate.fr/assets/images/logo_puc_ultimate.png",
-    "note": "Spirale del disco e sigla PUC; nessuna cornice aggiunta.",
+    "note": "Lettering PUC viola e spirale del disco, isolati dal wordmark.",
     "evidence": "logo"
   },
   {
@@ -267,8 +267,8 @@
     "name": "Tsunami",
     "country": "Francia",
     "source": "https://commons.wikimedia.org/wiki/File:Logo_tsunami.png",
-    "reference_image": "https://upload.wikimedia.org/wikipedia/commons/5/55/Logo_tsunami.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled&_=20200211152540",
-    "note": "Onda rossa e giocatore nero dal logo storico. Fonte Régis Brouard, CC BY-SA 4.0; versione corrente da confermare.",
+    "reference_image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Logo_tsunami.png/250px-Logo_tsunami.png",
+    "note": "Onda rossa e lanciatore nero dal logo storico. Adattamento di Régis Brouard, CC BY-SA 4.0.",
     "evidence": "logo"
   },
   {
@@ -276,7 +276,7 @@
     "country": "Francia",
     "source": "https://www.toulouseultimate.org/index.php/le-club/",
     "reference_image": "https://www.toulouseultimate.org/wp-content/uploads/2021/09/cropped-Logo_TUC_Ultimate_96dpi.png",
-    "note": "Croce occitana con terminali a disco dal TUC Ultimate; eliminati anelli e testo.",
+    "note": "Lettere TUC viola e croce occitana rossa come nella reference.",
     "evidence": "logo"
   },
   {
@@ -284,7 +284,7 @@
     "country": "Francia",
     "source": "https://sun-creteil.fr/",
     "reference_image": "https://sun-creteil.fr/wp-content/uploads/2020/05/cropped-logosun-270x270.jpg",
-    "note": "S centrale e pochi raggi; eliminati iscrizioni e raggi minuti.",
+    "note": "S nera geometrica isolata, senza raggi.",
     "evidence": "logo"
   },
   {
@@ -380,7 +380,7 @@
     "country": "Germania",
     "source": "https://www.arsludendi.org/vereinsgeschichte/",
     "reference_image": "https://www.arsludendi.org/wp-content/uploads/2018/04/cropped-Vereinslogo_512px-2.png",
-    "note": "Monumento verticale e orbita del disco; rimosso il rombo esterno.",
+    "note": "Scudo giallo bordato in blu, monumento e disco in orbita.",
     "evidence": "logo"
   },
   {
@@ -428,7 +428,7 @@
     "country": "Regno Unito",
     "source": "https://live.ultimatefederation.eu/2026-uk-nationals",
     "reference_image": "https://live.ultimatefederation.eu/assets/images/sports/66/teams/12832/69fc82b2_chevron-action-flash.webp",
-    "note": "Sagoma del personaggio in movimento e un arco di colore; eliminati testo e bordo.",
+    "note": "Atleta in affondo con disco concentrico, senza scritta.",
     "evidence": "logo"
   },
   {
@@ -492,7 +492,7 @@
     "country": "USA · Est",
     "source": "https://usaultimate.org/club/teams/",
     "reference_image": "https://usaultimate.org/wp-content/uploads/2020/11/DiGLogo.jpg",
-    "note": "Ridotto il mosaico multicolore a poche figure intrecciate, evitando il rumore a piccola scala.",
+    "note": "Mosaico multicolore e lettering DiG in verde, ridotti a nove colori.",
     "evidence": "logo"
   },
   {
@@ -500,7 +500,7 @@
     "country": "USA · Est",
     "source": "https://usaultimate.org/club/teams/",
     "reference_image": "https://usaultimate.org/wp-content/uploads/2025/11/download9-1.jpg",
-    "note": "Creste di onda e disco rosso; eliminati testo e dettagli decorativi.",
+    "note": "Nucleo circolare con sole rosso e onda. Lettering esterno omesso.",
     "evidence": "logo"
   },
   {
@@ -516,7 +516,7 @@
     "country": "USA · Est",
     "source": "https://ultiworld.com/team/148147/new-york-blueprint/",
     "reference_image": "https://cdn.ultiworld.com/wordpress/wp-content/uploads/2023/09/new-york-blueprint-logo.png",
-    "note": "Ciambella blu del marchio documentato; i kit successivi usano anche lettering rosso.",
+    "note": "Ciambella blu con bordo ocra e zuccherini chiari.",
     "evidence": "logo"
   },
   {
@@ -524,7 +524,7 @@
     "country": "USA · Est",
     "source": "https://ultiworld.com/team/121076/montreal-mephisto/",
     "reference_image": "https://cdn.ultiworld.com/wordpress/wp-content/uploads/2022/08/montreal-mephisto-logo.png",
-    "note": "Maschera con corna e occhi a M; nome eliminato.",
+    "note": "Maschera nera simmetrica con corna e occhi sagomati.",
     "evidence": "logo"
   },
   {
@@ -532,7 +532,7 @@
     "country": "USA · Est",
     "source": "https://usaultimate.org/club/teams/",
     "reference_image": "https://usaultimate.org/wp-content/uploads/2020/11/TruckStopLogo.jpg",
-    "note": "Motivo frontale con tre barre e stelle; rimosso il piccolo bordo accessorio.",
+    "note": "Scudo blu e rosso attraversato dalle tre barre, con contorni e stelle.",
     "evidence": "logo"
   },
   {
@@ -548,7 +548,7 @@
     "country": "USA · Est",
     "source": "https://usaultimate.org/club/teams/",
     "reference_image": "https://usaultimate.org/wp-content/uploads/2023/01/Virginia-Vault-e1674683594594.png",
-    "note": "Sagoma di pesce mantenuta; testo interno reso VLT per la lettura in piccolo.",
+    "note": "Pesce nero con lettering VAULT e bolle, come nella reference.",
     "evidence": "logo"
   },
   {
@@ -556,7 +556,7 @@
     "country": "USA · Est",
     "source": "https://ultiworld.com/team/163395/arlington-oak-grove-boys/",
     "reference_image": "https://cdn.ultiworld.com/wordpress/wp-content/uploads/2024/06/MOakgrove-Boys.png",
-    "note": "Albero ramificato senza contenitore circolare.",
+    "note": "Albero verde a doppio tronco con chioma ramificata.",
     "evidence": "logo"
   },
   {
@@ -564,7 +564,7 @@
     "country": "USA · Est",
     "source": "https://ultiworld.com/team/21655/pittsburgh-temper/",
     "reference_image": "https://cdn.ultiworld.com/wordpress/wp-content/uploads/2014/07/temper-logo-2.jpg",
-    "note": "Fiamma compatta monocromatica con taglio interno.",
+    "note": "Fiamma nera orientata come nella reference, con punta in alto e fiamma interna.",
     "evidence": "logo"
   },
   {
@@ -596,7 +596,7 @@
     "country": "USA · Est",
     "source": "https://usaultimate.org/club/teams/",
     "reference_image": "https://usaultimate.org/wp-content/uploads/2023/01/Raleigh-Durham-United.png",
-    "note": "Toro del nucleo centrale; rimossi scudo, corone e nastri.",
+    "note": "Toro intero del riquadro centrale, con corna, zampe e coda.",
     "evidence": "logo"
   },
   {
@@ -620,7 +620,7 @@
     "country": "USA · Est",
     "source": "https://ultiworld.com/team/105329/tennessee-tanasi/",
     "reference_image": "https://cdn.ultiworld.com/wordpress/wp-content/uploads/2021/07/tennessee-tanasi-logo.jpeg",
-    "note": "Numero 1 del marchio Old Time; scritte e filigrane eliminate.",
+    "note": "TANASI in maiuscolo con 1° centrato sotto.",
     "evidence": "logo"
   },
   {
@@ -636,15 +636,15 @@
     "country": "USA · Est",
     "source": "https://usaultimate.org/club/teams/",
     "reference_image": "https://usaultimate.org/wp-content/uploads/2020/11/GOATLogo.jpg",
-    "note": "Testa della capra con corna; cerchio posteriore rimosso.",
+    "note": "Testa chiara, doppie corna arcuate e disco blu.",
     "evidence": "logo"
   },
   {
     "name": "Chicago Haymaker",
     "country": "USA · Est",
-    "source": "https://ultiworld.com/team/136085/chicago-haymaker/",
-    "reference_image": "https://cdn.ultiworld.com/wordpress/wp-content/uploads/2023/03/chicago-haymaker-logo.jpeg",
-    "note": "Nave nello stemma civico; eliminati figure laterali e cartigli minuti.",
+    "source": "https://www.chicagohaymaker.com/home",
+    "reference_image": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQcI2J1xMsNPSafmiEJStu7aTZkWoSWtMJ5tIKWXNV7T3212yurfy2VoARj9RO8jICaD2f1-vCy0FkPAsvixL8BKEvDXaBh9qZUcatlLU6BKDGx9D07L2rrPq7elQYce4vHLxgvIFL10sjRUGyPRqaf2DR9SWaJQm0Nq2huTAanhzDfNCgftJV6Ba7Cag0A=w16383",
+    "note": "Pugile del marchio del club isolato dal cerchio e dalle stelle, con posa, baffi, tatuaggio e cintura ripresi dalla reference.",
     "evidence": "logo"
   },
   {
@@ -652,7 +652,7 @@
     "country": "USA · Est",
     "source": "https://www.ultirzr.app/team/i-69?year=2025",
     "reference_image": "https://play.usaultimate.org//assets/TeamLogos/i69_Logo.png",
-    "note": "Segnale stradale distintivo: qui la sagoma esterna ha significato e resta.",
+    "note": "Scudo stradale nero con fascia NAPTOWN, bordo chiaro e I-69.",
     "evidence": "logo"
   },
   {
@@ -676,7 +676,7 @@
     "country": "USA · Ovest",
     "source": "https://usaultimate.org/club/teams/",
     "reference_image": "https://usaultimate.org/wp-content/uploads/2020/11/SubZeroLogo.jpg",
-    "note": "Due facce di pupazzo di neve con cilindri, semplificate.",
+    "note": "Due pupazzi di neve con cilindri neri e nasi a carota.",
     "evidence": "logo"
   },
   {
@@ -684,7 +684,7 @@
     "country": "USA · Ovest",
     "source": "https://usaultimate.org/club/teams/",
     "reference_image": "https://usaultimate.org/wp-content/uploads/2023/01/madmen.jpg",
-    "note": "Monogramma MM nero; eliminato il triangolo/scudo rosso.",
+    "note": "Scudo rosso con cupola nera al centro.",
     "evidence": "logo"
   },
   {
@@ -700,7 +700,7 @@
     "country": "USA · Ovest",
     "source": "https://ultiworld.com/team/147608/st-louis-stl-lounar/",
     "reference_image": "https://cdn.ultiworld.com/wordpress/wp-content/uploads/2023/09/st.-louis-lounar-logo.jpg",
-    "note": "Luna e arco di St. Louis; entrambe le palette osservate sono giallo/viola.",
+    "note": "Solo falce di luna gialla con il profilo nel bordo interno.",
     "evidence": "logo"
   },
   {
@@ -716,7 +716,7 @@
     "country": "USA · Ovest",
     "source": "https://www.ultirzr.app/team/knights-of-ni?year=2025",
     "reference_image": "https://play.usaultimate.org//assets/TeamLogos/Knights_of_Ni_Logo.jpg",
-    "note": "Corna ramificate e NI dalla registrazione federale; eliminati scudo, corona e quarti interni.",
+    "note": "Scudo araldico con corona e corna, semplificato in scala di grigi.",
     "evidence": "logo"
   },
   {
@@ -748,15 +748,15 @@
     "country": "USA · Ovest",
     "source": "https://ultiworld.com/team/163393/san-antonio-alamode/",
     "reference_image": "https://cdn.ultiworld.com/wordpress/wp-content/uploads/2024/06/MAlamode.png",
-    "note": "Coppa/gelato con ciliegia; architettura interna ridotta.",
+    "note": "Gelato con ciliegia e facciata al centro.",
     "evidence": "logo"
   },
   {
     "name": "Boulder ISO Atmo",
     "country": "USA · Ovest",
     "source": "https://www.ultirzr.app/team/10628",
-    "reference_image": "https://play.usaultimate.org//assets/TeamLogos/ISOatmologo.png",
-    "note": "C del Colorado dal logo documentato; texture fotografica eliminata. Fonte storica.",
+    "reference_image": "",
+    "note": "Marchio della reference fornita dall’utente: nastri rosso e azzurro, C nera e disco bianco.",
     "evidence": "logo"
   },
   {
@@ -764,7 +764,7 @@
     "country": "USA · Ovest",
     "source": "https://www.ultirzr.app/team/555354221",
     "reference_image": "https://play.usaultimate.org//assets/TeamLogos/Zoo_logo_but_BETTER.png",
-    "note": "Giraffa e gorilla dal marchio del club di Dallas; rimossi skyline e sfondo arancio.",
+    "note": "Giraffa maculata e gorilla con cappello e disco alzato, isolati dallo skyline.",
     "evidence": "logo"
   },
   {
@@ -780,7 +780,7 @@
     "country": "USA · Ovest",
     "source": "https://usaultimate.org/club/teams/",
     "reference_image": "https://usaultimate.org/wp-content/uploads/2020/05/Sockeye-logo-Seattle-Sockeye.png",
-    "note": "Salmone curvo; eliminati anello e lettering.",
+    "note": "Pesce bianco curvo del marchio, con bocca, pinna e coda.",
     "evidence": "logo"
   },
   {
@@ -820,7 +820,7 @@
     "country": "USA · Ovest",
     "source": "https://usaultimate.org/club/teams/",
     "reference_image": "https://usaultimate.org/wp-content/uploads/2020/07/Revolver-1.jpg",
-    "note": "REV e orbita del marchio; eliminate le terre del globo non leggibili in piccolo.",
+    "note": "Globo blu con terre e lettering inclinato dorato.",
     "evidence": "logo"
   },
   {
@@ -844,7 +844,7 @@
     "country": "USA · Ovest",
     "source": "https://usaultimate.org/club/teams/",
     "reference_image": "https://usaultimate.org/wp-content/uploads/2025/11/Nighthawk_Logo.png",
-    "note": "Volto del rapace e raggi viola; ridotto il numero di frammenti.",
+    "note": "Occhi e becco scuri incorniciati dalla raggiera viola.",
     "evidence": "logo"
   },
   {
@@ -876,7 +876,7 @@
     "country": "Circuito USA Ultimate Women",
     "source": "https://ultiworld.com/team/21667/boston-brute-squad/",
     "reference_image": "https://cdn.ultiworld.com/wordpress/wp-content/uploads/2014/07/boston-brute-squad-logo-2-216x300.png",
-    "note": "Scudo a quarti, leone e SJB.",
+    "note": "Creatura nera del quarto superiore sinistro dello scudo.",
     "evidence": "logo"
   },
   {
@@ -988,7 +988,7 @@
     "country": "Circuito USA Ultimate Women",
     "source": "https://ultiworld.com/team/33910/quebec-iris/",
     "reference_image": "https://cdn.ultiworld.com/wordpress/wp-content/uploads/2015/07/WIris-300x300.png",
-    "note": "Disco colorato e scritta IRIS dentro il cerchio blu.",
+    "note": "Solo il disco inclinato con fasce colorate.",
     "evidence": "logo"
   },
   {
@@ -1052,7 +1052,7 @@
     "country": "Circuito USA Ultimate Women",
     "source": "https://ultiworld.com/team/144469/austin-vengeance/",
     "reference_image": "https://cdn.ultiworld.com/wordpress/wp-content/uploads/2023/07/atxvengeance-2-300x300.jpg",
-    "note": "V color lavanda sul disco e nome viola.",
+    "note": "V lavanda isolata.",
     "evidence": "logo"
   },
   {
@@ -1084,7 +1084,7 @@
     "country": "Circuito USA Ultimate Women",
     "source": "https://ultiworld.com/team/182551/vancouver-drift/",
     "reference_image": "https://cdn.ultiworld.com/wordpress/wp-content/uploads/2025/07/vancouver-drift-logo.jpg",
-    "note": "Scudo con onde sovrapposte, sole e scritta DRIFT.",
+    "note": "Onde e sole della parte illustrata dello scudo, senza parola DRIFT.",
     "evidence": "logo"
   },
   {
@@ -1100,7 +1100,7 @@
     "country": "Circuito USA Ultimate Women",
     "source": "https://play.usaultimate.org/events/teams/?EventTeamId=tnvU6bDdTdpOKELnAhFh72g8e%2bT1JP1OsGziTYQmJr4%3d",
     "reference_image": "https://play.usaultimate.org/assets/TeamLogos/vice_purple_pineapple.png",
-    "note": "Ananas viola e bianco, dalla metà destra.",
+    "note": "Ananas viola a losanghe con corona di foglie leggibile in piccolo.",
     "evidence": "logo"
   },
   {
@@ -1164,7 +1164,7 @@
     "country": "Circuito USA Ultimate Women",
     "source": "https://play.usaultimate.org/events/teams/?EventTeamId=2Qop1y3EGvZebyNv0xifFT3RGgLTRBt0Kl7XUFsXm5U%3d",
     "reference_image": "https://play.usaultimate.org/assets/TeamLogos/DFP.jpg",
-    "note": "Dolly in corsivo e cappello rosa.",
+    "note": "D fucsia sormontata dal cappello rosa.",
     "evidence": "logo"
   },
   {
@@ -1204,7 +1204,7 @@
     "country": "Circuito USA Ultimate Women",
     "source": "https://play.usaultimate.org/events/teams/?EventTeamId=W8vm5zqh6ngwjNdO7fJcl9AcAWGjEeD2Cx5LPFbNzWM%3d",
     "reference_image": "https://play.usaultimate.org/assets/TeamLogos/IMG_5376.jpeg",
-    "note": "Corsivo rosa, corna e coda a punta del marchio.",
+    "note": "Diavoletto rosa con corna e coda a punta.",
     "evidence": "logo"
   },
   {
@@ -1236,7 +1236,7 @@
     "country": "Circuito USA Ultimate Women",
     "source": "https://play.usaultimate.org/events/teams/?EventTeamId=gSR2y%2b8W6psoL8kZbwHQEtoWAKnxuE8Cl%2bsc3cXkE%2bg%3d",
     "reference_image": "https://play.usaultimate.org/assets/TeamLogos/TW26.png",
-    "note": "Locomotiva, pennacchio di fumo e scudetto viola.",
+    "note": "Locomotiva e fumo isolati dallo scudo.",
     "evidence": "logo"
   },
   {
@@ -1252,7 +1252,7 @@
     "country": "Italia Women",
     "source": "https://live.ultimatefederation.eu/",
     "reference_image": "https://live.ultimatefederation.eu/assets/images/sports/66/teams/12661/69fc82a1_bfd-shout.webp",
-    "note": "Scritta SHOUT diagonale e stelle nel disco rosso.",
+    "note": "Disco rosso pieno ricavato dal riferimento. Lettering bianco, diagonale e stelle.",
     "evidence": "logo"
   },
   {
@@ -1326,5 +1326,13 @@
     "reference_image": "https://onetribeultimate.it//images/design/logo-one-tribe-full.svg",
     "note": "Stemma di One Tribe condiviso da questa formazione attraverso un alias esplicito.",
     "evidence": "club"
+  },
+  {
+    "country": "Regno Unito",
+    "source": "https://www.solent.club/",
+    "reference_image": "https://live.ultimatefederation.eu/assets/images/sports/66/teams/12646/69fc82aa_solent-open.webp",
+    "evidence": "logo",
+    "name": "SOLENT Blue",
+    "note": "Due triangoli affiancati, rosso e blu, senza anello."
   }
 ]
