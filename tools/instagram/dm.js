@@ -328,12 +328,20 @@ async function invia(api, me, b, conferma) {
   }
 }
 
-function anteprima(lega, club, soloDati) {
+async function anteprima(lega, club, opzione) {
   if (!lega || !club) throw new Error('Indicare la lega e la chiave esatta della squadra.');
-  const godot = require('../godot-scarica').trova();
-  if (!godot) throw new Error('Godot non trovato. Usare node tools/godot-scarica.js o impostare GODOT_BIN.');
   cartellaPrivata();
   const cartella = fs.mkdtempSync(path.join(privato, 'anteprima-'));
+  if (opzione === '--pwa') {
+    // Anche i profili Chromium e l'HTML di prova restano nella cartella locale esclusa da Git.
+    process.env.TMPDIR = cartella;
+    await require('./anteprima-pwa').anteprimaPwa(lega, club, cartella);
+    console.log(cartella);
+    return;
+  }
+  const soloDati = opzione === '--solo-dati';
+  const godot = require('../godot-scarica').trova();
+  if (!godot) throw new Error('Godot non trovato. Usare node tools/godot-scarica.js o impostare GODOT_BIN.');
   const argomenti = soloDati ? ['--headless'] : ['--resolution', '960x1120', '--rendering-method', 'gl_compatibility'];
   const risultato = spawnSync(godot, [...argomenti, '--path', root,
     'res://tools/instagram/anteprima.tscn', '--', lega, club, cartella], { stdio: 'inherit', cwd: root });
@@ -347,11 +355,11 @@ function anteprima(lega, club, soloDati) {
 async function principale() {
   const [cmd, primo, secondo, terzo, extra] = process.argv.slice(2);
   if (extra || !['account', 'controlla', 'mostra', 'invia', 'anteprima'].includes(cmd)) {
-    throw new Error('Uso: dm.js account | controlla [ID] | mostra BOZZA.json | invia ID BOZZA.json IMPRONTA | anteprima LEGA CLUB [--solo-dati]');
+    throw new Error('Uso: dm.js account | controlla [ID] | mostra BOZZA.json | invia ID BOZZA.json IMPRONTA | anteprima LEGA CLUB [--pwa|--solo-dati]');
   }
   if (cmd === 'anteprima') {
-    if (terzo && terzo !== '--solo-dati') throw new Error('Opzione anteprima sconosciuta.');
-    anteprima(primo, secondo, terzo === '--solo-dati');
+    if (terzo && !['--pwa', '--solo-dati'].includes(terzo)) throw new Error('Opzione anteprima sconosciuta.');
+    await anteprima(primo, secondo, terzo);
     return;
   }
   if (cmd === 'mostra') return stampa(mostra(bozza(primo, squadre())));
