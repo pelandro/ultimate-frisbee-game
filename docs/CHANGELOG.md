@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Overall**. I nuovi giocatori di Carriera e le squadre inventate hanno valori più coerenti fra handler e cutter. Le nuove carte difensore generate per Ultimate Team mantengono il proprio ruolo. I valori e i giocatori delle rose dei campionati restano quelli di partenza.
+
 - **Carriera**: in Conti, le attività di squadra sono sotto Sponsor. Il costo in crediti e il recupero di affiatamento sono indicati a parte. A casa, con Tribune di livello 3 o più e oltre il 60% di tifosi, può entrare un tifoso in campo. Quando grida «Passa!», usa il lancio normale per sbloccare la skin Tifoso nel Negozio.
 
 - **Carriera**: le sconfitte pesano di più su morale e affiatamento. In Società → Conti puoi organizzare una Cena di squadra o una Vacanza di squadra per recuperare affiatamento. I litigi tolgono più forma a chi è coinvolto.
