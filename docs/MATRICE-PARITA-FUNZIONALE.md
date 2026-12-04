@@ -15,7 +15,7 @@ Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema 
 | ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
 |---|---|---|---|---|---|
 | MOT-01 | Campo 100×37 m, mete da 18 m, inversione dei lati, durata 7/11/15, intervallo, fine partita | `10-sim/01-nucleo`, `17-durata`, `10-punto-update` | `motore/partita/campo.gd`, `motore/sistemi/durata.gd`, `punto.gd` | P2, P3 | Verificato con la versione originale |
-| MOT-02 | 12 statistiche, Overall per ruolo (H/C/D), tratti | `10-sim/02-overall-tratti` | `motore/formule/overall.gd`, `tratti.gd` | P0 | Verificato con la versione originale |
+| MOT-02 | 12 statistiche, Overall per ruolo (H/C/D), tratti | `10-sim/02-overall-tratti` | `motore/formule/overall.gd`, `tratti.gd` | P0 | Verificato con la versione originale. Nell’app è centrato lo scarto di ruolo nella generazione (`test_overall.gd`, D-04). |
 | MOT-03 | Forma del giorno, condizione, fatica, infortuni, intesa, specializzazioni, pavimento del gioco di squadra | `10-sim/12-allenamenti-rose`, `11b`, `11c`, `28` | `motore/formule/` | P0 | Da implementare |
 | MOT-04 | Potenza di squadra e due linee (`rosterPower`, `DBL_PEN`, `COND_PEN`, `fatShare`, `autoLines`) | `10-sim/12-…`, `21-due-linee` | `motore/formule/potenza.gd`, `motore/sistemi/rose_sim.gd` (`two_lines`) | P0 | Implementato |
 | MOT-05 | Pull: qualità, vantaggio, brick, punto d'uscita, pull a tempo | `10-sim/09-ia-lanciatore-pull`, `20-ui/09-difesa-pull` | `motore/sistemi/ia_lanciatore.gd` (`do_pull`, `ai_pull`); barre in `interfaccia/hud/` | P1, P2, P5 | Verificato con la versione originale (motore e pull a tempo di chi gioca: `ComandiGiocatore`, prova C2); barre da disegnare |
@@ -111,7 +111,7 @@ Una riga per funzionalità della PWA (`legacy-pwa/`): dove stava, quale sistema 
 
 | ID | Funzionalità | File PWA | Sistema Godot | Verifica | Stato |
 |---|---|---|---|---|---|
-| UT-01 | Pacchetti: rarità, garanzie, paracadute | `10-sim/16-pacchetti`, `40-modalita/01` | `dominio/ultimate_team/pacchetti.gd`, `carte_ut.gd` | P0 | Verificato con la versione originale (`test_ultimate_team.gd`) |
+| UT-01 | Pacchetti: rarità, garanzie, paracadute | `10-sim/16-pacchetti`, `40-modalita/01` | `dominio/ultimate_team/pacchetti.gd`, `carte_ut.gd` | P0 | Verificato con la versione originale (`test_ultimate_team.gd`). Nell’app le carte di ripiego per difensori conservano la posizione D (`test_overall.gd`, D-04). |
 | UT-02 | Collezione, titolari e riserve, potenziamenti e scarti, Negozio, gettoni | `40-modalita/01`, `05` | `dominio/ultimate_team/`, `app/schermate/ut_squadra`, `ut_negozio` | P0, Interfaccia | Dominio verificato (P0); schermate provvisorie |
 | UT-03 | Torneo contro il computer (sei turni) e ricompense | `40-modalita/01` | `dominio/ultimate_team/squadra_ut.gd` | P0, P3 | Dominio verificato (P0); schermate provvisorie fatte (`ut_computer`, `ut_pacchetto`), prova `test_ut_app.gd`; partita UT giocata e registrata Grafica dell’hub allineata alla web (01/12). |
 | UT-04 | Carte di giocatori veri | `40-modalita/06` | `dominio/ultimate_team/carte_ut.gd` | P0 | Verificato con la versione originale (catalogo di 2979 carte identico) |
