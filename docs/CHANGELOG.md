@@ -5,6 +5,7 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Superpoteri**: scegli gli eroi al draft iniziale e dopo 2, 4 e 6 mete. Gli eroi sono riconoscibili in campo e caricano l’abilità con le loro giocate. Il tasto rosso attiva un potere, quello viola attiva la combo. Il livello massimo in partita è 3.
 - **Caricamenti e memoria**: la Carriera anticipa il caricamento della scena di partita quando c’è una gara da giocare. La preparazione delle rose riusa i calcoli degli scarti degli attributi. Il disegno dei giocatori e delle esultanze viene liberato alla chiusura della partita. L’atlante del pubblico viene creato alla prima tribuna che lo usa. Le rose con statistiche di carriera possono entrare in campo.
 
 - **Ultimate Team**: in Negozio trovi Pacchetti e Skin. Guadagni 20 gemme quando vinci e 5 quando perdi una partita completata. Con le gemme sblocchi i colori della divisa, Alieno, Dragone, Robot, Scheletro, Pirata e Astronauta. Le skin cambiano l’aspetto in campo.

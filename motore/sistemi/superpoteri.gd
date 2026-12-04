@@ -95,13 +95,18 @@ func combo_for(team: int, k: String) -> Variant:
 		if o == k:
 			continue
 		var ck: String = combo_key(k, o)
-		if HERO_COMBO.has(ck) and hero_on(hero_of(team, o), o):
+		if not g.draft_eroi.is_empty():
+			if ck != "giraffa+vento" and HERO_COMBO.has(ck) and hero_ready(team, o):
+				return ck
+		elif HERO_COMBO.has(ck) and hero_on(hero_of(team, o), o):
 			return ck
 	return null
 
 
 ## PWA: comboReady(t,k).
 func combo_ready(team: int, k: String) -> bool:
+	if not g.draft_eroi.is_empty():
+		return g.cmb[team] == null and hero_ready(team, k) and combo_for(team, k) != null
 	return g.cb != null and g.cb[team] >= 1.0 and not (g.cmb != null and g.cmb[team] != null) and hero_ready(team, k) and combo_for(team, k) != null
 
 
@@ -120,13 +125,13 @@ func hero_stall_k(pp: int) -> float:
 	if not g.hero_on or g.hz == null:
 		return 1.0
 	var k: float = 1.0
-	if tempo_on(1 - pp):
+	if tempo_on(1 - pp) and g.draft_eroi.is_empty():
 		k *= TEMPO_STALL
 		if combo_on(1 - pp, "ghiaccio+tempo") and g.holder != null and _n(g.holder.frz) > 0.0:
 			k *= 1.5
-	if tempo_on(pp) and tempo_ai(pp):
+	if g.draft_eroi.is_empty() and tempo_on(pp) and tempo_ai(pp):
 		k *= TEMPO_OWN
-	if combo_on(1 - pp, "lupo+polpo"):
+	if g.draft_eroi.is_empty() and combo_on(1 - pp, "lupo+polpo"):
 		k *= 1.5   # «Branco»: la marcatura e' asfissiante
 	return k
 
@@ -135,17 +140,19 @@ func hero_stall_k(pp: int) -> float:
 func hero_aim_k(team: int) -> float:
 	if not g.hero_on:
 		return 1.0
-	return (TEMPO_AIM if (tempo_on(team) and tempo_ai(team) and g.poss == team) else 1.0) * (1.25 if combo_on(1 - team, "lupo+polpo") else 1.0)
+	return (TEMPO_AIM if (g.draft_eroi.is_empty() and tempo_on(team) and tempo_ai(team) and g.poss == team) else 1.0) * (1.25 if g.draft_eroi.is_empty() and combo_on(1 - team, "lupo+polpo") else 1.0)
 
 
 ## PWA: heroTimeTick(dtr). Rallentatore della tua partita (g.tm_k, sul tempo di gioco).
 func hero_time_tick(dtr: float) -> float:
 	var gg: float = 1.0
-	if g.hero_on and g.hz != null and not g.auto and tempo_on(0) and g.mode == "play":
+	if g.draft_eroi.is_empty() and g.hero_on and g.hz != null and not g.auto and tempo_on(0) and g.mode == "play":
 		if g.poss == 0 and g.pull == null:
 			gg = TEMPO_SLOW
 		elif g.poss == 1 and (g.dive_win != null or s.lanci.hb_window() != null):
 			gg = TEMPO_RING * 0.7 if combo_on(0, "polpo+tempo") else TEMPO_RING
+	if not g.draft_eroi.is_empty() and not g.auto and g.poss == 1 and combo_on(0, "polpo+tempo") and (g.dive_win != null or s.lanci.hb_window() != null):
+		gg = TEMPO_RING * 0.7
 	g.tm_k = g.tm_k + (gg - g.tm_k) * (1.0 - MathJs.exp(-dtr * 8.0))
 	return g.tm_k
 
@@ -159,13 +166,15 @@ func hero_wind(team: int) -> float:
 
 ## PWA: heroSlow(p). In vmaxOf e accOf: il gelo dello stregone, e il lupo della «Corsa nel vento».
 func hero_slow(p: GiocatoreSim) -> float:
+	if not g.draft_eroi.is_empty() and g.draft_eroi.get("blocco", {}).has(p):
+		return 0.0
 	var frz: float = _n(p.frz)
 	return (1.0 - ICE_K * minf(1.0, frz / ICE_T) if frz > 0.0 else 1.0) * (COMBO_RUN if (hero_on(p, "lupo") and combo_on(p.t, "lupo+vento")) else 1.0)
 
 
 ## PWA: heroDrain(p). Negli scatti di chi ha contro un mietitore trasformato.
 func hero_drain(p: GiocatoreSim) -> float:
-	return REAP_K if (g.hero_on and g.hz != null and hero_on(hero_of(1 - p.t, "mietitore"), "mietitore")) else 1.0
+	return REAP_K if (g.draft_eroi.is_empty() and g.hero_on and g.hz != null and hero_on(hero_of(1 - p.t, "mietitore"), "mietitore")) else 1.0
 
 
 ## PWA: heroLvOf(p).
@@ -244,16 +253,20 @@ func hero_on(p: Variant, k: String = "") -> bool:
 
 ## PWA: heroDuel(p). La giraffa vince i duelli in aria (contro un'altra giraffa decide il resto).
 func hero_duel(p: GiocatoreSim) -> float:
+	if not g.draft_eroi.is_empty():
+		return (18.0 if hero_on(p) else 6.0) if p.hero == "giraffa" else 0.0
 	return 400.0 if hero_on(p, "giraffa") else 0.0
 
 
 ## PWA: heroGirK(t). Combo che allungano la giraffa.
 func hero_gir_k(team: int) -> bool:
-	return combo_on(team, "giraffa+tempo") or combo_on(team, "giraffa+tele") or combo_on(team, "giraffa+vento")
+	return combo_on(team, "giraffa+tele") or (g.draft_eroi.is_empty() and (combo_on(team, "giraffa+tempo") or combo_on(team, "giraffa+vento")))
 
 
 ## PWA: heroReach(p).
 func hero_reach(p: GiocatoreSim) -> float:
+	if not g.draft_eroi.is_empty() and p.hero == "giraffa" and not hero_on(p):
+		return 0.45
 	if hero_on(p, "giraffa"):
 		return 1.8 if hero_gir_k(p.t) else 0.9
 	return 0.0
@@ -275,6 +288,8 @@ func hero_range(team: int) -> float:
 func hero_z(p: GiocatoreSim) -> float:
 	if hero_on(p, "giraffa"):
 		return 2.0 if hero_gir_k(p.t) else 1.2
+	if chimera(p):
+		return 1.35
 	if hero_on(p, "polpo"):
 		return 1.2 if combo_on(p.t, "polpo+tempo") else 0.8
 	return 0.0
@@ -282,6 +297,10 @@ func hero_z(p: GiocatoreSim) -> float:
 
 ## PWA: heroLane(p). In laneR: quanto si allunga di lato per intercettare.
 func hero_lane(p: GiocatoreSim) -> float:
+	if chimera(p):
+		return 2.8
+	if not g.draft_eroi.is_empty() and p.hero == "polpo" and not hero_on(p):
+		return 1.4
 	if hero_on(p, "polpo"):
 		return 3.4 if combo_on(p.t, "polpo+tempo") else 2.4
 	return 1.0
@@ -342,6 +361,9 @@ func hero_init(k0: Variant = null, k1: Variant = null) -> void:
 
 ## PWA: heroReady(t,k). L'eroe si puo' usare adesso?
 func hero_ready(team: int, k: String) -> bool:
+	if not g.draft_eroi.is_empty():
+		var p: GiocatoreSim = hero_of(team, k)
+		return g.mode == "play" and g.pull == null and p != null and not hero_on(p) and not chimera(p) and DraftEroi.carica(g, team, k) >= 1.0
 	return g.hero_on and g.hz != null and g.mode == "play" and g.pull == null and g.hz[team][k] <= 0.0 and hero_of(team, k) != null
 
 
@@ -350,6 +372,9 @@ func hero_use(team: int, k: String, combo: bool = false) -> bool:
 	if not hero_ready(team, k):
 		return false
 	var ck: Variant = combo_for(team, k) if (combo and combo_ready(team, k)) else null
+	if not g.draft_eroi.is_empty():
+		_usa_carica(team, k, ck)
+		return true
 	var p: GiocatoreSim = hero_of(team, k)
 	var lv: int = hero_lv_of(p)
 	var du: float = hero_dur(k, lv)
@@ -390,6 +415,96 @@ func hero_use(team: int, k: String, combo: bool = false) -> bool:
 	return true
 
 
+func chimera(p: GiocatoreSim) -> bool:
+	return not g.draft_eroi.is_empty() and p.hero in ["lupo", "polpo"] and combo_on(p.t, "lupo+polpo")
+
+
+func _usa_carica(team: int, k: String, ck: Variant) -> void:
+	var p: GiocatoreSim = hero_of(team, k)
+	var chiavi: Array = [k] if ck == null else Array(str(ck).split("+"))
+	for id in chiavi:
+		var eroe: GiocatoreSim = hero_of(team, id)
+		g.draft_eroi["carica"][team][id] = 0
+		_attiva_abilita(eroe, id, ck)
+	if ck != null:
+		var durata: float = 999.0 if ck == "lupo+polpo" else COMBO_DUR
+		g.cmb[team] = {"k": ck, "t": durata, "b0": g.st["blk"][team]}
+		if not g.st.has("combo"):
+			g.st["combo"] = [0, 0]
+		g.st["combo"][team] += 1
+		s.ganci.emetti("combo", [team, ck, p])
+
+
+func _attiva_abilita(p: GiocatoreSim, k: String, ck: Variant) -> void:
+	var durata: float = hero_dur(k, hero_lv_of(p))
+	if k in ["polpo", "giraffa"] or ck == "lupo+polpo":
+		durata = 999.0
+	p.hx = durata
+	p.hxd = durata
+	if k == "lupo" or ck == "lupo+polpo" or (ck == "clone+lupo" and k == "clone"):
+		p.hrb = p.s
+		p.s = p.s.duplicate()
+		for sk in ["vel", "sca", "sal"]:
+			p.s[sk] = minf(99.0, p.s[sk] + (6.0 if sk == "sal" else (22.0 if ck == "lupo+polpo" else 18.0)))
+	match k:
+		"clone":
+			clone_make(p)
+		"mietitore":
+			for q in t[1 - p.t]:
+				q.st = maxf(0.0, q.st - 15.0)
+		"tempo":
+			if ck != "giraffa+tempo":
+				var avversari: Array = t[1 - p.t]
+				var q: GiocatoreSim = avversari[int(s.rng.prossimo() * avversari.size())]
+				if not g.draft_eroi.has("blocco"):
+					g.draft_eroi["blocco"] = {}
+				g.draft_eroi["blocco"][q] = 2.5
+				q.vx = 0.0
+				q.vy = 0.0
+		"ghiaccio":
+			for q in t[1 - p.t]:
+				if MathJs.hypot(q.x - p.x, q.y - p.y) <= ICE_R * (1.5 if ck == "ghiaccio+tempo" else 1.0):
+					q.frz = ICE_T * (2.0 if ck == "ghiaccio+tempo" else 1.0)
+	if not g.st.has("hero"):
+		g.st["hero"] = [0, 0]
+	g.st["hero"][p.t] += 1
+	s.ganci.emetti("hero", [p, k, true])
+
+
+func bonus_handblock(p: GiocatoreSim) -> float:
+	if g.draft_eroi.is_empty() or (p.hero != "polpo" and not chimera(p)):
+		return 1.0
+	if combo_on(p.t, "polpo+tempo") or chimera(p):
+		return 2.3
+	return 2.0 if hero_on(p) else 1.3
+
+
+func fine_bonus(p: GiocatoreSim, k: String) -> void:
+	if not g.draft_eroi.is_empty() and hero_on(p, k) and not chimera(p):
+		hero_end(p)
+
+
+func velocita_disco(f: Dictionary) -> float:
+	if g.draft_eroi.is_empty():
+		return 1.0
+	if combo_on(f["team"], "giraffa+tempo"):
+		return 0.65
+	return 0.82 if hero_on(hero_of(f["team"], "tele"), "tele") else 1.0
+
+
+func calamita(f: Dictionary, dt: float) -> void:
+	if g.draft_eroi.is_empty():
+		return
+	if combo_on(f["team"], "giraffa+tele"):
+		var q: GiocatoreSim = hero_of(f["team"], "giraffa")
+		if q != null and q != f["thrower"]:
+			hero_steer(f, {"x": q.x + q.vx * 0.6, "y": q.y + q.vy * 0.6}, dt)
+	if combo_on(1 - int(f["team"]), "polpo+tele"):
+		var q: GiocatoreSim = hero_of(1 - int(f["team"]), "polpo")
+		if q != null and MathJs.hypot(q.x - g.disc["x"], q.y - g.disc["y"]) <= 5.0:
+			hero_steer(f, {"x": q.x, "y": q.y}, dt * 0.28)
+
+
 ## PWA: heroEnd(p). Fine della trasformazione.
 func hero_end(p: GiocatoreSim) -> void:
 	if p.hrb != null:
@@ -407,6 +522,9 @@ func hero_end(p: GiocatoreSim) -> void:
 
 ## PWA: heroReset(). A ogni punto: nessuna trasformazione resta.
 func hero_reset() -> void:
+	if not g.draft_eroi.is_empty() and g.cmb != null:
+		g.cmb = [null, null]
+		g.draft_eroi.erase("blocco")
 	for p in t[0] + t[1]:
 		if _n(p.hx) > 0.0 or p.hrb != null:
 			hero_end(p)
@@ -429,8 +547,13 @@ func hero_tick(dt: float) -> void:
 		if _n(p.frz) > 0.0:
 			p.frz = maxf(0.0, p.frz - dt)
 	combo_tick(dt)
+	var blocco: Dictionary = g.draft_eroi.get("blocco", {})
+	for q in blocco.keys():
+		blocco[q] = float(blocco[q]) - dt
+		if blocco[q] <= 0.0:
+			blocco.erase(q)
 	for team in [0, 1]:
-		if hero_on(hero_of(team, "mietitore"), "mietitore"):
+		if (g.draft_eroi.is_empty() or combo_on(team, "ghiaccio+mietitore")) and hero_on(hero_of(team, "mietitore"), "mietitore"):
 			var gm: bool = combo_on(team, "ghiaccio+mietitore")
 			for q in t[1 - team]:
 				q.st = maxf(0.0, q.st - REAP_DRAIN * (2.0 if (gm and _n(q.frz) > 0.0) else 1.0) * dt)   # il mietitore toglie energia a tutti gli avversari in campo
@@ -464,7 +587,9 @@ func hero_tick(dt: float) -> void:
 	hero_rubata()
 	hero_ai(dt)
 	var f: Variant = g.flight
-	if f != null and g.pull == null and hero_on(hero_of(f["team"], "tele"), "tele"):
+	if f != null and g.pull == null:
+		calamita(f, dt)
+	if f != null and g.pull == null and hero_on(hero_of(f["team"], "tele"), "tele") and (g.draft_eroi.is_empty() or not combo_on(f["team"], "giraffa+tele")):
 		var ai: bool = f["team"] == 1 or g.auto
 		var rc: GiocatoreSim = null
 		for p in t[f["team"]]:
@@ -504,7 +629,8 @@ func hero_steer(f: Dictionary, pt: Dictionary, dt: float) -> bool:
 		da -= 2.0 * PI
 	while da < -PI:
 		da += 2.0 * PI
-	da = clampf(da, -HERO_TK_ROT * dt, HERO_TK_ROT * dt)
+	var rot: float = HERO_TK_ROT * (1.55 if not g.draft_eroi.is_empty() and combo_on(f["team"], "tele+vento") else 1.0)
+	da = clampf(da, -rot * dt, rot * dt)
 	if absf(da) < 1e-4 and _n(f.get("ext")) == 0.0:
 		return false
 	var b: float = a + da
@@ -555,6 +681,8 @@ func hero_ai(dt: float) -> void:
 			hero_use_ai(team, "vento", lv)   # prima di un lancio suo, o mentre lancia l'avversario
 		if hero_ready(team, "mietitore") and (g.holder != null or f != null) and s.rng.prossimo() < 0.3 * k1:
 			hero_use_ai(team, "mietitore", lv)
+		if not g.draft_eroi.is_empty() and hero_ready(team, "tempo") and g.holder != null and g.holder.t != team and s.rng.prossimo() < 0.8 * k1:
+			hero_use_ai(team, "tempo", lv)
 		var c: GiocatoreSim = hero_of(team, "clone")
 		if c != null and hero_ready(team, "clone") and g.holder != null and g.holder != c and s.rng.prossimo() < 0.35 * k1:
 			hero_use_ai(team, "clone", lv)   # in attacco libera il clone, in difesa copre un altro uomo
@@ -728,7 +856,7 @@ func combo_tick(dt: float) -> void:
 ## PWA: heroRubata(). «Rubata guidata»: il disco appena intercettato dal polpo riparte subito verso un compagno libero (una volta per combo).
 func hero_rubata() -> void:
 	var h: GiocatoreSim = g.holder
-	if h == null or g.flight != null or g.pull != null or g.mode != "play" or not hero_on(h, "polpo") or not combo_on(h.t, "polpo+tele"):
+	if h == null or g.flight != null or g.pull != null or g.mode != "play" or h.hero != "polpo" or (g.draft_eroi.is_empty() and not hero_on(h, "polpo")) or not combo_on(h.t, "polpo+tele"):
 		return
 	var c: Dictionary = g.cmb[h.t]
 	if c.get("rg") == true or g.hold_t > 0.25 or g.freeze > 0.0:

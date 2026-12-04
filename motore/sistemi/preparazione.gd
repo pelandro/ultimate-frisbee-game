@@ -278,6 +278,7 @@ func new_game() -> void:
 	g.finish = null
 	s.poser.poser_reset()
 	s.eroi.hero_reset()
+	g.draft_eroi.clear()
 	g.hero_on = false
 	g.hz = null
 	g.dec = null
@@ -394,6 +395,10 @@ func avvia_ut(rosa_mia: Array, titolari: Array, rosa_opp: Array, nome_opp: Strin
 ## che era la sua carta o, se non e' tra i 7, al piu' debole senza eroe.
 func _eroi_ut(rosa_opp: Array, eroi: Dictionary) -> void:
 	g.hero_on = true
+	if not RegolePwa.solo_pwa:
+		DraftEroi.inizializza(g)
+		s.eroi.hero_init([], [])
+		return
 	var mine: Array = []
 	var oppk: Array = []
 	var hc: Dictionary = eroi["hc"]

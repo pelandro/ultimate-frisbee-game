@@ -32,8 +32,13 @@ func aggiorna() -> void:
 	if not visible:
 		return
 	var chiavi: Array = g.hk[0] if (g.hk != null and g.hk[0] != null) else Superpoteri.HERO_K
-	if ",".join(chiavi) != _chiave:
+	if _barra == null or ",".join(chiavi) != _chiave:
 		_ricrea(chiavi)
+	if not g.draft_eroi.is_empty():
+		for b in _bottoni:
+			b.stato_carica(DraftEroi.carica(g, 0, b.eroe), s.eroi.hero_ready(0, b.eroe), s.eroi.combo_ready(0, b.eroe))
+		_barra.hide()
+		return
 	var gt: float = float(g.gt) if g.gt != null else 0.0
 	for b in _bottoni:
 		var k: String = b.eroe
@@ -79,6 +84,9 @@ func _ricrea(chiavi: Array) -> void:
 
 
 func _usa(b: BottoneEroe) -> void:
+	if not ses.sim.g.draft_eroi.is_empty():
+		ses.comando("eroe", [b.eroe, ses.sim.eroi.combo_ready(0, b.eroe)])
+		return
 	if not ses.sim.eroi.combo_ready(0, b.eroe):
 		ses.comando("eroe", [b.eroe, false])
 		return
@@ -123,6 +131,8 @@ class BottoneEroe:
 	var _testo: String = ""
 	var _cerchio: float = 0.0
 	var _buono: bool = false
+	var _draft: bool = false
+	var _combo: bool = false
 	var _icona: IconaEroe
 
 	func _init(k: String) -> void:
@@ -149,6 +159,16 @@ class BottoneEroe:
 		_icona.modulate = Color.WHITE if (pronto or attivo) else Color(0.7, 0.7, 0.75, 0.55)
 		queue_redraw()
 
+	func stato_carica(parte: float, pronto: bool, combo: bool) -> void:
+		_draft = true
+		_combo = combo
+		_parte = parte
+		_pronto = pronto
+		_icona.hide()
+		custom_minimum_size = Vector2(102, 38)
+		queue_redraw()
+
+
 	func _spicchio(centro: Vector2, raggio: float, parte: float, colore: Color) -> void:
 		if parte >= 0.999:
 			draw_circle(centro, raggio, colore)
@@ -160,6 +180,19 @@ class BottoneEroe:
 			draw_colored_polygon(punti, colore)
 
 	func _draw() -> void:
+		if _draft:
+			draw_rect(Rect2(Vector2.ZERO, size), TemaPixel.BORDO)
+			var colore: Color = Color("#713da0") if _combo else (Color("#b63345") if _pronto else TemaPixel.CHIP)
+			draw_rect(Rect2(Vector2(2, 2), size - Vector2(4, 5)), colore)
+			var f: Font = TemaPixel.font(TemaPixel.FONT_TESTO)
+			var nome: String = Traduttore.tr_testo(str(Superpoteri.HERO[eroe]["n"]))
+			var dim: int = 13
+			while dim > 8 and f.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, dim).x > size.x - 10.0:
+				dim -= 1
+			draw_string(f, Vector2(5, 21), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, dim, TemaPixel.INK)
+			draw_rect(Rect2(5, 26, size.x - 10.0, 6), TemaPixel.BORDO)
+			draw_rect(Rect2(5, 26, (size.x - 10.0) * clampf(_parte, 0, 1), 6), TemaPixel.ACCENT)
+			return
 		var c: Vector2 = size / 2.0
 		var r: float = size.x / 2.0
 		draw_circle(c + Vector2(0, 2), r, Color(0, 0, 0, 0.45))

@@ -108,7 +108,7 @@ func _mostra() -> void:
 	if ha_carte:
 		_vai("squadra", "roster", "La tua squadra", "%d giocatori · titolari %d/7" % [(ut["col"] as Array).size(), (ut["sel"] as Array).size()], "res://app/schermate/ut_squadra.tscn")
 		if onl.hm:
-			_vai("eroi", "fulmine", "Eroi", EroiUt.ut_hero_sub(ut), "res://app/schermate/ut_eroi.tscn")
+			_vai("eroi", "fulmine", "Eroi", "Collezione e abilità", "res://app/schermate/ut_eroi.tscn")
 		var n_acc: int = _accessori(ut)
 		_vai("equipaggiamento", "maglia", "Equipaggiamento", ("%d accessori" % n_acc) if n_acc > 0 else "Accessori", "res://app/schermate/ut_equipaggiamento.tscn")
 	var cl: SchedaScelta = _vai("classifica", "coppa", "Classifica", "I migliori giocatori online", "res://app/schermate/ut_classifica.tscn")

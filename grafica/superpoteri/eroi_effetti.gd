@@ -61,7 +61,7 @@ func gelo(avversari: Array) -> void:
 
 ## PWA: HOOKS.combo(t,k,p): la scritta grande al centro e le scintille dei due eroi.
 func combo_partita(s: MatchSim, squadra: int, k: String, p: GiocatoreSim) -> void:
-	combo = {"txt": str(Superpoteri.HERO_COMBO[k]["n"]).to_upper() + "!", "mine": squadra == 0, "t0": float(s.g.tick)}
+	combo = {"txt": Traduttore.tr_testo("Chimere" if k == "lupo+polpo" and not s.g.draft_eroi.is_empty() else str(Superpoteri.HERO_COMBO[k]["n"])).to_upper() + "!", "mine": squadra == 0, "t0": float(s.g.tick)}
 	for h in k.split("+"):
 		var q: GiocatoreSim = s.eroi.hero_of(squadra, h)
 		if q == null:
@@ -79,6 +79,11 @@ func _in_campo(s: MatchSim, t: int, k: String) -> bool:
 ## PWA: heroTkFx(), prima degli effetti: onde di freddo, folate del vento, scie del mietitore, disco guidato, rallentatore e combo.
 func disegna(p: Pittore, s: MatchSim) -> void:
 	var g: StatoPartita = s.g
+	if not g.draft_eroi.is_empty():
+		for q in g.draft_eroi.get("blocco", {}):
+			var tempo: GiocatoreSim = s.eroi.hero_of(1 - q.t, "tempo")
+			if tempo != null and float(g.draft_eroi["blocco"][q]) > 2.15:
+				p.pline(cam.sxw(tempo.x), cam.syw(tempo.y) - 13, cam.sxw(q.x), cam.syw(q.y) - 11, "#d5a3ff", 2)
 	if not g.hero_on:
 		onde.clear()
 		return

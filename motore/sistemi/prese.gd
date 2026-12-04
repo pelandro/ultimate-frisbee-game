@@ -69,7 +69,11 @@ func drop_prob(p: GiocatoreSim, diff: float) -> float:
 func try_catch(f: Dictionary, o: Dictionary, def: Array, l: Dictionary) -> void:
 	var ci: Dictionary = catch_info(f, o, def)
 	var p: GiocatoreSim = o["p"]
-	if s.rng.prossimo() < drop_prob(p, ci["diff"]) * (1.0 - Intesa.DUO_DROP * (0.0 if f.get("duo_l") == null else f["duo_l"])):   # disco sfuggito: e' un errore di chi riceve, non di chi lancia
+	var errore: float = drop_prob(p, ci["diff"]) * (1.0 - Intesa.DUO_DROP * (0.0 if f.get("duo_l") == null else f["duo_l"]))
+	if not g.draft_eroi.is_empty() and s.eroi.hero_on(p, "giraffa") and (f.get("high", false) or ci["kind"] == "salto"):
+		errore = maxf(0.0, 1.0 - 2.0 * (1.0 - errore))
+		s.eroi.fine_bonus(p, "giraffa")
+	if s.rng.prossimo() < errore:   # una presa mancata conta come errore di chi riceve
 		g.st["drop"][f["team"]] += 1
 		s.ganci.emetti("sfx", ["drop"])
 		var sp: Dictionary = l if in_field(l) else out_restart(p)   # gli e' sfuggito sopra la zona fuori: l'ultimo a toccarlo in campo e' lui (WFDF 11.8)
@@ -162,7 +166,13 @@ func catch_by(f: Dictionary, p: GiocatoreSim, msg: String, ck: String = "") -> v
 	var catch_kind: String = ck
 	if catch_kind == "":
 		catch_kind = "tuffo" if _ha(msg, ["tuffo"]) else ("salto" if _ha(msg, ["salto"]) else "")
+	DraftEroi.azione(g, f["thrower"], "passaggio")
+	DraftEroi.azione(g, p, "presa")
+	if f.get("high", false) or catch_kind == "salto":
+		s.eroi.fine_bonus(p, "giraffa")
+		DraftEroi.azione(g, p, "alta")
 	if catch_kind == "tuffo":
+		DraftEroi.azione(g, p, "tuffo")
 		s.atl.ath_success(p, "tuf")
 	if catch_kind == "salto":
 		s.atl.ath_success(p, "sal")
@@ -243,6 +253,7 @@ func catch_by(f: Dictionary, p: GiocatoreSim, msg: String, ck: String = "") -> v
 
 ## PWA: finishTurn(f,p,msg,spot,athKind). Un difensore prende o devia il disco: turnover (o Callahan nella meta che attacca).
 func finish_turn(f: Dictionary, p: GiocatoreSim, msg: String, spot: Variant, ath_kind: String = "dif") -> void:
+	DraftEroi.azione(g, p, "tuffo" if ath_kind == "tuf" else "difesa")
 	s.atl.ath_success(p, ath_kind)
 	s.lanci.register_throw(f["thrower"], false, f["cat"])
 	p.m["dif"] += 1
@@ -484,7 +495,11 @@ func dive_chain(f: Dictionary, l: Dictionary, atk: Array, def: Array, reach: Cal
 
 
 func _dive_p_of(o: Dictionary, reach: Callable) -> float:
-	return clampf(0.3 + 0.6 * s.atl.ath_stat(o["p"], "tuf") / 100.0 - 0.1 * (o["d"] - reach.call(o["p"])), 0.08, 0.95)
+	var p: GiocatoreSim = o["p"]
+	var potenziato: bool = not g.draft_eroi.is_empty() and s.eroi.hero_on(p, "polpo")
+	if potenziato:
+		s.eroi.fine_bonus(p, "polpo")
+	return minf(1.0, (2.0 if potenziato else 1.0) * clampf(0.3 + 0.6 * s.atl.ath_stat(o["p"], "tuf") / 100.0 - 0.1 * (o["d"] - reach.call(o["p"])), 0.08, 0.95))
 
 
 func _dive_step(c: Dictionary, i: int) -> void:

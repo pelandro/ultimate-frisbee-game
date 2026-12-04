@@ -18,6 +18,8 @@ static func _num(v: Variant) -> float:
 
 ## PWA: heroVis(p). Trasformato, e il fumo lo ha gia' coperto.
 static func visibile(g: StatoPartita, q: GiocatoreSim) -> bool:
+	if not g.draft_eroi.is_empty():
+		return g.hero_on and q.hero != null
 	if not g.hero_on or q.hero == null or _num(q.hx) <= 0.0:
 		return false
 	var durata: float = _num(q.hxd) if _num(q.hxd) > 0.0 else float(Superpoteri.HERO[q.hero]["dur"])
@@ -31,7 +33,9 @@ static func animato(g: StatoPartita, q: GiocatoreSim) -> bool:
 
 ## PWA: heroLook(p). Aspetto dell'eroe trasformato; chi e' congelato dallo stregone ha la pelle azzurra.
 static func aspetto(g: StatoPartita, q: GiocatoreSim, base: Dictionary) -> Dictionary:
-	var h: String = str(q.hero) if visibile(g, q) else ""
+	var h: String = str(testa(g, q)) if visibile(g, q) else ""
+	if h == "chimera":
+		h = "lupo"
 	var gelo: bool = _num(q.frz) > 0.0 or Js.vero(q.ice)
 	var ombra: bool = Js.vero(q.shade)
 	if h == "" and not gelo and not ombra:
@@ -51,7 +55,7 @@ static func aspetto(g: StatoPartita, q: GiocatoreSim, base: Dictionary) -> Dicti
 static func scala(g: StatoPartita, q: GiocatoreSim) -> float:
 	if not g.hero_on or q.hero == null:
 		return 1.0
-	return 1.4 if (visibile(g, q) and q.hero == "lupo") else 1.15
+	return 1.4 if (visibile(g, q) and testa(g, q) in ["lupo", "chimera"]) else 1.15
 
 
 ## PWA: heroTop(p). Il nome sta sopra il collo della giraffa, il cervello o le orecchie.
@@ -59,3 +63,13 @@ static func sopra(g: StatoPartita, q: GiocatoreSim) -> int:
 	if not visibile(g, q):
 		return 0
 	return 18 if q.hero == "giraffa" else (8 if q.hero == "tele" else (4 if q.hero == "lupo" else 0))
+
+
+static func testa(g: StatoPartita, q: GiocatoreSim) -> Variant:
+	if not g.draft_eroi.is_empty() and g.cmb[q.t] != null:
+		var combo: String = g.cmb[q.t]["k"]
+		if combo == "lupo+polpo" and q.hero in ["lupo", "polpo"]:
+			return "chimera"
+		if combo == "clone+lupo" and q.hero == "clone":
+			return "lupo"
+	return q.hero

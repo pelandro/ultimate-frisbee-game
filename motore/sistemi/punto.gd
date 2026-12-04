@@ -191,6 +191,8 @@ func advance_simulation(remainder: float, elapsed: float, step: Callable) -> flo
 
 ## PWA: update(dt). Un fotogramma di simulazione.
 func update(dt: float) -> void:
+	if g.mode == "draft":
+		return
 	var dtr: float = dt   # tempo reale (il rallentatore agisce solo sul tempo di gioco)
 	var kt: float = (K_DEF if (g.auto or s.defman()) else K_DEF_AUTO) if (g.poss == 1 and g.pull == null) else K_ATT
 	g.k = g.k + (kt - g.k) * (1.0 - MathJs.exp(-dt * 3.0)) if g.k != 0.0 else kt   # il cambio di velocita' e' graduale

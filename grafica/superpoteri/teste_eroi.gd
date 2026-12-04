@@ -8,6 +8,12 @@ const OUT: String = Pittore.OUT
 
 static func disegna(eroe: String, r: Callable, o: Dictionary) -> bool:
 	match eroe:
+		"chimera":
+			_lupo(r, o)
+			for i in [0, 1]:
+				var x: int = int(o["x"]) + (-1 if i == 0 else 1) * 5
+				r.call(x, int(o["sy"]) + 1, 2, 4, "#a568b1")
+				r.call(x - i, int(o["sy"]) + 5, 3, 1, "#e29cde")
 		"lupo":
 			_lupo(r, o)
 		"giraffa":

@@ -105,7 +105,7 @@ static func ut_hero_open(ut: Dictionary, v: int, rng: Rng) -> Array:
 			else:
 				k = Superpoteri.HERO_K[int(floorf(rng.prossimo() * Superpoteri.HERO_K.size()))]
 		var had: int = int(hc.get(k, 0))
-		if had >= Superpoteri.HERO_LV_MAX:
+		if had >= (Superpoteri.HERO_LV_MAX if RegolePwa.solo_pwa else DraftEroi.LV_MAX):
 			g += HERO_DUP
 			out.append({"hk": k, "lv": had, "max": true})
 		else:

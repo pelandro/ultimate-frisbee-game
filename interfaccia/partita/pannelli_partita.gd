@@ -213,6 +213,28 @@ func di_segnalazione(testo: String) -> bool:
 
 # ---------------------------------------------------------------- intervallo
 
+func apri_draft() -> void:
+	var g: StatoPartita = _g()
+	var col: VBoxContainer = _apri("Draft degli eroi", "Scegli un eroe per questa partita.", minf(520.0, get_viewport_rect().size.x - 56.0))
+	var d: Dictionary = g.draft_eroi
+	var offerte: HFlowContainer = HFlowContainer.new()
+	offerte.add_theme_constant_override("h_separation", 6)
+	offerte.add_theme_constant_override("v_separation", 6)
+	col.add_child(offerte)
+	for id in DraftEroi.opzioni(g, 0):
+		var k: String = id.trim_prefix("+")
+		var aumenta: bool = id.begins_with("+")
+		var livello: int = mini(3, maxi(int(d["squadre"][0].get(k, 0)) + 1, int(d["livello"]) + 1)) if aumenta else int(d["livello"])
+		var nome: String = Traduttore.tr_testo(Superpoteri.HERO[k]["n"])
+		var titolo: String = ("↑ " if aumenta else "") + "%s · %d" % [nome, livello]
+		var b: Button = TemaPixel.pulsante(titolo, "sec")
+		b.tooltip_text = Traduttore.tr_testo(DraftEroi.ABILITA[k])
+		b.pressed.connect(func() -> void:
+			if ses.comando("eroe", [id, false]):
+				_chiudi())
+		offerte.add_child(b)
+
+
 ## HOOKS.half: la partita e' a meta' (G.mode = «half»); il campo e' fermo da solo.
 func apri_intervallo() -> void:
 	var col: VBoxContainer = _apri_grande("Intervallo", _punteggio())

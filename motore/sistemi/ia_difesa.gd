@@ -240,6 +240,13 @@ func update_defenders(dt: float) -> void:
 					a.mark = b.mark
 					b.mark = tm
 	for q in d_t:
+		if not g.draft_eroi.is_empty() and (s.eroi.hero_on(q, "lupo") or s.eroi.chimera(q)) and (q != g.ctrl or g.cdir == null) and g.flight != null:
+			var f: Dictionary = g.flight
+			var dx: float = float(f["tx"]) - float(f["sx"])
+			var dy: float = float(f["ty"]) - float(f["sy"])
+			if MathJs.hypot(dx, dy) >= 24.0 and MathJs.hypot(q.x - float(f["tx"]), q.y - float(f["ty"])) <= 14.0:
+				s.mov.move_to(q, f["tx"], f["ty"], dt, 1.18, 1.12)
+				continue
 		q.n_t -= dt
 		if q.n_t <= 0.0:
 			var am: float = clampf(1.0 + (0.6 - q.s.vis / 100.0) * 5.0, 0.2, 3.0) * s.punto.aik(q.t)["mark"] * (0.5 if q.tratto == "lock" else 1.0) * (1.0 - ADAPT_TIGHT * ak) * (1.0 - FIT_TIGHT * ft)
