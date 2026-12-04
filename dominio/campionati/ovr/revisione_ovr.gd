@@ -7,11 +7,12 @@ extends RefCounted
 ## Premi e statistiche Open, Women e Mixed. Riscontri in docs/OVERALL-PREMI-TORNEI-2026.md.
 const TARGET_TORNEI: Dictionary = {
 	"Clapham Ultimate": {"foord justin": 93},
+	"Mooncatchers": {"daan de marree": 98},
 	"Wall City": {"greenwald hartley": 92},
 	"Boston Brute Squad": {"levke walczak": 96},
 	"Monkey Women": {"agathe crouzat": 86},
 }
-const TARGET_MERCATO: Dictionary = {"foord justin": 93, "go johnson tannor": 92}
+const TARGET_MERCATO: Dictionary = {"foord justin": 93, "go johnson tannor": 92, "daan de marree": 98}
 
 
 static func target_torneo(club: String, nome: String, base: int) -> int:
