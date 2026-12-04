@@ -158,7 +158,7 @@ static func build_market(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	# internazionali: le stelle vere (niente giocatori troppo anziani o troppo deboli), poi giocatori dei club stranieri
 	var have: Dictionary = mk_mine(sv)
 	var ab: Array = sv.d.get("abroad", [])
-	var spool: Array = Dati.stelle().filter(func(r: Array) -> bool:
+	var spool: Array = RevisioneOvr.stelle_mercato().filter(func(r: Array) -> bool:
 		var nome: String = str(r[0]) + " " + str(r[1])
 		return not have.has(nome) and not ab.has(nome) and not Mondo.us_star_taken(sv, r) and not Mondo.ln_star_taken(sv, r) and float(r[4]) <= lv + 10.0 + (3.0 if sv.rep >= 60.0 else 0.0) and int(r[4]) >= 78 \
 				and GiocatoriVeri.us_age_of(r[0], r[1], int(r[2]))[0] + maxi(0, sv.season - 1) <= mini(37, star_limit(r)))

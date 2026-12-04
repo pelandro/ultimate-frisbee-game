@@ -168,7 +168,15 @@ func test_rose_esistenti() -> void:
 		var riferimento: Array = _rosa(nome)
 		RegolePwa.solo_pwa = false
 		n += attuale.size()
-		if attuale != riferimento:
+		var attesi: Dictionary = RevisioneOvr.TARGET_TORNEI.get(nome, {})
+		var controllata: Array = attuale.duplicate(true)
+		if controllata.size() == riferimento.size():
+			for i: int in controllata.size():
+				var scheda: Dictionary = controllata[i]
+				if attesi.has(GiocatoriVeri.name_key(scheda["full"])):
+					for campo: String in ["s", "tl", "tf", "tv"]:
+						scheda[campo] = riferimento[i][campo]
+		if controllata != riferimento:
 			diversi.append(nome)
 		if attuale.is_empty():
 			invalidi.append(nome)
@@ -180,7 +188,7 @@ func test_rose_esistenti() -> void:
 			var chiave: String = GiocatoriVeri.name_key(p["label"])
 			if valori.has(chiave):
 				assegnati += 1
-				if ovr != valori[chiave]:
+				if ovr != RevisioneOvr.target_torneo(nome, p["label"], int(valori[chiave])):
 					discordanti.append("%s / %s (%d → %d)" % [nome, p["full"], valori[chiave], ovr])
 	ok("rose e gerarchie di tutti i club rispettano i dati di partenza", diversi.is_empty(),
 		"%d club, %d posti" % [club.size(), n], ", ".join(diversi.slice(0, 10)))
@@ -188,3 +196,16 @@ func test_rose_esistenti() -> void:
 		str(invalidi.size()), ", ".join(invalidi.slice(0, 10)))
 	ok("gli Overall nominali assegnati coincidono con quelli prodotti dagli attributi", assegnati > 2500 and discordanti.is_empty(),
 		"%d verificati" % assegnati, ", ".join(discordanti.slice(0, 10)))
+
+func test_revisioni_tornei() -> void:
+	for club: String in RevisioneOvr.TARGET_TORNEI:
+		var valori: Dictionary = {}
+		for p: Dictionary in _rosa(club):
+			valori[GiocatoriVeri.name_key(p["full"])] = Overall.ovr(p)
+		for nome: String in RevisioneOvr.TARGET_TORNEI[club]:
+			uguale(nome, RevisioneOvr.TARGET_TORNEI[club][nome], valori.get(nome, -1))
+	var mercato: Dictionary = {}
+	for r: Array in RevisioneOvr.stelle_mercato():
+		mercato[GiocatoriVeri.name_key(str(r[0]) + " " + str(r[1]))] = r[4]
+	for nome: String in RevisioneOvr.TARGET_MERCATO:
+		uguale(nome + " sul mercato", RevisioneOvr.TARGET_MERCATO[nome], mercato.get(nome, -1))
