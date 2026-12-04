@@ -1,5 +1,7 @@
 # Audit delle prestazioni di Pixel Ultimate
 
+La [procedura di benchmark mobile](BENCHMARK-MOBILE.md) descrive il diario per le partite giocate e la matrice per Android e iOS.
+
 ## Prima apertura di Mercato e Rosa
 
 Il riferimento per questo passaggio è `7a4f907`. Le misure usano processi nuovi, profili temporanei, Compatibility su Mesa llvmpipe e una finestra di 844 × 390. Sono riportate le mediane di tre coppie A/B, con ordine alternato.

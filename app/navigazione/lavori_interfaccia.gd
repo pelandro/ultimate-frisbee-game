@@ -3,6 +3,8 @@ extends Node
 ## Un solo budget per la preparazione in scena. I lavori pronti avanzano a turno.
 ## Un passo in attesa cede il resto del fotogramma agli altri.
 
+signal passo_lento(id: int, nome: String, durata_us: int)
+
 enum Esito { AVANZATO, ATTESA, FINITO }
 
 const BUDGET_US: int = 4500
@@ -60,6 +62,8 @@ func registra(id: int, nome: String, durata_us: int, esito: int) -> void:
 	dati["massimo_us"] = maxi(dati["massimo_us"], durata_us)
 	if dati["callback"] <= 1024:
 		dati["campioni_us"].append(durata_us)
+	if durata_us > budget_us:
+		passo_lento.emit(id, nome, durata_us)
 
 
 func _process(_delta: float) -> void:

@@ -24,6 +24,10 @@ var _ascisse: PackedFloat64Array = PackedFloat64Array()
 var _param: Dictionary = {}
 var costruzioni: int = 0
 var costruzione_us: int = 0
+var profila_costruzione: bool = false
+var celle_e_posti_us: int = 0
+var invio_atlante_us: int = 0
+var buffer_istanze_us: int = 0
 
 
 func _ready() -> void:
@@ -134,7 +138,9 @@ func imposta(sc: Scena, pub: Pubblico, righe: Array) -> void:
 						istanze.append([yb, cl, wxm, fase, tipo + 128])
 	_inizi_riga.append(istanze.size())
 	_ascisse.resize(istanze.size())
+	var t_atlante: int = Time.get_ticks_usec() if profila_costruzione else 0
 	atlante.aggiorna()
+	var t_istanze: int = Time.get_ticks_usec() if profila_costruzione else 0
 	if prima_volta:
 		materiale.set_shader_parameter("atlante", atlante.texture)
 	multimesh.instance_count = 0
@@ -159,7 +165,12 @@ func imposta(sc: Scena, pub: Pubblico, righe: Array) -> void:
 		buffer[offset + 11] = d[4]
 	multimesh.buffer = buffer
 	costruzioni += 1
-	costruzione_us += Time.get_ticks_usec() - t0
+	var fine: int = Time.get_ticks_usec()
+	costruzione_us += fine - t0
+	if profila_costruzione:
+		celle_e_posti_us += t_atlante - t0
+		invio_atlante_us += t_istanze - t_atlante
+		buffer_istanze_us += fine - t_istanze
 
 
 func _stessi_posti(righe: Array) -> bool:

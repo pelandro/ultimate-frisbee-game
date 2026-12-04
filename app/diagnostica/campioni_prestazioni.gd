@@ -31,7 +31,7 @@ static func memoria() -> Dictionary:
 		"texture_bytes": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) if renderer else null,
 		"video_bytes": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) if renderer else null,
 	}
-	if OS.get_name() == "Linux":
+	if OS.get_name() in ["Linux", "Android"]:
 		var stato: FileAccess = FileAccess.open("/proc/self/status", FileAccess.READ)
 		while stato != null and not stato.eof_reached():
 			var riga: String = stato.get_line()

@@ -27,6 +27,7 @@ var nodi: Dictionary = {}
 var _nomi: Array = []
 const MAX_REGISTRAZIONI: int = 3   # pose nuove (mai viste) disegnate al massimo per fotogramma
 var _registrate: int = 0
+var misura_pose: MisuraPose
 var _look_corrente: Variant = null
 var a_ph_corrente: float = 0.0   # la fase della corsa del giocatore che si sta disegnando (puppet la legge)
 var verifica_errori: int = 0
@@ -162,8 +163,13 @@ var VERIFICA_POSE: bool = OS.has_environment("VERIFICA_POSE")   # prova: a ogni 
 
 ## Disegna una posa dei piedi in (x, y) in un registro e la salva come texture del nodo (le coordinate registrate sono quelle dello schermo).
 func _registra(nodo: NodoOmino, q: GiocatoreSim, k: Variant, x: int, y: int, dvp: float, ddir: int, ghost: bool, an: int, en: int, air: float, fp: int, pp: String, run: float, arm: float, ex: Dictionary, dva: bool, g: StatoPartita) -> void:
+	var inizio: int = Time.get_ticks_usec() if misura_pose != null else 0
 	var reg: RegistroDisegno = _disegna_posa(q, x, y, dvp, ddir, ghost, an, en, air, fp, pp, run, arm, ex, dva, g, nodo)
+	var raster: int = Time.get_ticks_usec() if misura_pose != null else 0
+	var espulsa: bool = misura_pose != null and not reg.rett.is_empty() and k != null and nodo.pose.size() >= NodoOmino.MAX_POSE
 	nodo.salva_posa(k, reg, x, y, nodo.mano)
+	if misura_pose != null:
+		misura_pose.registra(inizio, raster, not reg.rett.is_empty(), espulsa)
 
 
 func _disegna_posa(q: GiocatoreSim, x: int, y: int, dvp: float, ddir: int, ghost: bool, an: int, en: int, air: float, fp: int, pp: String, run: float, arm: float, ex: Dictionary, dva: bool, g: StatoPartita, nodo: NodoOmino) -> RegistroDisegno:
@@ -830,6 +836,8 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 		if dva or in_serie != null or vivo_eroe or typeof(chiave) != typeof(nodo.chiave) or chiave != nodo.chiave:   # (testo e intero non si confrontano: la chiave di chi esulta e' un testo)
 			var vive: bool = dva or in_serie != null or vivo_eroe   # pose che cambiano a ogni fotogramma: si ridisegnano sempre
 			var in_cache: bool = not vive and nodo.mostra_posa(chiave)
+			if misura_pose != null and not vive:
+				misura_pose.ricerca(in_cache)
 			if in_cache:
 				nodo.chiave = chiave
 				if VERIFICA_POSE:
