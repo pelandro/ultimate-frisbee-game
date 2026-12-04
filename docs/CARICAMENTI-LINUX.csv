@@ -1,0 +1,67 @@
+schermata,repliche_appaiate,visita,metrica,baseline_ms,attuale_ms,variazione_percentuale
+Titolo,3,1,interattiva_ms,1392.12,1099.64,-21.01
+Titolo,3,1,visibile_ms,1392.12,1099.64,-21.01
+Titolo,3,1,completa_ms,1392.12,1099.64,-21.01
+Titolo,3,2,interattiva_ms,46.82,40.46,-13.59
+Titolo,3,2,visibile_ms,46.82,40.46,-13.59
+Titolo,3,2,completa_ms,46.82,40.46,-13.59
+Partita veloce,3,1,interattiva_ms,2305.16,1734.49,-24.76
+Partita veloce,3,1,visibile_ms,1389.28,591.99,-57.39
+Partita veloce,3,1,completa_ms,2305.16,1734.49,-24.76
+Partita veloce,3,2,interattiva_ms,38.14,79.97,109.68
+Partita veloce,3,2,visibile_ms,38.14,44.47,16.61
+Partita veloce,3,2,completa_ms,38.14,79.97,109.68
+Home carriera,3,1,interattiva_ms,1685.94,1520.94,-9.79
+Home carriera,3,1,visibile_ms,1685.94,1520.94,-9.79
+Home carriera,3,1,completa_ms,1685.94,1520.94,-9.79
+Home carriera,3,2,interattiva_ms,49.89,72.91,46.14
+Home carriera,3,2,visibile_ms,49.89,72.91,46.14
+Home carriera,3,2,completa_ms,49.89,72.91,46.14
+Rosa,3,1,interattiva_ms,1183.7,1079.48,-8.8
+Rosa,3,1,visibile_ms,1183.7,1079.48,-8.8
+Rosa,3,1,completa_ms,1307.11,1162.73,-11.05
+Rosa,3,2,interattiva_ms,89.4,85.75,-4.08
+Rosa,3,2,visibile_ms,89.4,85.75,-4.08
+Rosa,3,2,completa_ms,183.95,281.77,53.18
+Mercato,3,1,interattiva_ms,1373.77,1153.21,-16.05
+Mercato,3,1,visibile_ms,1373.77,1153.21,-16.05
+Mercato,3,1,completa_ms,1937.82,1774.96,-8.4
+Mercato,3,2,interattiva_ms,78.29,72.44,-7.46
+Mercato,3,2,visibile_ms,78.29,72.44,-7.46
+Mercato,3,2,completa_ms,536.28,566.89,5.71
+Campionato,3,1,interattiva_ms,1248.22,859.74,-31.12
+Campionato,3,1,visibile_ms,1248.22,859.74,-31.12
+Campionato,3,1,completa_ms,1248.22,859.74,-31.12
+Campionato,3,2,interattiva_ms,82.25,70.25,-14.59
+Campionato,3,2,visibile_ms,82.25,70.25,-14.59
+Campionato,3,2,completa_ms,82.25,70.25,-14.59
+Società,3,1,interattiva_ms,1191.26,884.23,-25.77
+Società,3,1,visibile_ms,1191.26,884.23,-25.77
+Società,3,1,completa_ms,1191.26,884.23,-25.77
+Società,3,2,interattiva_ms,55.12,45.63,-17.21
+Società,3,2,visibile_ms,55.12,45.63,-17.21
+Società,3,2,completa_ms,55.12,45.63,-17.21
+Torneo,3,1,interattiva_ms,1743.45,1542.02,-11.55
+Torneo,3,1,visibile_ms,1743.45,1542.02,-11.55
+Torneo,3,1,completa_ms,13753.78,11723.03,-14.76
+Torneo,3,2,interattiva_ms,59.29,98.2,65.63
+Torneo,3,2,visibile_ms,59.29,98.2,65.63
+Torneo,3,2,completa_ms,82.18,114.23,38.99
+Ultimate Team,3,1,interattiva_ms,624.89,857.69,37.25
+Ultimate Team,3,1,visibile_ms,624.89,857.69,37.25
+Ultimate Team,3,1,completa_ms,9858.39,9157.02,-7.11
+Ultimate Team,3,2,interattiva_ms,31.56,39.41,24.87
+Ultimate Team,3,2,visibile_ms,31.56,39.41,24.87
+Ultimate Team,3,2,completa_ms,31.56,39.41,24.87
+Guida,3,1,interattiva_ms,665.9,759.8,14.1
+Guida,3,1,visibile_ms,665.9,759.8,14.1
+Guida,3,1,completa_ms,2021.11,2053.27,1.59
+Guida,3,2,interattiva_ms,54.9,101.53,84.96
+Guida,3,2,visibile_ms,54.9,101.53,84.96
+Guida,3,2,completa_ms,882.85,1264.37,43.21
+Tutorial,3,1,interattiva_ms,583.01,516.6,-11.39
+Tutorial,3,1,visibile_ms,583.01,516.6,-11.39
+Tutorial,3,1,completa_ms,583.01,516.6,-11.39
+Tutorial,3,2,interattiva_ms,44.16,45.18,2.31
+Tutorial,3,2,visibile_ms,44.16,45.18,2.31
+Tutorial,3,2,completa_ms,44.16,45.18,2.31
