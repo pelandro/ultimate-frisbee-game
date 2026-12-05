@@ -148,7 +148,11 @@ func _mostra_skin(scorri: ScrollContainer, e: Dictionary) -> void:
 		else:
 			var modello: ManichinoUt = ManichinoUt.new()
 			modello.custom_minimum_size = Vector2(70, 108)
-			modello.kit = EquipaggiamentoUt.divisa({"skin": id, "kit": e["kit"]})
+			var stato: Dictionary = {"skin": id, "kit": e["kit"]}
+			if id == EquipaggiamentoUt.SKIN_TIFOSO:
+				modello.divisa_campo = Stadio.divisa_ut(stato)
+			else:
+				modello.kit = EquipaggiamentoUt.divisa(stato)
 			interno.add_child(modello)
 		var bottone: Button = TemaPixel.pulsante(testo, "acceso" if indossata else "sec")
 		bottone.name = "skin_%s" % id
