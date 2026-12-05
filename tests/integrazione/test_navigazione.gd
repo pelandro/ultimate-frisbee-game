@@ -144,3 +144,55 @@ func test_lavori_condivisi_e_precocita() -> void:
 	Precocita.pubblica(seriale, versione)
 	ok("un calcolo di una revisione precedente non ripopola la mappa", not Precocita.pronta())
 	Precocita.pubblica(seriale, Precocita.revisione)
+
+
+func test_compilazione_anticipata() -> void:
+	# Senza schermo è spenta: si accende solo qui, su un elenco preparato davvero da get_global_class_list.
+	ok("senza schermo la compilazione anticipata parte spenta", not Navigazione.compila_in_anticipo)
+	Navigazione._prepara_compilazione()
+	var base: Array[String] = Navigazione._da_compilare_base.duplicate()
+	var resto: Array[String] = Navigazione._da_compilare.duplicate()
+	var tutti: Array[String] = base + resto
+	var livelli: Array[int] = []
+	for p: String in tutti:
+		livelli.append(Navigazione.LIVELLI.find(p.trim_prefix("res://").get_slice("/", 0)))
+	var ordinati: Array[int] = livelli.duplicate()
+	ordinati.sort()
+	ok("l'elenco va dal livello più basso al più alto", not tutti.is_empty() and livelli == ordinati)
+	ok("i livelli di base precedono interfaccia e app", base.all(func(p: String) -> bool: return Navigazione.LIVELLI.find(p.trim_prefix("res://").get_slice("/", 0)) < Navigazione.LIVELLI_BASE) \
+		and resto.all(func(p: String) -> bool: return Navigazione.LIVELLI.find(p.trim_prefix("res://").get_slice("/", 0)) >= Navigazione.LIVELLI_BASE))
+	ok("il dominio e la diagnostica non fanno da punto di partenza", not tutti.any(func(p: String) -> bool: return p.begins_with("res://dominio/") or p.contains("/diagnostica/")))
+	ok("l'elenco contiene la partita e le classi del motore", tutti.has("res://app/partita/partita.gd") and tutti.has("res://nucleo/rng.gd"))
+	# Un passo vero, con il caricatore a thread, su uno script non ancora in memoria (se il collaudo li ha già caricati tutti, si dice).
+	var libero: String = ""
+	for p: String in tutti:
+		if not ResourceLoader.has_cached(p):
+			libero = p
+			break
+	Navigazione._da_compilare_base.clear()
+	Navigazione._da_compilare.clear()
+	var scena: Node = Node.new()
+	albero.root.add_child(scena)
+	albero.current_scene = scena
+	if libero.is_empty():
+		ok("compila in sottofondo uno script non ancora caricato", true, "", "saltato: il collaudo aveva già caricato tutti gli script")
+	else:
+		Navigazione._da_compilare.append(libero)
+		Navigazione._precarica_da = 0
+		Navigazione.set_process(true)
+		for i in 600:
+			if not Navigazione._compila_ancora():
+				break
+			await albero.process_frame
+		ok("compila in sottofondo uno script non ancora caricato", ResourceLoader.has_cached(libero) and not Navigazione._compila_ancora(), libero)
+	# Una richiesta di schermata ha la precedenza: con una richiesta aperta non parte nessuna compilazione.
+	Navigazione._da_compilare.append("res://app/main.gd")
+	Navigazione._richiesta = "res://app/schermate/guida.tscn"
+	Navigazione._compila_in_anticipo()
+	uguale("durante una richiesta non si compila", "", Navigazione._compilazione)
+	Navigazione._richiesta = ""
+	Navigazione._da_compilare.clear()
+	Navigazione._compilazione_preparata = false
+	albero.current_scene = null
+	scena.queue_free()
+	await albero.process_frame

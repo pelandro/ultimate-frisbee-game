@@ -3,6 +3,10 @@ extends Control
 ## i riconoscimenti in alto a sinistra e il resto dietro «Altro» in alto a destra. Le prove di prestazioni e di costo usate sul telefono stanno in Impostazioni › Avanzate.
 ## Con i parametri --banco, --banco-motore, --misura-stadio, --misura-partita e --partita si salta il menu (prove da riga di comando).
 
+# Le prove da riga di comando impostano la partita per percorso: un riferimento a PartitaApp
+# farebbe compilare tutta la partita prima che il titolo compaia.
+const SCRIPT_PARTITA: String = "res://app/partita/partita.gd"
+
 var _versione: Label
 var _altro: Button
 var _icona_altro: IconaSezione
@@ -19,7 +23,7 @@ func _ready() -> void:
 		_apri_banco_motore.call_deferred()
 		return
 	if a.has("--misura-stadio"):
-		PartitaApp.livello_stadio = 5
+		_imposta_partita({"livello_stadio": 5})
 		_apri_misura.call_deferred()
 		return
 	if a.has("--misura-partita"):
@@ -210,7 +214,7 @@ func _costruisci() -> void:
 func _pulsante_riconoscimenti() -> Button:
 	var registro: Dictionary = RegistroRiconoscimenti.carica()
 	var n: int = Riconoscimenti.quanti(registro)
-	var nuovo: bool = Riconoscimenti.ha_novita(registro) or Premi.novita(PremiApp.stato(), registro)
+	var nuovo: bool = Riconoscimenti.ha_novita(registro) or Premi.novita(RegistroPremi.carica(), registro)   # PremiApp.stato(), senza compilare Ultimate Team
 	var testo: String = (str(n) if n > 0 else "") + (" •" if nuovo else "")
 	var b: Button = TemaPixel.pulsante(testo, "sec")
 	b.name = "riconoscimenti"
@@ -336,12 +340,16 @@ func _apri_banco_motore() -> void:
 
 func _apri_partita() -> void:
 	Navigazione.apri(Navigazione.PARTITA, func() -> void:
-		PartitaApp.veloce = {}
-		PartitaApp.misura = false
-		PartitaApp.livello_stadio = -1)
+		_imposta_partita({"veloce": {}, "misura": false, "livello_stadio": -1}))
 
 
 func _apri_misura() -> void:
 	Navigazione.apri(Navigazione.PARTITA, func() -> void:
-		PartitaApp.veloce = {}
-		PartitaApp.misura = true)
+		_imposta_partita({"veloce": {}, "misura": true}))
+
+
+## Imposta le variabili statiche di PartitaApp, nello stesso ordine del dizionario.
+func _imposta_partita(valori: Dictionary) -> void:
+	var partita: GDScript = load(SCRIPT_PARTITA) as GDScript
+	for chiave: String in valori:
+		partita.set(chiave, valori[chiave])

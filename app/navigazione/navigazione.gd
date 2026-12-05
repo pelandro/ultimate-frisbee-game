@@ -19,6 +19,15 @@ const PREVISIONI: Dictionary = {
 	"ut_computer": ["ut_pacchetto", "ut_negozio", "ut_squadra"],
 	"ut_real": ["ut_pacchetto", "ut_squadra"],
 }
+## GDScript compila ogni script la prima volta che serve, sotto un blocco unico per tutto il processo. Dopo il primo disegno,
+## quando il caricatore è libero, gli script si compilano in sottofondo uno alla volta, dal livello più basso dell'architettura
+## al più alto: le dipendenze sono quasi sempre già pronte e ogni passo occupa il blocco per poco tempo.
+## Prima i livelli di base (LIVELLI_BASE), poi i precaricamenti previsti per la schermata, poi interfaccia e app.
+## Il dominio non fa da punto di partenza: si compila con gli script di servizi, interfaccia e app che lo usano, come
+## nel gioco senza compilazione anticipata. Entrare nel suo ciclo di dipendenze da uno script del dominio (per esempio
+## cruscotto.gd) fa terminare Godot 4.7.2 con «double free» all'uscita dopo aver aperto una carriera (docs/AUDIT-OTTIMIZZAZIONE-PRESTAZIONI.md).
+const LIVELLI: PackedStringArray = ["nucleo", "dati", "motore", "servizi", "grafica", "interfaccia", "app"]
+const LIVELLI_BASE: int = 5
 
 signal fallita(percorso: String)
 ## Tempi dell'ultimo cambio, misurati dal clic. Le attese di caricamento e disegno includono la cadenza dei fotogrammi.
@@ -42,6 +51,13 @@ var _generazione: int = 0
 var _livello: CanvasLayer
 var _testo: Label
 var _bottone: Button
+
+## Spenta senza schermo: le prove headless la accendono quando la verificano.
+var compila_in_anticipo: bool = DisplayServer.get_name() != "headless"
+var _da_compilare_base: Array[String] = []
+var _da_compilare: Array[String] = []
+var _compilazione_preparata: bool = false
+var _compilazione: String = ""
 
 var lavori: LavoriInterfaccia = LavoriInterfaccia.new()
 var _precocita: Thread
@@ -172,13 +188,69 @@ func _process(_delta: float) -> void:
 		if not _richiesta.is_empty() and Time.get_ticks_usec() - _inizio >= ATTESA_VISIBILE_US:
 			if _livello == null or not _livello.visible:
 				_messaggio("Caricamento…", "Annulla")
-	elif _cambio.is_empty() and _in_corso.is_empty() and Time.get_ticks_usec() >= _precarica_da:
+	elif _cambio.is_empty() and _in_corso.is_empty() and Time.get_ticks_usec() >= _precarica_da and _compilazione.is_empty() \
+			and _da_compilare_base.is_empty():
+		# Un precaricamento compila in un colpo quello che manca alla scena: prima si finiscono i livelli di base.
 		while not _previsti.is_empty():
 			var percorso: String = _previsti.pop_front()
 			if not _cache.has(percorso) and _avvia(percorso) == OK:
 				break
-	if _richiesta.is_empty() and _in_corso.is_empty() and _previsti.is_empty() and _precocita == null:
+	_compila_in_anticipo()
+	if _richiesta.is_empty() and _in_corso.is_empty() and _previsti.is_empty() and _precocita == null and (not _compila_ancora() or _in_attesa_in_partita()):
 		set_process(false)
+
+
+## Uno script alla volta, solo quando non ci sono richieste, cambi o precaricamenti in corso e mai durante la partita,
+## dove un caricamento sincrono aspetterebbe il blocco della compilazione.
+func _compila_in_anticipo() -> void:
+	if not _compilazione.is_empty():
+		var stato: int = ResourceLoader.load_threaded_get_status(_compilazione)
+		if stato == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return
+		if stato == ResourceLoader.THREAD_LOAD_LOADED:
+			ResourceLoader.load_threaded_get(_compilazione)   # chiude la richiesta: lo script resta nella cache di GDScript
+		_compilazione = ""
+	if not _compila_ancora() or not _richiesta.is_empty() or not _cambio.is_empty() \
+			or not _in_corso.is_empty() or Time.get_ticks_usec() < _precarica_da:
+		return
+	var scena: Node = get_tree().current_scene
+	if scena == null or scena.scene_file_path == PARTITA:
+		return
+	var base: bool = not _da_compilare_base.is_empty()
+	if not base and not _previsti.is_empty():
+		return   # tocca ai precaricamenti delle schermate previste
+	var elenco: Array[String] = _da_compilare_base if base else _da_compilare
+	while not elenco.is_empty():
+		var percorso: String = elenco.pop_front()
+		if not ResourceLoader.has_cached(percorso) and ResourceLoader.load_threaded_request(percorso) == OK:
+			_compilazione = percorso
+			return
+
+
+## In partita la compilazione aspetta il prossimo cambio di scena, che riaccende l'elaborazione.
+func _in_attesa_in_partita() -> bool:
+	var scena: Node = get_tree().current_scene
+	return _compilazione.is_empty() and scena != null and scena.scene_file_path == PARTITA
+
+
+func _compila_ancora() -> bool:
+	return not _compilazione.is_empty() or (_compilazione_preparata and not (_da_compilare_base.is_empty() and _da_compilare.is_empty()))
+
+
+## Gli script con un nome di classe, in ordine di livello e poi di percorso. La Diagnostica resta fuori: si apre di rado.
+func _prepara_compilazione() -> void:
+	_compilazione_preparata = true
+	var per_livello: Array[Array] = []
+	for i in LIVELLI.size():
+		per_livello.append([])
+	for classe: Dictionary in ProjectSettings.get_global_class_list():
+		var percorso: String = str(classe["path"])
+		var livello: int = LIVELLI.find(percorso.trim_prefix("res://").get_slice("/", 0))
+		if livello >= 0 and not percorso.contains("/diagnostica/"):
+			per_livello[livello].append(percorso)
+	for i in LIVELLI.size():
+		per_livello[i].sort()
+		(_da_compilare_base if i < LIVELLI_BASE else _da_compilare).append_array(per_livello[i])
 
 
 func _avanza_richiesta() -> void:
@@ -293,7 +365,9 @@ func _prevedo(percorso: String) -> void:
 		_previsti.push_front(PARTITA)
 	var attesa: int = 0 if nome_scena == "partita_veloce" else ATTESA_PRECARICA_US
 	_precarica_da = Time.get_ticks_usec() + attesa
-	if not _previsti.is_empty():
+	if compila_in_anticipo and not _compilazione_preparata:
+		_prepara_compilazione()
+	if not _previsti.is_empty() or _compila_ancora():
 		set_process(true)
 
 

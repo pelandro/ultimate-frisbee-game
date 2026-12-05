@@ -13,6 +13,11 @@ const MIGRAZIONI: Dictionary = {}
 
 static var cartella: String = CARTELLA   # le prove la cambiano
 
+# Allenatore e AvvioCarriera portano con sé quasi tutto il dominio della carriera. Si raggiungono per percorso, alla prima scrittura
+# o al completamento di una rosa vecchia: così il titolo, che legge solo l'elenco degli slot, non li compila all'avvio.
+const ALLENATORE: String = "res://dominio/carriera/allenatore.gd"
+const AVVIO_CARRIERA: String = "res://dominio/carriera/avvio_carriera.gd"
+
 
 static func percorso(slot: int) -> String:
 	return "%scarriera_%d.json" % [cartella, slot]
@@ -36,7 +41,7 @@ static func salva(sv: StatoCarriera, slot: int, build: String = "") -> Error:
 
 ## Il riassunto che la schermata di scelta mostra per uno slot.
 static func riassunto(sv: StatoCarriera) -> Dictionary:
-	return {"team": sv.team, "sr": sv.sr, "season": sv.season, "round": sv.round, "done": bool(sv.d.get("done", false)), "savedAt": sv.int0("savedAt"), "coach": Allenatore.nome(sv)}
+	return {"team": sv.team, "sr": sv.sr, "season": sv.season, "round": sv.round, "done": bool(sv.d.get("done", false)), "savedAt": sv.int0("savedAt"), "coach": str((load(ALLENATORE) as GDScript).call("nome", sv))}
 
 
 ## Apre lo slot. Ritorna {ok, stato, avviso, errore, futuro}: `avviso` dice se si e' dovuta usare una copia.
@@ -79,7 +84,7 @@ static func _completa_rosa(d: Dictionary) -> void:
 	for i in rosa.size():
 		var p: Variant = rosa[i]
 		if p is Dictionary and not p.has("role") and p.has("r"):
-			var intera: Dictionary = AvvioCarriera.da_voce_roster(p)
+			var intera: Dictionary = (load(AVVIO_CARRIERA) as GDScript).call("da_voce_roster", p)
 			for k in p:
 				if k != "nk" and k != "ex" and k != "hi":
 					intera[k] = p[k]

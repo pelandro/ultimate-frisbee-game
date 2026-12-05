@@ -5,6 +5,7 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Avvio più rapido**: il titolo compare prima e occupa meno memoria, perché non prepara più partita, Ultimate Team e carriera finché non li apri. Il codice delle altre schermate si prepara in sottofondo mentre il gioco è fermo, mai durante una partita. Grafica, animazioni e regole restano le stesse.
 - **Carriera**: Prestazioni e Sviluppo hanno riquadri dedicati e le valutazioni dei ruoli hanno lo stesso stile. In Questa settimana le attività hanno targhette più grandi e il riepilogo è intitolato Avvisi. Il programma automatico esegue le sessioni disponibili al ritorno in Partita, inclusi i turni dei tornei a stagione in corso.
 - **Partita**: il draft mostra l’immagine di ogni eroe e tre quadratini per il livello. Nei Cambi le carte sono più grandi e puoi schierare i migliori sette in attacco o in difesa, dalla rosa disponibile.
 - **Overall**. I nuovi giocatori di Carriera e le squadre inventate hanno valori più coerenti fra handler e cutter. Le nuove carte difensore generate per Ultimate Team mantengono il proprio ruolo. I valori e i giocatori delle rose dei campionati restano quelli di partenza.
