@@ -28,6 +28,11 @@ static func divisa_ut(e: Dictionary) -> Dictionary:
 	var kit: Dictionary = EquipaggiamentoUt.divisa(e)
 	var un: Dictionary = UNI_BASE[0].duplicate()
 	un.merge({"skin": e["skin"], "shirt": kit["s"], "shorts": kit["p"], "socks": kit["c"], "shirtB": kit["b"], "pat": "" if kit["m"] == "uni" else kit["m"], "hot": EquipaggiamentoUt.EQ_KIT_HOT.has(kit["s"])}, true)
+	match e["skin"]:
+		"pirata":
+			un.merge({"shirtB": "#f2f5fa", "pat": "rig"}, true)
+		"astronauta":
+			un.merge({"shirt": "#edf4fa", "shorts": "#e6eefb", "socks": "#6097d3", "shoe": "#687a94"}, true)
 	return un
 
 
