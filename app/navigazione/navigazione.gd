@@ -22,7 +22,8 @@ const PREVISIONI: Dictionary = {
 ## GDScript compila ogni script la prima volta che serve, sotto un blocco unico per tutto il processo. Dopo il primo disegno,
 ## quando il caricatore è libero, gli script si compilano in sottofondo uno alla volta, dal livello più basso dell'architettura
 ## al più alto: le dipendenze sono quasi sempre già pronte e ogni passo occupa il blocco per poco tempo.
-## Prima i livelli di base (LIVELLI_BASE), poi i precaricamenti previsti per la schermata, poi interfaccia e app.
+## I precaricamenti previsti per la schermata hanno sempre la precedenza: la prossima schermata probabile è pronta al tocco come
+## senza compilazione anticipata. Nel tempo libero che resta si compilano prima i livelli di base (LIVELLI_BASE), poi interfaccia e app.
 ## Il dominio non fa da punto di partenza: si compila con gli script di servizi, interfaccia e app che lo usano, come
 ## nel gioco senza compilazione anticipata. Entrare nel suo ciclo di dipendenze da uno script del dominio (per esempio
 ## cruscotto.gd) fa terminare Godot 4.7.2 con «double free» all'uscita dopo aver aperto una carriera (docs/AUDIT-OTTIMIZZAZIONE-PRESTAZIONI.md).
@@ -188,9 +189,8 @@ func _process(_delta: float) -> void:
 		if not _richiesta.is_empty() and Time.get_ticks_usec() - _inizio >= ATTESA_VISIBILE_US:
 			if _livello == null or not _livello.visible:
 				_messaggio("Caricamento…", "Annulla")
-	elif _cambio.is_empty() and _in_corso.is_empty() and Time.get_ticks_usec() >= _precarica_da and _compilazione.is_empty() \
-			and _da_compilare_base.is_empty():
-		# Un precaricamento compila in un colpo quello che manca alla scena: prima si finiscono i livelli di base.
+	elif _cambio.is_empty() and _in_corso.is_empty() and Time.get_ticks_usec() >= _precarica_da and _compilazione.is_empty():
+		# Si aspetta solo lo script in compilazione: un precaricamento lo chiederebbe di nuovo e resterebbe fermo sul blocco.
 		while not _previsti.is_empty():
 			var percorso: String = _previsti.pop_front()
 			if not _cache.has(percorso) and _avvia(percorso) == OK:
@@ -216,10 +216,9 @@ func _compila_in_anticipo() -> void:
 	var scena: Node = get_tree().current_scene
 	if scena == null or scena.scene_file_path == PARTITA:
 		return
-	var base: bool = not _da_compilare_base.is_empty()
-	if not base and not _previsti.is_empty():
+	if not _previsti.is_empty():
 		return   # tocca ai precaricamenti delle schermate previste
-	var elenco: Array[String] = _da_compilare_base if base else _da_compilare
+	var elenco: Array[String] = _da_compilare_base if not _da_compilare_base.is_empty() else _da_compilare
 	while not elenco.is_empty():
 		var percorso: String = elenco.pop_front()
 		if not ResourceLoader.has_cached(percorso) and ResourceLoader.load_threaded_request(percorso) == OK:
