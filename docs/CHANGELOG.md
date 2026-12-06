@@ -5,6 +5,7 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Torneo, Ultimate Team e Partita veloce si aprono prima**: le forze dei club e il catalogo dei giocatori veri arrivano pronti nell'app invece di essere ricalcolati a ogni avvio. Anche le rose generate, la lettura dei dati e il generatore casuale costano meno. Rose, carte, estrazioni e grafica restano identiche. Per chi sviluppa: `CLAUDE.md` ha una sezione «Efficienza» con le regole leggere da seguire prima di pubblicare.
 - **Avvio più rapido**: il titolo compare prima e occupa meno memoria, perché non prepara più partita, Ultimate Team e carriera finché non li apri. Il codice delle altre schermate si prepara in sottofondo mentre il gioco è fermo, mai durante una partita. Grafica, animazioni e regole restano le stesse.
 - **Carriera**: Prestazioni e Sviluppo hanno riquadri dedicati e le valutazioni dei ruoli hanno lo stesso stile. In Questa settimana le attività hanno targhette più grandi e il riepilogo è intitolato Avvisi. Il programma automatico esegue le sessioni disponibili al ritorno in Partita, inclusi i turni dei tornei a stagione in corso.
 - **Partita**: il draft mostra l’immagine di ogni eroe e tre quadratini per il livello. Nei Cambi le carte sono più grandi e puoi schierare i migliori sette in attacco o in difesa, dalla rosa disponibile.
