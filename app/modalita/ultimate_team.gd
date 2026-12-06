@@ -6,8 +6,16 @@ extends RefCounted
 static var ut: Dictionary = {}
 static var _rng: Rng = null
 ## Il servizio online (Real player e Superpoteri) e la sfida scelta (avversario + squadra scaricata) per la partita che sta per cominciare.
-static var online: UtOnline = UtOnline.new()
+static var online: UtOnline = _online_dell_app()
 static var sfida: Dictionary = {}
+
+
+## Il servizio online con il tubo di ReteApp, se l'app si è già collegata. Le prove lasciano ReteApp scollegata e restano senza rete.
+static func _online_dell_app() -> UtOnline:
+	var o: UtOnline = UtOnline.new()
+	if ReteApp.trasporto != null:
+		o.fb.trasporto = ReteApp.trasporto
+	return o
 
 
 static func rng() -> Rng:
