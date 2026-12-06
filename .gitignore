@@ -35,3 +35,5 @@ GoogleService-Info.plist
 
 # informazioni sulla build, scritte dalla pipeline (app/build.gd): mai nel repository
 /build_info.json
+# calcoli pronti della build (tools/calcoli-pronti.gd): si producono in CI prima dell'esportazione, come build_info.json
+/dati/calcolati/

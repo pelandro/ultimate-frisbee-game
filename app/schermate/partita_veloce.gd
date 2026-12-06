@@ -40,6 +40,10 @@ static func _verifica_cache() -> void:
 		_forze.clear()
 		_stagione_cache = stagione
 		_revisione_cache = Precocita.revisione
+		# Nelle build le forze della stagione 1 arrivano già calcolate (CalcoliPronti): Torneo e Partita veloce non rifanno le rose
+		# di tutti i club. Le rose delle due squadre in campo si preparano comunque prima di «Gioca».
+		if stagione == 1 and Precocita.revisione == 0:
+			_forze = CalcoliPronti.forze()
 
 
 static func _chiave_rosa(nome: String, minimo: int) -> String:
@@ -71,12 +75,7 @@ static func rosa(nome: String, minimo: int) -> Array:
 
 
 static func _genera_rosa(nome: String, minimo: int) -> Array:
-	if ClubUsa.team().has(nome) or FormatiLeghe.by().has(nome):
-		return Mondo.foreign_roster(nome, "qm|" + nome, _stagione_cache)
-	var real: Dictionary = Dati.italia()["real"]
-	if real.has(nome):
-		return RoseVere.real_roster(real[nome], "qm|" + nome, Italia.real_opt(nome, minimo), Precocita.valore)
-	return GenerazioneRose.make_roster(float(Dati.italia()["team"][nome]["power"]), "qm|" + nome)
+	return Mondo.q_roster(nome, minimo, _stagione_cache)
 
 
 ## PWA: qPower(n), con i decimali (serve a trovare l'avversaria piu' vicina).

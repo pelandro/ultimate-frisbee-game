@@ -93,7 +93,9 @@
         "tests/riferimenti/carriera_rose_donne.json",
         "dominio/campionati/",
         "tests/parita/test_rose_club.gd",
-        "tests/riferimenti/rose_"
+        "tests/riferimenti/rose_",
+        "servizi/calcoli/",
+        "tests/unita/test_calcoli_pronti.gd"
       ],
       "collegate": [
         "formule",

@@ -11,7 +11,7 @@ var _prima_preparazione: int
 func _prepara_catalogo() -> int:
 	if Engine.get_process_frames() < _prima_preparazione or (not Precocita.pronta() and Navigazione.precocita_in_corso()):
 		return LavoriInterfaccia.Esito.ATTESA
-	return LavoriInterfaccia.Esito.FINITO if CarteUt.prepara(1) else LavoriInterfaccia.Esito.AVANZATO
+	return LavoriInterfaccia.Esito.FINITO if UtApp.prepara_catalogo(1) else LavoriInterfaccia.Esito.AVANZATO
 
 
 func _exit_tree() -> void:

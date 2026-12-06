@@ -148,7 +148,7 @@ func _rarita_di(p: Dictionary) -> String:
 func _prepara_catalogo() -> int:
 	if not Precocita.pronta() and Navigazione.precocita_in_corso():
 		return LavoriInterfaccia.Esito.ATTESA
-	_catalogo_pronto = CarteUt.prepara(1)
+	_catalogo_pronto = UtApp.prepara_catalogo(1)
 	if not _catalogo_pronto:
 		return LavoriInterfaccia.Esito.AVANZATO
 	if _stato == "prepara":
@@ -189,7 +189,7 @@ func _apri_pronto() -> void:
 		tw.tween_property(d, "rotation", 0.0, durata / 12.0)
 		create_tween().tween_property(d, "scale", Vector2(1.3, 1.3), durata).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	var inizio: int = Time.get_ticks_msec()
-	while not CarteUt.prepara(4):   # se i giocatori non sono pronti il disco continua a tremare (non resta fermo)
+	while not UtApp.prepara_catalogo(4):   # se i giocatori non sono pronti il disco continua a tremare (non resta fermo)
 		await get_tree().process_frame
 		if not _vivo:
 			return
