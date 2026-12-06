@@ -61,23 +61,42 @@ static func stelle() -> Array:
 
 
 ## La tabella appena analizzata è privata. Gli altri chiamanti ricevono una copia.
+## Le foglie (interi, testi) si trattano qui dentro senza una chiamata per valore: i file hanno decine di migliaia
+## di numeri (gli stemmi soprattutto) e la ricorsione su ognuno costava piu' della lettura del JSON. Stesso risultato.
 static func decodifica(x: Variant, in_sede: bool = false) -> Variant:
-	if x is String and (x as String).begins_with("f:"):
-		return da_bit(x.substr(2))
-	if x is float:
-		return int(x)   # nei file restano numeri solo gli interi
-	if x is Array:
-		var a: Array = x if in_sede else []
+	var tipo: int = typeof(x)
+	if tipo == TYPE_ARRAY:
+		var sorgente: Array = x
+		var a: Array = sorgente if in_sede else []
 		if not in_sede:
-			a.resize(x.size())
-		for i in x.size():
-			a[i] = decodifica(x[i], in_sede)
+			a.resize(sorgente.size())
+		for i in sorgente.size():
+			var v: Variant = sorgente[i]
+			var t: int = typeof(v)
+			if t == TYPE_FLOAT:
+				a[i] = int(v)   # nei file restano numeri solo gli interi
+			elif t == TYPE_ARRAY or t == TYPE_DICTIONARY or (t == TYPE_STRING and v.begins_with("f:")):
+				a[i] = decodifica(v, in_sede)
+			elif not in_sede:
+				a[i] = v
 		return a
-	if x is Dictionary:
-		var d: Dictionary = x if in_sede else {}
-		for k in x:
-			d[k] = decodifica(x[k], in_sede)
+	if tipo == TYPE_DICTIONARY:
+		var sorgente: Dictionary = x
+		var d: Dictionary = sorgente if in_sede else {}
+		for k: Variant in sorgente:
+			var v: Variant = sorgente[k]
+			var t: int = typeof(v)
+			if t == TYPE_FLOAT:
+				d[k] = int(v)
+			elif t == TYPE_ARRAY or t == TYPE_DICTIONARY or (t == TYPE_STRING and v.begins_with("f:")):
+				d[k] = decodifica(v, in_sede)
+			elif not in_sede:
+				d[k] = v
 		return d
+	if tipo == TYPE_FLOAT:
+		return int(x)
+	if tipo == TYPE_STRING and x.begins_with("f:"):
+		return da_bit(x.substr(2))
 	return x
 
 
