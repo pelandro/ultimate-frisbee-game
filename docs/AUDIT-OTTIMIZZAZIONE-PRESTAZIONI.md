@@ -32,7 +32,40 @@ Ogni intervento è stato verificato con impronte SHA-256 di `var_to_bytes` prima
 
 ### Risultati misurati
 
-In preparazione: confronto A/B sulla build esportata in corso.
+Ambiente: Linux x86-64 a 4 core, Xvfb, Compatibility su Mesa llvmpipe, `LP_NUM_THREADS=2`, finestra 844 × 390, audio Dummy. Template release di Godot 4.7.2 con `script_export_mode=2`. Base: commit `dc78c45`. Nuova: ramo `claude/gifted-thompson-ub9xp8`, commit `50cfa0a`. Per ogni build: cinque percorsi utente dopo un riscaldamento della cache e cinque avvii a freddo con profilo vuoto. Le repliche sono state fatte a blocchi (prima tutte di una build, poi dell'altra), non alternate. La macchina è rallentata nel corso delle misure: per esempio «Carriera, home» è passata da 162 a 226 ms sulla stessa build. Per questo le differenze piccole vanno lette come rumore. Nessun dispositivo fisico.
+
+Tempi in millisecondi, mediane di cinque repliche, tra parentesi minimo e massimo. *Visibile* è la schermata disegnata. *Interattiva* è la schermata pronta a ricevere comandi. *Completa* è la fine del lavoro in corso: per il Torneo le forze dei club, per Ultimate Team il catalogo, per le altre schermate nessun lavoro in sospeso.
+
+| Schermata | Base | Nuova | Variazione | Lettura |
+| --- | --- | --- | --- | --- |
+| Partita veloce, prima immagine | 158 (61–216) | 52 (52–60) | −67% | netto: intervalli separati |
+| Partita veloce, comandi utilizzabili | 765 (693–822) | 237 (218–262) | −69% | netto: intervalli separati |
+| Torneo, completa | 6119 (5582–6660) | 954 (921–1013) | −84% | netto: intervalli separati |
+| Ultimate Team, completa | 5486 (5160–5857) | 112 (96–124) | −98% | netto: intervalli separati |
+| Torneo, visibile | 42 (39–48) | 49 (45–53) | +15% (+6 ms) | differenza piccola, da ricontrollare |
+| Ultimate Team, visibile | 53 (40–58) | 46 (38–56) | −13% | rumore |
+| Dal titolo: Carriera / Torneo / UT / Partita, visibile | 65 / 36 / 37 / 61 | 70 / 37 / 35 / 66 | +8 / +4 / −5 / +9% | rumore: intervalli sovrapposti |
+| Guida, visibile | 105 (86–118) | 88 (75–101) | −17% | rumore |
+| Carriera, nove schermate | | | tra −16% e +26% | intervalli sovrapposti: nessun cambiamento dimostrato |
+
+Avvio a freddo, cinque processi per build con profilo vuoto:
+
+| Misura | Base | Nuova | Variazione |
+| --- | --- | --- | --- |
+| Pronta (`ready`) | 1482 (1450–1676) | 1444 (1291–1629) | −3%, entro il rumore |
+| Primo disegno | 2277 (2194–2551) | 2222 (2041–2506) | −2%, entro il rumore |
+| Memoria residente (RSS) | 327 MB | 327 MB | invariata |
+
+La build release non riporta heap e picco (0,0 MB in entrambe le build): questi valori non si usano.
+
+Fotogrammi del percorso: non sono confrontabili. Il conteggio dipende dalla durata del percorso, che cambia con i tempi di attesa (base 1585–1696 fotogrammi, nuova 1080–1162). Le mediane sono p50 16,3 → 14,9 ms, p95 31,0 → 28,3 ms, p99 60,6 → 70,4 ms, e i fotogrammi sopra 50 ms passano da 37 a 24. I segnali sono misti, quindi non li uso come prova.
+
+**Sono buoni numeri?** Sì per Torneo, Ultimate Team e Partita veloce. Sul resto non c'è un miglioramento dimostrato, né una regressione.
+
+- **Torneo e Ultimate Team:** il tempo fino ai dati pronti scende dell'84% e del 98%, con intervalli che non si toccano. È il risultato più solido e conferma che forze dei club e catalogo, preparati nella build, evitano il ricalcolo a ogni avvio.
+- **Partita veloce:** prima immagine e comandi utilizzabili scendono di circa due terzi. Il guadagno deriva dai calcoli pronti (rose e forze non si ricalcolano più a ogni avvio) e dalla precedenza dei precaricamenti. Le misure non separano i due effetti.
+- **Avvio:** invariato entro il rumore, come atteso, perché non era l'obiettivo di questo passaggio.
+- **Limiti:** misure su llvmpipe, nessun telefono; repliche a blocchi; fotogrammi non confrontabili.
 
 ### Non applicato, e perché
 
@@ -52,6 +85,9 @@ In preparazione: confronto A/B sulla build esportata in corso.
 - Senza `build_info.json` (sviluppo, collaudo, esportazioni a mano) i calcoli pronti restano spenti e i tempi sono quelli del ricalcolo, già più rapido di prima.
 - Le forze delle anteprime della carriera (seme `preview|`) dipendono dallo stato della carriera e si calcolano ancora a passi.
 - Il primo fotogramma della partita resta il punto più lento (atlante del pubblico, scenografia, campo): è dietro lo stacco iniziale, ma su un telefono economico può valere qualche centinaio di millisecondi.
+- Il conteggio dei fotogrammi del percorso non si può confrontare fra due build: servirebbe un percorso con tempi di attesa fissi.
+- Le repliche sono state fatte a blocchi. La prossima misura va alternata (base, nuova, base, nuova) per separare il codice dal rumore della macchina.
+- Torneo, prima schermata: +6 ms, da ricontrollare con repliche alternate.
 - Tutte le misure sono su llvmpipe: la verifica su Android e iOS segue la procedura in fondo a questo documento.
 
 ## Terzo passaggio: avvio dell'app e compilazione degli script
