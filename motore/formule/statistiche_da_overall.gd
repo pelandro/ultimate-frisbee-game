@@ -13,18 +13,61 @@ const UT_OFF: Dictionary = {
 }
 
 
-static func _imposta(st: Dictionary, b: float, scarti: PackedFloat64Array, rumore: PackedFloat64Array) -> void:
-	for i in Overall.KEYS.size():
-		st[Overall.KEYS[i]] = int(clampf(Js.arrotonda(b + scarti[i] + rumore[i]), 25, 99))
+## La bisezione di ut_stats valuta l'Overall decine di volte per giocatore: con i dizionari di Overall.rate era la parte
+## più costosa della preparazione delle rose (catalogo di Ultimate Team, forze dei club, carriera). Qui le statistiche
+## stanno in un array nello stesso ordine di Overall.KEYS e i pesi in array nello stesso ordine di Overall.ROLE_W: ogni
+## somma ripete le stesse moltiplicazioni e addizioni, nello stesso ordine, quindi il risultato è identico bit per bit.
+## Le tabelle nascono con la classe e poi si leggono soltanto: anche il thread della mappa Precocita chiama ut_stats.
+static var _indici_ruolo: Dictionary[String, PackedInt32Array] = _crea_indici()
+static var _pesi_ruolo: Dictionary[String, PackedFloat64Array] = _crea_pesi()
+
+
+static func _crea_indici() -> Dictionary[String, PackedInt32Array]:
+	var out: Dictionary[String, PackedInt32Array] = {}
+	for r: String in Overall.ROLE_W:
+		var indici: PackedInt32Array = PackedInt32Array()
+		for k: String in Overall.ROLE_W[r]:
+			indici.append(Overall.KEYS.find(k))
+		out[r] = indici
+	return out
+
+
+static func _crea_pesi() -> Dictionary[String, PackedFloat64Array]:
+	var out: Dictionary[String, PackedFloat64Array] = {}
+	for r: String in Overall.ROLE_W:
+		var pesi: PackedFloat64Array = PackedFloat64Array()
+		var w: Dictionary = Overall.ROLE_W[r]
+		for k: String in w:
+			pesi.append(float(w[k]))
+		out[r] = pesi
+	return out
+
+
+## Il valore di ogni statistica con la media b: Js.arrotonda e il limite 25-99, scritti nel ciclo perché in GDScript una
+## chiamata per ognuna delle dodici statistiche, a ogni passo della bisezione, costerebbe più del calcolo. (b + scarto) + rumore:
+## stesso ordine delle somme di prima.
+static func _imposta(valori: PackedFloat64Array, b: float, scarti: PackedFloat64Array, rumore: PackedFloat64Array) -> void:
+	for i in valori.size():
+		var x: float = b + scarti[i] + rumore[i]
+		var r: float = floorf(x)
+		if x - r >= 0.5:
+			r += 1.0
+		valori[i] = clampf(r, 25, 99)
 
 
 ## Gli estremi producono le stesse statistiche in tutto l'intervallo
 ## quando ogni valore dopo arrotondamento e clamp è identico.
 static func _stesso_esito(lo: float, hi: float, scarti: PackedFloat64Array, rumore: PackedFloat64Array) -> bool:
-	for i in Overall.KEYS.size():
-		var minore: float = clampf(Js.arrotonda(lo + scarti[i] + rumore[i]), 25, 99)
-		var maggiore: float = clampf(Js.arrotonda(hi + scarti[i] + rumore[i]), 25, 99)
-		if minore != maggiore:
+	for i in scarti.size():
+		var x: float = lo + scarti[i] + rumore[i]
+		var r: float = floorf(x)
+		if x - r >= 0.5:
+			r += 1.0
+		var y: float = hi + scarti[i] + rumore[i]
+		var q: float = floorf(y)
+		if y - q >= 0.5:
+			q += 1.0
+		if clampf(r, 25, 99) != clampf(q, 25, 99):
 			return false
 	return true
 
@@ -43,17 +86,37 @@ static func ut_stats(ruolo: String, ovr: float, rng: Rng) -> Dictionary:
 	var lo: float = 0.0
 	var hi: float = 150.0
 	var rr: String = "H" if ruolo == "H" else "C"   # il valore della carta e' l'Overall nel ruolo, non la media di tutte le statistiche
-	var st: Dictionary = {}
+	var indici_r: PackedInt32Array = _indici_ruolo[rr]
+	var pesi_r: PackedFloat64Array = _pesi_ruolo[rr]
+	var indici_d: PackedInt32Array = _indici_ruolo["D"]
+	var pesi_d: PackedFloat64Array = _pesi_ruolo["D"]
+	var n_r: int = indici_r.size()
+	var n_d: int = indici_d.size()
+	var valori: PackedFloat64Array = PackedFloat64Array()
+	valori.resize(Overall.KEYS.size())
 	for i in 26:
 		if i >= 10 and (i - 10) % 4 == 0 and _stesso_esito(lo, hi, scarti, rumore):
 			break
 		var mid: float = (lo + hi) / 2
-		_imposta(st, mid, scarti, rumore)
-		if Overall.rate(st, rr) < ovr and Overall.rate(st, "D") < ovr:
+		_imposta(valori, mid, scarti, rumore)
+		# Overall.rate nel ruolo e da difensore, come prima: stesse somme nello stesso ordine.
+		var t_r: float = 0.0
+		for j in n_r:
+			t_r += pesi_r[j] * valori[indici_r[j]]
+		var sotto: bool = t_r < ovr
+		if sotto:
+			var t_d: float = 0.0
+			for j in n_d:
+				t_d += pesi_d[j] * valori[indici_d[j]]
+			sotto = t_d < ovr
+		if sotto:
 			lo = mid
 		else:
 			hi = mid
-	_imposta(st, (lo + hi) / 2, scarti, rumore)
+	_imposta(valori, (lo + hi) / 2, scarti, rumore)
+	var st: Dictionary = {}
+	for i in Overall.KEYS.size():
+		st[Overall.KEYS[i]] = int(valori[i])
 	return st
 
 

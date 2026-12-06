@@ -157,6 +157,23 @@ static func foreign_roster(n: String, seed_str: String, stagione: int) -> Array:
 	return RoseVere.real_roster(Dati.italia()["real"][n], seed_str + "|" + n, Italia.real_opt(n, 9), Precocita.valore)
 
 
+## PWA: qRoster(n). La rosa di un club in Partita veloce e nel Torneo, con il seme «qm|club»: i club italiani con una rosa vera la
+## completano fino a `minimo` giocatori. `stagione`: SV.season, 1 fuori dalla carriera. Sta nel dominio perché la usano sia le
+## schermate sia la preparazione dei calcoli nelle build (CalcoliPronti).
+static func q_roster(nome: String, minimo: int, stagione: int) -> Array:
+	if ClubUsa.team().has(nome) or FormatiLeghe.by().has(nome):
+		return foreign_roster(nome, "qm|" + nome, stagione)
+	var real: Dictionary = Dati.italia()["real"]
+	if real.has(nome):
+		return RoseVere.real_roster(real[nome], "qm|" + nome, Italia.real_opt(nome, minimo), Precocita.valore)
+	return GenerazioneRose.make_roster(float(Dati.italia()["team"][nome]["power"]), "qm|" + nome)
+
+
+## PWA: qPower(n), con i decimali: la forza della rosa di Partita veloce con almeno 7 giocatori.
+static func q_power(nome: String, stagione: int) -> float:
+	return Potenza.roster_power(q_roster(nome, 7, stagione))
+
+
 ## PWA: usStarTaken(r). Nelle carriere USA la stella gioca gia' in un club e non compare piu' sul mercato.
 static func us_star_taken(sv: StatoCarriera, r: Array) -> bool:
 	return is_us(sv) and Dati.usa()["star_club"].has(str(r[0]) + "|" + str(r[1]))

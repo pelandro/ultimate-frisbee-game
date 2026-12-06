@@ -113,6 +113,9 @@ jobs:
           GODOT=$(node tools/godot-scarica.js)
           mkdir -p build/ios
           "$GODOT" --headless --path . --import
+          # Forze dei club e catalogo di Ultimate Team già calcolati per questa build (servizi/calcoli/calcoli_pronti.gd).
+          # Se il passo non riesce il gioco li calcola sul telefono come prima: l'avviso resta nel riepilogo.
+          "$GODOT" --headless --path . --script res://tools/calcoli-pronti.gd || echo "::warning::calcoli pronti non preparati: il gioco li calcolerà sul telefono"
           "$GODOT" --headless --path . --export-release "iOS" build/ios/PixelUltimate.ipa
       - name: Compilazione senza firma (verifica)
         if: env.FIRMA == 'no'

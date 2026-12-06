@@ -54,6 +54,7 @@ on:
       - tools/android-sdk.js
       - tools/prepara-export.js
       - tools/build-info.js
+      - tools/calcoli-pronti.gd
       - .github/workflows/android.yml
 permissions:
   contents: read
@@ -178,6 +179,9 @@ jobs:
           FILE="PixelUltimate-$VERSIONE-$NUMERO_BUILD-$TIPO.apk"
           echo "FILE=$FILE" >> "$GITHUB_ENV"
           "$GODOT" --headless --path . --import
+          # Forze dei club e catalogo di Ultimate Team già calcolati per questa build (servizi/calcoli/calcoli_pronti.gd).
+          # Se il passo non riesce il gioco li calcola sul telefono come prima: l'avviso resta nel riepilogo.
+          "$GODOT" --headless --path . --script res://tools/calcoli-pronti.gd || echo "::warning::calcoli pronti non preparati: il gioco li calcolerà sul telefono"
           if [ "$TIPO_GODOT" = "release" ]; then
             "$GODOT" --headless --path . --export-release "Android" "build/$FILE"
           else

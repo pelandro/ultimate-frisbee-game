@@ -21,11 +21,21 @@ func imposta_stato(valore: int) -> void:
 
 
 ## Il numero successivo in [0, 1): come chiamare la funzione restituita da mulberry32(seme) (o Math.random nei test della PWA).
+## Le stesse operazioni di mulberry32 (Js.int32, Js.imul, Js.urshift) scritte qui sui 32 bit senza segno: il generatore si
+## chiama centinaia di migliaia di volte nella preparazione delle rose e in ogni partita, e in GDScript le sei chiamate annidate
+## costavano più del calcolo. Somme, scorrimenti, xor e prodotti modulo 2^32 danno gli stessi bit della versione con segno;
+## i prodotti si fanno a pezzi di 16 bit come Js.imul, così non superano mai i 64 bit.
 func prossimo() -> float:
-	_a = Js.int32(_a + 0x6D2B79F5)
-	var t: int = Js.imul(_a ^ Js.urshift(_a, 15), 1 | _a)
-	t = Js.int32(Js.int32(t + Js.imul(t ^ Js.urshift(t, 7), 61 | t)) ^ t)
-	return float(Js.uint32(t ^ Js.urshift(t, 14))) / 4294967296.0
+	var a: int = (_a + 0x6D2B79F5) & 0xFFFFFFFF
+	_a = a - Js.DUE_32 if a >= 0x80000000 else a
+	var x: int = a ^ (a >> 15)
+	var y: int = 1 | a
+	var t: int = ((x & 0xFFFF) * (y & 0xFFFF) + (((((x >> 16) & 0xFFFF) * (y & 0xFFFF) + (x & 0xFFFF) * ((y >> 16) & 0xFFFF)) & 0xFFFF) << 16)) & 0xFFFFFFFF
+	x = t ^ (t >> 7)
+	y = 61 | t
+	var m: int = ((x & 0xFFFF) * (y & 0xFFFF) + (((((x >> 16) & 0xFFFF) * (y & 0xFFFF) + (x & 0xFFFF) * ((y >> 16) & 0xFFFF)) & 0xFFFF) << 16)) & 0xFFFFFFFF
+	t = ((t + m) & 0xFFFFFFFF) ^ t
+	return float(t ^ (t >> 14)) / 4294967296.0
 
 
 ## rnd(a,b) della PWA: a + caso*(b-a).

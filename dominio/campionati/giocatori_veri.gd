@@ -11,11 +11,24 @@ static var _us_age_noti: Dictionary = {}
 static var _homonym: Dictionary = {}
 static var _out: Dictionary = {}
 static var _hi_pronto: bool = false
+## La chiave dipende solo dal testo e dalle tabelle fisse dei dati, e le rose la chiedono per gli stessi nomi decine di migliaia
+## di volte (catalogo di Ultimate Team, forze dei club, carriera): si calcola una volta per nome. I nomi sono quelli dei dati,
+## quindi l'elenco resta limitato.
+static var _chiavi_nome: Dictionary[String, String] = {}
 
 
 ## PWA: usNameKey(s) = ovrKey(s). Parole senza accenti, in minuscolo e in ordine alfabetico («Mattia Brini» e «Brini Mattia» sono la stessa persona). Si toglie il segno (NFD) come JavaScript:
 ## lettere come ø o ł non si scompongono e diventano uno spazio.
 static func name_key(s: String) -> String:
+	var nota: Variant = _chiavi_nome.get(s)
+	if nota != null:
+		return nota
+	var chiave: String = _calcola_name_key(s)
+	_chiavi_nome[s] = chiave
+	return chiave
+
+
+static func _calcola_name_key(s: String) -> String:
 	var nfd: Dictionary = Dati.ovr()["nfd"]
 	var base: String = ""
 	for ch in s:
