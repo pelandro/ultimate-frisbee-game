@@ -226,6 +226,9 @@ func update_play(dt: float) -> void:
 		if g.holder != null and g.holder.t == team and g.flight == null and g.stall_t > (PB_PREP_STALL if pb["prep"] else pb_stall(pb) + PB_END):
 			pb["active"] = false   # chi ha il disco non ha passato in tempo: si torna al gioco libero, dove si continua a tagliare
 			continue
+		if not RegolePwa.solo_pwa and squadra_ferma(team, pb, dt):
+			pb["active"] = false   # lo schema tiene tutti fermi (aspetta il passaggio all'handler centrale o i tagli sono finiti): si gioca libero
+			continue
 		pb["stage_t"] += dt
 		var book: Dictionary = SchemiDati.PLAYBOOK[pb["id"]]
 		var ph: Dictionary = book["phases"][int(pb["phase"])]
@@ -260,6 +263,26 @@ func update_play(dt: float) -> void:
 			pb["stage_t"] = 0.0
 			pb["ready"] = false
 			pb["wp"] = {}   # fase senza passaggio: quando il taglio e' pronto parte la successiva
+
+
+## Novita' dell'app (docs/DIFFERENZE-NOTE.md): nella PWA, finito il taglio previsto (o in attesa del passaggio all'handler centrale), i compagni restavano
+## fermi fino allo stall 4-6, quando lo schema si abbandonava. Qui lo schema si abbandona quando, con il disco in mano, al massimo un compagno si muove
+## per piu' di SCHEMA_FERMO_T secondi. Il tempo si conta in pb["fermi"], solo nell'app.
+const SCHEMA_FERMO_T: float = 1.0
+const FERMO_V: float = 0.6   # sotto questa velocita' (m/s) un giocatore conta come fermo
+
+
+func squadra_ferma(team: int, pb: Dictionary, dt: float) -> bool:
+	var h: GiocatoreSim = g.holder
+	if h == null or h.t != team or g.flight != null or g.walk != null or g.pull != null:
+		pb["fermi"] = 0.0
+		return false
+	var mossi: int = 0
+	for p in t[team]:
+		if p != h and MathJs.hypot(p.vx, p.vy) >= FERMO_V:
+			mossi += 1
+	pb["fermi"] = 0.0 if mossi >= 2 else float(pb.get("fermi", 0.0)) + dt
+	return pb["fermi"] > SCHEMA_FERMO_T
 
 
 ## PWA: pbLoose(h). Lo schema non trattiene il disco all'infinito.

@@ -30,7 +30,7 @@ static func _fascia(lato_bordo: Side, margini: Array) -> PanelContainer:
 static func alta(sv: StatoCarriera, allenatore: Callable, menu: Callable) -> Control:
 	var sicuri: Dictionary = Layout.sicuri()
 	# stemma, club e «Menu» lontani dai bordi come gli altri tasti in alto (Layout.DISTANZA_TASTI): vicino al bordo si toccavano male
-	var p: PanelContainer = _fascia(SIDE_BOTTOM, [Layout.DISTANZA_TASTI + int(sicuri["left"]), 6 + int(sicuri["top"]), Layout.DISTANZA_TASTI + int(sicuri["right"]), 6])
+	var p: PanelContainer = _fascia(SIDE_BOTTOM, [Layout.dal_bordo("left", Layout.DISTANZA_TASTI), 6 + int(sicuri["top"]), Layout.dal_bordo("right", Layout.DISTANZA_TASTI), 6])
 	p.name = "barra"
 	var r: HBoxContainer = HBoxContainer.new()
 	r.add_theme_constant_override("separation", 10)
@@ -134,8 +134,7 @@ static func a_destra() -> bool:
 
 
 static func colonna(sv: StatoCarriera, attiva: String, vai: Callable) -> Control:
-	var sicuri: Dictionary = Layout.sicuri()
-	var p: PanelContainer = _fascia(SIDE_LEFT, [6, 4, 3 + int(sicuri["right"]), 4 + int(sicuri["bottom"])]) if a_destra() else _fascia(SIDE_RIGHT, [3 + int(sicuri["left"]), 4, 6, 4 + int(sicuri["bottom"])])
+	var p: PanelContainer = _fascia(SIDE_LEFT, [6, 4, Layout.dal_bordo("right", 3), Layout.dal_bordo("bottom", 4)]) if a_destra() else _fascia(SIDE_RIGHT, [Layout.dal_bordo("left", 3), 4, 6, Layout.dal_bordo("bottom", 4)])
 	p.name = "colonna"
 	var v: VBoxContainer = VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)

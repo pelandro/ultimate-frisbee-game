@@ -257,6 +257,8 @@ func update(dt: float) -> void:
 		s.ia_att.update_attackers(dt)
 		s.ia_def.update_defenders(dt)
 		s.ia_def.separate()
+	if not RegolePwa.solo_pwa:
+		s.prese.scivola_tuffi()   # chi ha preso in tuffo scivola verso il punto della presa (novita' dell'app)
 	if g.flight != null:   # lo scatto sui lanci lunghi consuma energia: meno con la Resistenza alta
 		var corridori: Array = []
 		if g.sprint != null and g.hold:

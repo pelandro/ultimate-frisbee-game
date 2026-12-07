@@ -291,14 +291,11 @@ func _crea_interfaccia() -> void:
 	pannelli.sospendi_chiesto.connect(_sospendi)
 	pannelli.guida_chiesta.connect(_apri_guida)
 	sim.ganci.half = pannelli.apri_intervallo
+	if carriera:
+		sessione.alla_fine = _registra_carriera
 	sessione.a_over = func() -> void:
-		if carriera and not _carriera_registrata:   # PWA: recordFinishedMatch: crescita, statistiche e risultato entrano nella carriera, che si salva
-			_carriera_registrata = true
-			PartitaCarriera.chiudi(CarrieraApp.sv, CarrieraApp.ctx, sim)
-			var gc: StatoPartita = sim.g
-			if gc.forfeit != true:   # PWA: pressNext = pressCtxOf(...): la conferenza stampa aspetta il ritorno alla schermata principale
-				CarrieraApp.stampa = ConferenzaStampa.contesto(CarrieraApp.sv, gc.score[0] > gc.score[1], int(gc.score[0]), int(gc.score[1]), str(gc.opp_name))
-			CarrieraApp.salva()
+		if carriera:
+			_registra_carriera()
 		if ut and not _ut_registrato:   # PWA: recordFinishedMatch -> utRecord: gettoni, avanzamento e pacchetti premio
 			_ut_registrato = true
 			var g_ut: StatoPartita = sim.g
@@ -319,6 +316,19 @@ func _crea_interfaccia() -> void:
 			g.finish["msg"] = msg
 		pannelli.apri_fine()
 	sessione.a_injury = func(lista: Array) -> void: pannelli.apri_cambi(true, lista)
+
+
+## PWA: recordFinishedMatch, ramo della carriera: crescita, statistiche e risultato entrano nella carriera, che si salva. Una volta sola: la chiama
+## la sessione a fine partita (prima che la partita risulti registrata) e, per sicurezza, la fine partita.
+func _registra_carriera() -> void:
+	if _carriera_registrata:
+		return
+	_carriera_registrata = true
+	PartitaCarriera.chiudi(CarrieraApp.sv, CarrieraApp.ctx, sim)
+	var gc: StatoPartita = sim.g
+	if gc.forfeit != true:   # PWA: pressNext = pressCtxOf(...): la conferenza stampa aspetta il ritorno alla schermata principale
+		CarrieraApp.stampa = ConferenzaStampa.contesto(CarrieraApp.sv, gc.score[0] > gc.score[1], int(gc.score[0]), int(gc.score[1]), str(gc.opp_name))
+	CarrieraApp.salva()
 
 
 ## Il riquadro dell'allenatore, i testi della barra e il riquadro finale dell'allenamento (PWA: #coach, drHud, #drEnd).

@@ -480,6 +480,45 @@ func duel(f: Dictionary, a: Dictionary, d: Dictionary, reach: Callable) -> void:
 func field_dive(p: GiocatoreSim, l: Dictionary) -> void:
 	p.dv = {"t0": _tick(), "dir": 1 if l["x"] >= p.x else -1, "end": _tick() + 0.3}
 	g.dive_goal = {"p": p, "gt": _gt()}   # diveGoal vale solo per la presa di questo stesso istante
+	if not RegolePwa.solo_pwa:
+		_prepara_scivolata(p, l)
+
+
+## Novita' dell'app (docs/DIFFERENZE-NOTE.md). Nella PWA chi prendeva in tuffo restava dov'era (fino a 5 m dal disco): il disco tornava indietro da lui
+## e il disegno del tuffo partiva dopo. Qui il giocatore scivola verso il punto della presa durante il tuffo, fino a TUFFO_MANI metri prima
+## (le mani tese del disegno arrivano li'), e il disco in mano lo segue.
+const TUFFO_T: float = 0.3      # secondi di gioco della scivolata (come il disegno del tuffo)
+const TUFFO_MANI: float = 2.0   # metri tra il corpo disteso e le mani
+
+
+func _prepara_scivolata(p: GiocatoreSim, l: Dictionary) -> void:
+	var dx: float = float(l["x"]) - p.x
+	var dy: float = float(l["y"]) - p.y
+	var dist: float = MathJs.hypot(dx, dy)
+	if dist <= TUFFO_MANI:
+		return
+	var k: float = (dist - TUFFO_MANI) / dist
+	p.dv["scivola"] = {"sx": p.x, "sy": p.y, "tx": p.x + dx * k, "ty": p.y + dy * k, "gt0": _gt()}
+
+
+## La scivolata in corso (vedi _prepara_scivolata). Dopo il movimento di tutti: nessun altro sistema sposta il tuffatore.
+func scivola_tuffi() -> void:
+	for team in t:
+		for p in team:
+			if p.dv == null or not p.dv.has("scivola"):
+				continue
+			var sc: Dictionary = p.dv["scivola"]
+			var u: float = clampf((_gt() - float(sc["gt0"])) / TUFFO_T, 0.0, 1.0)
+			var e: float = u * u * (3.0 - 2.0 * u)
+			p.x = lerpf(sc["sx"], sc["tx"], e)
+			p.y = lerpf(sc["sy"], sc["ty"], e)
+			p.vx = 0.0
+			p.vy = 0.0
+			if g.holder == p and g.flight == null:
+				g.disc["x"] = p.x
+				g.disc["y"] = p.y
+			if u >= 1.0:
+				p.dv.erase("scivola")
 
 
 ## PWA: diveChain(f,L,atk,def,reach). Nessuno e' a portata: chi e' appena oltre prova il tuffo, uno alla volta dal piu' vicino.

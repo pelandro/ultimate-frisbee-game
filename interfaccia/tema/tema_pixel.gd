@@ -23,12 +23,17 @@ const FONT_NUMERI: String = "res://assets/fonti/press_start_2p.woff2"
 ## Il font a colori della moneta: lo genera tools/grafica/genera-moneta.py dai pixel della PWA.
 const FONT_MONETA: String = "res://assets/fonti/moneta.ttf"
 
+## Pixel in piu' tra le lettere del testo (vedi font()).
+const SPAZIO_LETTERE: int = 1
+
 static var _tema: Theme = null
 static var _font: Dictionary = {}
 static var _stili_pulsante: Dictionary[String, Dictionary] = {}
 
 
-static func font(file: String) -> FontFile:
+## I font dell'interfaccia. Il testo (Jersey 10) ha un pixel in piu' tra le lettere: la PWA gli da' letter-spacing .02em (03-tema-retro.css) e senza
+## la «i» e la «l» toccavano la lettera vicina.
+static func font(file: String) -> Font:
 	if not _font.has(file):
 		var f: FontFile = load(file)
 		f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
@@ -36,7 +41,13 @@ static func font(file: String) -> FontFile:
 		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
 		if file != FONT_MONETA:
 			f.fallbacks = [font(FONT_MONETA)]   # la moneta al posto di «crediti» (il carattere TraduzioneGioco.MONETA)
-		_font[file] = f
+		if file == FONT_TESTO:
+			var v: FontVariation = FontVariation.new()
+			v.base_font = f
+			v.spacing_glyph = SPAZIO_LETTERE
+			_font[file] = v
+		else:
+			_font[file] = f
 	return _font[file]
 
 

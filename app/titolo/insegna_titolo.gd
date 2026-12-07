@@ -27,7 +27,7 @@ func _init(schermo: Vector2) -> void:
 	_corpo = int(clampf(schermo.y * 0.095, 22.0, 46.0))
 	_corpo = mini(_corpo, int((schermo.x - 90.0) / 15.0))
 	_disco_l = clampf(schermo.y * 0.16, 60.0 if schermo.y >= 320.0 else 36.0, 96.0)
-	var f: FontFile = TemaPixel.font(TemaPixel.FONT_NUMERI)
+	var f: Font = TemaPixel.font(TemaPixel.FONT_NUMERI)
 	var larga: float = f.get_string_size("PIXEL ULTIMATE", HORIZONTAL_ALIGNMENT_LEFT, -1, _corpo).x
 	_targa = Vector2(larga + clampf(schermo.x * 0.06, 32.0, 60.0), _corpo + 2.0 * clampf(schermo.y * 0.035, 10.0, 18.0))
 	custom_minimum_size = Vector2(_targa.x + 12.0, _targa.y + 8.0 + _disco_l * 0.5 + 12.0)
@@ -73,7 +73,7 @@ func _draw() -> void:
 	draw_rect(r, Color("#2f4463cc"))
 	draw_rect(r.grow(-1.5), TemaPixel.BORDO, false, 3.0)
 	draw_rect(r.grow(1.5), TemaPixel.ACCENT, false, 3.0)
-	var f: FontFile = TemaPixel.font(TemaPixel.FONT_NUMERI)
+	var f: Font = TemaPixel.font(TemaPixel.FONT_NUMERI)
 	var primo: float = f.get_string_size("PIXEL ", HORIZONTAL_ALIGNMENT_LEFT, -1, _corpo).x
 	var tutto: float = f.get_string_size("PIXEL ULTIMATE", HORIZONTAL_ALIGNMENT_LEFT, -1, _corpo).x
 	var base: Vector2 = Vector2(o.x + floorf((_targa.x - tutto) / 2.0), o.y + floorf((_targa.y + _corpo) / 2.0))

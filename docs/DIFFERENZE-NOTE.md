@@ -159,3 +159,12 @@ Scelte dell'app chieste dal proprietario; la PWA non le ha.
 - **Niente scheda «Avanzate»**: la Diagnostica serve a chi sviluppa e si apre toccando 7 volte la versione in Impostazioni › Generali.
 - **Tasti lontani dai bordi** (`Layout.DISTANZA_TASTI`, 20 pixel più i margini sicuri): «Indietro», la barra della carriera con stemma, club e «Menu», la pausa e il «!» in partita (più grandi: 52×26 e 40×26). La scritta della meta nella barra nera parte dopo il «!» (`VistaPartita.inizio_meta`).
 - **Scelta della divisione**: bandierine a colori pieni con un filo scuro, il numero di squadre di ogni campionato e «Scegli ›». La bandiera del Regno Unito ha le croci in proporzione all'altezza sotto i 132 pixel delle schede della PWA (sulle bandierine la croce rossa copriva tutto).
+
+## Schemi, tuffi e font dopo la prova su iPhone (07/12/2026)
+
+- **Schemi a sequenza** (`Playbook.squadra_ferma`): nella PWA, finito il taglio previsto o in attesa del passaggio all'handler centrale, i compagni restavano fermi fino allo stall 4 (6 in preparazione). Nell'app lo schema si abbandona quando, con il disco in mano, al massimo un compagno si muove per più di un secondo. Misura (8 partite, tu in attacco senza lanciare): tempo con al massimo un compagno in movimento dal 25% all'8%, soste oltre 2 s da 23 a 0.
+- **Presa in tuffo sul campo** (`Prese._prepara_scivolata`, `scivola_tuffi`): nella PWA il tuffatore restava dov'era (fino a 5 m dal disco) e il disco tornava indietro da lui. Nell'app scivola in 0,3 s fino a 2 m dal punto della presa (dove arrivano le mani tese del disegno) e il disco lo segue. Il lancio successivo parte quindi da lì.
+- Tutte e due si fermano con `RegolePwa.solo_pwa` (test di parità).
+- **Spazio tra le lettere**: il testo dei menu ha 1 pixel tra le lettere (`TemaPixel.SPAZIO_LETTERE`), come il `letter-spacing:.02em` della PWA che il porting non aveva.
+- **Margini sicuri**: il margine dal bordo è il più grande tra il minimo e quello del telefono (`Layout.dal_bordo`), non più la somma. Su iPhone in orizzontale iOS riserva lo stesso spazio (circa 59 punti) su entrambi i lati e né iOS né Godot dicono da che parte sta l'isola: la colonna della carriera si sposta da sola solo su Android, dove il margine è asimmetrico.
+
