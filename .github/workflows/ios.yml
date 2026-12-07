@@ -6,7 +6,7 @@ name: iOS manuale · Xcode / firma Apple
 #                              Se manca un valore il workflow si ferma e scrive ESATTAMENTE cosa manca: non finge mai di aver firmato.
 # Un IPA ad hoc si installa solo sui dispositivi i cui UDID sono nel profilo (docs/BUILD-IOS.md, «Aggiungere un tester»).
 # Solo avvio esplicito da Actions. Questo flusso usa Xcode su GitHub e le credenziali Apple del proprietario.
-# STATO: scritto secondo la documentazione di Godot 4.7 e di Apple, ma NON ancora eseguito (serve un account Apple e il primo avvio su GitHub): vedi docs/BUILD-IOS.md.
+# STATO: la verifica senza firma e' stata eseguita su GitHub (07/12/2026): l'esportazione di Godot riesce; il collegamento richiede Xcode 26 (passo qui sotto). La firma non e' ancora provata (serve un account Apple): vedi docs/BUILD-IOS.md.
 on:
   workflow_dispatch:
     inputs:
@@ -93,6 +93,16 @@ jobs:
           echo "IOS_IDENTITA_FIRMA=${IDENTITA:-Apple Distribution}" >> "$GITHUB_ENV"
           echo "Profilo: $NOME ($UUID)"
           security find-identity -v -p codesigning "$KEYCHAIN"
+      - name: Xcode 26 (le librerie di Godot 4.7 usano API di iOS 26)
+        # Il primo avvio del 07/12/2026 con Xcode 16.4 (SDK iOS 18.5) si e' fermato al collegamento: mancavano _CADynamicRange* e _MTLTensorDomain.
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1 || true)
+          if [ -z "$XC" ]; then
+            echo "::error::Su questo computer di GitHub non c'e' Xcode 26. Installati: $(ls -d /Applications/Xcode*.app | tr '\n' ' '). Serve un'immagine piu' recente (runs-on)."
+            exit 1
+          fi
+          sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
       - name: Preset di esportazione e identità della build
         env:
           APP_BUNDLE_ID_IOS: ${{ vars.APP_BUNDLE_ID_IOS }}
