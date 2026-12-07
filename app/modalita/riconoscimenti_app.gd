@@ -7,18 +7,34 @@ static func ora() -> int:
 	return int(Time.get_unix_time_from_system() * 1000.0)
 
 
-## PWA: ricGive(comp). La difficolta' e' quella della carriera; con un badge nuovo arriva la notizia.
+## PWA: ricGive(comp). La difficolta' e' quella della carriera (la piu' bassa giocata nella stagione, vedi difficolta()); con un badge nuovo arriva la notizia.
 static func carriera(sv: StatoCarriera, comp: String) -> bool:
 	if sv == null:
 		return false
 	var registro: Dictionary = RegistroRiconoscimenti.carica()
-	var diff: Variant = sv.d.get("diff")
-	if not Riconoscimenti.dai(registro, comp, diff, sv.team, sv.season, ora()):
+	var d: String = difficolta(sv)
+	if not Riconoscimenti.dai(registro, comp, d, sv.team, sv.season, ora()):
 		return false
 	RegistroRiconoscimenti.salva(registro)
-	var d: String = str(diff) if diff is String and Riconoscimenti.DIFFICOLTA.has(diff) else "easy"
 	Notizie.news(sv, "Nuovo riconoscimento: %s · %s. Lo trovi nel menu iniziale." % [Riconoscimenti.def(comp)["name"], Forza.CAR_DIFF[d]["name"]])
 	return true
+
+
+## La difficolta' che vale per i Riconoscimenti: quella di adesso o, se nella stagione se n'e' giocata una piu' bassa, quella (CarrieraApp.cambia_difficolta).
+static func difficolta(sv: StatoCarriera) -> String:
+	var k: String = _chiave(sv.d.get("diff"))
+	var minima: Variant = sv.d.get("diffMin")
+	if minima is Dictionary and int((minima as Dictionary).get("s", 0)) == sv.season:
+		k = piu_bassa(k, _chiave((minima as Dictionary).get("k")))
+	return k
+
+
+static func piu_bassa(a: String, b: String) -> String:
+	return a if Riconoscimenti.DIFFICOLTA.find(a) <= Riconoscimenti.DIFFICOLTA.find(b) else b
+
+
+static func _chiave(v: Variant) -> String:
+	return str(v) if v is String and Riconoscimenti.DIFFICOLTA.has(v) else "easy"
 
 
 ## PWA: ricUtGive(pos,season,name).

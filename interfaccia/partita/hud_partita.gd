@@ -36,20 +36,22 @@ var _stili: Dictionary = {}   # l'ultimo stile dato a ogni pulsante: lo stile si
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# «!» e pausa: piu' grandi e lontani dai bordi (Layout.DISTANZA_TASTI e i margini sicuri), dentro la barra nera alta 28
+	var sicuri: Dictionary = Layout.sicuri()
 	_pausa = TemaPixel.pulsante("II")
-	ancora(_pausa, 1.0, 0.0, -56, 2, 44, 24)
+	ancora(_pausa, 1.0, 0.0, -(Layout.DISTANZA_TASTI + int(sicuri["right"]) + 52), 1, 52, 26)
 	_barra_alta(_pausa, Color.WHITE)
 	_pausa.pressed.connect(func() -> void: pausa_chiesta.emit())
 	add_child(_pausa)
 	_segnala = TemaPixel.pulsante("!")
 	_segnala.name = "segnala"
-	ancora(_segnala, 0.0, 0.0, 10, 2, 34, 24)
+	ancora(_segnala, 0.0, 0.0, Layout.DISTANZA_TASTI + int(sicuri["left"]), 1, 40, 26)
 	_barra_alta(_segnala, Color("#ffcc33"))
 	_segnala.pressed.connect(func() -> void: segnala_chiesta.emit())
 	add_child(_segnala)
 	_ctrl = HBoxContainer.new()
 	_ctrl.add_theme_constant_override("separation", 8)
-	ancora(_ctrl, 0.0, 1.0, 12, -44, 10, 34)
+	ancora(_ctrl, 0.0, 1.0, Layout.DISTANZA_TASTI + int(sicuri["left"]), -44 - int(sicuri["bottom"]), 10, 34)
 	add_child(_ctrl)
 	_schemi = _bottone("Schemi", func() -> void: schemi_chiesti.emit(), "M4 2h8v2h2v11H2V4h2zM5 7h6M5 10h6M5 13h4")
 	_cambi = _bottone("Cambi", func() -> void: cambi_chiesti.emit(), "M2 5h10M9 2l3 3-3 3M14 11H4M7 8l-3 3 3 3")
@@ -73,11 +75,11 @@ func _ready() -> void:
 		_scatto_giu = false
 		ses.comando("tieni", [false]))
 	_eroi = PulsantiEroi.new(ses)
-	ancora(_eroi, 0.0, 0.5, 10, -96, 54, 192)
+	ancora(_eroi, 0.0, 0.5, 10 + int(sicuri["left"]), -96, 54, 192)
 	_eroi.combo_mancata.connect(func() -> void: combo_mancata.emit())
 	add_child(_eroi)
 	_salta = TemaPixel.pulsante("Salta")
-	ancora(_salta, 1.0, 0.0, -150, 34, 140, 28)
+	ancora(_salta, 1.0, 0.0, -(Layout.DISTANZA_TASTI + int(sicuri["right"]) + 140), 34, 140, 28)
 	_salta.pressed.connect(_salta_scena)
 	add_child(_salta)
 	_hint = TemaPixel.etichetta("", 24)
@@ -89,9 +91,14 @@ func _ready() -> void:
 	_stall.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_stall.uppercase = true
 	_stall.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_stall.position = Vector2(8, 34)
+	_stall.position = Vector2(8 + int(sicuri["left"]), 34)
 	_stall.visible = false
 	add_child(_stall)
+
+
+## Dove puo' cominciare la scritta della meta nella barra nera, in pixel logici: dopo il tasto «!» (PWA: #pt sta 10 pixel dopo #bSeg).
+func inizio_meta() -> float:
+	return _segnala.offset_right + 10.0
 
 
 ## Ancora un controllo a un punto dello schermo (ax, ay in 0..1) con una distanza (ox, oy) e una misura (w, h) in pixel logici.
@@ -109,7 +116,7 @@ static func ancora(c: Control, ax: float, ay: float, ox: float, oy: float, w: fl
 ## «!» e pausa nella barra nera: carattere dei numeri, bordo del loro colore.
 func _barra_alta(b: Button, colore: Color) -> void:
 	b.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_NUMERI))
-	b.add_theme_font_size_override("font_size", 9)
+	b.add_theme_font_size_override("font_size", 11)
 	for stato in ["normal", "hover", "pressed", "focus"]:
 		b.add_theme_stylebox_override(stato, TemaPixel.riquadro(Color.BLACK if stato != "pressed" else Color("#333333"), colore, 2, Vector2(2, 0)))
 	for stato in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:

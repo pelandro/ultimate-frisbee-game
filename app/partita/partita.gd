@@ -273,6 +273,8 @@ func _crea_interfaccia() -> void:
 	hud = HudPartita.new()
 	hud.ses = sessione
 	add_child(hud)
+	if vista != null:
+		vista.inizio_meta = hud.inizio_meta()   # la scritta della meta comincia dopo il tasto «!», ovunque stia
 	pannelli = PannelliPartita.new()
 	pannelli.ses = sessione
 	add_child(pannelli)

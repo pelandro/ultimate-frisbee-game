@@ -10,6 +10,8 @@ const _VERTICALI: Dictionary = {
 	"FR": [Color("#0055a4"), BIANCO, Color("#ef4135")],
 	"BE": [Color("#111111"), Color("#fdda24"), Color("#ef3340")],
 }
+## L'altezza delle schede dei campionati della PWA, a cui si riferiscono le larghezze delle croci del Regno Unito.
+const ALTEZZA_UK: float = 132.0
 const _PAESE: Dictionary = {"IW": "IT", "FRW": "FR", "BEW": "BE", "DEW": "DE", "UKW": "UK", "UW": "US"}
 
 
@@ -17,8 +19,8 @@ static func paese(lega: String) -> String:
 	return str(_PAESE.get(lega, lega))
 
 
-## Disegna la bandiera di `lega` nel rettangolo `r` e sopra il velo.
-static func disegna(ci: CanvasItem, r: Rect2, lega: String) -> void:
+## Disegna la bandiera di `lega` nel rettangolo `r` e sopra il velo. Senza `velo` (bandierine accanto al testo) i colori restano pieni.
+static func disegna(ci: CanvasItem, r: Rect2, lega: String, velo: bool = true) -> void:
 	var p: String = paese(lega)
 	if _VERTICALI.has(p):
 		var terzo: float = r.size.x / 3.0
@@ -36,17 +38,22 @@ static func disegna(ci: CanvasItem, r: Rect2, lega: String) -> void:
 		ci.draw_rect(Rect2(r.position, Vector2(r.size.x * 0.4, r.size.y * 0.539)), Color("#3c3b6e"))
 	elif p == "UK":
 		_regno_unito(ci, r)
-	ci.draw_rect(r, VELO)
+	if velo:
+		ci.draw_rect(r, VELO)
 
 
+## Le larghezze delle croci sono quelle della PWA per le schede alte 132 px; sotto quell'altezza calano in proporzione: con le misure fisse,
+## su una bandierina o un tasto basso la croce rossa copriva quasi tutto il blu.
 static func _regno_unito(ci: CanvasItem, r: Rect2) -> void:
 	ci.draw_rect(r, Color("#012169"))
+	var k: float = minf(1.0, r.size.y / ALTEZZA_UK)   # dalle schede alte in su restano le misure della PWA
 	for strato in [[18.0, BIANCO], [6.0, Color("#c8102e")]]:
-		_banda_obliqua(ci, r, r.position, r.end, strato[0], strato[1])
-		_banda_obliqua(ci, r, Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y), strato[0], strato[1])
+		var l: float = maxf(1.0, float(strato[0]) * k)
+		_banda_obliqua(ci, r, r.position, r.end, l, strato[1])
+		_banda_obliqua(ci, r, Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y), l, strato[1])
 	var c: Vector2 = r.get_center()
 	for strato in [[24.0, BIANCO], [14.0, Color("#c8102e")]]:
-		var l: float = strato[0]
+		var l: float = maxf(1.0, roundf(float(strato[0]) * k))
 		ci.draw_rect(Rect2(c.x - l / 2.0, r.position.y, l, r.size.y), strato[1])
 		ci.draw_rect(Rect2(r.position.x, c.y - l / 2.0, r.size.x, l), strato[1])
 

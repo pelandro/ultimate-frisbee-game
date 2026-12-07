@@ -1,5 +1,5 @@
 extends Collaudo
-## Esportare e importare i salvataggi con un file (SalvataggioFile) e i pulsanti nelle Opzioni della carriera: andata e ritorno su un «dispositivo» vuoto,
+## Esportare e importare i salvataggi con un file (SalvataggioFile) e i pulsanti nella scheda «Carriera» delle Impostazioni: andata e ritorno su un «dispositivo» vuoto,
 ## le altre modalita' solo se chieste, un file toccato a mano rifiutato senza cambiare nulla, la conferma prima di sostituire.
 
 
@@ -37,7 +37,9 @@ func test_file() -> void:
 	Condivisione.prova_condividi = func(p: String, _m: String, _t: String) -> String:
 		inviati.append(p)
 		return ""
-	var s: SchermataCarrieraOpzioni = (load("res://app/schermate/carriera_opzioni.tscn") as PackedScene).instantiate() as SchermataCarrieraOpzioni
+	SchermataImpostazioni.dalla_carriera = true   # i salvataggi stanno nella scheda «Carriera» delle Impostazioni
+	SchermataImpostazioni.scheda = "car"
+	var s: SchermataImpostazioni = (load("res://app/schermate/impostazioni.tscn") as PackedScene).instantiate() as SchermataImpostazioni
 	albero.root.add_child(s)
 	await albero.process_frame
 	(s.find_child("esporta", true, false) as Button).pressed.emit()
@@ -86,6 +88,7 @@ func test_file() -> void:
 
 	s.queue_free()
 	await albero.process_frame
+	SchermataImpostazioni.azzera()
 	Condivisione.prova_condividi = Callable()
 	Condivisione.prova_scegli = Callable()
 	Condivisione.cartella = Condivisione.CARTELLA

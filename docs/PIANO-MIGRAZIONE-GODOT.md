@@ -316,7 +316,7 @@ Diventa `docs/MATRICE-PARITA-FUNZIONALE.md` (una riga per funzionalità; struttu
 
 ### 2.5 Altro
 - Riconoscimenti (badge per campionato e difficoltà, podio EUCF, primi 10 del mese), premi dell'amministratore.
-- Impostazioni a 4 schede (Partita, Comandi, Schermo e audio, Avanzate/Diagnostica), dimensione dei pulsanti, ingrandimento
+- Impostazioni a 4 schede (Partita, Comandi, Schermo e audio, Generali; dal 07/12/2026 la Diagnostica si apre dalla versione e dalla carriera c’è anche la scheda Carriera), dimensione dei pulsanti, ingrandimento
   dell'interfaccia, colonna a destra o sinistra, riduci animazioni, suggerimenti, scene laterali, vento, difesa.
 - Lingue (italiano, inglese, tedesco, francese), scelta della lingua al primo avvio, testi al femminile nei contesti Women.
 - Diagnostica (test del motore e delle carriere sul dispositivo), Segnala un problema (istantanee, filmato, condivisione).

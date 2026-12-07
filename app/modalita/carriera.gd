@@ -32,14 +32,28 @@ static func attiva() -> bool:
 
 
 ## PWA: startCareer(name, opt). Inizia una carriera nuova nello slot e la salva.
-## `diff`: la difficolta' (si sceglie con l'allenatore e non cambia piu'); `relief`: partenza da subentrato (solo Italia).
+## `diff`: la difficolta' (si sceglie con l'allenatore e si cambia poi dalle Impostazioni, con cambia_difficolta); `relief`: partenza da subentrato (solo Italia).
 static func nuova(nome: String, slot_n: int, coach: Variant = null, diff: String = "easy", relief: bool = false) -> void:
 	ctx = _nuovo_contesto()
 	slot = slot_n
 	sv = AvvioCarriera.inizia(nome, ctx, {"coach": coach, "slot": slot_n, "relief": relief})
-	sv.d["diff"] = diff if Forza.CAR_DIFF.has(diff) else "easy"   # scelta con l'allenatore, non cambia piu'
+	sv.d["diff"] = diff if Forza.CAR_DIFF.has(diff) else "easy"   # scelta con l'allenatore
 	messaggio = ""
 	stampa = null
+	salva()
+
+
+## Cambia la difficolta' a carriera in corso (scelta dell'app, docs/DIFFERENZE-NOTE.md): vale dalla prossima partita, perche' il motore la legge a ogni partita.
+## Per i Riconoscimenti si ricorda la piu' bassa giocata nella stagione (`diffMin`): chi gioca in Facile e alza a Estremo prima della finale
+## prende il riconoscimento del Facile. Prima della prima giornata la stagione non e' ancora cominciata e conta solo la nuova.
+static func cambia_difficolta(k: String) -> void:
+	if not attiva() or not Forza.CAR_DIFF.has(k):
+		return
+	if sv.round == 0 and not bool(sv.d.get("done", false)):
+		sv.d.erase("diffMin")
+	else:
+		sv.d["diffMin"] = {"s": sv.season, "k": RiconoscimentiApp.piu_bassa(RiconoscimentiApp.difficolta(sv), k)}
+	sv.d["diff"] = k
 	salva()
 
 

@@ -24,6 +24,26 @@ const PARAGRAFI_NUOVI: Dictionary = {
 		"Con 8 passaggi riusciti di fila lanci meglio fino al primo errore. Dopo 2 lanci sbagliati di fila lanci peggio finché completi 4 passaggi di fila (con l’affiatamento alto ne bastano 3, o 2). Tre difese, tre tuffi o tre prese in salto migliorano Difesa, Tuffo e Salto per 5 mete, compresa quella in corso.",
 	"<b>Serie atletica</b>. Tre difese, tre tuffi o tre prese in salto accendono la scia arancione. Ogni tipo conta a sé. Difesa, Tuffo e Salto migliorano per cinque mete, compresa quella in corso.":
 		"<b>Serie atletica</b>. Tre difese, tre tuffi o tre prese in salto accendono le lineette arancioni che si muovono dietro chi corre. Ogni tipo conta a sé. Difesa, Tuffo e Salto migliorano per cinque mete, compresa quella in corso.",
+	"Le <b>Impostazioni</b> (menu iniziale, in «Altro», e pausa) hanno quattro schede: Partita, Comandi, Schermo e audio, Avanzate.":
+		"Le <b>Impostazioni</b> (menu iniziale, in «Altro», e pausa) hanno quattro schede: Partita, Comandi, Schermo e audio, Generali. Aperte dal Menu della carriera hanno in testa anche la scheda Carriera.",
+	"<b>Colonna a sinistra</b>: Partita, Squadra, Allena, Mercato, Lega, Società. <b>Menu</b>: Guida, Tutorial, Opzioni (difficoltà, durata, salvataggi) e Menu principale.":
+		"<b>Colonna a sinistra</b>: Partita, Squadra, Allena, Mercato, Lega, Società. <b>Menu</b>: Guida, Impostazioni (con la scheda Carriera: difficoltà, durata, salvataggi) e Menu principale.",
+	"<b>Impostazioni</b>: quattro schede. In carriera le Opzioni (dal Menu) riguardano solo la carriera: durata, salvataggi, nuova carriera. La difficoltà della carriera si sceglie all’inizio, dopo la squadra, e poi non si cambia più.":
+		"<b>Impostazioni</b>: quattro schede. Aperte dal Menu della carriera ce n’è una in più, <i>Carriera</i>: difficoltà, durata delle partite, salvataggi e nuova carriera. La difficoltà si sceglie all’inizio, dopo la squadra, e si può cambiare quando vuoi: vale dalla prossima partita. I riconoscimenti di una stagione valgono per la difficoltà più bassa giocata in quella stagione.",
+	"<i>Partita</i>: lingua (Italiano, English, Français o Deutsch), difesa, meteo, salti e tuffi, suggerimenti.":
+		"<i>Partita</i>: difesa, meteo, salti e tuffi.",
+	"<i>Avanzate</i>: diagnostica.":
+		"<i>Generali</i>: lingua (Italiano, English, Français o Deutsch), suggerimenti e statistiche anonime.",
+	"Puoi passare a «Difesa: manuale» o «Difesa: saltata» da Impostazioni, Opzioni o Pausa.":
+		"Puoi passare a «Difesa: manuale» o «Difesa: saltata» da Impostazioni o dalla Pausa.",
+	"<b>Durata e intervallo</b>: Arcade (7 mete), Competitiva (11) o Lunga (15), a scelta nelle Opzioni della carriera, nella partita veloce e nel torneo; in Ultimate Team sempre 7. L’esperienza di una partita è la stessa qualunque sia la durata. Alla 4ª meta (la 6ª su 11, l’8ª su 15) c’è l’<b>intervallo</b>: si recupera pochissima energia e chi aveva iniziato in difesa riprende in attacco.":
+		"<b>Durata e intervallo</b>: Arcade (7 mete), Competitiva (11) o Lunga (15), a scelta in Impostazioni › Carriera, nella partita veloce e nel torneo; in Ultimate Team sempre 7. L’esperienza di una partita è la stessa qualunque sia la durata. Alla 4ª meta (la 6ª su 11, l’8ª su 15) c’è l’<b>intervallo</b>: si recupera pochissima energia e chi aveva iniziato in difesa riprende in attacco.",
+	"In alto: stemma, <span class=\"cr\"><i class=\"coin\" role=\"img\" aria-label=\"Moneta\"></i></span>, Posta, volto dell’allenatore e Menu (Guida, Tutorial, Opzioni, Menu principale).":
+		"In alto: stemma, <span class=\"cr\"><i class=\"coin\" role=\"img\" aria-label=\"Moneta\"></i></span>, Posta, volto dell’allenatore e Menu (Guida, Impostazioni, Menu principale).",
+	"<b>Statistiche anonime</b>: il gioco manda solo conteggi (quante partite, in che modalità, con quale difesa), senza nome né dati personali. Si spengono da Impostazioni › Avanzate.":
+		"<b>Statistiche anonime</b>: il gioco manda solo conteggi (quante partite, in che modalità, con quale difesa), senza nome né dati personali. Si spengono da Impostazioni › Generali.",
+	"<b>Diagnostica</b> (Impostazioni › Avanzate): fa giocare al gioco partite computer contro computer e controlla che tutto resti nei valori attesi. Serve a chi sviluppa il gioco: la tua carriera non viene toccata.":
+		"<b>Diagnostica</b>: fa giocare al gioco partite computer contro computer e controlla che tutto resti nei valori attesi. Serve a chi sviluppa il gioco, per questo è nascosta: si apre toccando 7 volte la versione in Impostazioni › Generali. La tua carriera non viene toccata.",
 }
 static var _corretta: bool = false
 
