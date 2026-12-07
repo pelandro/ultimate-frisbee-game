@@ -484,21 +484,18 @@ func field_dive(p: GiocatoreSim, l: Dictionary) -> void:
 		_prepara_scivolata(p, l)
 
 
-## Novita' dell'app (docs/DIFFERENZE-NOTE.md). Nella PWA chi prendeva in tuffo restava dov'era (fino a 5 m dal disco): il disco tornava indietro da lui
-## e il disegno del tuffo partiva dopo. Qui il giocatore scivola verso il punto della presa durante il tuffo, fino a TUFFO_MANI metri prima
-## (le mani tese del disegno arrivano li'), e il disco in mano lo segue.
+## Novita' dell'app (docs/DIFFERENZE-NOTE.md). Nella PWA chi prendeva in tuffo restava dov'era (fino a 5 m dal disco): il disco tornava indietro da lui,
+## e il tuffo, disegnato sempre in orizzontale, poteva lasciare il disco ai piedi o sul corpo (punto della presa piu' in alto, piu' in basso o vicino).
+## Qui il giocatore scivola durante il tuffo fin dove le sue mani tese (TUFFO_MANI metri davanti, nel verso del tuffo) arrivano sul punto della presa.
 const TUFFO_T: float = 0.3      # secondi di gioco della scivolata (come il disegno del tuffo)
-const TUFFO_MANI: float = 2.0   # metri tra il corpo disteso e le mani
+const TUFFO_MANI: float = 2.2   # metri in orizzontale tra il corpo disteso e le mani (20 pixel del disegno a 9 pixel per metro)
 
 
 func _prepara_scivolata(p: GiocatoreSim, l: Dictionary) -> void:
-	var dx: float = float(l["x"]) - p.x
-	var dy: float = float(l["y"]) - p.y
-	var dist: float = MathJs.hypot(dx, dy)
-	if dist <= TUFFO_MANI:
-		return
-	var k: float = (dist - TUFFO_MANI) / dist
-	p.dv["scivola"] = {"sx": p.x, "sy": p.y, "tx": p.x + dx * k, "ty": p.y + dy * k, "gt0": _gt()}
+	var verso: float = float(p.dv["dir"])
+	var tx: float = clampf(float(l["x"]) - verso * TUFFO_MANI, 0.0, FIELD_L)
+	var ty: float = clampf(float(l["y"]), 0.0, FIELD_W)
+	p.dv["scivola"] = {"sx": p.x, "sy": p.y, "tx": tx, "ty": ty, "gt0": _gt()}
 
 
 ## La scivolata in corso (vedi _prepara_scivolata). Dopo il movimento di tutti: nessun altro sistema sposta il tuffatore.
