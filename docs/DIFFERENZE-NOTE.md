@@ -160,6 +160,20 @@ Scelte dell'app chieste dal proprietario; la PWA non le ha.
 - **Tasti lontani dai bordi** (`Layout.DISTANZA_TASTI`, 20 pixel più i margini sicuri): «Indietro», la barra della carriera con stemma, club e «Menu», la pausa e il «!» in partita (più grandi: 52×26 e 40×26). La scritta della meta nella barra nera parte dopo il «!» (`VistaPartita.inizio_meta`).
 - **Scelta della divisione**: bandierine a colori pieni con un filo scuro, il numero di squadre di ogni campionato e «Scegli ›». La bandiera del Regno Unito ha le croci in proporzione all'altezza sotto i 132 pixel delle schede della PWA (sulle bandierine la croce rossa copriva tutto).
 
+## Consigli in partita al posto delle prove dei Primi passi (07/12/2026)
+
+- **Cosa cambia**: la PWA, nella prima partita, mette da parte la partita vera e fa fare sedici prove in fila su una copia (PrimiPassi). L'app invece
+  dà consigli nella partita vera (`app/modalita/consigli_partita.gd`): quando capita per la prima volta una situazione (pull, disco in mano, stall oltre
+  4 secondi, meno di 20 metri dalla meta, primo passaggio completato per il taglio, tre per il lancio alto, difesa manuale, schemi dopo la prima meta)
+  il gioco si ferma e un riquadro in alto lo spiega. Il primo tocco fa ripartire; nei gesti (passaggio, taglio, lancio alto, difesa) è già l'inizio
+  del gesto, nel pull (a tempo) e negli schemi (un tasto) fa solo ripartire. I testi sono quelli dei Primi passi.
+- **Perché**: richiesta del proprietario dopo la prova su iPhone: imparare giocando, non con un percorso fisso.
+- **Salvataggio**: i consigli visti stanno nello stesso file dei Primi passi, nella voce nuova `c` (un file di prima vale «nessun consiglio visto»);
+  `spento` vale per entrambi, quindi chi aveva già finito o chiuso i Primi passi non li vede.
+- **Parità**: con `RegolePwa.solo_pwa` la partita usa ancora le prove dei Primi passi della PWA (le prova `tests/integrazione/test_primi_passi.gd`);
+  i consigli li prova `tests/integrazione/test_consigli_partita.gd`. Nella prima partita di carriera la finestra degli schemi si apre comunque.
+- **Non coperti dai consigli** (restano nel Tutorial e nella Guida): presa in tuffo, handblock, tuffo difensivo, isolamento, timeout, serie.
+
 ## Schemi, tuffi e font dopo la prova su iPhone (07/12/2026)
 
 - **Schemi a sequenza** (`Playbook.parti_senza_centrale`): nella PWA, se chi ha il disco non passava all'handler centrale (schema in preparazione), nessuno tagliava fino allo stall 6, quando lo schema si abbandonava. Nell'app, dopo 1,5 s con il disco in mano lo schema parte comunque da dove si trova il disco, senza abbandonarlo. Misura (8 partite, tu in attacco senza lanciare): tempo con al massimo un compagno in movimento dal 25% al 3%, soste oltre 2 s da 23 a 2 (la piu' lunga da 7,2 a 3,2 s).

@@ -35,6 +35,9 @@ func _partita() -> PartitaApp:
 	if p.primi != null:   # i Primi passi fermerebbero la partita per spiegare
 		p.primi.ferma()
 		p.primi = null
+	if p.consigli != null:   # e anche i consigli in partita
+		p.consigli.attuale = null
+		p.consigli = null
 	p.sim.g.paused = false
 	p.sim.g.primi = null
 	var g: StatoPartita = p.sim.g

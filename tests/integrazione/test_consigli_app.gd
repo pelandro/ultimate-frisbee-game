@@ -124,7 +124,7 @@ func test_schemi_e_presentazione_prima_del_pull() -> void:
 	var prima_di_noi: bool = bool(imp.ottieni("suggerimenti"))
 	imp.imposta("suggerimenti", false)
 	var partita: Control = await _partita()
-	ok("nella primissima partita si aprono gli schemi con il rimando alla guida", _scritto(partita, "Nella prima partita trovi i Primi passi"))
+	ok("nella primissima partita si aprono gli schemi con il rimando alla guida", _scritto(partita, "Nelle prime partite il gioco si ferma per darti qualche consiglio"))
 	await _chiudi(partita)
 	sv.d["riv"] = GiroStagione.next_match(sv)["name"]
 	partita = await _partita()

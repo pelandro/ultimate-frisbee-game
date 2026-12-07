@@ -39,6 +39,8 @@ var hud: HudPartita
 var pannelli: PannelliPartita
 ## I Primi passi (solo nelle partite giocate): la logica e il suo riquadro.
 var primi: PrimiPassi
+## Al posto delle prove dei Primi passi, i consigli nella partita vera (fuori dalle prove di parita' con la PWA).
+var consigli: ConsigliPartita
 var pannello_primi: PannelloPrimi
 var _guida: Control
 var _spazio_primi: float = 0.0
@@ -110,7 +112,7 @@ func _prima_del_pull() -> void:
 	if _avvio_carriera.is_empty():
 		return
 	if bool(_avvio_carriera["prima"]):
-		if _imp == null or not PrimiPassi.da_fare(bool(_imp.ottieni("suggerimenti"))):
+		if _imp == null or not RegolePwa.solo_pwa or not PrimiPassi.da_fare(bool(_imp.ottieni("suggerimenti"))):   # i consigli in partita non coprono gli schemi
 			pannelli.apri_schemi(false, true)
 	elif bool(_avvio_carriera["presenta"]):
 		var cartello: Variant = Presentazioni.match_stakes(CarrieraApp.sv, _avvio_carriera["m"])
@@ -438,10 +440,15 @@ func _crea_primi() -> void:
 	if _imp == null or alle != null or not sim.g.draft_eroi.is_empty():
 		return
 	PrimiPassi.carica()
-	primi = PrimiPassi.new(sessione)
 	pannello_primi = PannelloPrimi.new()
 	add_child(pannello_primi)
 	move_child(pannello_primi, pannelli.get_index())   # sopra l'HUD, sotto le finestre della partita
+	if not RegolePwa.solo_pwa:
+		consigli = ConsigliPartita.new(sessione)
+		consigli.cambiato.connect(_disegna_consiglio)
+		pannello_primi.spegni_chiesto.connect(consigli.spegni)
+		return
+	primi = PrimiPassi.new(sessione)
 	primi.pulisci = func() -> void:
 		_azzera_gesti()
 		vista.messaggi.toasts.clear()
@@ -456,6 +463,15 @@ func _crea_primi() -> void:
 		hud.offset_bottom = -h
 		_ridimensiona())
 	sim.ganci.tut_ev = primi.evento
+
+
+func _disegna_consiglio() -> void:
+	if consigli.attuale == null:
+		pannello_primi.nascondi()
+		return
+	_azzera_gesti()   # un gesto a meta' non riparte da solo alla ripresa
+	var s: Dictionary = consigli.attuale
+	pannello_primi.mostra_consiglio(str(s["t"]), str(s["x"]), "Tocca il campo per provare." if consigli.passa_il_tocco() else "Tocca lo schermo per continuare.")
 
 
 func _disegna_primi() -> void:
@@ -521,6 +537,8 @@ func _process(delta: float) -> void:
 		pannelli.apri_draft()
 	if primi != null:
 		primi.fotogramma(not pannelli.aperto(), bool(_imp.ottieni("suggerimenti")))
+	if consigli != null:
+		consigli.fotogramma(not pannelli.aperto() and not is_instance_valid(_guida), bool(_imp.ottieni("suggerimenti")))
 	if segnalazione != null:
 		segnalazione.fotogramma(dt)
 	if not misura:
@@ -645,6 +663,8 @@ func _input(evento: InputEvent) -> void:
 	if vista != null and vista.invasione != null and not vista.invasione.pronto():
 		get_viewport().set_input_as_handled()
 		return
+	if consigli != null and consigli.attivo() and not pannelli.aperto() and _riprende_dal_consiglio(evento):
+		return
 	if evento is InputEventKey:
 		if sessione != null and not (get_viewport().gui_get_focus_owner() is LineEdit or get_viewport().gui_get_focus_owner() is TextEdit) and fisici.tasto(evento):   # scrivendo, i tasti sono lettere
 			get_viewport().set_input_as_handled()
@@ -676,6 +696,26 @@ func _input(evento: InputEvent) -> void:
 			gesti.su(100, m.position)
 	elif evento is InputEventMouseMotion and ((evento as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 		gesti.muovi(100, (evento as InputEventMouseMotion).position)
+
+
+## Un consiglio aspetta un tocco: il primo tocco (o tasto) fa ripartire il gioco. Ritorna true se il tocco finisce qui; altrimenti prosegue
+## come un tocco normale (il gesto suggerito, o un tasto dell'HUD come «Schemi»).
+func _riprende_dal_consiglio(evento: InputEvent) -> bool:
+	var premuto: bool = (evento is InputEventScreenTouch and (evento as InputEventScreenTouch).pressed) \
+		or (evento is InputEventMouseButton and (evento as InputEventMouseButton).pressed and evento.device != InputEvent.DEVICE_ID_EMULATION) \
+		or (evento is InputEventKey and (evento as InputEventKey).pressed and not (evento as InputEventKey).echo) \
+		or (evento is InputEventJoypadButton and (evento as InputEventJoypadButton).pressed)
+	if not premuto:
+		return false
+	var pos: Vector2 = (evento as InputEventScreenTouch).position if evento is InputEventScreenTouch else ((evento as InputEventMouseButton).position if evento is InputEventMouseButton else Vector2(-1, -1))
+	if pannello_primi.copre(pos):
+		return false   # «Niente consigli»: lo gestisce il tasto
+	var passa: bool = consigli.passa_il_tocco() or _su_un_pulsante(pos)
+	consigli.riprendi()
+	if passa:
+		return false
+	get_viewport().set_input_as_handled()
+	return true
 
 
 ## Il gesto in corso e i tasti tenuti si dimenticano (ganci.azzera_input).

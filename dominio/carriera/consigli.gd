@@ -13,6 +13,8 @@ const TIPS: Dictionary = {
 	"event": "Qui trovi la classifica della tua serie e delle altre e i migliori per mete, assist e difese. A fine stagione vedi premi e riepilogo, e da qui parte la stagione nuova.",
 }
 ## La lezione del tutorial aperta da «Scopri di più». PWA: TIP_LES.
+## Il fumetto della schermata Partita nell'app: al posto dei Primi passi ci sono i consigli in partita (docs/DIFFERENZE-NOTE.md).
+const FUMETTO_CASA_APP: String = "Tocca «Inizia partita» per giocare o «Simula» per lasciare giocare il computer. Nelle prime partite il gioco si ferma per darti qualche consiglio. «Questa settimana» ti dice cosa sistemare prima di partire."
 const TIP_LES: Dictionary = {"home": "car-cruscotto", "roster": "car-rosa", "market": "car-mercato", "club": "car-club", "train": "car-allenamenti", "event": "car-classifica"}
 const BASE: Array[String] = [
 	"In partita, tre azioni atletiche dello stesso tipo accendono la scia arancione.",
@@ -101,4 +103,6 @@ static func prendi_fumetto(sv: StatoCarriera, chiave: String) -> String:
 		visti = {}
 		sv.d["tips"] = visti
 	visti[chiave] = 1
+	if chiave == "home" and not RegolePwa.solo_pwa:
+		return FUMETTO_CASA_APP
 	return TIPS[chiave]

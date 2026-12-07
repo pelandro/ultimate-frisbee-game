@@ -32,6 +32,14 @@
     ]
   },
  "testi": {
+    "Tocca «Inizia partita» per giocare o «Simula» per lasciare giocare il computer. Nelle prime partite il gioco si ferma per darti qualche consiglio. «Questa settimana» ti dice cosa sistemare prima di partire.": ["Tap “Start match” to play or “Simulate” to let the computer play. In your first matches the game pauses to give you a few tips. “This week” tells you what to sort out before you start.", "Touche « Commencer le match » pour jouer ou « Simuler » pour laisser jouer l’ordinateur. Lors de tes premiers matchs, le jeu s’arrête pour te donner quelques conseils. « Cette semaine » t’indique ce qu’il faut régler avant de commencer.", "Tippe auf „Spiel starten“, um zu spielen, oder auf „Simulieren“, um den Computer spielen zu lassen. In deinen ersten Spielen hält das Spiel an, um dir ein paar Tipps zu geben. „Diese Woche“ zeigt dir, was du vorher erledigen solltest."],
+    "Affronta un’avversaria di forza simile. I consigli ti indicano cosa provare mentre giochi.": ["Face an opponent of similar strength. Tips show you what to try while you play.", "Affronte une adversaire de force similaire. Les conseils t’indiquent quoi essayer pendant que tu joues.", "Tritt gegen eine ähnlich starke Gegnerin an. Tipps zeigen dir, was du beim Spielen ausprobieren kannst."],
+    "Nelle prime partite il gioco si ferma per darti qualche consiglio. Apri la guida dal menu di pausa (II).": ["In your first matches the game pauses to give you a few tips. Open the guide from the pause menu (II).", "Lors de tes premiers matchs, le jeu s’arrête pour te donner quelques conseils. Ouvre le guide depuis le menu pause (II).", "In deinen ersten Spielen hält das Spiel an, um dir ein paar Tipps zu geben. Öffne die Anleitung über das Pausenmenü (II)."],
+    "Consiglio": ["Tip", "Conseil", "Tipp"],
+    "Tocca il campo per provare.": ["Touch the field to try it.", "Touche le terrain pour essayer.", "Tippe aufs Feld, um es zu versuchen."],
+    "Tocca lo schermo per continuare.": ["Touch the screen to continue.", "Touche l’écran pour continuer.", "Tippe auf den Bildschirm, um weiterzumachen."],
+    "Niente consigli": ["No tips", "Pas de conseils", "Keine Tipps"],
+    "Fumetti alla prima visita e consigli nelle prime partite": ["Bubbles on first visit and tips in your first matches", "Bulles à la première visite et conseils lors des premiers matchs", "Hinweise beim ersten Besuch und Tipps in den ersten Spielen"],
     "Puoi passare a «Difesa: manuale» o «Difesa: saltata» da Impostazioni o dalla Pausa.": ["You can switch to “Defense: manual” or “Defense: skipped” from Settings or Pause.", "Tu peux passer à « Défense : manuelle » ou « Défense : passée » depuis les Réglages ou la Pause.", "Du kannst unter Einstellungen oder in der Pause zu „Abwehr: manuell“ oder „Abwehr: übersprungen“ wechseln."],
     "Generali": ["General", "Général", "Allgemein"],
     "Scegli ›": ["Choose ›", "Choisir ›", "Wählen ›"],

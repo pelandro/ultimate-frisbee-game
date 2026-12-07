@@ -158,7 +158,7 @@ func _partita(dove: Container) -> void:
 func _generale(blocchi: HBoxContainer) -> void:
 	var lingua: VBoxContainer = blocco(blocchi, "Lingua e aiuti", 1.25)
 	_lingua(lingua)
-	_interruttore(lingua, "suggerimenti", "Suggerimenti", "Fumetti alla prima visita e Primi passi nella prima partita", "Spenti: riaccendendoli si rivedono tutti")
+	_interruttore(lingua, "suggerimenti", "Suggerimenti", "Fumetti alla prima visita e consigli nelle prime partite", "Spenti: riaccendendoli si rivedono tutti")
 	var privacy: VBoxContainer = blocco(blocchi, "Privacy", 1.0)
 	_interruttore(privacy, "statistiche", "Statistiche anonime", "Il gioco invia quante partite si giocano e con quali impostazioni, senza dati personali", "Spente: non viene inviato niente")
 	var versione: Label = TemaPixel.etichetta("Versione " + Build.descrizione(), 14, TemaPixel.MUTE)   # come nel titolo

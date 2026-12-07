@@ -136,7 +136,7 @@ func _sfide(dove: VBoxContainer) -> void:
 
 
 func _guidata(dove: VBoxContainer) -> void:
-	var v: VBoxContainer = _scheda(dove, "Partita guidata", "Affronta un’avversaria di forza simile. I Primi passi ti indicano cosa provare mentre giochi.")
+	var v: VBoxContainer = _scheda(dove, "Partita guidata", "Affronta un’avversaria di forza simile. I consigli ti indicano cosa provare mentre giochi.")
 	var b: Button = TemaPixel.pulsante("Prepara la partita guidata", "sec")
 	b.pressed.connect(func() -> void:
 		PrimiPassi.azzera()   # la partita guidata rifa' i Primi passi (PWA: ppReset e Suggerimenti accesi)
