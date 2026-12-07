@@ -1,6 +1,6 @@
 extends Control
 ## La schermata del titolo (PWA: #title, 02-menu-impostazioni.html e 22-tema-azzurro.css): lo stadio vuoto, l'insegna al centro con il disco, le quattro scelte in basso,
-## i riconoscimenti in alto a sinistra e il resto dietro «Altro» in alto a destra. Le prove di prestazioni e di costo usate sul telefono stanno in Impostazioni › Avanzate.
+## i riconoscimenti in alto a sinistra e il resto dietro «Altro» in alto a destra. Le prove di prestazioni e di costo usate sul telefono (Diagnostica) si aprono toccando 7 volte la versione in Impostazioni › Generali.
 ## Con i parametri --banco, --banco-motore, --misura-stadio, --misura-partita e --partita si salta il menu (prove da riga di comando).
 
 # Le prove da riga di comando impostano la partita per percorso: un riferimento a PartitaApp

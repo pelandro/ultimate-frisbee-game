@@ -190,11 +190,15 @@ func _disegna() -> void:
 				bozza["diff"] = k
 				_disegna())
 			riga.add_child(bd)
-		var nota: Label = TemaPixel.etichetta(str(Forza.CAR_DIFF[bozza["diff"]]["txt"]) + " Non potrai cambiarla durante la carriera.", 17, TemaPixel.MUTE)
-		nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		nota.custom_minimum_size = Vector2(260, 0)
-		nota.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		riga.add_child(nota)
+		var note: VBoxContainer = VBoxContainer.new()   # due etichette: ognuna si traduce da sola
+		note.add_theme_constant_override("separation", 0)
+		note.custom_minimum_size = Vector2(260, 0)
+		note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for testo in [str(Forza.CAR_DIFF[bozza["diff"]]["txt"]), "Potrai cambiarla quando vuoi da Impostazioni › Carriera."]:
+			var nota: Label = TemaPixel.etichetta(testo, 17, TemaPixel.MUTE)
+			nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			note.add_child(nota)
+		riga.add_child(note)
 		_diff_box.add_child(riga)
 
 

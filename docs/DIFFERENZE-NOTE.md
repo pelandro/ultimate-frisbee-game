@@ -149,3 +149,13 @@ Scelte dell'app, decise dal proprietario; la PWA non le ha. Nel gioco sono sempr
 - **Carriera**: una sconfitta parte da −8 morale con recupero verso 60 ridotto al 4,5% per partita. Affiatamento: −2,5 dopo una sconfitta, +1,5 dopo una vittoria (prima dei moltiplicatori per difficoltà). In Conti, cena (+5, 15 crediti) e vacanza (+12, 32 crediti) usano il moltiplicatore del costo per serie.
 
 - **Invasione di campo**: una sola estrazione per partita di carriera in casa con Tribune di livello almeno 3 e oltre il 60% di tifosi, da circa 1 su 40 a 1 su 15. Il cronometro di gioco resta fermo durante la scena.
+
+## Impostazioni e carriera (07/12/2026)
+
+Scelte dell'app chieste dal proprietario; la PWA non le ha.
+
+- **Difficoltà modificabile** (`CarrieraApp.cambia_difficolta`): nella PWA si sceglie con l'allenatore e non cambia più. Nell'app si cambia quando si vuole da Impostazioni › Carriera e vale dalla partita dopo (il motore la legge a ogni partita: avversarie, `plus`, frequenza degli allenamenti, affiatamento). Per i Riconoscimenti conta la più bassa giocata nella stagione (`sv.d["diffMin"] = {s, k}`, `RiconoscimentiApp.difficolta`); un cambio prima della prima giornata vale da solo. `diffMin` passa con la carriera nel cambio di lega (`LegaIncrociata.switch_league`).
+- **Opzioni dentro le Impostazioni**: il Menu della carriera ha Guida, Impostazioni e Menu principale. Le Opzioni della PWA (difficoltà, durata, salvataggi, nuova carriera) sono la prima scheda, «Carriera», delle Impostazioni aperte dalla carriera (`app/schermate/opzioni_carriera.gd`). Le schede sono Partita (difesa, meteo, salti e tuffi), Comandi, Schermo e audio, Generali (lingua, suggerimenti, statistiche anonime): la lingua e i suggerimenti valgono per tutto il gioco e non stanno più in Partita. I paragrafi della Guida che ne parlano sono in `TestiManuale.PARAGRAFI_NUOVI`.
+- **Niente scheda «Avanzate»**: la Diagnostica serve a chi sviluppa e si apre toccando 7 volte la versione in Impostazioni › Generali.
+- **Tasti lontani dai bordi** (`Layout.DISTANZA_TASTI`, 20 pixel più i margini sicuri): «Indietro», la barra della carriera con stemma, club e «Menu», la pausa e il «!» in partita (più grandi: 52×26 e 40×26). La scritta della meta nella barra nera parte dopo il «!» (`VistaPartita.inizio_meta`).
+- **Scelta della divisione**: bandierine a colori pieni con un filo scuro, il numero di squadre di ogni campionato e «Scegli ›». La bandiera del Regno Unito ha le croci in proporzione all'altezza sotto i 132 pixel delle schede della PWA (sulle bandierine la croce rossa copriva tutto).

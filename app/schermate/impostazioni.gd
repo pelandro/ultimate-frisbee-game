@@ -1,8 +1,15 @@
 class_name SchermataImpostazioni
 extends GuscioSchermata
-## Le impostazioni (PWA: schermata «settings», 02-menu-impostazioni.html, syncToggles): quattro schede piatte (Partita, Comandi, Schermo e audio, Avanzate) con i riquadri e gli interruttori.
+## Le impostazioni (PWA: schermata «settings», 02-menu-impostazioni.html, syncToggles): schede piatte (Partita, Comandi, Schermo e audio, Generali) con i riquadri e gli interruttori.
+## Aperte dal menu della carriera hanno in testa anche la scheda «Carriera» (OpzioniCarriera: difficolta', durata, salvataggi), che prima era una voce a parte.
+## La Diagnostica (misure sul telefono) non e' piu' una scheda: si apre toccando 7 volte la versione in fondo alla scheda «Generali».
 
-const SCHEDE: Array = [["game", "Partita"], ["ctl", "Comandi"], ["scr", "Schermo e audio"], ["adv", "Avanzate"]]
+const SCHEDE: Array = [["game", "Partita"], ["ctl", "Comandi"], ["scr", "Schermo e audio"], ["gen", "Generali"]]
+const CARRIERA: Array = ["car", "Carriera"]
+## Caricata per percorso: chi apre le Impostazioni dal titolo non compila salvataggi e condivisione.
+const OPZIONI_CARRIERA: String = "res://app/schermate/opzioni_carriera.gd"
+## Quante volte toccare la versione per aprire la Diagnostica.
+const TOCCHI_DIAGNOSTICA: int = 7
 const DIFESA: Array = ["Automatica", "Manuale", "Saltata"]
 ## PWA: DEF_TXT.
 const DIFESA_TXT: Array = ["i tuoi difendono da soli, restano pochi tuffi e salti a tempo", "guidi un difensore: handblock e tuffi a ogni occasione", "il possesso avversario si risolve in un istante"]
@@ -11,21 +18,49 @@ const DIFESA_TXT: Array = ["i tuoi difendono da soli, restano pochi tuffi e salt
 static var ritorno: String = "res://app/main.tscn"
 ## La scheda aperta (resta finche' il gioco e' aperto).
 static var scheda: String = "game"
+## Aperte dal menu della carriera: c'e' la scheda «Carriera». Chi le apre da li' lo scrive qui; uscendo torna falso.
+static var dalla_carriera: bool = false
 
 var _imp: Node
 var _col: VBoxContainer
+var _opzioni: RefCounted = null   # OpzioniCarriera, tenuta fra un ridisegno e l'altro (ricorda l'esito di esporta e importa)
+var _tocchi: int = 0
 
 
 func _ready() -> void:
 	_imp = get_node_or_null("/root/Impostazioni")
 	senza_fascia = true
 	costruisci("Impostazioni", ritorno)
-	al_indietro = func() -> void:
-		var dove: String = ritorno
-		ritorno = "res://app/main.tscn"
+	al_indietro = func() -> void: esci_verso(ritorno)
+	if not _con_carriera() and scheda == CARRIERA[0]:
 		scheda = "game"
-		Navigazione.apri(dove)
 	_mostra()
+
+
+## Esce dalle Impostazioni verso `dove` e rimette le scelte di chi le ha aperte come all'inizio.
+func esci_verso(dove: String) -> void:
+	azzera()
+	Navigazione.apri(dove)
+
+
+## Le scelte di chi apre le Impostazioni tornano quelle del titolo.
+static func azzera() -> void:
+	ritorno = "res://app/main.tscn"
+	scheda = "game"
+	dalla_carriera = false
+
+
+## Rifa' la scheda aperta (dopo una scelta).
+func ridisegna() -> void:
+	_mostra()
+
+
+func _con_carriera() -> bool:
+	return dalla_carriera and CarrieraApp.attiva()
+
+
+func _schede() -> Array:
+	return ([CARRIERA] if _con_carriera() else []) + SCHEDE
 
 
 func _mostra() -> void:
@@ -34,9 +69,9 @@ func _mostra() -> void:
 		corpo.add_child(TemaPixel.etichetta("Le impostazioni non sono disponibili in questa esecuzione.", 20, TemaPixel.BAD))
 		return
 	var linguette: GridContainer = GridContainer.new()
-	linguette.columns = 4
+	linguette.columns = _schede().size()
 	linguette.add_theme_constant_override("h_separation", 6)
-	for s in SCHEDE:
+	for s in _schede():
 		var b: Button = TemaPixel.pulsante(s[1], "acceso" if scheda == s[0] else "sec")
 		b.name = "scheda_" + str(s[0])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -62,28 +97,27 @@ func _mostra() -> void:
 	blocchi.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_col.add_child(blocchi)
 	match scheda:
+		"car":
+			if _opzioni == null:
+				_opzioni = (load(OPZIONI_CARRIERA) as GDScript).new(self)
+			_opzioni.call("costruisci", blocchi)
 		"game":
 			_partita(blocchi)
 		"ctl":
 			_comandi(blocchi)
 		"scr":
-			var schermo: VBoxContainer = _blocco(blocchi, "Schermo", 1.25)
+			var schermo: VBoxContainer = blocco(blocchi, "Schermo", 1.25)
 			_grandezza(schermo)
 			_colonna(schermo)
-			var audio: VBoxContainer = _blocco(blocchi, "Audio", 1.0)
+			var audio: VBoxContainer = blocco(blocchi, "Audio", 1.0)
 			_interruttore(audio, "musica", "Musica", "Musica di sottofondo", "Spento")
 			_interruttore(audio, "effetti", "Effetti sonori", "Suoni di gioco e pubblico", "Spento")
-		"adv":
-			var d: VBoxContainer = _blocco(blocchi, "Diagnostica", 1.25)
-			var vai: Button = TemaPixel.pulsante("Diagnostica", "sec")
-			vai.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			vai.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/diagnostica.tscn"))
-			d.add_child(vai)
-			_interruttore(_blocco(blocchi, "Privacy", 1.0), "statistiche", "Statistiche anonime", "Il gioco invia quante partite si giocano e con quali impostazioni, senza dati personali", "Spente: non viene inviato niente")
+		"gen":
+			_generale(blocchi)
 
 
 ## Un riquadro con il titolino oro (PWA: .scard, .sgh).
-func _blocco(dove: Container, titolo: String, quota: float) -> VBoxContainer:
+func blocco(dove: Container, titolo: String, quota: float) -> VBoxContainer:
 	var p: PanelContainer = PanelContainer.new()
 	p.add_theme_stylebox_override("panel", TemaPixel.riquadro(TemaPixel.PANEL, Color("#192a41"), 2, Vector2(12, 10)))
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -103,23 +137,46 @@ func _blocco(dove: Container, titolo: String, quota: float) -> VBoxContainer:
 	return col
 
 
-func _nota(dove: Container, testo: String) -> void:
+func nota(dove: Container, testo: String) -> void:
 	var n: Label = TemaPixel.etichetta(testo, 16, TemaPixel.MUTE)
 	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dove.add_child(n)
 
 
+## Solo cio' che cambia come si gioca una partita: la difesa e l'esperienza in campo. Lingua e suggerimenti valgono per tutto il gioco e stanno in «Generali».
 func _partita(dove: Container) -> void:
-	var controllo: VBoxContainer = _blocco(dove, "Controllo", 1.25)
-	_lingua(controllo)
-	controllo.add_child(TemaPixel.etichetta("Difesa", 18, TemaPixel.INTESTAZIONE))
+	var difesa: VBoxContainer = blocco(dove, "Difesa", 1.0)
 	var quale: int = int(_imp.ottieni("difesa"))
-	_nota(controllo, "%s: %s" % [Traduttore.tr_testo(DIFESA[quale]), Traduttore.tr_testo(DIFESA_TXT[quale])])
-	_scelte(controllo, "difesa", DIFESA)
-	var esperienza: VBoxContainer = _blocco(dove, "Esperienza di gioco", 1.0)
+	nota(difesa, "%s: %s" % [Traduttore.tr_testo(DIFESA[quale]), Traduttore.tr_testo(DIFESA_TXT[quale])])
+	_scelte(difesa, "difesa", DIFESA, 1)
+	var esperienza: VBoxContainer = blocco(dove, "Esperienza di gioco", 1.25)
 	_interruttore(esperienza, "meteo", "Meteo", "Vento, pioggia e neve a ogni partita", "Sempre sereno e calmo")
 	_interruttore(esperienza, "stacchi", "Salti, tuffi e replay", "Primo piano con tocco a tempo sui salti e sui tuffi, replay delle mete spettacolari", "Spento: salti e tuffi si risolvono da soli")
-	_interruttore(esperienza, "suggerimenti", "Suggerimenti", "Fumetti alla prima visita e Primi passi nella prima partita", "Spenti: riaccendendoli si rivedono tutti")
+
+
+## Lingua, aiuti e privacy: valgono per tutto il gioco. In fondo la versione, che apre la Diagnostica dopo TOCCHI_DIAGNOSTICA tocchi.
+func _generale(blocchi: HBoxContainer) -> void:
+	var lingua: VBoxContainer = blocco(blocchi, "Lingua e aiuti", 1.25)
+	_lingua(lingua)
+	_interruttore(lingua, "suggerimenti", "Suggerimenti", "Fumetti alla prima visita e Primi passi nella prima partita", "Spenti: riaccendendoli si rivedono tutti")
+	var privacy: VBoxContainer = blocco(blocchi, "Privacy", 1.0)
+	_interruttore(privacy, "statistiche", "Statistiche anonime", "Il gioco invia quante partite si giocano e con quali impostazioni, senza dati personali", "Spente: non viene inviato niente")
+	var versione: Label = TemaPixel.etichetta("Versione " + Build.descrizione(), 14, TemaPixel.MUTE)   # come nel titolo
+	versione.name = "versione"
+	versione.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	versione.mouse_filter = Control.MOUSE_FILTER_STOP
+	versione.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			_tocca_versione())
+	privacy.add_child(versione)
+
+
+## Le misure sul telefono servono a chi sviluppa, non a chi gioca: la Diagnostica resta raggiungibile, ma nascosta.
+func _tocca_versione() -> void:
+	_tocchi += 1
+	if _tocchi >= TOCCHI_DIAGNOSTICA:
+		_tocchi = 0
+		esci_verso("res://app/schermate/diagnostica.tscn")
 
 
 ## PWA: la scheda «Comandi» (sDs, sBsz, sGoPos, sSumP e la colonna «Tastiera e controller»: sSpd, sSlow, sTest, sPrev).
@@ -128,13 +185,13 @@ func _comandi(blocchi: HBoxContainer) -> void:
 	dove.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dove.add_theme_constant_override("separation", 10)
 	blocchi.add_child(dove)
-	var lancio: VBoxContainer = _blocco(dove, "Lancio con il dito", 1.0)
+	var lancio: VBoxContainer = blocco(dove, "Lancio con il dito", 1.0)
 	lancio.add_child(TemaPixel.etichetta("Sensibilità del trascinamento", 18, TemaPixel.INTESTAZIONE))
-	_nota(lancio, "Aumentala per lanciare lontano con un gesto più corto.")
+	nota(lancio, "Aumentala per lanciare lontano con un gesto più corto.")
 	_scelte(lancio, "sensibilita", ["Molto bassa", "Bassa", "Media", "Alta"])
-	var pulsanti: VBoxContainer = _blocco(dove, "Pulsanti di gioco", 1.25)
+	var pulsanti: VBoxContainer = blocco(dove, "Pulsanti di gioco", 1.25)
 	pulsanti.add_child(TemaPixel.etichetta("Dimensione", 18, TemaPixel.INTESTAZIONE))
-	_nota(pulsanti, "Handblock, tuffo e scatto: compaiono in difesa e sui lanci lunghi")
+	nota(pulsanti, "Handblock, tuffo e scatto: compaiono in difesa e sui lanci lunghi")
 	_scelte(pulsanti, "pulsanti", ["Molto piccoli", "Piccoli", "Medi", "Grandi", "Molto grandi"], 5)
 	var prova: HBoxContainer = HBoxContainer.new()
 	prova.add_theme_constant_override("separation", 12)
@@ -157,16 +214,16 @@ func _comandi(blocchi: HBoxContainer) -> void:
 		editor.chiuso.connect(_mostra)
 		add_child(editor))
 	sposta.add_child(vai)
-	_nota(sposta, "Posizione predefinita" if (_imp.ottieni("posizioni") as Dictionary).is_empty() else "Posizione personalizzata")
-	_tastiera(_blocco(blocchi, "Tastiera e controller", 1.0))
+	nota(sposta, "Posizione predefinita" if (_imp.ottieni("posizioni") as Dictionary).is_empty() else "Posizione personalizzata")
+	_tastiera(blocco(blocchi, "Tastiera e controller", 1.0))
 
 
 func _tastiera(dove: VBoxContainer) -> void:
 	dove.add_child(TemaPixel.etichetta("Velocità di carica", 18, TemaPixel.INTESTAZIONE))
-	_nota(dove, "Regola la velocità all’inizio della carica.")
+	nota(dove, "Regola la velocità all’inizio della carica.")
 	_scelte(dove, "carica_velocita", ["Molto lento", "Lento", "Veloce", "Molto veloce"], 2)
 	dove.add_child(TemaPixel.etichetta("Rallentamento", 18, TemaPixel.INTESTAZIONE))
-	_nota(dove, "Regola quanto rallenta sulle distanze lunghe.")
+	nota(dove, "Regola quanto rallenta sulle distanze lunghe.")
 	_scelte(dove, "carica_rallentamento", ["Minimo", "Basso", "Alto", "Massimo"], 2)
 	var prova: ProvaCarica = ProvaCarica.new(_imp)
 	prova.name = "prova_carica"
@@ -174,7 +231,7 @@ func _tastiera(dove: VBoxContainer) -> void:
 	var premi: Label = TemaPixel.etichetta("Tieni premuto", 16, TemaPixel.MUTE)
 	premi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dove.add_child(premi)
-	_nota(dove, anteprima_carica(int(_imp.ottieni("carica_velocita")), int(_imp.ottieni("carica_rallentamento"))))
+	nota(dove, anteprima_carica(int(_imp.ottieni("carica_velocita")), int(_imp.ottieni("carica_rallentamento"))))
 
 
 ## PWA: sPrev. In quanto tempo si caricano 20, 30, 40 e 55 metri.
@@ -208,7 +265,7 @@ func _scelte(dove: Container, chiave: String, voci: Array, per_riga: int = 4, do
 ## PWA: sUz. Cambiando, la schermata si rifa' alla nuova misura.
 func _grandezza(dove: VBoxContainer) -> void:
 	dove.add_child(TemaPixel.etichetta("Dimensione dell’interfaccia", 18, TemaPixel.INTESTAZIONE))
-	_nota(dove, "Ingrandisci o riduci menu, pannelli e testi.")
+	nota(dove, "Ingrandisci o riduci menu, pannelli e testi.")
 	_scelte(dove, "interfaccia", ["Più piccola", "Automatica", "Più grande", "Molto più grande"], 2, func() -> void:
 		if get_tree().current_scene == self:
 			get_tree().reload_current_scene())
@@ -217,7 +274,7 @@ func _grandezza(dove: VBoxContainer) -> void:
 ## PWA: sRl. Da che lato sta la colonna della carriera.
 func _colonna(dove: VBoxContainer) -> void:
 	dove.add_child(TemaPixel.etichetta("Colonna della carriera", 18, TemaPixel.INTESTAZIONE))
-	_nota(dove, "Scegli il lato del menu. In automatico si adatta al ritaglio dello schermo.")
+	nota(dove, "Scegli il lato del menu. In automatico si adatta al ritaglio dello schermo.")
 	_scelte(dove, "colonna", ["Automatica", "A destra", "A sinistra"])
 
 
