@@ -56,5 +56,16 @@ ok('si ferma alla sezione successiva',(r=>r.length===1&&r[0]==='- a')(novita('##
 const nota=componi({piattaforma:'iOS',tipo:'release',numero:'57',note:'Provate il pull',changelog:'## Non ancora pubblicato\n- Novita uno\n'},{GITHUB_SHA:'a1b2c3d4e5f60718',GITHUB_REF_NAME:'main'});
 ok('la nota ha build, piattaforma, commit, novita\' e il testo scritto a mano',/build 57/.test(nota)&&/iOS · release/.test(nota)&&/a1b2c3d/.test(nota)&&/Novita uno/.test(nota)&&/Provate il pull/.test(nota));
 ok('la nota resta sotto i limiti di Firebase',componi({piattaforma:'Android',tipo:'debug',numero:'1',note:'x'.repeat(20000),changelog:log},{}).length<=3000);
+console.log('== esito-godot (Godot che cade in chiusura)');
+const {esito}=require('./esito-godot');
+const RIEP=n=>`... \n  ${n} controlli superati su ${n}\n`;
+ok('uscita normale: buona',esito({status:0,signal:null},RIEP(5)).ok);
+ok('morte per SIGABRT dopo tutti i controlli superati: buona, con la nota',(r=>r.ok&&/SIGABRT/.test(r.nota)&&/807/.test(r.nota))(esito({status:null,signal:'SIGABRT'},RIEP(807))));
+ok('SIGSEGV dopo il riepilogo completo: buona',esito({status:null,signal:'SIGSEGV'},RIEP(3)).ok);
+ok('un test fallito (N superati su M) con la morte: rossa',!esito({status:null,signal:'SIGABRT'},'  806 controlli superati su 807\n').ok);
+ok('morte senza riepilogo (a meta\' corsa): rossa',!esito({status:null,signal:'SIGABRT'},'== tests/x.gd\n  [OK] a: \ncorrupted size\n').ok);
+ok('riepilogo con zero controlli: rossa',!esito({status:null,signal:'SIGABRT'},RIEP(0)).ok);
+ok('codice di uscita diverso da zero (test falliti): rossa anche col riepilogo',!esito({status:1,signal:null},RIEP(9)).ok);
+ok('segnale diverso (SIGKILL, tempo scaduto): rossa',!esito({status:null,signal:'SIGKILL'},RIEP(9)).ok);
 console.log(`\n${tot-male} controlli superati su ${tot}`);
 process.exit(male?1:0);
