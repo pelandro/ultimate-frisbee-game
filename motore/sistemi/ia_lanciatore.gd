@@ -27,6 +27,10 @@ const PULL_SW: float = 0.42
 ## (k > 0) o dei ricevitori (k < 0) per PULL_EDGE_T secondi, thr punti in piu' (o in meno) ai lanci di chi riceve.
 const PULL_EDGE_T: float = 6.0
 const PULL_OOB_GAIN: float = 6.0
+## Solo nell'app (docs/DIFFERENZE-NOTE.md): il tempo in aria del pull per qualita' (brick, corto, buon pull, gran pull) e quanto conta la bravura di chi lo tira
+## (per punto di bravura sopra o sotto 60). Piu' tempo in aria = difensori piu' vicini quando il disco arriva: un buon pull da' un vantaggio vero.
+const PULL_ARIA: Array = [0.95, 1.0, 1.15, 1.3]
+const PULL_ARIA_BRAVURA: float = 0.002
 const PULL_EDGE: Array = [{"stall": 0.0, "cut": 0.6, "k": -0.05, "thr": 6.0}, {"stall": 0.0, "cut": 0.8, "k": -0.03, "thr": 3.5}, {"stall": 1.5, "cut": 1.15, "k": 0.03, "thr": -3.0}, {"stall": 3.0, "cut": 1.7, "k": 0.07, "thr": -12.0}]
 
 
@@ -322,14 +326,21 @@ func do_pull(charge: float, ang: float, hum: Variant = null) -> void:
 	var ord: Array = Js.ordina_stabile(atk, func(x: GiocatoreSim, y: GiocatoreSim) -> float: return s.mov.ttr(x, spot["x"], spot["y"]) - s.mov.ttr(y, spot["x"], spot["y"]))
 	var catcher: GiocatoreSim = ord[0]
 	catcher.fl = {"x": spot["x"], "y": spot["y"]}
-	g.pull = {"thrower": p, "sx": p.x, "sy": p.y, "tx": tx, "ty": ty, "t": 0.0, "T": (1.8 + dl / 40.0) / PULL_SPEED, "H": clampf(dl * 0.16, 5.0, 12.0), "team": pt, "oob": oob, "bk": bk,
-		"landed": false, "spot": spot, "catcher": catcher, "lt": 0.0, "q": pull_quality(oob, spot, rec, hum != null)}
+	var q: int = pull_quality(oob, spot, rec, hum != null)
+	var aria: float = 1.0 if RegolePwa.solo_pwa else tempo_in_aria(q, p)
+	g.pull = {"thrower": p, "sx": p.x, "sy": p.y, "tx": tx, "ty": ty, "t": 0.0, "T": (1.8 + dl / 40.0) / PULL_SPEED * aria, "H": clampf(dl * 0.16, 5.0, 12.0) * aria, "team": pt, "oob": oob, "bk": bk,
+		"landed": false, "spot": spot, "catcher": catcher, "lt": 0.0, "q": q}
 	g.ref = {"x": spot["x"], "y": spot["y"]}
 	g.puller = null
 	g.mode = "play"
 	s.schier.assign_marks()
 	s.ganci.emetti("vibe", [18])
 	s.ganci.emetti("sfx", ["pull"])
+
+
+## Solo nell'app: quanto il pull resta in aria rispetto alla PWA, per la sua qualita' e la bravura di chi lo tira.
+func tempo_in_aria(q: int, p: GiocatoreSim) -> float:
+	return float(PULL_ARIA[clampi(q, 0, PULL_ARIA.size() - 1)]) * (1.0 + (pull_skill(p) - 60.0) * PULL_ARIA_BRAVURA)
 
 
 ## PWA: aiPull(). L'IA mira al centro della zona verde e al centro del campo, ma sbaglia come sbaglierebbe una persona.

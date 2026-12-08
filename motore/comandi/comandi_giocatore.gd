@@ -9,6 +9,9 @@ extends SistemaSim
 const NEAR_R: float = 3.4         # m: raggio entro cui un tocco prende un compagno (nearMate)
 const HAM_WIN: float = 0.35       # s: finestra del doppio tocco per il lancio alto (05-input-impostazioni.js)
 const PM_SPD: Array = [0.9, 1.0, 1.12, 1.12]   # velocita' degli indicatori del pull per difficolta'
+## Solo nell'app (docs/DIFFERENZE-NOTE.md): il pull diventa piu' difficile salendo di difficolta', con indicatori piu' veloci e un errore piu' grande.
+const PM_SPD_APP: Array = [0.85, 1.0, 1.18, 1.3]
+const PULL_ERRORE_APP: Array = [0.85, 1.0, 1.15, 1.3]
 
 ## Indicatore del pull a tempo (pm della PWA): null = spento; {ph, t0, c, off}. Non e' nello stato G: nella PWA e' una variabile dell'interfaccia.
 var pm: Variant = null
@@ -223,7 +226,11 @@ func pull_mine_now() -> bool:
 func pm_spd() -> float:
 	if g.drill != null:
 		return 0.78
-	return PM_SPD[int(g.lvl[1]) if g.lvl.size() > 1 and g.lvl[1] != null else 0]
+	return (PM_SPD if RegolePwa.solo_pwa else PM_SPD_APP)[_livello()]
+
+
+func _livello() -> int:
+	return clampi(int(g.lvl[1]) if g.lvl.size() > 1 and g.lvl[1] != null else 0, 0, PM_SPD.size() - 1)
 
 
 ## PWA: pullTick. Accende l'indicatore quando il pull tocca a te (dopo mezzo secondo: un tocco dato per chiudere la meta precedente non lo fa partire).
@@ -261,7 +268,11 @@ func pull_tocco() -> bool:
 	var c: float = pm["c"]
 	var a: float = (0.0 if dir_of(0) > 0 else PI) + pm_val() * IaLanciatore.PULL_SW
 	pm = null
-	s.ia_lanc.do_pull(c, a, IaLanciatore.PULL_HUM)
+	var hum: Array = IaLanciatore.PULL_HUM
+	if not RegolePwa.solo_pwa:   # l'errore del pull di chi gioca cresce con la difficolta'
+		var k: float = PULL_ERRORE_APP[_livello()]
+		hum = [hum[0] * k, hum[1] * k, hum[2] * k]
+	s.ia_lanc.do_pull(c, a, hum)
 	return true
 
 

@@ -82,7 +82,7 @@ L'obiettivo è integrare **tutti** i miglioramenti: mai sovrascrivere, mai perde
 
 ## Efficienza (vale per tutto ciò che si pubblica)
 
-Sono regole di buon senso, non soglie: servono a non far entrare codice lento per distrazione. Se una non si può rispettare, si scrive il motivo nella pull request.
+Sono regole di buon senso, non soglie: servono a non far entrare codice lento per distrazione. **Valgono sempre, per ogni aggiunta** (funzioni, schermate, animazioni, grafica): se una cosa non si riesce a fare senza appesantire caricamenti, avvio o partita, **non si aggiunge** (meglio rinunciare che metterla fatta male) e lo si dice all'utente, proponendo un'alternativa. Solo se il costo è piccolo e giustificato si può accettare, scrivendo il motivo e la misura nella pull request.
 
 - **Ogni fotogramma** (`_process`, `_physics_process`, `_draw`, il passo del motore): niente letture di file, `load()`, nodi, texture o shader creati, ricerche in tutto l'albero, tabelle ricostruite. Si calcola una volta, si tiene da parte e si ridisegna solo quando cambia qualcosa.
 - **Caricamenti**: scene e immagini grandi passano da `Navigazione`, che le precarica; mai un `load()` sincrono nel mezzo di una partita o di un'animazione. Il titolo e le schermate visitate spesso non si portano dietro, con `preload` o nomi di classe, sistemi che non usano.

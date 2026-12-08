@@ -79,7 +79,9 @@ func _ready() -> void:
 	_eroi.combo_mancata.connect(func() -> void: combo_mancata.emit())
 	add_child(_eroi)
 	_salta = TemaPixel.pulsante("Salta")
-	ancora(_salta, 1.0, 0.0, -(Layout.dal_bordo("right", Layout.DISTANZA_TASTI) + 140), 34, 140, 28)
+	# in basso a destra: in alto copriva la fascia del replay e i nomi della scena laterale; in basso a destra non c'e' scritto nulla
+	# (la barra del tempo della scena sta al centro, i tasti d'azione nelle scene sono nascosti)
+	ancora(_salta, 1.0, 1.0, -(Layout.dal_bordo("right", Layout.DISTANZA_TASTI) + 140), -(Layout.dal_bordo("bottom", Layout.MARGINE) + 28 + 6), 140, 28)
 	_salta.pressed.connect(_salta_scena)
 	add_child(_salta)
 	_hint = TemaPixel.etichetta("", 24)

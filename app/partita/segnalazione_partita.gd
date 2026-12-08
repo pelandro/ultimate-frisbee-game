@@ -47,11 +47,15 @@ func _contesto() -> Dictionary:
 	return c
 
 
-## Il tasto «!»: ferma la partita (se si puo': non durante salti, tuffi e replay) e salva subito.
+## Dove scrivere per le segnalazioni (indirizzo pubblico del gioco, dato dal proprietario).
+const CONTATTO: String = "pix3l.ultimate@gmail.com"
+
+
+## Il tasto «!»: ferma la partita (se si puo': non durante salti, tuffi e replay) con il solo riquadro della segnalazione, e salva subito.
 func _dal_campo() -> void:
 	var g: StatoPartita = _partita.sim.g
 	if (g.mode == "play" or g.mode == "ready") and not _partita.pannelli.aperto():
-		_partita.pannelli.apri_pausa()
+		_partita.pannelli.apri_segnalazione(CONTATTO)
 	_salva()
 
 
