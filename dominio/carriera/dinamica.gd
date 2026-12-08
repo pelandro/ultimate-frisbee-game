@@ -473,6 +473,8 @@ static func dyn_after_match(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 			chi = ", ".join(tired.slice(0, 4).map(func(p: Dictionary) -> String: return Notizie.pname(p))) + (" e altri" if tired.size() > 4 else "") + " sono molto affaticati"
 		Notizie.alert_add(sv, "tired", chi + ": con il Recupero o una partita in panchina il rischio di infortunio rientra.")
 	Litigi.dopo_partita(sv, ctx)
+	Contratti.dopo_partita(sv)
+	Tendenza.osserva_rosa(sv)
 	roll_event(sv, ctx)
 	Scuse.roll(sv, ctx)
 	if ctx.lega_tick.is_valid():

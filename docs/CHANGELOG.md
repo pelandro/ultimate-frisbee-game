@@ -5,6 +5,14 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Carriera rivista**:
+  - **Crescita**: chi gioca poco cresce meno in allenamento, e così chi è molto più forte della sua serie. Una riserva di un grande club non cresce più come un titolare, e un giovane titolare in una serie bassa migliora, ma senza esagerare.
+  - **Squadre del computer**: negli anni le serie non salgono più senza freno.
+  - **Contratti**: ogni giocatore ha da 1 a 3 stagioni. Nell'ultima lo rinnovi dalla scheda: chiede anni e aumento secondo età, livello e importanza, e può rifiutare se è scontento o non gioca. Chi non rinnovi se ne va a fine stagione a parametro zero. Gli avvisi arrivano a inizio stagione e poche partite prima della fine.
+  - **Freccia di tendenza**: verde, gialla o arancione accanto all'Overall.
+  - **Litigi**: puoi intervenire dalla Posta con un colloquio, una riunione di squadra o la mediazione del club. Prima di una cessione forzata arriva sempre un avviso critico.
+  - **Spiegazioni**: il programma automatico dice perché sceglie una seduta. Lo staff mostra cosa dà davvero l'analista. Acquisti e rinnovi dicono quanto costano fino a fine campionato.
+
 - **Verifica: la prova del pianificatore copia anche `esito-godot.js`**. Dopo #231 `tools/test.js` carica `tools/esito-godot.js`, ma `tools/test-piano-ci.js` costruiva il suo repository di prova con il solo `test.js`: il job «Workflow e strumenti» falliva con «Cannot find module». Ora copia anche il nuovo file.
 
 - **Verifica: Godot che cade in chiusura non blocca più le pull request**. Godot 4.7.2 ha un difetto suo: dopo che tutti i test sono finiti può usare memoria già liberata e il processo muore («corrupted size»). Non tocca il gioco, ma faceva rosso la verifica delle pull request che toccano solo l'area `app`. Ora `tools/test.js` accetta la morte per segnale solo se il riepilogo dice «N controlli superati su N» (N maggiore di zero) e non ci sono errori di script; un test fallito o una morte prima del riepilogo restano rossi. La nota compare nel riepilogo.

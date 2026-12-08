@@ -173,6 +173,31 @@ static func prog_single_pick(sv: StatoCarriera, ctx: ContestoCarriera, n: int) -
 	return out
 
 
+## Solo app: perche' il programma ha scelto questa seduta di squadra (una frase breve, tra parentesi nel riepilogo).
+static func motivo_squadra(sv: StatoCarriera, ctx: ContestoCarriera, opt: Dictionary) -> String:
+	var somma: float = 0.0
+	for p in sv.squad:
+		somma += _cond(p)
+	var media: float = somma / maxf(1.0, float(sv.squad.size()))
+	if opt["id"] == "rec":
+		return "condizione media %d, sotto %d: prima si recupera" % [int(Js.arrotonda(media)), int(PROG_REST)]
+	var pr: Dictionary = prog_of(sv)
+	if pr.get("team") and pr["team"] != "auto":
+		return "l'indirizzo che hai fissato"
+	var ok: Array = sv.squad.filter(func(p: Dictionary) -> bool: return _inj(p) == 0)
+	var punti: float = train_forecast(sv, ctx, ok, opt, false)["pts"]
+	return "rende di più alla rosa: circa %s punti%s" % [str(snappedf(punti, 0.1)).replace(".", ","), " e affiatamento" if opt["id"] == "tat" else ""]
+
+
+## Solo app: perche' il programma ha scelto il lavoro individuale di un giocatore.
+static func motivo_singolo(sv: StatoCarriera, p: Dictionary, opt: Dictionary) -> String:
+	if opt["id"] == "rec":
+		return "infortunato" if _inj(p) != 0 else "stanco"
+	if p.get("pri"):
+		return "priorità"
+	return "margine più alto"
+
+
 ## PWA: autoTrain(). Esegue il programma se acceso e se c'e' una sessione disponibile. Ritorna il riepilogo, oppure "" se non ha fatto nulla.
 static func auto_train(sv: StatoCarriera, ctx: ContestoCarriera) -> String:
 	var pr: Dictionary = prog_of(sv)
@@ -191,6 +216,7 @@ static func auto_train(sv: StatoCarriera, ctx: ContestoCarriera) -> String:
 	var hurt: int = 0
 	if not sv.d.get("tTeam"):
 		var opt: Dictionary = prog_team_pick(sv, ctx)
+		var perche: String = "" if RegolePwa.solo_pwa else " (%s)" % motivo_squadra(sv, ctx, opt)   # prima della seduta, che cambia condizione e punti attesi
 		for p in sv.squad:
 			if _inj(p) == 0 or opt["id"] == "rec":
 				var r: Dictionary = train_apply(sv, ctx, p, opt, false)
@@ -202,8 +228,9 @@ static func auto_train(sv: StatoCarriera, ctx: ContestoCarriera) -> String:
 			Forza.cambia_chem(sv, 3.0)
 		if opt["id"] == "rec":
 			sv.mor = clampf(sv.mor + 2.0, 0.0, 100.0)
-		parts.append("squadra: " + opt["name"])
+		parts.append("squadra: " + opt["name"] + perche)
 	var sg: Array = prog_single_pick(sv, ctx, left)
+	var motivi: Array = sg.map(func(x: Array) -> String: return motivo_singolo(sv, sv.squad[x[0]], x[1]))   # prima delle sedute, che cambiano condizione e infortuni
 	for x in sg:
 		var p2: Dictionary = sv.squad[x[0]]
 		var r2: Dictionary = train_apply(sv, ctx, p2, x[1], true)
@@ -212,7 +239,11 @@ static func auto_train(sv: StatoCarriera, ctx: ContestoCarriera) -> String:
 		if r2.get("hurt"):
 			hurt += 1
 	if not sg.is_empty():
-		parts.append("individuale: " + ", ".join(sg.map(func(x: Array) -> String: return "%s (%s)" % [sv.squad[x[0]].get("name"), x[1]["name"]])))
+		var righe: Array = []
+		for k in sg.size():
+			var x: Array = sg[k]
+			righe.append("%s (%s%s)" % [sv.squad[x[0]].get("name"), x[1]["name"], "" if RegolePwa.solo_pwa else ": " + str(motivi[k])])
+		parts.append("individuale: " + ", ".join(righe))
 	if parts.is_empty():
 		return ""
 	RosaLinee.fix_lines(sv)

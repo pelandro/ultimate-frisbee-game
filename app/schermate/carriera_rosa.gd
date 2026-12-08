@@ -264,6 +264,10 @@ func _azioni_scheda(sv: StatoCarriera, i: int) -> Control:
 	var inutile: bool = not Js.vero(p.get("mood")) and int(p.get("idle", 0)) < 2 and float(sv.d.get("mor", 0)) >= 40.0
 	voce.call("colloquio", "Colloquio · %d" % AzioniGiocatore.TALK_COST, resta_aperta.bind(1), inutile or sv.cash < AzioniGiocatore.TALK_COST)
 	voce.call("soprannome", "Soprannome", _soprannome.bind(sv, i))
+	if Contratti.in_scadenza(p) and int(p.get("ret", 0)) != 1:
+		voce.call("rinnova", "Rinnova", func() -> void:
+			chiudi_finestra()
+			_rinnovo(sv, i))
 	if int(p.get("sk", 0)) < 3:
 		voce.call("osserva", "Osserva (%d crediti)" % Mercato.scout_cost(sv, p), func() -> void:
 			if Mercato.scout_player(sv, p):
@@ -274,6 +278,27 @@ func _azioni_scheda(sv: StatoCarriera, i: int) -> Control:
 		chiudi_finestra()
 		_azione(sv, i, 2), sv.squad.size() <= RosaLinee.SQ_MIN)
 	return azioni
+
+
+## Solo app: il rinnovo del contratto. Mostra cosa chiede il giocatore e quanto cambia lo stipendio; se rifiuta, dice perche'.
+func _rinnovo(sv: StatoCarriera, i: int) -> void:
+	var p: Dictionary = sv.squad[i]
+	var r: Dictionary = Contratti.richiesta(sv, p)
+	var nome: String = str(p.get("label", p["name"]))
+	if not r["ok"]:
+		CarrieraApp.messaggio = "%s non rinnova: %s." % [nome, r["motivo"]]
+		_mostra()
+		return
+	var prima: int = int(Js.arrotonda(r["stip_ora"]))
+	var dopo: int = int(Js.arrotonda(r["stip_dopo"]))
+	var anni: int = int(r["anni"])
+	var costo: Dictionary = Contratti.impatto(sv, p, r, int(Bilancio.budget_forecast(sv, CarrieraApp.ctx)["left"]))
+	var testo: String = "Chiede %d %s. Stipendio da %d a %d a stagione (%+d), dalla prossima partita.\nMonte stipendi a partita: %s → %s; fino a fine campionato circa %+d crediti." % [anni, "stagioni" if anni > 1 else "stagione", prima, dopo, dopo - prima,
+		Js.stringa(Js.arrotonda(float(costo["prima"]) * 10.0) / 10.0).replace(".", ","), Js.stringa(Js.arrotonda(float(costo["dopo"]) * 10.0) / 10.0).replace(".", ","), int(Js.arrotonda(costo["fino_fine"]))]
+	conferma("Rinnovare %s?" % nome, testo, "Rinnova", false, func() -> void:
+		CarrieraApp.messaggio = Contratti.rinnova(sv, p)
+		CarrieraApp.salva()
+		_mostra())
 
 
 ## PWA: data-pcn: le frecce scorrono i giocatori nell'ordine in cui li vedi.
@@ -330,8 +355,8 @@ func _soprannome(sv: StatoCarriera, i: int) -> void:
 	col.add_child(r)
 
 
-## Le colonne della tabella (PWA: .rt): Giocatore, OVR, POT, Cond, Linee e il pulsante della scheda.
-const COLONNE: Array = [["OVR", 38.0], ["POT", 56.0], ["Cond", 52.0], ["Linee", 96.0], ["", 34.0]]
+## Le colonne della tabella (PWA: .rt): Giocatore, OVR, POT, Cond, Linee e il pulsante della scheda. Solo app: accanto all'OVR la freccia di tendenza.
+const COLONNE: Array = [["OVR", 58.0], ["POT", 56.0], ["Cond", 52.0], ["Linee", 96.0], ["", 34.0]]
 
 
 func _intestazione_tabella() -> Control:
@@ -361,14 +386,20 @@ func _riga(sv: StatoCarriera, i: int) -> Control:
 	var sotto: String = "%d anni · %s" % [int(p["age"]), Overall.POS_NAME[Overall.pos_of(p)]]
 	if inj > 0:
 		sotto += " · %s %d %s" % ["indisponibile" if Js.vero(p.get("abs")) else "infortunato", inj, "partite" if inj > 1 else "partita"]
+	elif Contratti.in_scadenza(p):
+		sotto += " · contratto in scadenza"
 	for l in [nome, TemaPixel.etichetta(sotto, 14, TemaPixel.BAD if inj > 0 else TemaPixel.MUTE)]:
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
 		l.clip_text = true
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		nomi.add_child(l)
-	var voto: CenterContainer = CenterContainer.new()
+	var voto: HBoxContainer = HBoxContainer.new()
+	voto.alignment = BoxContainer.ALIGNMENT_CENTER
+	voto.add_theme_constant_override("separation", 4)
 	voto.custom_minimum_size = Vector2(COLONNE[0][1], 0)
 	voto.add_child(CartaGiocatore.bollo_ovr(Overall.ovr(p), 10))
+	if not RegolePwa.solo_pwa:
+		voto.add_child(SegniGiocatore.tendenza(Tendenza.verso(p), Tendenza.nome(p)))
 	r.add_child(voto)
 	var pot: Array = Progressione.pot_range(p)
 	r.add_child(_cella(str(int(pot[0])) if pot[0] == pot[1] else "%d–%d" % [int(pot[0]), int(pot[1])], COLONNE[1][1], TemaPixel.INK))
