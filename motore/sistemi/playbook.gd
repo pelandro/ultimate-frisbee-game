@@ -226,6 +226,8 @@ func update_play(dt: float) -> void:
 		if g.holder != null and g.holder.t == team and g.flight == null and g.stall_t > (PB_PREP_STALL if pb["prep"] else pb_stall(pb) + PB_END):
 			pb["active"] = false   # chi ha il disco non ha passato in tempo: si torna al gioco libero, dove si continua a tagliare
 			continue
+		if not RegolePwa.solo_pwa:
+			parti_senza_centrale(team, pb, dt)
 		pb["stage_t"] += dt
 		var book: Dictionary = SchemiDati.PLAYBOOK[pb["id"]]
 		var ph: Dictionary = book["phases"][int(pb["phase"])]
@@ -260,6 +262,24 @@ func update_play(dt: float) -> void:
 			pb["stage_t"] = 0.0
 			pb["ready"] = false
 			pb["wp"] = {}   # fase senza passaggio: quando il taglio e' pronto parte la successiva
+
+
+## Novita' dell'app (docs/DIFFERENZE-NOTE.md): nella PWA, se chi ha il disco non passava all'handler centrale (schema «in preparazione»), nessuno
+## tagliava fino allo stall 6, quando lo schema si abbandonava. Qui, dopo PREP_ATTESA_T secondi con il disco in mano, lo schema parte comunque
+## da dove si trova il disco: si fanno i tagli previsti, senza abbandonarlo. Il tempo si conta in pb["attesa"], solo nell'app.
+const PREP_ATTESA_T: float = 1.5
+
+
+func parti_senza_centrale(team: int, pb: Dictionary, dt: float) -> void:
+	if not pb["prep"]:
+		return
+	var h: GiocatoreSim = g.holder
+	if h == null or h.t != team or g.flight != null or g.walk != null or g.pull != null:
+		return
+	pb["attesa"] = float(pb.get("attesa", 0.0)) + dt
+	if pb["attesa"] > PREP_ATTESA_T:
+		pb["prep"] = false
+		pb["stage_t"] = 0.0
 
 
 ## PWA: pbLoose(h). Lo schema non trattiene il disco all'infinito.

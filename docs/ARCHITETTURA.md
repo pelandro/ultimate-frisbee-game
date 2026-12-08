@@ -28,7 +28,7 @@ interfaccia/  →  app/  →  servizi/  →  dominio/  →  motore/  →  nucleo
 | `motore/` | simulazione della partita e formule di gioco (porting di `10-sim/`) | logica pura (`RefCounted`/classi statiche). **Vietati**: `Node`, `SceneTree`, `Input`, `OS`, `FileAccess`, `Time`, autoload. Parla fuori solo con `GanciPartita` |
 | `dominio/` | carriera, campionati, economia, mercato, staff, Ultimate Team (logica), torneo, allenamento | logica pura come `motore/`; riceve contesto, dati e `Rng` |
 | `dati/` | JSON generati in `json/`, traduzioni specifiche dell’app in `lingue/app.json`, caricamento in `Dati.gd` | sola lettura in esecuzione. Il dizionario dell’app si aggiorna a mano |
-| `servizi/` | salvataggi, impostazioni, lingua e testi, audio, online, statistiche anonime, segnalazione, piattaforma | autoload con I/O; nessuna logica di gioco |
+| `servizi/` | salvataggi, impostazioni, lingua e testi, audio, online, statistiche anonime, segnalazione, piattaforma, calcoli pronti dalla build (`servizi/calcoli/`) | autoload con I/O; nessuna logica di gioco |
 | `grafica/` | pittore, schermo a pixel, campo, tribune, omini, scene laterali, esultanze, replay, effetti | legge lo stato del motore |
 | `interfaccia/` | tema, componenti, schermate, finestre, HUD | chiama `app/` e `dominio/` dai metodi pubblici |
 | `app/` | avvio, navigazione, layout, sessioni (carriera, partita veloce, UT), ciclo principale, input | unico punto che collega le parti |
@@ -82,6 +82,21 @@ Regola per gli strati ancorati al mondo (bordo campo, scenografia): durante lo z
 Tema (`interfaccia/tema/pixel.tres`: colori e misure dal CSS della PWA, quattro font OFL), componenti (pulsante con stati, segmentato, interruttore, linguette, pannello, «i», conferma, fumetto, carta e riga del giocatore, ritratto, stemma, classifica),
 una cartella per schermata (scena `.tscn` + script). Tutto il testo passa da `Testi.prepara()` nello stesso ordine della PWA: forma femminile nei contesti Women → traduzione (frase intera o modello `{0}`) → moneta.
 `Layout` gestisce adattamento allo schermo, margini sicuri (notch, indicatore Home), colonna della carriera a destra o a sinistra. `Navigazione` tiene l'elenco delle schermate, il guscio della carriera, la pila delle finestre e il tasto Indietro.
+
+## Caricamenti
+
+Chi aggiunge una schermata o un calcolo lungo segue questo schema (regole in `CLAUDE.md`, sezione «Efficienza»; misure in `docs/AUDIT-OTTIMIZZAZIONE-PRESTAZIONI.md`).
+
+| Momento | Chi | Cosa fa |
+| --- | --- | --- |
+| Avvio | `app/main.gd` | Il titolo cita solo ciò che disegna: partita, Ultimate Team e carriera si raggiungono per percorso e non si compilano prima di servire |
+| Dopo il primo disegno, a gioco fermo | `Navigazione` | Ordine di priorità: 1) la richiesta dell'utente; 2) il precaricamento a thread delle scene previste dalla schermata corrente (`ResourceLoader.load_threaded_request`); 3) la compilazione anticipata degli script, uno alla volta, per livelli. Si ferma durante un cambio di scena, un caricamento e per tutta la partita |
+| Cambio di schermata | `Navigazione` | Carica la scena a thread, mostra la prima immagine appena è istanziata; le schermate pesanti preparano il resto a passi (`await` di un fotogramma fra un blocco e l'altro) |
+| Rose e catalogo | `Precocita` (thread, solo logica pura), `CalcoliPronti`, `UtApp.prepara_catalogo` | Le forze di Partita veloce e il catalogo di Ultimate Team arrivano pronti dalla build (lettura del catalogo in un `WorkerThreadPool`); senza file si calcolano come prima, a passi |
+| Tabelle dati | `Dati` | Ogni tabella si legge e si decodifica una volta, la prima volta che serve |
+| Inizio partita | `PartitaApp`, `PubblicoGpu` | Rose, vista, HUD e atlante del pubblico si preparano dietro lo stacco iniziale; a regime nessun caricamento |
+
+Una cache o un dato precalcolato nuovo deve dare lo stesso risultato del calcolo (prova con `var_to_bytes` o con le impronte), spegnersi da solo quando la chiave non coincide e avere un guadagno misurato.
 
 ## Audio
 

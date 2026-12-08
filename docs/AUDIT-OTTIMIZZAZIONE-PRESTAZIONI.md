@@ -4,6 +4,166 @@ La [procedura di benchmark mobile](BENCHMARK-MOBILE.md) descrive il diario per l
 
 Il [confronto dei caricamenti di 11 schermate su Linux](CARICAMENTI-LINUX.md) riporta i risultati fino alla revisione `5941481`.
 
+## Quarto passaggio: calcoli ripetuti, dati e partita
+
+Questa iterazione confronta `dc78c45` (base, la `main` dopo il terzo passaggio) con le modifiche del ramo, sulla **build esportata** (template release di Godot 4.7.2, `script_export_mode=2`) per il percorso dell'utente e sul binario editor per le microprove e la partita. Ambiente: Linux x86-64 a 4 core, Xvfb, Compatibility su Mesa llvmpipe, `LP_NUM_THREADS=2`, 844 × 390, audio Dummy. Telefoni Android e iPhone non sono stati usati: i valori assoluti di un telefono saranno diversi, i rapporti fra base e ramo sono la parte utile.
+
+### Dove andava il tempo
+
+- **Torneo e Ultimate Team** (circa 6,8 e 5,9 s per essere completi) e **Partita veloce** passavano quasi tutto il tempo a generare le rose dei 236 club e i 4.149 giocatori del catalogo. Il cuore è `StatisticheDaOverall.ut_stats`: una bisezione di 26 passi per giocatore, ognuno con 14 statistiche arrotondate, chiamata decine di migliaia di volte. Il risultato dipende solo da dati, codice e stagione 1, ma si ricalcolava a ogni avvio.
+- `Rng.prossimo()` e `Js.hash_str` emulavano l'aritmetica a 32 bit di JavaScript con chiamate di funzione per ogni operazione.
+- In partita, a regime, lo script costa 2-4 ms per fotogramma (motore 1,1 ms, disegno 2,6 ms di media) e il gioco resta a 59-60 fps anche su llvmpipe: non c'è un collo di bottiglia continuo. Il costo si concentra nel primo fotogramma: tabelle dati, atlante del pubblico, scenografia e campo.
+- La lettura delle tabelle dati (`Dati.decodifica`) chiamava una funzione per ogni numero dei file: sugli stemmi la decodifica costava più della lettura del JSON.
+
+### Interventi
+
+| Intervento | File | Effetto |
+| --- | --- | --- |
+| `ut_stats` con tabelle di indici e pesi preparate una volta (all'avvio della classe, quindi sicure anche dal thread di `Precocita`) e arrotondamento in linea; stessa bisezione, stesso ordine dei calcoli e delle estrazioni | `motore/formule/statistiche_da_overall.gd` | Stesse statistiche bit per bit, meno della metà del tempo |
+| `Rng.prossimo()` e `Js.hash_str` in aritmetica a 32 bit diretta | `nucleo/rng.gd`, `nucleo/js.gd` | Stessa sequenza mulberry32 e stessi hash; 100.000 estrazioni passano da 175 a 42 ms |
+| `GiocatoriVeri.name_key` ricorda le chiavi già calcolate | `dominio/campionati/giocatori_veri.gd` | Il catalogo non ripete la normalizzazione dei nomi |
+| Rosa e forza di Partita veloce in `Mondo.q_roster` / `Mondo.q_power`, la stessa funzione per il gioco e per la build | `dominio/campionati/mondo.gd`, `app/schermate/partita_veloce.gd` | Un solo punto per il calcolo, usato anche da `CalcoliPronti` |
+| **Calcoli pronti**: la CI calcola dopo l'importazione le forze dei club (stagione 1) e il catalogo di Ultimate Team e li mette nel pacchetto (`dati/calcolati/`, `store_var` compresso). Il gioco li usa solo se commit della build e regole coincidono; altrimenti calcola come prima | `servizi/calcoli/calcoli_pronti.gd`, `tools/calcoli-pronti.gd`, `export_presets.cfg`, workflow Android e iOS | Torneo, Ultimate Team e Partita veloce non ricalcolano più a ogni avvio |
+| Il catalogo pronto si legge in un `WorkerThreadPool`, senza fermare il disegno | `app/modalita/ultimate_team.gd`, `dominio/ultimate_team/carte_ut.gd`, `app/schermate/ut_modalita.gd`, `app/schermate/ut_pacchetto.gd` | 30 ms di lettura fuori dal thread principale |
+| I precaricamenti previsti per la schermata corrente passano sempre prima della compilazione anticipata | `app/navigazione/navigazione.gd` | Corregge la prima immagine di Partita veloce, rallentata nel terzo passaggio |
+| `Dati.decodifica` tratta interi e testi nel ciclo, senza una chiamata per valore | `dati/dati.gd` | Stesse tabelle bit per bit, decodifica circa un terzo più rapida |
+
+Ogni intervento è stato verificato con impronte SHA-256 di `var_to_bytes` prima e dopo: catalogo completo, forze dei 236 club, 20.000 chiamate di `ut_stats`, 100.000 valori del generatore, chiavi dei nomi e tutte le tabelle dati. Sono identiche. `tests/unita/test_calcoli_pronti.gd` confronta i file riletti con il calcolo e verifica che commit, regole o file diversi vengano ignorati.
+
+### Risultati misurati
+
+Ambiente: Linux x86-64 a 4 core, Xvfb, Compatibility su Mesa llvmpipe, `LP_NUM_THREADS=2`, finestra 844 × 390, audio Dummy. Template release di Godot 4.7.2 con `script_export_mode=2`. Base: commit `dc78c45`. Nuova: ramo `claude/gifted-thompson-ub9xp8`, commit `50cfa0a`. Per ogni build: cinque percorsi utente dopo un riscaldamento della cache e cinque avvii a freddo con profilo vuoto. Le repliche sono state fatte a blocchi (prima tutte di una build, poi dell'altra), non alternate. La macchina è rallentata nel corso delle misure: per esempio «Carriera, home» è passata da 162 a 226 ms sulla stessa build. Per questo le differenze piccole vanno lette come rumore. Nessun dispositivo fisico.
+
+Tempi in millisecondi, mediane di cinque repliche, tra parentesi minimo e massimo. *Visibile* è la schermata disegnata. *Interattiva* è la schermata pronta a ricevere comandi. *Completa* è la fine del lavoro in corso: per il Torneo le forze dei club, per Ultimate Team il catalogo, per le altre schermate nessun lavoro in sospeso.
+
+| Schermata | Base | Nuova | Variazione | Lettura |
+| --- | --- | --- | --- | --- |
+| Partita veloce, prima immagine | 158 (61–216) | 52 (52–60) | −67% | netto: intervalli separati |
+| Partita veloce, comandi utilizzabili | 765 (693–822) | 237 (218–262) | −69% | netto: intervalli separati |
+| Torneo, completa | 6119 (5582–6660) | 954 (921–1013) | −84% | netto: intervalli separati |
+| Ultimate Team, completa | 5486 (5160–5857) | 112 (96–124) | −98% | netto: intervalli separati |
+| Torneo, visibile | 42 (39–48) | 49 (45–53) | +15% (+6 ms) | differenza piccola, da ricontrollare |
+| Ultimate Team, visibile | 53 (40–58) | 46 (38–56) | −13% | rumore |
+| Dal titolo: Carriera / Torneo / UT / Partita, visibile | 65 / 36 / 37 / 61 | 70 / 37 / 35 / 66 | +8 / +4 / −5 / +9% | rumore: intervalli sovrapposti |
+| Guida, visibile | 105 (86–118) | 88 (75–101) | −17% | rumore |
+| Carriera, nove schermate | | | tra −16% e +26% | intervalli sovrapposti: nessun cambiamento dimostrato |
+
+Avvio a freddo, cinque processi per build con profilo vuoto:
+
+| Misura | Base | Nuova | Variazione |
+| --- | --- | --- | --- |
+| Pronta (`ready`) | 1482 (1450–1676) | 1444 (1291–1629) | −3%, entro il rumore |
+| Primo disegno | 2277 (2194–2551) | 2222 (2041–2506) | −2%, entro il rumore |
+| Memoria residente (RSS) | 327 MB | 327 MB | invariata |
+
+La build release non riporta heap e picco (0,0 MB in entrambe le build): questi valori non si usano.
+
+Fotogrammi del percorso: non sono confrontabili. Il conteggio dipende dalla durata del percorso, che cambia con i tempi di attesa (base 1585–1696 fotogrammi, nuova 1080–1162). Le mediane sono p50 16,3 → 14,9 ms, p95 31,0 → 28,3 ms, p99 60,6 → 70,4 ms, e i fotogrammi sopra 50 ms passano da 37 a 24. I segnali sono misti, quindi non li uso come prova.
+
+**Sono buoni numeri?** Sì per Torneo, Ultimate Team e Partita veloce. Sul resto non c'è un miglioramento dimostrato, né una regressione.
+
+- **Torneo e Ultimate Team:** il tempo fino ai dati pronti scende dell'84% e del 98%, con intervalli che non si toccano. È il risultato più solido e conferma che forze dei club e catalogo, preparati nella build, evitano il ricalcolo a ogni avvio.
+- **Partita veloce:** prima immagine e comandi utilizzabili scendono di circa due terzi. Il guadagno deriva dai calcoli pronti (rose e forze non si ricalcolano più a ogni avvio) e dalla precedenza dei precaricamenti. Le misure non separano i due effetti.
+- **Avvio:** invariato entro il rumore, come atteso, perché non era l'obiettivo di questo passaggio.
+- **Limiti:** misure su llvmpipe, nessun telefono; repliche a blocchi; fotogrammi non confrontabili.
+
+### Non applicato, e perché
+
+| Proposta | Motivo |
+| --- | --- |
+| Precompilare shader e pipeline | Il renderer Compatibility non ha ubershader, precompilazione delle pipeline né shader baker; la documentazione consiglia solo di mostrare ogni materiale una volta durante il caricamento, cosa che fanno già il riscaldamento dei font e l'atlante del pubblico |
+| Swappy, Thermal API, ADPF su Android | Richiedono codice nativo o un plugin: dipendenza esterna senza misure su un telefono |
+| Cambiare renderer (Mobile/Vulkan) | Nessun benchmark su dispositivi reali; resta aperto alla convalida G1 |
+| Cache del risultato in `user://` | Tocca il contratto dei salvataggi e lascia lento il primo avvio; i dati pronti nella build coprono anche il primo |
+| Dati calcolati salvati in Git | Andrebbero rigenerati a mano a ogni modifica di rose o formule; la CI li ricava dal commit |
+| Atlante del pubblico conservato fra una partita e l'altra | Dipende da colori delle squadre, luce e stadio; 40-90 ms una volta per partita, dietro lo stacco iniziale. Il rischio di un pixel diverso non vale il guadagno |
+| Pool di oggetti, C++ o GDExtension | Il profilo a regime non mostra allocazioni o funzioni calde che li giustifichino |
+| Ridurre FPS, frequenza della fisica, fotogrammi o qualità | Vietato: cambierebbe il gioco |
+
+### Problemi residui
+
+- Senza `build_info.json` (sviluppo, collaudo, esportazioni a mano) i calcoli pronti restano spenti e i tempi sono quelli del ricalcolo, già più rapido di prima.
+- Le forze delle anteprime della carriera (seme `preview|`) dipendono dallo stato della carriera e si calcolano ancora a passi.
+- Il primo fotogramma della partita resta il punto più lento (atlante del pubblico, scenografia, campo): è dietro lo stacco iniziale, ma su un telefono economico può valere qualche centinaio di millisecondi.
+- Il conteggio dei fotogrammi del percorso non si può confrontare fra due build: servirebbe un percorso con tempi di attesa fissi.
+- Le repliche sono state fatte a blocchi. La prossima misura va alternata (base, nuova, base, nuova) per separare il codice dal rumore della macchina.
+- Torneo, prima schermata: +6 ms, da ricontrollare con repliche alternate.
+- Tutte le misure sono su llvmpipe: la verifica su Android e iOS segue la procedura in fondo a questo documento.
+
+## Terzo passaggio: avvio dell'app e compilazione degli script
+
+Questa iterazione confronta `1f4c710` (base) con le modifiche del ramo e misura la **build esportata** (template release di Godot 4.7.2, `script_export_mode=2`), non l'editor. Linux x86-64, Xvfb, Compatibility su Mesa llvmpipe, `LP_NUM_THREADS=2`, 844 × 390, audio Dummy. Le misure sono state raccolte su Linux. Telefoni Android e iPhone non sono stati usati.
+
+### Cosa costa davvero l'avvio
+
+- Il motore vuoto, con lo stesso template, è pronto in circa 330 ms con 32 MB di heap. Il gioco esportato disegnava il titolo dopo circa 2,0–2,5 s con un profilo già usato e dopo 3,1–3,8 s con un profilo nuovo. La differenza di circa 1,7–2 s è codice del gioco, non del motore.
+- Gli script esportati sono token binari: GDScript li **compila a ogni avvio**, la prima volta che servono. `GDScriptCache::get_full_script` tiene un mutex globale per tutta la compilazione, dipendenze comprese, quindi un caricamento a thread che compila blocca anche il thread principale che chiede un altro script ([gdscript_cache.cpp, 4.7.2](https://github.com/godotengine/godot/blob/4.7.2-stable/modules/gdscript/gdscript_cache.cpp)).
+- Un riferimento a una `class_name`, anche solo come tipo, carica e compila tutta la chiusura delle sue dipendenze. Il grafo ha tre grandi cicli: dominio (34 script, 7.731 righe), grafica (35 script, 9.874 righe) e motore (26 script, 6.800 righe). Il titolo citava `PartitaApp` e `PremiApp`, e attraverso `ArchivioCarriera` anche `Allenatore` e `AvvioCarriera`: compilava la partita, Ultimate Team e quasi tutto il dominio della carriera prima di comparire. Nel binario editor la sola `main.tscn` costava 2.293 ms.
+
+### Interventi
+
+| Intervento | File | Effetto voluto |
+| --- | --- | --- |
+| Il titolo imposta `PartitaApp` per percorso e legge le novità dei premi con `Premi.novita(RegistroPremi.carica(), …)`, la stessa funzione che usava `PremiApp.stato()` | `app/main.gd` | Il titolo non compila più la partita né Ultimate Team |
+| `ArchivioCarriera` raggiunge `Allenatore` e `AvvioCarriera` per percorso, solo quando scrive uno slot o completa una rosa vecchia | `servizi/carriera/archivio_carriera.gd` | L'elenco degli slot non compila il dominio della carriera |
+| `ReteApp` conserva il trasporto HTTP e lo passa a `UtApp.online` solo se Ultimate Team è già caricato; altrimenti `UtApp` lo prende quando nasce | `app/modalita/rete.gd`, `app/modalita/ultimate_team.gd` | `ReteApp.collega()` non compila Ultimate Team all'avvio. Le prove restano senza rete come prima |
+| Compilazione anticipata in sottofondo, uno script alla volta, dopo il primo disegno e solo quando il caricatore è libero | `app/navigazione/navigazione.gd` | Il lavoro tolto dall'avvio si sposta nei momenti di attesa, a passi brevi, invece di cadere sul primo clic |
+
+La compilazione anticipata segue l'ordine dei livelli dell'architettura (`nucleo`, `dati`, `motore`, `servizi`, `grafica`, poi `interfaccia` e `app`) e prende l'elenco da `ProjectSettings.get_global_class_list()`. Dopo i livelli di base lascia passare i precaricamenti previsti per la schermata corrente, poi compila il resto. Si ferma durante una richiesta di schermata, un cambio di scena, un caricamento in corso e per tutta la partita. È spenta senza schermo; il collaudo la accende in `test_compilazione_anticipata`. Non cambia scene, risorse, animazioni, disegno né simulazione: anticipa solo una compilazione che sarebbe comunque avvenuta.
+
+### Il ciclo del dominio non fa da punto di partenza
+
+Con il dominio fra i livelli da compilare, aprendo una carriera Godot 4.7.2 terminava all'uscita con `double free or corruption (fasttop)`. Bisezione sui percorsi esportati:
+
+- il crash compare entrando nel ciclo del dominio da `allenatore.gd`, `stagione.gd`, `cruscotto.gd` o `partita_carriera.gd`, e non partendo da `app/schermate/carriera_slot.gd`;
+- serve aprire una carriera dopo la compilazione; senza grafica non si è riprodotto;
+- si ripete anche con un `load()` sincrono sul thread principale, quindi dipende dal punto di ingresso nel ciclo e non dai thread;
+- non dipende dalla modifica ad `ArchivioCarriera`.
+
+Il dominio quindi si compila insieme agli script di servizi, interfaccia e app che lo usano, come senza compilazione anticipata. Con questa regola 3 + 3 percorsi completi sul template release e 2 nel binario editor sono usciti con codice 0. Per riprodurre il difetto: aggiungere `"dominio"` a `LIVELLI` dopo `"motore"`, esportare con grafica attiva, attendere la fine della compilazione sul titolo, aprire una carriera dalla schermata degli slot fino a «Home carriera» e chiudere il gioco. Va segnalato a Godot con un progetto minimo, quando sarà possibile isolarlo.
+
+### Risultati misurati
+
+Percorso dell'utente sulla build esportata, con profilo già usato e pause di 1 s: titolo, Partita veloce, partita, Torneo, Ultimate Team, carriera (slot, Home e sei sezioni), Guida. Mediane di 3 processi per variante, base → ramo. Tempi in ms dal comando.
+
+| Passo | Prima immagine | Comandi utilizzabili | Lavoro finito |
+| --- | ---: | ---: | ---: |
+| Titolo disegnato, dall'avvio del processo | 2.083 → 1.323 | | |
+| Partita veloce | 44 → 136 | 794 → 750 | 794 → 750 |
+| Partita, dal pulsante Gioca | 36 → 31 | | |
+| Torneo | 44 → 40 | | 6.745 → 6.804 |
+| Ultimate Team | 83 → 47 | | 5.895 → 5.909 |
+| Home carriera | 166 → 180 | | |
+| Società | 107 → 68 | | |
+| Allenamento | 111 → 77 | | |
+| Rosa | 48 → 58 | | 90 → 130 |
+| Mercato | 58 → 53 | | 318 → 287 |
+| Guida | 101 → 93 | | 761 → 747 |
+
+| Fotogrammi sul percorso | Base | Ramo |
+| --- | ---: | ---: |
+| Intervalli registrati | 1.729 | 1.681 |
+| p50 / p95 / p99 | 15,0 / 32,0 / 65,3 ms | 15,7 / 31,2 / 65,0 ms |
+| Oltre 50 ms / oltre 100 ms | 38 / 5 | 41 / 7 |
+| Massimo | 176 ms | 180 ms |
+
+Altre misure dello stesso ambiente: con profilo già usato il gioco è pronto in 1,1–1,35 s invece di 1,8–2,1 s, con circa 298 MB di RSS invece di 341 MB sul titolo. Nel binario editor l'heap sul titolo scende da 96,6 a 69,6 MB.
+
+Lettura: il guadagno sicuro è l'avvio, circa 0,76 s in meno al primo disegno del titolo e meno memoria finché non si apre una modalità. Con tre repliche le differenze di poche decine di millisecondi sulle schermate sono nel rumore di llvmpipe. La prima immagine di Partita veloce arriva più tardi (136 ms) perché in quel momento può essere in corso la compilazione di uno script del livello base, ma i comandi diventano utilizzabili prima (750 ms). Torneo e Ultimate Team non cambiano: il loro tempo è calcolo delle rose e del catalogo, non compilazione.
+
+### Calcoli ripetuti a ogni avvio (proposta, non implementata)
+
+Realizzata nel quarto passaggio con i dati pronti nella build invece di una cache in `user://` (sezione «Quarto passaggio» in cima). Il testo che segue resta come storia della decisione.
+
+Torneo (circa 6,8 s), catalogo di Ultimate Team (circa 5,9 s) e forze di Partita veloce ricalcolano a ogni avvio dati che dipendono solo da dati, codice e stagione 1: le rose dei 236 club e i 4.149 giocatori. Nello stesso processo le forze restano già in memoria (`SchermataPartitaVeloce._forze`), il catalogo si ricostruisce. Conservare il risultato su disco eliminerebbe quasi tutto questo tempo dal secondo avvio in poi.
+
+Non è stato fatto in questa iterazione perché tocca il contratto dei salvataggi (`docs/CONTRATTI.md`, «Salvataggi»: ogni file passa da `Salvataggi`) e va deciso in revisione:
+
+- `Salvataggi` scrive JSON: i decimali tornano esatti, ma gli interi tornano decimali (7 → 7.0). Per un catalogo che deve restare identico bit per bit servirebbe un formato che conserva i tipi (`store_var`/`get_var`) o una normalizzazione verificata campo per campo.
+- La chiave deve cambiare con il codice: versione e commit di `build_info.json`. Senza `build_info.json` (sviluppo e collaudo) la cache resterebbe spenta.
+- È un file nuovo in `user://` che non è un salvataggio: si può cancellare in ogni momento e non va mai migrato. Il contratto andrebbe esteso con questa eccezione.
+- Il collaudo dovrebbe confrontare con `var_to_bytes` il catalogo e le forze calcolati con quelli riletti, e verificare che una chiave diversa venga ignorata.
+
 ## Prima apertura di Mercato e Rosa
 
 Il riferimento per questo passaggio è `7a4f907`. Le misure usano processi nuovi, profili temporanei, Compatibility su Mesa llvmpipe e una finestra di 844 × 390. Sono riportate le mediane di tre coppie A/B, con ordine alternato.

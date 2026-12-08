@@ -128,9 +128,10 @@ func test_giro_della_carriera() -> void:
 	await albero.process_frame
 	ok("la partita e' quella di carriera", partita.carriera and partita.sim.g.my_name == CarrieraApp.sv.team and str(partita.sim.g.match_label).begins_with("Giornata 1"))
 	partita.sim.g.score = [float(partita.sim.g.target), 3.0]
-	partita.sessione.a_over.call()
+	partita.sessione._over()   # la strada vera della fine partita (HOOKS.over): prima il motore, poi l'interfaccia
 	await albero.process_frame
 	uguale("la partita e' stata registrata: giornata avanti", 1, CarrieraApp.sv.round)
+	ok("la fine partita e' quella della carriera, non della partita veloce", partita.sim.g.finish is Dictionary and str(partita.sim.g.finish.get("msg")) != SessioneMotore.MESSAGGIO_PARTITA_VELOCE, str(partita.sim.g.finish))
 	ok("il riquadro finale mostra i conti della giornata", _testi(partita).any(func(t: String) -> bool: return t.begins_with("Conti della giornata · ")))
 	partita.queue_free()
 	await albero.process_frame

@@ -269,12 +269,13 @@ static func unhappy_answer(sv: StatoCarriera, p: Dictionary, sell: bool) -> Stri
 ## PWA: summerChanges(was). Dopo l'estate: chi e' cresciuto, chi accusa l'eta', e ogni tanto un giovane che esplode. was: {nome completo: Overall di prima}.
 static func summer_changes(sv: StatoCarriera, ctx: ContestoCarriera, was: Dictionary) -> void:
 	for p in sv.squad:
-		if p["age"] <= 22 and Progressione.pot_x(p) - Overall.ovr_x(p) >= 6.0 and ctx.rng.prossimo() < 0.1:
+		if RegolePwa.solo_pwa and p["age"] <= 22 and Progressione.pot_x(p) - Overall.ovr_x(p) >= 6.0 and ctx.rng.prossimo() < 0.1:
 			var ks: Array = Js.ordina_v8(Overall.KEYS.duplicate(), func(_a: String, _b: String) -> float: return ctx.rng.prossimo() - 0.5).slice(0, 6)
 			for k in ks:
 				p["s"][k] = mini(int(Progressione.cap_x(p, k)), int(p["s"][k]) + 2)
 			p["boom"] = 1
-		Maturita.talent_grow(sv, ctx, p)
+		if RegolePwa.solo_pwa:
+			Maturita.talent_grow(sv, ctx, p)
 		if not was.has(p["full"]):
 			continue
 		var a: int = was[p["full"]]

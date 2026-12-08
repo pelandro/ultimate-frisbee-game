@@ -209,47 +209,71 @@ func _mostra_divisione(col: Container) -> void:
 	col.size_flags_vertical = Control.SIZE_EXPAND_FILL   # le due schede riempiono lo spazio sotto la nota
 	var g: GridContainer = _griglia(col, _colonne(400.0, 2))
 	g.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	g.add_theme_constant_override("h_separation", 12)
 	for d in [["m", "Maschile"], ["w", "Femminile"]]:
 		var leghe: Array = LEGHE_ORDINE.filter(func(lk: String) -> bool: return _donne(lk) == (d[0] == "w"))
 		var s: SchedaScelta = SchedaScelta.new(null, "", Vector2(16, 12), 150.0)
 		s.name = "divisione_" + str(d[0])
 		s.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		(s.contenuto as VBoxContainer).add_theme_constant_override("separation", 4)
-		var titolo: Label = s.riga(d[1], 36, TemaPixel.ACCENT)
-		titolo.add_theme_constant_override("line_spacing", 0)
-		s.riga("%d campionati" % leghe.size(), 20, TemaPixel.MUTE)
-		var elenco: GridContainer = GridContainer.new()   # una riga per campionato, con la sua bandiera: si vede subito cosa c'è dentro
-		elenco.columns = 1
+		(s.contenuto as VBoxContainer).add_theme_constant_override("separation", 6)
+		var testata: HBoxContainer = HBoxContainer.new()   # «Maschile» e, a destra, quanti campionati e squadre ci sono
+		testata.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		testata.add_theme_constant_override("separation", 10)
+		var titolo: Label = TemaPixel.etichetta(d[1], 36, TemaPixel.ACCENT)
+		titolo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		titolo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		testata.add_child(titolo)
+		var conti: Label = TemaPixel.etichetta("%d campionati" % leghe.size(), 18, TemaPixel.MUTE)
+		conti.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		conti.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		testata.add_child(conti)
+		s.contenuto.add_child(testata)
+		var linea: ColorRect = ColorRect.new()   # separa il titolo dall'elenco
+		linea.color = TemaPixel.BORDO
+		linea.custom_minimum_size.y = 2
+		linea.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		s.contenuto.add_child(linea)
+		var elenco: VBoxContainer = VBoxContainer.new()   # una riga per campionato, con la sua bandiera: si vede subito cosa c'è dentro
 		elenco.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		elenco.add_theme_constant_override("h_separation", 16)
-		elenco.add_theme_constant_override("v_separation", 5)
+		elenco.add_theme_constant_override("separation", 6)
 		elenco.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		for lk in leghe:
 			elenco.add_child(_riga_lega(lk))
 		s.contenuto.add_child(elenco)
+		var scegli: Label = TemaPixel.etichetta("Scegli ›", 20, TemaPixel.ACCENT)   # dice che la scheda intera si tocca
+		scegli.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		scegli.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		s.contenuto.add_child(scegli)
 		s.pressed.connect(func() -> void:
 			_div = d[0]
 			_mostra())
 		g.add_child(s)
 
 
-## Una riga dell'elenco di una divisione: la bandierina e il nome del campionato.
+## Una riga dell'elenco di una divisione: la bandierina a colori pieni, il nome del campionato e, a destra, quante squadre ha.
 func _riga_lega(lk: String) -> Control:
 	var riga: HBoxContainer = HBoxContainer.new()
 	riga.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	riga.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	riga.add_theme_constant_override("separation", 8)
+	riga.add_theme_constant_override("separation", 10)
 	var bandierina: Control = Control.new()
-	bandierina.custom_minimum_size = Vector2(34, 22)
+	bandierina.custom_minimum_size = Vector2(36, 24)
 	bandierina.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bandierina.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bandierina.draw.connect(func() -> void: Bandiere.disegna(bandierina, Rect2(Vector2.ZERO, bandierina.size), lk))
+	bandierina.draw.connect(func() -> void:
+		var r: Rect2 = Rect2(Vector2.ZERO, bandierina.size)
+		Bandiere.disegna(bandierina, r.grow(-1.0), lk, false)
+		bandierina.draw_rect(r, Color("#14202e"), false, 1.0))   # un filo scuro: i bianchi delle bandiere non si confondono con la scheda
 	riga.add_child(bandierina)
 	var nome: Label = TemaPixel.etichetta(_nome_lega(lk), 22)
 	nome.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nome.clip_text = true
+	nome.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	riga.add_child(nome)
+	var quante: Label = TemaPixel.etichetta("%d squadre" % _tutti_i_club(lk).size(), 17, TemaPixel.MUTE)
+	quante.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	riga.add_child(quante)
 	return riga
 
 

@@ -43,6 +43,15 @@ Indice: [Repository e CI](#repository-e-ci) · [Motore e stato](#motore-e-stato)
 - Dei giocatori reali entrano solo nome, ruolo, età e Overall; mai date di nascita o altri dati personali.
 - Le rose generate da Godot con lo stesso seme devono essere identiche a quelle della PWA (parità P0).
 
+## Calcoli pronti (dati precalcolati nella build)
+
+- `CalcoliPronti` (`servizi/calcoli/calcoli_pronti.gd`) prepara in CI, dopo `--import`, due risultati che dipendono solo da dati, codice e stagione 1: le forze dei club di Partita veloce (`forze_qm.bin`) e il catalogo di Ultimate Team (`catalogo_ut.bin`). Li scrive `tools/calcoli-pronti.gd` in `dati/calcolati/`, che non si salva in Git (`.gitignore`) ed entra nell'esportazione con `include_filter`.
+- Formato: `store_var` compresso ZSTD di `{formato, commit, solo_pwa, valore}`; conserva i tipi esatti (gli interi restano interi). Un cambio del contenuto aumenta `CalcoliPronti.FORMATO`.
+- Un file si usa **solo se** formato, commit di `build_info.json` e `RegolePwa.solo_pwa` coincidono. Senza `build_info.json` (sviluppo, collaudo) il commit vale `locale` e i file non si usano mai: il gioco calcola come prima. Un file mancante o diverso non è un errore.
+- Le forze si usano solo in stagione 1 e prima di una revisione delle età (`Precocita.revisione == 0`); il catalogo solo se `CarteUt` non è già pronto.
+- Chi cambia `Mondo.q_roster`, `Potenza.roster_power`, `CarteUt.catalogo()` o i dati da cui dipendono non deve toccare nulla qui: il commit cambia e i file si rigenerano alla build. `test_calcoli_pronti` verifica con `var_to_bytes` che i file riletti siano identici al calcolo e che una chiave diversa venga ignorata.
+- Non sono salvataggi: non stanno in `user://`, non si migrano e non passano da `Salvataggi`.
+
 ## Salvataggi
 
 - Un campo nuovo di un giocatore, della carriera o di Ultimate Team va in `a_dizionario()` / `da_dizionario()` con il valore predefinito per i salvataggi vecchi.
@@ -55,6 +64,7 @@ Indice: [Repository e CI](#repository-e-ci) · [Motore e stato](#motore-e-stato)
 - File finora: `user://salvataggi/torneo.json` (tipo `torneo`), `user://salvataggi/progressi.json` (tipo `progressi`, l'allenamento), `user://impostazioni.json` (tipo `impostazioni`); campioni v1 in `tests/salvataggi/fixture/v1/`. I file senza involucro scritti dalle prove precedenti non si leggono (nessun giocatore li ha).
 - File di backup per cambiare dispositivo (`app/modalita/salvataggio_file.gd`): involucro di tipo `esportazione`, versione 1; contenuto `{carriera_v, slot, slots: {n: carriera}, altre: {chiave: {v, dati}}}` con chiavi `ut`, `ut_real`, `ut_eroi`, `torneo`, `progressi`. Profilo online e impostazioni non ci entrano. Un formato nuovo di uno di questi dati va controllato anche qui; un file di versione più recente si rifiuta.
 
+- **Potenziale in Carriera**. I campi facoltativi dei prospetti salvano tetti, riserva, prove stagionali e numero di aperture. Il campo facoltativo del bacino conserva i livelli iniziali dei club. Un salvataggio senza questi campi continua a usare i propri attributi e i tetti precedenti.
 - **Invasione di campo**: la chiave facoltativa `invasione` dello slot Carriera identifica la partita in cui la scena è già partita. Il campo facoltativo `tifoso` del registro Premi salva la skin sbloccata sul dispositivo.
 
 ## Online

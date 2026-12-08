@@ -1,10 +1,13 @@
 class_name PannelloPrimi
 extends Control
 ## Il riquadro dei Primi passi (PWA: #pp, 06-pannelli-partita.html): al centro, a gioco fermo, con la spiegazione; in barra sotto il campo mentre si prova.
+## Mostra anche i consigli in partita (ConsigliPartita): in alto, senza velo, cosi' il campo resta visibile e il tocco arriva al gioco.
 ## Solo disegno: i testi arrivano da chi lo usa e le scelte tornano coi segnali.
 
 signal azione_chiesta
 signal uscita_chiesta
+## «Niente consigli» sotto un consiglio in partita.
+signal spegni_chiesto
 ## L'altezza occupata dalla barra sotto il campo (0 se il riquadro e' al centro o nascosto): il campo si stringe di altrettanto.
 signal spazio_cambiato(altezza: float)
 
@@ -14,6 +17,7 @@ var _ok: Button
 var _esci: Button
 var _nota: Label
 var _passo_barra: String = ""
+var _spegni: Button = null   # il tasto del consiglio in partita: l'unico punto del riquadro che non lascia il tocco al campo
 
 
 func _ready() -> void:
@@ -23,11 +27,14 @@ func _ready() -> void:
 
 ## True se il punto (pixel logici) cade sulla barra: i gesti sul campo lo ignorano.
 func copre(pos: Vector2) -> bool:
+	if is_instance_valid(_spegni) and _spegni.get_global_rect().has_point(pos):
+		return true
 	return _spazio > 0.0 and pos.y >= size.y - _spazio
 
 
 func nascondi() -> void:
 	_passo_barra = ""
+	_spegni = null
 	if _radice != null:
 		remove_child(_radice)
 		_radice.queue_free()
@@ -47,6 +54,7 @@ func mostra(contatore: String, titolo: String, testo: String, nota: String, test
 		_aggiorna_barra(nota, testo_ok)
 		return
 	_passo_barra = contatore if barra else ""
+	_spegni = null
 	if _radice != null:
 		remove_child(_radice)
 		_radice.queue_free()
@@ -134,6 +142,47 @@ func mostra(contatore: String, titolo: String, testo: String, nota: String, test
 		_radice.add_child(centro)
 		add_child(_radice)
 		_imposta_spazio(0.0)
+
+
+## Un consiglio in partita: in alto al centro, sopra il campo fermo. Tutto il riquadro lascia passare i tocchi al campo, tranne «Niente consigli».
+func mostra_consiglio(titolo: String, testo: String, invito: String) -> void:
+	nascondi()
+	var pan: PanelContainer = PanelContainer.new()
+	pan.add_theme_stylebox_override("panel", _stile(false))
+	pan.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pan.custom_minimum_size = Vector2(minf(520.0, size.x - Layout.margine("left") - Layout.margine("right")), 0)
+	var testi: VBoxContainer = VBoxContainer.new()
+	testi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	testi.add_theme_constant_override("separation", 5)
+	testi.add_child(_riga_pixel("Consiglio", 6, Color("#c5d1df")))
+	testi.add_child(_riga_pixel(titolo, 8, TemaPixel.ACCENT))
+	testi.add_child(_riga(testo, 17, Color("#ecf1f7")))
+	var piede: HBoxContainer = HBoxContainer.new()
+	piede.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	piede.add_theme_constant_override("separation", 8)
+	var invita: Label = _riga(invito, 16, TemaPixel.GOOD)
+	invita.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	invita.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	piede.add_child(invita)
+	_spegni = TemaPixel.pulsante("Niente consigli", "sec")
+	_spegni.name = "niente_consigli"
+	_spegni.pressed.connect(func() -> void: spegni_chiesto.emit())
+	piede.add_child(_spegni)
+	testi.add_child(piede)
+	for l in testi.find_children("*", "Label", true, false):
+		(l as Label).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pan.add_child(testi)
+	_radice = Control.new()
+	_radice.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_radice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var centro: CenterContainer = CenterContainer.new()
+	centro.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	centro.offset_top = Layout.margine("top") + 46.0   # sotto i tasti in alto della partita
+	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	centro.add_child(pan)
+	_radice.add_child(centro)
+	add_child(_radice)
+	_basso(_spegni)
 
 
 func _aggiorna_barra(nota: String, testo_ok: String) -> void:

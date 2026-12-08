@@ -1,6 +1,6 @@
 extends Collaudo
 ## «Segnala un problema»: il registratore tiene solo gli ultimi secondi e fa un file nel formato della PWA senza toccare la partita; nella partita dell'app
-## il tasto «!» ferma il gioco e condivide il file, e la stessa voce sta nel menu di pausa.
+## il tasto «!» ferma il gioco, mostra solo la segnalazione con l'indirizzo e condivide il file; la stessa voce sta nel menu di pausa.
 
 
 func area() -> String:
@@ -66,6 +66,11 @@ func test_segnala() -> void:
 	ok("il formato e' quello della PWA", d is Dictionary and d["kind"] == "segnalazione" and int(d["v"]) == 2 and d["fr"].size() == reg.buf.size())
 	ok("quattordici giocatori, ognuno con le sue statistiche", d["giocatori"].size() == 14 and d["fr"][-1]["p"].size() == 14 and not d["giocatori"].values()[0]["s"].is_empty())
 	ok("le immagini sono JPEG in base64", str(d["film"][0]["img"]).begins_with("data:image/jpeg;base64,") and str(d["foto"]).begins_with("data:image/jpeg;base64,"))
+	var contatto: Label = s.pannelli.find_child("contatto", true, false) as Label
+	ok("il «!» apre solo la segnalazione, con l'indirizzo a cui scrivere", not s.pannelli.in_pausa() and contatto != null and contatto.text == SegnalazionePartita.CONTATTO and s.pannelli.find_child("scrivi_email", true, false) != null and s.pannelli.find_child("segnala_problema", true, false) == null)
+	(s.pannelli.find_child("riprendi", true, false) as Button).pressed.emit()
+	ok("«Riprendi» chiude e fa ripartire", not s.pannelli.aperto() and s.sim.g.paused != true)
+	s.pannelli.apri_pausa()
 	var voce: Button = s.pannelli.find_child("segnala_problema", true, false) as Button
 	ok("la voce sta nel menu di pausa", voce != null)
 	voce.pressed.emit()

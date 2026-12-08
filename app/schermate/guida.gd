@@ -114,8 +114,8 @@ func _riquadro() -> void:
 	add_child(TemaPixel.velo())
 	var m: MarginContainer = MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for lato in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + lato, Layout.margine(lato) + 6)
+	for lato in ["left", "right", "top", "bottom"]:   # una finestra sopra lo schermo: basta il margine minimo (o quello sicuro, se piu' grande), la testata in tedesco ci deve stare
+		m.add_theme_constant_override("margin_" + lato, Layout.dal_bordo(lato, Layout.MARGINE + 6))
 	add_child(m)
 	var pan: PanelContainer = TemaPixel.pannello()
 	m.add_child(pan)

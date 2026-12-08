@@ -93,6 +93,18 @@ static func catalogo() -> Array:
 	return _catalogo
 
 
+## Un catalogo già costruito con le regole attuali (le build lo preparano: CalcoliPronti). Sostituisce la costruzione a passi,
+## che darebbe lo stesso risultato; un catalogo vuoto non cambia niente.
+static func usa_catalogo(pronto_da_build: Array) -> void:
+	if pronto() or pronto_da_build.is_empty():
+		return
+	_catalogo = pronto_da_build
+	_catalogo_solo_pwa = RegolePwa.solo_pwa
+	_club = []
+	_visti = {}
+	_in_corso = []
+
+
 static func pronto() -> bool:
 	return not _catalogo.is_empty() and _catalogo_solo_pwa == RegolePwa.solo_pwa
 

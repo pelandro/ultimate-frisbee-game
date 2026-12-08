@@ -1,7 +1,11 @@
 extends Control
 ## La schermata del titolo (PWA: #title, 02-menu-impostazioni.html e 22-tema-azzurro.css): lo stadio vuoto, l'insegna al centro con il disco, le quattro scelte in basso,
-## i riconoscimenti in alto a sinistra e il resto dietro «Altro» in alto a destra. Le prove di prestazioni e di costo usate sul telefono stanno in Impostazioni › Avanzate.
+## i riconoscimenti in alto a sinistra e il resto dietro «Altro» in alto a destra. Le prove di prestazioni e di costo usate sul telefono (Diagnostica) si aprono toccando 7 volte la versione in Impostazioni › Generali.
 ## Con i parametri --banco, --banco-motore, --misura-stadio, --misura-partita e --partita si salta il menu (prove da riga di comando).
+
+# Le prove da riga di comando impostano la partita per percorso: un riferimento a PartitaApp
+# farebbe compilare tutta la partita prima che il titolo compaia.
+const SCRIPT_PARTITA: String = "res://app/partita/partita.gd"
 
 var _versione: Label
 var _altro: Button
@@ -19,7 +23,7 @@ func _ready() -> void:
 		_apri_banco_motore.call_deferred()
 		return
 	if a.has("--misura-stadio"):
-		PartitaApp.livello_stadio = 5
+		_imposta_partita({"livello_stadio": 5})
 		_apri_misura.call_deferred()
 		return
 	if a.has("--misura-partita"):
@@ -210,7 +214,7 @@ func _costruisci() -> void:
 func _pulsante_riconoscimenti() -> Button:
 	var registro: Dictionary = RegistroRiconoscimenti.carica()
 	var n: int = Riconoscimenti.quanti(registro)
-	var nuovo: bool = Riconoscimenti.ha_novita(registro) or Premi.novita(PremiApp.stato(), registro)
+	var nuovo: bool = Riconoscimenti.ha_novita(registro) or Premi.novita(RegistroPremi.carica(), registro)   # PremiApp.stato(), senza compilare Ultimate Team
 	var testo: String = (str(n) if n > 0 else "") + (" •" if nuovo else "")
 	var b: Button = TemaPixel.pulsante(testo, "sec")
 	b.name = "riconoscimenti"
@@ -229,7 +233,7 @@ func _pulsante_riconoscimenti() -> Button:
 	return b
 
 
-## Il riquadro di «Altro» (PWA: tMenu, 31-menu-altro.js): si chiude toccando una voce (non la musica, che si accende e si spegne restando li') o fuori.
+## Il riquadro di «Altro» (PWA: tMenu, 31-menu-altro.js): si chiude toccando una voce o fuori.
 func _costruisci_menu() -> void:
 	_menu = Control.new()
 	_menu.name = "menu_altro"
@@ -255,29 +259,14 @@ func _costruisci_menu() -> void:
 	v.add_theme_constant_override("separation", 6)
 	pan.add_child(v)
 	# una voce per riga con la sua icona; l'Amministrazione chiede il codice una volta per dispositivo (prima stava nella classifica online)
-	for voce in [["Guida", "aiuto", "guida"], ["Amministrazione", "ingranaggio", "ut_admin"], ["", "musica", ""], ["Impostazioni", "ingranaggio", "impostazioni"]]:
-		var b: Button = _pulsante_musica() if voce[0] == "" else TemaPixel.pulsante(voce[0], "sec")
+	# la musica non c'e': sta gia' nelle Impostazioni (richiesta del proprietario)
+	for voce in [["Guida", "aiuto", "guida"], ["Amministrazione", "ingranaggio", "ut_admin"], ["Impostazioni", "ingranaggio", "impostazioni"]]:
+		var b: Button = TemaPixel.pulsante(voce[0], "sec")
 		b.custom_minimum_size = Vector2(0, 40)
 		IconaSezione.su_pulsante(b, voce[1])
-		if voce[0] != "":
-			var scena: String = "res://app/schermate/%s.tscn" % voce[2]
-			b.pressed.connect(func() -> void: Navigazione.apri(scena))
+		var scena: String = "res://app/schermate/%s.tscn" % voce[2]
+		b.pressed.connect(func() -> void: Navigazione.apri(scena))
 		v.add_child(b)
-
-
-func _pulsante_musica() -> Button:
-	var imp: Node = get_node_or_null("/root/Impostazioni")
-	var b: Button = TemaPixel.pulsante("Musica sì", "sec")
-	b.name = "musica"
-	if imp == null:
-		b.disabled = true
-		return b
-	var aggiorna: Callable = func() -> void: b.text = "Musica sì" if bool(imp.call("ottieni", "musica")) else "Musica no"
-	b.pressed.connect(func() -> void:
-		imp.call("imposta", "musica", not bool(imp.call("ottieni", "musica")))
-		aggiorna.call())
-	aggiorna.call()
-	return b
 
 
 func _apri_menu(aperto: bool) -> void:
@@ -336,12 +325,16 @@ func _apri_banco_motore() -> void:
 
 func _apri_partita() -> void:
 	Navigazione.apri(Navigazione.PARTITA, func() -> void:
-		PartitaApp.veloce = {}
-		PartitaApp.misura = false
-		PartitaApp.livello_stadio = -1)
+		_imposta_partita({"veloce": {}, "misura": false, "livello_stadio": -1}))
 
 
 func _apri_misura() -> void:
 	Navigazione.apri(Navigazione.PARTITA, func() -> void:
-		PartitaApp.veloce = {}
-		PartitaApp.misura = true)
+		_imposta_partita({"veloce": {}, "misura": true}))
+
+
+## Imposta le variabili statiche di PartitaApp, nello stesso ordine del dizionario.
+func _imposta_partita(valori: Dictionary) -> void:
+	var partita: GDScript = load(SCRIPT_PARTITA) as GDScript
+	for chiave: String in valori:
+		partita.set(chiave, valori[chiave])

@@ -41,12 +41,14 @@ static func arrotonda(x: float) -> float:
 
 ## hashStr della PWA (11-progressione.js): h = (h*31 + codice)|0 sulle unita' UTF-16, poi valore assoluto.
 ## Le unita' UTF-16 contano: un carattere fuori dal piano base (un'emoji) vale due unita', come in charCodeAt.
+## Il conto si fa sui 32 bit senza segno (h*31 + codice resta sotto i 2^37) e si riporta con segno solo alla fine: gli stessi bit
+## di int32 a ogni passo, senza una chiamata per carattere (la funzione serve per decine di migliaia di semi nelle rose).
 static func hash_str(s: String) -> int:
 	var h: int = 0
 	var buf: PackedByteArray = s.to_utf16_buffer()
 	for i in range(0, buf.size(), 2):
-		h = int32(h * 31 + buf.decode_u16(i))
-	return absi(h)
+		h = (h * 31 + buf.decode_u16(i)) & 0xFFFFFFFF
+	return absi(h - DUE_32 if h >= 0x80000000 else h)
 
 
 ## Array.prototype.sort con comparatore: ORDINAMENTO STABILE (a parita' resta l'ordine di partenza), come in JavaScript.

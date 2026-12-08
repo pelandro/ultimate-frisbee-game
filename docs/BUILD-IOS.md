@@ -3,6 +3,8 @@
 **Stato (tappa M2)**: preset, strumenti e workflow sono scritti, ma **nulla è stato eseguito su macOS**: iOS si compila solo con macOS e Xcode e la sessione di sviluppo era Linux. Provati: il caricamento del preset da parte di Godot, i controlli dei valori inseriti in CI e la validità del workflow (`actionlint`).
 Il primo avvio di `ios.yml` su GitHub è la prova vera; i passi di firma richiedono un account Apple e vanno rifiniti con il primo giro reale.
 
+**Primo giro su GitHub (07/12/2026)**: l'esportazione del progetto Xcode con Godot 4.7.2 riesce. La compilazione con Xcode 16.4 (immagine `macos-15`, SDK iOS 18.5) si è fermata al collegamento: mancavano simboli di iOS 26 (`_CADynamicRange*`, `_MTLTensorDomain`) usati dalle librerie di Godot. Il workflow ora sceglie l'Xcode 26 installato sul computer di GitHub prima di esportare. Se l'immagine non lo ha, il passo si ferma e scrive quali Xcode ci sono.
+
 ## Cosa serve (decisione D4 e valori del proprietario)
 
 | Cosa | Come | Dove va |

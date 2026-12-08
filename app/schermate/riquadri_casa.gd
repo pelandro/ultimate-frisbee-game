@@ -50,7 +50,10 @@ static func prossima(sv: StatoCarriera, ctx: ContestoCarriera, m: Variant, meteo
 		riga.add_child(l)
 	col.add_child(riga)
 	if meteo:
-		col.add_child(_riga("Meteo: %s" % meteo_txt(sv, m), 16, SCRITTA))
+		var tempo: Label = TemaPixel.etichetta("Meteo: %s" % meteo_txt(sv, m), 16, SCRITTA)
+		tempo.name = "meteo"
+		tempo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # si legge tutto, anche con pioggia e vento: tagliato non si poteva aprire
+		col.add_child(tempo)
 	var pubblico: String = PartitaCarriera.crowd_txt(sv, ctx, m)
 	if pubblico != "":
 		col.add_child(_riga(pubblico, 16, SCRITTA))
@@ -170,9 +173,6 @@ static func classifica(sv: StatoCarriera, ctx: ContestoCarriera) -> SchedaScelta
 		punti.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		riga.add_child(punti)
 		col.add_child(fascia)
-	var freccia: Label = TemaPixel.etichetta("›", 30, TemaPixel.ACCENT)
-	freccia.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	interno.add_child(freccia)
 	for n in interno.find_children("*", "Control", true, false):
 		(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return scheda

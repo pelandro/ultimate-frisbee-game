@@ -30,6 +30,7 @@ var _kit_premi_look: Dictionary = {}
 ## Dall'interfaccia: {mira, ang, kind, pow, tgt} (vedi DisegnoOmini.disegna_giocatori) e se la tua squadra difende.
 var ingresso: Dictionary = {}
 var dt_disegno: float = 0.0
+var inizio_meta: float = 54.0   ## dove comincia la scritta della meta nella barra nera (pixel logici): la partita ci mette la fine del tasto «!»
 var sopra: Sopra
 var strato_campo: StratoCampo
 var _bandiere: StratoBandiere
@@ -419,7 +420,7 @@ func _barra() -> void:
 	p.px(0, 0, cam.vw, cam.bar, "#000000")
 	# a sinistra c'e' il tasto «!» dell'HUD (PWA: #pt sta a 44 pixel da #bSeg)
 	var scala: float = maxf(1.0, mira.pxs)
-	var x: float = ceilf(54.0 / scala) if g.in_match else 6.0
+	var x: float = ceilf(inizio_meta / scala) if g.in_match else 6.0
 	var y: int = int((cam.bar - 8) / 2.0)
 	var pt: String = "Meta %d" % int(g.point_no)
 	if g.target != Campo.MATCH_TARGET:

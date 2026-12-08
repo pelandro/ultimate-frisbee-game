@@ -149,3 +149,64 @@ Scelte dell'app, decise dal proprietario; la PWA non le ha. Nel gioco sono sempr
 - **Carriera**: una sconfitta parte da −8 morale con recupero verso 60 ridotto al 4,5% per partita. Affiatamento: −2,5 dopo una sconfitta, +1,5 dopo una vittoria (prima dei moltiplicatori per difficoltà). In Conti, cena (+5, 15 crediti) e vacanza (+12, 32 crediti) usano il moltiplicatore del costo per serie.
 
 - **Invasione di campo**: una sola estrazione per partita di carriera in casa con Tribune di livello almeno 3 e oltre il 60% di tifosi, da circa 1 su 40 a 1 su 15. Il cronometro di gioco resta fermo durante la scena.
+
+## Impostazioni e carriera (07/12/2026)
+
+Scelte dell'app chieste dal proprietario; la PWA non le ha.
+
+- **Difficoltà modificabile** (`CarrieraApp.cambia_difficolta`): nella PWA si sceglie con l'allenatore e non cambia più. Nell'app si cambia quando si vuole da Impostazioni › Carriera e vale dalla partita dopo (il motore la legge a ogni partita: avversarie, `plus`, frequenza degli allenamenti, affiatamento). Per i Riconoscimenti conta la più bassa giocata nella stagione (`sv.d["diffMin"] = {s, k}`, `RiconoscimentiApp.difficolta`); un cambio prima della prima giornata vale da solo. `diffMin` passa con la carriera nel cambio di lega (`LegaIncrociata.switch_league`).
+- **Opzioni dentro le Impostazioni**: il Menu della carriera ha Guida, Impostazioni e Menu principale. Le Opzioni della PWA (difficoltà, durata, salvataggi, nuova carriera) sono la prima scheda, «Carriera», delle Impostazioni aperte dalla carriera (`app/schermate/opzioni_carriera.gd`). Le schede sono Partita (difesa, meteo, salti e tuffi), Comandi, Schermo e audio, Generali (lingua, suggerimenti, statistiche anonime): la lingua e i suggerimenti valgono per tutto il gioco e non stanno più in Partita. I paragrafi della Guida che ne parlano sono in `TestiManuale.PARAGRAFI_NUOVI`.
+- **Niente scheda «Avanzate»**: la Diagnostica serve a chi sviluppa e si apre toccando 7 volte la versione in Impostazioni › Generali.
+- **Tasti lontani dai bordi** (`Layout.DISTANZA_TASTI`, 20 pixel più i margini sicuri): «Indietro», la barra della carriera con stemma, club e «Menu», la pausa e il «!» in partita (più grandi: 52×26 e 40×26). La scritta della meta nella barra nera parte dopo il «!» (`VistaPartita.inizio_meta`).
+- **Scelta della divisione**: bandierine a colori pieni con un filo scuro, il numero di squadre di ogni campionato e «Scegli ›». La bandiera del Regno Unito ha le croci in proporzione all'altezza sotto i 132 pixel delle schede della PWA (sulle bandierine la croce rossa copriva tutto).
+
+## Consigli in partita al posto delle prove dei Primi passi (07/12/2026)
+
+- **Cosa cambia**: la PWA, nella prima partita, mette da parte la partita vera e fa fare sedici prove in fila su una copia (PrimiPassi). L'app invece
+  dà consigli nella partita vera (`app/modalita/consigli_partita.gd`): quando capita per la prima volta una situazione (pull, disco in mano, stall oltre
+  4 secondi, meno di 20 metri dalla meta, primo passaggio completato per il taglio, tre per il lancio alto, difesa manuale, schemi dopo la prima meta)
+  il gioco si ferma e un riquadro in alto lo spiega. Il primo tocco fa ripartire; nei gesti (passaggio, taglio, lancio alto, difesa) è già l'inizio
+  del gesto, nel pull (a tempo) e negli schemi (un tasto) fa solo ripartire. I testi sono quelli dei Primi passi.
+- **Perché**: richiesta del proprietario dopo la prova su iPhone: imparare giocando, non con un percorso fisso.
+- **Salvataggio**: i consigli visti stanno nello stesso file dei Primi passi, nella voce nuova `c` (un file di prima vale «nessun consiglio visto»);
+  `spento` vale per entrambi, quindi chi aveva già finito o chiuso i Primi passi non li vede.
+- **Parità**: con `RegolePwa.solo_pwa` la partita usa ancora le prove dei Primi passi della PWA (le prova `tests/integrazione/test_primi_passi.gd`);
+  i consigli li prova `tests/integrazione/test_consigli_partita.gd`. Nella prima partita di carriera la finestra degli schemi si apre comunque.
+- **Non coperti dai consigli** (restano nel Tutorial e nella Guida): presa in tuffo, handblock, tuffo difensivo, isolamento, timeout, serie.
+
+## Schemi, tuffi e font dopo la prova su iPhone (07/12/2026)
+
+- **Schemi a sequenza** (`Playbook.parti_senza_centrale`): nella PWA, se chi ha il disco non passava all'handler centrale (schema in preparazione), nessuno tagliava fino allo stall 6, quando lo schema si abbandonava. Nell'app, dopo 1,5 s con il disco in mano lo schema parte comunque da dove si trova il disco, senza abbandonarlo. Misura (8 partite, tu in attacco senza lanciare): tempo con al massimo un compagno in movimento dal 25% al 3%, soste oltre 2 s da 23 a 2 (la piu' lunga da 7,2 a 3,2 s).
+- **Presa in tuffo sul campo** (`Prese._prepara_scivolata`, `scivola_tuffi`): nella PWA il tuffatore restava dov'era (fino a 5 m dal disco), il disco tornava indietro da lui e il tuffo, disegnato sempre in orizzontale, poteva lasciare il disco ai piedi. Nell'app scivola in 0,3 s fin dove le mani tese (2,2 m davanti, nel verso del tuffo) arrivano sul punto della presa, e il disco lo segue. Il lancio successivo parte quindi da li'.
+- Tutte e due si fermano con `RegolePwa.solo_pwa` (test di parità).
+- **Spazio tra le lettere**: il testo dei menu ha 1 pixel tra le lettere (`TemaPixel.SPAZIO_LETTERE`), come il `letter-spacing:.02em` della PWA che il porting non aveva.
+- **Margini sicuri**: il margine dal bordo è il più grande tra il minimo e quello del telefono (`Layout.dal_bordo`), non più la somma. Su iPhone in orizzontale iOS riserva lo stesso spazio (circa 59 punti) su entrambi i lati e né iOS né Godot dicono da che parte sta l'isola: la colonna della carriera si sposta da sola solo su Android, dove il margine è asimmetrico. Vale anche per la Guida (la testata in tedesco ora ci sta a 667 pixel); le finestre larghe 900 (`costruisci_finestra`) restano a larghezza fissa solo se avanza spazio contando insieme distanza dei tasti e margini sicuri, come prima.
+
+## Pull, camera, segnalazione e liste dopo la seconda prova (08/12/2026)
+
+Scelte dell'app chieste dal proprietario; con `RegolePwa.solo_pwa` (test di parità) tutto torna come nella PWA.
+
+- **Pull** (`IaLanciatore.tempo_in_aria`, `ComandiGiocatore.pm_spd`, `pull_tocco`): nella PWA un buon pull non dava alla difesa più tempo per arrivare: misurato, lasciava il difensore più vicino perfino più lontano dal disco. Nell'app tempo e altezza del volo si moltiplicano per `PULL_ARIA` (0,95 · 1 · 1,15 · 1,3 per brick, corto, buono, ottimo) e per la bravura del lanciatore (`1 + (pull_skill - 60) · 0,002`). L'indicatore corre di `PM_SPD_APP` (0,85 · 1 · 1,18 · 1,3 per difficoltà) e l'errore del tocco cresce di `PULL_ERRORE_APP`. Misura (distanza media del difensore più vicino al punto di caduta): buono 48,2 → 42,2 m, ottimo 53,9 → 44,2 m. Prova: `tests/unita/test_pull_app.gd`.
+- **Camera** (`CameraPartita.aggiorna`): la PWA insegue il bersaglio con un avvicinamento esponenziale, che parte di colpo a ogni cambio di bersaglio e fa scattare la vista su e giù. Nell'app x e y seguono una molla smorzata criticamente (nessun rimbalzo), la cui velocità cambia gradualmente; in verticale c'è una zona morta di ±0,9 m. Lo zoom non cambia, perché `attesa_zoom` lo usa nel gioco. Prova: `tests/unita/test_camera_morbida.gd` (primo passo 0,10 m contro 0,80 m, nessun superamento del bersaglio).
+- **«!» in partita** (`PannelliPartita.apri_segnalazione`): nella PWA apre la pausa. Nell'app apre solo «Segnala un problema», con l'email di contatto, il motivo e «Scrivi un'email» (mailto).
+- **Liste che scorrono** (autoload `Scorrimento`, `IndizioScorrimento`): il tocco che ferma una lista ancora in corsa non arriva ai pulsanti; una lista verticale che continua sotto il bordo mostra una sfumatura con una freccetta finché non si arriva in fondo.
+- **«Salta» del replay** in basso a destra, sopra il margine sicuro; **niente tasto musica** in «Altro» del titolo.
+- **Apertura dei pacchetti** (`RaggiUt`, `UtPacchetto`): raggi e pioggia di quadratini che la PWA non aveva (era già indicata come «provvisoria»). Solo grafica, con un caso suo; con le animazioni ridotte non ci sono.
+
+## Ultimate Team e Torneo nella veste da gioco (08/12/2026)
+
+Richiesta del proprietario: le pagine sembravano moduli. Cambia solo la veste, non le regole né i dati salvati.
+
+- **Scelta della modalità** (`SchermataUtModalita._voce`): carte colorate con l'icona in un tondo e una riga sola di spiegazione. Nella PWA le schede erano uguali e grigie, e la spiegazione delle Sfide online era più lunga.
+- **Hub contro il computer** (`SchermataUtComputer`): in pagina restano forza, gettoni, gemme, il tasto della difficoltà, i sei turni, «Gioca»/«Simula» (o «Nuovo torneo») e i tasti di squadra, equipaggiamento, Negozio e obiettivi.
+  - Gli obiettivi (barra di avanzamento e «Riscuoti») e la difficoltà (quattro tasti a colori, `SceltaATasti`) si aprono in una finestra. Nella PWA erano in pagina.
+- **Creazione del Torneo** (`SchermataTorneo._creazione`):
+  - la scheda della tua squadra mostra lo stemma grande e la forza;
+  - squadre, avversarie, difficoltà e durata si scelgono con tasti grandi (`SceltaATasti`) al posto delle tendine;
+  - cerca e filtri sono nella finestra «Cambia squadra», dove l'elenco si costruisce a pezzi e la forza dei club si scrive poco a poco;
+  - la spiegazione lunga è dietro «Come funziona».
+- **Tabellone** (`SchermataTorneo._disegna_tabellone`):
+  - ci sono tutti i turni, anche quelli ancora da giocare;
+  - ogni riquadro ha misura fissa, così posizioni e linee si calcolano una volta e si disegnano una sola volta;
+  - il cammino della tua squadra è in oro e in fondo c'è la coppa con la vincitrice.
+- Prove: `tests/integrazione/test_schermata_torneo.gd` e le nuove verifiche in `tests/integrazione/test_ut_app.gd`.

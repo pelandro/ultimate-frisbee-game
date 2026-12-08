@@ -3,7 +3,7 @@ extends RefCounted
 ## La cornice comune delle schermate della carriera: la barra in alto (stemma, club, serie e stagione, saldo, allenatore, menu) e la colonna con le sei sezioni, a sinistra o a destra.
 ## PWA: 20-html/04b-guscio-carriera.html, 50-schermate/24-guscio-carriera.js, i segnalini di renderHome (01-cruscotto-rosa.js).
 
-const ALTA: int = 40
+const ALTA: int = 46
 const LARGA: int = 62
 const FONDO: Color = Color("#293b56")
 const SEZIONI: Array = [["home", "Partita"], ["roster", "Squadra"], ["train", "Allena"], ["market", "Mercato"], ["event", "Lega"], ["club", "Società"]]
@@ -29,11 +29,12 @@ static func _fascia(lato_bordo: Side, margini: Array) -> PanelContainer:
 
 static func alta(sv: StatoCarriera, allenatore: Callable, menu: Callable) -> Control:
 	var sicuri: Dictionary = Layout.sicuri()
-	var p: PanelContainer = _fascia(SIDE_BOTTOM, [8 + int(sicuri["left"]), 2 + int(sicuri["top"]), 8 + int(sicuri["right"]), 5])
+	# stemma, club e «Menu» lontani dai bordi come gli altri tasti in alto (Layout.DISTANZA_TASTI): vicino al bordo si toccavano male
+	var p: PanelContainer = _fascia(SIDE_BOTTOM, [Layout.dal_bordo("left", Layout.DISTANZA_TASTI), 6 + int(sicuri["top"]), Layout.dal_bordo("right", Layout.DISTANZA_TASTI), 6])
 	p.name = "barra"
 	var r: HBoxContainer = HBoxContainer.new()
-	r.add_theme_constant_override("separation", 8)
-	r.custom_minimum_size = Vector2(0, ALTA - 7)
+	r.add_theme_constant_override("separation", 10)
+	r.custom_minimum_size = Vector2(0, ALTA - 12)
 	p.add_child(r)
 	var stemma: StemmaClub = StemmaClub.new(sv.team, 28)
 	stemma.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -133,8 +134,7 @@ static func a_destra() -> bool:
 
 
 static func colonna(sv: StatoCarriera, attiva: String, vai: Callable) -> Control:
-	var sicuri: Dictionary = Layout.sicuri()
-	var p: PanelContainer = _fascia(SIDE_LEFT, [6, 4, 3 + int(sicuri["right"]), 4 + int(sicuri["bottom"])]) if a_destra() else _fascia(SIDE_RIGHT, [3 + int(sicuri["left"]), 4, 6, 4 + int(sicuri["bottom"])])
+	var p: PanelContainer = _fascia(SIDE_LEFT, [6, 4, Layout.dal_bordo("right", 3), Layout.dal_bordo("bottom", 4)]) if a_destra() else _fascia(SIDE_RIGHT, [Layout.dal_bordo("left", 3), 4, 6, Layout.dal_bordo("bottom", 4)])
 	p.name = "colonna"
 	var v: VBoxContainer = VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)

@@ -13,6 +13,12 @@ const MIGRAZIONI: Dictionary = {}
 
 static var cartella: String = CARTELLA   # le prove la cambiano
 
+# Allenatore e AvvioCarriera portano con sé quasi tutto il dominio della carriera. Si raggiungono per percorso, alla prima scrittura
+# o al completamento di una rosa vecchia: così il titolo, che legge solo l'elenco degli slot, non li compila all'avvio.
+const ALLENATORE: String = "res://dominio/carriera/allenatore.gd"
+const AVVIO_CARRIERA: String = "res://dominio/carriera/avvio_carriera.gd"
+const CALENDARIO: String = "res://dominio/carriera/calendario.gd"
+
 
 static func percorso(slot: int) -> String:
 	return "%scarriera_%d.json" % [cartella, slot]
@@ -35,8 +41,27 @@ static func salva(sv: StatoCarriera, slot: int, build: String = "") -> Error:
 
 
 ## Il riassunto che la schermata di scelta mostra per uno slot.
+## `rank` e `rankEnd`: il posto in classifica (0 = inizio stagione) e se e' quello di fine stagione; `cups` i trofei vinti; `susp` una partita sospesa.
+## Gli indici scritti prima di questi campi non li hanno: la schermata li tratta come assenti fino al salvataggio successivo.
 static func riassunto(sv: StatoCarriera) -> Dictionary:
-	return {"team": sv.team, "sr": sv.sr, "season": sv.season, "round": sv.round, "done": bool(sv.d.get("done", false)), "savedAt": sv.int0("savedAt"), "coach": Allenatore.nome(sv)}
+	var posto: Array = _posto(sv)
+	var tr: Dictionary = sv.d.get("troph") if sv.d.get("troph") is Dictionary else {}
+	var coppe: int = int(tr.get("A", 0)) + int(tr.get("B", 0)) + int(tr.get("C", 0)) + int(tr.get("eu", 0))
+	return {"team": sv.team, "sr": sv.sr, "season": sv.season, "round": sv.round, "done": bool(sv.d.get("done", false)), "savedAt": sv.int0("savedAt"),
+		"coach": str((load(ALLENATORE) as GDScript).call("nome", sv)), "rank": posto[0], "rankEnd": posto[1], "cups": coppe, "susp": sv.d.get("susp") != null}
+
+
+## PWA: renderCareers(), la posizione della scheda: [posto, a fine stagione]. A fine stagione vale il posto finale, durante il posto in classifica,
+## prima della prima giornata nessuno (0). La classifica si raggiunge per percorso: il titolo legge solo l'indice e non deve compilare il calendario.
+static func _posto(sv: StatoCarriera) -> Array:
+	if bool(sv.d.get("done", false)) and sv.d.get("next") is Dictionary:
+		return [int((sv.d["next"] as Dictionary).get("rank", 0)), true]
+	var tab: Variant = sv.d.get("tab")
+	var mem: Variant = sv.d.get("mem")
+	if sv.round > 0 and tab is Dictionary and mem is Dictionary and (mem as Dictionary).get(sv.sr) is Array:
+		var classifica: Array = (load(CALENDARIO) as GDScript).call("ranking", tab, mem[sv.sr])
+		return [classifica.find(sv.team) + 1, false]
+	return [0, false]
 
 
 ## Apre lo slot. Ritorna {ok, stato, avviso, errore, futuro}: `avviso` dice se si e' dovuta usare una copia.
@@ -79,7 +104,7 @@ static func _completa_rosa(d: Dictionary) -> void:
 	for i in rosa.size():
 		var p: Variant = rosa[i]
 		if p is Dictionary and not p.has("role") and p.has("r"):
-			var intera: Dictionary = AvvioCarriera.da_voce_roster(p)
+			var intera: Dictionary = (load(AVVIO_CARRIERA) as GDScript).call("da_voce_roster", p)
 			for k in p:
 				if k != "nk" and k != "ex" and k != "hi":
 					intera[k] = p[k]

@@ -27,5 +27,6 @@
 <!-- Scrivi cosa è stato eseguito E cosa è stato saltato, con il motivo (lo riporta il riepilogo di `npm test`). -->
 - [ ] `npm test` superato in locale (livello: pr / rapido / completo)
 - [ ] Salvataggi: nessun formato cambiato, oppure migrazione e campione aggiunti
+- [ ] Efficienza: rispettate le regole di `CLAUDE.md` (sezione «Efficienza»); se tocca avvio, caricamenti, partita o grafica del campo, misura prima/dopo qui sotto
 - [ ] Modifica grafica: anteprima visiva allegata
 - [ ] Provato a mano (dire cosa e su quale dispositivo)

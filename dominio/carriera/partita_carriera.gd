@@ -224,6 +224,28 @@ static func record_match_stats(sv: StatoCarriera) -> void:
 			p["lm"] = null
 
 
+
+static func _livello_avversario(sv: StatoCarriera, partita: Dictionary) -> float:
+	var rosa: Variant = partita.get("roster")
+	if rosa is Array and not rosa.is_empty():
+		return Potenza.roster_level(rosa)
+	return float(partita.get("power", Forza.team_level(sv, str(partita.get("name", "")))))
+
+
+static func _prove_partita(sv: StatoCarriera, avversario: float) -> void:
+	if RegolePwa.solo_pwa:
+		return
+	var meta: int = ProvePotenziale.blocco(sv.int0("sgp"), Stagione.regular_games(sv))
+	var durata: float = 15.0 / float(Forza.car_len(sv))
+	var vivaio: int = sv.fac_lv("viv")
+	for p: Dictionary in sv.squad:
+		var m: Dictionary = p.get("m", {})
+		var l: Variant = p.get("lm")
+		if l is Dictionary:
+			var punti: float = float(m.get("pts", 0))
+			ProvePotenziale.partita(p, sv.season, meta, punti * durata, avversario, Vector3(l["a"], l["g"], l["b"]) * durata, vivaio)
+
+
 ## PWA: careerTitleAfter(wasDone,wasEuropeanChampion). Il titolo conquistato con questa partita ({text, kind}), null se non ne arriva uno.
 static func career_title_after(sv: StatoCarriera, was_done: bool, was_eu_champion: bool) -> Variant:
 	var eu: Variant = sv.d.get("eu")
@@ -262,9 +284,13 @@ static func chiudi(sv: StatoCarriera, ctx: ContestoCarriera, sim: MatchSim) -> D
 			hurt.append(p)
 	g.recorded = true
 	sim.prep.restore_form()
-	var crescita: Array = Progressione.match_growth(sim, 0, Potenziali.car_grow_k(sv, ctx))
+	var prossima: Variant = GiroStagione.next_match(sv)
+	var avversario: float = _livello_avversario(sv, prossima) if prossima is Dictionary and not RegolePwa.solo_pwa else 0.0
+	var sfida: Callable = Callable() if RegolePwa.solo_pwa else func(ovr: float) -> float: return ProvePotenziale.sfida(avversario - ovr)
+	var crescita: Array = Progressione.match_growth(sim, 0, Potenziali.car_grow_k(sv, ctx), sfida)
 	_riporta_alla_rosa(sv, sim)
 	record_match_stats(sv)
+	_prove_partita(sv, avversario)
 	var was_done: bool = bool(sv.d.get("done", false))
 	var eu: Variant = sv.d.get("eu")
 	var was_eu_champion: bool = eu is Dictionary and eu.get("state") == "champ"
@@ -313,14 +339,20 @@ static func simula(sv: StatoCarriera, ctx: ContestoCarriera) -> Dictionary:
 		if not on.has(id):
 			on.append(id)
 	var gk: float = Potenziali.car_grow_k(sv, ctx)
+	var avversario: float = _livello_avversario(sv, m) if not RegolePwa.solo_pwa else 0.0
 	for i in sv.squad.size():
 		var p: Dictionary = sv.squad[i]
 		p["m"] = Preparazione.new_counters()
 		if on.has(i) and int(p.get("inj", 0)) == 0:
 			p["m"]["pts"] = 1
 			p["m"]["sh"] = float((1 if lo.has(i) else 0) + (1 if ld.has(i) else 0)) / 2.0   # quota di mete giocate (fatShare)
-			Progressione.grow_by(ctx.rng, p, ctx.scala_xp(Progressione.sim_parts(ctx.rng, p, 1)), Progressione.XP_ROLE[Overall.pos_of(p)] * gk)
+			var quota: float = 1.0 if RegolePwa.solo_pwa else float(p["m"]["sh"])
+			var sfida: float = 1.0 if RegolePwa.solo_pwa else ProvePotenziale.sfida(avversario - Overall.rate(p["s"], Overall.pos_of(p)))
+			Progressione.grow_by(ctx.rng, p, ctx.scala_xp(Progressione.sim_parts(ctx.rng, p, quota)), Progressione.XP_ROLE[Overall.pos_of(p)] * gk * sfida)
+			if not RegolePwa.solo_pwa:
+				p["m"]["pts"] = float(r["a"] + r["b"]) * quota
 	Statistiche.sim_match_stats(sv, ctx, int(r["a"]))
+	_prove_partita(sv, avversario)
 	_infortuni_simulati(ctx.rng, on.map(func(id: int) -> Dictionary: return sv.squad[id]), Staff.staff_injury_k(sv))
 	var was_done: bool = bool(sv.d.get("done", false))
 	var eu: Variant = sv.d.get("eu")

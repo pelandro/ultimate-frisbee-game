@@ -15,6 +15,14 @@ const AIM_EDGE: float = 8.0     # metri di campo sempre visibili oltre il punto 
 const FIELD_L: float = Campo.FIELD_L
 const FIELD_W: float = Campo.FIELD_W
 const MID: float = Campo.MID
+# Movimento piu' morbido dell'inquadratura (solo grafica, non lo zoom: l'attesa dello zoom fa parte del gioco). docs/DIFFERENZE-NOTE.md
+## La molla dell'inquadratura e' piu' lenta all'inizio di un inseguimento esponenziale: la sua pulsazione e' la velocita' della PWA per questo fattore,
+## cosi' arriva in tempi simili ma parte e si ferma senza strappi.
+const MOLLA: float = 1.8
+## Quanto in fretta (al secondo) la velocita' di inseguimento passa da quella durante lo zoom a quella normale, invece che di colpo.
+const CAMBIO_PASSO: float = 3.0
+## Metri di movimento verticale del punto seguito che la camera lascia correre senza muoversi (niente su e giu' a ogni passo del portatore).
+const ZONA_Y: float = 0.9
 
 # cam della PWA
 var x: float = 0.0
@@ -26,6 +34,11 @@ var z_p: float = 1.0
 var dz: float = 0.0
 var snap: bool = true
 var fr: Variant = null           # cam.fr: frazione dello schermo dove sta il punto seguito (nasce al primo aggiornamento)
+var _vx: float = 0.0             # velocita' della molla dell'inquadratura
+var _vy: float = 0.0
+var _passo_x: float = 5.0        # la velocita' di inseguimento in uso (va verso quella della PWA senza salti)
+var _passo_y: float = 4.0
+var _cy_tenuto: float = FIELD_W / 2.0   # il bersaglio verticale, che si sposta solo fuori dalla zona ZONA_Y
 
 # misure dello schermo (resize) e della vista
 var vw: int = 400
@@ -76,6 +89,15 @@ func zoom_target(g: StatoPartita) -> float:
 ## L'attesa dello zoom (zoomWait di frame()): con il disco in mano e lo zoom che sta cambiando l'azione aspetta.
 func attesa_zoom(g: StatoPartita) -> bool:
 	return g.mode == "play" and g.holder != null and g.pull == null and g.flight == null and (z_p < 1.0 or absf(zoom_target(g) - z_to) > 0.001)
+
+
+## Una molla smorzata al punto critico (arriva senza oscillare): da `da` verso `a` con velocita' `v` e pulsazione `w`. Ritorna [posizione, velocita'].
+static func _molla(da: float, a: float, v: float, w: float, dt: float) -> Vector2:
+	var k: float = w * dt
+	var e: float = 1.0 / (1.0 + k + 0.48 * k * k + 0.235 * k * k * k)
+	var diff: float = da - a
+	var t: float = (v + w * diff) * dt
+	return Vector2(a + (diff + t) * e, (v - w * t) * e)
 
 
 static func _ease_io(t: float) -> float:
@@ -158,13 +180,37 @@ func aggiorna(g: StatoPartita, dt: float, mira: Variant = null, replay_disc: Var
 	if am != null and vis_h < FIELD_W + CAM_MT + CAM_MB:
 		var e2: float = minf(AIM_EDGE / 2.0, vis_h / 3.0)
 		cy = clampf(clampf(cy, am["wy"] - vis_h / 2.0 + e2, am["wy"] + vis_h / 2.0 - e2), vis_h / 2.0 - CAM_MT, FIELD_W - vis_h / 2.0 + CAM_MB)
-	if snap:
-		x = tg
-		y = cy
+	if snap or RegolePwa.solo_pwa:
+		if not snap:   # come la PWA (prove di parita'): inseguimento esponenziale con il passo che cambia di colpo
+			x += (tg - x) * (1.0 - exp(-dt * (2.2 if zooming else 5.0)))
+			y += (cy - y) * (1.0 - exp(-dt * (2.2 if zooming else 4.0)))
+		else:
+			x = tg
+			y = cy
+		_vx = 0.0
+		_vy = 0.0
+		_passo_x = 2.2 if zooming else 5.0
+		_passo_y = 2.2 if zooming else 4.0
+		_cy_tenuto = cy
 		snap = false
 	else:
-		x += (tg - x) * (1.0 - exp(-dt * (2.2 if zooming else 5.0)))
-		y += (cy - y) * (1.0 - exp(-dt * (2.2 if zooming else 4.0)))
+		# PWA: x += (tg - x) * (1 - exp(-dt * k)), con k che cambia di colpo a fine zoom. Qui k cambia piano e l'inseguimento e' una molla.
+		var a: float = 1.0 - exp(-dt * CAMBIO_PASSO)
+		_passo_x += ((2.2 if zooming else 5.0) - _passo_x) * a
+		_passo_y += ((2.2 if zooming else 4.0) - _passo_y) * a
+		if cy > _cy_tenuto + ZONA_Y:
+			_cy_tenuto = cy - ZONA_Y
+		elif cy < _cy_tenuto - ZONA_Y:
+			_cy_tenuto = cy + ZONA_Y
+		var lim_lo: float = vis_h / 2.0 - CAM_MT
+		var lim_hi: float = FIELD_W - vis_h / 2.0 + CAM_MB
+		var cy_t: float = cy if lim_hi <= lim_lo else clampf(_cy_tenuto, lim_lo, lim_hi)   # campo tutto visibile: la camera sta ferma al centro
+		var mx: Vector2 = _molla(x, tg, _vx, _passo_x * MOLLA, dt)
+		x = mx.x
+		_vx = mx.y
+		var my: Vector2 = _molla(y, cy_t, _vy, _passo_y * MOLLA, dt)
+		y = my.x
+		_vy = my.y
 	oy = (vh + bar) / 2.0 - y * s
 	cx = int(Js.arrotonda(x * s))
 	oyi = int(Js.arrotonda(oy))

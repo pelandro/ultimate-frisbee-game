@@ -2,7 +2,8 @@ class_name UtPacchetto
 extends GuscioSchermata
 ## L'apertura di un pacchetto di Ultimate Team (PWA: schermata «utPack», renderPack, pkOpen). Non c'e' un pulsante «Apri» prima: un pacchetto arrivato (comprato, premio del torneo o di un traguardo, il primo) si apre subito.
 ## Tre tempi: il disco chiuso (si tocca o «Apri»), la carica (il disco trema; piu' e' rara la carta migliore, piu' dura), poi le carte coperte che si girano una alla volta, la migliore per ultima; prima di un Epico o
-## di una Leggenda c'e' una pausa e un annuncio. «Mostra tutto» le gira subito. Provvisoria (tappa M6): niente raggi e coriandoli.
+## di una Leggenda c'e' una pausa e un annuncio. «Mostra tutto» le gira subito. Dietro il disco che si carica girano raggi del colore del pacchetto (RaggiUt), all'apertura
+## scoppia una pioggia di quadratini, e le carte Epiche e Leggendarie si girano con i raggi dietro. Con le animazioni ridotte niente di tutto questo.
 
 ## La scena a cui si torna quando i pacchetti sono finiti.
 static var indietro: String = "res://app/schermate/ut_computer.tscn"
@@ -17,6 +18,7 @@ var _salta: bool = false
 var _carte: Array = []
 var _zona: VBoxContainer
 var _bottone: Button
+var _palco: Control = null   # il disco che si sta aprendo, con i raggi dietro
 
 
 func _ready() -> void:
@@ -148,7 +150,7 @@ func _rarita_di(p: Dictionary) -> String:
 func _prepara_catalogo() -> int:
 	if not Precocita.pronta() and Navigazione.precocita_in_corso():
 		return LavoriInterfaccia.Esito.ATTESA
-	_catalogo_pronto = CarteUt.prepara(1)
+	_catalogo_pronto = UtApp.prepara_catalogo(1)
 	if not _catalogo_pronto:
 		return LavoriInterfaccia.Esito.AVANZATO
 	if _stato == "prepara":
@@ -175,10 +177,22 @@ func _apri_pronto() -> void:
 	_bottone.visible = false
 	_svuota_zona()
 	var d: DiscoUt = DiscoUt.new(q, "", _distintivo(CarteUt.ut_pk_role(_v)))
-	d.custom_minimum_size = Vector2(170, 130)
-	_centro(d)
+	var palco: Control = Control.new()   # i raggi dietro, il disco sopra: il disco trema, i raggi no
+	palco.custom_minimum_size = Vector2(170, 130)
+	d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_centro(palco)
 	var fermo: bool = Animazioni.ridotto()   # PWA: pkStill, niente carica del disco
 	var durata: float = 0.0 if fermo else float(CARICA[q])
+	_palco = palco
+	if not fermo:
+		var raggi: RaggiUt = RaggiUt.new(colore_pacchetto(q), 150.0 + 12.0 * float(q))
+		raggi.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		palco.add_child(raggi)
+		var luce: Tween = create_tween().set_parallel()
+		luce.tween_property(raggi, "forza", 1.0, durata).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		luce.tween_property(raggi, "angolo", PI * (0.5 + 0.1 * float(q)), durata).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	palco.add_child(d)
+	d.custom_minimum_size = palco.custom_minimum_size
 	if not fermo:
 		# il disco trema sempre di piu' e si gonfia: l'attesa si sente
 		d.pivot_offset = d.custom_minimum_size / 2.0
@@ -189,7 +203,7 @@ func _apri_pronto() -> void:
 		tw.tween_property(d, "rotation", 0.0, durata / 12.0)
 		create_tween().tween_property(d, "scale", Vector2(1.3, 1.3), durata).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	var inizio: int = Time.get_ticks_msec()
-	while not CarteUt.prepara(4):   # se i giocatori non sono pronti il disco continua a tremare (non resta fermo)
+	while not UtApp.prepara_catalogo(4):   # se i giocatori non sono pronti il disco continua a tremare (non resta fermo)
 		await get_tree().process_frame
 		if not _vivo:
 			return
@@ -213,6 +227,11 @@ func _lampo(q: int) -> void:
 	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(l)
+	if is_instance_valid(_palco):   # la pioggia di quadratini parte dal disco (sulla schermata: resta anche quando il disco sparisce)
+		var s: ScoppioUt = ScoppioUt.new()
+		s.position = _palco.get_global_rect().get_center() - get_global_rect().position
+		add_child(s)
+		s.avvia(colore_pacchetto(q), 18 + 6 * q, 170.0 + 20.0 * float(q))
 	var tw: Tween = create_tween()
 	tw.tween_property(l, "color:a", 0.0, 0.3 + 0.04 * float(q))
 	tw.tween_callback(l.queue_free)
@@ -285,12 +304,37 @@ func _scopri() -> void:
 			return
 		carte_ui[i].gira()
 		if grande:
+			_raggi_carta(carte_ui[i], rc)
 			annuncio.visible = true
 			annuncio.text = "Leggenda!" if rc == "leg" else ("Nuovo eroe!" if (_carte[i].has("hk") and Js.vero(_carte[i].get("nw"))) else "Epico!")
 			annuncio.pivot_offset = annuncio.size / 2.0
 			annuncio.scale = Vector2(0.4, 0.4)
 			create_tween().tween_property(annuncio, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_bottone.text = ("Prossimo pacchetto (%d)" % (UtApp.ut["packs"] as Array).size()) if not (UtApp.ut["packs"] as Array).is_empty() else "Continua"
+
+
+## Il colore della luce di un pacchetto: quello del fianco del suo disco (il super pacchetto, bianco e viola, usa il viola).
+static func colore_pacchetto(q: int) -> Color:
+	return Color(str(DiscoUt.COLORI[clampi(q, 0, 6)][1]))
+
+
+## Dietro una carta Epica o Leggendaria appena girata i raggi del suo colore si accendono, girano un poco e si spengono (poi si tolgono da soli).
+## Sono un figlio della schermata in un punto fisso: se nel frattempo si scorre la lista, restano dove la carta era (durano un secondo e mezzo).
+func _raggi_carta(c: CartaUt, rc: String) -> void:
+	if Animazioni.ridotto():
+		return
+	var r: RaggiUt = RaggiUt.new(CartaUt.COLORI_RARITA[rc], 95.0 if rc == "epi" else 120.0)
+	r.name = "raggi"
+	# sulla schermata, subito sopra lo sfondo e sotto le carte: dentro la lista che scorre sarebbero tagliati al bordo
+	r.position = c.get_global_rect().get_center() - get_global_rect().position
+	add_child(r)
+	move_child(r, 1)
+	var tw: Tween = r.create_tween()
+	tw.tween_interval(0.28)   # dopo il giro della carta
+	tw.tween_property(r, "forza", 1.0, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(r, "angolo", PI * 0.6, 1.6)
+	tw.tween_property(r, "forza", 0.0, 0.5).set_delay(0.6 if rc == "leg" else 0.2)
+	tw.tween_callback(r.queue_free)
 
 
 ## La carta coperta trema per `secondi` prima di girarsi.

@@ -13,6 +13,9 @@ var _colonna: Control = null
 var _sopra: VBoxContainer = null
 var _fascia_centro: HBoxContainer = null
 var _barre_in_attesa: bool = false
+var _margini: MarginContainer = null
+var _sicuri: Dictionary = {}
+var _controllo_lati: Timer = null
 
 
 ## In un campionato femminile le scritte della carriera sono al femminile (PWA: femNow). Si torna indietro con la colonna: niente «‹ Indietro».
@@ -35,17 +38,37 @@ func _telaio() -> VBoxContainer:
 	_sopra.add_child(_fascia_centro)
 	var m: MarginContainer = MarginContainer.new()
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var destra: bool = BarreCarriera.a_destra()
-	m.add_theme_constant_override("margin_left", Layout.margine("left") if destra else 10)
-	m.add_theme_constant_override("margin_top", 6)
-	m.add_theme_constant_override("margin_right", 10 if destra else Layout.margine("right"))
-	m.add_theme_constant_override("margin_bottom", Layout.margine("bottom"))
+	_margini = m
+	_applica_margini()
 	_fascia_centro.add_child(m)
+	if _controllo_lati == null:   # il telefono girato di 180 gradi sposta il ritaglio dall'altra parte senza cambiare la dimensione della finestra
+		_controllo_lati = Timer.new()
+		_controllo_lati.wait_time = 0.5
+		_controllo_lati.timeout.connect(_controlla_lati)
+		add_child(_controllo_lati)
+		_controllo_lati.start()
 	var esterno: VBoxContainer = VBoxContainer.new()
 	esterno.add_theme_constant_override("separation", 6)
 	m.add_child(esterno)
 	_programma_barre()
 	return esterno
+
+
+func _applica_margini() -> void:
+	_sicuri = Layout.sicuri()
+	var destra: bool = BarreCarriera.a_destra()
+	_margini.add_theme_constant_override("margin_left", Layout.margine("left") if destra else 10)
+	_margini.add_theme_constant_override("margin_top", 6)
+	_margini.add_theme_constant_override("margin_right", 10 if destra else Layout.margine("right"))
+	_margini.add_theme_constant_override("margin_bottom", Layout.margine("bottom"))
+
+
+## Se i margini sicuri cambiano (telefono girato: il ritaglio passa dall'altro lato) la colonna va dalla parte libera e i margini si rifanno.
+## Due volte al secondo e solo un confronto: non pesa.
+func _controlla_lati() -> void:
+	if _margini != null and Layout.sicuri() != _sicuri:
+		_applica_margini()
+		_programma_barre()
 
 
 ## La prima costruzione e i ridisegni nello stesso giro usano i dati più recenti.
@@ -90,7 +113,7 @@ func _allenatore() -> void:
 		script_allenatore.apri_modifica(CarrieraApp.sv))
 
 
-## PWA: hMenu. La tendina sotto «Menu»: Guida, Impostazioni, Opzioni della carriera e ritorno al titolo; toccando fuori si chiude.
+## PWA: hMenu. La tendina sotto «Menu»: Guida, Impostazioni (con la scheda «Carriera», che nella PWA sono le Opzioni) e ritorno al titolo; toccando fuori si chiude.
 func _menu() -> void:
 	chiudi_finestra()
 	var velo: Control = Control.new()
@@ -108,11 +131,13 @@ func _menu() -> void:
 	for voce in [["Guida", "aiuto", func() -> void:
 				chiudi_finestra()
 				apri_aiuto("")], ["Impostazioni", "ingranaggio", func() -> void:
+				# una voce sola: le impostazioni del gioco con in testa la scheda «Carriera» (difficolta', durata, salvataggi; prima «Opzioni»)
 				var ritorno: String = scene_file_path
 				Navigazione.apri("res://app/schermate/impostazioni.tscn", func() -> void:
 					var script_impostazioni: GDScript = load("res://app/schermate/impostazioni.gd") as GDScript
-					script_impostazioni.set("ritorno", ritorno))], ["Opzioni", "elenco", func() -> void:
-				Navigazione.apri("res://app/schermate/carriera_opzioni.tscn")], ["Menu principale", "esci", func() -> void:
+					script_impostazioni.set("ritorno", ritorno)
+					script_impostazioni.set("dalla_carriera", true)
+					script_impostazioni.set("scheda", "car"))], ["Menu principale", "esci", func() -> void:
 				Navigazione.apri("res://app/main.tscn")]]:
 		var b: Button = TemaPixel.pulsante(voce[0], "sec")
 		b.custom_minimum_size = Vector2(0, 40)
@@ -125,8 +150,8 @@ func _menu() -> void:
 	# in alto a destra, sotto il tasto «Menu», dentro i margini sicuri
 	pan.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
 	pan.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	pan.offset_right = -(float(Layout.margine("right")) + 6.0)
-	pan.offset_top = float(Layout.margine("top")) + 42.0
+	pan.offset_right = -float(Layout.margine("right"))   # allineato al tasto «Menu»
+	pan.offset_top = float(Layout.sicuri()["top"]) + BarreCarriera.ALTA + 4.0
 	_finestra = velo
 
 

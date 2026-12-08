@@ -480,6 +480,42 @@ func duel(f: Dictionary, a: Dictionary, d: Dictionary, reach: Callable) -> void:
 func field_dive(p: GiocatoreSim, l: Dictionary) -> void:
 	p.dv = {"t0": _tick(), "dir": 1 if l["x"] >= p.x else -1, "end": _tick() + 0.3}
 	g.dive_goal = {"p": p, "gt": _gt()}   # diveGoal vale solo per la presa di questo stesso istante
+	if not RegolePwa.solo_pwa:
+		_prepara_scivolata(p, l)
+
+
+## Novita' dell'app (docs/DIFFERENZE-NOTE.md). Nella PWA chi prendeva in tuffo restava dov'era (fino a 5 m dal disco): il disco tornava indietro da lui,
+## e il tuffo, disegnato sempre in orizzontale, poteva lasciare il disco ai piedi o sul corpo (punto della presa piu' in alto, piu' in basso o vicino).
+## Qui il giocatore scivola durante il tuffo fin dove le sue mani tese (TUFFO_MANI metri davanti, nel verso del tuffo) arrivano sul punto della presa.
+const TUFFO_T: float = 0.3      # secondi di gioco della scivolata (come il disegno del tuffo)
+const TUFFO_MANI: float = 2.2   # metri in orizzontale tra il corpo disteso e le mani (20 pixel del disegno a 9 pixel per metro)
+
+
+func _prepara_scivolata(p: GiocatoreSim, l: Dictionary) -> void:
+	var verso: float = float(p.dv["dir"])
+	var tx: float = clampf(float(l["x"]) - verso * TUFFO_MANI, 0.0, FIELD_L)
+	var ty: float = clampf(float(l["y"]), 0.0, FIELD_W)
+	p.dv["scivola"] = {"sx": p.x, "sy": p.y, "tx": tx, "ty": ty, "gt0": _gt()}
+
+
+## La scivolata in corso (vedi _prepara_scivolata). Dopo il movimento di tutti: nessun altro sistema sposta il tuffatore.
+func scivola_tuffi() -> void:
+	for team in t:
+		for p in team:
+			if p.dv == null or not p.dv.has("scivola"):
+				continue
+			var sc: Dictionary = p.dv["scivola"]
+			var u: float = clampf((_gt() - float(sc["gt0"])) / TUFFO_T, 0.0, 1.0)
+			var e: float = u * u * (3.0 - 2.0 * u)
+			p.x = lerpf(sc["sx"], sc["tx"], e)
+			p.y = lerpf(sc["sy"], sc["ty"], e)
+			p.vx = 0.0
+			p.vy = 0.0
+			if g.holder == p and g.flight == null:
+				g.disc["x"] = p.x
+				g.disc["y"] = p.y
+			if u >= 1.0:
+				p.dv.erase("scivola")
 
 
 ## PWA: diveChain(f,L,atk,def,reach). Nessuno e' a portata: chi e' appena oltre prova il tuffo, uno alla volta dal piu' vicino.

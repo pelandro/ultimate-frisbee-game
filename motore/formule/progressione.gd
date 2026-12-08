@@ -55,6 +55,9 @@ static func tal_of(x: Variant, k: String) -> float:
 
 ## PWA: capOf(p,k) / capX(x,k). Il massimo di una statistica per un giocatore.
 static func cap_x(x: Variant, k: String) -> float:
+	var limiti: Variant = x.get("cap_sviluppo")
+	if not RegolePwa.solo_pwa and limiti is Dictionary and limiti.has(k):
+		return float(limiti[k])
 	return cap_val(_nome(x), k, tal_of(x, k))
 
 
@@ -79,6 +82,8 @@ static func pot_range(x: Variant) -> Array:
 	var sk: Variant = x.get("sk")
 	var w: float = Js.arrotonda(POT_W[int(clampf(1.0 if sk == null else float(sk), 0.0, 3.0))] * clampf(grow_left(x.get("age")) * 1.4, 0.25, 1.0))
 	var v: float = pot_x(x)
+	if not RegolePwa.solo_pwa and x.get("cap_sviluppo") is Dictionary and v > Overall.ovr_x(_vista(x)) + 1.0:
+		w = maxf(3.0, w)
 	var h: int = Js.hash_str("pot|" + _nome(x))
 	if w == 0.0:
 		return [Js.arrotonda(v), Js.arrotonda(v)]
@@ -185,7 +190,7 @@ static func sim_parts(rng: Rng, x: Variant, share: Variant = null) -> Dictionary
 
 
 ## PWA: matchGrowth(team,mult). Dopo una partita giocata: crescita a XP di chi e' sceso in campo (mult: moltiplicatore della carriera, carGrowK).
-static func match_growth(sim: MatchSim, team: int, mult: float = 1.0) -> Array:
+static func match_growth(sim: MatchSim, team: int, mult: float = 1.0, sfida: Callable = Callable()) -> Array:
 	var out: Array = []
 	for p in (sim.sq if team == 0 else sim.t[team]):
 		var parts: Dictionary = xp_parts(p.m)
@@ -194,7 +199,8 @@ static func match_growth(sim: MatchSim, team: int, mult: float = 1.0) -> Array:
 			for k in parts:
 				parts[k] *= lk   # partita lunga: stessa esperienza di una partita ai 7
 		p.xp_last = Js.arrotonda(xp_total(p.m) * lk * 10.0) / 10.0
-		for c in grow_by(sim.rng, p, parts, XP_ROLE[Overall.pos_of(_vista(p))] * (mult if mult != 0.0 else 1.0)):
+		var fattore: float = float(sfida.call(Overall.rate(p.s, Overall.pos_of(_vista(p))))) if sfida.is_valid() else 1.0
+		for c in grow_by(sim.rng, p, parts, fattore * XP_ROLE[Overall.pos_of(_vista(p))] * (mult if mult != 0.0 else 1.0)):
 			out.append({"p": p, "k": c["k"], "from": c["from"], "to": c["to"], "gain": c["to"] - c["from"]})
 	return out
 
@@ -271,7 +277,7 @@ static func age_player(rng: Rng, o: Dictionary) -> void:
 	for k in Overall.KEYS:
 		var lan: bool = k == "lan" or k == "buc" or k == "spa"
 		var tal: float = o["tl"] if lan else (o["tv"] if k == "vis" else o["tf"])
-		var cap: float = cap_val(_nome(o), k, float(tal))
+		var cap: float = cap_val(_nome(o), k, float(tal)) if RegolePwa.solo_pwa else maxf(float(o["s"][k]), cap_x(o, k))
 		var d: int = 0
 		var dev: float = float(o["dev"]) if o.get("dev") else 1.0
 		var slow: bool = (o.get("trait") == "iron" or dev >= 1.25) and rng.prossimo() < 0.5
@@ -285,4 +291,5 @@ static func age_player(rng: Rng, o: Dictionary) -> void:
 			d = -1
 		o["s"][k] = int(clampf(float(o["s"][k] + d), 25.0, cap))
 	o["age"] += 1
-	pot_surprise(o)
+	if RegolePwa.solo_pwa:
+		pot_surprise(o)

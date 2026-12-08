@@ -80,6 +80,17 @@ L'obiettivo è integrare **tutti** i miglioramenti: mai sovrascrivere, mai perde
 - **Interfaccia**: una schermata nuova si registra nell'elenco delle schermate e nella prova di impaginazione; le azioni importanti passano dalla finestra di conferma, mai da dialoghi di sistema; i margini sicuri (notch, indicatore Home) vengono da `Layout`.
 - **Testi**: tono e parole fisse di `legacy-pwa/docs/STILE-TESTI.md`; guida, tutorial, Primi passi e `docs/CHANGELOG.md` si aggiornano con la modifica. Le scritte nuove entrano anche nei dizionari delle lingue.
 
+## Efficienza (vale per tutto ciò che si pubblica)
+
+Sono regole di buon senso, non soglie: servono a non far entrare codice lento per distrazione. **Valgono sempre, per ogni aggiunta** (funzioni, schermate, animazioni, grafica): se una cosa non si riesce a fare senza appesantire caricamenti, avvio o partita, **non si aggiunge** (meglio rinunciare che metterla fatta male) e lo si dice all'utente, proponendo un'alternativa. Solo se il costo è piccolo e giustificato si può accettare, scrivendo il motivo e la misura nella pull request.
+
+- **Ogni fotogramma** (`_process`, `_physics_process`, `_draw`, il passo del motore): niente letture di file, `load()`, nodi, texture o shader creati, ricerche in tutto l'albero, tabelle ricostruite. Si calcola una volta, si tiene da parte e si ridisegna solo quando cambia qualcosa.
+- **Caricamenti**: scene e immagini grandi passano da `Navigazione`, che le precarica; mai un `load()` sincrono nel mezzo di una partita o di un'animazione. Il titolo e le schermate visitate spesso non si portano dietro, con `preload` o nomi di classe, sistemi che non usano.
+- **Calcoli lunghi** (rose, cataloghi, simulazioni di stagione): non sul thread principale mentre qualcosa si muove. Si fanno a passi, in un thread (solo logica pura) o arrivano pronti dalla build (`CalcoliPronti`, `docs/CONTRATTI.md`).
+- **Stesso risultato**: un'ottimizzazione non cambia estrazioni casuali, pixel, fotogrammi delle animazioni, FPS, frequenza della fisica né schermate. Se serve un compromesso visibile, si chiede prima.
+- **Misura**: se la modifica tocca avvio, caricamenti, partita o grafica del campo, nella pull request va una misura prima/dopo con `tools/grafica/misura-menu.gd` ([procedura](docs/AUDIT-OTTIMIZZAZIONE-PRESTAZIONI.md#riprodurre-il-confronto)), dicendo su quale macchina. Serve a vedere le regressioni evidenti, non a inseguire i millisecondi.
+- **Niente complessità gratis**: cache, thread, dati precalcolati o dipendenze nuove entrano solo con un guadagno misurato.
+
 ## Quando fermarsi e chiedere una revisione a Opus
 
 Il lavoro si fa di norma con Sonnet; l'architettura è già decisa nel piano. Non cambiarla da sola. Fermati e prepara una sintesi tecnica precisa (problema, vincoli, opzioni, rischi) quando incontri:

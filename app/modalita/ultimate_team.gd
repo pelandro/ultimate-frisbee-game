@@ -6,8 +6,42 @@ extends RefCounted
 static var ut: Dictionary = {}
 static var _rng: Rng = null
 ## Il servizio online (Real player e Superpoteri) e la sfida scelta (avversario + squadra scaricata) per la partita che sta per cominciare.
-static var online: UtOnline = UtOnline.new()
+static var online: UtOnline = _online_dell_app()
 static var sfida: Dictionary = {}
+## La lettura del catalogo preparato nella build: si fa una volta, in un thread, così l'apertura di Ultimate Team non si ferma.
+static var _catalogo_cercato: bool = false
+static var _lettura_catalogo: int = -1
+static var _catalogo_letto: Array = []
+
+
+## Il servizio online con il tubo di ReteApp, se l'app si è già collegata. Le prove lasciano ReteApp scollegata e restano senza rete.
+static func _online_dell_app() -> UtOnline:
+	var o: UtOnline = UtOnline.new()
+	if ReteApp.trasporto != null:
+		o.fb.trasporto = ReteApp.trasporto
+	return o
+
+
+## Il catalogo dei giocatori veri: nelle build arriva già calcolato (CalcoliPronti) e si legge in un thread; senza file si costruisce
+## a passi come prima (CarteUt.prepara). Vero quando è pronto. Le schermate la chiamano a ogni fotogramma finché serve.
+static func prepara_catalogo(quanti: int) -> bool:
+	if CarteUt.pronto():
+		return true
+	if not _catalogo_cercato:
+		_catalogo_cercato = true
+		var commit: String = CalcoliPronti.commit_build()   # letto qui: il thread non tocca stati condivisi
+		_lettura_catalogo = WorkerThreadPool.add_task(func() -> void: _catalogo_letto = CalcoliPronti.catalogo(commit), false, "catalogo di Ultimate Team")
+		return false
+	if _lettura_catalogo >= 0:
+		if not WorkerThreadPool.is_task_completed(_lettura_catalogo):
+			return false
+		WorkerThreadPool.wait_for_task_completion(_lettura_catalogo)
+		_lettura_catalogo = -1
+		CarteUt.usa_catalogo(_catalogo_letto)
+		_catalogo_letto = []
+		if CarteUt.pronto():
+			return true
+	return CarteUt.prepara(quanti)
 
 
 static func rng() -> Rng:

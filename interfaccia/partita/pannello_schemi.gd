@@ -66,7 +66,7 @@ static func costruisci(p: PannelliPartita, da_timeout: bool, carriera: bool, pri
 					_stile(carte[k], k == id))
 			griglia.add_child(b)
 	if prima_partita:   # PWA: #mTip
-		col.add_child(_nota("Nella prima partita trovi i Primi passi. Apri la guida dal menu di pausa (II)."))
+		col.add_child(_nota("Nelle prime partite il gioco si ferma per darti qualche consiglio. Apri la guida dal menu di pausa (II)."))
 	var piede: HBoxContainer = HBoxContainer.new()
 	piede.alignment = BoxContainer.ALIGNMENT_END
 	var fatto: Button = TemaPixel.pulsante("Fatto", "go")
