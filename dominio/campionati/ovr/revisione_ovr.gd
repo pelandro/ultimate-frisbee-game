@@ -24,20 +24,33 @@ const TARGET_TORNEI: Dictionary = {
 const TARGET_MERCATO: Dictionary = {"foord justin": 93, "go johnson tannor": 91, "daan de marree": 97, "decraene tobe": 96, "ondrej rydlo": 93}
 
 ## Per ciascun club, l'Overall massimo a cui applicare lo scarto della rotazione.
+## Confronti pluriennali in docs/OVERALL-PREMI-TORNEI-2026.md.
 ## I valori individuali hanno precedenza sugli scarti di squadra.
 const ROTAZIONE_TORNEI: Dictionary = {
+	"Bad Skid": [85, 2],
 	"BFD Cheetahs": [80, 3],
-	"CUS Padova Tane Malefiche": [84, -3],
 	"BFD Shout": [89, 1],
+	"Boston Brute Squad": [91, 1],
+	"Bristol Women": [86, 1],
+	"Chicago Machine": [89, 1],
 	"Clapham Ultimate": [88, 1],
-	"DiscoBolo": [87, 2],
+	"Cotarica Grandes": [87, 1],
+	"CUS Padova Tane Malefiche": [84, -2],
+	"DiscoBolo": [87, 1],
+	"Freezgo Women": [85, 2],
+	"Heidees Women": [85, 2],
+	"M.U.C.": [87, 1],
 	"Mooncup Astra": [88, 3],
+	"MUC": [85, 1],
+	"Portland Rhino Slam!": [89, 1],
 	"Raleigh Ring of Fire": [89, 2],
+	"San Francisco Fury": [90, 1],
 	"San Francisco Revolver": [90, 1],
 	"Tchac": [88, 2],
-	"Tequila Junior": [81, 3],
+	"Tequila Junior": [81, 2],
 	"Wall City": [88, 2],
 	"Washington Scandal": [91, 1],
+	"Zamperl": [77, 2],
 }
 
 

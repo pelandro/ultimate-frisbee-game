@@ -218,8 +218,8 @@ func test_gerarchia_squadre_women_italia() -> void:
 		var cheetahs: Array = Mondo.foreign_roster("BFD Cheetahs", seme, 1)
 		var junior: Array = Mondo.foreign_roster("Tequila Junior", seme, 1)
 		var tane: Array = Mondo.foreign_roster("CUS Padova Tane Malefiche", seme, 1)
-		ok("la potenza segue l'ordine Cheetahs, Tequila Junior, Tane (%s)" % seme,
-			Potenza.roster_power(cheetahs) > Potenza.roster_power(junior) and Potenza.roster_power(junior) > Potenza.roster_power(tane))
+		ok("la potenza segue l'ordine Cheetahs, Tane, Tequila Junior (%s)" % seme,
+			Potenza.roster_power(cheetahs) > Potenza.roster_power(tane) and Potenza.roster_power(tane) > Potenza.roster_power(junior))
 		var valori_tane: Array = tane.map(Potenza.mean9)
 		var valori_cheetahs: Array = cheetahs.map(Potenza.mean9)
 		var somma: Callable = func(a: float, b: float) -> float: return a + b
