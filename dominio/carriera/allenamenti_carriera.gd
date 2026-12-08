@@ -68,6 +68,7 @@ static func train_apply(sv: StatoCarriera, ctx: ContestoCarriera, p: Dictionary,
 		return {"p": p, "c": opt, "changes": [], "gain": 0, "finta": true}
 	var it: Dictionary = tr_int(sv)
 	var r: Dictionary = Allenamenti.train_category(ctx.rng, p, opt, Staff.train_mul(sv, ctx, p, single) * (1.5 if single else 1.0) * it["g"] * Forza.mor_allenamento(sv))
+	ProvePotenziale.allenamento(p, sv.season, r["changes"])
 	var costo: float = Js.arrotonda((Allenamenti.TRAIN_COST1 if single else Allenamenti.TRAIN_COST) * it["c"] * (1.15 if r["spec"] else 1.0) * Staff.tr_cost_k(sv))
 	p["cond"] = clampf(_cond(p) - costo, 0.0, 100.0)
 	if ctx.rng.prossimo() < (Allenamenti.train_risk(p) * it["r"] + (0.004 if it["r"] > 1.0 else 0.0)) * Staff.staff_injury_k(sv):

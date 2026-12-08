@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Potenziale in Carriera**. Tutti i campionati usano fasce comuni: anche chi parte in una squadra meno competitiva può scoprire un talento raro. Le prestazioni in due momenti della stagione e i miglioramenti in allenamento possono sbloccare margine negli attributi coinvolti. Un vivaio migliore aumenta leggermente le probabilità. Gli Overall di partenza mantengono le valutazioni esistenti.
+
 - **Ultimate Team e Torneo con una veste da gioco**:
   - La scelta della modalità ha tre carte colorate: blu il torneo, verde le sfide online, viola i Superpoteri.
   - L’hub del torneo contro il computer è più pulito. In alto ci sono forza, gettoni, gemme e la difficoltà; sotto i turni, «Gioca» in grande e quattro tasti: squadra, equipaggiamento, Negozio e obiettivi. Gli obiettivi e la difficoltà si aprono in una finestra, con la barra di avanzamento e quattro tasti colorati.

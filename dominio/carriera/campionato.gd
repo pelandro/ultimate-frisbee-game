@@ -102,6 +102,8 @@ static func league_advance(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 				var b: String = n[pair[1]]
 				var r: Array = sim_power(sv, ctx, a, b)
 				Calendario.add_res(L["tab"], a, b, r[0], r[1])
+				ProvePotenziale.partita_ia(sv, a, b, r[0] + r[1], L["round"], total)
+				ProvePotenziale.partita_ia(sv, b, a, r[0] + r[1], L["round"], total)
 				last.append([a, b, r[0], r[1]])
 				league_note(sv, ctx, sr, L, a, b, r[0], r[1])
 			L["last"] = last

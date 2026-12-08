@@ -130,7 +130,7 @@ static func sr_grow_k(sr: String) -> float:
 
 ## PWA: carGrowK(). Freno alla crescita di chi domina la propria divisione; calcolato una volta a giornata (cache nel contesto, come la `cgk` della PWA).
 static func car_grow_k(sv: StatoCarriera, ctx: ContestoCarriera) -> float:
-	if sv.team == "":
+	if sv.team == "" or not RegolePwa.solo_pwa:
 		return 1.0
 	var key: String = "%s|%d|%s|%d" % [sv.team, sv.season, sv.sr, sv.int0("played")]
 	if ctx.cgk["key"] == key:

@@ -64,6 +64,7 @@ Indice: [Repository e CI](#repository-e-ci) · [Motore e stato](#motore-e-stato)
 - File finora: `user://salvataggi/torneo.json` (tipo `torneo`), `user://salvataggi/progressi.json` (tipo `progressi`, l'allenamento), `user://impostazioni.json` (tipo `impostazioni`); campioni v1 in `tests/salvataggi/fixture/v1/`. I file senza involucro scritti dalle prove precedenti non si leggono (nessun giocatore li ha).
 - File di backup per cambiare dispositivo (`app/modalita/salvataggio_file.gd`): involucro di tipo `esportazione`, versione 1; contenuto `{carriera_v, slot, slots: {n: carriera}, altre: {chiave: {v, dati}}}` con chiavi `ut`, `ut_real`, `ut_eroi`, `torneo`, `progressi`. Profilo online e impostazioni non ci entrano. Un formato nuovo di uno di questi dati va controllato anche qui; un file di versione più recente si rifiuta.
 
+- **Potenziale in Carriera**. I campi facoltativi dei prospetti salvano tetti, riserva, prove stagionali e numero di aperture. Il campo facoltativo del bacino conserva i livelli iniziali dei club. Un salvataggio senza questi campi continua a usare i propri attributi e i tetti precedenti.
 - **Invasione di campo**: la chiave facoltativa `invasione` dello slot Carriera identifica la partita in cui la scena è già partita. Il campo facoltativo `tifoso` del registro Premi salva la skin sbloccata sul dispositivo.
 
 ## Online

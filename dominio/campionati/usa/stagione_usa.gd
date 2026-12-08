@@ -149,6 +149,8 @@ static func league_advance(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 				var b: String = n[pair[1]]
 				var r: Array = Campionato.sim_power(sv, ctx, a, b)
 				TabelleUsa.add_res(L["tab"], a, b, r[0], r[1])
+				ProvePotenziale.partita_ia(sv, a, b, r[0] + r[1], L["round"], tot)
+				ProvePotenziale.partita_ia(sv, b, a, r[0] + r[1], L["round"], tot)
 				rate(sv, a, b, r[0], r[1])
 				last.append([a, b, r[0], r[1]])
 				var w: String = a if r[0] > r[1] else b
@@ -360,6 +362,7 @@ static func reg_record(sv: StatoCarriera, ctx: ContestoCarriera, win: bool, su: 
 			rate(sv, a, b, su, so)
 			sv.d["res"].append({"opp": b, "su": su, "so": so})
 			opp0 = b
+			ProvePotenziale.partita_ia(sv, b, a, su + so, sv.round, sv.d["sched"].size())
 			if live:
 				Statistiche.ls_match(sv, ctx, b, so)
 		elif pair[1] == ui:
@@ -367,12 +370,15 @@ static func reg_record(sv: StatoCarriera, ctx: ContestoCarriera, win: bool, su: 
 			rate(sv, a, b, so, su)
 			sv.d["res"].append({"opp": a, "su": su, "so": so})
 			opp0 = a
+			ProvePotenziale.partita_ia(sv, a, b, su + so, sv.round, sv.d["sched"].size())
 			if live:
 				Statistiche.ls_match(sv, ctx, a, so)
 		else:
 			var r: Array = Campionato.sim_power(sv, ctx, a, b)
 			TabelleUsa.add_res(sv.d["tab"], a, b, r[0], r[1])
 			rate(sv, a, b, r[0], r[1])
+			ProvePotenziale.partita_ia(sv, a, b, r[0] + r[1], sv.round, sv.d["sched"].size())
+			ProvePotenziale.partita_ia(sv, b, a, r[0] + r[1], sv.round, sv.d["sched"].size())
 			if live:
 				Statistiche.ls_match(sv, ctx, a, r[0])
 				Statistiche.ls_match(sv, ctx, b, r[1])

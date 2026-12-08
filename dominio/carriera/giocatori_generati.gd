@@ -42,6 +42,14 @@ static func gen_player(level: float, age: int, seed_str: String, pot_b: float = 
 	return {"n": nm, "label": nm + " " + sur, "full": full, "sur": sur, "r": role, "age": age, "tl": tl, "tf": tf, "tv": tv, "s": st, "gen": true, "f": lk != "" and Mondo.lega_donne(lk), "trait": Tratti.trait_for(full, st, role), "dev": Tratti.dev_of(full), "sk": 0, "cond": 100, "car": null}
 
 
+## Il generatore storico stabilisce gli attributi, il bacino stabilisce i nuovi tetti.
+static func prospetto(sv: StatoCarriera, club: String, livello: float, eta: int, seme: String, pot_b: float) -> Dictionary:
+	var p: Dictionary = gen_player(livello, eta, seme, pot_b, str(sv.d.get("lk", "")))
+	if not RegolePwa.solo_pwa:
+		ProfiliPotenziale.assegna(p, ProfiliPotenziale.riferimento(sv, club), seme)
+	return p
+
+
 ## PWA: boostYoung(maxAge,n). +1 in n statistiche a caso (sotto il proprio massimo) ai giocatori fino a maxAge. Ritorna quanti ne hanno guadagnato.
 static func boost_young(sv: StatoCarriera, ctx: ContestoCarriera, max_age: int, n: int) -> int:
 	var c: int = 0
@@ -79,7 +87,8 @@ static func youth_from_academy(sv: StatoCarriera, ctx: ContestoCarriera, tag: St
 	var d: Dictionary = Potenziali.pot_draw(kind, ref, R, float(sv.fac_lv("viv")) if kind == "viv" else 0.0)
 	var livello: float = ref - 13.0 + ctx.rng.prossimo() * 6.0 + bonus
 	var eta: int = 16 + int(floorf(ctx.rng.prossimo() * 3.0))
-	var o: Dictionary = gen_player(livello, eta, "%s|%s|%d|%d|%d" % [Js.stringa(sv.d.get("seed")), tag, sv.season, sv.round, sv.squad.size()], Potenziali.pot_b(d["p"]), str(sv.d.get("lk", "")))
+	var seme: String = "%s|%s|%d|%d|%d" % [Js.stringa(sv.d.get("seed")), tag, sv.season, sv.round, sv.squad.size()]
+	var o: Dictionary = prospetto(sv, sv.team, livello, eta, seme, Potenziali.pot_b(d["p"]))
 	o["sk"] = 1
 	aggiungi_a_rosa(sv, o)
 	RosaLinee.fix_lines(sv)

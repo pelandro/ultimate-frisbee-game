@@ -294,6 +294,9 @@ static func new_season(sv: StatoCarriera, ctx: ContestoCarriera) -> bool:
 	if not sv.d.get("done", false) or not (nxt is Dictionary) or (ctx.eu_blocca.is_valid() and ctx.eu_blocca.call(sv)):
 		return false
 	var sessions: int = off_train_sessions(sv)
+	for p: Dictionary in sv.squad:
+		if ProvePotenziale.valuta(p, sv.season):
+			Notizie.alert_add(sv, "up", "%s ha mostrato di poter crescere più del previsto." % Notizie.pname(p), {"full": p["full"]})
 	sv.d["season"] = sv.season + 1
 	VitaGiocatori.retire_own(sv)
 	FuoriStagione.season_ready(sv)
@@ -375,17 +378,21 @@ static func record_result(sv: StatoCarriera, ctx: ContestoCarriera, win: bool, s
 				Calendario.add_res(sv.d["tab"], a, b, su, so)
 				sv.d["res"].append({"opp": b, "su": su, "so": so})
 				opp0 = b
+				ProvePotenziale.partita_ia(sv, b, a, su + so, sv.round, sv.d["sched"].size())
 				if live:
 					Statistiche.ls_match(sv, ctx, b, so)
 			elif pair[1] == ui:
 				Calendario.add_res(sv.d["tab"], a, b, so, su)
 				sv.d["res"].append({"opp": a, "su": su, "so": so})
 				opp0 = a
+				ProvePotenziale.partita_ia(sv, a, b, su + so, sv.round, sv.d["sched"].size())
 				if live:
 					Statistiche.ls_match(sv, ctx, a, so)
 			else:
 				var r: Array = Campionato.sim_power(sv, ctx, a, b)
 				Calendario.add_res(sv.d["tab"], a, b, r[0], r[1])
+				ProvePotenziale.partita_ia(sv, a, b, r[0] + r[1], sv.round, sv.d["sched"].size())
+				ProvePotenziale.partita_ia(sv, b, a, r[0] + r[1], sv.round, sv.d["sched"].size())
 				if live:
 					Statistiche.ls_match(sv, ctx, a, r[0])
 					Statistiche.ls_match(sv, ctx, b, r[1])
