@@ -30,7 +30,7 @@ A fine corsa `npm test` stampa un riepilogo: per ogni area «eseguita: superata 
 |---|---|---|
 | Radice | sempre | struttura (PWA in `legacy-pwa/`, `.gdignore`), controllo `verifica` presente, nessun segno di conflitto, nessuna chiave privata né file di firma, a capo finale |
 | PWA | se cambia `legacy-pwa/` | `legacy-pwa/tools/test.js`: controlli statici, stemmi, salvataggi, motore (137 controlli, seme fisso), prova nel browser (43 percorsi), impaginazione (175 schermate su 7 risoluzioni), Overall, ritratti; su GitHub anche i punti fissi del bilanciamento quando servono |
-| Strumenti | se cambiano `tools/prepara-export.js`, `build-info.js`, `note-distribuzione.js`, `android-sdk.js` o `export_presets.cfg` | `tools/test-strumenti.js` (29 controlli): inserimento di identificativi e numero di build nei preset, validazione dei valori, identità della build, note per i tester |
+| Strumenti | se cambiano `tools/prepara-export.js`, `build-info.js`, `note-distribuzione.js`, `android-sdk.js`, `esito-godot.js` o `export_presets.cfg` | `tools/test-strumenti.js` (37 controlli): inserimento di identificativi e numero di build nei preset, validazione dei valori, identità della build, note per i tester, come si giudica una corsa di Godot caduta in chiusura (`tools/esito-godot.js`) |
 | Godot | se cambia il progetto | `tools/controlli.js` (livelli del codice, API vietate nel motore, `.uid`, riferimenti rotti, JSON, `tests/aree.json`, preset senza segreti), importazione (`godot --headless --import`) e `tests/esegui.gd` con le sole aree toccate (`tests/aree.json`; un file non mappato fa eseguire tutto); rapporto JUnit in `test-results/godot.xml` |
 
 ## Livelli

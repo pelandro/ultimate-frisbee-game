@@ -14,6 +14,7 @@
           godot   se cambia il progetto Godot: controlli statici (tools/controlli.js), importazione e test (tests/esegui.gd) con le sole aree toccate
                   (tests/aree.json). Il programma e' quello di tools/godot-scarica.js (o GODOT_BIN, o «godot» nel PATH se e' la versione di .godot-version) */
 const {spawnSync,execFileSync}=require('child_process'),fs=require('fs'),path=require('path');
+const {esito}=require('./esito-godot');
 const ROOT=path.join(__dirname,'..');
 const args=process.argv.slice(2),flag=f=>args.includes(f);
 const livello=flag('--completo')?'completo':flag('--rapido')?'rapido':'pr';
@@ -21,7 +22,7 @@ const soloI=args.find(a=>a.startsWith('--solo='));const solo=soloI?soloI.slice(7
 const refI=args.indexOf('--ref'),REF=refI>=0&&args[refI+1]?args[refI+1]:'origin/main';
 const baseI=args.indexOf('--base'),base=baseI>=0?args[baseI+1]:null;
 const git=(...a)=>execFileSync('git',a,{cwd:ROOT,encoding:'utf8',stdio:['ignore','pipe','pipe']});
-const SCOPO_STRUMENTI=/^(tools\/(prepara-export|build-info|note-distribuzione|test-strumenti|android-sdk)\.js|export_presets\.cfg)$/;
+const SCOPO_STRUMENTI=/^(tools\/(prepara-export|build-info|note-distribuzione|test-strumenti|android-sdk|esito-godot)\.js|export_presets\.cfg)$/;
 const SCOPO_PARITA=/^(legacy-pwa\/(src\/|package(?:-lock)?\.json$|tools\/build\.js$)|tools\/parita\/|tests\/riferimenti(?:\/|\.gd$))/;
 const SCOPO_GODOT=/^(project\.godot|export_presets\.cfg|\.godot-version|nucleo|motore|dominio|dati|servizi|grafica|interfaccia|app|assets|tests)(\/|$)|^tools\/(controlli|godot-scarica|prepara-export|test)\.js$|^tools\/parita\//;
 const SCOPO_WORKFLOW=/^\.github\/workflows\//;
@@ -89,8 +90,10 @@ function esegui(area,perche,cmd,args,cwd){
   const r=spawnSync(cmd,args,controllaScript?{cwd,encoding:'utf8',maxBuffer:1<<28}:{cwd,stdio:'inherit'});
   let erroriScript=0;
   if(controllaScript){process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');erroriScript=((r.stdout||'')+(r.stderr||'')).split('\n').filter(l=>/^SCRIPT ERROR:/.test(l)).length;}
-  const ok=r.status===0&&!erroriScript;if(!ok)fallito=true;
-  riepilogo.push([area,ok?'eseguita: superata':`eseguita: FALLITA (${r.error?r.error.message:(erroriScript&&r.status===0?erroriScript+' errori di script nei test':'codice '+r.status)})`]);
+  // se Godot muore per segnale in chiusura DOPO aver superato tutti i controlli (difetto noto del motore) la corsa vale: vedi tools/esito-godot.js
+  const chiusura=controllaScript&&r.status!==0?esito(r,(r.stdout||'')+(r.stderr||'')):{ok:false,nota:''};
+  const ok=(r.status===0||chiusura.ok)&&!erroriScript;if(!ok)fallito=true;
+  riepilogo.push([area,ok?'eseguita: superata'+(chiusura.ok&&r.status!==0?` (${chiusura.nota})`:''):`eseguita: FALLITA (${r.error?r.error.message:(erroriScript&&r.status===0?erroriScript+' errori di script nei test':'codice '+r.status)})`]);
   return ok;
 }
 function salta(area,motivo){riepilogo.push([area,'saltata: '+motivo]);}

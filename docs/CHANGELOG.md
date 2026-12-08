@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Verifica: Godot che cade in chiusura non blocca più le pull request**. Godot 4.7.2 ha un difetto suo: dopo che tutti i test sono finiti può usare memoria già liberata e il processo muore («corrupted size»). Non tocca il gioco, ma faceva rosso la verifica delle pull request che toccano solo l'area `app`. Ora `tools/test.js` accetta la morte per segnale solo se il riepilogo dice «N controlli superati su N» (N maggiore di zero) e non ci sono errori di script; un test fallito o una morte prima del riepilogo restano rossi. La nota compare nel riepilogo.
+
 - **Overall e forza dei club**. Daan De Marrée parte da 97 e Torben Hörnschemeyer da 94. Aggiornati i profili dei giocatori con i premi 2026 e la profondità di alcune rose confrontando i risultati nazionali, europei e mondiali dal 2024 al 2026. Nel campionato italiano Women le Cheetahs precedono le Tane Malefiche, che per profondità superano di poco le Tequila Junior.
 
 - **Potenziale in Carriera**. Tutti i campionati usano fasce comuni: anche chi parte in una squadra meno competitiva può scoprire un talento raro. Le prestazioni in due momenti della stagione e i miglioramenti in allenamento possono sbloccare margine negli attributi coinvolti. Un vivaio migliore aumenta leggermente le probabilità. Gli Overall di partenza mantengono le valutazioni esistenti.
