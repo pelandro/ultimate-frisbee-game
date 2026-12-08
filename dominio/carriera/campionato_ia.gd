@@ -210,7 +210,9 @@ static func evolve_league(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 		var best: Array = Js.ordina_stabile(ro3, by_ovr_desc).slice(0, 11)
 		if absf(gap) > 0.3:
 			for o in best:
-				if not RegolePwa.solo_pwa and (o.has("cap_sviluppo") or int(o["age"]) <= 25):
+				# Solo app: i prospetti (tetti propri) e gli under 26 non vengono spinti in su dall'ancora, cosi' il loro potenziale resta quello estratto;
+				# la correzione verso il basso invece vale per tutti, altrimenti i livelli delle serie salgono di stagione in stagione (C +10 in 15 anni).
+				if not RegolePwa.solo_pwa and gap > 0.0 and (o.has("cap_sviluppo") or int(o["age"]) <= 25):
 					continue
 				if gap > 0.0 and o["age"] > 29:
 					continue

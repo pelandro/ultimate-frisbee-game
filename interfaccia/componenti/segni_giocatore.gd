@@ -1,11 +1,12 @@
 class_name SegniGiocatore
 extends Control
-## I piccoli segni disegnati accanto a un giocatore: le stelle (anche mezze), la faccina dell'umore e la barra colorata. PWA: starsHTML, moodFace (30-carriera/20-tifosi-umore.js), condBar e barColor
+## I piccoli segni disegnati accanto a un giocatore: le stelle (anche mezze), la faccina dell'umore, la barra colorata e (solo app) la freccia di tendenza. PWA: starsHTML, moodFace (30-carriera/20-tifosi-umore.js), condBar e barColor
 ## (50-schermate/01-cruscotto-rosa.js).
 
 const COL_UMORE: Dictionary = {"g": "#ffd23f", "o": "#ff9a3a", "s": "#ff7a5c", "a": "#e03a3a"}
 const TESTO_UMORE: Dictionary = {"g": "contento", "o": "così così", "s": "deluso", "a": "arrabbiato"}
 const SCURO: Color = Color("#1a1020")
+const COL_TENDENZA: Array = ["#ff9a3a", "#ffd23f", "#5fd068"]   # in calo, stabile, in crescita (Tendenza)
 ## I vertici della stella in un quadrato di lato 10.
 const STELLA: Array = [5, 0, 6.2, 3.6, 10, 3.8, 7, 6, 8, 10, 5, 7.6, 2, 10, 3, 6, 0, 3.8, 3.8, 3.6]
 
@@ -31,6 +32,13 @@ static func stelle(quante: float) -> SegniGiocatore:
 static func umore(chiave: String) -> SegniGiocatore:
 	var s: SegniGiocatore = SegniGiocatore.new("umore", chiave, Vector2(14, 14))
 	s.tooltip_text = TESTO_UMORE[chiave]
+	return s
+
+
+## Solo app: la freccia di tendenza (-1 in calo, 0 stabile, 1 in crescita), 14x14 come la faccina dell'umore.
+static func tendenza(verso: int, testo: String) -> SegniGiocatore:
+	var s: SegniGiocatore = SegniGiocatore.new("tendenza", clampi(verso, -1, 1), Vector2(14, 14))
+	s.tooltip_text = testo
 	return s
 
 
@@ -74,6 +82,19 @@ func _draw() -> void:
 					if _valore == "a":
 						draw_rect(Rect2(3, 3, 3, 1), SCURO)
 						draw_rect(Rect2(8, 3, 3, 1), SCURO)
+		"tendenza":
+			var v: int = int(_valore)
+			var punte: PackedVector2Array
+			match v:
+				1:
+					punte = PackedVector2Array([Vector2(7, 0), Vector2(14, 8), Vector2(10, 8), Vector2(10, 14), Vector2(4, 14), Vector2(4, 8), Vector2(0, 8)])
+				-1:
+					punte = PackedVector2Array([Vector2(7, 14), Vector2(14, 6), Vector2(10, 6), Vector2(10, 0), Vector2(4, 0), Vector2(4, 6), Vector2(0, 6)])
+				_:
+					punte = PackedVector2Array([Vector2(14, 7), Vector2(7, 0), Vector2(7, 4), Vector2(0, 4), Vector2(0, 10), Vector2(7, 10), Vector2(7, 14)])
+			draw_colored_polygon(punte, Color(COL_TENDENZA[v + 1]))
+			punte.append(punte[0])
+			draw_polyline(punte, SCURO, 1.0)
 		"barra":
 			draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
 			draw_rect(Rect2(1, 1, (size.x - 2.0) * clampf(float(_valore), 0.0, 100.0) / 100.0, size.y - 2.0), colore_barra(float(_valore)))

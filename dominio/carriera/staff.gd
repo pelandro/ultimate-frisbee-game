@@ -61,7 +61,8 @@ static func train_mul(sv: StatoCarriera, ctx: ContestoCarriera, p: Dictionary, s
 	var team: float = 1.0 + 0.06 * lv
 	var individual: float = 1.08 if single and lv == 3 else 1.0
 	var youth: float = 1.08 if p["age"] < 22 and has_tr(sv, "fit", "young") else 1.0
-	return Potenziali.car_grow_k(sv, ctx) * minf(TRAIN_CAP, (1.0 + 0.05 * sv.fac_lv("camp")) * team * individual * youth)
+	var k: float = Potenziali.car_grow_k(sv, ctx) if RegolePwa.solo_pwa else Potenziali.resa_allenamento(sv, ctx, p)
+	return k * minf(TRAIN_CAP, (1.0 + 0.05 * sv.fac_lv("camp")) * team * individual * youth)
 
 
 ## PWA: physRecovery(). Condizione recuperata in piu' a settimana grazie al fisioterapista.
