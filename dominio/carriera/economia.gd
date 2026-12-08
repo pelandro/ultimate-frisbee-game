@@ -46,7 +46,8 @@ static func sell_pct(sv: StatoCarriera) -> float:
 static func sell_value(sv: StatoCarriera, o: Dictionary) -> int:
 	var ritiro: float = 0.35 if int(o.get("ret", 0)) == 1 else 1.0
 	var inf: float = 0.8 if int(o.get("inj", 0)) != 0 else 1.0
-	return int(Js.arrotonda(float(price_of(o)) * sell_pct(sv) * ritiro * inf))
+	var scadenza: float = Contratti.SCONTO_SCADENZA if (not RegolePwa.solo_pwa and o.get("ctr") != null and int(o["ctr"]) <= 1) else 1.0   # solo app: chi e' in scadenza vale meno (Contratti)
+	return int(Js.arrotonda(float(price_of(o)) * sell_pct(sv) * ritiro * inf * scadenza))
 
 
 ## PWA: repCap(). Overall massimo dei giocatori disposti a venire, in base alla reputazione.
@@ -58,7 +59,8 @@ static func rep_cap(sv: StatoCarriera) -> float:
 static func wage_of(o: Dictionary) -> float:
 	var x: float = maxf(0.0, Overall.ovr_x(o) - 40.0)
 	var raise: float = float(o["raise"]) if o.get("raise") else 0.0
-	return (4.0 + x * x / 50.0) * (1.0 + raise)
+	var rinnovo: float = 0.0 if RegolePwa.solo_pwa else float(o.get("rinn", 0.0))   # solo app: l'aumento ottenuto ai rinnovi (Contratti)
+	return (4.0 + x * x / 50.0) * (1.0 + raise) * (1.0 + rinnovo)
 
 
 ## PWA: promoPrize(sr). Premio della lega a chi sale di categoria.

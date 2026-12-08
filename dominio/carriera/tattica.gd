@@ -45,6 +45,30 @@ static func tactic_plan(sv: StatoCarriera, m: Dictionary) -> Dictionary:
 	return {"att": att, "def": def, "oppD": opp_d, "edge": minf(0.65, gain * 0.027)}
 
 
+## Solo app: che cosa da' davvero l'analista. Gli schemi sbloccati (nomi), quelli del livello dopo e il vantaggio medio contro le squadre del tuo
+## campionato, calcolato con tactic_plan come nelle partite simulate (in punti di forza, al massimo 0,65). {schemi, prossimi, medio, massimo, rivali}
+static func riepilogo_analista(sv: StatoCarriera) -> Dictionary:
+	var lv: int = sv.staff_lv("ana")
+	var nomi: Callable = func(l: int, solo: bool) -> Array:
+		var out: Array = []
+		for id: String in ATTS + DEFS:
+			if (SCHEME_LV[id] == l) if solo else (SCHEME_LV[id] <= l):
+				out.append(ATT_NAME[id] if ATT_NAME.has(id) else DEF_SCHEMA[id])
+		return out
+	var rost: Dictionary = sv.d.get("rost", {})
+	var somma: float = 0.0
+	var massimo: float = 0.0
+	var n: int = 0
+	for on: String in sv.d.get("mem", {}).get(sv.sr, []):
+		if on == sv.team:
+			continue
+		var e: float = float(tactic_plan(sv, {"name": on, "roster": rost.get(on)})["edge"])
+		somma += e
+		massimo = maxf(massimo, e)
+		n += 1
+	return {"schemi": nomi.call(lv, false), "prossimi": nomi.call(lv + 1, true) if lv < Staff.STAFF_MAX else [], "medio": somma / n if n > 0 else 0.0, "massimo": massimo, "rivali": n}
+
+
 ## PWA: staffScoutMail(m). Con l'analista al massimo, un consiglio in Posta prima del derby. Ritorna true se l'ha scritto.
 static func staff_scout_mail(sv: StatoCarriera, m: Variant) -> bool:
 	if sv.staff_lv("ana") != Staff.STAFF_MAX or sv.d.get("fired") or m == null or m["name"] != sv.d.get("riv"):
