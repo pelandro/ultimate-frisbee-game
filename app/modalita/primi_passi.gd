@@ -14,6 +14,7 @@ const DIFESE: Array = ["handblock", "defDive"]
 static var percorso: String = PERCORSO
 static var fatti: Array = []   # id dei passi visti
 static var spento: bool = false
+static var consigli: Array = []   # id dei consigli in partita gia' visti (ConsigliPartita)
 
 var sessione: SessioneMotore
 ## Pulisce cio' che sta fuori dallo stato della partita (gesti, scritte sul campo, camera): lo collega l'interfaccia.
@@ -37,6 +38,7 @@ func _init(ses: SessioneMotore) -> void:
 
 static func carica() -> void:
 	fatti = []
+	consigli = []
 	spento = false
 	var letto: Dictionary = Salvataggi.leggi("primi_passi", percorso, SALVATAGGIO_V)
 	if letto["ok"] and letto["contenuto"] is Dictionary:
@@ -44,15 +46,18 @@ static func carica() -> void:
 		if d.get("d") is Array:
 			fatti = (d["d"] as Array).filter(func(x: Variant) -> bool: return x is String)
 		spento = Js.vero(d.get("off"))
+		if d.get("c") is Array:   # i salvataggi di prima non lo hanno: nessun consiglio visto
+			consigli = (d["c"] as Array).filter(func(x: Variant) -> bool: return x is String)
 
 
 static func salva() -> void:
-	Salvataggi.scrivi("primi_passi", percorso, {"d": fatti, "off": 1 if spento else 0}, SALVATAGGIO_V)
+	Salvataggi.scrivi("primi_passi", percorso, {"d": fatti, "c": consigli, "off": 1 if spento else 0}, SALVATAGGIO_V)
 
 
-## PWA: ppReset(). Si rifanno da capo (Suggerimenti riaccesi o «partita guidata»).
+## PWA: ppReset(). Si rifanno da capo, consigli in partita compresi (Suggerimenti riaccesi o «partita guidata»).
 static func azzera() -> void:
 	fatti = []
+	consigli = []
 	spento = false
 	salva()
 

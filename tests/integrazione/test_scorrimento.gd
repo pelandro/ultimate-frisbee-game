@@ -1,5 +1,6 @@
 extends Collaudo
-## Scorrere trascinando il dito anche partendo da un pulsante o da un riquadro (come sul web), senza premerlo.
+## Scorrere trascinando il dito anche partendo da un pulsante o da un riquadro (come sul web), senza premerlo. E il tocco che ferma una lista ancora
+## in corsa dopo una spinta la ferma senza premere il pulsante che passa sotto il dito.
 
 
 func area() -> String:
@@ -70,3 +71,121 @@ func test_trascinando_su_un_pulsante_si_scorre() -> void:
 	ok("un tocco fermo preme ancora", premuti[0] == 1, str(premuti[0]))
 	vp.queue_free()
 	Input.emulate_touch_from_mouse = emulava
+
+
+## Un dito vero: il clic che Godot ricava dal tocco e poi il tocco (sul telefono lo fa Input; nelle prove senza schermo si manda a mano), dalla finestra principale,
+## cosi' passano dall'autoload «Scorrimento» come sul telefono.
+func _dito(e: InputEvent) -> void:
+	var m: InputEventMouse = null
+	if e is InputEventScreenTouch:
+		var b: InputEventMouseButton = InputEventMouseButton.new()
+		b.button_index = MOUSE_BUTTON_LEFT
+		b.pressed = (e as InputEventScreenTouch).pressed
+		b.button_mask = MOUSE_BUTTON_MASK_LEFT if b.pressed else 0
+		m = b
+	else:
+		var mm: InputEventMouseMotion = InputEventMouseMotion.new()
+		mm.button_mask = MOUSE_BUTTON_MASK_LEFT
+		mm.relative = (e as InputEventScreenDrag).relative
+		mm.screen_relative = mm.relative
+		mm.velocity = (e as InputEventScreenDrag).velocity
+		m = mm
+	m.device = InputEvent.DEVICE_ID_EMULATION
+	m.position = e.get("position")
+	m.global_position = m.position
+	albero.root.push_input(m, true)   # prima il clic ricavato, poi il tocco: l'ordine di Input; coordinate della pagina (la finestra delle prove e' rimpicciolita)
+	albero.root.push_input(e, true)
+	await albero.process_frame
+
+
+func _spinta() -> void:
+	var t: InputEventScreenTouch = InputEventScreenTouch.new()
+	t.position = Vector2(30, 56)
+	t.pressed = true
+	await _dito(t)
+	for k in 4:
+		var d: InputEventScreenDrag = InputEventScreenDrag.new()
+		d.position = Vector2(30, 56 - 12 * (k + 1))
+		d.relative = Vector2(0, -12)
+		d.velocity = Vector2(0, -720)
+		await _dito(d)
+	var u: InputEventScreenTouch = InputEventScreenTouch.new()
+	u.position = Vector2(30, 8)
+	await _dito(u)
+
+
+func _tocca(dove: Vector2) -> void:
+	var t: InputEventScreenTouch = InputEventScreenTouch.new()
+	t.position = dove
+	t.pressed = true
+	await _dito(t)
+	var u: InputEventScreenTouch = InputEventScreenTouch.new()
+	u.position = dove
+	await _dito(u)
+
+
+func test_il_tocco_che_ferma_la_lista_non_preme() -> void:
+	var emulava: bool = Input.emulate_touch_from_mouse
+	Input.emulate_touch_from_mouse = true
+	var scorri: ScrollContainer = ScrollContainer.new()
+	scorri.size = Vector2(60, 60)   # dentro la finestra delle prove senza schermo (64x64)
+	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var col: VBoxContainer = VBoxContainer.new()
+	scorri.add_child(col)
+	var premuti: Array = [0]
+	for i in 30:
+		var b: Button = Button.new()
+		b.custom_minimum_size = Vector2(56, 18)
+		b.pressed.connect(func() -> void: premuti[0] += 1)
+		col.add_child(b)
+	albero.root.add_child(scorri)
+	await albero.process_frame
+	await albero.process_frame
+	await _spinta()
+	var prima: int = scorri.scroll_vertical
+	await albero.process_frame
+	ok("dopo la spinta la lista corre da sola", scorri.scroll_vertical > prima, "%d -> %d" % [prima, scorri.scroll_vertical])
+	await _tocca(Vector2(30, 30))
+	var fermata: int = scorri.scroll_vertical
+	for i in 20:
+		await albero.process_frame
+	ok("il tocco durante la corsa la ferma", scorri.scroll_vertical == fermata, "%d -> %d" % [fermata, scorri.scroll_vertical])
+	ok("e non preme il pulsante sotto il dito", premuti[0] == 0, str(premuti[0]))
+	await _spinta()
+	for i in 240:
+		await albero.process_frame
+	ok("una nuova spinta scorre ancora", scorri.scroll_vertical > fermata, "%d -> %d" % [fermata, scorri.scroll_vertical])
+	await _tocca(Vector2(30, 30))
+	await albero.process_frame
+	ok("a lista ferma il tocco preme come sempre", premuti[0] == 1, str(premuti[0]))
+	scorri.queue_free()
+	Input.emulate_touch_from_mouse = emulava
+
+
+func test_la_lista_lunga_mostra_che_continua() -> void:
+	var vp: SubViewport = SubViewport.new()
+	vp.size = Vector2i(300, 200)
+	albero.root.add_child(vp)
+	var scorri: ScrollContainer = ScrollContainer.new()
+	scorri.size = Vector2(300, 200)
+	var col: VBoxContainer = VBoxContainer.new()
+	scorri.add_child(col)
+	var alto: Control = Control.new()
+	alto.custom_minimum_size = Vector2(10, 600)
+	col.add_child(alto)
+	vp.add_child(scorri)
+	for i in 4:
+		await albero.process_frame
+	var indizio: Control = scorri.get_node_or_null("indizio_scorrimento") as Control
+	ok("una lista che continua sotto ha l'indizio in fondo", indizio != null and indizio.visible and scorri.get_child_count() == 1, str(indizio))
+	if indizio != null:
+		ok("e sta sul bordo basso della lista", is_equal_approx(indizio.get_global_rect().end.y, scorri.get_global_rect().end.y))
+		scorri.scroll_vertical = 1000
+		await albero.process_frame
+		ok("arrivati in fondo sparisce", not indizio.visible)
+		alto.custom_minimum_size = Vector2(10, 100)
+		scorri.scroll_vertical = 0
+		await albero.process_frame
+		await albero.process_frame
+		ok("una lista che sta tutta nello schermo non ce l'ha", not indizio.visible)
+	vp.queue_free()

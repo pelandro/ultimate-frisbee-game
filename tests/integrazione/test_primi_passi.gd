@@ -1,5 +1,5 @@
 extends Collaudo
-## I Primi passi nella partita vera: partono nella prima partita, ogni prova si puo' superare coi comandi del giocatore, un errore fa riprovare,
+## I Primi passi della PWA (nel gioco li sostituiscono i consigli in partita, che qui si accendono solo per costruirli): partono nella prima partita, ogni prova si puo' superare coi comandi del giocatore, un errore fa riprovare,
 ## «Esci dal tutorial» e la fine delle prove rimettono la partita com'era. Poi Tutorial e Guida: capitoli, lezioni lette, schede.
 
 const PASSO: float = 1.0 / 60.0
@@ -88,7 +88,9 @@ func test_primi_passi_in_partita() -> void:
 	Salvataggi.elimina(PrimiPassi.percorso)
 	PartitaApp.veloce = {}
 	_partita = (load("res://app/partita/partita.tscn") as PackedScene).instantiate() as PartitaApp
+	RegolePwa.solo_pwa = true   # le prove guidate restano solo come nella PWA: nel gioco ci sono i consigli in partita (test_consigli_partita.gd)
 	albero.root.add_child(_partita)
+	RegolePwa.solo_pwa = false
 	_partita.set_process(false)   # i fotogrammi li da' la prova, a passo fisso
 	_primi = _partita.primi
 	ok("la partita giocata ha i Primi passi", _primi != null)

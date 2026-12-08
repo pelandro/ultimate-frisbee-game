@@ -37,9 +37,16 @@ static func in_unita(area: Rect2i, schermo: Rect2i, logica: Vector2, finestra: V
 		"right": ceili(maxi(0, schermo.end.x - area.end.x) * scala), "bottom": ceili(maxi(0, schermo.end.y - area.end.y) * scala)}
 
 
-## Il margine di un lato di una schermata: quello minimo (piu' largo a destra e a sinistra) piu' la parte che il telefono si riserva.
+## Il margine di un lato di una schermata: quello minimo (piu' largo a destra e a sinistra) o, se e' piu' grande, la parte che il telefono si riserva.
 static func margine(lato: String) -> int:
-	return (DISTANZA_TASTI if lato == "left" or lato == "right" else MARGINE) + int(sicuri().get(lato, 0))
+	return dal_bordo(lato, DISTANZA_TASTI if lato == "left" or lato == "right" else MARGINE)
+
+
+## La distanza dal bordo di un lato: almeno `minimo`, oppure il margine sicuro del telefono se e' piu' grande. Non si sommano: il margine sicuro tiene
+## gia' lontano dal bordo, e sommarli sprecava molto schermo (su iPhone in orizzontale iOS riserva circa 59 punti su entrambi i lati, anche dove
+## non c'e' l'isola: il sistema non dice da quale lato sta).
+static func dal_bordo(lato: String, minimo: int) -> int:
+	return maxi(minimo, int(sicuri().get(lato, 0)))
 
 
 ## Applica i margini sicuri a un MarginContainer.

@@ -1,7 +1,8 @@
 class_name SchermataUtComputer
 extends GuscioSchermata
 ## Ultimate Team contro il computer (PWA: schermata «ut», renderUT): la rosa e la forza, gli obiettivi, i sei turni del torneo, «Gioca» e «Simula», la squadra, l'equipaggiamento, il Negozio e la difficolta'.
-## Un pacchetto in attesa si apre subito (come nella PWA, dove non c'e' il pulsante «Apri»). Provvisoria (tappa M6).
+## Un pacchetto in attesa si apre subito (come nella PWA, dove non c'e' il pulsante «Apri»). Pulita come un menu di gioco: in alto forza, gettoni, gemme e la difficolta',
+## i sei turni, «Gioca» in grande e quattro tasti (squadra, equipaggiamento, Negozio, obiettivi). Obiettivi e difficolta' si aprono in una finestra.
 
 
 func _ready() -> void:
@@ -20,46 +21,64 @@ func _mostra() -> void:
 	svuota()
 	var ut: Dictionary = UtApp.ut
 	var ha: bool = not (ut["col"] as Array).is_empty()
-	var stato: Label = TemaPixel.etichetta(("Rosa: %d giocatori · Forza: %d (titolari %d/7) · %s %d" % [(ut["col"] as Array).size(), UltimateTeam.power(ut), (ut["sel"] as Array).size(), TraduzioneGioco.MONETA, int(ut["coins"])]) if ha else "Apri il tuo primo pacchetto per iniziare.", 17, TemaPixel.INK)
-	stato.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	corpo.add_child(stato)
-	_turni(ut)
-	var scorri: ScrollContainer = ScrollContainer.new()
+	var scorri: ScrollContainer = ScrollContainer.new()   # sugli schermi bassi
 	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	corpo.add_child(scorri)
-	var due: HBoxContainer = HBoxContainer.new()
-	due.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	due.add_theme_constant_override("separation", 16)
-	scorri.add_child(due)
-	var sinistra: VBoxContainer = _colonna_meta(due)
-	var destra: VBoxContainer = _colonna_meta(due)
-	_menu_ut(sinistra, ut, ha)
-	if ha:
-		var negozio: Button = TemaPixel.pulsante("Negozio", "sec")
-		negozio.name = "negozio"
-		negozio.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		negozio.add_theme_font_size_override("font_size", 15)
-		negozio.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/ut_negozio.tscn"))
-		destra.add_child(negozio)
-		_obiettivi(destra, ut)
-	_difficolta(destra, ut)
+	var col: VBoxContainer = VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 10)
+	scorri.add_child(col)
+	col.add_child(_striscia(ut, ha))
+	_turni(col, ut)
+	_menu_ut(col, ut, ha)
 	var msg: String = str(ut["res"]) if str(ut["res"]) != "" else ("Schiera 7 titolari per giocare il turno." if (ut["st"] == "play" and ha and (ut["sel"] as Array).size() != 7) else "")
 	if msg != "":
 		var m: Label = TemaPixel.etichetta(msg, 17, TemaPixel.ACCENT)
 		m.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		destra.add_child(m)
+		col.add_child(m)
 
 
-func _colonna_meta(dove: HBoxContainer) -> VBoxContainer:
-	var v: VBoxContainer = VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 7)
-	dove.add_child(v)
-	return v
+## In alto: forza, gettoni e gemme in targhette e, a destra, la difficolta' (un tasto del suo colore che apre la scelta).
+func _striscia(ut: Dictionary, ha: bool) -> Control:
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.name = "striscia"
+	riga.add_theme_constant_override("separation", 6)
+	if ha:
+		for v in [["Forza", str(UltimateTeam.power(ut)), TemaPixel.ACCENT], ["Gettoni", str(int(ut["coins"])), TemaPixel.ACCENT], ["Gemme", "◆ %d" % int(ut["eq"]["gemme"]), Color("#7fd8ff")]]:
+			var p: PanelContainer = PanelContainer.new()
+			p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			p.add_theme_stylebox_override("panel", TemaPixel.riquadro(TemaPixel.BORDO, TemaPixel.BORDO, 0, Vector2(10, 4)))
+			var h: HBoxContainer = HBoxContainer.new()
+			h.add_theme_constant_override("separation", 8)
+			p.add_child(h)
+			var t: Label = TemaPixel.etichetta(v[0], 15, TemaPixel.MUTE)
+			t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			h.add_child(t)
+			h.add_child(TemaPixel.etichetta(v[1], 16, v[2], true))
+			riga.add_child(p)
+	else:
+		var stato: Label = TemaPixel.etichetta("Apri il tuo primo pacchetto per iniziare.", 17, TemaPixel.INK)
+		stato.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		riga.add_child(stato)
+	var d: int = clampi(int(ut["d"]), 0, 3)
+	var colore: Color = SceltaATasti.COLORI_DIFFICOLTA[d]
+	var b: Button = TemaPixel.pulsante("%s ›" % UltimateTeam.UT_DIFF[d]["name"], "sec")
+	b.name = "difficolta"
+	b.add_theme_font_size_override("font_size", 16)
+	var m: Vector2 = Vector2(10, 2)
+	b.add_theme_stylebox_override("normal", TemaPixel.blocco(colore, TemaPixel.BORDO, m, 3, 0.0, 0.3))
+	b.add_theme_stylebox_override("hover", TemaPixel.blocco(colore.lightened(0.08), TemaPixel.BORDO, m, 3, 0.0, 0.3))
+	b.add_theme_stylebox_override("pressed", TemaPixel.blocco(colore.darkened(0.12), TemaPixel.BORDO, m, 1, 0.0, 0.0, 0.0, 2))
+	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(k, TemaPixel.ACCENT_INK)
+	b.pressed.connect(_apri_difficolta)
+	riga.add_child(b)
+	return riga
 
 
-## PWA: #uMenu: «Gioca» e «Simula», la squadra, l'equipaggiamento e, a torneo finito, «Nuovo torneo».
+## PWA: #uMenu: «Gioca» e «Simula» (a torneo finito «Nuovo torneo») in grande, poi squadra, equipaggiamento, Negozio e obiettivi.
 func _menu_ut(dove: VBoxContainer, ut: Dictionary, ha: bool) -> void:
 	var gioca_ok: bool = ut["st"] == "play" and ha and (ut["sel"] as Array).size() == 7
 	if ut["st"] == "play" and ha:
@@ -69,30 +88,39 @@ func _menu_ut(dove: VBoxContainer, ut: Dictionary, ha: bool) -> void:
 		var riga: HBoxContainer = HBoxContainer.new()
 		riga.add_theme_constant_override("separation", 8)
 		dove.add_child(riga)
-		var g: SchedaScelta = RiquadriCasa.tasto("gioca", "disco", "Gioca: %s" % UltimateTeam.UT_ROUNDS[r], contro, true, false, 56.0)
+		var g: SchedaScelta = RiquadriCasa.tasto("gioca", "disco", "Gioca: %s" % UltimateTeam.UT_ROUNDS[r], contro, true, false, 72.0)
 		g.disabled = not gioca_ok
 		g.size_flags_stretch_ratio = 1.8
 		g.pressed.connect(_gioca)
 		riga.add_child(g)
-		var s: SchedaScelta = RiquadriCasa.tasto("simula", "avanti", "Simula", "partita", false, false, 56.0)
+		var s: SchedaScelta = RiquadriCasa.tasto("simula", "avanti", "Simula", "partita", false, false, 72.0)
 		s.disabled = not gioca_ok
 		s.pressed.connect(_simula)
 		riga.add_child(s)
-	if ha:
-		var accessori: int = (ut["eq"]["on"] as Dictionary).size()
-		for v in [["squadra", "roster", "La tua squadra", "%d giocatori · scegli i 7 titolari" % (ut["col"] as Array).size(), "res://app/schermate/ut_squadra.tscn"],
-				["equipaggiamento", "maglia", "Equipaggiamento", ("%d/6 accessori · divisa" % accessori) if accessori > 0 else "Accessori e divisa", "res://app/schermate/ut_equipaggiamento.tscn"]]:
-			var b: SchedaScelta = RiquadriCasa.tasto(v[0], v[1], v[2], v[3], false, false, 56.0)
-			var scena: String = v[4]
-			b.pressed.connect(func() -> void: Navigazione.apri(scena))
-			dove.add_child(b)
 	if ut["st"] != "play":
-		var nuovo: SchedaScelta = RiquadriCasa.tasto("nuovo_torneo", "coppa", "Nuovo torneo", "Tieni i tuoi giocatori e apri un nuovo pacchetto", true, false, 56.0)
+		var nuovo: SchedaScelta = RiquadriCasa.tasto("nuovo_torneo", "coppa", "Nuovo torneo", "Tieni i tuoi giocatori e apri un nuovo pacchetto", true, false, 72.0)
 		nuovo.pressed.connect(func() -> void:
 			UltimateTeam.nuovo_torneo(ut)
 			UtApp.salva()
 			Navigazione.apri("res://app/schermate/ut_computer.tscn"))
 		dove.add_child(nuovo)
+	if ha:
+		var accessori: int = (ut["eq"]["on"] as Dictionary).size()
+		var tasti: HBoxContainer = HBoxContainer.new()
+		tasti.add_theme_constant_override("separation", 8)
+		dove.add_child(tasti)
+		var da_riscuotere: int = UltimateTeam.UT_OBJ.filter(func(o: Dictionary) -> bool: return not ut["claimed"].get(o["id"]) and UltimateTeam.obj_ok(ut, o["id"])).size()
+		for v in [["squadra", "roster", "La tua squadra", "%d giocatori" % (ut["col"] as Array).size(), "res://app/schermate/ut_squadra.tscn"],
+				["equipaggiamento", "maglia", "Equipaggiamento", ("%d/6 accessori" % accessori) if accessori > 0 else "Accessori e divisa", "res://app/schermate/ut_equipaggiamento.tscn"],
+				["negozio", "market", "Negozio", "Pacchetti e skin", "res://app/schermate/ut_negozio.tscn"],
+				["obiettivi", "coppa", "Obiettivi", ("%d da riscuotere" % da_riscuotere) if da_riscuotere > 0 else "Premi in gettoni", ""]]:
+			var b: SchedaScelta = RiquadriCasa.tasto(v[0], v[1], v[2], v[3], v[0] == "obiettivi" and da_riscuotere > 0, true, 64.0)
+			var scena: String = v[4]
+			if scena == "":
+				b.pressed.connect(_apri_obiettivi)
+			else:
+				b.pressed.connect(func() -> void: Navigazione.apri(scena))
+			tasti.add_child(b)
 
 
 func _gioca() -> void:
@@ -106,30 +134,47 @@ func _gioca() -> void:
 		PartitaApp.livello_stadio = -1)
 
 
-func _difficolta(dove: VBoxContainer, ut: Dictionary) -> void:
-	var titolo: Label = TemaPixel.etichetta("Difficoltà", 10, TemaPixel.ACCENT)
-	titolo.add_theme_font_override("font", TemaPixel.font(TemaPixel.FONT_NUMERI))
-	titolo.uppercase = true
-	dove.add_child(titolo)
-	var diff: HBoxContainer = HBoxContainer.new()
-	diff.add_theme_constant_override("separation", 6)
+## La difficolta' in una finestra: quattro tasti a colori e la spiegazione; si salva al tocco, la pagina si aggiorna alla chiusura.
+func _apri_difficolta() -> void:
+	var ut: Dictionary = UtApp.ut
+	var col: VBoxContainer = finestra("Difficoltà", "", 560.0)
+	var voci: Array = []
 	for i in UltimateTeam.UT_DIFF.size():
-		var b: Button = TemaPixel.pulsante(str(UltimateTeam.UT_DIFF[i]["name"]), "acceso" if i == int(ut["d"]) else "sec")
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 16)
-		b.pressed.connect(func() -> void:
-			ut["d"] = i
-			UtApp.salva()
-			_mostra())
-		diff.add_child(b)
-	dove.add_child(diff)
-	var plus: int = int(Punto.DIFF_PLUS[clampi(int(ut["d"]), 0, 3)])
-	var nd: Label = TemaPixel.etichetta("%s Le avversarie hanno la forza del turno%s" % [UltimateTeam.UT_DIFF[int(ut["d"])]["txt"], (", con +%d a tutte le statistiche." % plus) if plus != 0 else "."], 15, TemaPixel.MUTE)
+		voci.append([i, str(UltimateTeam.UT_DIFF[i]["name"]), "", SceltaATasti.COLORI_DIFFICOLTA[i]])
+	var s: SceltaATasti = SceltaATasti.new("difficolta", "", voci, int(ut["d"]))
+	col.add_child(s)
+	var nd: Label = TemaPixel.etichetta("", 16, TemaPixel.MUTE)
 	nd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dove.add_child(nd)
+	col.add_child(nd)
+	var spiega: Callable = func(d: int) -> void:
+		var piu: int = int(Punto.DIFF_PLUS[clampi(d, 0, 3)])
+		nd.text = "%s Le avversarie hanno la forza del turno%s" % [UltimateTeam.UT_DIFF[d]["txt"], (", con +%d a tutte le statistiche." % piu) if piu != 0 else "."]
+	spiega.call(int(ut["d"]))
+	s.scelta.connect(func(v: Variant) -> void:
+		ut["d"] = int(v)
+		UtApp.salva()
+		spiega.call(int(v)))
+	col.add_child(_chiudi_e_aggiorna())
 
 
-## I tre obiettivi da riscuotere (PWA: #uObj, .chal): titolo, avanzamento e premio, il tasto a destra e una riga sotto.
+func _chiudi_e_aggiorna() -> Button:
+	var b: Button = TemaPixel.pulsante("Chiudi", "go")
+	b.name = "chiudi"
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.pressed.connect(func() -> void:
+		chiudi_finestra()
+		_mostra())
+	return b
+
+
+## Gli obiettivi in una finestra: uno per riquadro, con la barra di avanzamento, il premio e «Riscuoti».
+func _apri_obiettivi() -> void:
+	var col: VBoxContainer = finestra("Obiettivi", "", 600.0)
+	_obiettivi(col, UtApp.ut)
+	col.add_child(_chiudi_e_aggiorna())
+
+
+## I tre obiettivi da riscuotere (PWA: #uObj, .chal), nella finestra: ognuno in un riquadro con titolo, barra di avanzamento, premio e il tasto «Riscuoti» a destra.
 func _obiettivi(dove: VBoxContainer, ut: Dictionary) -> void:
 	var n: int = 0
 	for o in UltimateTeam.UT_OBJ:
@@ -138,35 +183,58 @@ func _obiettivi(dove: VBoxContainer, ut: Dictionary) -> void:
 		n += 1
 		if n > 3:
 			break
+		var ok: bool = UltimateTeam.obj_ok(ut, o["id"])
+		var p: PanelContainer = PanelContainer.new()
+		p.add_theme_stylebox_override("panel", TemaPixel.riquadro(TemaPixel.PANEL, TemaPixel.GOOD if ok else TemaPixel.LINE, 2, Vector2(8, 4)))
+		dove.add_child(p)
 		var riga: HBoxContainer = HBoxContainer.new()
 		riga.add_theme_constant_override("separation", 8)
+		p.add_child(riga)
 		var testi: VBoxContainer = VBoxContainer.new()
 		testi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		testi.add_theme_constant_override("separation", 0)
+		testi.add_theme_constant_override("separation", 2)
 		riga.add_child(testi)
-		for pezzo in [[str(o["txt"]), 17, TemaPixel.INK], ["%s · premio %d gettoni" % [UltimateTeam.obj_pr(ut, o["id"]), int(o["rw"])], 14, TemaPixel.MUTE]]:
-			var l: Label = TemaPixel.etichetta(pezzo[0], pezzo[1], pezzo[2])
-			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			testi.add_child(l)
-		var ok: bool = UltimateTeam.obj_ok(ut, o["id"])
-		var b: Button = TemaPixel.pulsante("Riscuoti" if ok else "In corso", "go")
+		var t: Label = TemaPixel.etichetta(str(o["txt"]), 17, TemaPixel.INK)
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		testi.add_child(t)
+		testi.add_child(_barra(UltimateTeam.obj_pr(ut, o["id"]), ok))
+		var pr: Label = TemaPixel.etichetta("%s · premio %d gettoni" % [UltimateTeam.obj_pr(ut, o["id"]), int(o["rw"])], 14, TemaPixel.MUTE)
+		pr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		testi.add_child(pr)
+		var b: Button = TemaPixel.pulsante("Riscuoti" if ok else "In corso", "go" if ok else "sec")
 		b.add_theme_font_size_override("font_size", 15)
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.disabled = not ok
 		b.pressed.connect(func() -> void:
 			UltimateTeam.riscuoti(ut, o["id"])
 			UtApp.salva()
-			_mostra())
+			_mostra()
+			_apri_obiettivi())
 		riga.add_child(b)
-		dove.add_child(riga)
-		var linea: ColorRect = ColorRect.new()
-		linea.color = Color("#1c2a40")
-		linea.custom_minimum_size = Vector2(0, 2)
-		dove.add_child(linea)
+	if n == 0:
+		dove.add_child(TemaPixel.etichetta("Hai riscosso tutti gli obiettivi.", 17, TemaPixel.GOOD))
+
+
+## La barra di un obiettivo, dall'avanzamento «2/3» (verde quando e' fatto).
+func _barra(avanzamento: String, fatto: bool) -> Control:
+	var parti: PackedStringArray = avanzamento.split("/")
+	var quota: float = 1.0 if fatto else 0.0
+	if parti.size() == 2 and parti[1].to_float() > 0.0:
+		quota = clampf(parti[0].to_float() / parti[1].to_float(), 0.0, 1.0)
+	var barra: ProgressBar = ProgressBar.new()
+	barra.show_percentage = false
+	barra.max_value = 1.0
+	barra.step = 0.0
+	barra.value = quota
+	barra.custom_minimum_size = Vector2(0, 10)
+	barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	barra.add_theme_stylebox_override("background", TemaPixel.riquadro(TemaPixel.BORDO, TemaPixel.BORDO, 0, Vector2.ZERO))
+	barra.add_theme_stylebox_override("fill", TemaPixel.riquadro(TemaPixel.GOOD if fatto else TemaPixel.ACCENT, TemaPixel.BORDO, 0, Vector2.ZERO))
+	return barra
 
 
 ## I sei turni (PWA: #uRounds, .uchip): quello in corso pieno di giallo, quelli passati in verde, quello perso in rosso.
-func _turni(ut: Dictionary) -> void:
+func _turni(dove: VBoxContainer, ut: Dictionary) -> void:
 	var riga: HBoxContainer = HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 6)
 	for i in 6:
@@ -189,7 +257,7 @@ func _turni(ut: Dictionary) -> void:
 			v.add_child(l)
 		p.add_child(v)
 		riga.add_child(p)
-	corpo.add_child(riga)
+	dove.add_child(riga)
 
 
 ## PWA: simUTMatch + showSim. La partita si gioca da sola con la forza di oggi; poi il risultato.

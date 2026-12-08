@@ -211,6 +211,36 @@ func di_segnalazione(testo: String) -> bool:
 	return true
 
 
+# ---------------------------------------------------------------- segnalazione
+
+## Il tasto «!»: solo la segnalazione (niente punteggio, statistiche o «Abbandona»: quelli stanno nella pausa). La partita si ferma come in pausa;
+## il file si prepara da solo (SegnalazionePartita) e l'esito compare qui. `contatto`: l'indirizzo a cui scrivere.
+func apri_segnalazione(contatto: String) -> bool:
+	if not ses.comando("pausa"):
+		return false
+	_testo_segnala = ""
+	var col: VBoxContainer = _apri("Segnala un problema", "", minf(560.0, get_viewport_rect().size.x - 28.0))
+	var spiega: Label = TemaPixel.etichetta("Prepariamo un file con gli ultimi secondi della partita. Mandacelo con due righe su cosa è successo: ci aiuta a correggere il problema.", 17, TemaPixel.INK)
+	spiega.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(spiega)
+	var riga: HBoxContainer = HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 8)
+	riga.add_child(TemaPixel.etichetta("Email:", 17, TemaPixel.MUTE))
+	var indirizzo: Label = TemaPixel.etichetta(contatto, 17, TemaPixel.ACCENT)
+	indirizzo.name = "contatto"
+	riga.add_child(indirizzo)
+	col.add_child(riga)
+	riga_segnalazione(col)
+	var email: Button = TemaPixel.pulsante("Scrivi un’email", "sec")
+	email.name = "scrivi_email"
+	email.pressed.connect(func() -> void: OS.shell_open("mailto:%s?subject=%s" % [contatto, "Segnalazione Pixel Ultimate".uri_encode()]))
+	var riprendi: Button = TemaPixel.pulsante("Riprendi", "go")
+	riprendi.name = "riprendi"
+	riprendi.pressed.connect(riprendi_da_pausa)
+	_riga(col, [riprendi, email])
+	return true
+
+
 # ---------------------------------------------------------------- intervallo
 
 func apri_draft() -> void:

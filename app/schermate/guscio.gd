@@ -56,7 +56,9 @@ func costruisci_finestra(titolo: String, chiudi_verso: String, larghezza: float 
 	var esterno: VBoxContainer = _telaio()
 	var pannello: PanelContainer = TemaPixel.pannello()
 	pannello.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	if get_viewport_rect().size.x - Layout.margine("left") - Layout.margine("right") - 24.0 > larghezza:
+	# larghezza fissa solo se avanza spazio anche contando insieme distanza dei tasti e margini sicuri: con il notch la finestra riempie lo schermo
+	var sicuri: Dictionary = Layout.sicuri()
+	if get_viewport_rect().size.x - 2.0 * Layout.DISTANZA_TASTI - float(sicuri["left"]) - float(sicuri["right"]) - 24.0 > larghezza:
 		pannello.custom_minimum_size.x = larghezza
 		pannello.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	esterno.add_child(pannello)

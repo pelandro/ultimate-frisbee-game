@@ -67,8 +67,17 @@ func test_giro_di_ultimate_team() -> void:
 	var gioca: Button = com.find_child("gioca", true, false) as Button
 	var simula: Button = com.find_child("simula", true, false) as Button
 	ok("il torneo ha «Gioca» e «Simula» attivi", gioca != null and not gioca.disabled and simula != null and not simula.disabled)
+	(com.find_child("obiettivi", true, false) as Button).pressed.emit()
 	var scritte: Array = com.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
-	ok("gli obiettivi si leggono, con avanzamento e premio", scritte.has(str(UltimateTeam.UT_OBJ[0]["txt"])) and scritte.any(func(t: String) -> bool: return t.ends_with("gettoni") and t.contains("premio")), str(scritte))
+	(com as GuscioSchermata).chiudi_finestra()
+	ok("gli obiettivi si leggono nella loro finestra, con avanzamento e premio", scritte.has(str(UltimateTeam.UT_OBJ[0]["txt"])) and scritte.any(func(t: String) -> bool: return t.ends_with("gettoni") and t.contains("premio")), str(scritte))
+	ok("in pagina restano pochi tasti: niente obiettivi e difficolta' sparsi", com.find_child("obiettivi", true, false) is Button and com.find_child("difficolta", true, false) is Button and com.find_child("difficolta_2", true, false) == null)
+	(com.find_child("difficolta", true, false) as Button).pressed.emit()
+	var difficile: Button = com.find_child("difficolta_2", true, false) as Button
+	if difficile != null:
+		difficile.pressed.emit()
+	ok("la difficolta' si sceglie nella sua finestra e si salva", difficile != null and int(UtApp.ut["d"]) == 2)
+	(com as GuscioSchermata).chiudi_finestra()
 	com.queue_free()
 	await albero.process_frame
 	# la squadra, il Negozio

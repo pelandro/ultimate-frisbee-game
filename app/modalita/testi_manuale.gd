@@ -14,6 +14,8 @@ static var lette: Dictionary = {}
 
 ## Paragrafi dell'app che non sono piu' quelli della PWA (docs/DIFFERENZE-NOTE.md): il testo vecchio e quello nuovo. Le traduzioni dei nuovi stanno in dati/lingue/app.json («ricchi»).
 const PARAGRAFI_NUOVI: Dictionary = {
+	"Dal menu iniziale scegli: <b>Carriera</b> (più stagioni: si apre con i tre slot), <b>Partita veloce</b>, <b>Torneo</b> e <b>Ultimate Team</b> (carte). Guida, Guida passo passo, Audio e Impostazioni stanno in «Altro», in alto a destra.":
+		"Dal menu iniziale scegli: <b>Carriera</b> (più stagioni: si apre con i tre slot), <b>Partita veloce</b>, <b>Torneo</b> e <b>Ultimate Team</b> (carte). Guida e Impostazioni stanno in «Altro», in alto a destra: la Guida passo passo si apre dalla Guida, la musica si regola nelle Impostazioni.",
 	"Il pulsante «Questa settimana» apre l’elenco di ciò che serve adesso (il numero dice quante cose ci sono): ogni riga porta alla schermata giusta. «Consiglio» apre un suggerimento; «Un altro» passa al seguente.":
 		"In «Questa settimana» leggi notizie e avvisi e rispondi alle decisioni. Tocca un’attività per aprire la relativa schermata. «Consiglio» apre un suggerimento.",
 	"<b>Posta</b>: solo ciò che chiede un’azione. «Da decidere» (offerte, ritiri, cessioni, panchine e scambi) e «Avvisi» (infortuni, addii, conti, stanchezza): una riga ciascuno con il suo pulsante, il testo intero al tocco; gli avvisi letti passano nell’Archivio dopo la partita. Crescite, rientri, traguardi e mercato sono nella scheda <b>Notizie</b>, riassunti in «Questa settimana»; non accendono la campanella.":

@@ -104,7 +104,16 @@ func precocita_in_corso() -> bool:
 	return _precocita != null
 
 
+## Le liste che scorrono mostrano l'indizio in fondo (IndizioScorrimento): Scorrimento, nei servizi, avvisa; il disegno e' dell'interfaccia. Dopo: l'autoload
+## Scorrimento viene caricato dopo questo.
+func _collega_indizi() -> void:
+	var s: Node = get_node_or_null("/root/Scorrimento")
+	if s != null and not s.is_connected("lista_nuova", IndizioScorrimento.aggiungi):
+		s.connect("lista_nuova", IndizioScorrimento.aggiungi)
+
+
 func _ready() -> void:
+	_collega_indizi.call_deferred()
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if OS.is_debug_build() and DisplayServer.get_name() != "headless" and (
 			args.has("--profila-sessione") or bool(ProjectSettings.get_setting("diagnostica/profila_sessione", false))):

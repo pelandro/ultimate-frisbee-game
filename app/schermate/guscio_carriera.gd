@@ -13,6 +13,9 @@ var _colonna: Control = null
 var _sopra: VBoxContainer = null
 var _fascia_centro: HBoxContainer = null
 var _barre_in_attesa: bool = false
+var _margini: MarginContainer = null
+var _sicuri: Dictionary = {}
+var _controllo_lati: Timer = null
 
 
 ## In un campionato femminile le scritte della carriera sono al femminile (PWA: femNow). Si torna indietro con la colonna: niente «‹ Indietro».
@@ -35,17 +38,37 @@ func _telaio() -> VBoxContainer:
 	_sopra.add_child(_fascia_centro)
 	var m: MarginContainer = MarginContainer.new()
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var destra: bool = BarreCarriera.a_destra()
-	m.add_theme_constant_override("margin_left", Layout.margine("left") if destra else 10)
-	m.add_theme_constant_override("margin_top", 6)
-	m.add_theme_constant_override("margin_right", 10 if destra else Layout.margine("right"))
-	m.add_theme_constant_override("margin_bottom", Layout.margine("bottom"))
+	_margini = m
+	_applica_margini()
 	_fascia_centro.add_child(m)
+	if _controllo_lati == null:   # il telefono girato di 180 gradi sposta il ritaglio dall'altra parte senza cambiare la dimensione della finestra
+		_controllo_lati = Timer.new()
+		_controllo_lati.wait_time = 0.5
+		_controllo_lati.timeout.connect(_controlla_lati)
+		add_child(_controllo_lati)
+		_controllo_lati.start()
 	var esterno: VBoxContainer = VBoxContainer.new()
 	esterno.add_theme_constant_override("separation", 6)
 	m.add_child(esterno)
 	_programma_barre()
 	return esterno
+
+
+func _applica_margini() -> void:
+	_sicuri = Layout.sicuri()
+	var destra: bool = BarreCarriera.a_destra()
+	_margini.add_theme_constant_override("margin_left", Layout.margine("left") if destra else 10)
+	_margini.add_theme_constant_override("margin_top", 6)
+	_margini.add_theme_constant_override("margin_right", 10 if destra else Layout.margine("right"))
+	_margini.add_theme_constant_override("margin_bottom", Layout.margine("bottom"))
+
+
+## Se i margini sicuri cambiano (telefono girato: il ritaglio passa dall'altro lato) la colonna va dalla parte libera e i margini si rifanno.
+## Due volte al secondo e solo un confronto: non pesa.
+func _controlla_lati() -> void:
+	if _margini != null and Layout.sicuri() != _sicuri:
+		_applica_margini()
+		_programma_barre()
 
 
 ## La prima costruzione e i ridisegni nello stesso giro usano i dati più recenti.

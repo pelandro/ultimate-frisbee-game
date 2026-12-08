@@ -28,7 +28,8 @@ var replay: ReplayMeta
 var resto: float = 0.0                 # simRemainder: il tempo non ancora simulato (passo fisso di 1/60 s)
 var registrazione: Variant = null      # Array di fotogrammi registrati, o null se non si registra
 var ultimo_replay: Variant = null      # cio' che la grafica disegna al posto del campo durante il replay ({a, b, f}) o null
-## A fine partita (recordFinishedMatch): restituisce G.finish. Predefinito: la partita veloce. La carriera (tappa M7) ne collega uno suo.
+## A fine partita (recordFinishedMatch, ramo della carriera): la modalita' registra da se' la partita (segna G.recorded, rimette la forma, scrive G.finish).
+## Predefinito (non collegato): la partita veloce, che non cambia nulla.
 var alla_fine: Callable = Callable()
 ## Chiamato con la PWA HOOKS.newMatch, dopo che il replay si e' svuotato (per la grafica).
 var a_nuova_partita: Callable = Callable()
@@ -136,12 +137,12 @@ func _fine_partita() -> void:
 	var g: StatoPartita = sim.g
 	if not g.in_match or g.recorded == true:
 		return
+	if alla_fine.is_valid():
+		alla_fine.call()   # prima che G.recorded sia vero: la carriera lo controlla e altrimenti non registrerebbe nulla
+		return
 	g.recorded = true
 	sim.prep.restore_form()
-	if alla_fine.is_valid():
-		g.finish = alla_fine.call()
-	else:
-		g.finish = {"msg": MESSAGGIO_PARTITA_VELOCE, "grow": [], "mny": "", "hurt": [], "title": null}
+	g.finish = {"msg": MESSAGGIO_PARTITA_VELOCE, "grow": [], "mny": "", "hurt": [], "title": null}
 
 
 ## PWA: HOOKS.toast (20-ui/01-base-camera.js), la parte che scrive nello stato: chi prende in tuffo resta a terra (p.dv), chi prende in salto

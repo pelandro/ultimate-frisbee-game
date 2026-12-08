@@ -233,7 +233,7 @@ func _pulsante_riconoscimenti() -> Button:
 	return b
 
 
-## Il riquadro di «Altro» (PWA: tMenu, 31-menu-altro.js): si chiude toccando una voce (non la musica, che si accende e si spegne restando li') o fuori.
+## Il riquadro di «Altro» (PWA: tMenu, 31-menu-altro.js): si chiude toccando una voce o fuori.
 func _costruisci_menu() -> void:
 	_menu = Control.new()
 	_menu.name = "menu_altro"
@@ -259,29 +259,14 @@ func _costruisci_menu() -> void:
 	v.add_theme_constant_override("separation", 6)
 	pan.add_child(v)
 	# una voce per riga con la sua icona; l'Amministrazione chiede il codice una volta per dispositivo (prima stava nella classifica online)
-	for voce in [["Guida", "aiuto", "guida"], ["Amministrazione", "ingranaggio", "ut_admin"], ["", "musica", ""], ["Impostazioni", "ingranaggio", "impostazioni"]]:
-		var b: Button = _pulsante_musica() if voce[0] == "" else TemaPixel.pulsante(voce[0], "sec")
+	# la musica non c'e': sta gia' nelle Impostazioni (richiesta del proprietario)
+	for voce in [["Guida", "aiuto", "guida"], ["Amministrazione", "ingranaggio", "ut_admin"], ["Impostazioni", "ingranaggio", "impostazioni"]]:
+		var b: Button = TemaPixel.pulsante(voce[0], "sec")
 		b.custom_minimum_size = Vector2(0, 40)
 		IconaSezione.su_pulsante(b, voce[1])
-		if voce[0] != "":
-			var scena: String = "res://app/schermate/%s.tscn" % voce[2]
-			b.pressed.connect(func() -> void: Navigazione.apri(scena))
+		var scena: String = "res://app/schermate/%s.tscn" % voce[2]
+		b.pressed.connect(func() -> void: Navigazione.apri(scena))
 		v.add_child(b)
-
-
-func _pulsante_musica() -> Button:
-	var imp: Node = get_node_or_null("/root/Impostazioni")
-	var b: Button = TemaPixel.pulsante("Musica sì", "sec")
-	b.name = "musica"
-	if imp == null:
-		b.disabled = true
-		return b
-	var aggiorna: Callable = func() -> void: b.text = "Musica sì" if bool(imp.call("ottieni", "musica")) else "Musica no"
-	b.pressed.connect(func() -> void:
-		imp.call("imposta", "musica", not bool(imp.call("ottieni", "musica")))
-		aggiorna.call())
-	aggiorna.call()
-	return b
 
 
 func _apri_menu(aperto: bool) -> void:
