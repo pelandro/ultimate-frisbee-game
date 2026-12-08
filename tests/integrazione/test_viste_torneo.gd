@@ -60,6 +60,8 @@ func _chiudi(s: Node) -> void:
 ## PWA: 33-elimina-carriera.js e 22-esonero.js.
 func test_slot_ed_esonero() -> void:
 	var sv: StatoCarriera = _nuova("BFD La Fotta Offence")
+	# La finestra dell’esonero si prova senza un avviso urgente da chiudere prima.
+	sv.d["alerts"] = []
 	sv.d["fired"] = {"team": sv.team, "s": 1, "r": 0, "offers": EconomiaPartita.fired_offers(sv)}
 	CarrieraApp.salva()
 	var casa: Control = (load("res://app/schermate/carriera_home.tscn") as PackedScene).instantiate() as Control

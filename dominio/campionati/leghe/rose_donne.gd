@@ -63,4 +63,5 @@ static func women_roster(club: String, seed_str: String, _stagione: int) -> Arra
 		var rng2: Rng = Rng.new(Js.hash_str(seed_str + "|women|" + club + "|" + name2))
 		var ya: Array = [-age, false] if age < 0 else GiocatoriVeri.ln_age_of(name2, age, hi2)
 		out.append(GiocatoriVeri.us_card(sur2, nm2, ya[0], role2, float(level2), rng2, {"f": true} if ya[1] else {"f": true, "ae": 1}))
+	RevisioneOvr.applica_tornei(club, out)
 	return RoseLega.ln_roster_names(out)
