@@ -32,18 +32,42 @@ func _squadra(seme: int) -> Dictionary:
 	return ut
 
 
+func test_senza_squadra_online() -> void:
+	var db: DbFinto = DbFinto.new()
+	var t: Dictionary = {"ms": NOV_10}
+	var s: UtOnline = _servizio(db, "user://prova_adm_senza_squadra/", t)
+	Salvataggi.elimina(s.cartella + UtOnline.KEY_SERVIZIO + ".json")
+	var adm: UtAmministrazione = UtAmministrazione.new(s)
+	var iscrizioni: Callable = func() -> int: return db.richieste.filter(func(r: Dictionary) -> bool: return str(r["url"]).begins_with("https://identitytoolkit.googleapis.com/")).size()
+	ok("senza aver scelto un nome non c'e' nessun accesso", s.p.is_empty() and not Salvataggi.leggi(UtOnline.KEY_SERVIZIO, s.cartella + UtOnline.KEY_SERVIZIO + ".json", UtOnline.VERSIONE)["ok"])
+	db.rifiuta = ["ut"]
+	var no: Dictionary = await adm.entra("sbagliato")
+	ok("un codice rifiutato non si salva nemmeno senza squadra", not no["ok"] and no["rifiutato"] and adm.codice() == "")
+	db.rifiuta = []
+	var si: Dictionary = await adm.entra("codice-di-prova")
+	ok("il codice si accetta anche senza aver scelto un nome", si["ok"] and adm.codice() == "codice-di-prova" and db.radice["ut"]["ctl"]["k"] == "codice-di-prova")
+	ok("non nasce nessun profilo online: solo un accesso di servizio, creato una volta", s.p.is_empty() and int(iscrizioni.call()) == 1)
+	ok("i numeri d'uso si leggono con quell'accesso", (await adm.statistiche())["ok"])
+	await adm.entra("codice-di-prova")
+	ok("entrare di nuovo non crea un altro accesso", int(iscrizioni.call()) == 1)
+	var al_chiuso: DbFinto = DbFinto.new()
+	al_chiuso.rete = false
+	var s2: UtOnline = _servizio(al_chiuso, "user://prova_adm_senza_rete/", t)
+	Salvataggi.elimina(s2.cartella + UtOnline.KEY_SERVIZIO + ".json")
+	var offline: Dictionary = await UtAmministrazione.new(s2).entra("codice-di-prova")
+	ok("senza rete il codice non si salva e l'errore e' chiaro", not offline["ok"] and not offline["rifiutato"] and UtAmministrazione.new(s2).codice() == "")
+
+
 func test_amministratore() -> void:
 	var db: DbFinto = DbFinto.new()
 	var t: Dictionary = {"ms": NOV_10}
 	var s: UtOnline = _servizio(db, "user://prova_adm/", t)
 	var adm: UtAmministrazione = UtAmministrazione.new(s)
-	ok("senza profilo il pulsante non si vede", not adm.visibile())
 	await s.scegli_nome("Capo", _squadra(21))
 	for g in 11:   # l'amministratore stesso gioca dieci partite: avra' il badge del mese chiuso
 		s.segna_inizio({"id": "x", "n": "Altro", "p": 1000, "pw": 60})
 		s.registra(_squadra(21), true, 2)
 	await s.invia_in_sospeso()
-	ok("con un profilo il pulsante si vede", adm.visibile())
 	ok("nessun codice sul dispositivo", adm.codice() == "")
 	# il codice: le regole lo accettano o no
 	db.rifiuta = ["ut"]

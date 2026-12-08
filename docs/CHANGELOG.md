@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **L'amministratore non richiede più una squadra online**. Prima il codice funzionava solo dopo aver scelto un nome in Sfide online (senza un profilo l'app rispondeva «Nessun accesso: scegli il nome»), anche se la voce «Amministrazione» è subito in «Altro». Ora, la prima volta che inserisci il codice, l'app crea da sola un accesso anonimo di servizio, salvato sul dispositivo e usato solo per le scritte dell'amministratore: non nasce nessun profilo né nome in classifica. Se hai già un profilo online usa quello. Senza internet il codice non si salva e l'errore è chiaro.
+
 - **Verifica: la prova del pianificatore copia anche `esito-godot.js`**. Dopo #231 `tools/test.js` carica `tools/esito-godot.js`, ma `tools/test-piano-ci.js` costruiva il suo repository di prova con il solo `test.js`: il job «Workflow e strumenti» falliva con «Cannot find module». Ora copia anche il nuovo file.
 
 - **Verifica: Godot che cade in chiusura non blocca più le pull request**. Godot 4.7.2 ha un difetto suo: dopo che tutti i test sono finiti può usare memoria già liberata e il processo muore («corrupted size»). Non tocca il gioco, ma faceva rosso la verifica delle pull request che toccano solo l'area `app`. Ora `tools/test.js` accetta la morte per segnale solo se il riepilogo dice «N controlli superati su N» (N maggiore di zero) e non ci sono errori di script; un test fallito o una morte prima del riepilogo restano rossi. La nota compare nel riepilogo.

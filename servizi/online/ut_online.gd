@@ -10,6 +10,7 @@ extends RefCounted
 const KEY_REAL: String = "ut_profilo"
 const KEY_EROI: String = "ut_profilo_eroi"
 const KEY_OBIETTIVI: String = "ut_obiettivi"
+const KEY_SERVIZIO: String = "ut_accesso_servizio"
 const VERSIONE: int = 1
 
 var fb: Firebase = Firebase.new()
@@ -163,11 +164,39 @@ static func righe(j: Variant) -> Array:
 
 
 func _db(metodo: String, percorso: String, corpo: Variant = null, q: String = "") -> Dictionary:
-	var e: Dictionary = await fb.chiama(metodo, percorso, corpo, q, str(p.get("rt", "")) if not p.is_empty() else str(_leggi(not hm).get("rt", "")))
-	if str(e.get("rt_nuovo", "")) != "" and not p.is_empty():
-		p["rt"] = e["rt_nuovo"]
-		salva_profilo()
+	var rt: String = str(p.get("rt", "")) if not p.is_empty() else str(_leggi(not hm).get("rt", ""))
+	var di_servizio: bool = rt == ""   # nessun profilo con accesso: si usa quello di servizio dell'amministratore (se c'e')
+	if di_servizio:
+		rt = _rt_servizio()
+	var e: Dictionary = await fb.chiama(metodo, percorso, corpo, q, rt)
+	if str(e.get("rt_nuovo", "")) != "":
+		if di_servizio:
+			_salva_rt_servizio(str(e["rt_nuovo"]))
+		elif not p.is_empty():
+			p["rt"] = e["rt_nuovo"]
+			salva_profilo()
 	return e
+
+
+## Il token di rinnovo dell'accesso di servizio di questo dispositivo ("" = non c'e'). Serve solo all'amministratore quando non ha scelto un nome in Sfide online.
+func _rt_servizio() -> String:
+	var r: Dictionary = Salvataggi.leggi(KEY_SERVIZIO, _percorso(KEY_SERVIZIO), VERSIONE)
+	return str(r["contenuto"].get("rt", "")) if (r["ok"] and r["contenuto"] is Dictionary) else ""
+
+
+func _salva_rt_servizio(rt: String) -> void:
+	Salvataggi.scrivi(KEY_SERVIZIO, _percorso(KEY_SERVIZIO), {"rt": rt}, VERSIONE)
+
+
+## Fa in modo che le scritture dell'amministratore abbiano un accesso anche senza profilo online: se non c'e' un accesso (del profilo o di servizio) ne crea uno anonimo, una volta sola per dispositivo. {ok, e?}
+func assicura_accesso() -> Dictionary:
+	if (not p.is_empty() and str(p.get("rt", "")) != "") or str(_leggi(false).get("rt", "")) != "" or str(_leggi(true).get("rt", "")) != "" or _rt_servizio() != "":
+		return {"ok": true}
+	var a: Dictionary = await fb.sign_up()
+	if not a["ok"]:
+		return a
+	_salva_rt_servizio(str(a["rt"]))
+	return {"ok": true}
 
 
 ## PWA: uoWrite(task). Le scritture una alla volta, nell'ordine in cui arrivano.
