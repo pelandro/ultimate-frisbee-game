@@ -40,6 +40,7 @@ function piano(base){
 try{
   git('init','--quiet');
   scrivi('tools/test.js',fs.readFileSync(path.join(__dirname,'test.js')));
+  scrivi('tools/esito-godot.js',fs.readFileSync(path.join(__dirname,'esito-godot.js')));   // test.js lo carica: senza, il pianificatore di prova non parte
   scrivi(workflow,contenutoWorkflow);
   scrivi('legacy-pwa/src/main.js','// versione iniziale\n');
   const base=commit();
