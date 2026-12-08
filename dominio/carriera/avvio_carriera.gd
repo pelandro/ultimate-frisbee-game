@@ -22,6 +22,10 @@ static func da_voce_roster(o: Dictionary) -> Dictionary:
 		p["star"] = true
 		p["nat"] = o.get("nat")
 	_porta_storia(o, p)
+	for campo: String in ProfiliPotenziale.CAMPI:
+		if o.has(campo):
+			var valore: Variant = o[campo]
+			p[campo] = valore.duplicate(true) if valore is Dictionary else valore
 	return p
 
 
@@ -134,6 +138,7 @@ static func career_init(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 			ctx.mercato.call(sv, ctx)
 		sv.d["mkStars"] = 3
 	CampionatoIA.league_anchors(sv)
+	ProfiliPotenziale.inizializza_bacini(sv)
 	for p in sv.squad:
 		VitaGiocatori.ret_anchor(p)
 	Allenatore.init(sv)

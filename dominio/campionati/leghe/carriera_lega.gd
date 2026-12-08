@@ -87,10 +87,15 @@ static func sim_comp(sv: StatoCarriera, ctx: ContestoCarriera, tr: Dictionary, c
 	var ord: Array = []
 	for p in comp["pools"]:
 		var t: Dictionary = TabelleUsa.fresh_tab(p)
-		for R in PartiteMinime.grp_sched(p.size(), g):
-			for ij in R:
-				var r: Array = Campionato.sim_power(sv, ctx, p[ij[0]], p[ij[1]])
-				StagioneLega.add_group_result(t, p[ij[0]], p[ij[1]], r[0], r[1], results)
+		var calendario: Array = PartiteMinime.grp_sched(p.size(), g)
+		for giornata: int in calendario.size():
+			for ij in calendario[giornata]:
+				var a: String = p[ij[0]]
+				var b: String = p[ij[1]]
+				var r: Array = Campionato.sim_power(sv, ctx, a, b)
+				StagioneLega.add_group_result(t, a, b, r[0], r[1], results)
+				ProvePotenziale.partita_ia(sv, a, b, r[0] + r[1], giornata, calendario.size())
+				ProvePotenziale.partita_ia(sv, b, a, r[0] + r[1], giornata, calendario.size())
 		ord.append(TabelleUsa.ranking(t, p))
 	var F: Variant = null
 	if not (tr["fin"] as Array).is_empty():

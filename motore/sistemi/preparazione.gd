@@ -168,6 +168,7 @@ func set_squad(lista: Array) -> void:
 		if o.has("trait"):
 			d["trait"] = o["trait"]
 		var p: GiocatoreSim = new_player(0, i, d)
+		p.cap_sviluppo = o.get("cap_sviluppo")
 		p.sur = o.get("sur")
 		p.inj = float(int(o.get("inj", 0)))
 		p.abs = float(int(o.get("abs", 0)))

@@ -109,6 +109,14 @@ static func age_players(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	var rost: Dictionary = sv.d.get("rost", {})
 	for n in rost:
 		for o in rost[n]:
+			if not RegolePwa.solo_pwa and o.get("prove_sviluppo") is Dictionary:
+				var rng: Rng = Rng.da_testo("seduta|%s|%d" % [o.get("full", ""), sv.season])
+				var indirizzo: Dictionary = Allenamenti.CATS[int(Js.hash_str(str(o.get("full", ""))) % Allenamenti.CATS.size())]
+				var cambi: Array = []
+				for _seduta: int in 5:
+					cambi.append_array(Allenamenti.train_category(rng, o, indirizzo)["changes"])
+				ProvePotenziale.allenamento(o, sv.season - 1, cambi)
+				ProvePotenziale.valuta(o, sv.season - 1)
 			Progressione.age_player(ctx.rng, o)
 	for p in sv.squad:
 		Progressione.age_player(ctx.rng, p)
@@ -190,7 +198,7 @@ static func evolve_league(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 			var livello: float = lvl - 9.0 + R.call() * 5.0
 			var eta: int = 16 + int(floorf(R.call() * 4.0))
 			var dp: Dictionary = Potenziali.pot_draw("mkt", lvl + 2.0 + 0.5 * hl, R, (acad * pk - 1.0) * 4.0)
-			ro3.append(GiocatoriGenerati.gen_player(livello, eta, "%s|yo|%s|%d|%d" % [Js.stringa(sv.d.get("seed")), n, sv.season, j], Potenziali.pot_b(dp["p"]), str(sv.d.get("lk", ""))))
+			ro3.append(GiocatoriGenerati.prospetto(sv, n, livello, eta, "%s|yo|%s|%d|%d" % [Js.stringa(sv.d.get("seed")), n, sv.season, j], Potenziali.pot_b(dp["p"])))
 			j += 1
 		while ro3.size() > 20:
 			var w: Dictionary = Js.ordina_stabile(ro3, func(a2: Dictionary, b2: Dictionary) -> float: return Overall.ovr_x(a2) - Overall.ovr_x(b2))[0]
@@ -202,6 +210,8 @@ static func evolve_league(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 		var best: Array = Js.ordina_stabile(ro3, by_ovr_desc).slice(0, 11)
 		if absf(gap) > 0.3:
 			for o in best:
+				if not RegolePwa.solo_pwa and (o.has("cap_sviluppo") or int(o["age"]) <= 25):
+					continue
 				if gap > 0.0 and o["age"] > 29:
 					continue
 				if gap < 0.0 and o["age"] < 24 and R.call() < 0.4:
