@@ -10,6 +10,9 @@ var _testata: HBoxContainer
 var al_indietro: Callable
 ## Da mettere prima di `costruisci`: il titolo senza la fascia dietro (le Impostazioni, come nella web).
 var senza_fascia: bool = false
+const SEP_COLONNA: int = 6
+var _fondo: Control = null   # lo spazio di fondo della colonna (_metti_fondo)
+var _liste_in_fondo: Array[ScrollContainer] = []
 
 
 func costruisci(titolo: String, indietro_a: String = "res://app/main.tscn", musica: String = "home") -> void:
@@ -96,11 +99,93 @@ func _telaio() -> VBoxContainer:
 	var m: MarginContainer = MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Layout.applica(m)   # i margini sicuri del telefono (notch, indicatore Home) arrivano da Layout
+	m.add_theme_constant_override("margin_bottom", 0)   # quello di sotto lo tiene il fondo della colonna (_metti_fondo)
 	add_child(m)
 	var esterno: VBoxContainer = VBoxContainer.new()
-	esterno.add_theme_constant_override("separation", 6)
+	esterno.add_theme_constant_override("separation", SEP_COLONNA)
 	m.add_child(esterno)
+	_metti_fondo(esterno)
 	return esterno
+
+
+## Lo spazio libero in fondo allo schermo (l'indicatore Home, o il margine minimo, Layout.margine("bottom")) non e' un margine fisso della colonna ma il suo
+## ultimo elemento. Se in fondo alla schermata c'e' una lista che scorre, lo prende lei: arriva fino al bordo dello schermo e tiene lo stesso spazio vuoto
+## alla fine del contenuto. Cosi' le carte scorrono fino in fondo invece di fermarsi tagliate sopra una striscia vuota, e a fine lista l'ultima riga resta
+## sopra l'indicatore come prima. Le schermate con pulsanti in fondo non cambiano. Nessun lavoro a ogni fotogramma: si rifa' quando nasce o sparisce una
+## lista e quando cambiano i margini.
+func _metti_fondo(colonna: VBoxContainer) -> void:
+	_fondo = Control.new()
+	_fondo.name = "FondoSicuro"
+	_fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	colonna.add_child(_fondo, false, Node.INTERNAL_MODE_BACK)   # interno: resta sempre ultimo e chi scorre i figli della colonna non lo vede
+	aggiorna_fondo()
+	var s: Node = get_node_or_null("/root/Scorrimento")
+	if s != null and not s.is_connected("lista_nuova", _lista_nuova):
+		s.connect("lista_nuova", _lista_nuova)
+
+
+## Ridistribuisce lo spazio di fondo (anche dopo un cambio dei margini sicuri).
+func aggiorna_fondo() -> void:
+	if _fondo == null:
+		return
+	var h: int = Layout.margine("bottom")
+	var vive: Array[ScrollContainer] = []
+	for x in _liste_in_fondo:
+		if is_instance_valid(x) and (x as ScrollContainer).is_inside_tree() and not (x as ScrollContainer).is_queued_for_deletion():
+			vive.append(x)
+	_liste_in_fondo = vive
+	_fondo.custom_minimum_size.y = float(maxi(0, h - SEP_COLONNA))
+	_fondo.visible = _liste_in_fondo.is_empty()
+	for l in _liste_in_fondo:
+		var contenuto: BoxContainer = l.get_child(0) as BoxContainer
+		var coda: Control = contenuto.get_node_or_null("FondoLista") as Control if contenuto != null else null
+		if coda != null:
+			coda.custom_minimum_size.y = float(maxi(0, h - contenuto.get_theme_constant("separation")))
+		l.set_meta("fondo_sicuro", h)
+
+
+func _lista_nuova(id: int) -> void:
+	var l: ScrollContainer = instance_from_id(id) as ScrollContainer
+	if l == null or _fondo == null or l in _liste_in_fondo or not is_ancestor_of(l) or not _in_fondo(l):
+		return
+	var contenuto: VBoxContainer = l.get_child(0) as VBoxContainer if l.get_child_count() > 0 else null
+	if contenuto == null:
+		return
+	var coda: Control = Control.new()
+	coda.name = "FondoLista"
+	coda.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	contenuto.add_child(coda, false, Node.INTERNAL_MODE_BACK)   # resta dopo le righe aggiunte piu' tardi
+	_liste_in_fondo.append(l)
+	l.tree_exiting.connect(func() -> void:
+		_liste_in_fondo.erase(l)
+		aggiorna_fondo.call_deferred())
+	aggiorna_fondo()
+
+
+## Una lista che scorre in verticale, si allunga e sta in fondo alla colonna: ogni contenitore tra lei e la colonna e' una riga (dove conta solo chi
+## e' in fondo), una fila o un margine. Pannelli e finestre sopra la schermata restano come sono.
+func _in_fondo(l: ScrollContainer) -> bool:
+	if l.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED or not (l.size_flags_vertical & Control.SIZE_EXPAND):
+		return false
+	var colonna: Node = _fondo.get_parent()
+	var n: Node = l
+	while n != colonna:
+		var su: Node = n.get_parent()
+		if su == null or not (su is VBoxContainer or su is HBoxContainer or su is MarginContainer):
+			return false
+		if su is VBoxContainer and _ultimo_visibile(su) != n:
+			return false
+		n = su
+	return true
+
+
+static func _ultimo_visibile(box: Node) -> Node:
+	var figli: Array[Node] = box.get_children()
+	for i in range(figli.size() - 1, -1, -1):
+		var c: Control = figli[i] as Control
+		if c != null and c.visible:
+			return c
+	return null
 
 
 ## Qualcosa in fondo alla testata, a destra (PWA: i passi, le scelte accanto al titolo).

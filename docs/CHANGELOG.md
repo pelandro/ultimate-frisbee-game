@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Schermate: le liste scorrono fino in fondo allo schermo**. Su iPhone in orizzontale le liste (per esempio le carte della Squadra) si fermavano sopra lo spazio dell'indicatore Home e la seconda fila sembrava tagliata sopra una striscia vuota. Ora una lista che sta in fondo alla schermata arriva al bordo e tiene lo spazio vuoto alla fine del contenuto: scorrendo fino in fondo l'ultima riga resta sopra l'indicatore, come prima. Le schermate con pulsanti in fondo non cambiano. Vale per tutte le schermate (`GuscioSchermata`); l'indizio che la lista continua è solo la freccetta gialla, sopra lo spazio vuoto, senza più la sfumatura scura che si vedeva come una fascia nera sulle carte.
+
 - **Verifica: la prova del pianificatore copia anche `esito-godot.js`**. Dopo #231 `tools/test.js` carica `tools/esito-godot.js`, ma `tools/test-piano-ci.js` costruiva il suo repository di prova con il solo `test.js`: il job «Workflow e strumenti» falliva con «Cannot find module». Ora copia anche il nuovo file.
 
 - **Verifica: Godot che cade in chiusura non blocca più le pull request**. Godot 4.7.2 ha un difetto suo: dopo che tutti i test sono finiti può usare memoria già liberata e il processo muore («corrupted size»). Non tocca il gioco, ma faceva rosso la verifica delle pull request che toccano solo l'area `app`. Ora `tools/test.js` accetta la morte per segnale solo se il riepilogo dice «N controlli superati su N» (N maggiore di zero) e non ci sono errori di script; un test fallito o una morte prima del riepilogo restano rossi. La nota compare nel riepilogo.
