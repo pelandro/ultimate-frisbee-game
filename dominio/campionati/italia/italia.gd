@@ -27,10 +27,17 @@ static func opzioni_rosa(n: String, minimo: int, team: Dictionary) -> Dictionary
 	return o
 
 
+## Rose reali condivise fra Carriera, Partita veloce e Torneo.
+static func rosa_reale(n: String, seme: String, minimo: int) -> Array:
+	var real: Dictionary = Dati.italia()["real"]
+	var rosa: Array = RoseVere.real_roster(real.get(n, []), seme, real_opt(n, minimo), Precocita.valore)
+	RevisioneOvr.applica_tornei(n, rosa)
+	return rosa
+
+
 ## PWA: LEAGUES[0].roster(n): la rosa mostrata prima di scegliere il club (seme «preview|club», 9 giocatori minimi).
 static func rosa_anteprima(n: String) -> Array:
-	var real: Dictionary = Dati.italia()["real"]
-	return RoseVere.real_roster(real.get(n, []), "preview|" + n, real_opt(n, 9), Precocita.valore)
+	return rosa_reale(n, "preview|" + n, 9)
 
 
 ## PWA: aiRoster(n) con il seme della carriera: SV.seed + '|' + n.
@@ -38,5 +45,5 @@ static func rosa_avversaria(n: String, seme_carriera: String) -> Array:
 	var team: Dictionary = Dati.italia()["team"]
 	var real: Dictionary = Dati.italia()["real"]
 	if real.has(n):
-		return RoseVere.real_roster(real[n], seme_carriera + "|" + n, real_opt(n, 7), Precocita.valore)
+		return rosa_reale(n, seme_carriera + "|" + n, 7)
 	return GenerazioneRose.make_roster(team[n]["power"], seme_carriera + "|" + n)

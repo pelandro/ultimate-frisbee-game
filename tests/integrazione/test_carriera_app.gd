@@ -330,6 +330,8 @@ func test_rosa_e_decisioni() -> void:
 	merc.queue_free()
 	await albero.process_frame
 	# la posta: un avviso con decisione compare e si risolve
+	# La simulazione precedente può aver lasciato avvisi propri della rosa e della stagione.
+	sv.d["alerts"] = []
 	Notizie.alert_add(sv, "off", "Un club offre crediti per un tuo giocatore.", {"full": sv.squad[0]["full"], "act": "unhappy", "seen": false})
 	sv.squad[0]["mood"] = 2
 	sv.d["alerts"][0]["sh"] = 1   # già mostrato: verifica l’accesso da Questa settimana

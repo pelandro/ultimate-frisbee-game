@@ -26,7 +26,7 @@ func _initialize() -> void:
 	for r: Array in Dati.europa()["clubs"]:
 		registra("EUCF-virtuale", r[0], GenerazioneRose.make_roster(r[2], SEME + "|" + str(r[0])))
 	var stelle: Array = []
-	for r: Array in Dati.stelle():
+	for r: Array in RevisioneOvr.stelle_mercato():
 		stelle.append(GiocatoriVeri.star_player(r, Rng.da_testo(SEME + str(r[0])), 1))
 	registra("mercato", "stelle", stelle)
 	var catalogo: Array = []

@@ -31,15 +31,17 @@ const LIMITE_ROSE: int = 8
 static var _rose: Dictionary[String, Array] = {}
 static var _stagione_cache: int = -1
 static var _revisione_cache: int = -1
+static var _regole_pwa_cache: bool = false
 
 
 static func _verifica_cache() -> void:
 	var stagione: int = CarrieraApp.sv.season if CarrieraApp.attiva() else 1
-	if _stagione_cache != stagione or _revisione_cache != Precocita.revisione:
+	if _stagione_cache != stagione or _revisione_cache != Precocita.revisione or _regole_pwa_cache != RegolePwa.solo_pwa:
 		_rose.clear()
 		_forze.clear()
 		_stagione_cache = stagione
 		_revisione_cache = Precocita.revisione
+		_regole_pwa_cache = RegolePwa.solo_pwa
 		# Nelle build le forze della stagione 1 arrivano già calcolate (CalcoliPronti): Torneo e Partita veloce non rifanno le rose
 		# di tutti i club. Le rose delle due squadre in campo si preparano comunque prima di «Gioca».
 		if stagione == 1 and Precocita.revisione == 0:

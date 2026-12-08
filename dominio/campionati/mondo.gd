@@ -154,7 +154,7 @@ static func foreign_roster(n: String, seed_str: String, stagione: int) -> Array:
 		return RoseUsa.us_roster(n, seed_str, {}, stagione)
 	if FormatiLeghe.by().has(n):
 		return RoseLega.ln_roster(n, seed_str, {}, stagione)
-	return RoseVere.real_roster(Dati.italia()["real"][n], seed_str + "|" + n, Italia.real_opt(n, 9), Precocita.valore)
+	return Italia.rosa_reale(n, seed_str + "|" + n, 9)
 
 
 ## PWA: qRoster(n). La rosa di un club in Partita veloce e nel Torneo, con il seme «qm|club»: i club italiani con una rosa vera la
@@ -165,7 +165,7 @@ static func q_roster(nome: String, minimo: int, stagione: int) -> Array:
 		return foreign_roster(nome, "qm|" + nome, stagione)
 	var real: Dictionary = Dati.italia()["real"]
 	if real.has(nome):
-		return RoseVere.real_roster(real[nome], "qm|" + nome, Italia.real_opt(nome, minimo), Precocita.valore)
+		return Italia.rosa_reale(nome, "qm|" + nome, minimo)
 	return GenerazioneRose.make_roster(float(Dati.italia()["team"][nome]["power"]), "qm|" + nome)
 
 

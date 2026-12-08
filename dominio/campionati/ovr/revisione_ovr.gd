@@ -4,41 +4,102 @@ extends RefCounted
 ## PWA: ovrKey, ovrOutSet, ovrAgeData, ovrPart, ovrEntries (30-carriera/00-ovr-2026.js); ovrSet, ovrFix (38-ovr/01-applica.js). Le rose italiane si compongono a parte (ovrMergeIT, gia' nei dati).
 ## `stagione` e' SV.season: le stelle invecchiano di una stagione per ogni stagione di carriera passata.
 
-## Premi e statistiche Open, Women e Mixed. Riscontri in docs/OVERALL-PREMI-TORNEI-2026.md.
+## Valori individuali e correzioni della rotazione. Riscontri in docs/OVERALL-PREMI-TORNEI-2026.md.
 const TARGET_TORNEI: Dictionary = {
-	"Clapham Ultimate": {"foord justin": 93},
-	"Mooncatchers": {"daan de marree": 98},
-	"Wall City": {"greenwald hartley": 92},
+	"BFD La Fotta Offence": {"luca tognetti": 92},
+	"BFD Shout": {"arianna ascari": 89},
 	"Boston Brute Squad": {"levke walczak": 96},
-	"Monkey Women": {"agathe crouzat": 86},
+	"Boston DiG": {"decraene tobe": 96},
+	"Chicago Machine": {"elliot hawkins": 94},
+	"Clapham Ultimate": {"foord justin": 93, "connor mchale": 91, "hill sam": 91},
+	"Freezgo Women": {"bornot eva": 92},
+	"M.U.C.": {"hornschemeyer torben": 94, "denis holzer": 93, "aaron wolf": 90, "fabian maierhofer": 82},
+	"Monkey Women": {"agathe crouzat": 85},
+	"Mooncatchers": {"daan de marree": 97},
+	"Mooncup Astra": {"duc le maiwenn": 92},
+	"MUC": {"linnea seibert": 83, "lisa schutz": 91, "emma falke": 86},
+	"Raleigh Ring of Fire": {"cooper justin williams": 96},
+	"Wall City": {"greenwald hartley": 91, "ondrej rydlo": 93},
 }
-const TARGET_MERCATO: Dictionary = {"foord justin": 93, "go johnson tannor": 92, "daan de marree": 98}
+const TARGET_MERCATO: Dictionary = {"foord justin": 93, "go johnson tannor": 91, "daan de marree": 97, "decraene tobe": 96, "ondrej rydlo": 93}
+
+## Per ciascun club, l'Overall massimo a cui applicare lo scarto della rotazione.
+## Confronti pluriennali in docs/OVERALL-PREMI-TORNEI-2026.md.
+## I valori individuali hanno precedenza sugli scarti di squadra.
+const ROTAZIONE_TORNEI: Dictionary = {
+	"Bad Skid": [85, 2],
+	"BFD Cheetahs": [80, 3],
+	"BFD Shout": [89, 1],
+	"Boston Brute Squad": [91, 1],
+	"Bristol Women": [86, 1],
+	"Chicago Machine": [89, 1],
+	"Clapham Ultimate": [88, 1],
+	"Cotarica Grandes": [87, 1],
+	"CUS Padova Tane Malefiche": [84, -2],
+	"DiscoBolo": [87, 1],
+	"Freezgo Women": [85, 2],
+	"Heidees Women": [85, 2],
+	"M.U.C.": [87, 1],
+	"Mooncup Astra": [88, 3],
+	"MUC": [85, 1],
+	"Portland Rhino Slam!": [89, 1],
+	"Raleigh Ring of Fire": [89, 2],
+	"San Francisco Fury": [90, 1],
+	"San Francisco Revolver": [90, 1],
+	"Tchac": [88, 2],
+	"Tequila Junior": [81, 2],
+	"Wall City": [88, 2],
+	"Washington Scandal": [91, 1],
+	"Zamperl": [77, 2],
+}
 
 
-static func target_torneo(club: String, nome: String, base: int) -> int:
-	if RegolePwa.solo_pwa or not TARGET_TORNEI.has(club):
+static func target_torneo(club: String, nome: String, base: int, generato: bool = false) -> int:
+	if RegolePwa.solo_pwa:
 		return base
-	return int(TARGET_TORNEI[club].get(chiave(nome), base))
+	var individuali: Dictionary = TARGET_TORNEI.get(club, {})
+	if not generato and not individuali.is_empty():
+		var target: int = int(individuali.get(chiave(nome), 0))
+		if target > 0:
+			return target
+	var rotazione: Array = ROTAZIONE_TORNEI.get(club, [])
+	if not rotazione.is_empty() and base <= int(rotazione[0]):
+		return clampi(base + int(rotazione[1]), 25, 99)
+	return base
 
 
 ## Dopo la selezione della rosa, così il nuovo valore non cambia il taglio o la stima dei compagni.
 static func applica_tornei(club: String, rosa: Array) -> void:
-	if RegolePwa.solo_pwa or not TARGET_TORNEI.has(club):
+	if RegolePwa.solo_pwa or (not TARGET_TORNEI.has(club) and not ROTAZIONE_TORNEI.has(club)):
 		return
 	for p: Dictionary in rosa:
-		if p.get("gen", false):
-			continue
 		var prima: int = Overall.ovr(p)
-		var dopo: int = target_torneo(club, p["full"], prima)
-		if dopo <= prima:
+		var dopo: int = target_torneo(club, p["full"], prima, p.get("gen", false))
+		if dopo == prima:
 			continue
-		var incremento: int = dopo - prima
-		var stats: Dictionary = p["s"]
-		while Overall.ovr(p) < dopo:
-			for k in Overall.KEYS:
-				stats[k] = mini(99, int(stats[k]) + 1)
-		for talento: String in ["tl", "tf", "tv"]:
-			p[talento] = minf(99.0, float(p[talento]) + incremento)
+		_sposta_attributi(p, prima, dopo)
+		if dopo > prima:
+			for talento: String in ["tl", "tf", "tv"]:
+				p[talento] = minf(99.0, float(p[talento]) + dopo - prima)
+
+
+static func _sposta_attributi(p: Dictionary, prima: int, dopo: int) -> void:
+	var passo: int = 1 if dopo > prima else -1
+	var stats: Dictionary = p["s"]
+	var livello: int = prima
+	while livello != dopo:
+		var modificati: Array[String] = []
+		for k: String in Overall.KEYS:
+			var valore: int = clampi(int(stats[k]) + passo, 25, 99)
+			if valore != stats[k]:
+				stats[k] = valore
+				modificati.append(k)
+		livello = Overall.ovr(p)
+		# Sulle soglie di arrotondamento, una somma in virgola mobile può saltare un intero.
+		while (livello - dopo) * passo > 0:
+			var k: String = modificati.pop_back()
+			stats[k] -= passo
+			livello = Overall.ovr(p)
 
 
 static func stelle_mercato() -> Array:
