@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Overall e forza dei club**. Daan De Marrée parte da 97 e Torben Hörnschemeyer da 94. Aggiornati i profili dei giocatori con i premi 2026 e la profondità di alcune rose confrontando i risultati nazionali, europei e mondiali dal 2024 al 2026. Nel campionato italiano Women le Cheetahs precedono le Tane Malefiche, che per profondità superano di poco le Tequila Junior.
+
 - **Potenziale in Carriera**. Tutti i campionati usano fasce comuni: anche chi parte in una squadra meno competitiva può scoprire un talento raro. Le prestazioni in due momenti della stagione e i miglioramenti in allenamento possono sbloccare margine negli attributi coinvolti. Un vivaio migliore aumenta leggermente le probabilità. Gli Overall di partenza mantengono le valutazioni esistenti.
 
 - **Ultimate Team e Torneo con una veste da gioco**:

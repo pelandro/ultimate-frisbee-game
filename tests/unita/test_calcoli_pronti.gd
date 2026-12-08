@@ -40,6 +40,16 @@ func test_identici_al_calcolo() -> void:
 	uguale("Partita veloce dà le stesse forze per ogni tipo di club (%s)" % ", ".join(esempi), [] as Array[String], diverse)
 
 
+func test_forze_aggiornate_al_cambio_di_regole() -> void:
+	var club: String = "BFD La Fotta Offence"
+	RegolePwa.solo_pwa = true
+	var forza_originale: float = SchermataPartitaVeloce.forza_vera(club)
+	RegolePwa.solo_pwa = false
+	var forza_app: float = SchermataPartitaVeloce.forza_vera(club)
+	uguale("al cambio di regole la forza è quella della rosa aggiornata", Mondo.q_power(club, 1), forza_app)
+	ok("la forza aggiornata differisce da quella delle regole PWA", forza_app > forza_originale)
+
+
 func test_quando_non_si_usano() -> void:
 	_pulisci()
 	CalcoliPronti.genera(COMMIT, CARTELLA)

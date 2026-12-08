@@ -31,12 +31,18 @@ func _testi(radice: Node) -> Array[String]:
 	return out
 
 
-func _nuova(nome: String) -> StatoCarriera:
+func _nuova(nome: String, seme: int = -1) -> StatoCarriera:
 	ArchivioCarriera.cartella = "user://prova_viste_torneo/"
 	for s in range(1, ArchivioCarriera.SLOT + 1):
 		ArchivioCarriera.elimina(s)
 	CarrieraApp.chiudi()
-	CarrieraApp.nuova(nome, 1)
+	if seme < 0:
+		CarrieraApp.nuova(nome, 1)
+	else:
+		CarrieraApp.ctx = CarrieraApp._nuovo_contesto()
+		CarrieraApp.ctx.rng = Rng.new(seme)
+		CarrieraApp.slot = 1
+		CarrieraApp.sostituisci(AvvioCarriera.inizia(nome, CarrieraApp.ctx, {"slot": 1}))
 	fumetti_gia_visti(CarrieraApp.sv)
 	return CarrieraApp.sv
 
@@ -60,6 +66,8 @@ func _chiudi(s: Node) -> void:
 ## PWA: 33-elimina-carriera.js e 22-esonero.js.
 func test_slot_ed_esonero() -> void:
 	var sv: StatoCarriera = _nuova("BFD La Fotta Offence")
+	# La finestra dell’esonero si prova senza un avviso urgente da chiudere prima.
+	sv.d["alerts"] = []
 	sv.d["fired"] = {"team": sv.team, "s": 1, "r": 0, "offers": EconomiaPartita.fired_offers(sv)}
 	CarrieraApp.salva()
 	var casa: Control = (load("res://app/schermate/carriera_home.tscn") as PackedScene).instantiate() as Control
@@ -214,7 +222,8 @@ func test_eucf() -> void:
 
 ## PWA: renderEvent. Ai playoff il tabellone sta sopra la classifica della tua serie; a europeo finito si torna al campionato.
 func test_playoff_in_classifica_e_fine_europeo() -> void:
-	var sv: StatoCarriera = _nuova("BFD La Fotta Offence")
+	# Con lo stesso seme del collaudo del ciclo europeo, la stagione arriva davvero ai playoff.
+	var sv: StatoCarriera = _nuova("BFD La Fotta Offence", 4242)
 	var n: int = 0
 	while n < 60 and GiroStagione.next_match(sv) != null and not (sv.d.get("po") is Dictionary and Js.vero(sv.d["po"].get("on"))):
 		sv.d["evt"] = null
@@ -244,3 +253,6 @@ func test_playoff_in_classifica_e_fine_europeo() -> void:
 		await albero.process_frame
 		ok("e riporta al campionato", sv.event == "camp")
 	await _chiudi(camp)
+	CarrieraApp.chiudi()
+	ArchivioCarriera.elimina(1)
+	ArchivioCarriera.cartella = ArchivioCarriera.CARTELLA

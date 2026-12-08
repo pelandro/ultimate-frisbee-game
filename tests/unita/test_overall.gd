@@ -168,14 +168,16 @@ func test_rose_esistenti() -> void:
 		var riferimento: Array = _rosa(nome)
 		RegolePwa.solo_pwa = false
 		n += attuale.size()
-		var attesi: Dictionary = RevisioneOvr.TARGET_TORNEI.get(nome, {})
 		var controllata: Array = attuale.duplicate(true)
 		if controllata.size() == riferimento.size():
 			for i: int in controllata.size():
 				var scheda: Dictionary = controllata[i]
-				if attesi.has(GiocatoriVeri.name_key(scheda["full"])):
+				var origine: Dictionary = riferimento[i]
+				var base: int = Overall.ovr(origine)
+				var atteso: int = RevisioneOvr.target_torneo(nome, origine["full"], base, origine.get("gen", false))
+				if atteso != base and Overall.ovr(scheda) == atteso:
 					for campo: String in ["s", "tl", "tf", "tv"]:
-						scheda[campo] = riferimento[i][campo]
+						scheda[campo] = origine[campo]
 		if controllata != riferimento:
 			diversi.append(nome)
 		if attuale.is_empty():
@@ -188,7 +190,7 @@ func test_rose_esistenti() -> void:
 			var chiave: String = GiocatoriVeri.name_key(p["label"])
 			if valori.has(chiave):
 				assegnati += 1
-				if ovr != RevisioneOvr.target_torneo(nome, p["label"], int(valori[chiave])):
+				if ovr != RevisioneOvr.target_torneo(nome, p["label"], int(valori[chiave]), p.get("gen", false)):
 					discordanti.append("%s / %s (%d → %d)" % [nome, p["full"], valori[chiave], ovr])
 	ok("rose e gerarchie di tutti i club rispettano i dati di partenza", diversi.is_empty(),
 		"%d club, %d posti" % [club.size(), n], ", ".join(diversi.slice(0, 10)))
@@ -209,3 +211,17 @@ func test_revisioni_tornei() -> void:
 		mercato[GiocatoriVeri.name_key(str(r[0]) + " " + str(r[1]))] = r[4]
 	for nome: String in RevisioneOvr.TARGET_MERCATO:
 		uguale(nome + " sul mercato", RevisioneOvr.TARGET_MERCATO[nome], mercato.get(nome, -1))
+
+
+func test_gerarchia_squadre_women_italia() -> void:
+	for seme: String in ["audit-overall", "qm", "carriera"]:
+		var cheetahs: Array = Mondo.foreign_roster("BFD Cheetahs", seme, 1)
+		var junior: Array = Mondo.foreign_roster("Tequila Junior", seme, 1)
+		var tane: Array = Mondo.foreign_roster("CUS Padova Tane Malefiche", seme, 1)
+		ok("la potenza segue l'ordine Cheetahs, Tane, Tequila Junior (%s)" % seme,
+			Potenza.roster_power(cheetahs) > Potenza.roster_power(tane) and Potenza.roster_power(tane) > Potenza.roster_power(junior))
+		var valori_tane: Array = tane.map(Potenza.mean9)
+		var valori_cheetahs: Array = cheetahs.map(Potenza.mean9)
+		var somma: Callable = func(a: float, b: float) -> float: return a + b
+		ok("le Tane mantengono il picco e le Cheetahs la media più alta (%s)" % seme,
+			valori_tane.max() > valori_cheetahs.max() and valori_cheetahs.reduce(somma, 0.0) / cheetahs.size() > valori_tane.reduce(somma, 0.0) / tane.size())
