@@ -192,3 +192,21 @@ Scelte dell'app chieste dal proprietario; con `RegolePwa.solo_pwa` (test di pari
 - **Liste che scorrono** (autoload `Scorrimento`, `IndizioScorrimento`): il tocco che ferma una lista ancora in corsa non arriva ai pulsanti; una lista verticale che continua sotto il bordo mostra una sfumatura con una freccetta finché non si arriva in fondo.
 - **«Salta» del replay** in basso a destra, sopra il margine sicuro; **niente tasto musica** in «Altro» del titolo.
 - **Apertura dei pacchetti** (`RaggiUt`, `UtPacchetto`): raggi e pioggia di quadratini che la PWA non aveva (era già indicata come «provvisoria»). Solo grafica, con un caso suo; con le animazioni ridotte non ci sono.
+
+## Ultimate Team e Torneo nella veste da gioco (08/12/2026)
+
+Richiesta del proprietario: le pagine sembravano moduli. Cambia solo la veste, non le regole né i dati salvati.
+
+- **Scelta della modalità** (`SchermataUtModalita._voce`): carte colorate con l'icona in un tondo e una riga sola di spiegazione. Nella PWA le schede erano uguali e grigie, e la spiegazione delle Sfide online era più lunga.
+- **Hub contro il computer** (`SchermataUtComputer`): in pagina restano forza, gettoni, gemme, il tasto della difficoltà, i sei turni, «Gioca»/«Simula» (o «Nuovo torneo») e i tasti di squadra, equipaggiamento, Negozio e obiettivi.
+  - Gli obiettivi (barra di avanzamento e «Riscuoti») e la difficoltà (quattro tasti a colori, `SceltaATasti`) si aprono in una finestra. Nella PWA erano in pagina.
+- **Creazione del Torneo** (`SchermataTorneo._creazione`):
+  - la scheda della tua squadra mostra lo stemma grande e la forza;
+  - squadre, avversarie, difficoltà e durata si scelgono con tasti grandi (`SceltaATasti`) al posto delle tendine;
+  - cerca e filtri sono nella finestra «Cambia squadra», dove l'elenco si costruisce a pezzi e la forza dei club si scrive poco a poco;
+  - la spiegazione lunga è dietro «Come funziona».
+- **Tabellone** (`SchermataTorneo._disegna_tabellone`):
+  - ci sono tutti i turni, anche quelli ancora da giocare;
+  - ogni riquadro ha misura fissa, così posizioni e linee si calcolano una volta e si disegnano una sola volta;
+  - il cammino della tua squadra è in oro e in fondo c'è la coppa con la vincitrice.
+- Prove: `tests/integrazione/test_schermata_torneo.gd` e le nuove verifiche in `tests/integrazione/test_ut_app.gd`.

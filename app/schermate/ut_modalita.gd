@@ -27,15 +27,15 @@ func _ready() -> void:
 	scatola.add_theme_constant_override("separation", 10)
 	corpo.add_child(scatola)
 	for scheda in [
-		_voce("mod_computer", "schermo", "Torneo contro l’IA", "Apri pacchetti e vinci la coppa", "Contro il computer", func() -> void:
+		_voce("mod_computer", "coppa", Color("#2c64b4"), "Torneo contro l’IA", "Apri pacchetti e vinci la coppa", "Contro il computer", func() -> void:
 			UtApp.usa(false, false)
 			UtApp.entra()
 			_apri_modalita("res://app/schermate/ut_computer.tscn")),
-		_voce("mod_online", "roster", "Sfide online", "Affronta le squadre degli altri giocatori, guidate dall’IA e sali in classifica", "Online", func() -> void:
+		_voce("mod_online", "roster", Color("#22805a"), "Sfide online", "Sfida le squadre degli altri giocatori", "Online · classifica", func() -> void:
 			UtApp.online.msg = ""
 			UtApp.entra_online(false)
 			_apri_modalita("res://app/schermate/ut_real.tscn")),
-		_voce("mod_eroi", "fulmine", "Superpoteri", "Scegli gli eroi durante la partita con il draft", "Online · con gli eroi", func() -> void:
+		_voce("mod_eroi", "fulmine", Color("#6b3cb0"), "Superpoteri", "Scegli gli eroi durante la partita con il draft", "Online · con gli eroi", func() -> void:
 			UtApp.online.msg = ""
 			UtApp.entra_online(true)
 			_apri_modalita("res://app/schermate/ut_real.tscn")),
@@ -52,8 +52,9 @@ func _apri_modalita(percorso: String) -> void:
 		Navigazione.apri("res://app/schermate/ut_pacchetto.tscn")
 
 
-## Una scheda della scelta: icona grande, titolo, spiegazione e un'etichetta che dice dove si gioca. Sono tutte uguali (nessuna dorata): la modalita' si sceglie toccandola.
-func _voce(nome: String, icona: String, titolo: String, sotto: String, etichetta: String, azione: Callable) -> Control:
+## Una scheda della scelta: una carta del colore della modalita' (blu il torneo, verde le sfide online, viola i Superpoteri) con l'icona grande in un tondo
+## piu' chiaro, il titolo, una riga di spiegazione e una targhetta che dice dove si gioca. La modalita' si sceglie toccandola.
+func _voce(nome: String, icona: String, colore: Color, titolo: String, sotto: String, etichetta: String, azione: Callable) -> Control:
 	var v: VBoxContainer = VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 6)
@@ -61,13 +62,34 @@ func _voce(nome: String, icona: String, titolo: String, sotto: String, etichetta
 	var b: SchedaScelta = SchedaScelta.new(v, "", Vector2(10, 6) if piccolo else Vector2(14, 12), 0.0 if piccolo else 150.0)
 	b.name = nome
 	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var simbolo: IconaSezione = IconaSezione.new(icona, 36.0 if piccolo else 60.0, TemaPixel.ACCENT)
-	simbolo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var m: Vector2 = Vector2(10, 6) if piccolo else Vector2(14, 12)
+	var fondo: Color = colore.darkened(0.12)
+	b.add_theme_stylebox_override("normal", TemaPixel.blocco(fondo, TemaPixel.BORDO, m, 4, 0.12, 0.22))
+	b.add_theme_stylebox_override("hover", TemaPixel.blocco(fondo.lightened(0.08), TemaPixel.BORDO, m, 4, 0.12, 0.22))
+	b.add_theme_stylebox_override("pressed", TemaPixel.blocco(fondo.darkened(0.12), TemaPixel.BORDO, m, 1, 0.0, 0.0, 0.0, 3))
+	var tondo: PanelContainer = PanelContainer.new()   # l'icona in un tondo piu' chiaro: la modalita' si riconosce da lontano
+	var st: StyleBoxFlat = TemaPixel.riquadro(colore.lightened(0.25), TemaPixel.BORDO, 3, Vector2(8, 8))
+	st.set_corner_radius_all(40)
+	tondo.add_theme_stylebox_override("panel", st)
+	tondo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	tondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var simbolo: IconaSezione = IconaSezione.new(icona, 30.0 if piccolo else 48.0, TemaPixel.ACCENT)
 	simbolo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(simbolo)
-	for r in [[titolo, 24 if piccolo else 32, TemaPixel.INK], [sotto, 15 if piccolo else 20, TemaPixel.MUTE], [etichetta, 14 if piccolo else 17, TemaPixel.ACCENT]]:
+	tondo.add_child(simbolo)
+	v.add_child(tondo)
+	for r in [[titolo, 24 if piccolo else 30, TemaPixel.INK], [sotto, 15 if piccolo else 18, Color("#e8eef7")]]:
 		var l: Label = b.riga(r[0], r[1], r[2])
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		l.add_theme_color_override("font_shadow_color", TemaPixel.BORDO)
+		l.add_theme_constant_override("shadow_offset_y", 2)
+	var targa: PanelContainer = PanelContainer.new()
+	targa.add_theme_stylebox_override("panel", TemaPixel.riquadro(TemaPixel.BORDO, TemaPixel.BORDO, 0, Vector2(8, 1)))
+	targa.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	targa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var t: Label = TemaPixel.etichetta(etichetta, 14 if piccolo else 16, TemaPixel.ACCENT)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	targa.add_child(t)
+	v.add_child(targa)
 	b.pressed.connect(azione)
 	return b
