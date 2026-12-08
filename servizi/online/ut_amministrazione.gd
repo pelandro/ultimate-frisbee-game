@@ -40,13 +40,12 @@ static func ctl(c: String) -> Dictionary:
 	return {"k": c, "at": {".sv": "timestamp"}}
 
 
-## Il pulsante «Amministratore» si vede solo a chi ha un profilo online nelle stagioni.
-func visibile() -> bool:
-	return online.stagioni_attive() and not online.p.is_empty() and not online.p["fresh"]
-
-
 ## PWA: «admIn». Controlla il codice: le regole accettano la scrittura solo con quello giusto. {ok, e?, rifiutato}
 func entra(c: String) -> Dictionary:
+	# l'amministratore non ha bisogno di una squadra online: senza accesso se ne crea uno anonimo di servizio (una volta per dispositivo)
+	var a: Dictionary = await online.assicura_accesso()
+	if not a["ok"]:
+		return {"ok": false, "e": a, "rifiutato": false}
 	var e: Dictionary = await online.scrivi_db("PATCH", "ut", {"ctl": ctl(c)})
 	if e["ok"]:
 		imposta_codice(c)

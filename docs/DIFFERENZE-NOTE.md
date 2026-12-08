@@ -211,6 +211,10 @@ Richiesta del proprietario: le pagine sembravano moduli. Cambia solo la veste, n
   - il cammino della tua squadra è in oro e in fondo c'è la coppa con la vincitrice.
 - Prove: `tests/integrazione/test_schermata_torneo.gd` e le nuove verifiche in `tests/integrazione/test_ut_app.gd`.
 
+## Amministratore senza squadra online (08/12/2026)
+
+Nella PWA il pulsante «Amministratore» era visibile solo a chi aveva un profilo online. Nell'app Godot la voce «Amministrazione» sta in «Altro» e si vede subito, quindi il codice funziona anche senza profilo: `UtOnline.assicura_accesso()` crea un accesso anonimo di servizio (file `ut_accesso_servizio`, solo il token di rinnovo) la prima volta, e `_db` lo usa quando non c'è un profilo con accesso. Stessi percorsi e stesse regole di Firebase (`ut/ctl`); non cambia `docs/firebase-rules.json`. `UtAmministrazione.visibile()` non serviva più ed è stata tolta.
+
 ## Revisione della Carriera (08/12/2026)
 
 Scelte dell'app; la PWA non le ha. Con `RegolePwa.solo_pwa` sono tutte spente (i test di parità restano quelli). Prove: `tests/unita/test_carriera_revisione.gd`, `tests/unita/test_morale_litigi.gd`.
