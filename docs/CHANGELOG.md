@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Verifica: la prova del pianificatore copia anche `esito-godot.js`**. Dopo #231 `tools/test.js` carica `tools/esito-godot.js`, ma `tools/test-piano-ci.js` costruiva il suo repository di prova con il solo `test.js`: il job «Workflow e strumenti» falliva con «Cannot find module». Ora copia anche il nuovo file.
+
 - **Verifica: Godot che cade in chiusura non blocca più le pull request**. Godot 4.7.2 ha un difetto suo: dopo che tutti i test sono finiti può usare memoria già liberata e il processo muore («corrupted size»). Non tocca il gioco, ma faceva rosso la verifica delle pull request che toccano solo l'area `app`. Ora `tools/test.js` accetta la morte per segnale solo se il riepilogo dice «N controlli superati su N» (N maggiore di zero) e non ci sono errori di script; un test fallito o una morte prima del riepilogo restano rossi. La nota compare nel riepilogo.
 
 - **Overall e forza dei club**. Daan De Marrée parte da 97 e Torben Hörnschemeyer da 94. Aggiornati i profili dei giocatori con i premi 2026 e la profondità di alcune rose confrontando i risultati nazionali, europei e mondiali dal 2024 al 2026. Nel campionato italiano Women le Cheetahs precedono le Tane Malefiche, che per profondità superano di poco le Tequila Junior.
