@@ -371,7 +371,7 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 			var u: float = float(i) / n
 			ops.append([_ri(ax + (bx - ax) * u), _ri(ay + (by2 - ay) * u), 2, 2, c2 if (c2 != "" and u >= cut) else c])
 	var costume: String = str(un.get("skin", ""))
-	var skin: String = TesteEroi.tinta_costume(costume, str(lk["skin"]))
+	var skin: String = AspettoSkin.tinta(costume, str(lk["skin"]))
 	var skin2: String = Pittore.shade(skin, -0.16)
 	var hair: String = lk["hair"]
 	var shirt: String = skin if costume == EquipaggiamentoUt.SKIN_TIFOSO else un["shirt"]
@@ -420,6 +420,7 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 	if cp != null:
 		lean = _ri(float(cp.get("lean", 0))) * f
 	lean += recoil
+	AspettoSkin.dietro(costume, rr, x, by, f, fr, view)
 	# GAMBE: quella lontana (dietro) e' piu' scura
 	for i in [-1, 1]:
 		var far: bool = i < 0
@@ -503,15 +504,15 @@ func puppet(xf: float, yf: float, un: Dictionary, lk: Dictionary, f: int, pose: 
 				var d: int = i + j - banda
 				if d == 0 or d == 1:
 					rr.call(x - 3 + lean + i, sy + j, 1, 1, "#ffe27a" if d != 0 else "#fffbe6")
+	AspettoSkin.busto(costume, rr, x + lean, sy, f, view)
 	# TESTA: di lato (capelli dietro, occhio davanti), di schiena (solo capelli) o di fronte (due occhi)
 	var hx0: int = x - 3 + lean + (f if view == 0 else 0)
 	var bk: int = hx0 if f > 0 else hx0 + 4
 	var style: int = int(lk.get("style", 0))
 	var bald: bool = style == 4
 	var eroe: String = str(ex["hero"]) if Js.vero(ex.get("hero")) else ""   # superpoteri: testa, collo, coda o tentacoli dell'animale
-	if eroe == "" and TesteEroi.costume(costume, rr, hx0, t_top, x, by, f, view, skin, skin2):
-		pass
-	elif eroe == "" or not TesteEroi.disegna(eroe, rr, {"x": x, "by": by, "sy": sy, "T": t_top, "hx0": hx0, "f": f, "view": view, "lean": lean, "skin": skin, "skin2": skin2, "t": _tick}):
+	var testa_speciale: bool = AspettoSkin.testa(costume, rr, hx0, t_top, f, view, skin) if eroe.is_empty() else TesteEroi.disegna(eroe, rr, {"x": x, "by": by, "sy": sy, "T": t_top, "hx0": hx0, "f": f, "view": view, "lean": lean, "skin": skin, "skin2": skin2, "t": _tick})
+	if not testa_speciale:
 		rr.call(hx0 + 1, t_top, 4, 1, skin)
 		rr.call(hx0, t_top + 1, 6, 4, skin)
 		rr.call(hx0 + 1, t_top + 5, 4, 1, skin)
@@ -883,7 +884,8 @@ func disegna_nomi(s: MatchSim, _ing: Dictionary) -> void:
 	# i giocatori simbolo (stelle e chi ha vinto premi) hanno il nome dorato
 	for q in nomi:
 		var oro: bool = Js.vero(q.star) or (q.aw is Array and not (q.aw as Array).is_empty()) or (q.ro is Dictionary and Js.vero(q.ro.get("star")))
-		p.ptext(q.name, cam.sxw(q.x), cam.syw(q.y) - _ri(PH * EroiAspetto.scala(g, q)) - 10 - (4 if dv_attivo(g, q) else 0) - EroiAspetto.sopra(g, q), {"f": "t", "c": pal["gold"] if oro else ("#ffffff" if q.t == 0 else "#ffd9d9")})
+		var sopra_costume: int = AspettoSkin.altezza(uni[q.t].get("skin", "")) if not uni.is_empty() else 0
+		p.ptext(q.name, cam.sxw(q.x), cam.syw(q.y) - _ri(PH * EroiAspetto.scala(g, q)) - sopra_costume - 10 - (4 if dv_attivo(g, q) else 0) - EroiAspetto.sopra(g, q), {"f": "t", "c": pal["gold"] if oro else ("#ffffff" if q.t == 0 else "#ffd9d9")})
 	# etichetta della situazione sopra chi ha il disco (stall da 6 e ultimo lancio)
 	var hh: GiocatoreSim = g.holder
 	if hh != null and g.flight == null and g.mode == "play":
