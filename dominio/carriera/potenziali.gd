@@ -7,6 +7,9 @@ extends RefCounted
 const EU_GAP: float = 8.0   # nel mercato di queste serie la media non scende sotto il livello europeo meno 8
 const POT_OFF: float = 1.1
 const LEAD_K: float = 0.08
+# Solo nell'app (docs/DIFFERENZE-NOTE.md): la resa degli allenamenti di ogni giocatore secondo quanto gioca e il livello della sua serie.
+const IMPIEGO_BASE: float = 0.4   # chi non entra mai in linea rende in allenamento il 40% di un titolare
+const IMPIEGO_PRIMA: float = 3.0   # quante partite «vale» l'impiego della stagione prima, a inizio stagione
 # [peso %, da, a] = scarto del potenziale dal riferimento: delusione, nella media, buono, talento, fenomeno
 const POT_BANDS: Dictionary = {
 	"mkt": [[14, -9, -3], [44, -3, 4], [28, 4, 10], [11, 10, 16], [3, 16, 24]],
@@ -158,3 +161,35 @@ static func car_grow_k(sv: StatoCarriera, ctx: ContestoCarriera) -> float:
 		domestic = clampf(1.0 - 0.16 * maxf(0.0, gap - 4.0), 0.45, 1.0)
 	ctx.cgk = {"key": key, "v": k * minf(europe, domestic)}
 	return ctx.cgk["v"]
+
+
+## Solo nell'app. Quanto gioca un giocatore, da 0 (mai in linea) a 1 (sempre): le partite giocate in questa stagione, con all'inizio il peso
+## dell'impiego della stagione prima (0,5 per chi non ha storia), cosi' una seduta d'estate o un esordio non decidono da soli.
+static func impiego(sv: StatoCarriera, p: Dictionary) -> float:
+	var c: Variant = p.get("car")
+	var prima: float = 0.5
+	var giocate: float = 0.0
+	if c is Dictionary:
+		var ls: Variant = c.get("ls")
+		if ls is Dictionary:
+			prima = clampf(float(ls.get("mp", 0)) / float(maxi(1, Stagione.regular_games(sv))), 0.0, 1.0)
+		giocate = float(c["ss"]["mp"]) if c.get("ss") is Dictionary else 0.0
+	var squadra: float = float(sv.int0("sgp") + sv.int0("seu"))
+	return clampf((minf(giocate, squadra) + IMPIEGO_PRIMA * prima) / (squadra + IMPIEGO_PRIMA), 0.0, 1.0)
+
+
+## Solo nell'app. Il livello della serie (series_pow), calcolato una volta a giornata come car_grow_k.
+static func livello_serie(sv: StatoCarriera, ctx: ContestoCarriera) -> float:
+	var key: String = "%s|%d|%s|%d" % [sv.team, sv.season, sv.sr, sv.int0("played")]
+	if ctx.serie_k["key"] != key:
+		ctx.serie_k = {"key": key, "v": series_pow(sv)}
+	return ctx.serie_k["v"]
+
+
+## Solo nell'app: prende il posto di car_grow_k negli allenamenti. Chi gioca poco rende meno (impiego); chi e' molto piu' forte della sua serie rende
+## meno, chi e' poco sotto un po' di piu' (la stessa sfida delle partite, ProvePotenziale.sfida). Nessuna eccezione per eta' o club.
+static func resa_allenamento(sv: StatoCarriera, ctx: ContestoCarriera, p: Dictionary) -> float:
+	if sv.team == "":
+		return 1.0
+	var divario: float = livello_serie(sv, ctx) - Overall.rate(p["s"], Overall.pos_of(p))
+	return (IMPIEGO_BASE + (1.0 - IMPIEGO_BASE) * impiego(sv, p)) * ProvePotenziale.sfida(divario)

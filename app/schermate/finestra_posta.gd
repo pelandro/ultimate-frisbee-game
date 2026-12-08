@@ -456,10 +456,16 @@ func _azioni(sv: StatoCarriera, a: Dictionary) -> Array:
 			voci = [["Accetta (+%d)" % int(sv.d["offer"]["price"]), "go", "yes"], ["Rifiuta", "sec", "no"]]
 		"unhappy":
 			voci = [["Prometti spazio in campo", "sec", "prom"], ["Cedi (+%d)" % Economia.sell_value(sv, sv.squad[i]), "sec", "sell"], ["Non intervenire", "sec", "declina_malumore"]]
+		"lite":
+			for id: String in Litigi.INTERVENTI:
+				var c: int = Litigi.costo(sv, id)
+				voci.append([str(Litigi.INTERVENTI[id]["n"]) + (" · %d" % c if c > 0 else ""), "sec", "lite_" + id])
 	var out: Array = []
 	for v in voci:
 		var b: Button = _piccolo(v[0], v[1])
 		b.name = "risposta_" + str(v[2])
+		if str(v[2]).begins_with("lite_"):
+			b.disabled = Litigi.perche_no(sv, str(v[2]).trim_prefix("lite_")) != ""
 		b.pressed.connect(_rispondi.bind(a, v[2]))
 		out.append(b)
 	return out
@@ -470,7 +476,9 @@ func _rispondi(a: Dictionary, d: String) -> void:
 	var sv: StatoCarriera = CarrieraApp.sv
 	var ctx: ContestoCarriera = CarrieraApp.ctx
 	a["seen"] = 1   # chi risponde l'ha letto
-	if a.get("act") == "job" or a.get("act") == "trade":
+	if a.get("act") == "lite":   # solo app: l'intervento nel litigio; l'avviso resta aperto finche' il litigio dura
+		a["res"] = Litigi.intervieni(sv, d.trim_prefix("lite_"))
+	elif a.get("act") == "job" or a.get("act") == "trade":
 		var r: Dictionary = LegaIncrociata.answer(sv, ctx, str(a["act"]), d == "yes")
 		a["res"] = r["msg"]
 		a["done"] = 1

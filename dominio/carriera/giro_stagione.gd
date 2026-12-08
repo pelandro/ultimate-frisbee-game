@@ -81,6 +81,7 @@ static func begin_season(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	sv.d["sgp"] = 0
 	sv.d["seu"] = 0
 	sv.d["sellN"] = 0
+	Contratti.avvisa(sv, false)
 	Campionato.league_begin(sv, ctx)
 	if sv.d.get("rost") != null:
 		Statistiche.ls_season_start(sv)
@@ -299,6 +300,7 @@ static func new_season(sv: StatoCarriera, ctx: ContestoCarriera) -> bool:
 			Notizie.alert_add(sv, "up", "%s ha mostrato di poter crescere più del previsto." % Notizie.pname(p), {"full": p["full"]})
 	sv.d["season"] = sv.season + 1
 	VitaGiocatori.retire_own(sv)
+	Contratti.fine_stagione(sv)
 	FuoriStagione.season_ready(sv)
 	var before_summer: Dictionary = {}
 	for p in sv.squad:
@@ -339,6 +341,7 @@ static func new_season(sv: StatoCarriera, ctx: ContestoCarriera) -> bool:
 	MercatoIA.ai_market_news(sv, aim)
 	Dinamica.season_start_dyn(sv, ctx)
 	FuoriStagione.off_train_mail(sv, before_summer, sessions)
+	Tendenza.osserva_rosa(sv)   # l'estate (eta', preparazione) conta come una partita nella freccia di tendenza
 	Bilancio.wage_warn(sv, ctx)
 	VitaGiocatori.retire_check(sv, ctx, "start")
 	ctx.salva_ora()

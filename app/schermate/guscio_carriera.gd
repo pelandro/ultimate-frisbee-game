@@ -48,8 +48,9 @@ func _telaio() -> VBoxContainer:
 		add_child(_controllo_lati)
 		_controllo_lati.start()
 	var esterno: VBoxContainer = VBoxContainer.new()
-	esterno.add_theme_constant_override("separation", 6)
+	esterno.add_theme_constant_override("separation", SEP_COLONNA)
 	m.add_child(esterno)
+	_metti_fondo(esterno)
 	_programma_barre()
 	return esterno
 
@@ -60,7 +61,8 @@ func _applica_margini() -> void:
 	_margini.add_theme_constant_override("margin_left", Layout.margine("left") if destra else 10)
 	_margini.add_theme_constant_override("margin_top", 6)
 	_margini.add_theme_constant_override("margin_right", 10 if destra else Layout.margine("right"))
-	_margini.add_theme_constant_override("margin_bottom", Layout.margine("bottom"))
+	_margini.add_theme_constant_override("margin_bottom", 0)   # lo spazio di sotto e' il fondo della colonna (GuscioSchermata._metti_fondo)
+	aggiorna_fondo()
 
 
 ## Se i margini sicuri cambiano (telefono girato: il ritaglio passa dall'altro lato) la colonna va dalla parte libera e i margini si rifanno.

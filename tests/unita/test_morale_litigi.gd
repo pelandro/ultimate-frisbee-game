@@ -134,8 +134,59 @@ func test_litigio_gravissimo_cede_un_giocatore() -> void:
 	var rosa: int = sv.squad.size()
 	var cassa: int = sv.cash
 	Litigi.dopo_partita(sv, ctx)
-	uguale("gravissimo: alla partita dopo il club cede uno dei due", rosa - 1, sv.squad.size())
+	uguale("gravissimo: alla prima partita nessuna cessione improvvisa", rosa, sv.squad.size())
+	var critico: Array = (sv.d["alerts"] as Array).filter(func(a: Dictionary) -> bool: return str(a["txt"]).begins_with("Situazione critica"))
+	ok("...ma un avviso critico importante che dice chi verrebbe ceduto", critico.size() == 1 and Js.vero(critico[0].get("imp")))
+	ok("...e i pulsanti degli interventi restano aperti", (sv.d["alerts"] as Array).any(func(a: Dictionary) -> bool: return a.get("act") == "lite" and Posta.al_open(sv, a)))
+	Litigi.dopo_partita(sv, ctx)
+	uguale("senza pace, alla seconda partita il club cede uno dei due", rosa - 1, sv.squad.size())
 	ok("...e incassa solo una parte del suo valore", sv.cash > cassa and Litigi.attivo(sv) == null)
+
+
+func test_interventi_nel_litigio() -> void:
+	var sv: StatoCarriera = _carriera()
+	_litigio(sv, 2, 25.0)
+	sv.cash = 500
+	var c0: float = sv.chem
+	ok("senza interventi la pace non ha spinte", Litigi.aiuto(sv) == 0.0)
+	var m: String = Litigi.intervieni(sv, "riunione")
+	ok("la riunione di squadra aiuta e alza un po' l'affiatamento", Litigi.aiuto(sv) > 0.0 and sv.chem > c0, m)
+	ok("un solo intervento per giornata", Litigi.perche_no(sv, "colloquio") != "")
+	sv.d["played"] = sv.int0("played") + 1
+	var cassa: int = sv.cash
+	Litigi.intervieni(sv, "mediazione")
+	ok("la mediazione costa crediti", sv.cash == cassa - Litigi.costo(sv, "mediazione"))
+	sv.d["played"] = sv.int0("played") + 1
+	Litigi.intervieni(sv, "colloquio")
+	ok("la riunione si fa una volta sola per litigio", Litigi.perche_no(sv, "riunione") != "")
+	vicino("gli interventi non azzerano mai il rischio", Litigi.AIUTO_MAX, Litigi.aiuto(sv))
+	var paci: int = 0
+	for seme in 200:
+		var s2: StatoCarriera = _carriera()
+		_litigio(s2, 2, 25.0)
+		s2.d["lit"]["aiuto"] = Litigi.AIUTO_MAX
+		Litigi.dopo_partita(s2, ContestoCarriera.new(seme))
+		if Litigi.attivo(s2) == null:
+			paci += 1
+	ok("con l'aiuto massimo fanno pace spesso ma non sempre (%d su 200)" % paci, paci > 120 and paci < 185)
+	var s3: StatoCarriera = _carriera()
+	_litigio(s3, 2, 25.0)
+	s3.cash = 0
+	ok("senza crediti la mediazione non si puo' fare", Litigi.perche_no(s3, "mediazione") != "")
+
+
+func test_dopo_un_litigio_una_pausa() -> void:
+	var sv: StatoCarriera = _carriera()
+	_litigio(sv, 0, 45.0)
+	sv.chem = 45.0 + Litigi.SALITA + 1.0
+	Litigi.dopo_partita(sv, ContestoCarriera.new(5))
+	ok("fanno pace", Litigi.attivo(sv) == null)
+	sv.chem = 5.0
+	var ctx: ContestoCarriera = ContestoCarriera.new(9)
+	for i in Litigi.PAUSA - 1:
+		Litigi.dopo_partita(sv, ctx)
+		sv.d["played"] = sv.int0("played") + 1
+	ok("per qualche partita non nasce un litigio nuovo, anche con l'affiatamento a terra", Litigi.attivo(sv) == null)
 
 
 func test_litigio_finisce_se_uno_lascia() -> void:

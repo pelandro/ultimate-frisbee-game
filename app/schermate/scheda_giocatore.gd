@@ -21,6 +21,9 @@ static func carta(sv: StatoCarriera, p: Dictionary) -> CartaGiocatore:
 	elif int(p.get("ret", 0)) == 1:
 		avviso = "ULT"
 		grave = false
+	elif Contratti.in_scadenza(p):
+		avviso = "SCAD"
+		grave = false
 	var overall: int = Overall.ovr(p)
 	return CartaGiocatore.new({"ruolo": Overall.pos_of(p), "ovr": overall, "nome": str(p.get("nick")) if Js.vero(p.get("nick")) else str(p["name"]), "stelle": Tifosi.stars_of(overall),
 		"cond": float(p.get("cond", 100)), "umore": Tifosi.mood_key(sv, p), "attacco": (sv.d["lineO"] as Array).has(p["full"]), "difesa": (sv.d["lineD"] as Array).has(p["full"]), "avviso": avviso, "grave": grave},
@@ -64,6 +67,10 @@ static func testata(sv: StatoCarriera, p: Dictionary) -> Array:
 	voto.add_theme_constant_override("separation", 8)
 	voto.add_child(SegniGiocatore.stelle(Tifosi.stars_of(Overall.ovr(p))))
 	voto.add_child(CartaGiocatore.bollo_ovr(Overall.ovr(p), 14))
+	if not RegolePwa.solo_pwa:
+		var freccia: SegniGiocatore = SegniGiocatore.tendenza(Tendenza.verso(p), Tendenza.nome(p))
+		freccia.name = "tendenza"
+		voto.add_child(freccia)
 	var pot: Array = Progressione.pot_range(p)
 	voto.add_child(TemaPixel.etichetta("pot. %s" % (str(int(pot[0])) if pot[0] == pot[1] else "%d–%d" % [int(pot[0]), int(pot[1])]), 18, Color("#ffe9a8")))
 	dati.add_child(voto)
@@ -247,6 +254,10 @@ static func _stato(sv: StatoCarriera, p: Dictionary) -> Array:
 	if Economia.wage_res(sv, idx):
 		stipendio += " " + _t("(riserva: ne paghi un quarto)" if Economia.wage_part(sv, idx) < 0.5 else "(riserva: ne paghi metà)")
 	var out: Array = [_dato("Condizione", "%d / 100" % int(Js.arrotonda(cond))), _dato("Umore", _t(umore)), RapportoGiocatore.riga(stipendio)]
+	if not RegolePwa.solo_pwa:
+		var anni: int = Contratti.anni(p)
+		out.append(RapportoGiocatore.riga(_t("contratto in scadenza a fine stagione: rinnova o se ne andrà a parametro zero") if anni <= 1
+			else _t("contratto: ancora %d stagioni" % anni), TemaPixel.BAD if anni <= 1 else TemaPixel.INK))
 	if int(p.get("injC", 0)) > 0:
 		out.append(_dato("Infortuni seri", str(int(p["injC"]))))
 	if cond < 45.0:

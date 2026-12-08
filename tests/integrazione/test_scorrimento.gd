@@ -189,3 +189,52 @@ func test_la_lista_lunga_mostra_che_continua() -> void:
 		await albero.process_frame
 		ok("una lista che sta tutta nello schermo non ce l'ha", not indizio.visible)
 	vp.queue_free()
+
+
+## Una schermata con la lista in fondo e i margini di un iPhone in orizzontale: la lista arriva al bordo dello schermo (niente striscia vuota che taglia
+## le carte) e a fine lista l'ultima riga resta sopra l'indicatore Home. Con dei pulsanti sotto la lista lo spazio di fondo resta alla colonna.
+func test_la_lista_in_fondo_arriva_al_bordo() -> void:
+	Layout.forzati = {"left": 59, "top": 0, "right": 59, "bottom": 21}
+	var vp: SubViewport = SubViewport.new()
+	vp.size = Vector2i(844, 390)
+	albero.root.add_child(vp)
+	var g: GuscioSchermata = GuscioSchermata.new()
+	g.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vp.add_child(g)
+	g.costruisci("Prova", "")
+	var scorri: ScrollContainer = ScrollContainer.new()
+	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var col: VBoxContainer = VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scorri.add_child(col)
+	var ultima: Control = null
+	for i in 12:
+		ultima = Button.new()
+		ultima.custom_minimum_size = Vector2(0, 60)
+		col.add_child(ultima)
+	g.corpo.add_child(scorri)
+	g.call("_lista_nuova", scorri.get_instance_id())
+	g.call("_lista_nuova", scorri.get_instance_id())   # anche se l'autoload la segnala di nuovo, lo spazio si aggiunge una volta sola
+	await albero.process_frame
+	await albero.process_frame
+	uguale("la lista in fondo arriva al bordo dello schermo", 390.0, scorri.get_global_rect().end.y)
+	scorri.scroll_vertical = 100000
+	await albero.process_frame
+	await albero.process_frame
+	ok("a fine lista l'ultima riga resta sopra l'indicatore Home", ultima.get_global_rect().end.y <= 390.0 - 21.0, str(ultima.get_global_rect().end.y))
+	g.svuota()
+	var piede: Button = Button.new()
+	piede.custom_minimum_size = Vector2(0, 40)
+	var corta: ScrollContainer = ScrollContainer.new()
+	corta.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	corta.add_child(VBoxContainer.new())
+	g.corpo.add_child(corta)
+	g.corpo.add_child(piede)
+	await albero.process_frame
+	g.call("_lista_nuova", corta.get_instance_id())
+	await albero.process_frame
+	await albero.process_frame
+	ok("con un pulsante sotto la lista lo spazio di fondo resta: il pulsante sta sopra l'indicatore", piede.get_global_rect().end.y <= 390.0 - 21.0 and piede.get_global_rect().end.y >= 390.0 - 22.0, str(piede.get_global_rect().end.y))
+	Layout.forzati = {}
+	vp.queue_free()
+	await albero.process_frame

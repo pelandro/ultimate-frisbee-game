@@ -262,6 +262,14 @@ func _ruolo(sv: StatoCarriera, k: String) -> Control:
 		if aperto:
 			for passo in (Staff.STAFF[k]["steps"] as Array).slice(0, lv):
 				_testo(v, str(passo) + ".", TemaPixel.MUTE, 13)
+	if k == "ana" and not RegolePwa.solo_pwa:   # solo app: che cosa da' davvero l'analista, con i numeri delle partite simulate
+		var r: Dictionary = Tattica.riepilogo_analista(sv)
+		_testo(v, "Schemi: %s." % ", ".join(r["schemi"]), TemaPixel.INK, 13)
+		if int(r["rivali"]) > 0 and sv.staff_lv("ana") > 0:
+			_testo(v, "Vantaggio nelle partite simulate: in media +%s di forza, al massimo +%s (su una forza di squadra di circa %d)." % [str(snappedf(r["medio"], 0.01)).replace(".", ","), str(snappedf(r["massimo"], 0.01)).replace(".", ","), int(Forza.squad_level(sv))], TemaPixel.MUTE, 13)
+		if not (r["prossimi"] as Array).is_empty():
+			_testo(v, "Al livello dopo: %s." % ", ".join(r["prossimi"]), TemaPixel.MUTE, 13)
+		_testo(v, "Aiuta, ma non decide le partite: conta molto di più la forza della rosa.", TemaPixel.MUTE, 13)
 	var spazio: Control = Control.new()
 	spazio.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(spazio)
@@ -531,5 +539,9 @@ func _bilancio(col: VBoxContainer, sv: StatoCarriera) -> void:
 		r.add_child(l)
 		r.add_child(TemaPixel.etichetta("%d" % int(Js.arrotonda(x[1])), 15, TemaPixel.GOOD if float(x[1]) >= 0 else TemaPixel.BAD))
 		col.add_child(r)
+	if not RegolePwa.solo_pwa:   # solo app: i contratti che scadono cambiano i conti della stagione dopo
+		var scadono: Array = sv.squad.filter(func(p: Dictionary) -> bool: return Contratti.in_scadenza(p) and int(p.get("ret", 0)) != 1)
+		if not scadono.is_empty():
+			_testo(col, "Contratti in scadenza: %d %s. Rinnovarli alza gli stipendi; lasciarli andare li libera, ma senza incassare nulla." % [scadono.size(), "giocatori" if scadono.size() > 1 else "giocatore"], TemaPixel.MUTE, 14)
 	if float(f["end"]) < 0:
 		_testo(col, "Attenzione: a questo ritmo finisci in rosso prima dei premi (niente acquisti e morale in calo). È una stima: cambia con i risultati, gli acquisti e le strutture.", TemaPixel.BAD, 14)

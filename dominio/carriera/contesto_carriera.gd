@@ -17,6 +17,7 @@ var estero: Callable   # PWA: mkAbroad(t, R, visti): un giocatore vero di un clu
 var lega_offerta: Callable   # PWA: crossLgOffer(): offerta di lavoro di un club di un'altra lega, a inizio stagione; chiamato con (sv, ctx); `LegaIncrociata.collega` lo mette (vuoto = nessuna offerta)
 var lega_tick: Callable   # PWA: crossLgTick(): scadenza delle offerte e scambi di giocatori, dopo ogni partita; chiamato con (sv, ctx)
 var cgk: Dictionary = {"key": "", "v": 1.0}   # PWA: cgk, la crescita calcolata una volta a giornata (carGrowK)
+var serie_k: Dictionary = {"key": "", "v": 0.0}   # solo app: il livello della serie per la resa degli allenamenti (Potenziali.livello_serie), una volta a giornata
 
 
 func _init(seme: int = 0) -> void:
