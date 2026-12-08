@@ -1,12 +1,11 @@
 class_name IndizioScorrimento
 extends Control
-## Il segno che una lista continua sotto il bordo: una sfumatura scura in fondo alla lista con una freccetta verso il basso. Si vede solo se c'e' altro
+## Il segno che una lista continua sotto il bordo: una freccetta verso il basso in fondo alla lista. Si vede solo se c'e' altro
 ## sotto e sparisce quando si arriva in fondo. Lo aggiunge a ogni lista che scorre in verticale l'autoload «Scorrimento».
 ## E' un figlio «top_level» della lista: i contenitori non lo impaginano e la lista continua ad avere un solo contenuto. Si ridisegna solo quando la lista
 ## scorre o cambia misura (niente lavoro a ogni fotogramma).
 
 const ALTEZZA: float = 34.0
-const SCURO: Color = Color(0.05, 0.07, 0.12, 0.55)
 ## Pixel di contenuto nascosto sotto i quali non vale la pena segnalarlo (un bordo o un'ombra).
 const MARGINE_FONDO: float = 16.0
 
@@ -39,11 +38,12 @@ func _aggiorna() -> void:
 	if not is_instance_valid(_lista):
 		return
 	var barra: VScrollBar = _lista.get_v_scroll_bar()
-	var resta: float = barra.max_value - barra.page - barra.value
+	var fondo: float = float(_lista.get_meta("fondo_sicuro", 0))   # lo spazio vuoto in fondo alla lista sopra l'indicatore Home (GuscioSchermata._metti_fondo)
+	var resta: float = barra.max_value - barra.page - barra.value - fondo
 	var serve: bool = _lista.is_visible_in_tree() and resta > MARGINE_FONDO and _lista.size.y > ALTEZZA * 3.0
 	if serve:
 		var r: Rect2 = _lista.get_global_rect()
-		global_position = Vector2(r.position.x, r.end.y - ALTEZZA)
+		global_position = Vector2(r.position.x, r.end.y - fondo - ALTEZZA)
 		size = Vector2(r.size.x, ALTEZZA)
 	if visible != serve:
 		visible = serve
@@ -54,9 +54,7 @@ func _aggiorna() -> void:
 func _draw() -> void:
 	var w: float = size.x
 	var h: float = size.y
-	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)]),
-		PackedColorArray([Color(SCURO, 0.0), Color(SCURO, 0.0), SCURO, SCURO]))
-	# la freccetta: un triangolo giallo come gli accenti del gioco, con il bordo scuro
+	# solo la freccetta (un triangolo giallo come gli accenti del gioco, con il bordo scuro): la sfumatura scura sotto si vedeva come una fascia nera sopra le carte
 	var cx: float = roundf(w / 2.0)
 	var y: float = h - 15.0
 	draw_colored_polygon(PackedVector2Array([Vector2(cx - 13, y - 2), Vector2(cx + 13, y - 2), Vector2(cx, y + 12)]), Color(0, 0, 0, 0.75))
