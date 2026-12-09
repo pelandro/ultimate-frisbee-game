@@ -36,11 +36,22 @@ func _difficolta(dove: VBoxContainer, sv: StatoCarriera) -> void:
 	for k in Forza.CAR_DIFF_ORDINE:
 		var b: Button = _scelta(str(Forza.CAR_DIFF[k]["name"]), k == diff)
 		b.name = "diff_%s" % k
-		b.pressed.connect(func() -> void:
-			CarrieraApp.cambia_difficolta(k)
-			_schermata.ridisegna())
+		b.pressed.connect(_cambia_difficolta.bind(k))
 		r.add_child(b)
 	_schermata.nota(dove, "Puoi cambiarla quando vuoi: vale dalla prossima partita. I riconoscimenti di una stagione valgono per la difficoltà più bassa giocata in quella stagione.")
+
+
+## A stagione in corso, se il cambio sposta il badge della stagione, prima un avviso (CarrieraApp.avviso_difficolta): cosi' nessuno gioca l'anno in Facile
+## e alza solo per la finale credendo di prendere il badge della difficolta' piu' alta.
+func _cambia_difficolta(k: String) -> void:
+	var cambia: Callable = func() -> void:
+		CarrieraApp.cambia_difficolta(k)
+		_schermata.ridisegna()
+	var avviso: String = CarrieraApp.avviso_difficolta(k)
+	if avviso == "":
+		cambia.call()
+		return
+	_schermata.conferma("Badge di questa stagione", avviso, "Passa a %s" % Forza.CAR_DIFF[k]["name"], false, cambia)
 
 
 func _durata(dove: VBoxContainer, sv: StatoCarriera) -> void:
