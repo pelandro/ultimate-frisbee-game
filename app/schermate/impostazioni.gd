@@ -4,6 +4,8 @@ extends GuscioSchermata
 ## Aperte dal menu della carriera hanno in testa anche la scheda «Carriera» (OpzioniCarriera: difficolta', durata, salvataggi), che prima era una voce a parte.
 ## La Diagnostica (misure sul telefono) non e' piu' una scheda: si apre toccando 7 volte la versione in fondo alla scheda «Generali».
 
+## Sotto questa larghezza le cinque misure dei pulsanti di gioco vanno su due righe.
+const LARGHEZZA_CINQUE_SCELTE: float = 760.0
 const SCHEDE: Array = [["game", "Partita"], ["ctl", "Comandi"], ["scr", "Schermo e audio"], ["gen", "Generali"]]
 const CARRIERA: Array = ["car", "Carriera"]
 ## Caricata per percorso: chi apre le Impostazioni dal titolo non compila salvataggi e condivisione.
@@ -192,7 +194,9 @@ func _comandi(blocchi: HBoxContainer) -> void:
 	var pulsanti: VBoxContainer = blocco(dove, "Pulsanti di gioco", 1.25)
 	pulsanti.add_child(TemaPixel.etichetta("Dimensione", 18, TemaPixel.INTESTAZIONE))
 	nota(pulsanti, "Handblock, tuffo e scatto: compaiono in difesa e sui lanci lunghi")
-	_scelte(pulsanti, "pulsanti", ["Molto piccoli", "Piccoli", "Medi", "Grandi", "Molto grandi"], 5)
+	# cinque scelte in fila non entrano negli schermi stretti (667 punti, es. iPhone SE): lì vanno su due righe
+	var per_riga: int = 5 if get_viewport_rect().size.x >= LARGHEZZA_CINQUE_SCELTE else 3
+	_scelte(pulsanti, "pulsanti", ["Molto piccoli", "Piccoli", "Medi", "Grandi", "Molto grandi"], per_riga)
 	var prova: HBoxContainer = HBoxContainer.new()
 	prova.add_theme_constant_override("separation", 12)
 	pulsanti.add_child(prova)
