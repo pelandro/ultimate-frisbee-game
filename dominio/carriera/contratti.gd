@@ -1,7 +1,7 @@
 class_name Contratti
 extends RefCounted
 ## I contratti dei giocatori della tua rosa (scelta dell'app, docs/DIFFERENZE-NOTE.md: la PWA non li ha). Semplici di proposito:
-##   - ogni giocatore ha un contratto di 1-3 stagioni (`p.ctr`: le stagioni che restano, quella in corso compresa);
+##   - ogni giocatore ha un contratto di 1-4 stagioni (`p.ctr`: le stagioni che restano, quella in corso compresa);
 ##   - nell'ultima stagione si puo' rinnovare dalla scheda: il giocatore chiede anni e un aumento secondo eta', livello e importanza;
 ##     rifiuta se e' scontento o se non trova spazio (e ci ripensa quando le cose cambiano);
 ##   - chi arriva a fine contratto senza rinnovo se ne va a parametro zero e finisce tra gli svincolati del mercato.
@@ -9,18 +9,45 @@ extends RefCounted
 ## a quello di prima (lo stipendio segue gia' l'Overall), cosi' un veterano puo' anche guadagnare meno e il monte stipendi non cresce senza limite. Nei salvataggi vecchi i due campi mancano:
 ## `anni()` assegna una durata riproducibile dal nome, cosi' i contratti non scadono tutti insieme.
 
-const ANNI_MAX: int = 3
+const ANNI_MAX: int = 4
 const AUMENTO_BASE: float = 0.05   # quanto chiede chiunque per rinnovare
 const AUMENTO_TITOLARE: float = 0.10   # in piu' se e' un titolare importante
 const AUMENTO_MAX: float = 0.30
 const IMPIEGO_SPAZIO: float = 0.3   # sotto questo impiego un giocatore valido vuole piu' spazio prima di rinnovare
 const SCONTO_SCADENZA: float = 0.75   # chi e' in scadenza vale meno sul mercato
 const AVVISO_PRIMA: int = 3   # partite di campionato prima della fine per l'ultimo avviso
+const MARGINE_PROMESSA: float = 6.0   # un giovane (fino a 23 anni) e' promettente con almeno tanti punti di Overall ancora da guadagnare
+const ETA_IMPORTANTE_MAX: int = 34   # fin qui un titolare importante in forma chiede una stagione in piu'
+const ETA_PILASTRO_MAX: int = 33   # fin qui un veterano (dai 30 anni) che e' un pilastro della squadra ne chiede due in piu'
+const PILASTRI: int = 3   # pilastro: uno dei 3 migliori della rosa
 
 
 ## Quanti anni chiede un giocatore per la sua eta': i giovani si legano di piu', i veterani una stagione alla volta.
 static func durata(eta: int) -> int:
 	return 3 if eta <= 23 else (2 if eta <= 29 else 1)
+
+
+## Un giovane con ancora molto da crescere (il margine del potenziale, Progressione.pot_x, che la scheda mostra gia' come intervallo).
+static func promettente(p: Dictionary) -> bool:
+	return int(p.get("age", 25)) <= 23 and Progressione.pot_x(p) - Overall.ovr_x(p) >= MARGINE_PROMESSA
+
+
+## Gli anni di un contratto nuovo per questo giocatore: quelli dell'eta', piu' quelli che dipendono da lui e dalla squadra
+## (`sv` vuoto: chi arriva dal mercato non ha ancora un posto, conta solo se e' un giovane promettente). Al massimo ANNI_MAX.
+##   - giovane promettente: +1;
+##   - titolare importante fino a 34 anni, se non e' in calo (freccia di tendenza): +1; chi e' in calo resta agli anni dell'eta';
+##   - veterano di 30-33 anni in forma e pilastro della squadra (uno dei 3 migliori): +1 ancora.
+## Cosi' un trentenne non firma per forza una stagione alla volta: dipende da come sta e da quanto conta.
+static func durata_per(sv: StatoCarriera, p: Dictionary) -> int:
+	var eta: int = int(p.get("age", 25))
+	var piu: int = 0
+	if promettente(p):
+		piu = 1
+	elif sv != null and eta <= ETA_IMPORTANTE_MAX and Tendenza.verso(p) >= 0 and importante(sv, p):
+		piu = 1
+		if eta >= 30 and eta <= ETA_PILASTRO_MAX and _posto(sv, p) < PILASTRI:
+			piu = 2
+	return mini(ANNI_MAX, durata(eta) + piu)
 
 
 ## Le stagioni di contratto che restano (1 = scade a fine stagione). Se manca (salvataggio vecchio, prima stagione) la assegna una volta sola,
@@ -39,14 +66,19 @@ static func in_scadenza(p: Dictionary) -> bool:
 static func firma(p: Dictionary) -> void:
 	if RegolePwa.solo_pwa:
 		return
-	p["ctr"] = durata(int(p.get("age", 25)))
+	p["ctr"] = durata_per(null, p)
 	p.erase("rinn")
 
 
 ## Titolare importante: tra i 7 migliori della rosa e in campo almeno meta' delle partite.
 static func importante(sv: StatoCarriera, p: Dictionary) -> bool:
+	return _posto(sv, p) < 7 and Potenziali.impiego(sv, p) >= 0.5
+
+
+## Il posto del giocatore nella rosa per Overall (0 = il migliore).
+static func _posto(sv: StatoCarriera, p: Dictionary) -> int:
 	var ordine: Array = Js.ordina_stabile(sv.squad.duplicate(), func(a: Dictionary, b: Dictionary) -> float: return Overall.ovr_x(b) - Overall.ovr_x(a))
-	return ordine.find(p) < 7 and Potenziali.impiego(sv, p) >= 0.5
+	return ordine.find(p)
 
 
 ## La richiesta per rinnovare: {ok, anni, aumento, stip_ora, stip_dopo, motivo}. Gli stipendi sono a stagione.
@@ -57,7 +89,7 @@ static func richiesta(sv: StatoCarriera, p: Dictionary) -> Dictionary:
 	aumento = clampf(aumento, 0.0, AUMENTO_MAX)
 	var ora: float = Economia.wage_of(p)
 	var dopo: float = ora / (1.0 + float(p.get("rinn", 0.0))) * (1.0 + aumento)
-	var out: Dictionary = {"ok": true, "anni": durata(int(p["age"])), "aumento": aumento, "stip_ora": ora, "stip_dopo": dopo, "motivo": ""}
+	var out: Dictionary = {"ok": true, "anni": durata_per(sv, p), "aumento": aumento, "stip_ora": ora, "stip_dopo": dopo, "motivo": ""}
 	if int(p.get("ret", 0)) == 1:
 		out["ok"] = false
 		out["motivo"] = "ha già deciso di ritirarsi a fine stagione"

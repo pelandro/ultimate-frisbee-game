@@ -6,6 +6,10 @@ extends RefCounted
 ## Js.ordina_v8, che rifa gli stessi confronti di V8 con un comparatore casuale. Chi lascia la squadra esce dalla lista: l'`id` di un giocatore e' la sua posizione.
 
 
+# Solo app: un buon giocatore che e' titolare in una squadra del computer (almeno al livello della rosa) smette un anno dopo; chi non gioca smette come prima (docs/DIFFERENZE-NOTE.md).
+const RITIRO_IA_RINVIO: float = 1.0
+
+
 static func _chiave(x: Dictionary) -> String:
 	for k in ["full", "name", "n"]:
 		if x.get(k):
@@ -46,7 +50,8 @@ static func ret_score(sv: StatoCarriera, p: Dictionary) -> float:
 
 ## PWA: aiRetScore(o,pw,starter). Il punteggio di ritiro di un giocatore del computer.
 static func ai_ret_score(o: Dictionary, pw: float, starter: bool) -> float:
-	return float(o["age"]) - maxf(30.0, float(ret_anchor(o)) + clampf((Overall.ovr_x(o) - pw) / 3.0, -2.5, 3.0) + (2.0 if o.get("trait") == "iron" else 0.0) + (0.7 if starter else -1.2))
+	var rinvio: float = RITIRO_IA_RINVIO if not RegolePwa.solo_pwa and starter and Overall.ovr_x(o) >= pw else 0.0
+	return float(o["age"]) - maxf(30.0, float(ret_anchor(o)) + clampf((Overall.ovr_x(o) - pw) / 3.0, -2.5, 3.0) + (2.0 if o.get("trait") == "iron" else 0.0) + (0.7 if starter else -1.2) + rinvio)
 
 
 ## PWA: retireCheck(when). A inizio e a meta' stagione: chi ci sta pensando lo fa sapere, chi ha deciso lo annuncia.

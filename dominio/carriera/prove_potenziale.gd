@@ -10,6 +10,8 @@ const PROBABILITA_BASE: float = 0.40
 const BONUS_VIVAIO: float = 0.05
 const LIMITE_APERTURE: int = 2
 const MARGINE_OVR: float = 4.0
+# La resa minima di chi e' molto piu' forte della sua serie o dei suoi avversari (era 0,65): un talento in una serie bassa cresce un po' meno, non molto meno.
+const SFIDA_MIN: float = 0.72
 
 
 static func _eta_valida(p: Dictionary) -> bool:
@@ -32,9 +34,10 @@ static func probabilita(vivaio: float) -> float:
 	return PROBABILITA_BASE + BONUS_VIVAIO * clampf(vivaio / Economia.FAC_MAX, 0.0, 1.0)
 
 
+## Quanto rende la crescita secondo il divario tra avversari (o serie) e giocatore: chi e' molto piu' forte rende meno, fino a SFIDA_MIN.
 static func sfida(divario: float) -> float:
 	if divario < 0.0:
-		return lerpf(0.65, 1.0, clampf(inverse_lerp(-16.0, 0.0, divario), 0.0, 1.0))
+		return lerpf(SFIDA_MIN, 1.0, clampf(inverse_lerp(-16.0, 0.0, divario), 0.0, 1.0))
 	if divario <= 7.0:
 		return lerpf(1.0, 1.10, divario / 7.0)
 	return lerpf(1.10, 0.75, clampf(inverse_lerp(7.0, 20.0, divario), 0.0, 1.0))

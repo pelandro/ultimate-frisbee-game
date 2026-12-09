@@ -17,6 +17,9 @@ static func _sr_k_iniziale() -> Dictionary:
 const WAGE_FULL: int = 14
 const WAGE_HALF: int = 20
 const FAC_MAX: int = 5
+# Solo app: il fattore d'eta' del prezzo a 30 e 31 anni. Nella PWA si passa da 1 a 0,55 in un compleanno, mentre il calo fisico comincia piano a 30 anni.
+const PREZZO_30: float = 0.85
+const PREZZO_31: float = 0.7
 const FAC: Dictionary = {
 	"camp": ["Centro sportivo", "Allenati meglio e limita gli infortuni"],
 	"viv": ["Vivaio e osservatori", "Trova più giovani e spendi meno per osservarli"],
@@ -34,6 +37,8 @@ static func price_of(o: Dictionary) -> int:
 	var pm: float = (float(pr[0]) + float(pr[1])) / 2.0
 	var base: float = maxf(0.0, v - 34.0)
 	var eta: float = 1.25 if o["age"] <= 21 else (0.55 if o["age"] >= 31 else 1.0)
+	if not RegolePwa.solo_pwa and (int(o["age"]) == 30 or int(o["age"]) == 31):   # solo app: il valore cala per gradi, come il fisico (docs/DIFFERENZE-NOTE.md)
+		eta = PREZZO_30 if int(o["age"]) == 30 else PREZZO_31
 	return int(maxf(3.0, Js.arrotonda(base * base / 11.0 * eta * (1.0 + maxf(0.0, pm - v) / 60.0))))
 
 
