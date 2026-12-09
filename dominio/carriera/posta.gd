@@ -18,8 +18,9 @@ static func al_open(sv: StatoCarriera, a: Dictionary) -> bool:
 		return false
 	if a.get("act") == "job" or a.get("act") == "trade":
 		return true
-	if a.get("act") == "lite":   # solo app: gli interventi restano aperti finche' il litigio e' in corso
-		return Litigi.coppia(sv).size() == 2
+	if a.get("act") == "lite":   # solo app: l'intervento resta aperto finche' il litigio e' in corso, ed e' serio o gravissimo
+		var l: Variant = Litigi.attivo(sv)
+		return l != null and str(l["a"]) == str(a.get("full")) and Litigi.intervento(sv) != ""
 	var i: int = RosaLinee.by_full(sv, str(a["full"])) if a.get("full") else -1
 	if i < 0:
 		return false

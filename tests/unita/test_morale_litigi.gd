@@ -137,9 +137,11 @@ func test_litigio_gravissimo_cede_un_giocatore() -> void:
 	uguale("gravissimo: alla prima partita nessuna cessione improvvisa", rosa, sv.squad.size())
 	var critico: Array = (sv.d["alerts"] as Array).filter(func(a: Dictionary) -> bool: return str(a["txt"]).begins_with("Situazione critica"))
 	ok("...ma un avviso critico importante che dice chi verrebbe ceduto", critico.size() == 1 and Js.vero(critico[0].get("imp")))
-	ok("...e i pulsanti degli interventi restano aperti", (sv.d["alerts"] as Array).any(func(a: Dictionary) -> bool: return a.get("act") == "lite" and Posta.al_open(sv, a)))
+	var aperti: Array = (sv.d["alerts"] as Array).filter(func(a: Dictionary) -> bool: return a.get("act") == "lite" and Posta.al_open(sv, a))
+	ok("...e resta aperta una sola decisione, la mediazione", aperti.size() == 1 and Litigi.intervento(sv) == "mediazione", str(aperti.size()))
 	Litigi.dopo_partita(sv, ctx)
 	uguale("senza pace, alla seconda partita il club cede uno dei due", rosa - 1, sv.squad.size())
+	ok("...e la decisione del litigio finito si chiude", not (sv.d["alerts"] as Array).any(func(a: Dictionary) -> bool: return a.get("act") == "lite" and Posta.al_open(sv, a)))
 	ok("...e incassa solo una parte del suo valore", sv.cash > cassa and Litigi.attivo(sv) == null)
 
 
@@ -147,19 +149,24 @@ func test_interventi_nel_litigio() -> void:
 	var sv: StatoCarriera = _carriera()
 	_litigio(sv, 2, 25.0)
 	sv.cash = 500
-	var c0: float = sv.chem
+	uguale("nel litigio serio la sola proposta e' il colloquio con i due", "colloquio", Litigi.intervento(sv))
 	ok("senza interventi la pace non ha spinte", Litigi.aiuto(sv) == 0.0)
-	var m: String = Litigi.intervieni(sv, "riunione")
-	ok("la riunione di squadra aiuta e alza un po' l'affiatamento", Litigi.aiuto(sv) > 0.0 and sv.chem > c0, m)
-	ok("un solo intervento per giornata", Litigi.perche_no(sv, "colloquio") != "")
-	sv.d["played"] = sv.int0("played") + 1
+	ok("le altre proposte non ci sono", Litigi.perche_no(sv, "mediazione") != "" and not Litigi.INTERVENTI.has("riunione"))
 	var cassa: int = sv.cash
-	Litigi.intervieni(sv, "mediazione")
-	ok("la mediazione costa crediti", sv.cash == cassa - Litigi.costo(sv, "mediazione"))
+	var m: String = Litigi.intervieni(sv, "colloquio")
+	ok("il colloquio aiuta e costa crediti", Litigi.aiuto(sv) > 0.0 and sv.cash == cassa - Litigi.costo(sv, "colloquio"), m)
+	ok("un solo intervento per giornata", Litigi.perche_no(sv, "colloquio") != "")
+	sv.d["lit"]["t"] = 3
 	sv.d["played"] = sv.int0("played") + 1
-	Litigi.intervieni(sv, "colloquio")
-	ok("la riunione si fa una volta sola per litigio", Litigi.perche_no(sv, "riunione") != "")
+	uguale("se diventa gravissimo la proposta e' la mediazione del club", "mediazione", Litigi.intervento(sv))
+	Litigi.intervieni(sv, "mediazione")
+	sv.d["played"] = sv.int0("played") + 1
+	Litigi.intervieni(sv, "mediazione")
 	vicino("gli interventi non azzerano mai il rischio", Litigi.AIUTO_MAX, Litigi.aiuto(sv))
+	for t in [0, 1]:
+		var lieve: StatoCarriera = _carriera()
+		_litigio(lieve, t, 45.0)
+		ok("nel litigio %s nessuna proposta: si chiariscono da soli o ci pensa il club" % Litigi.NOMI[t], Litigi.intervento(lieve) == "" and Litigi.perche_no(lieve, "colloquio") != "")
 	var paci: int = 0
 	for seme in 200:
 		var s2: StatoCarriera = _carriera()
@@ -172,7 +179,7 @@ func test_interventi_nel_litigio() -> void:
 	var s3: StatoCarriera = _carriera()
 	_litigio(s3, 2, 25.0)
 	s3.cash = 0
-	ok("senza crediti la mediazione non si puo' fare", Litigi.perche_no(s3, "mediazione") != "")
+	ok("senza crediti il colloquio non si puo' fare", Litigi.perche_no(s3, "colloquio") != "")
 
 
 func test_dopo_un_litigio_una_pausa() -> void:

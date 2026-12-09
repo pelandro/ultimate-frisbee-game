@@ -7,10 +7,11 @@ extends RefCounted
 ##   sotto 30 (serio):    pena alta; NON si risolve da solo, il club interviene alla seconda partita (costa ancora di piu')
 ##   sotto 20 (gravissimo): pena altissima; non si risolve da solo: dopo un avviso critico, se alla seconda partita non hanno fatto pace, il club cede uno dei due
 ##                          (quello con l'Overall piu' basso), rimettendoci meta' del suo valore
-## L'allenatore puo' intervenire (dalla Posta), una volta a giornata: colloquio con i due, riunione di squadra (una per litigio), mediazione del club.
+## Solo nei litigi seri e gravissimi l'allenatore puo' intervenire (dalla Posta), una volta a giornata, con una sola proposta: nel serio il colloquio con i due,
+## nel gravissimo la mediazione del club (intervento()). Quelli lievi e medi si chiariscono da soli o ci pensa il club: niente decisioni da prendere.
 ## Ogni intervento aumenta la probabilita' che facciano pace alla partita dopo, mai oltre AIUTO_MAX: il rischio non si azzera. Dopo una pace (o
 ## l'intervento del club) per PAUSA partite non nascono litigi nuovi, cosi' una squadra in difficolta' non scivola in una spirale.
-## La gravita' e' quella dell'affiatamento al momento del litigio e puo' solo salire. Lo stato sta in `sv.d["lit"]` ({a, b, c0, n, t; aiuto, iv, riu degli interventi}) e `sv.d["litPausa"]`: si salvano con la carriera e nei salvataggi vecchi mancano.
+## La gravita' e' quella dell'affiatamento al momento del litigio e puo' solo salire. Lo stato sta in `sv.d["lit"]` ({a, b, c0, n, t; aiuto e iv degli interventi; riu nei salvataggi di prima, non piu' usato}) e `sv.d["litPausa"]`: si salvano con la carriera e nei salvataggi vecchi mancano.
 
 const SOGLIE: Array[float] = [50.0, 40.0, 30.0, 20.0]   # la gravita' t e' quante soglie l'affiatamento ha passato, meno una
 const PROBABILITA: Array[float] = [0.12, 0.25, 0.4, 0.6]   # a partita, per gravita'
@@ -26,9 +27,9 @@ const QUOTA_CESSIONE: float = 0.5   # della valutazione, nella cessione forzata 
 # Gli interventi dell'allenatore: nome, costo in crediti (per il fattore della serie), probabilita' di pace che aggiungono, affiatamento.
 const INTERVENTI: Dictionary = {
 	"colloquio": {"n": "Colloquio con i due", "costo": 6.0, "aiuto": 0.25, "chem": 0.0},
-	"riunione": {"n": "Riunione di squadra", "costo": 0.0, "aiuto": 0.15, "chem": 2.0},
 	"mediazione": {"n": "Mediazione del club", "costo": 20.0, "aiuto": 0.4, "chem": 0.0},
 }
+const GRAVITA_INTERVENTO: int = 2   # da «serio» in su l'allenatore puo' intervenire
 const AIUTO_MAX: float = 0.75   # la pace non e' mai sicura
 const PAUSA: int = 3   # partite senza litigi nuovi dopo che uno si e' chiuso
 # Le battute dei due giocatori (le dicono nella vignetta e nell'avviso), una coppia per gravita'; e, una partita prima dell'intervento del club, l'avvertimento.
@@ -121,6 +122,14 @@ static func aiuto(sv: StatoCarriera) -> float:
 	return float(l.get("aiuto", 0.0)) if l != null else 0.0
 
 
+## L'unica proposta per il litigio in corso: "colloquio" se e' serio, "mediazione" se e' gravissimo; "" se non c'e' litigio o e' lieve o medio.
+static func intervento(sv: StatoCarriera) -> String:
+	var l: Variant = attivo(sv)
+	if l == null or coppia(sv).size() < 2 or int(l["t"]) < GRAVITA_INTERVENTO:
+		return ""
+	return "mediazione" if int(l["t"]) >= 3 else "colloquio"
+
+
 ## L'intervento `id` e' possibile adesso? Ritorna "" se si', altrimenti il motivo.
 static func perche_no(sv: StatoCarriera, id: String) -> String:
 	var l: Variant = attivo(sv)
@@ -128,8 +137,8 @@ static func perche_no(sv: StatoCarriera, id: String) -> String:
 		return "Non c'è nessun litigio in corso."
 	if int(l.get("iv", -1)) == sv.int0("played"):
 		return "Hai già fatto un intervento: aspetta la prossima partita."
-	if id == "riunione" and Js.vero(l.get("riu")):
-		return "La riunione di squadra l'hai già fatta per questo litigio."
+	if id != intervento(sv):
+		return "In questo litigio non serve: si chiariscono da soli o ci pensa il club."
 	if sv.cash < costo(sv, id):
 		return "Non hai abbastanza crediti."
 	return ""
@@ -148,8 +157,6 @@ static func intervieni(sv: StatoCarriera, id: String) -> String:
 	var x: Dictionary = INTERVENTI[id]
 	sv.cash -= costo(sv, id)
 	l["iv"] = sv.int0("played")
-	if id == "riunione":
-		l["riu"] = true
 	l["aiuto"] = minf(AIUTO_MAX, float(l.get("aiuto", 0.0)) + float(x["aiuto"]))
 	if float(x["chem"]) != 0.0:
 		Forza.cambia_chem(sv, float(x["chem"]))
@@ -159,6 +166,14 @@ static func intervieni(sv: StatoCarriera, id: String) -> String:
 static func _chiudi(sv: StatoCarriera) -> void:
 	sv.d["lit"] = null
 	sv.d["litPausa"] = sv.int0("played") + PAUSA
+	_chiudi_avvisi(sv)
+
+
+## Le decisioni di un litigio finito non restano nella Posta (prima restavano aperte finche' ne nasceva un altro).
+static func _chiudi_avvisi(sv: StatoCarriera) -> void:
+	for x in sv.d.get("alerts", []):
+		if x.get("act") == "lite":
+			x["done"] = 1
 
 
 static func _avanza(sv: StatoCarriera, ctx: ContestoCarriera, l: Dictionary) -> void:
@@ -166,6 +181,7 @@ static func _avanza(sv: StatoCarriera, ctx: ContestoCarriera, l: Dictionary) -> 
 	var b: int = RosaLinee.by_full(sv, str(l["b"]))
 	if a < 0 or b < 0:   # uno dei due non e' piu' in squadra
 		sv.d["lit"] = null
+		_chiudi_avvisi(sv)
 		return
 	var n1: String = Notizie.pname(sv.squad[a])
 	var n2: String = Notizie.pname(sv.squad[b])
@@ -188,9 +204,7 @@ static func _avanza(sv: StatoCarriera, ctx: ContestoCarriera, l: Dictionary) -> 
 		_il_club_interviene(sv, l, a, b, n1, n2)
 	elif int(l["n"]) == int(PARTITE_MAX[t]) - 1:
 		var frasi: Array[String] = FRASI_CRITICO if t >= 3 else FRASI_AVVISO
-		for x in sv.d.get("alerts", []):   # i pulsanti degli interventi passano all'avviso nuovo
-			if x.get("act") == "lite":
-				x["done"] = 1
+		_chiudi_avvisi(sv)   # il pulsante dell'intervento passa all'avviso nuovo
 		Notizie.alert_add(sv, "mood", "%s: «%s» %s: «%s»" % [n1, frasi[0], n2, frasi[1]], {"imp": true, "act": "lite", "full": l["a"]})
 		if t >= 3:   # l'avviso critico: chi verrebbe ceduto, e che c'e' ancora una partita per intervenire
 			var via: Dictionary = _da_cedere(sv, a, b)
