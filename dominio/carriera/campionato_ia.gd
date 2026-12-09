@@ -13,6 +13,15 @@ const MK_KEEP_RIV: int = 7
 const MK_FA_MAX: int = 40
 const MK_FA_AGE: int = 34
 const MK_FA_YRS: int = 2
+# Solo app (docs/DIFFERENZE-NOTE.md, «Rifinitura della Carriera»): parametri del mondo del computer.
+const SALVA_GIOVANI: float = 0.6           # probabilita' che un under 24 salti la correzione in giu' (PWA 0,4)
+const SALVA_24_25: float = 0.3             # ...e un giocatore di 24-25 anni (PWA 0)
+const ONDA_PERSISTE: float = 0.7           # annate delle serie: quanto resta dell'onda dell'anno prima
+const ONDA_PASSO: float = 1.6              # ...ampiezza del passo casuale di ogni anno
+const ONDA_MAX: float = 3.0                # ...limite, in punti di livello
+const TECNICA: Array[String] = ["lan", "buc", "spa", "vis", "pre"]   # come nell'invecchiamento: dai 30 anni la tecnica cala piu' piano del fisico
+const TECNICA_VETERANI: float = 0.5        # quota della correzione in giu' che tocca la tecnica di chi ha almeno 30 anni (PWA 1)
+const FORZA_CORREZIONE: float = 0.88       # quanto della distanza dal livello si corregge in una stagione (PWA 0,8): compensa chi ora e' protetto
 
 
 ## PWA: clubLvl(n). Quanto e' prestigioso il club nella sua lega (0..1).
@@ -181,6 +190,7 @@ static func evolve_league(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	var anc: Dictionary = sv.d["anc"]
 	var cyc: Dictionary = sv.d["cyc"]
 	var blas: Dictionary = _blasone(sv)
+	var onda: Dictionary = {} if RegolePwa.solo_pwa else onda_serie(sv, R)
 	for n in rost:
 		var ro3: Array = rost[n]
 		if ro3.is_empty():
@@ -206,7 +216,7 @@ static func evolve_league(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 			fa_add(sv, w, n)
 		var prev: float = float(cyc.get(n, 0.0)) if cyc.get(n) else 0.0
 		cyc[n] = clampf(prev * 0.75 + (R.call() * 2.0 - 1.0) * 2.6, -7.0, 7.0)
-		var gap: float = clampf(float(anc[n]) + float(cyc[n]) + Dinamica.dom_boost(sv, n) - Potenza.roster_level(ro3), -3.0, 3.0) * 0.8
+		var gap: float = clampf(float(anc[n]) + float(cyc[n]) + float(onda.get(n, 0.0)) + Dinamica.dom_boost(sv, n) - Potenza.roster_level(ro3), -3.0, 3.0) * (0.8 if RegolePwa.solo_pwa else FORZA_CORREZIONE)
 		var best: Array = Js.ordina_stabile(ro3, by_ovr_desc).slice(0, 11)
 		if absf(gap) > 0.3:
 			for o in best:
@@ -216,9 +226,14 @@ static func evolve_league(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 					continue
 				if gap > 0.0 and o["age"] > 29:
 					continue
-				if gap < 0.0 and o["age"] < 24 and R.call() < 0.4:
+				if gap < 0.0 and RegolePwa.solo_pwa and o["age"] < 24 and R.call() < 0.4:
+					continue
+				# Solo app: giovani un po' piu' protetti dalla correzione in giu', cosi' chi cresce arriva in prima squadra invece di fermarsi a 24 anni.
+				if gap < 0.0 and not RegolePwa.solo_pwa and int(o["age"]) <= 25 and R.call() < (SALVA_GIOVANI if int(o["age"]) < 24 else SALVA_24_25):
 					continue
 				var g: float = gap * (1.5 if gap > 0.0 else 1.7)
+				# Solo app: dai 30 anni la correzione in giu' toglie tutto al fisico e meta' alla tecnica: i veterani perdono anche tecnica, ma piu' piano.
+				var veterano: bool = not RegolePwa.solo_pwa and gap < 0.0 and int(o["age"]) >= 30
 				if gap > 0.0:
 					o["tl"] = int(maxf(o["tl"], minf(TAL_AI, maxf(maxf(o["s"]["lan"], o["s"]["buc"]), o["s"]["spa"]) + 3.0)))
 					o["tv"] = int(maxf(o["tv"], minf(TAL_AI, float(o["s"]["vis"]) + 3.0)))
@@ -227,7 +242,8 @@ static func evolve_league(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 						mx = maxf(mx, float(o["s"][k]))
 					o["tf"] = int(maxf(o["tf"], minf(TAL_AI, mx + 3.0)))
 				for k in Overall.KEYS:
-					var d: int = int(g) + (int(signf(g)) if R.call() < absf(fmod(g, 1.0)) else 0)
+					var gk: float = g * TECNICA_VETERANI if veterano and TECNICA.has(k) else g
+					var d: int = int(gk) + (int(signf(gk)) if R.call() < absf(fmod(gk, 1.0)) else 0)
 					if d != 0:
 						o["s"][k] = int(clampf(float(o["s"][k] + d), 25.0, maxf(float(o["s"][k]), Progressione.cap_x(o, k)) if d > 0 else 99.0))
 		if cyc[n] - prev > 2.2:
@@ -243,6 +259,22 @@ static func evolve_league(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 	if not u.is_empty() or not dd.is_empty():
 		Notizie.news(sv, "Voci dal campionato: %s%s%s." % [(" e ".join(u) + " in crescita") if not u.is_empty() else "", "; " if (not u.is_empty() and not dd.is_empty()) else "", (" e ".join(dd) + " in fase di ricostruzione") if not dd.is_empty() else ""])
 	Notizie.news(sv, "Mercato delle altre squadre: %d trasferimenti, nuovi giovani in ogni rosa." % moves)
+
+
+## Solo app: le annate delle serie. Ogni serie ha un'onda che sale e scende piano (un passo casuale all'anno, con memoria), sommata al livello
+## a cui la correzione porta le sue squadre: cosi' in qualche stagione una serie intera e' un po' piu' forte, in altre un po' piu' debole.
+## Restituisce l'onda di ogni squadra; lo stato e' in sv.d["onda"] (nei salvataggi vecchi parte da zero).
+static func onda_serie(sv: StatoCarriera, R: Callable) -> Dictionary:
+	if not (sv.d.get("onda") is Dictionary):
+		sv.d["onda"] = {}
+	var stato: Dictionary = sv.d["onda"]
+	var per_squadra: Dictionary = {}
+	var mem: Dictionary = sv.d.get("mem", {})
+	for sr in ["A", "B", "C"]:
+		stato[sr] = clampf(float(stato.get(sr, 0.0)) * ONDA_PERSISTE + (R.call() * 2.0 - 1.0) * ONDA_PASSO, -ONDA_MAX, ONDA_MAX)
+		for n in mem.get(sr, []):
+			per_squadra[n] = stato[sr]
+	return per_squadra
 
 
 ## PWA: abroadAdd(o). Chi arriva dall'estero non gioca piu' nel suo club straniero.

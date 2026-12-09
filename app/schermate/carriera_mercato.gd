@@ -389,7 +389,7 @@ func _riepilogo(sv: StatoCarriera, m: Dictionary) -> void:
 		int(Js.arrotonda(prima)), int(Js.arrotonda(con_lui)), Js.stringa(Js.arrotonda((con_lui - prima) * 10.0) / 10.0).replace(".", ","), sv.squad.size(), sv.squad.size() + 1, RosaLinee.SQ_MAX]
 	if not RegolePwa.solo_pwa:   # solo app: contratto e costo degli stipendi fino a fine campionato
 		var resto: int = int(Bilancio.budget_forecast(sv, CarrieraApp.ctx)["left"])
-		testo += "\nContratto di %d %s; fino a fine campionato circa %d crediti di stipendi." % [Contratti.durata(int(o["age"])), "stagioni" if Contratti.durata(int(o["age"])) > 1 else "stagione", int(Js.arrotonda((con_lui - prima) * float(resto)))]
+		testo += "\nContratto di %d %s; fino a fine campionato circa %d crediti di stipendi." % [Contratti.durata_per(null, o), "stagioni" if Contratti.durata_per(null, o) > 1 else "stagione", int(Js.arrotonda((con_lui - prima) * float(resto)))]
 	if not stessi.is_empty():
 		var d: int = Overall.ovr(o) - Overall.ovr(stessi[0])
 		testo += "\nNel suo ruolo: %s%d sul più debole (%s)." % ["+" if d > 0 else "", d, _nome_breve(stessi[0])]
