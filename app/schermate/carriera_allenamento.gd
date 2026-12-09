@@ -237,9 +237,15 @@ func _riquadro_singoli(sv: StatoCarriera, left: int) -> Control:
 
 
 ## Le cinque carte degli indirizzi, con l'anteprima di cio' che succede.
+const TESSERA_MIN: float = 150.0   # larghezza minima di una tessera degli indirizzi
+
+
 func _indirizzi(sv: StatoCarriera, aperto: bool, singolo: bool) -> Control:
 	var g: GridContainer = GridContainer.new()
-	g.columns = 4 if get_viewport_rect().size.x >= 820.0 else 3
+	# le colonne dalla larghezza della colonna di sinistra (circa 1/2,15 dello spazio, accanto all'elenco dei giocatori), non da quella dello schermo:
+	# con 4 tessere su un telefono i nomi si spezzavano a meta' parola («Atletism-o», «Recuper-o»)
+	var colonna: float = (get_viewport_rect().size.x - 110.0) / 2.15
+	g.columns = clampi(int(colonna / TESSERA_MIN), 2, 4)
 	g.add_theme_constant_override("h_separation", 6)
 	g.add_theme_constant_override("v_separation", 8)
 	var scelti: Array = _selezionati.map(func(i: int) -> Dictionary: return sv.squad[i]) if singolo else sv.squad

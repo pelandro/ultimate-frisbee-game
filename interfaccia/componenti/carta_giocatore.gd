@@ -27,6 +27,7 @@ static func bollo_ovr(v: int, dimensione: int = 10) -> Label:
 ## `d`: {ruolo, ovr, nome, stelle, cond, umore, attacco, difesa, avviso, grave}. `volto`: il ritratto gia' pronto.
 func _init(d: Dictionary, volto: Control) -> void:
 	custom_minimum_size = MISURA
+	clip_contents = true   # niente deve uscire dalla carta e coprire quella accanto
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	focus_mode = Control.FOCUS_NONE
 	tooltip_text = str(d["nome"])
@@ -56,7 +57,20 @@ func _init(d: Dictionary, volto: Control) -> void:
 	cornice.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	volto.custom_minimum_size = Vector2(42, 42)
 	cornice.add_child(volto)
-	v.add_child(cornice)
+	if str(d["avviso"]) == "":
+		v.add_child(cornice)
+	else:   # l'avviso (INF, IND, ULT, SCAD, −%) e' un bollino sul bordo alto del ritratto: nella riga di A e D non ci sta e la allargherebbe oltre la carta
+		var foto: Control = Control.new()
+		foto.custom_minimum_size = Vector2(0, cornice.get_combined_minimum_size().y)
+		cornice.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
+		foto.add_child(cornice)
+		var bollino: Label = TemaPixel.etichetta(str(d["avviso"]), 8, Color.WHITE, true)
+		bollino.add_theme_stylebox_override("normal", TemaPixel.riquadro(TemaPixel.BAD if d["grave"] else Color("#7f9cc4"), Color.BLACK, 2, Vector2(3, 2)))
+		bollino.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
+		bollino.position.y -= 2.0   # sul bordo alto della cornice: il volto resta scoperto
+		bollino.name = "avviso"
+		foto.add_child(bollino)
+		v.add_child(foto)
 	var nome: Label = TemaPixel.etichetta(str(d["nome"]), 16, Color.WHITE)
 	nome.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # un cognome non si traduce
 	nome.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -76,8 +90,6 @@ func _init(d: Dictionary, volto: Control) -> void:
 	sotto.add_child(SegniGiocatore.umore(str(d["umore"])))
 	sotto.add_child(_segno("A", Color("#6985ad") if d["attacco"] else Color("#3d587a")))
 	sotto.add_child(_segno("D", Color("#b7322d") if d["difesa"] else Color("#3d587a")))
-	if str(d["avviso"]) != "":
-		sotto.add_child(_segno(str(d["avviso"]), TemaPixel.BAD if d["grave"] else Color("#7f9cc4")))
 	_ignora_tocco(v)
 
 
