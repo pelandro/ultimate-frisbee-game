@@ -264,7 +264,7 @@ func _azioni_scheda(sv: StatoCarriera, i: int) -> Control:
 	var inutile: bool = not Js.vero(p.get("mood")) and int(p.get("idle", 0)) < 2 and float(sv.d.get("mor", 0)) >= 40.0
 	voce.call("colloquio", "Colloquio · %d" % AzioniGiocatore.TALK_COST, resta_aperta.bind(1), inutile or sv.cash < AzioniGiocatore.TALK_COST)
 	voce.call("soprannome", "Soprannome", _soprannome.bind(sv, i))
-	if Contratti.in_scadenza(p) and int(p.get("ret", 0)) != 1:
+	if (Contratti.in_scadenza(p) or Contratti.richiesta_aperta(sv, p)) and int(p.get("ret", 0)) != 1:
 		voce.call("rinnova", "Rinnova", func() -> void:
 			chiudi_finestra()
 			_rinnovo(sv, i))

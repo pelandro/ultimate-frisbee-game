@@ -33,6 +33,9 @@
     ]
   },
  "testi": {
+    "Più avanti": ["Later", "Plus tard", "Später"],
+    "Ne riparlerete più avanti: il contratto non è ancora in scadenza.": ["You will talk about it again later: the contract is not expiring yet.", "Vous en reparlerez plus tard : le contrat n’arrive pas encore à échéance.", "Ihr sprecht später noch einmal darüber: Der Vertrag läuft noch nicht aus."],
+    "ha già un contratto lungo": ["already has a long contract", "a déjà un long contrat", "hat bereits einen langen Vertrag"],
     "Badge di questa stagione": ["This season’s badge", "Badge de cette saison", "Abzeichen dieser Saison"],
     "Rinnova": ["Renew", "Prolonger", "Verlängern"],
     "contratto in scadenza a fine stagione: rinnova o se ne andrà a parametro zero": ["contract expires at the end of the season: renew it or the player leaves on a free transfer", "contrat qui expire en fin de saison : prolonge-le ou il partira libre", "Vertrag läuft zum Saisonende aus: verlängere ihn, sonst geht der Spieler ablösefrei"],
@@ -418,6 +421,8 @@
   "Lo sponsor paga durante il campionato. La lega premia ogni vittoria, di più nelle partite importanti.": ["The sponsor pays during the championship. The league rewards every win, more in important matches.", "Le sponsor paie pendant le championnat. La ligue récompense chaque victoire, davantage dans les matchs importants.", "Der Sponsor zahlt während der Meisterschaft. Die Liga belohnt jeden Sieg, in wichtigen Spielen stärker."]
  },
  "modelli": [
+    ["{0} sta bene qui e chiede di rinnovare il contratto con un anno di anticipo.", "{0} is happy here and asks to renew the contract a year early.", "{0} se plaît ici et demande de prolonger son contrat un an à l’avance.", "{0} fühlt sich hier wohl und bittet ein Jahr früher um eine Vertragsverlängerung."],
+    ["Rinnova · {#0} {1} · +{#2}%", "Renew · {0} {1} · +{2}%", "Prolonger · {0} {1} · +{2} %", "Verlängern · {0} {1} · +{2}%"],
     ["In questa stagione hai già giocato in {0}: se vinci un campionato, il badge di questa stagione sarà quello di {1}, non quello di {2}. Il badge di {3} vale dalla prossima stagione.", "This season you have already played on {0}: if you win a league, this season’s badge will be the {1} one, not the {2} one. The {3} badge counts from next season.", "Cette saison, tu as déjà joué en {0} : si tu gagnes un championnat, le badge de cette saison sera celui de {1}, pas celui de {2}. Le badge de {3} compte à partir de la saison prochaine.", "In dieser Saison hast du bereits auf {0} gespielt: Gewinnst du eine Meisterschaft, ist das Abzeichen dieser Saison das von {1}, nicht das von {2}. Das Abzeichen von {3} zählt ab der nächsten Saison."],
     ["Il badge di questa stagione sarà quello di {0}, anche se più avanti torni a una difficoltà più alta.", "This season’s badge will be the {0} one, even if you later go back to a higher difficulty.", "Le badge de cette saison sera celui de {0}, même si tu reviens plus tard à une difficulté plus élevée.", "Das Abzeichen dieser Saison ist das von {0}, auch wenn du später zu einer höheren Schwierigkeit zurückkehrst."],
     ["Passa a {0}", "Switch to {0}", "Passer en {0}", "Zu {0} wechseln"],

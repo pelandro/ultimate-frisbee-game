@@ -18,6 +18,9 @@ static func al_open(sv: StatoCarriera, a: Dictionary) -> bool:
 		return false
 	if a.get("act") == "job" or a.get("act") == "trade":
 		return true
+	if a.get("act") == "rinnovo":   # solo app: la richiesta di rinnovo resta aperta finche' al giocatore restano 2 stagioni e non si e' ritirato
+		var q: int = RosaLinee.by_full(sv, str(a.get("full")))
+		return q >= 0 and Contratti.anni(sv.squad[q]) == Contratti.ANNI_RICHIESTA and int(sv.squad[q].get("ret", 0)) != 1
 	if a.get("act") == "lite":   # solo app: l'intervento resta aperto finche' il litigio e' in corso, ed e' serio o gravissimo
 		var l: Variant = Litigi.attivo(sv)
 		return l != null and str(l["a"]) == str(a.get("full")) and Litigi.intervento(sv) != ""

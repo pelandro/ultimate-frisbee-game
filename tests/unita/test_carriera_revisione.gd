@@ -31,7 +31,29 @@ func test_durata_e_contratti_assegnati() -> void:
 	uguale("la durata assegnata non cambia a ogni lettura", prima, Contratti.anni(p0))
 
 
-## La durata di un contratto nuovo: l'eta' decide la base, un giovane promettente o un titolare importante (fino a 32 anni) chiedono una stagione in piu'.
+## L'eta' da' la durata di partenza lungo una curva, senza gradini: nessuna eta' salta di piu' di una stagione dalla vicina e non si allunga mai invecchiando.
+func test_curva_di_durata_per_eta() -> void:
+	var prima: float = Contratti.base_eta(17)
+	var salti: int = 0
+	var cresce: bool = false
+	for eta in range(18, 42):
+		var x: float = Contratti.base_eta(eta)
+		cresce = cresce or x > prima + 1e-9
+		prima = x
+		if absi(Contratti.durata(eta) - Contratti.durata(eta - 1)) > 1:
+			salti += 1
+	ok("invecchiando la durata di base non cresce mai", not cresce)
+	uguale("e fra un'eta' e la successiva non salta di piu' di una stagione", 0, salti)
+	vicino("a 27 anni la base e' tra le 2 e le 3 stagioni (2,43)", 2.4333, Contratti.base_eta(27), 0.001)
+	vicino("a 31 anni 1,63", 1.6333, Contratti.base_eta(31), 0.001)
+	ok("un ventenne parte da piu' di 3, un quarantenne da 1", Contratti.base_eta(20) > 3.0 and absf(Contratti.base_eta(40) - 1.0) < 1e-9)
+	var anni_per_eta: Dictionary = {}
+	for eta in range(18, 40):
+		anni_per_eta[Contratti.durata(eta)] = true
+	ok("nel complesso si va da 3 stagioni a 1", anni_per_eta.has(3) and anni_per_eta.has(2) and anni_per_eta.has(1) and not anni_per_eta.has(4))
+
+
+## La durata di un contratto nuovo: l'eta' da' la base, poi contano forma, importanza, margine di crescita e posto in rosa, con la virgola.
 func test_durata_secondo_eta_e_importanza() -> void:
 	var sv: StatoCarriera = _carriera()
 	var p: Dictionary = _titolare(sv)
@@ -41,9 +63,13 @@ func test_durata_secondo_eta_e_importanza() -> void:
 	ok("il migliore della rosa, sempre in campo, e' importante", Contratti.importante(sv, p))
 	var eta: int = int(p["age"])
 	p["tnd"] = {"h": [Overall.ovr_x(p)], "s": 0}
-	for caso in [[27, 3], [31, 3], [33, 3], [34, 2], [35, 1]]:
+	for caso in [[27, 3], [31, 3], [33, 2], [34, 2], [35, 2], [38, 1]]:
 		p["age"] = caso[0]
-		uguale("il migliore della rosa, in forma, a %d anni chiede %d stagioni" % caso, caso[1], Contratti.durata_per(sv, p))
+		uguale("il migliore della rosa, stabile, a %d anni chiede %d stagioni" % caso, caso[1], Contratti.durata_per(sv, p))
+	p["tnd"]["s"] = 1
+	for caso in [[27, 4], [31, 3]]:
+		p["age"] = caso[0]
+		uguale("...e se e' anche in crescita, a %d anni ne chiede %d" % caso, caso[1], Contratti.durata_per(sv, p))
 	p["tnd"]["s"] = -1
 	for caso in [[27, 2], [31, 1], [33, 1]]:
 		p["age"] = caso[0]
@@ -54,19 +80,124 @@ func test_durata_secondo_eta_e_importanza() -> void:
 	uguale("un trentunenne che non e' titolare firma per una stagione", 1, Contratti.durata_per(sv, secondo))
 	p["age"] = 27
 	uguale("chi arriva dal mercato non ha ancora un posto: conta l'eta'", Contratti.durata(27), Contratti.durata_per(null, p))
-	p["age"] = eta
 	var giovane: Dictionary = GiocatoriGenerati.gen_player(50.0, 18, "prova|contratto|giovane", Potenziali.pot_b(80.0), "")
 	var tetti: Dictionary = {}
 	for k in Overall.KEYS:
 		tetti[k] = mini(99, int(giovane["s"][k]) + 25)
 	giovane["cap_sviluppo"] = tetti
-	ok("un diciottenne con tanto margine e' promettente", Contratti.promettente(giovane), "%.1f -> %.1f" % [Overall.ovr_x(giovane), Progressione.pot_x(giovane)])
-	uguale("...e firma per 4 stagioni", 4, Contratti.durata_per(null, giovane))
-	giovane["age"] = 24
-	ok("a 24 anni non e' piu' un giovane promettente", not Contratti.promettente(giovane))
+	uguale("un diciottenne con tanto margine firma per 4 stagioni", 4, Contratti.durata_per(null, giovane))
+	var senza: Dictionary = {}
+	for k in Overall.KEYS:
+		senza[k] = int(giovane["s"][k])
+	giovane["cap_sviluppo"] = senza
+	ok("senza margine ne firma di meno", Contratti.durata_per(null, giovane) < 4, str(Contratti.durata_per(null, giovane)))
+	p["age"] = 29
+	p["ctr"] = 1
 	var r: Dictionary = Contratti.richiesta(sv, p)
 	Contratti.rinnova(sv, p)
-	ok("rinnovato per 4 stagioni, il contratto non supera la stagione in corso piu' 4", Contratti.anni(p) <= Contratti.ANNI_MAX + 1 and Contratti.anni(p) == int(r["anni"]) + 1)
+	uguale("dopo il rinnovo l'ultima stagione resta e si aggiungono gli anni chiesti", int(r["anni"]) + 1, Contratti.anni(p))
+	p["age"] = eta
+
+
+## Due giocatori della stessa eta' non chiedono lo stesso: contano forma, importanza e posto in rosa.
+func test_durata_dinamica_a_parita_di_eta() -> void:
+	var sv: StatoCarriera = _carriera()
+	var ordine: Array = Js.ordina_stabile(sv.squad.duplicate(), func(a: Dictionary, b: Dictionary) -> float: return Overall.ovr_x(b) - Overall.ovr_x(a))
+	sv.d["sgp"] = 10
+	for p in ordine:
+		p["age"] = 28
+		p["mood"] = 0
+		p["tnd"] = {"h": [Overall.ovr_x(p)], "s": 0}
+		p["car"] = {"mp": 10, "g": 0, "a": 0, "b": 0, "ss": {"mp": 10, "g": 0, "a": 0, "b": 0}, "yrs": 1}
+	var durate: Dictionary = {}
+	var stella: int = Contratti.durata_per(sv, ordine[0])
+	durate[stella] = true
+	ordine[1]["tnd"]["s"] = -1
+	var in_calo: int = Contratti.durata_per(sv, ordine[1])
+	durate[in_calo] = true
+	var riserva: int = Contratti.durata_per(sv, ordine[12])
+	durate[riserva] = true
+	ordine[9]["car"] = {"mp": 0, "g": 0, "a": 0, "b": 0, "ss": {"mp": 0, "g": 0, "a": 0, "b": 0}, "ls": {"mp": 0, "g": 0, "a": 0, "b": 0}, "yrs": 1}
+	var panchina: int = Contratti.durata_per(sv, ordine[9])
+	ok("a 28 anni la stella ne chiede piu' di chi e' in calo e di una riserva", stella > in_calo and stella > riserva, "%d %d %d" % [stella, in_calo, riserva])
+	ok("...e chi non gioca mai ne chiede ancora meno della riserva che gioca", panchina <= riserva, "%d %d" % [panchina, riserva])
+	ok("a parita' di eta' le durate non sono per forza le stesse", durate.size() >= 2, str(durate.keys()))
+	ordine[0]["age"] = 21
+	ordine[0]["tnd"]["s"] = 1
+	ok("un ventunenne forte e in crescita tocca il massimo", Contratti.durata_per(sv, ordine[0]) == Contratti.ANNI_MAX)
+
+
+## Un anno prima, con 2 stagioni che restano, il rinnovo si puo' fare lo stesso e il contratto si allunga senza superare la stagione in corso piu' 4.
+func test_rinnovo_in_anticipo() -> void:
+	var sv: StatoCarriera = _carriera()
+	var p: Dictionary = _titolare(sv)
+	p["mood"] = 0
+	p["age"] = 25
+	p["car"] = {"mp": 10, "g": 0, "a": 0, "b": 0, "ss": {"mp": 10, "g": 0, "a": 0, "b": 0}, "yrs": 1}
+	p["tnd"] = {"h": [Overall.ovr_x(p)], "s": 1}
+	sv.d["sgp"] = 10
+	p["ctr"] = 2
+	var r: Dictionary = Contratti.richiesta(sv, p)
+	ok("con 2 stagioni che restano il giocatore accetta di parlarne", r["ok"], str(r["motivo"]))
+	ok("gli anni chiesti non portano il contratto oltre la stagione in corso piu' 4", 2 + int(r["anni"]) <= Contratti.ANNI_MAX + 1 and int(r["anni"]) >= 1)
+	Contratti.rinnova(sv, p)
+	uguale("il contratto si allunga: restano le 2 stagioni piu' quelle nuove", 2 + int(r["anni"]), Contratti.anni(p))
+	p["ctr"] = Contratti.ANNI_MAX + 1
+	ok("con un contratto gia' lungo non c'e' niente da rinnovare", not Contratti.richiesta(sv, p)["ok"] and str(Contratti.richiesta(sv, p)["motivo"]).contains("lungo"))
+
+
+## La richiesta spontanea: restano 2 stagioni, contento, importante e non in calo. Al massimo due a stagione, i piu' forti; il resto si decide dalla Posta.
+func test_richieste_spontanee_di_rinnovo() -> void:
+	var sv: StatoCarriera = _carriera()
+	var ordine: Array = Js.ordina_stabile(sv.squad.duplicate(), func(a: Dictionary, b: Dictionary) -> float: return Overall.ovr_x(b) - Overall.ovr_x(a))
+	sv.d["sgp"] = 10
+	for p in sv.squad:
+		p["ctr"] = 3
+		p["mood"] = 0
+		p["ret"] = 0
+		p["tnd"] = {"h": [Overall.ovr_x(p)], "s": 0}
+		p["car"] = {"mp": 10, "g": 0, "a": 0, "b": 0, "ss": {"mp": 10, "g": 0, "a": 0, "b": 0}, "yrs": 1}
+	for p in ordine.slice(0, 5):
+		p["ctr"] = 2
+	ordine[0]["mood"] = 1   # scontento
+	ordine[1]["tnd"]["s"] = -1   # in calo
+	ordine[2]["ret"] = 1   # si ritira
+	ok("chi e' scontento, in calo o si ritira non chiede", not Contratti.vuole_rinnovare(sv, ordine[0]) and not Contratti.vuole_rinnovare(sv, ordine[1]) and not Contratti.vuole_rinnovare(sv, ordine[2]))
+	ok("un titolare contento con 2 stagioni che restano si", Contratti.vuole_rinnovare(sv, ordine[3]))
+	ordine[5]["ctr"] = 1
+	ordine[6]["ctr"] = 4
+	ok("con 1 stagione o con 4 che restano non e' una richiesta spontanea", not Contratti.vuole_rinnovare(sv, ordine[5]) and not Contratti.vuole_rinnovare(sv, ordine[6]))
+	sv.d["alerts"] = []
+	uguale("le richieste sono al massimo due", Contratti.RICHIESTE_MAX, Contratti.richieste_spontanee(sv))
+	var avvisi: Array = (sv.d["alerts"] as Array).filter(func(a: Dictionary) -> bool: return a.get("act") == "rinnovo")
+	uguale("...e arrivano alla Posta come decisioni", Contratti.RICHIESTE_MAX, avvisi.size())
+	ok("...dei due piu' forti fra quelli che vogliono", avvisi.all(func(a: Dictionary) -> bool: return a["full"] == ordine[3]["full"] or a["full"] == ordine[4]["full"]))
+	uguale("rifare il giro non duplica le richieste ancora aperte", 0, Contratti.richieste_spontanee(sv))
+	var a: Dictionary = avvisi[0]
+	var q: Dictionary = sv.squad[RosaLinee.by_full(sv, str(a["full"]))]
+	ok("la decisione e' aperta e la scheda del giocatore offre il rinnovo", Posta.al_open(sv, a) and Contratti.richiesta_aperta(sv, q) and not Contratti.in_scadenza(q))
+	ok("senza richiesta una scheda con 2 stagioni non lo offre", not Contratti.richiesta_aperta(sv, ordine[7]))
+	Contratti.rinnova(sv, q)
+	a["done"] = 1
+	ok("rinnovato (o rifiutato) la decisione si chiude", not Posta.al_open(sv, a) and not Contratti.richiesta_aperta(sv, q))
+	var b: Dictionary = avvisi[1]
+	var altro: Dictionary = sv.squad[RosaLinee.by_full(sv, str(b["full"]))]
+	altro["ctr"] = 1
+	ok("se intanto la stagione passa e il contratto e' in scadenza la richiesta non e' piu' aperta, e si rinnova come sempre", not Posta.al_open(sv, b) and Contratti.in_scadenza(altro))
+	var s2: StatoCarriera = _carriera()
+	for p in s2.squad:
+		p["ctr"] = 4
+		p["mood"] = 0
+		p["tnd"] = {"h": [Overall.ovr_x(p)], "s": 0}
+		p["car"] = {"mp": 10, "g": 0, "a": 0, "b": 0, "ss": {"mp": 10, "g": 0, "a": 0, "b": 0}, "yrs": 1}
+	s2.d["sgp"] = 10
+	s2.d["alerts"] = []
+	Contratti.fine_stagione(s2)
+	ok("a fine stagione con contratti lunghi non arriva nessuna richiesta", not (s2.d["alerts"] as Array).any(func(x: Dictionary) -> bool: return x.get("act") == "rinnovo"))
+	for p in s2.squad:
+		p["ctr"] = 3
+	Contratti.fine_stagione(s2)
+	ok("quando i contratti scendono a 2 le richieste partono dal giro di stagione", (s2.d["alerts"] as Array).any(func(x: Dictionary) -> bool: return x.get("act") == "rinnovo"))
 
 
 func test_richiesta_e_rinnovo() -> void:

@@ -456,6 +456,12 @@ func _azioni(sv: StatoCarriera, a: Dictionary) -> Array:
 			voci = [["Accetta (+%d)" % int(sv.d["offer"]["price"]), "go", "yes"], ["Rifiuta", "sec", "no"]]
 		"unhappy":
 			voci = [["Prometti spazio in campo", "sec", "prom"], ["Cedi (+%d)" % Economia.sell_value(sv, sv.squad[i]), "sec", "sell"], ["Non intervenire", "sec", "declina_malumore"]]
+		"rinnovo":
+			var r: Dictionary = Contratti.richiesta(sv, sv.squad[i])
+			if bool(r["ok"]):
+				voci = [["Rinnova · %d %s · +%d%%" % [int(r["anni"]), "stagioni" if int(r["anni"]) > 1 else "stagione", int(Js.arrotonda(float(r["aumento"]) * 100.0))], "go", "rinnova"], ["Più avanti", "sec", "declina_rinnovo"]]
+			else:
+				voci = [["Più avanti", "sec", "declina_rinnovo"]]
 		"lite":
 			var id: String = Litigi.intervento(sv)   # una sola proposta, solo nei litigi seri e gravissimi
 			if id != "":
@@ -477,7 +483,16 @@ func _rispondi(a: Dictionary, d: String) -> void:
 	var sv: StatoCarriera = CarrieraApp.sv
 	var ctx: ContestoCarriera = CarrieraApp.ctx
 	a["seen"] = 1   # chi risponde l'ha letto
-	if a.get("act") == "lite":   # solo app: l'intervento nel litigio; l'avviso resta aperto finche' il litigio dura
+	if a.get("act") == "rinnovo":   # solo app: la richiesta di rinnovo di un giocatore contento (Contratti.richieste_spontanee)
+		var q: int = RosaLinee.by_full(sv, str(a["full"]))
+		if q < 0:
+			return
+		if d == "rinnova":
+			a["res"] = Contratti.rinnova(sv, sv.squad[q])
+		else:
+			a["res"] = "Ne riparlerete più avanti: il contratto non è ancora in scadenza."
+		a["done"] = 1
+	elif a.get("act") == "lite":   # solo app: l'intervento nel litigio; l'avviso resta aperto finche' il litigio dura
 		a["res"] = Litigi.intervieni(sv, d.trim_prefix("lite_"))
 	elif a.get("act") == "job" or a.get("act") == "trade":
 		var r: Dictionary = LegaIncrociata.answer(sv, ctx, str(a["act"]), d == "yes")
