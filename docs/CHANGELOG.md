@@ -5,6 +5,12 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Carriera rifinita**:
+  - **Contratti fino a 4 stagioni**: un giovane promettente firma più a lungo. Un titolare importante in forma ha una stagione in più fino a 34 anni, e il migliore della rosa può firmare per 3 stagioni anche a 30-33 anni. Chi è in calo o non gioca firma per meno.
+  - **Valore di mercato**: dopo i 30 anni cala per gradi, non più tutto in un colpo a 31.
+  - **Talenti nelle serie basse**: crescono un po' di più, ma le serie alte restano un vantaggio.
+  - **Squadre del computer**: i giovani arrivano più spesso in prima squadra. I veterani perdono il fisico ma conservano meglio la tecnica. Un buon giocatore anziano che gioca da titolare smette un anno più tardi; chi non gioca smette come prima. Il livello delle serie ha annate più forti e più deboli invece di restare sempre uguale.
+
 - **L'amministratore non richiede più una squadra online**. Prima il codice funzionava solo dopo aver scelto un nome in Sfide online (senza un profilo l'app rispondeva «Nessun accesso: scegli il nome»), anche se la voce «Amministrazione» è subito in «Altro». Ora, la prima volta che inserisci il codice, l'app crea da sola un accesso anonimo di servizio, salvato sul dispositivo e usato solo per le scritte dell'amministratore: non nasce nessun profilo né nome in classifica. Se hai già un profilo online usa quello. Senza internet il codice non si salva e l'errore è chiaro.
 
 - **Schermate: le liste scorrono fino in fondo allo schermo**. Su iPhone in orizzontale le liste (per esempio le carte della Squadra) si fermavano sopra lo spazio dell'indicatore Home e la seconda fila sembrava tagliata sopra una striscia vuota. Ora una lista che sta in fondo alla schermata arriva al bordo e tiene lo spazio vuoto alla fine del contenuto: scorrendo fino in fondo l'ultima riga resta sopra l'indicatore, come prima. Le schermate con pulsanti in fondo non cambiano. Vale per tutte le schermate (`GuscioSchermata`); l'indizio che la lista continua è solo la freccetta gialla, sopra lo spazio vuoto, senza più la sfumatura scura che si vedeva come una fascia nera sulle carte.

@@ -19,8 +19,9 @@ func test_durata_e_contratti_assegnati() -> void:
 	uguale("un giovane firma per 3 stagioni", 3, Contratti.durata(21))
 	uguale("a meta' carriera per 2", 2, Contratti.durata(27))
 	uguale("un veterano una alla volta", 1, Contratti.durata(33))
+	uguale("al massimo 4 stagioni", 4, Contratti.ANNI_MAX)
 	var sv: StatoCarriera = _carriera()
-	ok("all'avvio ogni giocatore ha un contratto tra 1 e 3 stagioni", sv.squad.all(func(p: Dictionary) -> bool: return Contratti.anni(p) >= 1 and Contratti.anni(p) <= Contratti.ANNI_MAX))
+	ok("all'avvio ogni giocatore ha un contratto tra 1 e 4 stagioni", sv.squad.all(func(p: Dictionary) -> bool: return Contratti.anni(p) >= 1 and Contratti.anni(p) <= Contratti.ANNI_MAX))
 	var durate: Dictionary = {}
 	for p in sv.squad:
 		durate[Contratti.anni(p)] = true
@@ -28,6 +29,44 @@ func test_durata_e_contratti_assegnati() -> void:
 	var p0: Dictionary = sv.squad[0]
 	var prima: int = Contratti.anni(p0)
 	uguale("la durata assegnata non cambia a ogni lettura", prima, Contratti.anni(p0))
+
+
+## La durata di un contratto nuovo: l'eta' decide la base, un giovane promettente o un titolare importante (fino a 32 anni) chiedono una stagione in piu'.
+func test_durata_secondo_eta_e_importanza() -> void:
+	var sv: StatoCarriera = _carriera()
+	var p: Dictionary = _titolare(sv)
+	p["mood"] = 0
+	p["car"] = {"mp": 10, "g": 0, "a": 0, "b": 0, "ss": {"mp": 10, "g": 0, "a": 0, "b": 0}, "yrs": 1}
+	sv.d["sgp"] = 10
+	ok("il migliore della rosa, sempre in campo, e' importante", Contratti.importante(sv, p))
+	var eta: int = int(p["age"])
+	p["tnd"] = {"h": [Overall.ovr_x(p)], "s": 0}
+	for caso in [[27, 3], [31, 3], [33, 3], [34, 2], [35, 1]]:
+		p["age"] = caso[0]
+		uguale("il migliore della rosa, in forma, a %d anni chiede %d stagioni" % caso, caso[1], Contratti.durata_per(sv, p))
+	p["tnd"]["s"] = -1
+	for caso in [[27, 2], [31, 1], [33, 1]]:
+		p["age"] = caso[0]
+		uguale("lo stesso giocatore in calo a %d anni ne chiede solo %d" % caso, caso[1], Contratti.durata_per(sv, p))
+	p["tnd"]["s"] = 0
+	var secondo: Dictionary = Js.ordina_stabile(sv.squad.duplicate(), func(a: Dictionary, b: Dictionary) -> float: return Overall.ovr_x(b) - Overall.ovr_x(a))[12]
+	secondo["age"] = 31
+	uguale("un trentunenne che non e' titolare firma per una stagione", 1, Contratti.durata_per(sv, secondo))
+	p["age"] = 27
+	uguale("chi arriva dal mercato non ha ancora un posto: conta l'eta'", Contratti.durata(27), Contratti.durata_per(null, p))
+	p["age"] = eta
+	var giovane: Dictionary = GiocatoriGenerati.gen_player(50.0, 18, "prova|contratto|giovane", Potenziali.pot_b(80.0), "")
+	var tetti: Dictionary = {}
+	for k in Overall.KEYS:
+		tetti[k] = mini(99, int(giovane["s"][k]) + 25)
+	giovane["cap_sviluppo"] = tetti
+	ok("un diciottenne con tanto margine e' promettente", Contratti.promettente(giovane), "%.1f -> %.1f" % [Overall.ovr_x(giovane), Progressione.pot_x(giovane)])
+	uguale("...e firma per 4 stagioni", 4, Contratti.durata_per(null, giovane))
+	giovane["age"] = 24
+	ok("a 24 anni non e' piu' un giovane promettente", not Contratti.promettente(giovane))
+	var r: Dictionary = Contratti.richiesta(sv, p)
+	Contratti.rinnova(sv, p)
+	ok("rinnovato per 4 stagioni, il contratto non supera la stagione in corso piu' 4", Contratti.anni(p) <= Contratti.ANNI_MAX + 1 and Contratti.anni(p) == int(r["anni"]) + 1)
 
 
 func test_richiesta_e_rinnovo() -> void:
@@ -40,7 +79,7 @@ func test_richiesta_e_rinnovo() -> void:
 	var r: Dictionary = Contratti.richiesta(sv, p)
 	ok("un titolare contento accetta di rinnovare", r["ok"], str(r["motivo"]))
 	ok("chiede un aumento, mai oltre il massimo", float(r["aumento"]) > Contratti.AUMENTO_BASE and float(r["aumento"]) <= Contratti.AUMENTO_MAX)
-	uguale("e gli anni che la sua eta' chiede", Contratti.durata(int(p["age"])), int(r["anni"]))
+	uguale("e gli anni che eta' e importanza chiedono", Contratti.durata_per(sv, p), int(r["anni"]))
 	var imp: Dictionary = Contratti.impatto(sv, p, r, 10)
 	ok("l'impatto mostra un monte stipendi piu' alto e una spesa fino a fine campionato", float(imp["dopo"]) > float(imp["prima"]) and float(imp["fino_fine"]) > 0.0)
 	ok("calcolare l'impatto non cambia il giocatore", p.get("rinn") == null)
@@ -124,6 +163,66 @@ func test_valore_di_mercato_in_scadenza() -> void:
 	var pwa: int = Economia.sell_value(sv, p)
 	RegolePwa.solo_pwa = false
 	uguale("con le regole della PWA il valore non cambia", pieno, pwa)
+
+
+func test_prezzo_cala_per_gradi_dopo_i_30() -> void:
+	var p: Dictionary = _carriera().squad[2].duplicate(true)
+	var prezzi: Dictionary = {}
+	for eta in [29, 30, 31, 32]:
+		p["age"] = eta
+		prezzi[eta] = Economia.price_of(p)
+	ok("il valore scende a gradini: 29 > 30 > 31 > 32", prezzi[29] > prezzi[30] and prezzi[30] > prezzi[31] and prezzi[31] > prezzi[32], str(prezzi))
+	RegolePwa.solo_pwa = true
+	p["age"] = 30
+	var pwa_30: int = Economia.price_of(p)
+	RegolePwa.solo_pwa = false
+	ok("a 30 anni l'app toglie il 15%% rispetto alla PWA (%d contro %d)" % [prezzi[30], pwa_30], absf(prezzi[30] - pwa_30 * Economia.PREZZO_30) <= 1.0)
+
+
+func test_sfida_resa_minima() -> void:
+	uguale("chi gioca contro avversari al suo livello rende tutto", 1.0, ProvePotenziale.sfida(0.0))
+	uguale("chi e' molto piu' forte rende SFIDA_MIN", ProvePotenziale.SFIDA_MIN, ProvePotenziale.sfida(-30.0))
+	ok("in mezzo la resa e' intermedia", ProvePotenziale.sfida(-8.0) > ProvePotenziale.SFIDA_MIN and ProvePotenziale.sfida(-8.0) < 1.0)
+
+
+func test_onda_delle_serie() -> void:
+	var sv: StatoCarriera = _carriera()
+	var rng: Rng = Rng.new(4242)
+	var R: Callable = func() -> float: return rng.prossimo()
+	var visti: Array = []
+	var dentro: bool = true
+	var memoria: bool = true
+	for anno in 30:
+		var prima: float = float((sv.d.get("onda", {}) as Dictionary).get("B", 0.0))
+		var per_squadra: Dictionary = CampionatoIA.onda_serie(sv, R)
+		var b: float = float(sv.d["onda"]["B"])
+		visti.append(b)
+		dentro = dentro and absf(b) <= CampionatoIA.ONDA_MAX
+		memoria = memoria and absf(b - prima * CampionatoIA.ONDA_PERSISTE) <= CampionatoIA.ONDA_PASSO + 0.001
+		for n in sv.d["mem"]["B"]:
+			dentro = dentro and is_equal_approx(float(per_squadra[n]), b)
+	ok("l'onda di una serie resta nel suo limite ed e' la stessa per tutte le sue squadre", dentro)
+	ok("ogni anno si sposta al massimo di un passo da quella dell'anno prima", memoria)
+	ok("in 30 anni la serie ha annate piu' forti e piu' deboli", visti.max() > 0.5 and visti.min() < -0.5, str(visti.slice(0, 6)))
+	var salvata: StatoCarriera = StatoCarriera.da_dizionario(sv.a_dizionario())
+	ok("l'onda si salva", is_equal_approx(float(salvata.d["onda"]["B"]), float(sv.d["onda"]["B"])))
+
+
+func test_ritiro_del_computer_piu_tardi() -> void:
+	var o: Dictionary = _carriera().squad[0].duplicate(true)
+	o["age"] = 36
+	var pw: float = Overall.ovr_x(o) - 2.0   # un buon giocatore: sopra il livello della sua rosa
+	var buono: float = VitaGiocatori.ai_ret_score(o, pw, true)
+	var panchina: float = VitaGiocatori.ai_ret_score(o, pw, false)
+	var debole: float = VitaGiocatori.ai_ret_score(o, pw + 6.0, true)
+	RegolePwa.solo_pwa = true
+	var buono_pwa: float = VitaGiocatori.ai_ret_score(o, pw, true)
+	var panchina_pwa: float = VitaGiocatori.ai_ret_score(o, pw, false)
+	var debole_pwa: float = VitaGiocatori.ai_ret_score(o, pw + 6.0, true)
+	RegolePwa.solo_pwa = false
+	ok("un buon titolare anziano del computer smette un po' piu' tardi", is_equal_approx(buono, buono_pwa - VitaGiocatori.RITIRO_IA_RINVIO), "%.2f contro %.2f" % [buono, buono_pwa])
+	uguale("...chi non e' titolare smette come nella PWA", panchina_pwa, panchina)
+	uguale("...e anche un titolare sotto il livello della rosa", debole_pwa, debole)
 
 
 func test_acquisto_firma_un_contratto() -> void:
