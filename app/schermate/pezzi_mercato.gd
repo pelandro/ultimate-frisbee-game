@@ -49,7 +49,9 @@ static func carta(c: Dictionary) -> PanelContainer:
 	t.add_child(_due_righe("%s · %d anni · %s%s" % [Overall.POS_NAME[pos], int(o["age"]), m["kind"], origine], 14, Color("#d1deec")))
 	if Js.vero(m.get("mot")) and Tifosi.MOT.has(m["mot"]):
 		var blocco: String = Mercato.mot_block(sv, m)
-		t.add_child(_due_righe("%s%s" % [Tifosi.MOT[m["mot"]][0], (": " + blocco.to_lower()) if blocco != "" else ""], 14, Color("#ff9a8a") if blocco != "" else Color("#7fd8ff")))
+		var motivo: Label = _testo("%s%s" % [Tifosi.MOT[m["mot"]][0], (": " + blocco.to_lower()) if blocco != "" else ""], 14, Color("#ff9a8a") if blocco != "" else Color("#7fd8ff"))
+		motivo.add_theme_constant_override("line_spacing", -3)
+		t.add_child(motivo)   # tutta: con due righe al massimo «vuole un posto da titolare» restava a meta'
 	testa.add_child(CartaGiocatore.bollo_ovr(c["ovr"], 18))
 	var dati: HFlowContainer = HFlowContainer.new()
 	dati.add_theme_constant_override("h_separation", 10)

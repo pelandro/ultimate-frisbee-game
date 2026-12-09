@@ -13,7 +13,7 @@ const SEZIONI: Array = [
 		"Sale con l’allenamento di squadra «Tattica» e un poco a ogni partita; scende quando arrivano o partono giocatori.",
 		"In partita aiuta la forma della squadra, insieme al morale.",
 		"Sotto 50 due giocatori possono litigare: più è basso, più il litigio pesa e costa.",
-		"Puoi intervenire nei litigi dalla Posta: colloquio, riunione di squadra o mediazione del club rendono più probabile la pace, mai sicura.",
+		"Nei litigi seri puoi intervenire dalla Posta: un colloquio con i due, o la mediazione del club se il litigio è gravissimo, rende più probabile la pace, mai sicura.",
 		"Più alta è la difficoltà, più l’affiatamento sale piano e scende in fretta.",
 	]],
 ]

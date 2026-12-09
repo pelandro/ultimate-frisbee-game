@@ -5,6 +5,11 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Schermate della carriera senza pezzi sovrapposti**. Nella Squadra l'avviso di una carta (SCAD, INF, IND, ULT, −%) allargava la riga in fondo oltre la carta e copriva la carta accanto, tagliandone Overall e bordo: ora è un bollino sul bordo alto del ritratto e niente esce più dalla carta. In Allena le tessere degli indirizzi erano quattro in una colonna stretta e i nomi si spezzavano a metà parola («Atletism-o»): ora le colonne dipendono dallo spazio vero. Nel Mercato la motivazione del giocatore si legge tutta, senza fermarsi a «Vuole un posto da».
+
+- **Carriera: litigi più semplici nella Posta**. Prima ogni litigio, anche lieve, chiedeva una scelta fra tre interventi, e i pulsanti dei litigi già finiti restavano nella Posta: si potevano vedere tre litigi con nove pulsanti. Ora la decisione c'è solo nei litigi seri e gravissimi, con una sola proposta: nel serio il colloquio con i due, nel gravissimo la mediazione del club. I litigi lievi e medi si chiariscono da soli o ci pensa il club. Quando un litigio finisce, la sua decisione sparisce dalla Posta.
+
+- **Carriera: avviso sul badge quando cambi difficoltà a stagione in corso**. Il badge di una stagione vale già per la difficoltà più bassa giocata in quella stagione; ora, prima di cambiarla a stagione iniziata, una finestra lo dice chiaramente. Se hai giocato in Facile e passi a Estrema prima della finale, il badge di quest'anno resterà quello di Facile e quello di Estrema varrà dalla stagione dopo. Se abbassi, il badge della stagione scende anche se poi rialzi. Con «Annulla» non cambia niente; prima della prima giornata non c'è avviso, perché conta solo la difficoltà nuova.
 - **Carriera rifinita**:
   - **Contratti fino a 4 stagioni**: un giovane promettente firma più a lungo. Un titolare importante in forma ha una stagione in più fino a 34 anni, e il migliore della rosa può firmare per 3 stagioni anche a 30-33 anni. Chi è in calo o non gioca firma per meno.
   - **Valore di mercato**: dopo i 30 anni cala per gradi, non più tutto in un colpo a 31.

@@ -57,6 +57,24 @@ static func cambia_difficolta(k: String) -> void:
 	salva()
 
 
+## L'avviso da mostrare prima di cambiare difficolta' a stagione in corso, quando il cambio sposta i Riconoscimenti della stagione; "" se non serve.
+## Chi alza (per esempio da Facile a Estremo prima della finale) deve sapere che il badge di quest'anno resta quello della difficolta' piu' bassa giocata;
+## chi abbassa, che il badge della stagione scende anche se poi rialza. Prima della prima giornata non serve: conta solo la nuova (cambia_difficolta).
+static func avviso_difficolta(k: String) -> String:
+	if not attiva() or not Forza.CAR_DIFF.has(k) or k == str(sv.d.get("diff")):
+		return ""
+	if sv.round == 0 and not bool(sv.d.get("done", false)):
+		return ""
+	var adesso: String = RiconoscimentiApp.difficolta(sv)
+	var dopo: String = RiconoscimentiApp.piu_bassa(adesso, k)
+	var nuova: String = str(Forza.CAR_DIFF[k]["name"])
+	if dopo != k:
+		return "In questa stagione hai già giocato in %s: se vinci un campionato, il badge di questa stagione sarà quello di %s, non quello di %s. Il badge di %s vale dalla prossima stagione." % [Forza.CAR_DIFF[dopo]["name"], Forza.CAR_DIFF[dopo]["name"], nuova, nuova]
+	if dopo != adesso:
+		return "Il badge di questa stagione sarà quello di %s, anche se più avanti torni a una difficoltà più alta." % nuova
+	return ""
+
+
 ## Dopo un cambio di lega (accettata un'offerta di lavoro o ripartenza dopo l'esonero) la carriera continua con lo stato nuovo, nello stesso slot.
 static func sostituisci(nuovo: StatoCarriera) -> void:
 	sv = nuovo

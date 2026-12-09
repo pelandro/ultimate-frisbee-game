@@ -1,6 +1,6 @@
 extends Collaudo
 ## La scheda «Carriera» delle Impostazioni (le vecchie opzioni della carriera): c'e' solo se le Impostazioni si aprono dalla carriera; la difficolta' si cambia
-## e per i Riconoscimenti conta la piu' bassa giocata nella stagione; la durata scelta resta nel salvataggio e vale per la partita; ricominciare chiede conferma
+## e per i Riconoscimenti conta la piu' bassa giocata nella stagione (a stagione in corso, prima un avviso se il badge cambia); la durata scelta resta nel salvataggio e vale per la partita; ricominciare chiede conferma
 ## senza cancellare niente, e si torna alla copia precedente. Uscendo, le Impostazioni tornano quelle del titolo.
 
 
@@ -40,8 +40,22 @@ func test_opzioni() -> void:
 	CarrieraApp.sv.round = 3
 	(s.find_child("diff_easy", true, false) as Button).pressed.emit()
 	await albero.process_frame
+	ok("abbassare a stagione in corso avvisa che il badge scende, e aspetta", s.finestra_aperta() and CarrieraApp.sv.d["diff"] == "hard" and CarrieraApp.avviso_difficolta("easy").contains("Facile"), CarrieraApp.avviso_difficolta("easy"))
+	_premi(s, "Passa a Facile")
+	await albero.process_frame
+	ok("confermato, la difficolta' cambia", not s.finestra_aperta() and CarrieraApp.sv.d["diff"] == "easy" and RiconoscimentiApp.difficolta(CarrieraApp.sv) == "easy")
+	var avviso: String = CarrieraApp.avviso_difficolta("xtr")
+	ok("alzare dopo aver giocato in Facile avvisa che il badge resta quello di Facile", avviso.contains("già giocato in Facile") and avviso.contains("non quello di Estrema"), avviso)
 	(s.find_child("diff_xtr", true, false) as Button).pressed.emit()
 	await albero.process_frame
+	_premi(s, "Annulla")
+	await albero.process_frame
+	ok("con «Annulla» non cambia niente", not s.finestra_aperta() and CarrieraApp.sv.d["diff"] == "easy")
+	(s.find_child("diff_xtr", true, false) as Button).pressed.emit()
+	await albero.process_frame
+	_premi(s, "Passa a Estrema")
+	await albero.process_frame
+	uguale("tornando in Facile il badge non cambia, quindi nessun avviso", "", CarrieraApp.avviso_difficolta("easy"))
 	ok("a stagione in corso vale dalla prossima partita", CarrieraApp.sv.d["diff"] == "xtr" and Forza.car_diff(CarrieraApp.sv)["ai"] == Forza.CAR_DIFF["xtr"]["ai"])
 	uguale("per i Riconoscimenti conta la piu' bassa giocata", "easy", RiconoscimentiApp.difficolta(CarrieraApp.sv))
 	CarrieraApp.sv.d["season"] = CarrieraApp.sv.season + 1
@@ -78,6 +92,15 @@ func test_opzioni() -> void:
 	CarrieraApp.chiudi()
 	ArchivioCarriera.elimina(1)
 	ArchivioCarriera.cartella = ArchivioCarriera.CARTELLA
+
+
+## Preme il pulsante della finestra aperta con quella scritta.
+func _premi(s: SchermataImpostazioni, testo: String) -> void:
+	for b in s.find_children("*", "Button", true, false):
+		if (b as Button).text == testo:
+			(b as Button).pressed.emit()
+			return
+	ok("c'e' il pulsante «%s»" % testo, false)
 
 
 func _apri() -> SchermataImpostazioni:

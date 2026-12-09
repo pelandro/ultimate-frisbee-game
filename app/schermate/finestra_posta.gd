@@ -457,7 +457,8 @@ func _azioni(sv: StatoCarriera, a: Dictionary) -> Array:
 		"unhappy":
 			voci = [["Prometti spazio in campo", "sec", "prom"], ["Cedi (+%d)" % Economia.sell_value(sv, sv.squad[i]), "sec", "sell"], ["Non intervenire", "sec", "declina_malumore"]]
 		"lite":
-			for id: String in Litigi.INTERVENTI:
+			var id: String = Litigi.intervento(sv)   # una sola proposta, solo nei litigi seri e gravissimi
+			if id != "":
 				var c: int = Litigi.costo(sv, id)
 				voci.append([str(Litigi.INTERVENTI[id]["n"]) + (" · %d" % c if c > 0 else ""), "sec", "lite_" + id])
 	var out: Array = []

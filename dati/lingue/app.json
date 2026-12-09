@@ -33,6 +33,7 @@
     ]
   },
  "testi": {
+    "Badge di questa stagione": ["This season’s badge", "Badge de cette saison", "Abzeichen dieser Saison"],
     "Rinnova": ["Renew", "Prolonger", "Verlängern"],
     "contratto in scadenza a fine stagione: rinnova o se ne andrà a parametro zero": ["contract expires at the end of the season: renew it or the player leaves on a free transfer", "contrat qui expire en fin de saison : prolonge-le ou il partira libre", "Vertrag läuft zum Saisonende aus: verlängere ihn, sonst geht der Spieler ablösefrei"],
     "in calo": ["declining", "en baisse", "im Abwärtstrend"],
@@ -41,13 +42,11 @@
     "Aiuta, ma non decide le partite: conta molto di più la forza della rosa.": ["It helps, but it doesn't decide matches: the strength of the roster matters far more.", "Il aide, mais ne décide pas des matchs : la force de l’effectif compte bien plus.", "Er hilft, entscheidet aber keine Spiele: Die Stärke des Kaders zählt viel mehr."],
     "Non c'è nessun litigio in corso.": ["There is no fight going on.", "Il n’y a aucune dispute en cours.", "Es gibt gerade keinen Streit."],
     "Hai già fatto un intervento: aspetta la prossima partita.": ["You have already stepped in: wait for the next match.", "Tu es déjà intervenu : attends le prochain match.", "Du hast schon eingegriffen: Warte auf das nächste Spiel."],
-    "La riunione di squadra l'hai già fatta per questo litigio.": ["You already held the team meeting for this fight.", "Tu as déjà fait la réunion d’équipe pour cette dispute.", "Die Teambesprechung hast du für diesen Streit schon gemacht."],
     "Non hai abbastanza crediti.": ["You don't have enough credits.", "Tu n’as pas assez de crédits.", "Du hast nicht genug Credits."],
     "Situazione critica nello spogliatoio": ["Critical situation in the locker room", "Situation critique dans le vestiaire", "Kritische Lage in der Kabine"],
     "Mister, o se ne va lui o me ne vado io.": ["Coach, either he goes or I go.", "Coach, c’est lui ou moi.", "Trainer, entweder er geht oder ich."],
     "Per una volta siamo d'accordo.": ["For once we agree.", "Pour une fois, on est d’accord.", "Ausnahmsweise sind wir uns einig."],
-    "Riunione di squadra": ["Team meeting", "Réunion d’équipe", "Teambesprechung"],
-    "Puoi intervenire nei litigi dalla Posta: colloquio, riunione di squadra o mediazione del club rendono più probabile la pace, mai sicura.": ["You can step into fights from the Mailbox: a talk, a team meeting or club mediation make peace more likely, never certain.", "Tu peux intervenir dans les disputes depuis la Messagerie : un entretien, une réunion d’équipe ou la médiation du club rendent la paix plus probable, jamais certaine.", "Du kannst über die Post in Streits eingreifen: Gespräch, Teambesprechung oder Vermittlung des Vereins machen eine Versöhnung wahrscheinlicher, nie sicher."],
+    "Nei litigi seri puoi intervenire dalla Posta: un colloquio con i due, o la mediazione del club se il litigio è gravissimo, rende più probabile la pace, mai sicura.": ["In serious fights you can step in from Mail: a talk with the two, or club mediation if the fight is very serious, makes peace more likely, never certain.", "Dans les disputes sérieuses, tu peux intervenir depuis le Courrier : un entretien avec les deux, ou la médiation du club si la dispute est très grave, rend la réconciliation plus probable, jamais certaine.", "Bei ernsten Streits kannst du über die Post eingreifen: Ein Gespräch mit den beiden oder, wenn der Streit sehr schwer ist, die Vermittlung des Vereins macht eine Versöhnung wahrscheinlicher, aber nie sicher."],
     "Hai riscosso tutti gli obiettivi.": ["You have claimed every objective.", "Tu as récupéré tous les objectifs.", "Du hast alle Ziele eingelöst."],
     "Premi in gettoni": ["Token rewards", "Récompenses en jetons", "Belohnungen in Jetons"],
     "Pacchetti e skin": ["Packs and skins", "Paquets et skins", "Packs und Skins"],
@@ -419,6 +418,9 @@
   "Lo sponsor paga durante il campionato. La lega premia ogni vittoria, di più nelle partite importanti.": ["The sponsor pays during the championship. The league rewards every win, more in important matches.", "Le sponsor paie pendant le championnat. La ligue récompense chaque victoire, davantage dans les matchs importants.", "Der Sponsor zahlt während der Meisterschaft. Die Liga belohnt jeden Sieg, in wichtigen Spielen stärker."]
  },
  "modelli": [
+    ["In questa stagione hai già giocato in {0}: se vinci un campionato, il badge di questa stagione sarà quello di {1}, non quello di {2}. Il badge di {3} vale dalla prossima stagione.", "This season you have already played on {0}: if you win a league, this season’s badge will be the {1} one, not the {2} one. The {3} badge counts from next season.", "Cette saison, tu as déjà joué en {0} : si tu gagnes un championnat, le badge de cette saison sera celui de {1}, pas celui de {2}. Le badge de {3} compte à partir de la saison prochaine.", "In dieser Saison hast du bereits auf {0} gespielt: Gewinnst du eine Meisterschaft, ist das Abzeichen dieser Saison das von {1}, nicht das von {2}. Das Abzeichen von {3} zählt ab der nächsten Saison."],
+    ["Il badge di questa stagione sarà quello di {0}, anche se più avanti torni a una difficoltà più alta.", "This season’s badge will be the {0} one, even if you later go back to a higher difficulty.", "Le badge de cette saison sera celui de {0}, même si tu reviens plus tard à une difficulté plus élevée.", "Das Abzeichen dieser Saison ist das von {0}, auch wenn du später zu einer höheren Schwierigkeit zurückkehrst."],
+    ["Passa a {0}", "Switch to {0}", "Passer en {0}", "Zu {0} wechseln"],
     ["{#0} da riscuotere", "{0} to claim", "{0} à récupérer", "{0} einzulösen"],
     ["{#0}/6 accessori", "{0}/6 accessories", "{0}/6 accessoires", "{0}/6 Zubehörteile"],
     ["{#0} giocatori", "{0} players", "{0} joueurs", "{0} Spieler"],
