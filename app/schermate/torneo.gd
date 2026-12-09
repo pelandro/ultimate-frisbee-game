@@ -451,6 +451,7 @@ func _coppa(T: Dictionary, centro_sinistra: Vector2) -> Control:
 		h.add_child(StemmaClub.new(str(T["champ"]), 18))
 	var l: Label = TemaPixel.etichetta(str(T["champ"]) if vinta else "?", 17, inchiostro)
 	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	h.add_child(l)
@@ -494,6 +495,7 @@ func _partita(a: String, b: String, r: Variant, mio: String) -> Control:
 		var l: Label = TemaPixel.etichetta(n if n != "" else "—", 16, TemaPixel.ACCENT if n == mio else (TemaPixel.INK if vinto or r == null else TemaPixel.MUTE))
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		if n != "":
 			h.add_child(StemmaClub.new(n, 15))
 		h.add_child(l)
