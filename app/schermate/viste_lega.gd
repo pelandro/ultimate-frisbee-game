@@ -164,6 +164,7 @@ static func statistiche(sv: StatoCarriera) -> Control:
 				var l: Label = TemaPixel.etichetta(t[0], t[1], t[2])
 				l.autowrap_mode = TextServer.AUTOWRAP_OFF
 				l.clip_text = true
+				l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS   # nomi lunghi di squadra: «…» invece del taglio netto
 				nomi.add_child(l)
 			r.add_child(nomi)
 			r.add_child(TemaPixel.etichetta(str(int(q[x[0]])), 18, TemaPixel.INK))
