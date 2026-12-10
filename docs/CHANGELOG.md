@@ -5,6 +5,12 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Difesa sperimentale in Torneo**. Controlli il marcatore del portatore e passi al marcatore del ricevitore al rilascio del disco. L’handblock resta sul campo. Salti e tuffi da giocare si risolvono nelle scene laterali.
+
+- **Riconoscimenti**. Il codice dispositivo nella scheda Altro si può selezionare e copiare con un pulsante.
+
+- **Scelta del campionato**. Nella divisione femminile le schede dei campionati mostrano solo il nome del paese.
+
 - **Scuse in carriera**. Serata tecno e Testa tra le nuvole compaiono sotto 55 di morale, Lezione di judo e Baskettino sotto 50, Vacanza sotto 40.
 
 - **Schede giocatore**. La rosa online usa la stessa scheda della carriera, con attributi raggruppati e frecce di navigazione. L’avviso di contratto in scadenza è più grande, in fondo alla tessera accanto ad Attacco e Difesa.

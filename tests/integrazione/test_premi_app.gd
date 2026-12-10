@@ -116,7 +116,10 @@ func test_assegnati_e_ricevuti() -> void:
 	var ric: SchermataRiconoscimenti = (await _apri("res://app/schermate/riconoscimenti.tscn")) as SchermataRiconoscimenti
 	ric.apri_scheda("AL")
 	await albero.process_frame
-	ok("Altro mostra il codice da comunicare", _scritto(ric, "Il tuo codice " + Premi.codice(str(tifoso.p["id"]))))
+	var codice: LineEdit = ric.find_child("codice_dispositivo", true, false) as LineEdit
+	ok("Altro mostra il codice in un campo selezionabile di sola lettura",
+		codice != null and codice.is_visible_in_tree() and codice.text == Premi.codice(str(tifoso.p["id"]))
+		and not codice.editable and codice.selecting_enabled and codice.select_all_on_focus)
 	_pulsante(ric, "indossa_oro").pressed.emit()
 	ok("la divisa si toglie", not Premi.indossa_divisa(PremiApp.stato()) and PremiApp.divisa_campo().is_empty() and _pulsante(ric, "indossa_oro").text == "Indossa")
 	_pulsante(ric, "stadio_oro").pressed.emit()

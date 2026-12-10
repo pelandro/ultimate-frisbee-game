@@ -239,7 +239,7 @@ func aggiorna() -> void:
 	_marcatura.visible = visibile and difesa
 	_testo(_marcatura, "Marcatura: anticipo" if int(g.dmode[0]) == 1 else "Marcatura: contenimento")
 	_stile(_marcatura, "acceso" if int(g.dmode[0]) == 1 else "hud")
-	_tuffo.visible = visibile and difesa and (man or tuffo_pronto)
+	_tuffo.visible = visibile and difesa and not g.opt.get("difesa_torneo", false) and (man or tuffo_pronto)
 	_blocca.visible = visibile and difesa and man
 	_pronto(_tuffo, tuffo_pronto)
 	_pronto(_blocca, hb_pronto)
