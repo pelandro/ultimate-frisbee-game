@@ -21,6 +21,7 @@ const ONDA_PASSO: float = 1.6              # ...ampiezza del passo casuale di og
 const ONDA_MAX: float = 3.0                # ...limite, in punti di livello
 const TECNICA: Array[String] = ["lan", "buc", "spa", "vis", "pre"]   # come nell'invecchiamento: dai 30 anni la tecnica cala piu' piano del fisico
 const TECNICA_VETERANI: float = 0.5        # quota della correzione in giu' che tocca la tecnica di chi ha almeno 30 anni (PWA 1)
+const RITORNO_BLASONE: float = 0.12        # solo app: quanto il livello storico di un club sceso sotto il suo blasone ci risale ogni stagione (PWA 0)
 const FORZA_CORREZIONE: float = 0.88       # quanto della distanza dal livello si corregge in una stagione (PWA 0,8): compensa chi ora e' protetto
 
 
@@ -67,6 +68,15 @@ static func league_anchors(sv: StatoCarriera) -> void:
 	for n in anc:
 		if not b.has(n):
 			b[n] = anc[n]
+
+
+## Solo app: di quanto la rosa di un club e' sotto il suo blasone (0 se non lo e', o se il blasone non c'e' ancora).
+static func sotto_blasone(sv: StatoCarriera, n: String) -> float:
+	var b: Dictionary = _blasone(sv)
+	var ro: Variant = sv.d.get("rost", {}).get(n)
+	if not b.has(n) or not (ro is Array) or (ro as Array).is_empty():
+		return 0.0
+	return maxf(0.0, float(b[n]) - Potenza.roster_level(ro))
 
 
 ## PWA: aiNeed(ro,o). Quanto un giocatore servirebbe a una rosa: differenza tra lui e il titolare piu' debole nel suo ruolo.
@@ -250,7 +260,10 @@ static func evolve_league(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 			up.append(n)
 		elif cyc[n] - prev < -2.2:
 			dn.append(n)
-		anc[n] = clampf(maxf(float(anc[n]) + (Potenza.roster_level(ro3) - Dinamica.dom_boost(sv, n) - float(anc[n])) * 0.18 + (R.call() * 2.0 - 1.0) * 0.5, hist_floor(sv, n)), 36.0, 94.0)
+		# Solo app: un club sceso sotto il suo blasone ci torna piano (la societa' rinforza la rosa), cosi' le squadre storiche con tanti veterani
+		# non perdono per sempre la loro forza quando quella generazione smette. Chi sale sopra il blasone resta libero di salire.
+		var ritorno: float = 0.0 if RegolePwa.solo_pwa or not blas.has(n) else maxf(0.0, float(blas[n]) - float(anc[n])) * RITORNO_BLASONE
+		anc[n] = clampf(maxf(float(anc[n]) + (Potenza.roster_level(ro3) - Dinamica.dom_boost(sv, n) - float(anc[n])) * 0.18 + ritorno + (R.call() * 2.0 - 1.0) * 0.5, hist_floor(sv, n)), 36.0, 94.0)
 	if not ret.is_empty():
 		Notizie.news(sv, "Si ritirano: %s%s." % [", ".join(ret.slice(0, 4)), " e altri" if ret.size() > 4 else ""])
 	var mine: Array = sv.d["mem"][sv.sr]

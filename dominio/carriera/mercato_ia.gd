@@ -14,6 +14,13 @@ const AIM: Dictionary = {
 }
 
 
+## Solo app (docs/DIFFERENZE-NOTE.md): un club sceso di almeno RINFORZO_SOTTO punti sotto il suo blasone va sul mercato per rinforzarsi: si muove piu' spesso,
+## ha un budget piu' alto e passa prima degli altri. Cosi' le squadre storiche non restano deboli per anni quando smette una generazione di veterani.
+const RINFORZO_SOTTO: float = 2.5
+const RINFORZO_ATTIVO: float = 0.45   # probabilita' in piu' di muoversi sul mercato
+const RINFORZO_BUDGET: float = 1.5    # budget moltiplicato
+
+
 static func _has(lista: Array, o: Dictionary) -> bool:
 	for x in lista:
 		if is_same(x, o):
@@ -134,14 +141,15 @@ static func ai_market(sv: StatoCarriera, ctx: ContestoCarriera) -> Array:
 		var w: float = aim_wage(rost[n], null, null)
 		var lv: float = CampionatoIA.club_lvl(n)
 		var c: bool = ch["set"].has(n)
-		st[n] = {"bud": int(Js.arrotonda(w * (AIM["bud"] + AIM["budLv"] * lv) * (AIM["budTop"] if aim_top(sv, n) else 1.0) * (ch_k if c else 1.0))), "wcap": w * (1.0 + AIM["wUp"] + AIM["wUpLv"] * lv + (AIM["chWage"] if c else 0.0)), "mv": 0, "ch": c}
+		var rinf: bool = not RegolePwa.solo_pwa and CampionatoIA.sotto_blasone(sv, n) >= RINFORZO_SOTTO
+		st[n] = {"bud": int(Js.arrotonda(w * (AIM["bud"] + AIM["budLv"] * lv) * (AIM["budTop"] if aim_top(sv, n) else 1.0) * (ch_k if c else 1.0) * (RINFORZO_BUDGET if rinf else 1.0))), "wcap": w * (1.0 + AIM["wUp"] + AIM["wUpLv"] * lv + (AIM["chWage"] if c else 0.0)), "mv": 0, "ch": c, "rinf": rinf}
 	var moved: Array = []
 	var cap: int = int(ceilf(float(names.size()) / float(AIM["cap"])))
 	var done: Array = []
 	var fa: Array = sv.d.get("fa", [])
 	sv.d["fa"] = fa
 	var est_seen: Array = []
-	var act: Array = names.filter(func(n: String) -> bool: return st[n]["ch"] or R.call() < AIM["act"] + (AIM["actTop"] if aim_top(sv, n) else 0.0) + (AIM["actReb"] if aim_reb(sv, n) else 0.0))
+	var act: Array = names.filter(func(n: String) -> bool: return st[n]["ch"] or R.call() < AIM["act"] + (AIM["actTop"] if aim_top(sv, n) else 0.0) + (AIM["actReb"] if aim_reb(sv, n) else 0.0) + (RINFORZO_ATTIVO if st[n]["rinf"] else 0.0))
 	var i: int = act.size() - 1
 	while i > 0:
 		var j: int = int(floorf(R.call() * (i + 1)))
@@ -235,6 +243,8 @@ static func ai_market(sv: StatoCarriera, ctx: ContestoCarriera) -> Array:
 			ro.remove_at(CampionatoIA._indice(ro, w))
 			CampionatoIA.fa_add(sv, w, n)
 	act = Js.ordina_stabile(act, func(a: String, b: String) -> float: return float(int(st[b]["ch"]) - int(st[a]["ch"])))
+	if not RegolePwa.solo_pwa:   # solo app: dopo le inseguitrici, prima chi si rinforza
+		act = Js.ordina_stabile(act, func(a: String, b: String) -> float: return float(int(st[b]["ch"]) * 2 + int(st[b]["rinf"]) - int(st[a]["ch"]) * 2 - int(st[a]["rinf"])))
 	var n_n: int = 0
 	var lim: Callable = func(b: String) -> int: return int(AIM["chMoves"]) if st[b]["ch"] else int(AIM["max"])
 	for b in act:
