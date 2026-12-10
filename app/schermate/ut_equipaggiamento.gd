@@ -15,6 +15,7 @@ func _ready() -> void:
 	if not UtApp.caricata():
 		Navigazione.apri.call_deferred("res://app/schermate/ut_modalita.tscn")
 		return
+	ArchivioUt.aggiorna_cosmetici(UtApp.ut)
 	costruisci("Equipaggiamento", UtApp.casa())
 	_mostra()
 

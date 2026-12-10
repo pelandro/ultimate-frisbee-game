@@ -58,6 +58,7 @@ var torneo: bool = false
 var _torneo_registrato: bool = false
 var ut: bool = false
 var online: bool = false   # la partita di Ultimate Team e' una sfida online (Real player o Superpoteri)
+var _gemme_registrate: bool = false
 var _ut_registrato: bool = false
 var carriera: bool = false
 var _carriera_registrata: bool = false
@@ -145,7 +146,11 @@ func _crea_partita() -> void:
 	if imp != null:
 		g.opt["wind"] = bool(imp.ottieni("meteo"))
 		g.opt["def"] = int(imp.ottieni("difesa"))
-	Stadio.kit_ut = {}   # la divisa scelta vale solo nelle partite di Ultimate Team
+	Stadio.kit_ut = {}
+	if not misura:
+		var cosmetici: Dictionary = ArchivioUt.cosmetici()
+		if cosmetici["skin"] != "blu":
+			Stadio.kit_ut = Stadio.divisa_ut(cosmetici)
 	Stadio.kit_premi = {} if misura else PremiApp.divisa_campo()   # la divisa Oro Nero dei sostenitori vale in tutte le modalita'
 	var t1: int = _fase_avvio("motore_e_impostazioni", t0)
 	if not allenamento_cfg.is_empty() and not misura:
@@ -175,7 +180,7 @@ func _crea_partita() -> void:
 		var opp: Dictionary = u["opp"][r_ut] if r_ut < (u["opp"] as Array).size() else {"name": ""}
 		var mia: Array = (u["col"] as Array).map(func(c: Dictionary) -> Dictionary: return EquipaggiamentoUt.eq_apply(c, u["eq"]))   # l'equipaggiamento vale solo in partita
 		Stadio.kit_premi = {}   # in Ultimate Team vale la skin scelta nel Negozio
-		Stadio.kit_ut = Stadio.divisa_ut(u["eq"])
+		Stadio.kit_ut = Stadio.divisa_ut(ArchivioUt.cosmetici())
 		if not UtApp.sfida.is_empty():   # Real player o Superpoteri: la squadra di un altro giocatore (PWA: uoLaunch)
 			var sf: Dictionary = UtApp.sfida
 			UtApp.sfida = {}
@@ -296,6 +301,8 @@ func _crea_interfaccia() -> void:
 	if carriera:
 		sessione.alla_fine = _registra_carriera
 	sessione.a_over = func() -> void:
+		if not ut and alle == null and not sim.g.auto and not sim.g.forfeit and not _gemme_registrate:
+			_gemme_registrate = ArchivioUt.gemme_partita(sim.g.score[0] > sim.g.score[1]) == OK
 		if carriera:
 			_registra_carriera()
 		if ut and not _ut_registrato:   # PWA: recordFinishedMatch -> utRecord: gettoni, avanzamento e pacchetti premio

@@ -58,6 +58,7 @@ static func caricata() -> bool:
 static func usa(rp: bool, hm: bool) -> void:
 	var rp2: bool = rp or hm
 	if caricata() and bool(ut.get("rp", false)) == rp2 and bool(ut.get("hm", false)) == hm:
+		ArchivioUt.aggiorna_cosmetici(ut)
 		return
 	if caricata():
 		salva()

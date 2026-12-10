@@ -217,10 +217,12 @@ static func match_look(g: StatoPartita) -> Dictionary:
 	var on: bool = g.in_match
 	var kits: Array = _tab()["kits"]
 	var uni: Array = [UNI_BASE[0].duplicate(), UNI_BASE[1].duplicate()]
-	var uk: Dictionary = kit_ut if on else {}   # in Ultimate Team la divisa la scegli tu, anche a motivi (pat, shirtB)
+	var uk: Dictionary = kit_ut   # la skin scelta vale anche in allenamento
 	uni[0].merge(KIT_RESET, true)
 	var pk: Dictionary = kit_premi if on else {}
 	uni[0].merge(pk if not pk.is_empty() else uk if not uk.is_empty() else kits[0][Js.hash_str("kit|" + str(g.my_name)) % kits[0].size() if (on and Js.vero(g.my_name)) else 0], true)
+	if not uk.is_empty() and uk.get("skin", "blu") != "blu":
+		uni[0]["skin"] = uk["skin"]
 	uni[1].merge(KIT_AWAY if (pk.is_empty() and not uk.is_empty() and Js.vero(uk.get("hot"))) else kits[1][Js.hash_str("kit|" + str(g.opp_name)) % kits[1].size() if (on and Js.vero(g.opp_name)) else 0], true)
 	var pal: Dictionary = PAL_BASE.duplicate()
 	pal.merge(venue_pal(g), true)

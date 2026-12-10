@@ -18,6 +18,7 @@ static func _altre() -> Array:
 		["ut", "Ultimate Team contro l’IA", ArchivioUt.percorso(ArchivioUt.TIPO_COMPUTER), UltimateTeam.UT_SAVE_V],
 		["ut_real", "Collezione sfide online", ArchivioUt.percorso(ArchivioUt.TIPO_REAL), UltimateTeam.UT_SAVE_V],
 		["ut_eroi", "Superpoteri", ArchivioUt.percorso(ArchivioUt.TIPO_EROI), ArchivioUt.VERSIONE_EROI],
+		[ArchivioUt.TIPO_COSMETICI, "Skin e gemme", ArchivioUt.percorso(ArchivioUt.TIPO_COSMETICI), ArchivioUt.VERSIONE_COSMETICI],
 		["torneo", "Torneo", Torneo.percorso, Torneo.SALVATAGGIO_V],
 		["progressi", "Allenamento", Allenamento.percorso, Allenamento.SALVATAGGIO_V],
 	]
@@ -100,6 +101,8 @@ static func _forma_altra(chiave: String, d: Variant) -> bool:
 			return d.get("rounds") is Array and d.get("team") is String
 		"progressi":
 			return d.get("best") is Dictionary
+		ArchivioUt.TIPO_COSMETICI:
+			return d.get("skin_own") is Array and d.get("gemme") is int and d.get("kit") is Dictionary
 		"ut_eroi":
 			return true
 	return d.get("col") is Array

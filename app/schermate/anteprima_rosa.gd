@@ -1,5 +1,5 @@
 class_name AnteprimaRosa
-extends Control
+extends CanvasLayer
 ## La rosa di un club prima di sceglierlo (PWA: finestra «rpv», openRosterPreview in 50-schermate/16-scelta-campionato.js): tabella Giocatore, Ruolo, Età, Overall,
 ## «Squadra del cuore» e «Allena questa squadra». Sta sopra la schermata della scelta.
 
@@ -12,8 +12,11 @@ var _cuore: Button
 
 
 func _init(club: String, sotto: String, rosa: Array, e_cuore: bool, nota_stime: bool) -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(TemaPixel.velo())
+	# Gli indizi di scorrimento sono top_level. Uno strato separato lascia quello della schermata sotto il velo.
+	var vista: Control = Control.new()
+	add_child(vista)
+	vista.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vista.add_child(TemaPixel.velo())
 	var margini: MarginContainer = MarginContainer.new()
 	margini.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margini.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -21,7 +24,7 @@ func _init(club: String, sotto: String, rosa: Array, e_cuore: bool, nota_stime: 
 		margini.add_theme_constant_override("margin_" + lato, 60)
 	for lato in ["top", "bottom"]:
 		margini.add_theme_constant_override("margin_" + lato, 12)
-	add_child(margini)
+	vista.add_child(margini)
 	var pan: PanelContainer = TemaPixel.pannello()
 	margini.add_child(pan)
 	var col: VBoxContainer = VBoxContainer.new()

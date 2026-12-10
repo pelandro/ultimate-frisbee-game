@@ -35,7 +35,7 @@ func _pulsanti(radice: Node) -> Array[String]:
 func test_giro_di_ultimate_team() -> void:
 	primi_passi_gia_fatti()
 	ArchivioUt.cartella = "user://prova_ut_app/"
-	for t in [ArchivioUt.TIPO_COMPUTER, ArchivioUt.TIPO_REAL, ArchivioUt.TIPO_EROI]:
+	for t in [ArchivioUt.TIPO_COMPUTER, ArchivioUt.TIPO_REAL, ArchivioUt.TIPO_EROI, ArchivioUt.TIPO_COSMETICI]:
 		ArchivioUt.elimina(t)
 	UtApp.chiudi()
 	# la scelta della modalita'
@@ -85,11 +85,26 @@ func test_giro_di_ultimate_team() -> void:
 		var s: Control = _scena(p)
 		await albero.process_frame
 		ok("%s si apre con i suoi pulsanti" % p.get_file(), s.find_children("*", "Button", true, false).size() >= 2)
+		if p.ends_with("ut_squadra.tscn"):
+			ok("la rosa offre carte e tabella", s.find_child("vista_carte", true, false) != null and s.find_child("vista_tabella", true, false) != null)
+			(s.find_child("vista_tabella", true, false) as Button).pressed.emit()
+			(s.find_child("carta_0", true, false) as Button).pressed.emit()
+			ok("la scheda del giocatore contiene titolari, vendita e potenziamento", ["titolare", "vendi_giocatore", "potenzia_giocatore"].all(func(id: String) -> bool:
+				return s.find_child(id, true, false) is Button))
+			(s as GuscioSchermata).chiudi_finestra()
+			(s.find_child("vista_carte", true, false) as Button).pressed.emit()
 		if p.ends_with("ut_negozio.tscn"):
 			ok("Skin si apre dal Negozio", _premi(s, "Skin"))
 			await albero.process_frame
 			var skin: Array = s.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
 			ok("il catalogo mostra i colori, Alieno e Dragone", skin.has("Colori divisa") and skin.has("Alieno") and skin.has("Dragone"))
+			var robot: Button = s.find_child("skin_robot", true, false) as Button
+			robot.pressed.emit()
+			var pose: HBoxContainer = s.find_child("anteprima_campo", true, false) as HBoxContainer
+			var in_piedi: ManichinoUt = pose.get_child(0).get_child(1)
+			var in_tuffo: ManichinoUt = pose.get_child(1).get_child(1)
+			ok("anteprima Robot anche senza gemme, con ritratto attuale e tuffo sul campo", in_piedi.ritratto_skin != null and in_piedi.sul_campo and in_tuffo.in_tuffo and in_tuffo.sul_campo)
+			(s as GuscioSchermata).chiudi_finestra()
 			ok("Pacchetti riapre il catalogo originale", _premi(s, "Pacchetti"))
 		s.queue_free()
 		await albero.process_frame
@@ -116,6 +131,7 @@ func test_giro_di_ultimate_team() -> void:
 	for i in 5:
 		EquipaggiamentoUt.gemme_partita(eq, true)
 	ok("lo sblocco usa solo le gemme", EquipaggiamentoUt.scegli_skin(eq, "colori") and eq["gemme"] == 0)
+	UtApp.salva()
 	var turno0: int = int(UtApp.ut["round"])
 	PartitaApp.ut_attivo = true
 	var partita: PartitaApp = _scena("res://app/partita/partita.tscn") as PartitaApp
@@ -135,6 +151,42 @@ func test_giro_di_ultimate_team() -> void:
 	await albero.process_frame
 	ok("fuori dalla partita la divisa torna quella dei club", Stadio.kit_ut.is_empty())
 	UtApp.chiudi()
-	for t in [ArchivioUt.TIPO_COMPUTER, ArchivioUt.TIPO_REAL, ArchivioUt.TIPO_EROI]:
+	for t in [ArchivioUt.TIPO_COMPUTER, ArchivioUt.TIPO_REAL, ArchivioUt.TIPO_EROI, ArchivioUt.TIPO_COSMETICI]:
 		ArchivioUt.elimina(t)
 	ArchivioUt.cartella = Salvataggi.CARTELLA
+
+
+
+func test_portafoglio_skin_condiviso() -> void:
+	var precedente: String = ArchivioUt.cartella
+	ArchivioUt.cartella = "user://prova_cosmetici_ut/"
+	for tipo in [ArchivioUt.TIPO_COMPUTER, ArchivioUt.TIPO_REAL, ArchivioUt.TIPO_EROI, ArchivioUt.TIPO_COSMETICI]:
+		ArchivioUt.elimina(tipo)
+	var ia: Dictionary = UltimateTeam.nuovo()
+	ia["eq"]["gemme"] = 410
+	ia["eq"]["skin_own"] = ["robot"]
+	ia["eq"]["skin"] = "robot"
+	ia["eq"]["own"] = {"boot": 1}
+	var real: Dictionary = UltimateTeam.nuovo()
+	real["eq"]["gemme"] = 200
+	real["eq"]["skin_own"] = ["pirata"]
+	real["eq"]["skin"] = "pirata"
+	Salvataggi.scrivi(ArchivioUt.TIPO_COMPUTER, ArchivioUt.percorso(ArchivioUt.TIPO_COMPUTER), UltimateTeam.a_dizionario(ia), UltimateTeam.UT_SAVE_V)
+	Salvataggi.scrivi(ArchivioUt.TIPO_REAL, ArchivioUt.percorso(ArchivioUt.TIPO_REAL), UltimateTeam.a_dizionario(real), UltimateTeam.UT_SAVE_V)
+	var computer: Dictionary = ArchivioUt.carica(false, false, Rng.new(1))
+	var online: Dictionary = ArchivioUt.carica(true, false, Rng.new(1))
+	ok("la migrazione somma 610 gemme e unisce Robot e Pirata", computer["eq"]["gemme"] == 610 and online["eq"]["skin_own"].has("robot") and computer["eq"]["skin_own"].has("pirata"))
+	ok("gli accessori restano della singola squadra", computer["eq"]["own"].has("boot") and not online["eq"]["own"].has("boot"))
+	ArchivioUt.gemme_partita(true)
+	EquipaggiamentoUt.gemme_partita(computer["eq"], false)
+	ArchivioUt.salva(computer)
+	uguale("una vittoria esterna e una sconfitta in UT si aggiungono entrambe", 635, ArchivioUt.cosmetici()["gemme"])
+	ArchivioUt.aggiorna_cosmetici(online)
+	ok("si può acquistare Astronauta con il saldo condiviso", EquipaggiamentoUt.scegli_skin(online["eq"], "astronauta"))
+	ArchivioUt.salva(online)
+	ArchivioUt.salva(computer)
+	var eroi: Dictionary = ArchivioUt.carica(true, true, Rng.new(1))
+	ok("il cambio di modalità non annulla un acquisto e non conta due volte i saldi", eroi["eq"]["skin"] == "astronauta" and eroi["eq"]["gemme"] == 35)
+	for tipo in [ArchivioUt.TIPO_COMPUTER, ArchivioUt.TIPO_REAL, ArchivioUt.TIPO_EROI, ArchivioUt.TIPO_COSMETICI]:
+		ArchivioUt.elimina(tipo)
+	ArchivioUt.cartella = precedente
