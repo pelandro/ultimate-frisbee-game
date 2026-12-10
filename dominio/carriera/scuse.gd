@@ -1,7 +1,7 @@
 class_name Scuse
 extends RefCounted
 ## Le scuse: con il morale basso i giocatori trovano scuse per non giocare o arrivano in cattive condizioni. Sono imprevisti (SV.evt) con un sorteggio a parte.
-## PWA: SCUSE_*, HANG_*, scuseTierK, scuseChance, scuseChi, scusaNome, scusaFuori, scusaGiu, SCUSE, rollScusa (30-carriera/34-scuse.js). Solo Serie A, B, C.
+## PWA: SCUSE_*, HANG_*, scuseTierK, scuseChance, scuseChi, scusaNome, scusaFuori, scusaGiu, SCUSE, rollScusa (30-carriera/34-scuse.js).
 ## Una scusa e' {id, a:{f: nome completo}}: titolo e testo con `testo`, le scelte con `opzioni`, l'effetto di una scelta con `applica`.
 
 const SCUSE_MOR: float = 55.0
@@ -17,10 +17,13 @@ const HANG_FUMO: float = 0.2
 const SCUSE: Dictionary = {
 	"rave": {"mor": 55.0, "adulti": true},
 	"judo": {"mor": 50.0, "salta": true},
-	"basket": {"mor": 45.0, "salta": true},
-	"fumo": {"mor": 40.0, "adulti": true},
-	"ferie": {"mor": 35.0, "adulti": true, "senza_aumento": true},
+	"basket": {"mor": 50.0, "salta": true},
+	"fumo": {"mor": 55.0, "adulti": true},
+	"ferie": {"mor": 40.0, "adulti": true, "senza_aumento": true},
 }
+
+# Le soglie originali servono alle prove di parità con la PWA.
+const SOGLIE_PWA: Dictionary = {"basket": 45.0, "fumo": 40.0, "ferie": 35.0}
 
 
 ## PWA: scuseTierK(). Quanto pesa il livello del campionato: 1 nell'ultima serie, 0,8 in quelle di mezzo, 0,6 nella principale.
@@ -178,7 +181,9 @@ static func roll(sv: StatoCarriera, ctx: ContestoCarriera, force: bool = false) 
 			return
 	var ids: Array = []
 	for k in SCUSE:
-		if sv.mor < SCUSE[k]["mor"] and chi(sv, ctx, SCUSE[k]) != null:
+		var scusa: Dictionary = SCUSE[k]
+		var soglia: float = SOGLIE_PWA.get(k, scusa["mor"]) if RegolePwa.solo_pwa else scusa["mor"]
+		if sv.mor < soglia and chi(sv, ctx, scusa) != null:
 			ids.append(k)
 	if ids.is_empty():
 		return
