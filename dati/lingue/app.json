@@ -33,6 +33,7 @@
     ]
   },
  "testi": {
+    "Nessuno": ["None", "Aucun", "Keiner"],
     "Più avanti": ["Later", "Plus tard", "Später"],
     "Ne riparlerete più avanti: il contratto non è ancora in scadenza.": ["You will talk about it again later: the contract is not expiring yet.", "Vous en reparlerez plus tard : le contrat n’arrive pas encore à échéance.", "Ihr sprecht später noch einmal darüber: Der Vertrag läuft noch nicht aus."],
     "ha già un contratto lungo": ["already has a long contract", "a déjà un long contrat", "hat bereits einen langen Vertrag"],

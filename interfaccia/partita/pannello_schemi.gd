@@ -18,6 +18,7 @@ static func costruisci(p: PannelliPartita, da_timeout: bool, carriera: bool, pri
 		ruolo = "def" if int(g.pull_team) == 0 else "att"
 	var vista: Vector2 = p.get_viewport_rect().size
 	var largo: float = minf(800.0, vista.x - 28.0)
+	largo = Layout.larghezza_finestra(largo, vista.x, TemaPixel.pannello_cornice())   # la stessa che usera' _apri: le colonne delle carte si contano su questa
 	var col: VBoxContainer = p._apri("", "", largo)
 	var testa: HBoxContainer = HBoxContainer.new()
 	testa.add_theme_constant_override("separation", 14)

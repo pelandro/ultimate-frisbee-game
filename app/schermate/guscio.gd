@@ -217,6 +217,7 @@ func finestra(titolo: String, testo: String, larghezza: float = 460.0) -> VBoxCo
 	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	velo.add_child(centro)
 	var pan: PanelContainer = TemaPixel.pannello()
+	larghezza = Layout.larghezza_finestra(larghezza, get_viewport_rect().size.x, pan.get_theme_stylebox("panel").get_minimum_size().x)
 	pan.custom_minimum_size = Vector2(larghezza, 0)
 	centro.add_child(pan)
 	var scorri: ScrollContainer = ScrollContainer.new()

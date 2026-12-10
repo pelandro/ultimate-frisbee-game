@@ -285,7 +285,7 @@ func _notizie(sv: StatoCarriera, notizie: Array, formato_esteso: bool = false) -
 		return
 	for d in giorni:
 		var t: String = "Giornata %d" % d["r"] if d["s"] == sv.season else "Stagione %d · Giornata %d" % [d["s"], d["r"]]
-		_corpo.add_child(_gruppo_titolo(t, -1))
+		_corpo.add_child(_gruppo_titolo(t, -1, true))
 		for g in Posta.al_groups(d["l"]):
 			_corpo.add_child(_riga(sv, g, formato_esteso))
 
@@ -296,15 +296,18 @@ func _nota(testo: String) -> Label:
 	return l
 
 
-## L'intestazione di un gruppo (PWA: .alg), con il numero in un riquadrino.
-func _gruppo_titolo(testo: String, quanti: int) -> Control:
+## L'intestazione di un gruppo (PWA: .alg), con il numero in un riquadrino. `sotto`: la giornata dentro un gruppo, in azzurro e
+## piu' vicina alle sue righe; i gruppi veri (Decisioni, Da fare, Avvisi) si staccano di piu' da quello che hanno sopra
+## (solo app: prima «Avvisi» e «Giornata 1» erano due titoli uguali attaccati).
+func _gruppo_titolo(testo: String, quanti: int, sotto: bool = false) -> Control:
 	var m: MarginContainer = MarginContainer.new()
-	m.add_theme_constant_override("margin_top", 6)
+	var primo: bool = _corpo.get_child_count() == 0
+	m.add_theme_constant_override("margin_top", 6 if primo or sotto or RegolePwa.solo_pwa else 14)
 	m.add_theme_constant_override("margin_bottom", 4)
 	var r: HBoxContainer = HBoxContainer.new()
 	r.add_theme_constant_override("separation", 8)
 	m.add_child(r)
-	var t: Label = TemaPixel.etichetta(testo, 11, TemaPixel.ACCENT, true)
+	var t: Label = TemaPixel.etichetta(testo, 11, TemaPixel.INTESTAZIONE if sotto and not RegolePwa.solo_pwa else TemaPixel.ACCENT, true)
 	t.uppercase = true
 	t.autowrap_mode = TextServer.AUTOWRAP_OFF
 	r.add_child(t)

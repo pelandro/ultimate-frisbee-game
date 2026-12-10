@@ -157,7 +157,10 @@ static func _confronto(sv: StatoCarriera, p: Dictionary, cambiato: Callable) -> 
 		return d if d != 0.0 else absf(Overall.ovr_x(a) - Overall.ovr_x(p)) - absf(Overall.ovr_x(b) - Overall.ovr_x(p)))
 	if altri.is_empty():
 		return []
-	var scelto: int = 0
+	# solo app: il confronto parte vuoto («Nessuno») e si riempie quando si sceglie un compagno: la scheda non si apre gia' piena di numeri.
+	# Nella PWA (e nei test di parita') parte dal compagno piu' vicino
+	var vuoto: bool = not RegolePwa.solo_pwa
+	var scelto: int = -1 if vuoto else 0
 	for i in altri.size():
 		if altri[i]["full"] == confronta_con.get(p["full"], ""):
 			scelto = i
@@ -170,13 +173,21 @@ static func _confronto(sv: StatoCarriera, p: Dictionary, cambiato: Callable) -> 
 	menu.fit_to_longest_item = false
 	menu.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	TemaPixel.stile_pulsante(menu, "sec")
+	var primo: int = 1 if vuoto else 0   # con la voce «Nessuno» in cima i compagni partono dalla seconda
+	if vuoto:
+		menu.add_item(Traduttore.tr_testo("Nessuno"))
 	for q in altri:
 		menu.add_item("%s · %s %d" % [Notizie.pname(q), Overall.POS_NAME[Overall.pos_of(q)], Overall.ovr(q)])
-	menu.select(scelto)
+	menu.select(scelto + primo)
 	menu.item_selected.connect(func(i: int) -> void:
-		confronta_con[p["full"]] = altri[i]["full"]
+		if i < primo:
+			confronta_con.erase(p["full"])
+		else:
+			confronta_con[p["full"]] = altri[i - primo]["full"]
 		cambiato.call())
 	r.add_child(menu)
+	if scelto < 0:
+		return [r]
 	return [r, RapportoGiocatore.confronto(p, altri[scelto], Notizie.pname(p), Notizie.pname(altri[scelto]))]
 
 
