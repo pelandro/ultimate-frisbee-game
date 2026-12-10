@@ -490,6 +490,10 @@ func _conti_partite(col: VBoxContainer, sv: StatoCarriera) -> void:
 
 
 func _attivita_squadra(col: VBoxContainer, sv: StatoCarriera) -> void:
+	var attesa: int = Economia.attesa_attivita(sv)
+	if attesa > 0:
+		var avviso: String = Traduttore.tr_testo("Prossima attività tra una partita.") if attesa == 1 else Traduttore.tr_testo("Prossima attività tra %d partite.") % attesa
+		_testo(col, avviso, TemaPixel.MUTE, 13)
 	for id in Economia.ATTIVITA_SQUADRA:
 		var voce: Dictionary = Economia.ATTIVITA_SQUADRA[id]
 		var costo: int = Economia.costo_attivita(sv, id)
@@ -501,7 +505,7 @@ func _attivita_squadra(col: VBoxContainer, sv: StatoCarriera) -> void:
 		var riga: HBoxContainer = HBoxContainer.new()
 		var bottone: Button = TemaPixel.pulsante(nome, "sec")
 		bottone.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bottone.disabled = sv.cash < costo or recupero <= 0.0
+		bottone.disabled = attesa > 0 or sv.cash < costo or recupero <= 0.0
 		bottone.pressed.connect(func() -> void:
 			conferma(nome, "%s · %s" % [effetto, prezzo], "Organizza", false, func() -> void:
 				if Economia.organizza_attivita(sv, id):

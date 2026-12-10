@@ -54,6 +54,8 @@ Indice: [Repository e CI](#repository-e-ci) · [Motore e stato](#motore-e-stato)
 
 ## Salvataggi
 
+- **Attività di squadra**. `sv.d["prossimaAttivitaSquadra"]` è il valore di `played` dal quale si può organizzare di nuovo una cena o una vacanza. Nei salvataggi precedenti la chiave manca e l’attività è disponibile.
+
 - Un campo nuovo di un giocatore, della carriera o di Ultimate Team va in `a_dizionario()` / `da_dizionario()` con il valore predefinito per i salvataggi vecchi.
 - Un formato incompatibile aumenta `SALVATAGGIO_V` del suo tipo di file, con la migrazione (`migra_da_N_a_M`) **e** il file campione della versione precedente in `tests/salvataggi/fixture/v<N>/`.
 - Scrittura sempre atomica (file temporaneo, verifica, rinomina) con copie a rotazione; lettura con controllo dell'impronta e recupero dal backup. Mai cancellare un salvataggio in automatico.

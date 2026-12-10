@@ -124,7 +124,9 @@ func test_litigio_serio_non_si_risolve_da_solo() -> void:
 	Litigi.dopo_partita(sv, ctx)
 	ok("serio: anche con l'affiatamento risalito non fanno pace da soli", Litigi.attivo(sv) != null)
 	Litigi.dopo_partita(sv, ctx)
-	ok("serio: alla seconda partita interviene il club, che paga", Litigi.attivo(sv) == null and sv.cash < cassa, "%d %d" % [cassa, sv.cash])
+	ok("serio: alla seconda partita interviene il club senza addebiti", Litigi.attivo(sv) == null and sv.cash == cassa)
+	ok("il club manda un avviso importante", (sv.d["alerts"] as Array).any(func(a: Dictionary) -> bool:
+		return Js.vero(a.get("imp")) and str(a["txt"]).begins_with("Il club è intervenuto")))
 
 
 func test_litigio_gravissimo_cede_un_giocatore() -> void:
@@ -143,6 +145,21 @@ func test_litigio_gravissimo_cede_un_giocatore() -> void:
 	uguale("senza pace, alla seconda partita il club cede uno dei due", rosa - 1, sv.squad.size())
 	ok("...e la decisione del litigio finito si chiude", not (sv.d["alerts"] as Array).any(func(a: Dictionary) -> bool: return a.get("act") == "lite" and Posta.al_open(sv, a)))
 	ok("...e incassa solo una parte del suo valore", sv.cash > cassa and Litigi.attivo(sv) == null)
+	ok("la cessione genera un avviso importante", (sv.d["alerts"] as Array).any(func(a: Dictionary) -> bool:
+		return Js.vero(a.get("imp")) and str(a["txt"]).contains("il club cede")))
+
+
+func test_litigio_gravissimo_con_rosa_corta() -> void:
+	var sv: StatoCarriera = _carriera()
+	var ctx: ContestoCarriera = ContestoCarriera.new(5)
+	sv.squad.resize(RosaLinee.SQ_MIN + 1)
+	_litigio(sv, 3, 10.0)
+	var cassa: int = sv.cash
+	Litigi.dopo_partita(sv, ctx)
+	ok("rosa corta: nessun preavviso di cessione", not (sv.d["alerts"] as Array).any(func(a: Dictionary) -> bool:
+		return str(a["txt"]).begins_with("Situazione critica")))
+	Litigi.dopo_partita(sv, ctx)
+	ok("rosa corta: l’incontro è gratuito e la rosa resta intera", Litigi.attivo(sv) == null and sv.cash == cassa and sv.squad.size() == RosaLinee.SQ_MIN + 1)
 
 
 func test_interventi_nel_litigio() -> void:
@@ -382,11 +399,22 @@ func test_bilanciamento_spogliatoio() -> void:
 	sv.cash = 250
 	var costo: int = Economia.costo_attivita(sv, "cena")
 	var vacanza: int = Economia.costo_attivita(sv, "vacanza")
-	ok("cena e vacanza costano meno dell’intervento serio", costo < vacanza and vacanza < int(Js.arrotonda(Litigi.COSTO_CLUB[2] * Economia.SR_K[sv.sr])))
+	ok("la cena costa meno della vacanza", costo < vacanza)
 	base = sv.chem
 	ok("la cena addebita il prezzo e recupera cinque punti", Economia.organizza_attivita(sv, "cena") and sv.cash == 250 - costo)
 	vicino("recupero dopo la cena", base + 5.0, sv.chem)
+	ok("la pausa vale sia per la cena sia per la vacanza", not Economia.organizza_attivita(sv, "cena") and not Economia.organizza_attivita(sv, "vacanza"))
+	uguale("i tentativi durante la pausa non addebitano crediti", 250 - costo, sv.cash)
+	sv = StatoCarriera.da_dizionario(sv.a_dizionario())
+	sv.d["played"] = sv.int0("played") + 2
+	ok("dopo due partite il blocco è ancora attivo anche riaprendo il salvataggio", Economia.attesa_attivita(sv) == 1 and not Economia.organizza_attivita(sv, "vacanza"))
+	sv.d["played"] = sv.int0("played") + 1
+	uguale("dopo tre partite si può organizzare una nuova attività", 0, Economia.attesa_attivita(sv))
 	sv.chem = 97.0
 	ok("la vacanza non supera cento di affiatamento", Economia.organizza_attivita(sv, "vacanza") and sv.chem == 100.0)
+	sv.chem = 97.0
+	ok("anche la vacanza blocca la cena", not Economia.organizza_attivita(sv, "cena"))
+	sv.d["played"] = sv.int0("played") + 3
+	sv.chem = 100.0
 	ok("al massimo non si può spendere ancora", not Economia.organizza_attivita(sv, "vacanza"))
 	ok("i malus crescono con la gravità", Litigi.PENA == [1.5, 2.5, 3.5, 5.0])
