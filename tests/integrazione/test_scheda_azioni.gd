@@ -54,12 +54,20 @@ func test_scheda() -> void:
 	ok("alla seconda osservazione ci sono forze e debolezze", str(rapporto[0]).begins_with("Punti di forza: ") and str(rapporto[1]).begins_with("Punti deboli: "), str(rapporto))
 	var scritte: Array = s.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
 	ok("lo sviluppo mostra lo storico", scritte.has("S2 64"), str(scritte.slice(-8)))
+	ok("la priorità si gestisce da Allena", s.find_child("priorita", true, false) == null)
+	var allenamento: Control = load("res://app/schermate/carriera_allenamento.tscn").instantiate()
+	albero.root.add_child(allenamento)
+	await albero.process_frame
 	for i in 4:
-		s._priorita(sv, i)
+		var riga: Node = allenamento.find_child("giocatore%d" % i, true, false)
+		(riga.find_child("priorita", true, false) as Button).pressed.emit()
 		await albero.process_frame
-	uguale("le priorita' sono al massimo tre", 3, sv.squad.filter(func(q: Dictionary) -> bool: return Js.vero(q.get("pri"))).size())
-	s._priorita(sv, 0)
-	ok("si possono togliere", not Js.vero(sv.squad[0]["pri"]))
+	uguale("le priorità sono al massimo tre", 3, sv.squad.filter(func(q: Dictionary) -> bool: return Js.vero(q.get("pri"))).size())
+	var riga_prima: Node = allenamento.find_child("giocatore0", true, false)
+	(riga_prima.find_child("priorita", true, false) as Button).pressed.emit()
+	ok("si può togliere la priorità dalla stella", not Js.vero(sv.squad[0]["pri"]))
+	allenamento.queue_free()
+	await albero.process_frame
 	s._soprannome(sv, 0)
 	await albero.process_frame
 	(s.find_child("campo_soprannome", true, false) as LineEdit).text = "Razzo!<>"

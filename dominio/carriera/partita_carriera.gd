@@ -154,7 +154,7 @@ static func avvia(sv: StatoCarriera, ctx: ContestoCarriera, sim: MatchSim, resum
 	# la tua rosa: la carriera la tiene come schede, il motore la vuole come giocatori in campo (setSquad, con le linee come in hydrateCareer)
 	prep.init_avversari()
 	prep.set_squad(sv.squad.map(func(p: Dictionary) -> Dictionary: return voce_di_rosa(p)))
-	var linea: Array = RosaLinee.ids_of(sv, sv.d.get("lineO", []))
+	var linea: Array = RosaLinee.ids_of(sv, sv.d.get("lineO", [])).slice(0, 7)
 	if linea.size() == 7:
 		sim.rose.set_lineup(linea)
 	prep.apply_roster(m["roster"] if m.get("roster") != null else GenerazioneRose.make_roster(float(m["power"]), Js.stringa(sv.d.get("seed")) + "|" + str(m["name"])))   # i club senza rosa vera (vecchio campo EUCF) ne hanno una generata

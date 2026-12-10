@@ -1,10 +1,8 @@
 class_name SchermataUtSquadra
 extends GuscioSchermata
-## La tua squadra di Ultimate Team (PWA: schermata «utTeam», renderTeamUT): le carte dalla piu' forte, i 7 titolari (tocca per metterli o toglierli), i potenziamenti specializzati e gli scarti per recuperare gettoni.
-## Tre modalita': Titolari, Potenzia e Scarta. «Migliori 7» rimette i migliori. Provvisoria (tappa M6).
+## Rosa di Ultimate Team a carte o in tabella. Dal dettaglio si gestiscono il posto da titolare, la vendita e i potenziamenti.
 
-var _modo: String = "sel"
-var _su: int = -1
+static var vista: String = "carte"
 var _msg: String = ""
 
 
@@ -31,154 +29,183 @@ func _mostra() -> void:
 	var col: Array = ut["col"]
 	var barra: HBoxContainer = HBoxContainer.new()
 	barra.add_theme_constant_override("separation", 6)
-	for m in [["sel", "Titolari"], ["up", "Potenzia" + (" (da 1100 punti)" if UltimateTeam.up_lock(ut) else "")], ["del", "Scarta"]]:
-		var b: Button = TemaPixel.pulsante(str(m[1]), "acceso" if _modo == m[0] else "sec")
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	corpo.add_child(barra)
+	for m in [["carte", "Carte"], ["tabella", "Tabella"]]:
+		var b: Button = TemaPixel.pulsante(m[1], "acceso" if vista == m[0] else "sec")
+		b.name = "vista_" + str(m[0])
+		b.add_theme_font_size_override("font_size", 17)
 		b.pressed.connect(func() -> void:
-			_msg = ""
-			if m[0] == "up" and UltimateTeam.up_lock(ut):
-				_msg = "i potenziamenti si sbloccano quando arrivi a 1100 punti: fino ad allora usa i gettoni per i pacchetti"
-			else:
-				_modo = m[0]
-			_su = -1
+			vista = m[0]
 			_mostra())
 		barra.add_child(b)
-	corpo.add_child(barra)
-	var tip: String = {"sel": "tocca un giocatore per metterlo o toglierlo dai titolari", "up": "tocca una carta e scegli il potenziamento: ogni carta ne ha al massimo 4 (2 per linea), il prezzo è accanto al nome", "del": "tocca una riserva per scartarla e recuperare gettoni (i titolari non si scartano)"}[_modo]
-	var info: Label = TemaPixel.etichetta("Titolari: %d/7 · Forza: %d · %s %d — %s" % [(ut["sel"] as Array).size(), UltimateTeam.power(ut), TraduzioneGioco.MONETA, int(ut["coins"]), _msg if _msg != "" else tip], 15, TemaPixel.MUTE)
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	corpo.add_child(info)
-	if _modo == "up" and _su >= 0 and _su < col.size():
-		corpo.add_child(_potenziamenti(ut, _su))
+	var soldi: String = "%s %d" % [TraduzioneGioco.MONETA, int(ut["coins"])]
+	var info: Array[String] = ["Titolari: %d/7" % (ut["sel"] as Array).size(), "Forza: %d" % UltimateTeam.power(ut)]
+	var stato: Label = TemaPixel.etichetta(" · ".join(info.map(Traduttore.tr_testo)) + " · " + soldi, 16, TemaPixel.MUTE)
+	stato.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stato.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	barra.add_child(stato)
+	if _msg != "":
+		corpo.add_child(TemaPixel.etichetta(_msg, 15, TemaPixel.AVVISO))
 	var scorri: ScrollContainer = ScrollContainer.new()
 	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	corpo.add_child(scorri)
-	var lista: VBoxContainer = VBoxContainer.new()
+	var lista: Container = HFlowContainer.new() if vista == "carte" else VBoxContainer.new()
 	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lista.add_theme_constant_override("separation", 3)
 	scorri.add_child(lista)
-	lista.add_child(_intestazione())
-	var idx: Array = []
-	for i in col.size():
-		idx.append(i)
-	idx = Js.ordina_stabile(idx, func(a: int, b: int) -> float: return float(col[b]["ovr"] - col[a]["ovr"]))
-	for i in idx:
-		lista.add_child(_riga(ut, i))
-	for p in col:
-		p["isNew"] = false
-	UtApp.salva()
-
-
-## PWA: .urow.hd. Giocatore e le dodici sigle delle statistiche.
-func _intestazione() -> Control:
-	var m: MarginContainer = MarginContainer.new()
-	m.add_theme_constant_override("margin_left", 6)
-	m.add_theme_constant_override("margin_right", 6)
-	var r: HBoxContainer = _colonne("", "Giocatore", "", Overall.SHOW.map(func(k: String) -> String: return k.to_upper()), RiquadriCasa.PICCOLA, 10)
-	m.add_child(r)
-	return m
-
-
-## Le colonne di una riga: Overall, nome (che prende lo spazio), ruolo e le dodici statistiche.
-func _colonne(ovr: String, nome: String, ruolo: String, valori: Array, colore: Color, dimensione: int) -> HBoxContainer:
-	var r: HBoxContainer = HBoxContainer.new()
-	r.add_theme_constant_override("separation", 2)
-	r.add_child(_cella(ovr, 28, colore, dimensione + 2))
-	var chi: HBoxContainer = HBoxContainer.new()
-	chi.name = "chi"
-	chi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	chi.add_theme_constant_override("separation", 5)
-	chi.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chi.clip_contents = true
-	chi.custom_minimum_size = Vector2(60, 0)
-	chi.add_child(_cella(nome, 0, colore, dimensione))
-	r.add_child(chi)
-	r.add_child(_cella(ruolo, 18, RiquadriCasa.PICCOLA, 11))
-	for v in valori:
-		var c: Label = _cella(str(v), 22, colore, dimensione)
-		c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		r.add_child(c)
-	return r
-
-
-func _cella(testo: String, larga: int, colore: Color, dimensione: int) -> Label:
-	var l: Label = TemaPixel.etichetta(testo, dimensione, colore)
-	l.autowrap_mode = TextServer.AUTOWRAP_OFF
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if larga > 0:
-		l.custom_minimum_size = Vector2(larga, 0)
-		l.clip_text = true
-	return l
-
-
-## PWA: .urow. Una carta della collezione: bordo giallo ai titolari, «NEW», potenziamenti e, in «Potenzia» e «Scarta», il prezzo.
-func _riga(ut: Dictionary, i: int) -> Control:
-	var p: Dictionary = ut["col"][i]
-	var rar: Array = CarteUt.ut_rar(int(p["ovr"]))
-	var titolare: bool = (ut["sel"] as Array).has(i)
-	var scelta: bool = _modo == "up" and _su == i
-	var extra: String = ""
-	if _modo == "up":
-		extra = "max" if int(p.get("up", 0)) >= PacchettiUt.UT_UP_MAX else "%dg" % PacchettiUt.ut_up_cost(p)
-	elif _modo == "del" and not titolare:
-		extra = "+%dg" % int(UltimateTeam.UT_SELL[rar[1]])
-	var valori: Array = Overall.SHOW.map(func(k: String) -> int: return int(p["s"][k]))
-	var interno: HBoxContainer = _colonne(str(int(p["ovr"])), str(p["n"]), Overall.pos_of(p) + ("*" if Js.vero(p.get("trait")) else ""), valori, TemaPixel.INK, 15)
-	(interno.get_child(0) as Label).add_theme_color_override("font_color", CartaUt.COLORI_RARITA[rar[1]])
-	var chi: HBoxContainer = interno.get_node("chi") as HBoxContainer
-	if Js.vero(p.get("isNew")):
-		var nuovo: Label = _cella("NEW", 0, Color.WHITE, 9)
-		var fondo: StyleBoxFlat = StyleBoxFlat.new()
-		fondo.bg_color = Color("#ff6b70")
-		fondo.set_content_margin_all(2)
-		nuovo.add_theme_stylebox_override("normal", fondo)
-		nuovo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		chi.add_child(nuovo)
-	if int(p.get("up", 0)) > 0:
-		chi.add_child(_cella("+%d" % int(p["up"]), 0, TemaPixel.GOOD, 10))
-	if extra != "":
-		chi.add_child(_cella(extra, 0, TemaPixel.ACCENT, 11))
-	var b: SchedaScelta = SchedaScelta.new(interno, "", Vector2(6, 3), 26.0)
-	b.name = "carta_%d" % i
-	var evidente: bool = (titolare and _modo == "sel") or scelta
-	var stile: StyleBoxFlat = TemaPixel.riquadro(Color("#425e86") if titolare or scelta else Color("#3f5a80"), TemaPixel.ACCENT if titolare or scelta else Color.BLACK, 3 if evidente else 2, Vector2.ZERO)
-	for stato in ["normal", "hover", "pressed", "focus", "disabled"]:
-		b.add_theme_stylebox_override(stato, stile)
-	b.pressed.connect(func() -> void:
-		_msg = ""
-		if _modo == "up":
-			_su = i
-		elif _modo == "del":
-			_msg = UltimateTeam.scarta(ut, i)
-			_su = -1
-		else:
-			_msg = UltimateTeam.titolare(ut, i)
+	var indici: Array = _ordinati(col)
+	for i in indici:
+		lista.add_child(_giocatore(ut, i))
+	if col.any(func(p: Dictionary) -> bool: return Js.vero(p.get("isNew"))):
+		for p in col:
+			p["isNew"] = false
 		UtApp.salva()
-		_mostra())
+
+
+func _ordinati(col: Array) -> Array:
+	return Js.ordina_stabile(range(col.size()), func(a: int, b: int) -> float: return float(col[b]["ovr"] - col[a]["ovr"]))
+
+
+func _giocatore(ut: Dictionary, i: int) -> SchedaScelta:
+	var p: Dictionary = ut["col"][i]
+	var titolare: bool = (ut["sel"] as Array).has(i)
+	var interno: Container = VBoxContainer.new() if vista == "carte" else HBoxContainer.new()
+	interno.add_theme_constant_override("separation", 6)
+	var volto: TextureRect = Ritratti.controllo(p, 40 if vista == "carte" else 32)
+	volto.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	volto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	interno.add_child(volto)
+	var nome: Label = TemaPixel.etichetta(str(p["n"]), 16, TemaPixel.INK)
+	nome.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	nome.clip_text = true
+	nome.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nome.autowrap_mode = TextServer.AUTOWRAP_OFF
+	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if vista == "carte":
+		nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	interno.add_child(nome)
+	var dati: HBoxContainer = HBoxContainer.new()
+	dati.alignment = BoxContainer.ALIGNMENT_CENTER
+	var ruolo: Label = TemaPixel.etichetta(Overall.POS_NAME[Overall.pos_of(p)], 14, TemaPixel.MUTE)
+	dati.add_child(ruolo)
+	dati.add_child(CartaGiocatore.bollo_ovr(int(p["ovr"]), 10))
+	interno.add_child(dati)
+	var stato: Label = TemaPixel.etichetta("Titolare" if titolare else "Riserva", 13, TemaPixel.ACCENT if titolare else TemaPixel.MUTE)
+	stato.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	interno.add_child(stato)
+	if Js.vero(p.get("isNew")):
+		var nuovo: Label = TemaPixel.etichetta("NEW", 11, TemaPixel.GOOD)
+		nuovo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		interno.add_child(nuovo)
+	var b: SchedaScelta = SchedaScelta.new(interno, "", Vector2(8, 6), 34)
+	b.name = "carta_%d" % i
+	if vista == "carte":
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		b.custom_minimum_size.x = 112
+	var bordo: Color = TemaPixel.ACCENT if titolare else TemaPixel.BORDO
+	for modo in ["normal", "hover", "pressed"]:
+		var sfondo: Color = TemaPixel.CHIP if modo == "normal" else TemaPixel.CHIP.lightened(0.08)
+		b.add_theme_stylebox_override(modo, TemaPixel.riquadro(sfondo, bordo, 2))
+	_senza_tocco(interno)
+	b.pressed.connect(_dettaglio.bind(i))
 	return b
 
 
-## I quattro potenziamenti di una carta (PWA: #tmUp).
-func _potenziamenti(ut: Dictionary, i: int) -> Control:
+func _senza_tocco(nodo: Control) -> void:
+	nodo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for figlio in nodo.get_children():
+		if figlio is Control:
+			_senza_tocco(figlio)
+
+
+func _dettaglio(i: int) -> void:
+	var ut: Dictionary = UtApp.ut
+	var p: Dictionary = ut["col"][i]
+	chiudi_finestra()
+	var ruolo: String = Overall.pos_of(p)
+	var tinta: Color = Color(CartaGiocatore.COL_RUOLO.get(ruolo, "#2f7bff"))
+	var f: FinestraGiocatore = FinestraGiocatore.new(Rect2(Vector2.ZERO, size), tinta)
+	f.name = "scheda_giocatore_ut"
+	f.chiusa.connect(chiudi_finestra)
+	var collezione: Array = ut["col"]
+	var ordine: Array = _ordinati(collezione)
+	f.vicino.connect(func(passo: int) -> void: _dettaglio(ordine[posmod(ordine.find(i) + passo, ordine.size())]))
+	f.testata.add_child(Ritratti.controllo(p, 54))
+	var profilo: VBoxContainer = VBoxContainer.new()
+	profilo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	f.testata.add_child(profilo)
+	var nome: Label = TemaPixel.etichetta(str(p["n"]), 24, Color.WHITE)
+	nome.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	nome.clip_text = true
+	nome.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	profilo.add_child(nome)
+	var dati: HBoxContainer = HBoxContainer.new()
+	profilo.add_child(dati)
+	dati.add_child(TemaPixel.etichetta(Overall.POS_NAME[ruolo], 17, Color.WHITE))
+	dati.add_child(CartaGiocatore.bollo_ovr(int(p["ovr"]), 14))
+	var v: VBoxContainer = f.corpo
+	if _msg != "":
+		v.add_child(TestataRosa.riga_avviso(_msg))
+	for attributi in SchedaGiocatore.gruppi_attributi(p):
+		v.add_child(attributi)
+	var azioni: HFlowContainer = HFlowContainer.new()
+	v.add_child(azioni)
+	var parte: bool = (ut["sel"] as Array).has(i)
+	var titolare: Button = _azione(f.comandi, "Titolare" if parte else "Riserva", "acceso" if parte else "sec")
+	titolare.tooltip_text = Traduttore.tr_testo("Togli dai titolari" if parte else "Metti tra i titolari")
+	titolare.name = "titolare"
+	titolare.pressed.connect(func() -> void:
+		_msg = UltimateTeam.titolare(ut, i)
+		UtApp.salva()
+		_mostra()
+		_dettaglio(i))
+	var valore: int = int(UltimateTeam.UT_SELL[CarteUt.ut_rar(int(p["ovr"]))[1]])
+	var vendi: Button = _azione(azioni, "Vendi (+%d)" % valore)
+	vendi.name = "vendi_giocatore"
+	vendi.disabled = parte or (ut["col"] as Array).size() <= 7
+	if vendi.disabled:
+		v.add_child(TemaPixel.etichetta("Puoi vendere una riserva se hai più di 7 giocatori.", 14, TemaPixel.MUTE))
+	vendi.pressed.connect(func() -> void:
+		conferma("Vendere %s?" % p["n"], "Ricevi %d gettoni." % valore, "Vendi", true, func() -> void:
+			_msg = UltimateTeam.scarta(ut, i)
+			UtApp.salva()
+			_mostra()))
+	var potenzia: Button = _azione(azioni, "Potenzia")
+	potenzia.name = "potenzia_giocatore"
+	potenzia.disabled = UltimateTeam.up_lock(ut)
+	potenzia.pressed.connect(_potenziamenti.bind(i))
+	if potenzia.disabled:
+		v.add_child(TemaPixel.etichetta("I potenziamenti si sbloccano a 1100 punti.", 14, TemaPixel.MUTE))
+	aggiungi_finestra(f)
+
+
+func _azione(dove: Container, testo: String, tipo: String = "sec") -> Button:
+	var b: Button = TemaPixel.pulsante(testo, tipo)
+	b.add_theme_font_size_override("font_size", 16)
+	dove.add_child(b)
+	return b
+
+
+func _potenziamenti(i: int) -> void:
+	var ut: Dictionary = UtApp.ut
 	var p: Dictionary = ut["col"][i]
 	var c: int = PacchettiUt.ut_up_cost(p)
-	var v: VBoxContainer = VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
-	v.add_child(TemaPixel.etichetta("%s · %d · potenziamenti %d/%d · prezzo %d gettoni" % [p["n"], int(p["ovr"]), int(p.get("up", 0)), PacchettiUt.UT_UP_MAX, c], 16, TemaPixel.ACCENT))
-	var r: HBoxContainer = HBoxContainer.new()
-	r.add_theme_constant_override("separation", 4)
+	var v: VBoxContainer = finestra("Potenzia", "Ogni potenziamento alza un gruppo di statistiche. Massimo 4 per giocatore e 2 per categoria.")
+	v.add_child(TemaPixel.etichetta("Potenziamenti %d/%d · prezzo %d gettoni" % [int(p.get("up", 0)), PacchettiUt.UT_UP_MAX, c], 16, TemaPixel.ACCENT))
 	for l in PacchettiUt.UT_LINES:
-		var L: Dictionary = PacchettiUt.UT_LINES[l]
+		var linea: Dictionary = PacchettiUt.UT_LINES[l]
+		var statistiche: Array = linea["keys"].map(func(k: String) -> String: return Traduttore.tr_testo(Overall.LBL[k]))
 		var perche: String = PacchettiUt.ut_up_why(p, l)
-		var b: Button = TemaPixel.pulsante("%s +%d\n%s" % [L["n"], int(L["g"]), " ".join((L["keys"] as Array).map(func(k: String) -> String: return k.to_upper()))], "sec")
-		b.add_theme_font_size_override("font_size", 14)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var b: Button = _azione(v, "%s +%d · %s" % [Traduttore.tr_testo(linea["n"]), int(linea["g"]), ", ".join(statistiche)])
+		b.name = "potenzia_" + str(l)
 		b.disabled = perche != "" or int(ut["coins"]) < c
+		if b.disabled:
+			b.tooltip_text = Traduttore.tr_testo(perche if perche != "" else "Fondi insufficienti")
 		b.pressed.connect(func() -> void:
-			_msg = UltimateTeam.potenzia(ut, i, l)
-			UtApp.salva()
-			_mostra())
-		r.add_child(b)
-	v.add_child(r)
-	return v
+			conferma(str(linea["n"]), "Prezzo %d gettoni." % c, "Potenzia", false, func() -> void:
+				_msg = UltimateTeam.potenzia(ut, i, l)
+				UtApp.salva()
+				_mostra()
+				_dettaglio(i)))
+	var indietro: Button = _azione(v, "Indietro")
+	indietro.pressed.connect(_dettaglio.bind(i))

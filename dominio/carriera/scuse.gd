@@ -22,10 +22,13 @@ const HANG_FUMO: float = 0.2
 const SCUSE: Dictionary = {
 	"rave": {"mor": 55.0, "adulti": true},
 	"judo": {"mor": 50.0, "salta": true},
-	"basket": {"mor": 45.0, "salta": true},
-	"fumo": {"mor": 40.0, "adulti": true},
-	"ferie": {"mor": 35.0, "adulti": true, "senza_aumento": true},
+	"basket": {"mor": 50.0, "salta": true},
+	"fumo": {"mor": 55.0, "adulti": true},
+	"ferie": {"mor": 40.0, "adulti": true, "senza_aumento": true},
 }
+
+# Le soglie originali servono alle prove di parità con la PWA.
+const SOGLIE_PWA: Dictionary = {"basket": 45.0, "fumo": 40.0, "ferie": 35.0}
 
 
 ## PWA: scuseTierK(). Quanto pesa il livello del campionato: 1 nell'ultima serie, 0,8 in quelle di mezzo, 0,6 nella principale.
@@ -189,7 +192,9 @@ static func roll(sv: StatoCarriera, ctx: ContestoCarriera, force: bool = false) 
 			return
 	var ids: Array = []
 	for k in SCUSE:
-		if sv.mor < SCUSE[k]["mor"] and chi(sv, ctx, SCUSE[k]) != null:
+		var scusa: Dictionary = SCUSE[k]
+		var soglia: float = SOGLIE_PWA.get(k, scusa["mor"]) if RegolePwa.solo_pwa else scusa["mor"]
+		if sv.mor < soglia and chi(sv, ctx, scusa) != null:
 			ids.append(k)
 	if ids.is_empty():
 		return

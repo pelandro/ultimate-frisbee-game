@@ -56,7 +56,7 @@ static func linea(sv: StatoCarriera, chiave: String, nome: String) -> PanelConta
 		avvisi.append("%d indisponibil%s" % [fermi, "i" if fermi > 1 else "e"])
 	if stanchi > 0:
 		avvisi.append("%d stanc%s" % [stanchi, "hi" if stanchi > 1 else "o"])
-	var colore: Color = TemaPixel.BAD if n < 7 or fermi > 0 else (RiquadriCasa.ARANCIO if not avvisi.is_empty() or doppi > 0 else TemaPixel.GOOD)
+	var colore: Color = TemaPixel.BAD if n != 7 or fermi > 0 else (RiquadriCasa.ARANCIO if not avvisi.is_empty() or doppi > 0 else TemaPixel.GOOD)
 	var p_linea: PanelContainer = PanelContainer.new()
 	p_linea.name = "riassunto_%s" % chiave
 	p_linea.add_theme_stylebox_override("panel", TemaPixel.riquadro(Color("#1d293c"), Color.BLACK, 2, Vector2(8, 2)))
@@ -77,6 +77,12 @@ static func linea(sv: StatoCarriera, chiave: String, nome: String) -> PanelConta
 	if not avvisi.is_empty():
 		r.add_child(_scritta(" · ".join(avvisi), 14, Color("#ff9a8a") if colore == TemaPixel.BAD else RiquadriCasa.ARANCIO))
 	return p_linea
+
+
+static func avviso_eccesso(sv: StatoCarriera) -> String:
+	if (sv.d["lineO"] as Array).size() > 7 or (sv.d["lineD"] as Array).size() > 7:
+		return "Una linea ha più di 7 giocatori. In partita partono i primi 7 selezionati."
+	return ""
 
 
 ## L'avviso sotto la testata (vuoto se le linee vanno bene). PWA: warn in renderRoster.

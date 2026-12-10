@@ -21,11 +21,8 @@ static func carta(sv: StatoCarriera, p: Dictionary) -> CartaGiocatore:
 	elif int(p.get("ret", 0)) == 1:
 		avviso = "ULT"
 		grave = false
-	elif Contratti.in_scadenza(p):
-		avviso = "SCAD"
-		grave = false
 	var overall: int = Overall.ovr(p)
-	return CartaGiocatore.new({"ruolo": Overall.pos_of(p), "ovr": overall, "nome": str(p.get("nick")) if Js.vero(p.get("nick")) else str(p["name"]), "stelle": Tifosi.stars_of(overall),
+	return CartaGiocatore.new({"ruolo": Overall.pos_of(p), "ovr": overall, "nome": str(p.get("nick")) if Js.vero(p.get("nick")) else str(p["name"]), "scadenza": Contratti.in_scadenza(p),
 		"cond": float(p.get("cond", 100)), "umore": Tifosi.mood_key(sv, p), "attacco": (sv.d["lineO"] as Array).has(p["full"]), "difesa": (sv.d["lineD"] as Array).has(p["full"]), "avviso": avviso, "grave": grave},
 		Ritratti.controllo(p, 46, sv.team))
 
@@ -59,13 +56,16 @@ static func testata(sv: StatoCarriera, p: Dictionary) -> Array:
 	var umore: String = Tifosi.mood_key(sv, p)
 	var riga: HBoxContainer = HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 6)
-	riga.add_child(TemaPixel.etichetta("%s · %d anni ·" % [Overall.POS_NAME[Overall.pos_of(p)], int(p["age"])], 18, Color.WHITE))
+	var eta: String = Traduttore.tr_testo("%d anni" % int(p["age"]))
+	var ruolo: String = Traduttore.tr_testo(Overall.POS_NAME[Overall.pos_of(p)])
+	var descrizione: Label = TemaPixel.etichetta("%s · %s ·" % [ruolo, eta], 18, Color.WHITE)
+	descrizione.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	riga.add_child(descrizione)
 	riga.add_child(SegniGiocatore.umore(umore))
 	riga.add_child(TemaPixel.etichetta(SegniGiocatore.TESTO_UMORE[umore], 18, Color.WHITE))
 	dati.add_child(riga)
 	var voto: HBoxContainer = HBoxContainer.new()
 	voto.add_theme_constant_override("separation", 8)
-	voto.add_child(SegniGiocatore.stelle(Tifosi.stars_of(Overall.ovr(p))))
 	voto.add_child(CartaGiocatore.bollo_ovr(Overall.ovr(p), 14))
 	if not RegolePwa.solo_pwa:
 		var freccia: SegniGiocatore = SegniGiocatore.tendenza(Tendenza.verso(p), Tendenza.nome(p))
@@ -96,7 +96,13 @@ static func scelta(p: Dictionary) -> String:
 ## PWA: l'attributi di detailHTML: quanto rende nei tre ruoli, il tratto, le categorie con le barre (il segno bianco e' il limite) e il confronto.
 ## `cambiato` si chiama quando si sceglie un altro compagno.
 static func attributi(sv: StatoCarriera, p: Dictionary, cambiato: Callable) -> Array:
-	var sicuro: bool = int(p.get("sk", 0)) >= 3
+	var out: Array = gruppi_attributi(p, int(p.get("sk", 0)) >= 3)
+	out.append_array(_confronto(sv, p, cambiato))
+	return out
+
+
+## Le valutazioni e le barre della scheda, usate anche in Ultimate Team.
+static func gruppi_attributi(p: Dictionary, sicuro: bool = false) -> Array:
 	var out: Array = []
 	var ruoli: HFlowContainer = HFlowContainer.new()
 	ruoli.add_theme_constant_override("h_separation", 6)
@@ -129,7 +135,6 @@ static func attributi(sv: StatoCarriera, p: Dictionary, cambiato: Callable) -> A
 			v.add_child(_attributo(p, k, Progressione.cap_x(p, k) if sicuro else 0.0))
 		colonne.add_child(v)
 	out.append(colonne)
-	out.append_array(_confronto(sv, p, cambiato))
 	return out
 
 

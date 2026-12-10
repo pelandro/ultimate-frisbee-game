@@ -42,12 +42,14 @@ func _mostra() -> void:
 		_ripristina = _scorri.scroll_vertical
 	svuota()
 	var sv: StatoCarriera = CarrieraApp.sv
-	RosaLinee.fix_lines(sv)
 	_nota = CarrieraApp.messaggio
 	CarrieraApp.messaggio = ""
 	var scorri: ScrollContainer = ScrollContainer.new()
 	scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var eccesso: String = TestataRosa.avviso_eccesso(sv)
+	if eccesso != "":
+		corpo.add_child(TestataRosa.riga_avviso(eccesso))
 	corpo.add_child(scorri)
 	_scorri = scorri
 	if _ripristina > 0:
@@ -84,6 +86,7 @@ func _mostra() -> void:
 		c.name = "carta%d" % i
 		c.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		c.pressed.connect(_scheda.bind(sv, i))
+		c.linea_premuta.connect(_linea.bind(sv, sv.squad[i]))
 		griglia.add_child(c)
 		return true, 8)
 
@@ -197,17 +200,15 @@ func _scheda(sv: StatoCarriera, i: int, nota: String = "") -> void:
 	f.vicino.connect(_vicino.bind(sv, i))
 	for pezzo in SchedaGiocatore.testata(sv, p):
 		f.testata.add_child(pezzo)
-	for k in [["lineO", "ATT", Color("#2f7bff")], ["lineD", "DIF", Color("#d1423f")]]:
+	for k in [["lineO", "ATT"], ["lineD", "DIF"]]:
 		var dentro: bool = (sv.d[k[0]] as Array).has(p["full"])
-		var b: Button = TemaPixel.pulsante(k[1], "hud")
+		var b: Button = TemaPixel.pulsante(k[1], "acceso" if dentro else "sec")
 		b.name = str(k[0])
 		b.custom_minimum_size = Vector2(50, 34)
 		b.add_theme_font_size_override("font_size", 18)
-		for stato in ["normal", "hover", "pressed"]:
-			b.add_theme_stylebox_override(stato, TemaPixel.riquadro(k[2] if dentro else Color("#304564"), Color.BLACK, 2, Vector2(6, 3)))
 		b.pressed.connect(func() -> void:
-			_linea(sv, k[0], p, dentro)
-			_scheda(sv, i, _nota))
+			_linea(k[0], sv, p)
+			_scheda(sv, i, TestataRosa.avviso_eccesso(sv)))
 		f.comandi.add_child(b)
 	var col: VBoxContainer = f.corpo
 	if nota != "":
@@ -239,13 +240,7 @@ func _scheda(sv: StatoCarriera, i: int, nota: String = "") -> void:
 				CarrieraApp.salva()
 				_mostra()
 				_scheda(sv, i, _nota))
-			var priorita: Button = TemaPixel.pulsante("★ Priorità del programma" if Js.vero(p.get("pri")) else "Segna come priorità", "acceso" if Js.vero(p.get("pri")) else "sec")
-			priorita.name = "priorita"
-			priorita.tooltip_text = "il programma automatico gli riserva un lavoro individuale" if Js.vero(p.get("pri")) else "fino a 3 giocatori: il programma automatico allena prima loro"
-			priorita.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			priorita.pressed.connect(_priorita.bind(sv, i))
-			pezzi.append(priorita)
-			pezzi.append(RapportoGiocatore.riga(Traduttore.tr_testo("fino a 3 giocatori: il programma automatico allena prima loro"), TemaPixel.MUTE))
+
 		_:
 			pezzi = SchedaGiocatore.attributi(sv, p, _scheda.bind(sv, i))
 	for nodo in pezzi:
@@ -318,22 +313,6 @@ func _rinnovo(sv: StatoCarriera, i: int) -> void:
 func _vicino(passo: int, sv: StatoCarriera, i: int) -> void:
 	var ordine: Array = TestataRosa.ordinati(sv, _ordine)
 	_scheda(sv, ordine[posmod(maxi(0, ordine.find(i)) + passo, ordine.size())])
-
-
-## PWA: il gestore di data-pri (02-allenamenti.js): fino a tre priorita'.
-func _priorita(sv: StatoCarriera, i: int) -> void:
-	var p: Dictionary = sv.squad[i]
-	if Js.vero(p.get("pri")):
-		p["pri"] = 0
-	elif sv.squad.filter(func(q: Dictionary) -> bool: return Js.vero(q.get("pri"))).size() >= 3:
-		chiudi_finestra()
-		CarrieraApp.messaggio = "Le priorità di allenamento sono già 3: togline una prima di aggiungerne un’altra."
-		_mostra()
-		return
-	else:
-		p["pri"] = 1
-	CarrieraApp.salva()
-	_scheda(sv, i)
 
 
 ## PWA: la riga del soprannome (nkIn) e il gestore di data-nkok. Nella finestra si scrive in alto: la tastiera del telefono copre la meta' bassa.
@@ -423,7 +402,7 @@ func _riga(sv: StatoCarriera, i: int) -> Control:
 		var b: Button = TemaPixel.pulsante(k[1], "acceso" if dentro else "sec")
 		b.add_theme_font_size_override("font_size", 16)
 		b.custom_minimum_size = Vector2((COLONNE[3][1] - 6.0) / 2.0, 0)
-		b.pressed.connect(func() -> void: _linea(sv, k[0], p, dentro))
+		b.pressed.connect(_linea.bind(k[0], sv, p))
 		r.add_child(b)
 	var apri: Button = TemaPixel.pulsante("▾", "sec")
 	apri.name = "apri%d" % i
@@ -440,13 +419,11 @@ func _cella(t: String, larghezza: float, c: Color) -> Label:
 	return l
 
 
-## Mette o toglie un giocatore da una linea (sette posti): se e' piena non si aggiunge, se e' la settima non si toglie finche' non ne scegli un altro.
-func _linea(sv: StatoCarriera, chiave: String, p: Dictionary, dentro: bool) -> void:
+## La selezione può superare i sette posti per permettere di aggiungere il sostituto prima di togliere il titolare.
+func _linea(chiave: String, sv: StatoCarriera, p: Dictionary) -> void:
 	var l: Array = sv.d[chiave]
-	if dentro:
+	if l.has(p["full"]):
 		l.erase(p["full"])
-	elif l.size() >= 7:
-		CarrieraApp.messaggio = "La linea ha già 7 giocatori: togline uno prima."
 	else:
 		l.append(p["full"])
 	CarrieraApp.salva()

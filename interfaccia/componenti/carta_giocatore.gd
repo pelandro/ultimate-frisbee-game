@@ -1,9 +1,11 @@
 class_name CartaGiocatore
 extends Button
-## La carta di un giocatore nella rosa (PWA: cardHTML e .pcard): ruolo colorato e Overall, ritratto, nome, stelle, condizione, umore, le due linee e l'eventuale avviso. Si tocca per aprire la scheda.
+## La carta di un giocatore nella rosa (PWA: cardHTML e .pcard): ruolo colorato e Overall, ritratto, nome, condizione, umore, le due linee e l'eventuale avviso. Si tocca per aprire la scheda.
 ## Riceve tutto gia' pronto da chi la crea: qui non si legge lo stato della carriera.
 
-const MISURA: Vector2 = Vector2(88, 142)
+signal linea_premuta(chiave: String)
+
+const MISURA: Vector2 = Vector2(94, 146)
 const COL_RUOLO: Dictionary = {"H": "#1f9e8f", "C": "#e8a020", "D": "#8a52d6"}
 const ABB_RUOLO: Dictionary = {"H": "HAN", "C": "CUT", "D": "DEF"}
 const FONDO: Color = Color("#374f70")
@@ -24,7 +26,7 @@ static func bollo_ovr(v: int, dimensione: int = 10) -> Label:
 	return l
 
 
-## `d`: {ruolo, ovr, nome, stelle, cond, umore, attacco, difesa, avviso, grave}. `volto`: il ritratto gia' pronto.
+## `d`: {ruolo, ovr, nome, scadenza, cond, umore, attacco, difesa, avviso, grave}. `volto`: il ritratto gia' pronto.
 func _init(d: Dictionary, volto: Control) -> void:
 	custom_minimum_size = MISURA
 	clip_contents = true   # niente deve uscire dalla carta e coprire quella accanto
@@ -59,7 +61,7 @@ func _init(d: Dictionary, volto: Control) -> void:
 	cornice.add_child(volto)
 	if str(d["avviso"]) == "":
 		v.add_child(cornice)
-	else:   # l'avviso (INF, IND, ULT, SCAD, −%) e' un bollino sul bordo alto del ritratto: nella riga di A e D non ci sta e la allargherebbe oltre la carta
+	else:   # l'avviso (INF, IND, ULT, −%) e' un bollino sul bordo alto del ritratto: nella riga di A e D non ci sta e la allargherebbe oltre la carta
 		var foto: Control = Control.new()
 		foto.custom_minimum_size = Vector2(0, cornice.get_combined_minimum_size().y)
 		cornice.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
@@ -78,7 +80,6 @@ func _init(d: Dictionary, volto: Control) -> void:
 	nome.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(nome)
-	v.add_child(SegniGiocatore.stelle(float(d["stelle"])))
 	var cond: SegniGiocatore = SegniGiocatore.barra(float(d["cond"]), 80.0, 7.0)
 	cond.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(cond)
@@ -88,16 +89,30 @@ func _init(d: Dictionary, volto: Control) -> void:
 	sotto.add_theme_constant_override("separation", 4)
 	v.add_child(sotto)
 	sotto.add_child(SegniGiocatore.umore(str(d["umore"])))
-	sotto.add_child(_segno("A", Color("#6985ad") if d["attacco"] else Color("#3d587a")))
-	sotto.add_child(_segno("D", Color("#b7322d") if d["difesa"] else Color("#3d587a")))
 	_ignora_tocco(v)
+	sotto.add_child(_tasto_linea("A", "lineO", "Attacco", d["attacco"]))
+	sotto.add_child(_tasto_linea("D", "lineD", "Difesa", d["difesa"]))
+
+	if d["scadenza"]:
+		var scadenza: Label = TemaPixel.etichetta("!", 16, TemaPixel.BAD, true)
+		scadenza.name = "scadenza_contratto"
+		scadenza.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		scadenza.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sotto.add_child(scadenza)
+		tooltip_text += "\n" + Traduttore.tr_testo("Contratto in scadenza")
 
 
-func _segno(testo: String, fondo: Color) -> Label:
-	var l: Label = TemaPixel.etichetta(testo, 8, Color.WHITE, true)
-	l.add_theme_stylebox_override("normal", TemaPixel.riquadro(fondo, Color.BLACK, 2, Vector2(6, 5)))
-	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	return l
+func _tasto_linea(testo: String, chiave: String, nome_linea: String, scelto: bool) -> Button:
+	var b: Button = TemaPixel.pulsante(testo, "acceso" if scelto else "sec")
+	b.name = chiave
+	b.tooltip_text = Traduttore.tr_testo(nome_linea)
+	b.add_theme_font_size_override("font_size", 12)
+	for stato in ["normal", "hover", "pressed"]:
+		var riquadro: StyleBox = TemaPixel.riquadro(TemaPixel.ACCENT if scelto else TemaPixel.CHIP, Color.BLACK, 2, Vector2(5, 3))
+		b.add_theme_stylebox_override(stato, riquadro)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.pressed.connect(func() -> void: linea_premuta.emit(chiave))
+	return b
 
 
 ## Il tocco deve arrivare alla carta, non ai pezzi che ci sono sopra.

@@ -19,12 +19,38 @@ func _get_message(sorgente: StringName, _contesto: StringName) -> StringName:
 
 
 static func _traduci(s: String) -> String:
+	if s.begins_with("Programma di allenamento · "):
+		return _programma_allenamento(s)
 	# piu' paragrafi in una scritta (nella PWA sono nodi separati): prima riga per riga, cosi' un modello generico non si mangia gli a capo
 	if s.contains("\n") and not Traduttore.esatto(s):
 		var v: String = "\n".join(Array(s.split("\n")).map(func(r: String) -> String: return Traduttore.tr_testo(r)))
 		if v != s:
 			return v
 	return Traduttore.tr_testo(s)
+
+
+## Anche i riepiloghi già salvati conservano l'italiano. Traduci ciascuna seduta e motivazione al momento di mostrarli.
+static func _programma_allenamento(s: String) -> String:
+	var sezioni: PackedStringArray = s.trim_suffix(".").split(" · ")
+	for i in sezioni.size():
+		var sezione: String = sezioni[i]
+		if sezione.begins_with("squadra: "):
+			var seduta: PackedStringArray = sezione.trim_prefix("squadra: ").trim_suffix(")").split(" (", true, 1)
+			var motivo: String = " (%s)" % Traduttore.tr_testo(seduta[1]) if seduta.size() > 1 else ""
+			sezioni[i] = "%s %s%s" % [Traduttore.tr_testo("squadra:"), Traduttore.tr_testo(seduta[0]), motivo]
+		elif sezione.begins_with("individuale: "):
+			var lavori: PackedStringArray = sezione.trim_prefix("individuale: ").trim_suffix(")").split("), ")
+			for j in lavori.size():
+				var lavoro: PackedStringArray = lavori[j].split(" (", true, 1)
+				if lavoro.size() < 2:
+					continue
+				var dettaglio: PackedStringArray = lavoro[1].split(": ", true, 1)
+				var motivo: String = ": " + Traduttore.tr_testo(dettaglio[1]) if dettaglio.size() > 1 else ""
+				lavori[j] = "%s (%s%s)" % [lavoro[0], Traduttore.tr_testo(dettaglio[0]), motivo]
+			sezioni[i] = "%s %s" % [Traduttore.tr_testo("individuale:"), ", ".join(lavori)]
+		else:
+			sezioni[i] = Traduttore.tr_testo(sezione)
+	return " · ".join(sezioni) + ("." if s.ends_with(".") else "")
 
 
 ## PWA: coinWalk(root) (20-ui/14-moneta-crediti.js): «crediti insufficienti» diventa «Fondi insufficienti».

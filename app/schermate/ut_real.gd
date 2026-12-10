@@ -60,19 +60,16 @@ func _mostra() -> void:
 	if spento:
 		info = "%s non è disponibile in questa versione del gioco." % onl.modo()
 	elif not p.is_empty():
-		info = "%s · %s · ★ %d · Vittorie %d · Sconfitte %d" % [p["name"], ClassificaUt.uto_div_name(int(ClassificaUt.uto_div(int(p["p"]))["n"])), int(p["p"]), int(p["w"]), int(p["l"])]
+		var divisione: String = ClassificaUt.uto_div_name(int(ClassificaUt.uto_div(int(p["p"]))["n"]))
+		var pezzi: Array[String] = [divisione, "★ %d" % int(p["p"]), "Vittorie %d" % int(p["w"]), "Sconfitte %d" % int(p["l"])]
 		if ha:
-			info += " · Forza: %d" % UltimateTeam.power(ut)
+			pezzi.append("Forza: %d" % UltimateTeam.power(ut))
+		info = str(p["name"]) + " · " + " · ".join(pezzi.map(Traduttore.tr_testo))
 		if not (ut["col"] as Array).is_empty():
 			info += " · %s %d · ◆ %d" % [TraduzioneGioco.MONETA, int(ut["coins"]), int(ut["eq"]["gemme"])]
 	else:
 		info = "Scegli il tuo nome per cominciare: lo vedranno gli altri giocatori. Si sceglie una volta sola."
 	_etichetta(info, 16, TemaPixel.INK)
-	if not p.is_empty() and onl.stagioni_attive() and str(p["s"]) != "":
-		var sg: int = int(p["sg"])
-		var resta: int = onl_giorni_alla_fine()
-		_etichetta("Stagione: %s · finisce %s · partite della stagione: %d%s · record: ★ %d" % [ClassificaUt.uto_season_name(p["s"]), "oggi" if resta <= 1 else "tra %d giorni" % resta, sg,
-				(" (ne servono %d per la classifica)" % ClassificaUt.UTO_SEASON_G) if sg < ClassificaUt.UTO_SEASON_G else "", maxi(int(p["b"]), int(p["p"]))], 15, Color("#c9d6ea"))
 	if p.is_empty() and not spento:
 		var riga: HBoxContainer = HBoxContainer.new()
 		riga.add_theme_constant_override("separation", 8)
@@ -114,7 +111,8 @@ func _mostra() -> void:
 	var cl: SchedaScelta = _vai("classifica", "coppa", "Classifica", "I migliori giocatori online", "res://app/schermate/ut_classifica.tscn")
 	cl.disabled = spento or rete_ko
 	if not p.is_empty() and not onl.hm and not spento:
-		_obiettivi()
+		var obiettivi: SchedaScelta = _tasto("obiettivi", "coppa", "Obiettivi", "Premi in gettoni", false)
+		obiettivi.pressed.connect(_obiettivi)
 	var destra: VBoxContainer = VBoxContainer.new()
 	destra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	destra.custom_minimum_size.x = 300
@@ -122,21 +120,16 @@ func _mostra() -> void:
 	colonne.add_child(destra)
 	_traguardi(destra)
 	if ha_carte:
-		_negozio_e_premi(destra)
+		_vai("negozio", "market", "Negozio", "Pacchetti e skin", "res://app/schermate/ut_negozio.tscn", destra)
+		_premi_partita(destra)
 	var testo: String = "Nessuna connessione: %s ha bisogno di internet. Il resto del gioco funziona anche offline." % onl.modo() if (rete_ko and onl.msg == "") else (onl.msg if onl.msg != "" else ("Risultato in attesa di sincronizzazione." if (not p.is_empty() and p["dirty"]) else ""))
 	if testo != "":
 		_destra_testo(destra, testo, TemaPixel.ACCENT)
 
 
-func _negozio_e_premi(destra: VBoxContainer) -> void:
-	var negozio: Button = TemaPixel.pulsante("Negozio", "sec")
-	negozio.name = "negozio"
-	negozio.add_theme_font_size_override("font_size", 17)
-	negozio.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	negozio.pressed.connect(func() -> void: Navigazione.apri("res://app/schermate/ut_negozio.tscn"))
-	destra.add_child(negozio)
-	_destra_testo(destra, Traduttore.tr_testo("%s Vittoria +%d (bonus fino a +%d), sconfitta +%d") % [TraduzioneGioco.MONETA, ClassificaUt.UTO_COIN_W, int(ClassificaUt.UTO_UPSET[0][1]), ClassificaUt.UTO_COIN_L], TemaPixel.MUTE)
-	_destra_testo(destra, Traduttore.tr_testo("◆ Vittoria +%d, sconfitta +%d") % [EquipaggiamentoUt.GEMME_VITTORIA, EquipaggiamentoUt.GEMME_SCONFITTA], TemaPixel.MUTE)
+func _premi_partita(destra: VBoxContainer) -> void:
+	_destra_testo(destra, "%s Vittoria +%d (bonus fino a +%d), sconfitta +%d" % [TraduzioneGioco.MONETA, ClassificaUt.UTO_COIN_W, int(ClassificaUt.UTO_UPSET[0][1]), ClassificaUt.UTO_COIN_L], TemaPixel.MUTE)
+	_destra_testo(destra, "◆ Vittoria +%d, sconfitta +%d" % [EquipaggiamentoUt.GEMME_VITTORIA, EquipaggiamentoUt.GEMME_SCONFITTA], TemaPixel.MUTE)
 
 
 func _destra_testo(destra: VBoxContainer, testo: String, colore: Color) -> void:
@@ -152,15 +145,6 @@ func _etichetta(t: String, dim: int, colore: Color) -> Label:
 	return l
 
 
-## Giorni alla fine del mese (ora italiana, come nella PWA: «finisce tra N giorni»).
-func onl_giorni_alla_fine() -> int:
-	var d: PackedStringArray = ClassificaUt.uto_day(UtApp.online.ora()).split("-")
-	var y: int = int(d[0])
-	var m: int = int(d[1])
-	var giorni_mese: int = [31, 29 if (y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]
-	return maxi(1, giorni_mese - int(d[2]) + 1)
-
-
 func _accessori(ut: Dictionary) -> int:
 	var n: int = 0
 	for k in (ut["eq"]["own"] as Dictionary):
@@ -171,23 +155,25 @@ func _accessori(ut: Dictionary) -> int:
 
 
 ## I pulsanti grandi con il disegno (PWA: .hbtn).
-func _tasto(nome: String, disegno: String, titolo: String, sotto: String, principale: bool) -> SchedaScelta:
+func _tasto(nome: String, disegno: String, titolo: String, sotto: String, principale: bool, dove: Container = null) -> SchedaScelta:
 	var t: SchedaScelta = RiquadriCasa.tasto(nome, disegno, titolo, sotto, principale, false, 46.0)
-	_sinistra.add_child(t)
+	var colonna: Container = dove if dove != null else _sinistra
+	colonna.add_child(t)
 	return t
 
 
-func _vai(nome: String, disegno: String, titolo: String, sotto: String, scena: String) -> SchedaScelta:
-	var b: SchedaScelta = _tasto(nome, disegno, titolo, sotto, false)
+func _vai(nome: String, disegno: String, titolo: String, sotto: String, scena: String, dove: Container = null) -> SchedaScelta:
+	var b: SchedaScelta = _tasto(nome, disegno, titolo, sotto, false, dove)
 	b.pressed.connect(func() -> void: Navigazione.apri(scena))
 	return b
 
 
 ## PWA: renderObj. Gli obiettivi di oggi e della settimana.
 func _obiettivi() -> void:
+	var colonna: VBoxContainer = finestra("Obiettivi", "")
 	var st: Dictionary = UtApp.online.obiettivi_aggiornati()
 	for per in [["d", "Obiettivi di oggi"], ["w", "Della settimana"]]:
-		_sinistra.add_child(_intestazione_pixel(per[1]))
+		colonna.add_child(_intestazione_pixel(per[1]))
 		for o in ClassificaUt.UTO_OBJ:
 			if o[1] != per[0]:
 				continue
@@ -208,7 +194,10 @@ func _obiettivi() -> void:
 			r.add_child(barra)
 			r.add_child(TemaPixel.etichetta("✓" if fatto else "%d/%d" % [v, int(o[3])], 15, TemaPixel.GOOD if fatto else TemaPixel.MUTE))
 			r.add_child(TemaPixel.etichetta("  +%d" % int(o[4]), 15, TemaPixel.ACCENT))
-			_sinistra.add_child(r)
+			colonna.add_child(r)
+	var chiudi: Button = TemaPixel.pulsante("Chiudi", "sec")
+	chiudi.pressed.connect(chiudi_finestra)
+	colonna.add_child(chiudi)
 
 
 func _intestazione_pixel(testo: String) -> Label:

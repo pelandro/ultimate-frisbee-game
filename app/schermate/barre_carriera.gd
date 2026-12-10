@@ -87,7 +87,7 @@ static func alta(sv: StatoCarriera, allenatore: Callable, menu: Callable) -> Con
 ## PWA: hInfo (24-guscio-carriera.js), usInfo, lnInfo. La riga sotto il nome del club: serie o fase, stagione e posto.
 static func info(sv: StatoCarriera) -> String:
 	var finita: bool = Js.vero(sv.d.get("done"))
-	var posto: String = " · %d° posto" % Campionato.my_rank(sv) if sv.round > 0 else ""
+	var posto: String = " · " + Traduttore.tr_testo("%d° posto" % Campionato.my_rank(sv)) if sv.round > 0 else ""
 	var serie: String = str(Campionato.SERIES_NAME.get(sv.sr, ""))
 	if Mondo.is_us(sv):
 		var U: Dictionary = sv.d["us"]
@@ -112,7 +112,7 @@ static func segnalino(sv: StatoCarriera, sezione: String) -> Array:
 		"roster":
 			var o: Array = sv.d.get("lineO", [])
 			var d: Array = sv.d.get("lineD", [])
-			if o.size() < 7 or d.size() < 7 or sv.squad.any(func(x: Dictionary) -> bool: return int(x.get("inj", 0)) != 0 and (o.has(x["full"]) or d.has(x["full"]))):
+			if o.size() != 7 or d.size() != 7 or sv.squad.any(func(x: Dictionary) -> bool: return int(x.get("inj", 0)) != 0 and (o.has(x["full"]) or d.has(x["full"]))):
 				return ["!", TemaPixel.BAD]
 		"train":
 			var restano: int = 3 - sv.squad.filter(func(x: Dictionary) -> bool: return Js.vero(x.get("tr"))).size()
