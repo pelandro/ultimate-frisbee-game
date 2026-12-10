@@ -176,10 +176,12 @@ func test_la_lista_lunga_mostra_che_continua() -> void:
 	vp.add_child(scorri)
 	for i in 4:
 		await albero.process_frame
-	var indizio: Control = scorri.get_node_or_null("indizio_scorrimento") as Control
+	var indizio: Node2D = scorri.get_node_or_null("indizio_scorrimento") as Node2D
 	ok("una lista che continua sotto ha l'indizio in fondo", indizio != null and indizio.visible and scorri.get_child_count() == 1, str(indizio))
 	if indizio != null:
-		ok("e sta sul bordo basso della lista", is_equal_approx(indizio.get_global_rect().end.y, scorri.get_global_rect().end.y))
+		ok("e sta sul bordo basso della lista", is_equal_approx(indizio.global_position.y + IndizioScorrimento.ALTEZZA, scorri.get_global_rect().end.y))
+		ok("e non e' top_level: una finestra aperta sopra la copre (prima la freccia della schermata sotto passava sopra)", not indizio.top_level)
+		ok("e la lista non lo impagina come contenuto", col.size.y >= 600.0, str(col.size))
 		scorri.scroll_vertical = 1000
 		await albero.process_frame
 		ok("arrivati in fondo sparisce", not indizio.visible)

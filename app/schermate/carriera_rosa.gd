@@ -50,6 +50,10 @@ func _mostra() -> void:
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	corpo.add_child(scorri)
 	_scorri = scorri
+	if _ripristina > 0:
+		# le righe arrivano poche per fotogramma: la posizione di prima si ritrova solo alla fine,
+		# e fino ad allora si vedeva la cima e poi un salto. La lista resta invisibile e compare già al suo posto
+		scorri.modulate.a = 0.0
 	var lista: VBoxContainer = VBoxContainer.new()
 	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lista.add_theme_constant_override("separation", 6)
@@ -91,6 +95,7 @@ func _torna() -> void:
 		if ultimo.scroll_vertical == 0:
 			ultimo.scroll_vertical = _ripristina
 		_ripristina = 0
+		ultimo.modulate.a = 1.0
 
 
 func _exit_tree() -> void:
@@ -134,7 +139,12 @@ func _testata_rosa(sv: StatoCarriera) -> Control:
 			CarrieraApp.salva()
 			CarrieraApp.messaggio = "Linee aggiornate."
 			_mostra(), TestataRosa.cambi(sv, nuove)))
-	riga.add_child(consigliate)
+	# i due pulsanti stanno in un blocco unico: se non c'e' posto vanno a capo insieme e restano affiancati
+	# (prima «Cambi intelligenti» scendeva da solo alla riga sotto, lontano da «Linee consigliate»)
+	var pulsanti: HBoxContainer = HBoxContainer.new()
+	pulsanti.add_theme_constant_override("separation", 8)
+	riga.add_child(pulsanti)
+	pulsanti.add_child(consigliate)
 	var cambi: Button = TemaPixel.pulsante("Cambi intelligenti: sì" if Js.vero(sv.d.get("autoSub")) else "Cambi intelligenti: no", "sec")
 	cambi.name = "cambi_intelligenti"
 	cambi.add_theme_font_size_override("font_size", 16)
@@ -142,7 +152,7 @@ func _testata_rosa(sv: StatoCarriera) -> Control:
 		sv.d["autoSub"] = not Js.vero(sv.d.get("autoSub"))
 		CarrieraApp.salva()
 		_mostra())
-	riga.add_child(cambi)
+	pulsanti.add_child(cambi)
 	return riga
 
 
@@ -202,6 +212,8 @@ func _scheda(sv: StatoCarriera, i: int, nota: String = "") -> void:
 	var col: VBoxContainer = f.corpo
 	if nota != "":
 		col.add_child(TestataRosa.riga_avviso(nota))
+	if not RegolePwa.solo_pwa:
+		col.add_child(_azioni_scheda(sv, i))   # solo app: le azioni (colloquio, rinnovo, cessione...) in cima, prima di dati e confronto
 	var parti: HBoxContainer = HBoxContainer.new()
 	parti.add_theme_constant_override("separation", 6)
 	col.add_child(parti)
@@ -238,7 +250,8 @@ func _scheda(sv: StatoCarriera, i: int, nota: String = "") -> void:
 			pezzi = SchedaGiocatore.attributi(sv, p, _scheda.bind(sv, i))
 	for nodo in pezzi:
 		col.add_child(nodo)
-	col.add_child(_azioni_scheda(sv, i))
+	if RegolePwa.solo_pwa:
+		col.add_child(_azioni_scheda(sv, i))   # PWA: .dact in fondo alla scheda
 	aggiungi_finestra(f)
 
 

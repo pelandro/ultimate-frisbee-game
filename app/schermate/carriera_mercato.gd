@@ -88,6 +88,10 @@ func _mostra() -> void:
 	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	corpo.add_child(scorri)
 	_scorri = scorri
+	if _ripristina > 0:
+		# le righe arrivano poche per fotogramma: la posizione di prima si ritrova solo alla fine,
+		# e fino ad allora si vedeva la cima e poi un salto. La lista resta invisibile e compare già al suo posto
+		scorri.modulate.a = 0.0
 	var colonna: VBoxContainer = VBoxContainer.new()
 	colonna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	colonna.add_theme_constant_override("separation", 8)
@@ -138,6 +142,7 @@ func _torna() -> void:
 		if ultimo.scroll_vertical == 0:
 			ultimo.scroll_vertical = _ripristina
 		_ripristina = 0
+		ultimo.modulate.a = 1.0
 
 
 func _exit_tree() -> void:

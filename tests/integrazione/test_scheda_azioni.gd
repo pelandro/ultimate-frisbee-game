@@ -24,11 +24,17 @@ func test_scheda() -> void:
 	await albero.process_frame
 	s._scheda(sv, 0)
 	await albero.process_frame
-	ok("la scheda si apre sugli attributi, con il confronto", s.find_child("confronto", true, false) != null)
 	var menu: OptionButton = s.find_child("confronta", true, false) as OptionButton
+	ok("la scheda si apre sugli attributi, con il confronto vuoto (solo app: «Nessuno»)", menu != null and menu.selected == 0 and s.find_child("confronto", true, false) == null)
+	var cedi: Node = s.find_child("cedi", true, false)
+	var linguetta: Node = s.find_child("linguetta_att", true, false)
+	ok("le azioni stanno in cima, prima delle linguette", cedi != null and linguetta != null and cedi.get_parent().get_index() < linguetta.get_parent().get_index())
 	menu.item_selected.emit(1)
 	await albero.process_frame
-	ok("si puo' scegliere il compagno del confronto", (s.find_child("confronta", true, false) as OptionButton).selected == 1)
+	ok("scelto un compagno il confronto compare", (s.find_child("confronta", true, false) as OptionButton).selected == 1 and s.find_child("confronto", true, false) != null)
+	(s.find_child("confronta", true, false) as OptionButton).item_selected.emit(0)
+	await albero.process_frame
+	ok("e con «Nessuno» sparisce di nuovo", s.find_child("confronto", true, false) == null)
 	(s.find_child("linguetta_pre", true, false) as Button).pressed.emit()
 	await albero.process_frame
 	var prestazioni: Array = s.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)

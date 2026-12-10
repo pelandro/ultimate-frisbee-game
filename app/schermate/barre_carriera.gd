@@ -134,7 +134,7 @@ static func a_destra() -> bool:
 
 
 static func colonna(sv: StatoCarriera, attiva: String, vai: Callable) -> Control:
-	var p: PanelContainer = _fascia(SIDE_LEFT, [6, 4, Layout.dal_bordo("right", 3), Layout.dal_bordo("bottom", 4)]) if a_destra() else _fascia(SIDE_RIGHT, [Layout.dal_bordo("left", 3), 4, 6, Layout.dal_bordo("bottom", 4)])
+	var p: PanelContainer = _fascia(SIDE_LEFT, [6, 4, Layout.accanto_al_ritaglio("right", 3), Layout.dal_bordo("bottom", 4)]) if a_destra() else _fascia(SIDE_RIGHT, [Layout.accanto_al_ritaglio("left", 3), 4, 6, Layout.dal_bordo("bottom", 4)])
 	p.name = "colonna"
 	var v: VBoxContainer = VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)

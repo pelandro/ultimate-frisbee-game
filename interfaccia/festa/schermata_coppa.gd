@@ -88,8 +88,13 @@ func _scritta(testo: String, colore: Color) -> Label:
 func _adatta() -> void:
 	larghezza = ScenaCoppa.larghezza(size.x, size.y)
 	_vista.size = Vector2i(larghezza, ScenaCoppa.ALTO)
-	_titolo.add_theme_font_size_override("font_size", int(clampf(size.y * 0.036, 10.0, 20.0)))   # il carattere a pixel e' largo: circa 0,7 dei px della web
-	_squadra.add_theme_font_size_override("font_size", int(clampf(size.y * 0.021, 7.0, 11.0)))
+	if RegolePwa.solo_pwa:
+		_titolo.add_theme_font_size_override("font_size", int(clampf(size.y * 0.036, 10.0, 20.0)))   # il carattere a pixel e' largo: circa 0,7 dei px della web
+		_squadra.add_theme_font_size_override("font_size", int(clampf(size.y * 0.021, 7.0, 11.0)))
+	else:
+		# solo app: titolo e squadra piu' grandi (su un telefono in orizzontale erano 14 e 8 px, quasi illeggibili sopra la festa)
+		_titolo.add_theme_font_size_override("font_size", int(clampf(size.y * 0.06, 12.0, 34.0)))
+		_squadra.add_theme_font_size_override("font_size", int(clampf(size.y * 0.036, 9.0, 20.0)))
 	_tela.queue_redraw()
 
 
