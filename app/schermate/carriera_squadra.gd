@@ -61,12 +61,15 @@ func _donne(lk: String) -> bool:
 
 
 ## PWA: LEAGUES[].name.
-func _nome_lega(lk: String) -> String:
+func _nome_lega(lk: String, divisione_visibile: bool = false) -> String:
 	if lk == "IT":
 		return "Campionato italiano"
+	if lk == "UW" and divisione_visibile:
+		return "USA"
 	if lk == "US" or lk == "UW":
 		return str(Campionato.SERIES_NAME["U" if lk == "US" else "UW"])
-	return str(FormatiLeghe.def(lk)["name"])
+	var nome: String = str(FormatiLeghe.def(lk)["name"])
+	return nome.trim_suffix(" · Women") if divisione_visibile and _donne(lk) else nome
 
 
 ## PWA: LEAGUES[].ser().
@@ -265,7 +268,7 @@ func _riga_lega(lk: String) -> Control:
 		Bandiere.disegna(bandierina, r.grow(-1.0), lk, false)
 		bandierina.draw_rect(r, Color("#14202e"), false, 1.0))   # un filo scuro: i bianchi delle bandiere non si confondono con la scheda
 	riga.add_child(bandierina)
-	var nome: Label = TemaPixel.etichetta(_nome_lega(lk), 22)
+	var nome: Label = TemaPixel.etichetta(_nome_lega(lk, true), 22)
 	nome.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nome.clip_text = true
 	nome.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -287,7 +290,7 @@ func _mostra_leghe(col: Container) -> void:
 		s.name = "lega_" + str(lk)
 		s.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		(s.contenuto as VBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
-		s.riga(_nome_lega(lk), 28)
+		s.riga(_nome_lega(lk, true), 28)
 		s.riga(_serie_lega(lk), 22)
 		s.riga("%d squadre" % _tutti_i_club(lk).size(), 22)
 		s.pressed.connect(_scegli_lega.bind(lk))

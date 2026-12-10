@@ -197,6 +197,8 @@ func _crea_partita() -> void:
 	elif torneo_attivo and not misura and not Torneo.attuale.is_empty():
 		torneo = true
 		torneo_attivo = false
+		g.opt["difesa_torneo"] = true
+		g.opt["def"] = 1
 		var a: String = Torneo.attuale["team"]
 		var b: String = Torneo.avversario()
 		sim.prep.avvia_veloce(a, b, SchermataPartitaVeloce.rosa(a, 9), SchermataPartitaVeloce.rosa(b, 7), int(Torneo.attuale["d"]), int(Torneo.attuale["len"]), 1)

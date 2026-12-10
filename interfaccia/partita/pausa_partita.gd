@@ -116,7 +116,7 @@ static func _impostazioni(pannelli: PannelliPartita, dove: VBoxContainer) -> voi
 	var modo: int = int(g.opt.get("def", 0))
 	var dif: Button = _levetta(dove, "Difesa: %s" % NOMI_DIFESA[modo], true)
 	dif.name = "pausa_difesa"
-	dif.disabled = Js.vero(g.primi_manual)
+	dif.disabled = Js.vero(g.primi_manual) or g.opt.get("difesa_torneo", false)
 	dif.pressed.connect(func() -> void:
 		var nuovo: int = (int(g.opt.get("def", 0)) + 1) % 3
 		pannelli.ses.comando("difesa_modo", [nuovo])

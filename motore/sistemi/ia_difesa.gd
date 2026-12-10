@@ -58,6 +58,21 @@ func auto_ctrl() -> void:
 		g.ctrl = null
 		return
 	var f: Variant = g.flight
+	if g.opt.get("difesa_torneo", false):
+		var uomo: GiocatoreSim = f["intended"] if f != null else g.holder
+		for q in t[0]:
+			if uomo != null and q.mark == uomo:
+				g.ctrl = q
+				return
+		if f == null:
+			g.ctrl = g.marker
+			return
+		# Disco nello spazio o marcatura assente: chi arriva prima sul punto di caduta.
+		g.ctrl = t[0][0]
+		for q in t[0]:
+			if q._t < g.ctrl._t:
+				g.ctrl = q
+		return
 	if f != null:
 		if g.sprint != null and g.sprint["p"].t == 0:
 			g.ctrl = g.sprint["p"]
@@ -231,6 +246,8 @@ func update_defenders(dt: float) -> void:
 			for j in range(i + 1, d_t.size()):
 				var a: GiocatoreSim = d_t[i]
 				var b: GiocatoreSim = d_t[j]
+				if g.opt.get("difesa_torneo", false) and (a == g.ctrl or b == g.ctrl):
+					continue
 				if a == mk or b == mk or a.mark == null or b.mark == null or a.fl != null or b.fl != null or (a == g.ctrl and g.cdir != null) or (b == g.ctrl and g.cdir != null):
 					continue
 				var now: float = MathJs.hypot(a.x - a.mark.x, a.y - a.mark.y) + MathJs.hypot(b.x - b.mark.x, b.y - b.mark.y)

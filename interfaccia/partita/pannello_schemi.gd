@@ -42,6 +42,8 @@ static func costruisci(p: PannelliPartita, da_timeout: bool, carriera: bool, pri
 			continue
 		col.add_child(TemaPixel.etichetta("Attacco" if lato == "att" else "Difesa", 19, Color.WHITE))
 		var lista: Array = tab["schemi_att" if lato == "att" else "schemi_def"]
+		if lato == "def" and g.opt.get("difesa_torneo", false):
+			lista = lista.filter(func(o: Dictionary) -> bool: return o["id"] != "zone")
 		var griglia: GridContainer = GridContainer.new()
 		griglia.columns = clampi(int((largo - 32.0 + SPAZIO) / (LARGA + SPAZIO)), 2, lista.size())
 		griglia.add_theme_constant_override("h_separation", int(SPAZIO))

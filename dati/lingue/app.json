@@ -33,6 +33,9 @@
     ]
   },
  "testi": {
+  "Difesa sperimentale · Trascina per muovere il difensore. Sul passaggio guidi il marcatore del ricevitore.": ["Experimental defence · Drag to move the defender. When the disc is thrown, you control the receiver’s marker.", "Défense expérimentale · Fais glisser pour déplacer le défenseur. À la passe, tu contrôles le défenseur du réceptionneur.", "Experimentelle Verteidigung · Ziehe, um den Verteidiger zu bewegen. Beim Pass steuerst du den Gegenspieler des Empfängers."],
+  "Copia": ["Copy", "Copier", "Kopieren"],
+  "Copiato": ["Copied", "Copié", "Kopiert"],
     "Pacchetti": ["Packs", "Paquets", "Packs"],
     "Accessori": ["Accessories", "Accessoires", "Zubehör"],
     "In piedi": ["Standing", "Debout", "Stehend"],

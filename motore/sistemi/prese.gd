@@ -140,6 +140,8 @@ func land_disc() -> void:
 		s.ganci.emetti("toast", ["Tuffo mancato", f["team"]])
 		d_l = d_l.filter(func(o: Dictionary) -> bool: return o["p"] != p)   # il difensore e' fuori posizione
 	if not a_l.is_empty() and d_l.is_empty():
+		if not out and _contesta_in_tuffo(f, l, a_l[0], def, reach):
+			return
 		try_catch(f, a_l[0], def, l)
 		return
 	if not d_l.is_empty() and a_l.is_empty():
@@ -155,6 +157,28 @@ func land_disc() -> void:
 		return
 	dive_chain(f, l, atk, def, reach)
 
+
+## Nel Torneo il difensore guidato può allungarsi anche se il ricevitore è già a portata.
+func _contesta_in_tuffo(f: Dictionary, l: Dictionary, ricevitore: Dictionary, def: Array, reach: Callable) -> bool:
+	var p: GiocatoreSim = g.ctrl
+	if not g.opt.get("difesa_torneo", false) or f["team"] != 1 or p == null or not def.has(p) or g.auto or g.skip == true:
+		return false
+	var d: float = MathJs.hypot(p.x - l["x"], p.y - l["y"])
+	if d > reach.call(p) + s.punto.dr_of(p) or not g.opt.get("cine", false) or not s.ganci.acceso("cine"):
+		return false
+	var base: float = _dive_p_of({"p": p, "d": d}, reach) * 0.65
+	var tiro: float = s.rng.prossimo()
+	var resolve: Callable = func(bonus: float) -> bool:
+		return tiro < base + bonus * 0.18
+	var apply: Callable = func(preso: bool) -> void:
+		if preso:
+			g.st["dive"][p.t] += 1
+			p.m["tuf"] += 1
+			finish_turn(f, p, "Blocco in tuffo!", l, "tuf")
+		else:
+			try_catch(f, ricevitore, def, l)
+	s.ganci.emetti("cine", [{"kind": "dive", "diver": p, "att": false, "p": base, "timing": true, "chase": true, "resolve": resolve, "apply": apply}])
+	return true
 
 ## PWA: catchBy(f,p,msg,ck). Il ricevitore ha preso il disco: nuovo portatore, statistiche, meta se e' nella meta che attacca.
 func catch_by(f: Dictionary, p: GiocatoreSim, msg: String, ck: String = "") -> void:
@@ -470,7 +494,9 @@ func duel(f: Dictionary, a: Dictionary, d: Dictionary, reach: Callable) -> void:
 	var mine: String = "att" if a["p"].t == 0 else "def"
 	var free: bool = MathJs.hypot(a["p"].x - d["p"].x, a["p"].y - d["p"].y) > SOLO_R
 	var won: bool = resolve.call(0.0) == mine
-	if hi and not free and not won and g.opt.get("cine", false) and not g.no_cine and s.ganci.acceso("cine") and s.punto.def_evt(f):
+	var difesa_torneo: bool = g.opt.get("difesa_torneo", false) and f["team"] == 1
+	var con_tempismo: bool = (d["p"] == g.ctrl and not g.auto and g.skip != true) if difesa_torneo else not won
+	if hi and not free and con_tempismo and g.opt.get("cine", false) and not g.no_cine and s.ganci.acceso("cine") and s.punto.def_evt(f):
 		s.ganci.emetti("cine", [{"kind": "jump", "a": a["p"], "d": d["p"], "run_a": jump_run(a["p"], f), "run_d": jump_run(d["p"], f), "resolve": resolve, "apply": apply}])
 	else:
 		apply.call(resolve.call(0.0))
@@ -558,10 +584,14 @@ func _dive_step(c: Dictionary, i: int) -> void:
 	used[i] = true
 	# un attaccante e un difensore che si tuffano insieme: un'unica azione, vince chi arriva (a parita' il piu' vicino)
 	var show: bool = (g.opt.get("cine", false) or g.primi == "catchDive") and not g.no_cine and s.ganci.acceso("cine") and (f["team"] == 0 or s.defman())   # in difesa automatica i tuffi oltre la portata si risolvono da soli
+	var difesa_torneo: bool = g.opt.get("difesa_torneo", false) and f["team"] == 1
 	var j: int = -1
 	if show:
 		for k in range(i + 1, lst.size()):
-			if not used.has(k) and lst[k]["att"] != o["att"]:
+			var altro: Dictionary = lst[k]
+			if used.has(k) or altro["att"] == o["att"]:
+				continue
+			if not difesa_torneo or (g.ctrl == (altro["p"] if o["att"] else o["p"]) and not g.auto and g.skip != true):
 				j = k
 				break
 	if j >= 0:
@@ -592,7 +622,7 @@ func _dive_step(c: Dictionary, i: int) -> void:
 			else:
 				s.ganci.emetti("toast", ["Tuffi mancati", 1 - int(f["team"])])
 				_dive_step(c, i + 1)
-		if resolve2.call(0.0) == ("att" if mine2["att"] else "def"):
+		if not difesa_torneo and resolve2.call(0.0) == ("att" if mine2["att"] else "def"):
 			field_dive(a_o["p"], l)
 			field_dive(d_o["p"], l)   # lo prende comunque: niente scena, il tuffo si vede sul campo
 			if resolve2.call(0.0) != "att":
@@ -620,7 +650,8 @@ func _dive_step(c: Dictionary, i: int) -> void:
 			_dive_step(c, i + 1)
 	# la scena si apre solo per un tuo tuffo non gia' riuscito; quelli degli avversari da soli si vedono sul campo.
 	# chase: un avversario era vicino al tuffatore e lo insegue anche nella scena; da solo resta solo
-	if show and mine and not resolve.call(0.0):
+	var tempismo: bool = o["p"] == g.ctrl and not g.auto and g.skip != true if difesa_torneo else not resolve.call(0.0)
+	if show and mine and tempismo:
 		s.ganci.emetti("cine", [{"kind": "dive", "diver": o["p"], "att": o["att"], "p": p0, "timing": true, "chase": opp_near(o["p"], SOLO_R), "resolve": resolve, "apply": apply}])
 		return
 	field_dive(o["p"], l)
