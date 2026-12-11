@@ -2,11 +2,12 @@
 /* Inserisce in export_presets.cfg i valori che NON stanno nel repository (e' pubblico): identificativo dell'app, numero di build, ID del team Apple.
    Si usa in CI, su una copia di lavoro usa e getta: il file del repository resta senza identificativi del proprietario (docs/CONTRATTI.md, «Build e segreti»).
    Fuori da CI rifiuta di scrivere (per non sporcare il file salvato in Git) a meno di --forza; con --prova stampa solo cosa cambierebbe.
-   Uso:  node tools/prepara-export.js --piattaforma android|ios [--tipo debug|release] [--solo-progetto] [--firma] [--prova] [--forza]
+   Uso:  node tools/prepara-export.js --piattaforma android|ios [--tipo debug|release] [--solo-progetto] [--firma [--appstore]] [--prova] [--forza]
    Variabili:  NUMERO_BUILD        intero >= 1: version code Android / build number iOS (la CI usa il numero di commit di main)
                APP_ID_ANDROID      identificativo Android (es. it.esempio.pixelultimate): obbligatorio per --tipo release
                APP_BUNDLE_ID_IOS   bundle identifier iOS;  APPLE_TEAM_ID  codice del team di 10 caratteri
-               IOS_IDENTITA_FIRMA  per --firma: es. «Apple Distribution»;  IOS_PROFILO  per --firma: nome del profilo di provisioning (ad hoc)
+               IOS_IDENTITA_FIRMA  per --firma: es. «Apple Distribution»;  IOS_PROFILO  per --firma: nome del profilo di provisioning (ad hoc, o App Store con --appstore)
+   --appstore (iOS, con --firma): metodo di esportazione «App Store» (0) al posto di «Ad Hoc» (2): l'IPA si carica su TestFlight, non si installa a mano.
    --solo-progetto (iOS): esporta solo il progetto Xcode, senza firmare ne' creare l'IPA (verifica che compili: senza i tuoi identificativi usa
                           valori SEGNAPOSTO che servono solo a questo controllo e non vanno mai distribuiti). */
 const fs=require('fs'),path=require('path');
@@ -30,7 +31,7 @@ function imposta(testo,piattaforma,chiavi){
   return righe.join('\n');
 }
 // calcola le chiavi da scrivere: {chiavi, avvisi, errori}
-function calcola(piattaforma,tipo,env,{soloProgetto=false,firma=false}={}){
+function calcola(piattaforma,tipo,env,{soloProgetto=false,firma=false,appStore=false}={}){
   const chiavi={},avvisi=[],errori=[];
   const build=env.NUMERO_BUILD;
   if(build===undefined||build==='')avvisi.push('NUMERO_BUILD non impostato: resta 1 (una build di prova; per distribuire serve un numero crescente)');
@@ -52,9 +53,11 @@ function calcola(piattaforma,tipo,env,{soloProgetto=false,firma=false}={}){
     if(team&&!RX.team.test(team))errori.push(`APPLE_TEAM_ID non valido: «${team}» (10 caratteri maiuscoli e cifre, per esempio ABCDE12XYZ: non il nome visualizzato da Xcode)`);
     if(!errori.length){chiavi['application/bundle_identifier']=bundle;chiavi['application/app_store_team_id']=team;}
     if(soloProgetto)chiavi['application/export_project_only']=true;
+    if(appStore&&!firma)errori.push('--appstore richiede --firma (l\'IPA per TestFlight va firmato)');
     if(firma){
-      if(!env.IOS_IDENTITA_FIRMA||!env.IOS_PROFILO)errori.push('Per --firma servono IOS_IDENTITA_FIRMA e IOS_PROFILO (nome del profilo di provisioning ad hoc)');
-      else{chiavi[`application/code_sign_identity_${tipo}`]=env.IOS_IDENTITA_FIRMA;chiavi[`application/provisioning_profile_specifier_${tipo}`]=env.IOS_PROFILO;chiavi[`application/export_method_${tipo}`]=2;}
+      if(!env.IOS_IDENTITA_FIRMA||!env.IOS_PROFILO)errori.push(`Per --firma servono IOS_IDENTITA_FIRMA e IOS_PROFILO (nome del profilo di provisioning ${appStore?'App Store':'ad hoc'})`);
+      // metodo di esportazione di Godot: 0 = App Store (TestFlight), 2 = Ad Hoc (solo i dispositivi del profilo)
+      else{chiavi[`application/code_sign_identity_${tipo}`]=env.IOS_IDENTITA_FIRMA;chiavi[`application/provisioning_profile_specifier_${tipo}`]=env.IOS_PROFILO;chiavi[`application/export_method_${tipo}`]=appStore?0:2;}
     }
   }else errori.push('--piattaforma deve essere android o ios');
   return {chiavi,avvisi,errori};
@@ -64,7 +67,7 @@ if(require.main===module){
   const a=process.argv.slice(2),arg=n=>{const i=a.indexOf(n);return i>=0?a[i+1]:null;};
   const piattaforma=arg('--piattaforma'),tipo=arg('--tipo')||'debug';
   if(!['debug','release'].includes(tipo)){console.error('--tipo deve essere debug o release');process.exit(2);}
-  const r=calcola(piattaforma,tipo,process.env,{soloProgetto:a.includes('--solo-progetto'),firma:a.includes('--firma')});
+  const r=calcola(piattaforma,tipo,process.env,{soloProgetto:a.includes('--solo-progetto'),firma:a.includes('--firma'),appStore:a.includes('--appstore')});
   for(const x of r.avvisi)console.error('[prepara-export] avviso: '+x);
   if(r.errori.length){for(const x of r.errori)console.error('[prepara-export] ERRORE: '+x);process.exit(1);}
   const nuovo=imposta(fs.readFileSync(FILE,'utf8'),piattaforma==='android'?'Android':'iOS',r.chiavi);
