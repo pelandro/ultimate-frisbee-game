@@ -521,10 +521,15 @@ func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu
 			hmap[chiave] = 18 + materiali_skin.size()
 			var c: String = colori[chiave]
 			materiali_skin.append(rgb(tinta if c == "@skin" else (Pittore.shade(tinta, -0.16) if c == "@shadow" else c)))
-	for j in range(int(floor(hc[1] - 24.0 * hq)), int(ceil(hc[1] + 24.0 * hq)) + 1):
-		for i in range(int(floor(hc[0] - 24.0 * hq)), int(ceil(hc[0] + 24.0 * hq)) + 1):
-			if i < 0 or j < 0 or i >= n or j >= n:
-				continue
+	# Rettangolo che contiene la testa ruotata, anche per capelli lunghi e skin decentrate.
+	var rx: float = maxf(hcx, hw - hcx)
+	var ry: float = maxf(hcy, hh - hcy)
+	var ex: float = hq * (absf(hcr) * rx + absf(hsr) * ry)
+	var ey: float = hq * (absf(hsr) * rx + absf(hcr) * ry)
+	var ix0: int = maxi(0, floori(hc[0] - ex))
+	var ix1: int = mini(n - 1, ceili(hc[0] + ex))
+	for j in range(maxi(0, floori(hc[1] - ey)), mini(n - 1, ceili(hc[1] + ey)) + 1):
+		for i in range(ix0, ix1 + 1):
 			var dx: float = (i + 0.5 - hc[0]) * face / hq
 			var dy: float = (j + 0.5 - hc[1]) / hq
 			var qx: int = int(floor(hcr * dx + hsr * dy + hcx))
@@ -541,12 +546,28 @@ func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu
 	_arm(A[1], M_SK, man)   # davanti: braccio vicino
 	# colori
 	var skin: Array = rgb(tinta)
-	var hair: Array = rgb(lk["hair"])
 	var cs: Array = skin if un.get("skin") == EquipaggiamentoUt.SKIN_TIFOSO else rgb(un["shirt"])
-	var sorts: Array = rgb(un["shorts"])
-	var base: Array = [null, skin, tone(skin, -0.2), hair, cs, sorts, tone(sorts, -0.15), rgb(un["socks"]), rgb(un["shoe"]), [238, 242, 248], tone(hair, -0.4), tone(skin, -0.22), [20, 18, 30], tone(skin, -0.5), [255, 255, 255], skin, rgb(un["man"]) if man else skin]
+	var y0: int = maxi(0, _by0 - 1)
+	var y1: int = mini(n - 1, _by1 + 1)
+	var x0: int = maxi(0, _bx0 - 1)
+	var x1: int = mini(n - 1, _bx1 + 1)
 	var out: PackedByteArray = PackedByteArray()
 	out.resize(n * n * 4)
+	if ghost:
+		# La scia usa solo la sagoma a scacchiera e un colore della maglia.
+		var gc: Array = tone(cs, 0.35)
+		for j in range(y0, y1 + 1):
+			for i in range(x0 + ((x0 + j) & 1), x1 + 1, 2):
+				var pos: int = j * n + i
+				if _id[pos] != 0:
+					out[pos * 4] = int(gc[0])
+					out[pos * 4 + 1] = int(gc[1])
+					out[pos * 4 + 2] = int(gc[2])
+					out[pos * 4 + 3] = 255
+		return {"img": Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, out), "n": n, "c0": c0, "data": out}
+	var hair: Array = rgb(lk["hair"])
+	var sorts: Array = rgb(un["shorts"])
+	var base: Array = [null, skin, tone(skin, -0.2), hair, cs, sorts, tone(sorts, -0.15), rgb(un["socks"]), rgb(un["shoe"]), [238, 242, 248], tone(hair, -0.4), tone(skin, -0.22), [20, 18, 30], tone(skin, -0.5), [255, 255, 255], skin, rgb(un["man"]) if man else skin]
 	var idv: PackedByteArray = _id
 	var fr: int = 1 if face > 0 else -1
 	var flat: bool = OPT["flat"]
@@ -572,7 +593,7 @@ func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu
 		var pos: int = (18 + i) * 9
 		for c in 3:
 			pal[pos + c] = int(materiale[c])
-	var motivo: String = str(un.get("pat", "")) if not ghost else ""
+	var motivo: String = str(un.get("pat", ""))
 	if motivo != "":   # la riga 17 della tavolozza: il colore del motivo, con le stesse luci e ombre
 		var cb: Array = rgb(un["shirtB"])
 		var cl: Array = tone(cb, 0.22)
@@ -581,29 +602,14 @@ func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu
 			pal[17 * 9 + c] = int(cb[c])
 			pal[17 * 9 + 3 + c] = int(cl[c])
 			pal[17 * 9 + 6 + c] = int(cd[c])
-	var lp: float = float(un.get("lp", -1.0)) if (not ghost and Js.vero(un.get("oro"))) else -1.0   # divisa Oro Nero: il riflesso che scorre
+	var lp: float = float(un.get("lp", -1.0)) if Js.vero(un.get("oro")) else -1.0   # divisa Oro Nero: il riflesso che scorre
 	var lk0: int = int(Js.arrotonda(n * 0.35 + lp * n * 1.1))
 	var lw: int = maxi(2, int(Js.arrotonda(n / 40.0)))
-	var gcb: PackedByteArray = PackedByteArray()
-	if ghost:
-		var gc: Array = tone(cs, 0.35)
-		gcb = PackedByteArray([int(gc[0]), int(gc[1]), int(gc[2])])
-	var y0: int = maxi(0, _by0 - 1)
-	var y1: int = mini(n - 1, _by1 + 1)
-	var x0: int = maxi(0, _bx0 - 1)
-	var x1: int = mini(n - 1, _bx1 + 1)
 	for j in range(y0, y1 + 1):
 		for i in range(x0, x1 + 1):
 			var p: int = j * n + i
 			var k: int = idv[p]
 			var r: int = -1   # indice nella palette (0 base, 1 chiaro, 2 scuro) o -2 per il contorno
-			if ghost:
-				if k != 0 and ((i + j) & 1) == 0:
-					out[p * 4] = gcb[0]
-					out[p * 4 + 1] = gcb[1]
-					out[p * 4 + 2] = gcb[2]
-					out[p * 4 + 3] = 255
-				continue
 			if k != 0:
 				var dn: int = idv[p + n] if j + 1 < n else 0
 				var bi: int = i - fr
