@@ -685,6 +685,9 @@ func _input(evento: InputEvent) -> void:
 	if evento is InputEventScreenTouch:
 		var t: InputEventScreenTouch = evento
 		if t.pressed:
+			if hud.tocco_anticipo(t.position):
+				get_viewport().set_input_as_handled()
+				return
 			if _su_un_pulsante(t.position):
 				return   # il tocco e' su un pulsante: lo gestisce lui
 			gesti.giu(t.index, t.position)

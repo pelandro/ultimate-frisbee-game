@@ -123,7 +123,7 @@ func dir_difesa(dx: Variant, dy: Variant = null) -> void:
 
 ## Difesa manuale: tocco breve su un altro difensore (pointerup della PWA) = guidi lui.
 func prendi_vicino(wx: float, wy: float) -> bool:
-	if not in_defense() or g.opt.get("difesa_torneo", false):
+	if not in_defense() or s.ia_def.recupero_anticipo():
 		return false
 	var q: GiocatoreSim = near_mate(wx, wy, 0, NEAR_R)
 	if q == null:
@@ -137,6 +137,9 @@ func prendi_vicino(wx: float, wy: float) -> bool:
 
 ## PWA: aimDown dei pulsanti in difesa: a sinistra il tuffo (hammer), a destra l'handblock; il tempismo decide la qualita'. In difesa automatica vale qualsiasi tasto per il tuffo.
 func pulsante_difesa(hammer: bool) -> void:
+	if hammer and g.opt.get("difesa_torneo", false):
+		s.ia_def.avvia_anticipo()
+		return
 	var w: Variant = g.dive_win
 	if w != null and not w["done"] and (hammer or not s.defman()):
 		s.punto.dive_tap()
@@ -146,7 +149,7 @@ func pulsante_difesa(hammer: bool) -> void:
 
 ## PWA: Q o Tab (07-tastiera-controller.js): passa al difensore successivo (solo in difesa manuale).
 func cambia_difensore() -> void:
-	if s.defman() and not g.opt.get("difesa_torneo", false):
+	if s.defman() and not s.ia_def.recupero_anticipo():
 		s.ia_def.cycle_ctrl()
 		s.ganci.emetti("sfx", ["ui"])
 

@@ -5,7 +5,9 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **TestFlight per iOS**. Il workflow iOS manuale ha l'opzione `testflight`: firma con il profilo App Store e carica la build su App Store Connect, solo da `main`. Servono profilo App Store e chiave API nei Secret (guida in `docs/BUILD-IOS.md`).
 - **Tuffi e salti**. Le scene laterali calcolano le pose una volta per fotogramma e riusano le immagini più recenti. Nei tuffi contesi in campo chi manca la presa si ferma prima, e nel replay della meta il disco segue la mano di chi lo ha preso.
+- **Real Player**. I traguardi si distanziano man mano che sale il punteggio. Il primo premio arriva a 1100, il primo Super pacchetto a 3100. Rivisti i prezzi del negozio di Real Player. I premi già riscossi restano nel salvataggio.
 
 - **Difesa sperimentale in Torneo**. Controlli il marcatore del portatore e passi al marcatore del ricevitore al rilascio del disco. L’handblock resta sul campo. Salti e tuffi da giocare si risolvono nelle scene laterali.
 

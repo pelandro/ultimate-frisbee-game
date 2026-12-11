@@ -374,6 +374,16 @@ const UT_SHOP: Array = [
 ]
 
 
+const PREZZI_REAL: Dictionary = {"std": 300, "oro": 700, "han": 225, "cut": 225, "eq": 470}
+
+
+## Il listino storico serve alla parità con la PWA. L’app usa quello ribilanciato per Real Player.
+static func prezzo_pacchetto(ut: Dictionary, pacchetto: Dictionary) -> int:
+	if not Js.vero(ut.get("rp")):
+		return int(pacchetto["cost"][0])
+	return int(pacchetto["cost"][1]) if RegolePwa.solo_pwa else int(PREZZI_REAL[pacchetto["k"]])
+
+
 ## PWA: utShopList(). In Superpoteri il Negozio vende solo skin.
 static func shop_list(ut: Dictionary) -> Array:
 	return [] if Js.vero(ut.get("hm")) else UT_SHOP
@@ -383,7 +393,7 @@ static func shop_list(ut: Dictionary) -> Array:
 static func compra(ut: Dictionary, k: String, gratuito: bool = false) -> bool:
 	for it in shop_list(ut):
 		if it["k"] == k:
-			var c: int = int(it["cost"][1 if Js.vero(ut.get("rp")) else 0])
+			var c: int = prezzo_pacchetto(ut, it)
 			if not gratuito:
 				if int(ut["coins"]) < c:
 					return false
