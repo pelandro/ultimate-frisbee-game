@@ -9,13 +9,14 @@ const UTO_K: int = 32   # peso di una partita
 const UTO_MAXP: int = 5000   # tetto dei punti
 const UTO_WIN: Array = [150, 500, 2000]   # finestre di ricerca dell'avversario
 const UTO_DIFF: int = 2   # difficolta' fissa di Real player: Difficile (indice di DIFF_AI e DIFF_PLUS), uguale per tutti
-const UTO_PACK: int = 130
+const UTO_PACK: int = 300
 const UTO_COIN_W: int = 40
 const UTO_COIN_L: int = 15
 const UTO_UPSET: Array = [[150, 60], [100, 40], [50, 20], [25, 10]]
 const UTO_MILE: int = 100
 const UTO_MILE_PK: Array = [[2, 5], [3, 6], [4, 7], [5, 8], [6, 9]]
 const UTO_MILE_EQ: Array = [[2, 2], [3, 2], [4, 2], [5, 3], [6, 3]]
+const REAL_TRAGUARDI: Array[int] = [1100, 1300, 1500, 2000, 2500, 3100, 3800, 4500, 5000]
 const UTO_SEASON_DROP: int = 200
 const UTO_SEASON_G: int = 10
 const UTO_SEASON_TOP: int = 10
@@ -115,6 +116,37 @@ static func uto_mile_pack(i: int) -> int:
 static func uto_mile_eq(i: int) -> int:
 	var m: Array = UTO_MILE_EQ[clampi(i, 1, UTO_MILE_EQ.size()) - 1]
 	return int(m[0]) + int(m[1]) * 10 + 300
+
+
+## Quanti premi Real Player spettano a un profilo con questi punti.
+static func premi_real(punti: int) -> int:
+	var premi: int = 0
+	for soglia in REAL_TRAGUARDI:
+		if punti < soglia:
+			break
+		premi += 1
+	return premi
+
+
+static func pacchetto_real(indice: int, accessori: bool = false) -> int:
+	# A 2500 il premio è ancora Platino. Il primo Super pacchetto arriva a 3100.
+	var fascia: int = 4 if indice == 5 else indice
+	return uto_mile_eq(fascia) if accessori else uto_mile_pack(fascia)
+
+
+## ms e mse restano espressi in scatti da 100 punti, anche nei vecchi salvataggi.
+## Si assegnano soltanto i premi delle nuove soglie successive a quelle già contabilizzate.
+static func assegna_premi_real(ut: Dictionary, punti: int) -> int:
+	var guadagnati: int = premi_real(punti)
+	var prima: int = premi_real(uto_mile_pts(int(ut.get("ms", 0))))
+	var accessori: int = premi_real(uto_mile_pts(int(ut.get("mse", 0))))
+	for i in range(prima + 1, guadagnati + 1):
+		(ut["packs"] as Array).append(pacchetto_real(i))
+		ut["ms"] = uto_miles(REAL_TRAGUARDI[i - 1])
+	for i in range(accessori + 1, maxi(prima, guadagnati) + 1):
+		(ut["packs"] as Array).append(pacchetto_real(i, true))
+		ut["mse"] = uto_miles(REAL_TRAGUARDI[i - 1])
+	return maxi(0, guadagnati - prima)
 
 
 ## PWA: utoPack(col,sel,hl). La tua squadra come si carica online: 7 titolari e fino a 7 riserve (le migliori), statistiche per nome. `col` e' gia' con l'equipaggiamento addosso.
