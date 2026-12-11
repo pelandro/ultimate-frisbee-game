@@ -8,6 +8,10 @@ extends RefCounted
 const MARKET_N: int = 15   # giocatori sul mercato
 const MK_PRICE: Dictionary = {"club": 1.2, "est": 1.15, "fa": 1.0}   # prezzo rispetto al valore: cartellino di un club, trasferimento dall'estero, svincolato
 const SCOUT_COST: int = 4   # parte fissa del costo di un'osservazione
+# Solo app (docs/DIFFERENZE-NOTE.md): ogni tanto tra i giovani compare un ragazzo inventato, un po' piu' pronto e con piu' margine dei giovani veri.
+const GEN_GIOVANE_P: float = 0.3   # probabilita' a ogni mercato (il mercato si rifa' qualche volta a stagione)
+const GEN_GIOVANE_SOPRA: float = 3.0   # punti sopra il giovane vero piu' pronto
+const GEN_GIOVANE_POT: Array[float] = [4.0, 14.0]   # scarto del potenziale dal riferimento: da «buono» a «talento»
 
 
 ## Ganci del contesto: il mercato del giocatore (buildMarket) e la ricerca all'estero (mkAbroad) che usa anche il mercato del computer.
@@ -150,6 +154,10 @@ static func build_market(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 		var x: Variant = mk_take_r(pool, ry - 8.0 + R.prossimo() * 5.0 + float(ready_bonus), R, func(y: Dictionary) -> bool: return int(y["o"]["age"]) <= CampionatoIA.MK_YOUNG, 9.0)
 		if x != null:
 			aggiungi.call(x, "Giovane promessa")
+	if not RegolePwa.solo_pwa:
+		var gen: Variant = giovane_generato(sv, sd, ry + float(ready_bonus))
+		if gen != null:
+			out.append({"o": gen, "kind": "Giovane promessa", "from": null})
 	# in vendita: club alla tua portata, giocatori fino a 9 punti sopra il tuo livello
 	for i in nSale:
 		var x2: Variant = mk_take_r(pool, lv - 4.0 + R.prossimo() * 12.0, R, func(y: Dictionary) -> bool: return int(y["o"]["age"]) > CampionatoIA.MK_YOUNG and y["v"] <= lv + 9.0, 8.0)
@@ -208,6 +216,19 @@ static func build_market(sv: StatoCarriera, ctx: ContestoCarriera) -> void:
 		Tifosi.mot_assign(m, Rf)
 	sv.d["market"] = out
 	Tifosi.mk_reprice(sv)   # motivazioni e prezzi che ne dipendono
+
+
+## Solo app: il giovane inventato del mercato, o null. Usa un generatore suo (dal seme del mercato), cosi' le estrazioni del resto del mercato non cambiano.
+## ry e' il riferimento dei giovani della serie: i veri arrivano fino a ry - 3, questo parte da li' e sale di GEN_GIOVANE_SOPRA.
+static func giovane_generato(sv: StatoCarriera, sd: String, ry: float) -> Variant:
+	var R: Rng = Rng.new(Js.hash_str(sd + "|gen"))
+	if R.prossimo() >= GEN_GIOVANE_P:
+		return null
+	var livello: float = ry - 3.0 + GEN_GIOVANE_SOPRA + R.prossimo() * 2.0
+	var eta: int = 17 + int(floorf(R.prossimo() * 3.0))
+	var pot: float = ry + GEN_GIOVANE_POT[0] + R.prossimo() * (GEN_GIOVANE_POT[1] - GEN_GIOVANE_POT[0])
+	var o: Dictionary = GiocatoriGenerati.prospetto(sv, sv.team, livello, eta, sd + "|gen|o", Potenziali.pot_b(pot))
+	return o
 
 
 ## PWA: wouldStart(o). Sarebbe titolare nel suo ruolo.

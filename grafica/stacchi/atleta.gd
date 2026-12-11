@@ -462,6 +462,8 @@ func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu
 	var side: int = who.t
 	var lk: Dictionary = who.look if not who.look.is_empty() else DisegnoOmini.DEF_LOOK
 	var un: Dictionary = kits[side]
+	var costume: String = str(un.get("skin", ""))
+	var tinta: String = AspettoSkin.tinta(costume, str(lk["skin"]))
 	var bw: float = float(lk.get("bw", 1)) if Js.vero(lk.get("bw", 1)) else 1.0
 	var S: Dictionary = sk_of(pose, tt)
 	var L: Array = S["L"]
@@ -470,6 +472,10 @@ func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu
 	_cr = cos(rot)
 	_sr = sin(rot)
 	var man: bool = Js.vero(un.get("man"))
+	if costume == "drago":
+		_poly([[-0.06, 0.02], [-0.38, 0.1], [-0.67, -0.07], [-0.85, -0.34], [-0.67, -0.22], [-0.4, -0.09], [-0.06, -0.13]], M_SK)
+	elif costume == "astronauta":
+		_poly([[sh[0] - 0.36, sh[1] + 0.05], [sh[0] - 0.12, sh[1] + 0.04], [-0.07, -0.08], [-0.3, -0.04]], M_PTF)
 	# dietro: braccio e gamba lontani (pelle piu' scura), poi la gamba vicina, il bacino e il busto
 	_arm(A[0], M_SKF, man)
 	_leg(L[0], M_SKF, M_PTF, bw)
@@ -500,10 +506,30 @@ func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu
 	var hcx: float = HD[1]
 	var hcy: float = HD[2]
 	var hmap: Dictionary = {"S": M_HSK, "s": M_SKD, "H": M_HR, "h": M_HD, "E": M_EYE, "M": M_MO, "W": M_WH}
-	for j in range(int(floor(hc[1] - 24.0 * hq)), int(ceil(hc[1] + 24.0 * hq)) + 1):
-		for i in range(int(floor(hc[0] - 24.0 * hq)), int(ceil(hc[0] + 24.0 * hq)) + 1):
-			if i < 0 or j < 0 or i >= n or j >= n:
-				continue
+	var materiali_skin: Array = []
+	if AspettoSkin.TESTE.has(costume):
+		var testa_skin: Array = AspettoSkin.TESTE[costume]
+		hd = testa_skin[1][0]
+		var colori: Dictionary = testa_skin[2]
+		hw = (hd[0] as String).length()
+		hh = hd.size()
+		hcx = (hw - 1) * 0.5
+		hcy = hh * 0.58
+		hq = hk * 1.3
+		hmap = {}
+		for chiave in colori:
+			hmap[chiave] = 18 + materiali_skin.size()
+			var c: String = colori[chiave]
+			materiali_skin.append(rgb(tinta if c == "@skin" else (Pittore.shade(tinta, -0.16) if c == "@shadow" else c)))
+	# Rettangolo che contiene la testa ruotata, anche per capelli lunghi e skin decentrate.
+	var rx: float = maxf(hcx, hw - hcx)
+	var ry: float = maxf(hcy, hh - hcy)
+	var ex: float = hq * (absf(hcr) * rx + absf(hsr) * ry)
+	var ey: float = hq * (absf(hsr) * rx + absf(hcr) * ry)
+	var ix0: int = maxi(0, floori(hc[0] - ex))
+	var ix1: int = mini(n - 1, ceili(hc[0] + ex))
+	for j in range(maxi(0, floori(hc[1] - ey)), mini(n - 1, ceili(hc[1] + ey)) + 1):
+		for i in range(ix0, ix1 + 1):
 			var dx: float = (i + 0.5 - hc[0]) * face / hq
 			var dy: float = (j + 0.5 - hc[1]) / hq
 			var qx: int = int(floor(hcr * dx + hsr * dy + hcx))
@@ -512,30 +538,46 @@ func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu
 				continue
 			var ch: String = (hd[qy] as String)[qx]
 			if ch != ".":
-				_id[j * n + i] = M_BND if (man and qy == (2 if sm else 5)) else hmap[ch]
+				_id[j * n + i] = M_BND if (materiali_skin.is_empty() and man and qy == (2 if sm else 5)) else hmap[ch]
 				_bx0 = mini(_bx0, i)
 				_bx1 = maxi(_bx1, i)
 				_by0 = mini(_by0, j)
 				_by1 = maxi(_by1, j)
 	_arm(A[1], M_SK, man)   # davanti: braccio vicino
 	# colori
-	var skin: Array = rgb(lk["skin"])
-	var hair: Array = rgb(lk["hair"])
+	var skin: Array = rgb(tinta)
 	var cs: Array = skin if un.get("skin") == EquipaggiamentoUt.SKIN_TIFOSO else rgb(un["shirt"])
-	var sorts: Array = rgb(un["shorts"])
-	var base: Array = [null, skin, tone(skin, -0.2), hair, cs, sorts, tone(sorts, -0.15), rgb(un["socks"]), rgb(un["shoe"]), [238, 242, 248], tone(hair, -0.4), tone(skin, -0.22), [20, 18, 30], tone(skin, -0.5), [255, 255, 255], skin, rgb(un["man"]) if man else skin]
+	var y0: int = maxi(0, _by0 - 1)
+	var y1: int = mini(n - 1, _by1 + 1)
+	var x0: int = maxi(0, _bx0 - 1)
+	var x1: int = mini(n - 1, _bx1 + 1)
 	var out: PackedByteArray = PackedByteArray()
 	out.resize(n * n * 4)
+	if ghost:
+		# La scia usa solo la sagoma a scacchiera e un colore della maglia.
+		var gc: Array = tone(cs, 0.35)
+		for j in range(y0, y1 + 1):
+			for i in range(x0 + ((x0 + j) & 1), x1 + 1, 2):
+				var pos: int = j * n + i
+				if _id[pos] != 0:
+					out[pos * 4] = int(gc[0])
+					out[pos * 4 + 1] = int(gc[1])
+					out[pos * 4 + 2] = int(gc[2])
+					out[pos * 4 + 3] = 255
+		return {"img": Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, out), "n": n, "c0": c0, "data": out}
+	var hair: Array = rgb(lk["hair"])
+	var sorts: Array = rgb(un["shorts"])
+	var base: Array = [null, skin, tone(skin, -0.2), hair, cs, sorts, tone(sorts, -0.15), rgb(un["socks"]), rgb(un["shoe"]), [238, 242, 248], tone(hair, -0.4), tone(skin, -0.22), [20, 18, 30], tone(skin, -0.5), [255, 255, 255], skin, rgb(un["man"]) if man else skin]
 	var idv: PackedByteArray = _id
 	var fr: int = 1 if face > 0 else -1
 	var flat: bool = OPT["flat"]
 	# palette per materiale: [base, chiaro, scuro] come byte; e le tabelle dei materiali che fanno la linea o hanno luce e ombra automatiche
 	var pal: PackedByteArray = PackedByteArray()
-	pal.resize(18 * 9)
+	pal.resize((18 + materiali_skin.size()) * 9)
 	var linea: PackedByteArray = PackedByteArray()
-	linea.resize(17)
+	linea.resize(18 + materiali_skin.size())
 	var auto: PackedByteArray = PackedByteArray()
-	auto.resize(17)
+	auto.resize(18 + materiali_skin.size())
 	for k in range(1, 17):
 		var b: Array = base[k]
 		var lit: Array = tone(b, 0.22)
@@ -546,7 +588,12 @@ func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu
 			pal[k * 9 + 6 + c] = int(drk[c])
 		linea[k] = 1 if LINEA.has(k) else 0
 		auto[k] = 1 if (AUTO.has(k) and not flat) else 0
-	var motivo: String = str(un.get("pat", "")) if not ghost else ""
+	for i in materiali_skin.size():
+		var materiale: Array = materiali_skin[i]
+		var pos: int = (18 + i) * 9
+		for c in 3:
+			pal[pos + c] = int(materiale[c])
+	var motivo: String = str(un.get("pat", ""))
 	if motivo != "":   # la riga 17 della tavolozza: il colore del motivo, con le stesse luci e ombre
 		var cb: Array = rgb(un["shirtB"])
 		var cl: Array = tone(cb, 0.22)
@@ -555,29 +602,14 @@ func rasterizza(kits: Array, face: int, pose: Variant, rot: float, tt: float, hu
 			pal[17 * 9 + c] = int(cb[c])
 			pal[17 * 9 + 3 + c] = int(cl[c])
 			pal[17 * 9 + 6 + c] = int(cd[c])
-	var lp: float = float(un.get("lp", -1.0)) if (not ghost and Js.vero(un.get("oro"))) else -1.0   # divisa Oro Nero: il riflesso che scorre
+	var lp: float = float(un.get("lp", -1.0)) if Js.vero(un.get("oro")) else -1.0   # divisa Oro Nero: il riflesso che scorre
 	var lk0: int = int(Js.arrotonda(n * 0.35 + lp * n * 1.1))
 	var lw: int = maxi(2, int(Js.arrotonda(n / 40.0)))
-	var gcb: PackedByteArray = PackedByteArray()
-	if ghost:
-		var gc: Array = tone(cs, 0.35)
-		gcb = PackedByteArray([int(gc[0]), int(gc[1]), int(gc[2])])
-	var y0: int = maxi(0, _by0 - 1)
-	var y1: int = mini(n - 1, _by1 + 1)
-	var x0: int = maxi(0, _bx0 - 1)
-	var x1: int = mini(n - 1, _bx1 + 1)
 	for j in range(y0, y1 + 1):
 		for i in range(x0, x1 + 1):
 			var p: int = j * n + i
 			var k: int = idv[p]
 			var r: int = -1   # indice nella palette (0 base, 1 chiaro, 2 scuro) o -2 per il contorno
-			if ghost:
-				if k != 0 and ((i + j) & 1) == 0:
-					out[p * 4] = gcb[0]
-					out[p * 4 + 1] = gcb[1]
-					out[p * 4 + 2] = gcb[2]
-					out[p * 4 + 3] = 255
-				continue
 			if k != 0:
 				var dn: int = idv[p + n] if j + 1 < n else 0
 				var bi: int = i - fr

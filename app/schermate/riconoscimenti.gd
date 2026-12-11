@@ -13,6 +13,9 @@ var _sotto: Label
 var _linguette: HFlowContainer
 var _griglia: HFlowContainer
 var _info: Label
+var _codice_premi: VBoxContainer
+var _campo_codice: LineEdit
+var _copia_codice: Button
 var _scorri: ScrollContainer
 var _cornice: MarginContainer
 
@@ -47,6 +50,27 @@ func _ready() -> void:
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.custom_minimum_size = Vector2(0, 40)
 	corpo.add_child(_info)
+	_codice_premi = VBoxContainer.new()
+	corpo.add_child(_codice_premi)
+	var riga_codice: HBoxContainer = HBoxContainer.new()
+	riga_codice.add_theme_constant_override("separation", 8)
+	riga_codice.add_child(TemaPixel.etichetta("Il tuo codice", 16, TemaPixel.MUTE))
+	_campo_codice = LineEdit.new()
+	_campo_codice.name = "codice_dispositivo"
+	_campo_codice.editable = false
+	_campo_codice.select_all_on_focus = true
+	_campo_codice.expand_to_text_length = true
+	_campo_codice.mouse_default_cursor_shape = Control.CURSOR_IBEAM
+	_campo_codice.add_theme_font_size_override("font_size", 16)
+	riga_codice.add_child(_campo_codice)
+	_copia_codice = TemaPixel.pulsante("Copia", "sec")
+	_copia_codice.add_theme_font_size_override("font_size", 16)
+	_copia_codice.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(_campo_codice.text)
+		_copia_codice.text = "Copiato")
+	riga_codice.add_child(_copia_codice)
+	_codice_premi.add_child(riga_codice)
+	_codice_premi.add_child(TemaPixel.etichetta("Comunicalo a chi gestisce il gioco per ricevere i premi.", 16, TemaPixel.MUTE))
 	mostra()
 	_leggi_premi()
 
@@ -97,6 +121,8 @@ func scegli(id: String) -> void:
 
 ## PWA: renderRic().
 func mostra() -> void:
+	_codice_premi.hide()
+	_info.custom_minimum_size.y = 40
 	for n in _linguette.get_children() + _griglia.get_children():
 		n.get_parent().remove_child(n)
 		n.queue_free()
@@ -280,7 +306,10 @@ func _mostra_altro() -> void:
 	if p.is_empty():
 		testo += "\nPer riceverli scegli il tuo nome in Ultimate Team › Sfide online e completa la squadra: qui comparirà il tuo codice."
 	else:
-		testo += "\nIl tuo codice %s\nComunicalo a chi gestisce il gioco per ricevere i premi." % Premi.codice(str(p["id"]))
+		_campo_codice.text = Premi.codice(str(p["id"]))
+		_copia_codice.text = "Copia"
+		_codice_premi.show()
+		_info.custom_minimum_size.y = 0
 	_info.text = testo
 
 

@@ -4,14 +4,20 @@ name: iOS manuale · Xcode / firma Apple
 #                              Se mancano APP_BUNDLE_ID_IOS o APPLE_TEAM_ID usa valori SEGNAPOSTO (tools/prepara-export.js): vanno bene solo per questa verifica.
 #   con firma (firma: true)    importa certificato e profilo di provisioning AD HOC dai Secret, fa produrre a Godot l'IPA firmato e lo conserva come artefatto.
 #                              Se manca un valore il workflow si ferma e scrive ESATTAMENTE cosa manca: non finge mai di aver firmato.
+#   con TestFlight (testflight: true)  come «con firma», ma con il profilo App Store; poi carica la build su App Store Connect (TestFlight) con una chiave API.
+#                              Solo da main (il numero di build e' il numero di commit: da un altro ramo potrebbe non crescere e Apple rifiuterebbe la build).
 # Un IPA ad hoc si installa solo sui dispositivi i cui UDID sono nel profilo (docs/BUILD-IOS.md, «Aggiungere un tester»).
 # Solo avvio esplicito da Actions. Questo flusso usa Xcode su GitHub e le credenziali Apple del proprietario.
-# STATO: la verifica senza firma e' stata eseguita su GitHub (07/12/2026): l'esportazione di Godot riesce; il collegamento richiede Xcode 26 (passo qui sotto). La firma non e' ancora provata (serve un account Apple): vedi docs/BUILD-IOS.md.
+# STATO: la verifica senza firma e la firma ad hoc sono state eseguite su GitHub (11/12/2026). L'invio a TestFlight (App Store Connect) e' scritto ma non ancora provato: il primo giro vero e' la prova (docs/BUILD-IOS.md).
 on:
   workflow_dispatch:
     inputs:
       firma:
         description: "Firma e produci l'IPA (servono certificato e profilo nei Secret). Spento: solo verifica di compilazione senza firma"
+        type: boolean
+        default: false
+      testflight:
+        description: "Firma con il profilo App Store e CARICA la build su TestFlight (solo da main; servono profilo App Store e chiave App Store Connect nei Secret). Ha la precedenza su «firma»"
         type: boolean
         default: false
 concurrency:
@@ -26,21 +32,39 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     env:
-      FIRMA: ${{ inputs.firma && 'si' || 'no' }}
+      FIRMA: ${{ (inputs.firma || inputs.testflight) && 'si' || 'no' }}
+      TESTFLIGHT: ${{ inputs.testflight && 'si' || 'no' }}
     steps:
+      - name: TestFlight solo da main
+        if: env.TESTFLIGHT == 'si' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::L'invio a TestFlight si avvia solo da main: il numero di build e' il numero di commit e deve crescere. Ramo scelto: $GITHUB_REF_NAME"
+          { echo "### Invio a TestFlight non eseguito"; echo; echo "Scegli il ramo main in «Run workflow»."; } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
       - name: Credenziali e valori necessari per la firma
         if: env.FIRMA == 'si'
         env:
           CERT: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
           CERT_PASS: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
-          PROFILO: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          PROFILO_ADHOC: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          PROFILO_APPSTORE: ${{ secrets.IOS_APPSTORE_PROVISIONING_PROFILE_BASE64 }}
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           BUNDLE: ${{ vars.APP_BUNDLE_ID_IOS }}
           TEAM: ${{ vars.APPLE_TEAM_ID }}
         run: |
           mancano=""
           [ -z "$CERT" ] && mancano="$mancano IOS_CERTIFICATE_P12_BASE64 (secret)"
           [ -z "$CERT_PASS" ] && mancano="$mancano IOS_CERTIFICATE_PASSWORD (secret)"
-          [ -z "$PROFILO" ] && mancano="$mancano IOS_PROVISIONING_PROFILE_BASE64 (secret)"
+          if [ "$TESTFLIGHT" = "si" ]; then
+            [ -z "$PROFILO_APPSTORE" ] && mancano="$mancano IOS_APPSTORE_PROVISIONING_PROFILE_BASE64 (secret)"
+            [ -z "$ASC_KEY" ] && mancano="$mancano APP_STORE_CONNECT_API_KEY_P8_BASE64 (secret)"
+            [ -z "$ASC_KEY_ID" ] && mancano="$mancano APP_STORE_CONNECT_KEY_ID (secret)"
+            [ -z "$ASC_ISSUER" ] && mancano="$mancano APP_STORE_CONNECT_ISSUER_ID (secret)"
+          else
+            [ -z "$PROFILO_ADHOC" ] && mancano="$mancano IOS_PROVISIONING_PROFILE_BASE64 (secret)"
+          fi
           [ -z "$BUNDLE" ] && mancano="$mancano APP_BUNDLE_ID_IOS (variabile)"
           [ -z "$TEAM" ] && mancano="$mancano APPLE_TEAM_ID (variabile)"
           if [ -n "$mancano" ]; then
@@ -69,9 +93,12 @@ jobs:
         env:
           CERT: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
           CERT_PASS: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
-          PROFILO: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          PROFILO_ADHOC: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          PROFILO_APPSTORE: ${{ secrets.IOS_APPSTORE_PROVISIONING_PROFILE_BASE64 }}
           IDENTITA: ${{ vars.IOS_IDENTITA_FIRMA }}
         run: |
+          # con TestFlight serve il profilo App Store, altrimenti quello ad hoc (mai l'uno al posto dell'altro)
+          if [ "$TESTFLIGHT" = "si" ]; then PROFILO="$PROFILO_APPSTORE"; else PROFILO="$PROFILO_ADHOC"; fi
           # il portachiavi e' temporaneo e si cancella a fine lavoro (passo «Pulizia»)
           KEYCHAIN="$RUNNER_TEMP/build.keychain-db"; KPASS="$(uuidgen)"
           echo "::add-mask::$KPASS"
@@ -111,7 +138,10 @@ jobs:
         run: |
           NUMERO_BUILD=$(git rev-list --count HEAD)
           echo "NUMERO_BUILD=$NUMERO_BUILD" >> "$GITHUB_ENV"
-          if [ "$FIRMA" = "si" ]; then
+          if [ "$TESTFLIGHT" = "si" ]; then
+            NUMERO_BUILD=$NUMERO_BUILD node tools/prepara-export.js --piattaforma ios --tipo release --firma --appstore
+            node tools/build-info.js --piattaforma iOS --tipo release
+          elif [ "$FIRMA" = "si" ]; then
             NUMERO_BUILD=$NUMERO_BUILD node tools/prepara-export.js --piattaforma ios --tipo release --firma
             node tools/build-info.js --piattaforma iOS --tipo release
           else
@@ -149,8 +179,30 @@ jobs:
           }
           plutil -p "$RUNNER_TEMP/Info.plist" | grep -E "CFBundleIdentifier|CFBundleVersion|CFBundleShortVersionString|UISupportedInterfaceOrientations"
           VERSIONE=$(node -e "console.log(require('./tools/build-info').versioneProgetto())")
+          if [ "$TESTFLIGHT" = "si" ]; then
+            # un profilo App Store non elenca dispositivi: se ci sono, e' un profilo ad hoc messo al posto sbagliato
+            unzip -p build/ios/PixelUltimate.ipa 'Payload/*.app/embedded.mobileprovision' > "$RUNNER_TEMP/incorporato.mobileprovision"
+            security cms -D -i "$RUNNER_TEMP/incorporato.mobileprovision" > "$RUNNER_TEMP/incorporato.plist"
+            if /usr/libexec/PlistBuddy -c "Print ProvisionedDevices" "$RUNNER_TEMP/incorporato.plist" > /dev/null 2>&1; then
+              echo "::error::L'IPA e' firmato con un profilo ad hoc (elenca dispositivi): per TestFlight serve il profilo App Store (IOS_APPSTORE_PROVISIONING_PROFILE_BASE64)."
+              exit 1
+            fi
+          fi
           cp build/ios/PixelUltimate.ipa "build/PixelUltimate-$VERSIONE-$NUMERO_BUILD-ios.ipa"
           echo "FILE_IPA=PixelUltimate-$VERSIONE-$NUMERO_BUILD-ios.ipa" >> "$GITHUB_ENV"
+      - name: Invio a TestFlight (App Store Connect)
+        if: env.TESTFLIGHT == 'si'
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          # la chiave .p8 sta solo in questa cartella temporanea del computer di GitHub; il passo «Pulizia» la cancella
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          echo "$ASC_KEY" | base64 --decode > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          set -o pipefail
+          xcrun altool --upload-app --type ios --file "build/$FILE_IPA" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER" 2>&1 | tee "$RUNNER_TEMP/altool.log"
+          { echo "### Build caricata su TestFlight"; echo; echo "File: \`$FILE_IPA\` (build $NUMERO_BUILD)."; echo; echo "Apple la elabora per alcuni minuti: poi compare in App Store Connect › TestFlight. Se chiede la conformita' all'esportazione, rispondi li' (e' una dichiarazione del proprietario)."; } >> "$GITHUB_STEP_SUMMARY"
       - name: Artefatto IPA firmato
         if: env.FIRMA == 'si'
         uses: actions/upload-artifact@v4
@@ -171,5 +223,6 @@ jobs:
         if: always() && env.FIRMA == 'si'
         run: |
           security delete-keychain "$RUNNER_TEMP/build.keychain-db" 2>/dev/null || true
-          rm -f "$RUNNER_TEMP/certificato.p12" "$RUNNER_TEMP/profilo.mobileprovision" "$RUNNER_TEMP/profilo.plist"
+          rm -f "$RUNNER_TEMP/certificato.p12" "$RUNNER_TEMP/profilo.mobileprovision" "$RUNNER_TEMP/profilo.plist" "$RUNNER_TEMP/incorporato.mobileprovision" "$RUNNER_TEMP/incorporato.plist"
+          rm -rf "$HOME/.appstoreconnect/private_keys"
           rm -rf "$HOME/Library/MobileDevice/Provisioning Profiles"

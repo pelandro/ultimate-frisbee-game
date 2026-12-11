@@ -151,6 +151,7 @@ static func buy_fac(sv: StatoCarriera, k: String) -> bool:
 	return true
 
 
+const PAUSA_ATTIVITA_SQUADRA: int = 3
 const ATTIVITA_SQUADRA: Dictionary = {
 	"cena": {"nome": "Cena di squadra", "prezzo": 15, "intesa": 5.0},
 	"vacanza": {"nome": "Vacanza di squadra", "prezzo": 32, "intesa": 12.0},
@@ -161,12 +162,17 @@ static func costo_attivita(sv: StatoCarriera, id: String) -> int:
 	return int(Js.arrotonda(float(ATTIVITA_SQUADRA[id]["prezzo"]) * float(SR_K[sv.sr])))
 
 
+static func attesa_attivita(sv: StatoCarriera) -> int:
+	return maxi(0, sv.int0("prossimaAttivitaSquadra") - sv.int0("played"))
+
+
 static func organizza_attivita(sv: StatoCarriera, id: String) -> bool:
-	if not ATTIVITA_SQUADRA.has(id) or sv.chem >= 100.0:
+	if not ATTIVITA_SQUADRA.has(id) or sv.chem >= 100.0 or attesa_attivita(sv) > 0:
 		return false
 	var costo: int = costo_attivita(sv, id)
 	if sv.cash < costo:
 		return false
 	sv.cash -= costo
 	sv.chem = minf(100.0, sv.chem + float(ATTIVITA_SQUADRA[id]["intesa"]))
+	sv.d["prossimaAttivitaSquadra"] = sv.int0("played") + PAUSA_ATTIVITA_SQUADRA
 	return true

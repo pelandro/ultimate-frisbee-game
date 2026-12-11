@@ -185,6 +185,11 @@ static func titolo(testo: String, dimensione: int = 18) -> Label:
 
 
 ## Un pannello (come .panel della PWA): fondo, bordo chiaro, contorno scuro e ombra.
+## Lo spazio che il riquadro di pannello() aggiunge in larghezza intorno al contenuto (bordo e margini interni).
+static func pannello_cornice() -> float:
+	return blocco(PANEL, Color(1, 1, 1, 0.85), Vector2(14, 8)).get_minimum_size().x
+
+
 static func pannello() -> PanelContainer:
 	var p: PanelContainer = PanelContainer.new()
 	var s: StileBlocco = blocco(PANEL, Color(1, 1, 1, 0.85), Vector2(14, 8))

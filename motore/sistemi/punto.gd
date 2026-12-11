@@ -356,6 +356,8 @@ func dive_candidate(f: Dictionary) -> Variant:
 
 ## PWA: diveOffer(dtr). Il momento del tuffo a tempo: compare il cerchio quando il disco sta per arrivare vicino a un tuo difensore.
 func dive_offer(dtr: float) -> void:
+	if g.opt.get("difesa_torneo", false):
+		return   # nel Torneo il tempismo si gioca nella scena laterale
 	var f: Variant = g.flight
 	var w: Variant = g.dive_win
 	if w != null:

@@ -1,12 +1,12 @@
 class_name Litigi
 extends RefCounted
 ## I litigi nello spogliatoio (scelta dell'app, docs/DIFFERENZE-NOTE.md: la PWA non li ha). Sotto 50 di affiatamento, dopo una partita due giocatori possono litigare. Piu' l'affiatamento
-## e' basso, piu' il litigio e' probabile, grave e costoso:
+## e' basso, piu' il litigio e' probabile e grave. Gli interventi automatici del club arrivano in Posta e non costano crediti:
 ##   sotto 50 (lieve):    pena in campo piccola; fanno pace da soli se l'affiatamento risale, altrimenti dopo 3 partite interviene il club
-##   sotto 40:            pena media; pace da sola possibile, il club interviene dopo 3 partite (costa di piu')
-##   sotto 30 (serio):    pena alta; NON si risolve da solo, il club interviene alla seconda partita (costa ancora di piu')
+##   sotto 40:            pena media; pace da sola possibile, il club interviene dopo 3 partite
+##   sotto 30 (serio):    pena alta; il club interviene alla seconda partita se il colloquio non ha portato alla pace
 ##   sotto 20 (gravissimo): pena altissima; non si risolve da solo: dopo un avviso critico, se alla seconda partita non hanno fatto pace, il club cede uno dei due
-##                          (quello con l'Overall piu' basso), rimettendoci meta' del suo valore
+##                          (quello con l'Overall piu' basso) a metà del valore. Con una rosa corta il club organizza un incontro.
 ## Solo nei litigi seri e gravissimi l'allenatore puo' intervenire (dalla Posta), una volta a giornata, con una sola proposta: nel serio il colloquio con i due,
 ## nel gravissimo la mediazione del club (intervento()). Quelli lievi e medi si chiariscono da soli o ci pensa il club: niente decisioni da prendere.
 ## Ogni intervento aumenta la probabilita' che facciano pace alla partita dopo, mai oltre AIUTO_MAX: il rischio non si azzera. Dopo una pace (o
@@ -18,7 +18,6 @@ const PROBABILITA: Array[float] = [0.12, 0.25, 0.4, 0.6]   # a partita, per grav
 const PENA: Array[float] = [1.5, 2.5, 3.5, 5.0]   # punti di forma in meno in partita, per ognuno dei due
 const MALUS_SIMULATA: Array[float] = [0.45, 0.75, 1.05, 1.5]   # punti di forza in meno nelle partite simulate
 const PARTITE_MAX: Array[int] = [3, 3, 2, 2]   # partite dopo le quali il club interviene (gravissimo: 2, cosi' prima c'e' sempre l'avviso critico)
-const COSTO_CLUB: Array[float] = [15.0, 25.0, 40.0, 0.0]   # in crediti, per il fattore della serie
 const AFFIATAMENTO_CLUB: Array[float] = [8.0, 8.0, 10.0, 12.0]
 const SALITA: float = 6.0   # di quanto deve crescere l'affiatamento perche' facciano pace da soli (4 a Facile e Medio)
 const SALITA_FACILE: float = 4.0
@@ -203,10 +202,11 @@ static func _avanza(sv: StatoCarriera, ctx: ContestoCarriera, l: Dictionary) -> 
 	elif int(l["n"]) >= int(PARTITE_MAX[t]):
 		_il_club_interviene(sv, l, a, b, n1, n2)
 	elif int(l["n"]) == int(PARTITE_MAX[t]) - 1:
-		var frasi: Array[String] = FRASI_CRITICO if t >= 3 else FRASI_AVVISO
+		var rischio_cessione: bool = _rischio_cessione(sv, t)
+		var frasi: Array[String] = FRASI_CRITICO if rischio_cessione else FRASI_AVVISO
 		_chiudi_avvisi(sv)   # il pulsante dell'intervento passa all'avviso nuovo
 		Notizie.alert_add(sv, "mood", "%s: «%s» %s: «%s»" % [n1, frasi[0], n2, frasi[1]], {"imp": true, "act": "lite", "full": l["a"]})
-		if t >= 3:   # l'avviso critico: chi verrebbe ceduto, e che c'e' ancora una partita per intervenire
+		if rischio_cessione:   # l'avviso critico: chi verrebbe ceduto, e che c'e' ancora una partita per intervenire
 			var via: Dictionary = _da_cedere(sv, a, b)
 			Notizie.alert_add(sv, "mood", "Situazione critica: se %s e %s non fanno pace entro la prossima partita, il club cederà %s a metà del suo valore. Intervieni dalla Posta." % [n1, n2, Notizie.pname(via)], {"imp": true})
 		sv.d["vig"] = {"k": "litigio%d" % t, "t": "Situazione critica nello spogliatoio" if t >= 3 else "Lo spogliatoio è ancora in tensione", "s": "", "e": [], "f": [str(l["a"]), str(l["b"])], "r": [[n1, frasi[0]], [n2, frasi[1]]]}
@@ -217,10 +217,14 @@ static func _da_cedere(sv: StatoCarriera, a: int, b: int) -> Dictionary:
 	return sv.squad[a] if Overall.ovr_x(sv.squad[a]) <= Overall.ovr_x(sv.squad[b]) else sv.squad[b]
 
 
+static func _rischio_cessione(sv: StatoCarriera, t: int) -> bool:
+	return t >= 3 and sv.squad.size() > RosaLinee.SQ_MIN + 1
+
+
 static func _il_club_interviene(sv: StatoCarriera, l: Dictionary, a: int, b: int, n1: String, n2: String) -> void:
 	var t: int = int(l["t"])
 	_chiudi(sv)
-	if t >= 3 and sv.squad.size() > RosaLinee.SQ_MIN + 1:
+	if _rischio_cessione(sv, t):
 		var via: Dictionary = _da_cedere(sv, a, b)
 		var incasso: int = int(Js.arrotonda(float(Economia.sell_value(sv, via)) * QUOTA_CESSIONE))
 		VitaGiocatori.keep_former(sv, via)
@@ -228,9 +232,7 @@ static func _il_club_interviene(sv: StatoCarriera, l: Dictionary, a: int, b: int
 		VitaGiocatori.leave_squad(sv, [via["full"]])
 		sv.chem = clampf(sv.chem + float(AFFIATAMENTO_CLUB[3]), 0.0, 100.0)
 		sv.mor = clampf(sv.mor - 3.0, 0.0, 100.0)
-		Notizie.alert_add(sv, "mood", "Il litigio tra %s e %s è fuori controllo: il club cede %s (incassa solo %d crediti, metà del suo valore). Lo spogliatoio ritrova un po’ di calma." % [n1, n2, Notizie.pname(via), incasso])
+		Notizie.alert_add(sv, "mood", "Il litigio tra %s e %s è fuori controllo: il club cede %s (incassa solo %d crediti, metà del suo valore). Lo spogliatoio ritrova un po’ di calma." % [n1, n2, Notizie.pname(via), incasso], {"imp": true})
 		return
-	var costo: int = mini(int(Js.arrotonda(float(COSTO_CLUB[mini(t, 2)]) * float(Economia.SR_K[sv.sr]))), maxi(0, sv.cash))
-	sv.cash -= costo
 	sv.chem = clampf(sv.chem + float(AFFIATAMENTO_CLUB[t]), 0.0, 100.0)
-	Notizie.alert_add(sv, "mood", "Il club è intervenuto nel litigio tra %s e %s: incontro con i due giocatori (−%d crediti), affiatamento in risalita." % [n1, n2, costo])
+	Notizie.alert_add(sv, "mood", "Il club è intervenuto nel litigio tra %s e %s: incontro con i due giocatori, affiatamento in risalita." % [n1, n2], {"imp": true})

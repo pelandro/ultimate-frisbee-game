@@ -1,7 +1,7 @@
 class_name RosaLinee
 extends RefCounted
 ## La rosa e le linee d'attacco e di difesa. PWA: byFull, idsOf, namesOf, suggestedLines, autoLines, fixLines, matchLine (30-carriera/04-rosa-linee.js).
-## La rosa e' `sv.squad` (schede-giocatore); l'`id` di un giocatore e' la sua posizione nella lista. Le linee (`lineO`, `lineD`) sono liste di 7 nomi completi (`full`).
+## La rosa e' `sv.squad` (schede-giocatore); l'`id` di un giocatore e' la sua posizione nella lista. Le linee (`lineO`, `lineD`) sono liste ordinate di nomi completi (`full`).
 
 const SQ_MIN: int = 12   # rosa minima e massima (PWA: SQ_MIN, SQ_MAX in 04-rosa-linee.js)
 const SQ_MAX: int = 28
@@ -90,7 +90,7 @@ static func auto_lines(sv: StatoCarriera) -> void:
 	sv.d["lineD"] = l["lineD"]
 
 
-## PWA: fixLines(). Linee sempre valide: 7 nomi presenti in rosa. Gli infortunati restano in linea: rientrano da soli quando guariscono.
+## PWA: fixLines(). Completa le linee fino a 7 nomi presenti in rosa e conserva le selezioni in eccesso nell’app. Gli infortunati restano in linea: rientrano da soli quando guariscono.
 static func fix_lines(sv: StatoCarriera) -> void:
 	for k in ["lineO", "lineD"]:
 		var L: Array = []
@@ -109,12 +109,12 @@ static func fix_lines(sv: StatoCarriera) -> void:
 			return Overall.rate(b["s"], "D") - Overall.rate(a["s"], "D") if k == "lineD" else Overall.ovr_x(b) - Overall.ovr_x(a))
 		while L.size() < 7 and not rest.is_empty():
 			L.append(rest.pop_front()["full"])
-		sv.d[k] = L.slice(0, 7)
+		sv.d[k] = L.slice(0, 7) if RegolePwa.solo_pwa else L
 
 
 ## PWA: matchLine(k). La linea di oggi: al posto di chi e' infortunato entra il migliore disponibile dello stesso ruolo (la linea salvata non cambia). Ritorna gli id.
 static func match_line(sv: StatoCarriera, k: String) -> Array:
-	var ids: Array = ids_of(sv, sv.d.get(k, []))
+	var ids: Array = ids_of(sv, sv.d.get(k, [])).slice(0, 7)
 	var out: Array = []
 	var oth: Array = sv.d.get("lineD" if k == "lineO" else "lineO", [])
 	for id in ids:

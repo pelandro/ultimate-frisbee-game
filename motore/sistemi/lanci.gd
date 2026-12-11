@@ -420,6 +420,8 @@ func hb_window() -> Variant:
 	var mk: GiocatoreSim = g.marker
 	if g.mode != "play" or g.flight != null or g.walk != null or h == null or h.t != 1 or mk == null or mk.t != 0 or not s.defman() or g.skip == true:
 		return null
+	if g.opt.get("difesa_torneo", false) and mk != g.ctrl:
+		return null
 	if MathJs.hypot(mk.x - h.x, mk.y - h.y) > 3.8 or g.think <= 0.0:
 		return null
 	var wd: float = hb_dur(h, mk)
@@ -602,6 +604,9 @@ func assign_flight() -> void:
 			if q != null and s.rng.prossimo() < 0.3 + 0.5 * q.s.vis / 100.0 + s.punto.aik(q.t)["sprint"]:
 				ai.append(q)
 		g.ai_sprint = ai
+	if pp == 1 and g.opt.get("difesa_torneo", false) and not g.auto:
+		g.ctrl_f = f
+		s.ia_def.auto_ctrl()
 
 
 ## PWA: updateDisc(dt). Muove il disco: il pull in volo e a terra, il disco in mano, il lancio.

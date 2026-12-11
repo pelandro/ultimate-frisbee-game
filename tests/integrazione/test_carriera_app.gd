@@ -206,6 +206,26 @@ func test_rosa_e_decisioni() -> void:
 			break
 		await albero.process_frame
 	uguale("nella vista a carte c'e' una carta per giocatore", sv.squad.size(), quante.size())
+	var panchina: int = sv.squad.find_custom(func(p: Dictionary) -> bool: return not (sv.d["lineO"] as Array).has(p["full"]))
+	var carta_panchina: Control = carte.find_child("carta%d" % panchina, true, false)
+	(carta_panchina.find_child("lineO", true, false) as Button).pressed.emit()
+	ok("si può aggiungere un ottavo giocatore dalle carte", (sv.d["lineO"] as Array).size() == 8 and _testi(carte).has(TestataRosa.avviso_eccesso(sv)))
+	RosaLinee.fix_lines(sv)
+	uguale("la selezione resta intera ma la partita schiera sette giocatori", [8, 7], [(sv.d["lineO"] as Array).size(), RosaLinee.match_line(sv, "lineO").size()])
+	var primo: int = RosaLinee.by_full(sv, sv.d["lineO"][0])
+	var carta_primo: Control = null
+	for i in 300:
+		carta_primo = carte.find_child("carta%d" % primo, true, false)
+		if carta_primo != null and not carta_primo.is_queued_for_deletion():
+			break
+		await albero.process_frame
+	(carta_primo.find_child("lineO", true, false) as Button).pressed.emit()
+	ok("tolto il titolare entra il sostituto e sparisce l’avviso", TestataRosa.avviso_eccesso(sv) == "" and (sv.d["lineO"] as Array).has(sv.squad[panchina]["full"]))
+	for i in 300:
+		quante = carte.find_children("carta*", "Button", true, false)
+		if quante.size() == sv.squad.size() and not quante[0].is_queued_for_deletion():
+			break
+		await albero.process_frame
 	(quante[0] as Button).pressed.emit()
 	await albero.process_frame
 	var scheda: Array[String] = _pulsanti(carte)

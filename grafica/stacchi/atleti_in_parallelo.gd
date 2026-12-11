@@ -18,18 +18,23 @@ static func chiave(kits: Array, face: int, pose: Variant, rot: float, tt: float,
 	return hash([kits[who.t], face, pose, rot, fase, hu, ghost, who.t, who.look])
 
 
-## richieste: [[face, pose, rot, tt, hu, ghost, who]], come nel passaggio a vuoto di DisegnoStacco.
+## richieste: [[face, pose, rot, tt, hu, ghost, who]], raccolte durante il disegno.
 func prepara(richieste: Array, kits: Array) -> void:
-	if _memoria.size() + richieste.size() > MAX_MEMORIA:
-		_memoria.clear()
 	_lavoro.clear()
 	var visti: Dictionary = {}
 	for r in richieste:
 		var k: int = chiave(kits, r[0], r[1], r[2], r[3], r[4], r[5], r[6])
-		if _memoria.has(k) or visti.has(k):
+		if visti.has(k):
 			continue
 		visti[k] = true
-		_lavoro.append([k, r])
+		if _memoria.has(k):
+			# Dictionary conserva l’ordine di inserimento. Le pose usate vanno in fondo.
+			var posa: Dictionary = _memoria[k]
+			_memoria.erase(k)
+			_memoria[k] = posa
+		else:
+			_lavoro.append([k, r])
+	_libera_spazio(_lavoro.size())
 	if _lavoro.is_empty():
 		return
 	_kits = kits
@@ -46,6 +51,19 @@ func prepara(richieste: Array, kits: Array) -> void:
 		_memoria[_lavoro[i][0]] = _risultati[i]
 
 
+func _libera_spazio(nuove: int) -> void:
+	var eccedenza: int = _memoria.size() + nuove - MAX_MEMORIA
+	if eccedenza <= 0:
+		return
+	var vecchie: Array[int] = []
+	for k in _memoria:
+		vecchie.append(k)
+		if vecchie.size() == eccedenza:
+			break
+	for k in vecchie:
+		_memoria.erase(k)
+
+
 func _calcola(i: int) -> void:
 	var r: Array = _lavoro[i][1]
 	_risultati[i] = _atleti[i].rasterizza(_kits, r[0], r[1], r[2], r[3], r[4], r[5], r[6])
@@ -56,6 +74,7 @@ func disegna(atleta: Atleta, p: Pittore, kits: Array, x: float, gy: float, hip_h
 	var e: Variant = _memoria.get(k)
 	if e == null:
 		e = atleta.rasterizza(kits, face, pose, rot, tt, hu, ghost, who)
+		_libera_spazio(1)
 		_memoria[k] = e
 	if not e.has("tex"):
 		e["tex"] = ImageTexture.create_from_image(e["img"])

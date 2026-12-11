@@ -43,3 +43,19 @@ func test_corpo_e_scia_del_fotogramma_corrente() -> void:
 			at.disegna(atteso, kits, v["dx"], 150.0, v["hip"], 1, v["pose"], v["rot"], t, 38.6, 1.0, ghost, chi)
 			par.disegna(at, ottenuto, kits, v["dx"], 150.0, v["hip"], 1, v["pose"], v["rot"], t, 38.6, 1.0, ghost, chi)
 	ok("corpo e scia coincidono con il disegno diretto per ogni fotogramma del tuffo", ottenuto.chiamate == atteso.chiamate)
+
+
+func test_memoria_piena_conserva_le_pose_recenti() -> void:
+	var par: AtletiInParallelo = AtletiInParallelo.new()
+	var kits: Array = Stadio.UNI_BASE
+	var chi: Chi = Chi.new()
+	var esistente: Array = [1, "up", 0.31, 5.0, 38.6, false, chi]
+	var k: int = AtletiInParallelo.chiave(kits, 1, "up", 0.31, 5.0, 38.6, false, chi)
+	par.prepara([esistente], kits)
+	var immagine: Image = par._memoria[k]["img"]
+	for i in range(1, AtletiInParallelo.MAX_MEMORIA):
+		par._memoria[-i] = {}
+	par.prepara([esistente, [1, "run", 0.0, 0.06, 38.6, false, chi]], kits)
+	uguale("la cache resta entro il limite", AtletiInParallelo.MAX_MEMORIA, par._memoria.size())
+	ok("la posa appena richiesta conserva la stessa immagine", par._memoria.get(k, {}).get("img") == immagine)
+	ok("si elimina solo la posa meno recente", not par._memoria.has(-1) and par._memoria.has(-2))

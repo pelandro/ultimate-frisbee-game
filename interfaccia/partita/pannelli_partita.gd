@@ -59,6 +59,7 @@ func _apri(titolo: String, sottotitolo: String = "", largo: float = 520.0) -> VB
 	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	radice.add_child(centro)
 	var pann: PanelContainer = TemaPixel.pannello()
+	largo = Layout.larghezza_finestra(largo, get_viewport_rect().size.x, pann.get_theme_stylebox("panel").get_minimum_size().x)
 	pann.custom_minimum_size = Vector2(largo, 0)
 	centro.add_child(pann)
 	var scorri: ScrollContainer = ScrollContainer.new()   # un riquadro lungo (fine partita di carriera) scorre invece di uscire dallo schermo
