@@ -5,6 +5,8 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **Tuffi e salti**. Le scene laterali calcolano le pose una volta per fotogramma e riusano le immagini più recenti. Nei tuffi contesi in campo chi manca la presa si ferma prima, e nel replay della meta il disco segue la mano di chi lo ha preso.
+
 - **Difesa sperimentale in Torneo**. Controlli il marcatore del portatore e passi al marcatore del ricevitore al rilascio del disco. L’handblock resta sul campo. Salti e tuffi da giocare si risolvono nelle scene laterali.
 
 - **Riconoscimenti**. Il codice dispositivo nella scheda Altro si può selezionare e copiare con un pulsante.

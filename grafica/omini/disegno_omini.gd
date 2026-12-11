@@ -212,8 +212,7 @@ func _disegna_posa(q: GiocatoreSim, x: int, y: int, dvp: float, ddir: int, ghost
 		puppet_dive(x, y, un, lk, int(cel["dive"]["dir"]), float(cel["dive"]["lift"]))
 		nodo.mano = Vector2i.ZERO
 	elif dvp > 0.45:
-		puppet_dive(x + ddir * 6 * dvp, y, un, lk, ddir, 2.0 + 7.0 * air)
-		nodo.mano = Vector2i.ZERO
+		nodo.mano = puppet_dive(x + ddir * 6 * dvp, y, un, lk, ddir, 2.0 + 7.0 * air) - Vector2i(x, y)
 	else:
 		nodo.mano = puppet(x, y, un, lk, fp, pp, a_ph_corrente, run, arm, ex) - Vector2i(x, y)
 	if g.hero_on:
@@ -258,7 +257,7 @@ func cattura(s: MatchSim) -> Dictionary:
 	var holder: int = -1
 	for i in tutti.size():
 		var q: GiocatoreSim = tutti[i]
-		if q == g.holder:
+		if q == g.holder and g.flight == null and (g.walk == null or Js.vero(g.walk.get("stage"))):
 			holder = i
 		var a: Dictionary = _a(q)
 		lista.append({"team": q.t, "look": EroiAspetto.aspetto(g, q, look_of(q)), "hero": EroiAspetto.testa(g, q) if EroiAspetto.visibile(g, q) else null, "scale": EroiAspetto.scala(g, q), "x": q.x, "y": q.y, "face": a["fc"] if a["fc"] != 0 else int(g.dir[q.t]), "speed": Vector2(q.vx, q.vy).length(),
@@ -267,28 +266,10 @@ func cattura(s: MatchSim) -> Dictionary:
 	return {"p": lista, "d": [d["x"], d["y"], d["z"]], "h": holder, "kind": g.flight["kind"] if g.flight != null else null}
 
 
-## PWA: renderReplay(frame,dt), la parte degli omini e del disco (il campo e la camera sono quelli di sempre). Immediato: dura pochi secondi.
 func disegna_replay(frame: Dictionary, look: Dictionary) -> void:
 	pal = look["pal"]
 	uni = look["uni"]
-	var lista: Array = frame["p"]
-	var ordine: Array = range(lista.size())
-	ordine = Js.ordina_stabile(ordine, func(a: int, b: int) -> float: return lista[a]["y"] - lista[b]["y"])
-	for idx in ordine:
-		var q: Dictionary = lista[idx]
-		var x: int = cam.sxw(q["x"])
-		var y: int = cam.syw(q["y"])
-		p.pell(x + 1, y, 5, 1, "rgba(10,30,10,.28)")
-		if idx == int(frame["h"]):
-			p.pring(x, y, 9, 3, pal["gold"], 1)
-		if q["dive"] > 0.45:
-			puppet_dive(x + q["dir"] * 6 * q["dive"], y, uni[q["team"]], q["look"], q["dir"], 2.0 + 7.0 * q["air"])
-		else:
-			puppet(x, y, uni[q["team"]], q["look"], q["face"], q["pose"], q["phase"], minf(1.0, q["speed"] / 6.0), 0.0, {"hero": q.get("hero"), "sc": q.get("scale", 1.0)})
-	var d: Array = frame["d"]
-	var lift: float = d[2] * cam.s * 0.5
-	p.pell(cam.sxw(d[0]), cam.syw(d[1]), 3, 1, "rgba(10,30,10,.28)")
-	pdisc_sprite(cam.sxw(d[0]), cam.syw(d[1]) - lift - 2, _tick * 22.0, 2 if lift > 10.0 else 1, 0, frame["kind"] == "hammer")
+	DisegnoReplay.disegna(self, frame, _tick)
 
 
 # ---------------------------------------------------------------- tuffo
@@ -684,8 +665,8 @@ func _passo_oro(q: GiocatoreSim) -> int:
 
 
 ## PWA: puppetDive: il disegno sta in omino_in_tuffo.gd.
-func puppet_dive(xf: float, yf: float, un: Dictionary, lk: Dictionary, d: int, lift: float) -> void:
-	OminoInTuffo.disegna(p, xf, yf, un, lk, d, lift)
+func puppet_dive(xf: float, yf: float, un: Dictionary, lk: Dictionary, d: int, lift: float) -> Vector2i:
+	return OminoInTuffo.disegna(p, xf, yf, un, lk, d, lift)
 
 
 # ---------------------------------------------------------------- giocatori in campo
@@ -859,7 +840,7 @@ func disegna_giocatori(s: MatchSim, dt: float, look: Dictionary, ing: Dictionary
 		if nodo.get_index() != profondita:
 			contenitore.move_child(nodo, profondita)
 		profondita += 1
-		if dvp <= 0.45 and not (C != null and C.has("dive")):
+		if not (C != null and C.has("dive")):
 			a["hx"] = nodo.mano.x + x
 			a["hy"] = nodo.mano.y + y
 			a["ht"] = _tick   # il disco in mano segue la mano (drawDisc)
@@ -920,6 +901,10 @@ func pdisc_sprite(xf: float, yf: float, spin: float, sz: int, tl: int, inv: bool
 	DiscoPixel.disegna(p, xf, yf, spin, sz, tl, inv)
 
 
+static func _disco_sulla_mano(mano: Vector2i, verso: int) -> Vector2i:
+	return mano + Vector2i(1 + 2 * verso, 1)
+
+
 ## PWA: drawDisc(). Disco in mano (segue la mano), in volo (traiettoria, punto d'arrivo, scia, ombra e altezza) o a terra.
 func disegna_disco(s: MatchSim) -> void:
 	if esultanze.disco(s):   # durante un'esultanza il disco lo disegna esultanze.gd (in mano, schiacciato a terra, lanciato in alto)
@@ -961,16 +946,13 @@ func disegna_disco(s: MatchSim) -> void:
 	if f == null and car != null:
 		var ac: Dictionary = _a(car)
 		var fc: int = ac["fc"] if ac["fc"] != 0 else int(g.dir[car.t])
-		var dva: bool = dv_attivo(g, car)
-		var dvp: float = dive_prog(g, car) if dva else 0.0
 		x = cam.sxw(car.x) + fc * 6
 		y = cam.syw(car.y) - 8
-		if ac["ht"] == _tick and not dva:   # nella mano vera: si sposta col caricamento del lancio
-			x = ac["hx"] + 1 + fc * 2
-			y = ac["hy"] + 1
-		if dvp > 0.45:
-			x = cam.sxw(car.x) + float(car.dv["dir"]) * (6.0 * dvp + 14.0)
-			y = cam.syw(car.y) - 5 - _ri(2.0 + 7.0 * dive_air(g, car))
+		if ac["ht"] == _tick:
+			var verso: int = int(car.dv["dir"]) if dive_prog(g, car) > 0.0 else fc
+			var centro: Vector2i = _disco_sulla_mano(Vector2i(ac["hx"], ac["hy"]), verso)
+			x = centro.x
+			y = centro.y
 		if g.walk != null and not Js.vero(g.walk.get("stage")):
 			x = cam.sxw(d["x"])
 			y = cam.syw(d["y"])
