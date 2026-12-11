@@ -59,12 +59,17 @@ func test_trascinando_su_un_pulsante_si_scorre() -> void:
 	for i in 6:
 		_muovi(vp, Vector2(100, 200 - 20 * (i + 1)), Vector2(0, -20))
 		await albero.process_frame
+	var finito: Array[bool] = [false]
+	scorri.scroll_ended.connect(func() -> void: finito[0] = true, CONNECT_ONE_SHOT)
 	_tocco(vp, Vector2(100, 80), false)
 	await albero.process_frame
 	ok("trascinando si scorre", scorri.scroll_vertical > 60, str(scorri.scroll_vertical))
 	ok("e il pulsante non viene premuto", premuti[0] == 0, str(premuti[0]))
-	for i in 30:
+	# Godot consuma il primo tocco mentre la lista ha ancora inerzia.
+	var scadenza: int = Time.get_ticks_msec() + 5000
+	while not finito[0] and Time.get_ticks_msec() < scadenza:
 		await albero.process_frame
+	ok("lo scorrimento finisce dopo il rilascio", finito[0])
 	_tocco(vp, Vector2(100, 100), true)
 	_tocco(vp, Vector2(100, 100), false)
 	await albero.process_frame

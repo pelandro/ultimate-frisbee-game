@@ -212,6 +212,8 @@ func _traguardi(dove: Container) -> void:
 	var ut: Dictionary = UtApp.ut
 	var pt: int = int(onl.p["p"]) if not onl.p.is_empty() else ClassificaUt.UTO_START
 	var presi: int = int(ut.get("ms", 0))
+	if not onl.hm:
+		presi = ClassificaUt.premi_real(ClassificaUt.uto_mile_pts(presi))
 	var N: int = ClassificaUt.UTO_MILE_PK.size()
 	var prossimo: int = presi + 1
 	var riquadro: PanelContainer = PanelContainer.new()   # PWA: .urm
@@ -230,8 +232,9 @@ func _traguardi(dove: Container) -> void:
 	riquadro.add_child(lista)
 	lista.add_child(_intestazione_pixel("Traguardi"))
 	var io: bool = false
-	for i in range(N, 0, -1):
-		var punti: int = ClassificaUt.uto_mile_pts(i)
+	var ultimo: int = N if onl.hm else clampi(prossimo, N, ClassificaUt.REAL_TRAGUARDI.size())
+	for i in range(ultimo, ultimo - N, -1):
+		var punti: int = ClassificaUt.uto_mile_pts(i) if onl.hm else ClassificaUt.REAL_TRAGUARDI[i - 1]
 		if not io and pt >= punti:
 			io = true
 			lista.add_child(_segno_tu(pt))
@@ -242,15 +245,15 @@ func _traguardi(dove: Container) -> void:
 			disco = DiscoUt.new(CarteUt.ut_pk_q(hp), str(CarteUt.ut_pack_size(hp, false)), "S")
 			testo = "%s · %d eroi" % [EroiUt.ut_hero_pack_name(hp), CarteUt.ut_pack_size(hp, false)]
 		else:
-			var pk: int = ClassificaUt.uto_mile_pack(i)
+			var pk: int = ClassificaUt.pacchetto_real(i)
 			var q: int = CarteUt.ut_pk_q(pk)
 			disco = DiscoUt.new(q, str(CarteUt.ut_pack_size(pk, false)), "")
-			testo = "%s · %d giocatori + %d accessori%s" % ["Super pacchetto" if q == 6 else PacchettiUt.UT_PQN[q], CarteUt.ut_pack_size(pk, false), CarteUt.ut_pack_size(ClassificaUt.uto_mile_eq(i), false), " · potenziamenti" if i == 1 else ""]
+			testo = "%s · %d giocatori + %d accessori%s" % ["Super pacchetto" if q == 6 else PacchettiUt.UT_PQN[q], CarteUt.ut_pack_size(pk, false), CarteUt.ut_pack_size(ClassificaUt.pacchetto_real(i, true), false), " · potenziamenti" if i == 1 else ""]
 		lista.add_child(_traguardo(disco, punti, testo, "done" if i <= presi else ("next" if i == prossimo else ""), maxi(0, punti - pt)))
 	if not io:
 		lista.add_child(_segno_tu(pt))
-	if presi >= N:
-		var poi: Label = TemaPixel.etichetta("Poi un %s ogni %d punti: il prossimo a %d." % [EroiUt.ut_hero_pack_name(EroiUt.ut_hero_mile(presi + 1)) if onl.hm else "Super pacchetto", ClassificaUt.UTO_MILE, ClassificaUt.uto_mile_pts(presi + 1)], 13, TemaPixel.MUTE)
+	if onl.hm and presi >= N:
+		var poi: Label = TemaPixel.etichetta("Poi un %s ogni %d punti: il prossimo a %d." % [EroiUt.ut_hero_pack_name(EroiUt.ut_hero_mile(presi + 1)), ClassificaUt.UTO_MILE, ClassificaUt.uto_mile_pts(presi + 1)], 13, TemaPixel.MUTE)
 		poi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lista.add_child(poi)
 

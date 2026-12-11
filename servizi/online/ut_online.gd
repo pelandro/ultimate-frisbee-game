@@ -457,22 +457,15 @@ func riallinea_stagione() -> void:
 func traguardi(ut: Dictionary) -> int:
 	if p.is_empty() or not Js.vero(ut.get("rp")):
 		return 0
+	if not hm:
+		return ClassificaUt.assegna_premi_real(ut, int(p["p"]))
 	var n: int = 0
 	var tot: int = ClassificaUt.uto_miles(int(p["p"]))
-	if hm:
-		while int(ut.get("ms", 0)) < tot:   # Superpoteri: i giocatori arrivano da Real player, qui solo pacchetti eroi (sempre migliori)
-			ut["ms"] = int(ut.get("ms", 0)) + 1
-			ut["msh"] = ut["ms"]
-			(ut["packs"] as Array).append(EroiUt.ut_hero_mile(int(ut["ms"])))
-			n += 1
-		return n
-	while int(ut.get("ms", 0)) < tot:
+	while int(ut.get("ms", 0)) < tot:   # Superpoteri: la rosa arriva da Real Player, qui si guadagnano soltanto eroi.
 		ut["ms"] = int(ut.get("ms", 0)) + 1
-		(ut["packs"] as Array).append(ClassificaUt.uto_mile_pack(int(ut["ms"])))
+		ut["msh"] = ut["ms"]
+		(ut["packs"] as Array).append(EroiUt.ut_hero_mile(int(ut["ms"])))
 		n += 1
-	while int(ut.get("mse", 0)) < int(ut.get("ms", 0)):
-		ut["mse"] = int(ut.get("mse", 0)) + 1
-		(ut["packs"] as Array).append(ClassificaUt.uto_mile_eq(int(ut["mse"])))
 	return n
 
 
@@ -554,8 +547,17 @@ func registra(ut: Dictionary, win: bool, mete: int) -> String:
 			(" (%d in più perché l’avversario aveva più punti di te)" % int(c["bonus"])) if int(c["bonus"]) != 0 else ""]
 	m += " +%d ◆" % gemme
 	if pk != 0:
-		var premio: String = ((("%d pacchetti eroi" % pk) if pk > 1 else "un pacchetto eroi") + " da aprire") if hm else (((("%d serie di pacchetti premio (giocatori e accessori)" % pk) if pk > 1 else "un pacchetto di giocatori e uno di accessori") + " da aprire") + (", e da ora puoi potenziare le carte" if int(ut["ms"]) == pk else ""))
-		m += " Traguardo dei %d punti raggiunto: %s." % [ClassificaUt.uto_mile_pts(int(ut["ms"])), premio]
+		var punti_premio: int = ClassificaUt.uto_mile_pts(int(ut["ms"]))
+		var premio: String
+		if hm:
+			premio = ("%d pacchetti eroi" % pk if pk > 1 else "un pacchetto eroi") + " da aprire"
+		else:
+			var raggiunti: int = ClassificaUt.premi_real(np)
+			punti_premio = ClassificaUt.REAL_TRAGUARDI[raggiunti - 1]
+			premio = ("%d serie di pacchetti premio (giocatori e accessori)" % pk if pk > 1 else "un pacchetto di giocatori e uno di accessori") + " da aprire"
+			if raggiunti == pk:
+				premio += ", e da ora puoi potenziare le carte"
+		m += " Traguardo dei %d punti raggiunto: %s." % [punti_premio, premio]
 	if dv1 < dv0:
 		m += " Promosso in %s!" % ClassificaUt.uto_div_name(dv1)
 	elif dv1 > dv0:

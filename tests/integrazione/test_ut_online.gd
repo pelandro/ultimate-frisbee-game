@@ -130,6 +130,39 @@ func test_giro_online() -> void:
 	ArchivioUt.cartella = Salvataggi.CARTELLA
 
 
+func test_traguardi_real_player_distanziati() -> void:
+	var ut: Dictionary = UltimateTeam.nuovo()
+	ut["rp"] = true
+	uguale("Real Player sblocca il primo premio a 1100", 1, ClassificaUt.assegna_premi_real(ut, 1100))
+	ok("il primo premio sblocca i potenziamenti", not UltimateTeam.up_lock(ut))
+	uguale("bastano i premi effettivi per saltare più traguardi", 2, ClassificaUt.assegna_premi_real(ut, 1500))
+	uguale("dopo 1500 non arrivano pacchetti ogni 100 punti", 0, ClassificaUt.assegna_premi_real(ut, 1900))
+	uguale("una retrocessione e la risalita non ripetono i premi", 0, ClassificaUt.assegna_premi_real(ut, 1500))
+	uguale("tre traguardi danno tre coppie di pacchetti", 6, (ut["packs"] as Array).size())
+
+	var salvataggio: Dictionary = UltimateTeam.a_dizionario(ut)
+	salvataggio["ms"] = 9   # prima del bilanciamento, premi riscossi fino a 1900
+	salvataggio["mse"] = 9
+	var esistente: Dictionary = UltimateTeam.da_dizionario(salvataggio)
+	uguale("un profilo esistente incassa solo il nuovo traguardo", 1, ClassificaUt.assegna_premi_real(esistente, 2000))
+	uguale("la coppia nuova si aggiunge ai pacchetti salvati", 8, (esistente["packs"] as Array).size())
+	uguale("il saldo finale include solo il premio nuovo", [85, 335], (esistente["packs"] as Array).slice(-2))
+
+	uguale("il premio a 2500 resta Platino", 85, ClassificaUt.pacchetto_real(ClassificaUt.premi_real(2500)))
+	uguale("il primo Super pacchetto arriva a 3100", 96, ClassificaUt.pacchetto_real(ClassificaUt.premi_real(3100)))
+
+func test_prezzi_real_player() -> void:
+	var ut: Dictionary = UltimateTeam.nuovo()
+	var standard: Dictionary = UltimateTeam.shop_list(ut)[0]
+	uguale("il pacchetto del torneo conserva il suo prezzo", 90, UltimateTeam.prezzo_pacchetto(ut, standard))
+	ut["rp"] = true
+	uguale("il negozio mostra il prezzo Real Player ribilanciato", 300, UltimateTeam.prezzo_pacchetto(ut, standard))
+	ut["coins"] = 299
+	ok("l’acquisto rispetta il nuovo costo", not UltimateTeam.compra(ut, "std"))
+	ut["coins"] = 300
+	ok("l’acquisto scala esattamente il prezzo Real Player", UltimateTeam.compra(ut, "std") and ut["coins"] == 0)
+
+
 func test_database_senza_stagioni() -> void:
 	var cartelle: Array = ["user://prova_online_d/"]
 	ArchivioUt.cartella = "user://prova_online_ut/"
