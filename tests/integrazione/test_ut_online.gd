@@ -151,6 +151,18 @@ func test_traguardi_real_player_distanziati() -> void:
 	uguale("il premio a 2500 resta Platino", 85, ClassificaUt.pacchetto_real(ClassificaUt.premi_real(2500)))
 	uguale("il primo Super pacchetto arriva a 3100", 96, ClassificaUt.pacchetto_real(ClassificaUt.premi_real(3100)))
 
+func test_prezzi_real_player() -> void:
+	var ut: Dictionary = UltimateTeam.nuovo()
+	var standard: Dictionary = UltimateTeam.shop_list(ut)[0]
+	uguale("il pacchetto del torneo conserva il suo prezzo", 90, UltimateTeam.prezzo_pacchetto(ut, standard))
+	ut["rp"] = true
+	uguale("il negozio mostra il prezzo Real Player ribilanciato", 300, UltimateTeam.prezzo_pacchetto(ut, standard))
+	ut["coins"] = 299
+	ok("l’acquisto rispetta il nuovo costo", not UltimateTeam.compra(ut, "std"))
+	ut["coins"] = 300
+	ok("l’acquisto scala esattamente il prezzo Real Player", UltimateTeam.compra(ut, "std") and ut["coins"] == 0)
+
+
 func test_database_senza_stagioni() -> void:
 	var cartelle: Array = ["user://prova_online_d/"]
 	ArchivioUt.cartella = "user://prova_online_ut/"

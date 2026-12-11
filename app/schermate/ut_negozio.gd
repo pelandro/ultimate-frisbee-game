@@ -95,7 +95,7 @@ func _pacchetto(ut: Dictionary, it: Dictionary) -> Control:
 	var spazio: Control = Control.new()
 	spazio.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(spazio)
-	var c: int = int(it["cost"][1 if Js.vero(ut.get("rp")) else 0])
+	var c: int = UltimateTeam.prezzo_pacchetto(ut, it)
 	var b: Button = TemaPixel.pulsante("Compra · %s %s" % ["∞" if _illimitato else str(c), TraduzioneGioco.MONETA], "go")
 	b.name = "compra_%s" % it["k"]
 	b.add_theme_font_size_override("font_size", 16)

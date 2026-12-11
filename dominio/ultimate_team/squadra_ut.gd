@@ -366,12 +366,22 @@ static func riscuoti(ut: Dictionary, id: String) -> String:
 
 ## PWA: UT_SHOP. I pacchetti in vendita: prezzo [torneo contro il computer, Real player].
 const UT_SHOP: Array = [
-	{"k": "std", "n": "Pacchetto", "cards": 5, "code": 1, "q": 1, "role": "", "cost": [90, ClassificaUt.UTO_PACK], "d": "5 carte: handler, cutter e defender. Più sono forti, più sono rare."},
-	{"k": "oro", "n": "Pacchetto oro", "cards": 5, "code": 54, "q": 4, "role": "", "cost": [220, 700], "d": "5 carte con molte più probabilità di Rari, Epici e Leggende. Almeno un Raro garantito."},
-	{"k": "han", "n": "Pacchetto Handler", "cards": 3, "code": 131, "q": 1, "role": "H", "cost": [65, 225], "d": "3 carte, tutte Handler: per costruire il tuo gioco al disco."},
-	{"k": "cut", "n": "Pacchetto Cutter", "cards": 3, "code": 231, "q": 1, "role": "C", "cost": [65, 225], "d": "3 carte, tutte Cutter: per tagliare e correre in campo."},
-	{"k": "eq", "n": "Pacchetto equipaggiamento", "cards": 2, "code": 321, "q": 1, "role": "E", "cost": [120, 470], "d": "2 accessori diversi che potenziano tutta la squadra. I doppioni diventano gettoni."},
+	{"k": "std", "n": "Pacchetto", "cards": 5, "code": 1, "q": 1, "role": "", "cost": [90, 130], "d": "5 carte: handler, cutter e defender. Più sono forti, più sono rare."},
+	{"k": "oro", "n": "Pacchetto oro", "cards": 5, "code": 54, "q": 4, "role": "", "cost": [220, 320], "d": "5 carte con molte più probabilità di Rari, Epici e Leggende. Almeno un Raro garantito."},
+	{"k": "han", "n": "Pacchetto Handler", "cards": 3, "code": 131, "q": 1, "role": "H", "cost": [65, 90], "d": "3 carte, tutte Handler: per costruire il tuo gioco al disco."},
+	{"k": "cut", "n": "Pacchetto Cutter", "cards": 3, "code": 231, "q": 1, "role": "C", "cost": [65, 90], "d": "3 carte, tutte Cutter: per tagliare e correre in campo."},
+	{"k": "eq", "n": "Pacchetto equipaggiamento", "cards": 2, "code": 321, "q": 1, "role": "E", "cost": [120, 160], "d": "2 accessori diversi che potenziano tutta la squadra. I doppioni diventano gettoni."},
 ]
+
+
+const PREZZI_REAL: Dictionary = {"std": 300, "oro": 700, "han": 225, "cut": 225, "eq": 470}
+
+
+## Il listino storico serve alla parità con la PWA. L’app usa quello ribilanciato per Real Player.
+static func prezzo_pacchetto(ut: Dictionary, pacchetto: Dictionary) -> int:
+	if not Js.vero(ut.get("rp")):
+		return int(pacchetto["cost"][0])
+	return int(pacchetto["cost"][1]) if RegolePwa.solo_pwa else int(PREZZI_REAL[pacchetto["k"]])
 
 
 ## PWA: utShopList(). In Superpoteri il Negozio vende solo skin.
@@ -383,7 +393,7 @@ static func shop_list(ut: Dictionary) -> Array:
 static func compra(ut: Dictionary, k: String, gratuito: bool = false) -> bool:
 	for it in shop_list(ut):
 		if it["k"] == k:
-			var c: int = int(it["cost"][1 if Js.vero(ut.get("rp")) else 0])
+			var c: int = prezzo_pacchetto(ut, it)
 			if not gratuito:
 				if int(ut["coins"]) < c:
 					return false
