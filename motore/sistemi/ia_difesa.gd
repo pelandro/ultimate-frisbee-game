@@ -27,6 +27,14 @@ const DEEP_FILT: float = 9.0
 const HELP_GS: float = 1.0   # metri dalla parte della meta che tiene chi aiuta
 
 
+const ANTICIPO_PASSO: float = 0.20
+const ANTICIPO_RECUPERO: float = 0.30
+
+var _anticipo: GiocatoreSim
+var _direzione_anticipo: Vector2
+var _tempo_anticipo: float = 0.0
+
+
 ## PWA: zoneAssign(). Assegna a ogni difensore (tranne il marcatore) un posto della zona, a coppie in ordine di distanza.
 func zone_assign() -> void:
 	var pp: int = g.poss
@@ -52,6 +60,32 @@ func zone_assign() -> void:
 		e[1].zs = float(e[2])
 
 
+func _anticipo_disponibile() -> bool:
+	return g.opt.get("difesa_torneo", false) and s.defman() and not g.auto and g.skip != true and g.mode == "play" and g.poss == 1 and g.pull == null and g.walk == null and not g.scheme_open and g.paused != true and g.freeze <= 0.0 and g.ctrl != null and g.ctrl.dv == null
+
+
+func anticipo_pronto() -> bool:
+	return _anticipo_disponibile() and _tempo_anticipo <= 0.0 and g.cdir != null and Vector2(g.cdir["x"], g.cdir["y"]).length_squared() > 0.01
+
+
+func avvia_anticipo() -> void:
+	if not anticipo_pronto():
+		return
+	_anticipo = g.ctrl
+	_direzione_anticipo = Vector2(g.cdir["x"], g.cdir["y"]).normalized()
+	_tempo_anticipo = ANTICIPO_PASSO + ANTICIPO_RECUPERO
+	g.ctrl_by = true
+	s.ganci.emetti("vibe", [12])
+
+
+func recupero_anticipo() -> bool:
+	return _tempo_anticipo > 0.0
+
+
+func in_anticipo(q: GiocatoreSim) -> bool:
+	return _anticipo == q and _tempo_anticipo > ANTICIPO_RECUPERO
+
+
 ## PWA: autoCtrl(). Sceglie il difensore che guidi (difesa manuale).
 func auto_ctrl() -> void:
 	if g.auto or g.poss != 1 or not s.defman():
@@ -59,6 +93,8 @@ func auto_ctrl() -> void:
 		return
 	var f: Variant = g.flight
 	if g.opt.get("difesa_torneo", false):
+		if g.ctrl_by == true and t[0].has(g.ctrl):
+			return
 		var uomo: GiocatoreSim = f["intended"] if f != null else g.holder
 		for q in t[0]:
 			if uomo != null and q.mark == uomo:
@@ -172,6 +208,9 @@ func mark_tgt(q: GiocatoreSim, x: float, y: float, dt: float, fast: bool) -> Dic
 ## PWA: updateDefenders(dt). Muove i difensori: marcatore sul portatore, uomo (con anticipo, aiuti, lettura dello schema) o zona.
 func update_defenders(dt: float) -> void:
 	var pp: int = g.poss
+	if _anticipo != null and (pp != 1 or g.skip == true or g.auto or not s.defman() or not t[0].has(_anticipo)):
+		_anticipo = null
+		_tempo_anticipo = 0.0
 	var d_t: Array = t[1 - pp]
 	var a_t: Array = t[pp]
 	var d: float = dir_of(pp)
@@ -257,6 +296,17 @@ func update_defenders(dt: float) -> void:
 					a.mark = b.mark
 					b.mark = tm
 	for q in d_t:
+		if q == _anticipo and recupero_anticipo():
+			var velocita: float = s.mov.vmax_of(q)
+			var quota: float = clampf((_tempo_anticipo - dt - ANTICIPO_RECUPERO) / ANTICIPO_PASSO, 0.0, 1.0)
+			var passo: Vector2 = _direzione_anticipo * velocita * (0.25 + 1.30 * quota)
+			if _tempo_anticipo <= ANTICIPO_RECUPERO:
+				passo *= _tempo_anticipo / ANTICIPO_RECUPERO
+			q.vx = passo.x
+			q.vy = passo.y
+			q.x = clampf(q.x + q.vx * dt, 0.5, FIELD_L - 0.5)
+			q.y = clampf(q.y + q.vy * dt, 0.5, FIELD_W - 0.5)
+			continue
 		if not g.draft_eroi.is_empty() and (s.eroi.hero_on(q, "lupo") or s.eroi.chimera(q)) and (q != g.ctrl or g.cdir == null) and g.flight != null:
 			var f: Dictionary = g.flight
 			var dx: float = float(f["tx"]) - float(f["sx"])
@@ -349,6 +399,7 @@ func update_defenders(dt: float) -> void:
 			var mt: Dictionary = mark_tgt(q, mt0["x"], mt0["y"], dt, run)   # il punto del marcatore scorre piano (filtro), cosi' non scatta a ogni cambio dell'attaccante
 			s.mov.move_to(q, mt["x"], mt["y"], dt, 1.7 if (hd != null and MathJs.hypot(q.x - hd.x, q.y - hd.y) < MIN_DEF) else (0.85 + s.atl.ath_stat(q, "dif") / 180.0 if close else 1.0))
 	drill_park(pp, d_t)
+	_tempo_anticipo = maxf(0.0, _tempo_anticipo - dt)
 
 
 # ---------------------------------------------------------------- campo di allenamento (tutorial, allenamento libero, sfide)

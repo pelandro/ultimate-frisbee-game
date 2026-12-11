@@ -65,7 +65,11 @@ func _ready() -> void:
 	var imp: Node = get_node_or_null("/root/Impostazioni")
 	var tb: float = PulsanteGioco.lato(get_viewport_rect().size.y, int(imp.ottieni("pulsanti")) if imp != null else 2)
 	var posti: Dictionary = imp.ottieni("posizioni") if imp != null else {}
-	_tuffo = _gioco("Tuffo", PulsanteGioco.TUFFO, PulsanteGioco.ROSSO, tb, "hammer", posti, func() -> void: ses.comando("pulsante_difesa", [true]))
+	var torneo: bool = ses.sim.g.opt.get("difesa_torneo", false)
+	_tuffo = _gioco("Anticipo" if torneo else "Tuffo", "" if torneo else PulsanteGioco.TUFFO, PulsanteGioco.ROSSO, tb, "hammer", posti, func() -> void: ses.comando("pulsante_difesa", [true]))
+	if torneo:
+		_tuffo.text = "Anticipo"
+		_tuffo.add_theme_font_size_override("font_size", 11)
 	_blocca = _gioco("Handblock", PulsanteGioco.MANO, PulsanteGioco.ROSSO, tb, "throw", posti, func() -> void: ses.comando("pulsante_difesa", [false]))
 	_scatto = _gioco("Scatto", PulsanteGioco.FULMINE, PulsanteGioco.SCURO, tb, "sprint", posti, Callable())
 	_scatto.button_down.connect(func() -> void:
@@ -211,6 +215,14 @@ func copre(pos: Vector2) -> bool:
 	return _eroi.copre(pos)
 
 
+## Riceve anche il secondo dito mentre il primo guida il difensore.
+func tocco_anticipo(pos: Vector2) -> bool:
+	if not ses.sim.g.opt.get("difesa_torneo", false) or not _tuffo.is_visible_in_tree() or not _tuffo.get_global_rect().has_point(pos):
+		return false
+	ses.comando("pulsante_difesa", [true])
+	return true
+
+
 ## PWA: updateHUD(dt), la parte dei pulsanti e dei messaggi.
 func aggiorna() -> void:
 	var s: MatchSim = ses.sim
@@ -239,7 +251,11 @@ func aggiorna() -> void:
 	_marcatura.visible = visibile and difesa
 	_testo(_marcatura, "Marcatura: anticipo" if int(g.dmode[0]) == 1 else "Marcatura: contenimento")
 	_stile(_marcatura, "acceso" if int(g.dmode[0]) == 1 else "hud")
-	_tuffo.visible = visibile and difesa and not g.opt.get("difesa_torneo", false) and (man or tuffo_pronto)
+	if g.opt.get("difesa_torneo", false):
+		_tuffo.visible = visibile and not in_scena and difesa and man and not g.auto and g.skip != true
+		tuffo_pronto = s.ia_def.anticipo_pronto()
+	else:
+		_tuffo.visible = visibile and difesa and (man or tuffo_pronto)
 	_blocca.visible = visibile and difesa and man
 	_pronto(_tuffo, tuffo_pronto)
 	_pronto(_blocca, hb_pronto)
