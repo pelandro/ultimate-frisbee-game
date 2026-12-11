@@ -59,7 +59,6 @@ var strato_stacco_fondo: StratoStaccoFondo
 var _stacco: DisegnoStacco
 var _scena_stacco: Scena
 var _paralleli: AtletiInParallelo = AtletiInParallelo.new()
-var _muto: PittoreMuto = PittoreMuto.new()
 var _cine_attivo: bool = false
 var _fotogramma_budget: int = -1
 var _budget_us: int = 0
@@ -249,8 +248,7 @@ func posto_per_ridisegno(costo_us: int) -> bool:
 	return false
 
 
-## La scena laterale a tempo (03-stacchi.js): mentre c'e' si disegna solo quella. Prima si elencano gli omini che servono (prova a vuoto), si calcolano in parallelo, poi lo strato
-## disegna. Restituisce true se la scena e' in corso (il resto del fotogramma non serve).
+## Restituisce true se la scena laterale è in corso e copre il campo.
 func _aggiorna_cine() -> bool:
 	var g: StatoPartita = sim.g
 	var attiva: bool = cine != null and g.mode == "cine" and replay_frame == null
@@ -267,12 +265,6 @@ func _aggiorna_cine() -> bool:
 	if not attiva:
 		return false
 	_prepara_stacco()
-	_stacco.p = _muto
-	_stacco.solo_richieste = true
-	_stacco.richieste.clear()
-	_stacco.disegna(cine)
-	_stacco.solo_richieste = false
-	_paralleli.prepara(_stacco.richieste, _stacco.kits)
 	strato_stacco.queue_redraw()
 	return true
 
@@ -315,7 +307,6 @@ func disegna_stacco(nodo: CanvasItem) -> void:
 	var pit: Pittore = pittore_strato(nodo)
 	_scena_stacco.p = pit
 	_stacco.p = pit
-	_stacco.solo_richieste = false
 	_stacco.disegna(cine)
 	ultimo_disegno_us += Time.get_ticks_usec() - t0
 

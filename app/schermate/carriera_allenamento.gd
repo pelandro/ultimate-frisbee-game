@@ -78,12 +78,28 @@ func _mostra() -> void:
 	_scorri_giocatori.add_child(elenco)
 	var ordine: Array = Js.ordina_stabile(range(sv.squad.size()), func(a: int, b: int) -> float: return Overall.ovr_x(sv.squad[b]) - Overall.ovr_x(sv.squad[a]))
 	for i in ordine:
-		var voce: SchedaScelta = PezziAllenamento.giocatore(sv.squad[i], _selezionati.has(i), Js.vero(sv.squad[i].get("tr")) or not aperto)
+		var voce: SchedaScelta = PezziAllenamento.giocatore(sv.squad[i], _selezionati.has(i), Js.vero(sv.squad[i].get("tr")) or not aperto, _priorita.bind(sv, i))
 		voce.name = "giocatore%d" % i
 		voce.pressed.connect(_tocca.bind(i))
 		elenco.add_child(voce)
 	_scorri_giocatori.set_deferred("scroll_vertical", dove_giocatori)
 	_torna.call_deferred(dove)
+
+
+## Le stelle marcano fino a tre giocatori per il programma automatico.
+func _priorita(sv: StatoCarriera, i: int) -> void:
+	var p: Dictionary = sv.squad[i]
+	if Js.vero(p.get("pri")):
+		p["pri"] = 0
+	elif sv.squad.filter(func(q: Dictionary) -> bool: return Js.vero(q.get("pri"))).size() >= 3:
+		_nota = "Le priorità di allenamento sono già 3: togline una prima di aggiungerne un’altra."
+		_mostra()
+		return
+	else:
+		p["pri"] = 1
+	_nota = ""
+	CarrieraApp.salva()
+	_mostra()
 
 
 func _colonna_scorribile(riga: HBoxContainer, nome: String) -> ScrollContainer:
@@ -339,8 +355,8 @@ func _programma(sv: StatoCarriera) -> Control:
 	var che_cosa: String = "Se lo accendi, a ogni sessione il gioco fa da solo la seduta di squadra e i 3 lavori individuali: Recupero se la squadra è scarica, altrimenti l’indirizzo scelto qui."
 	if prog["on"]:
 		che_cosa = "A ogni sessione il gioco fa da solo la seduta di squadra (adesso sceglierebbe %s) e i 3 lavori individuali, e te lo scrive nella Posta." % AllenamentiCarriera.prog_team_pick(sv, CarrieraApp.ctx)["name"]
-	# un solo paragrafo, come nel web: e' cosi' che i dizionari lo traducono
-	che_cosa += " Priorità individuali: %s (si segnano nella scheda del giocatore, parte Sviluppo)." % ("%d su 3" % priorita if priorita > 0 else "nessuna")
+	# Su due righe perché il programma e le priorità hanno modelli separati.
+	che_cosa += "\nPriorità individuali: %s. Tocca la stella accanto al giocatore." % ("%d su 3" % priorita if priorita > 0 else "nessuna")
 	col.add_child(PezziAllenamento.testo(che_cosa, 14, RiquadriCasa.SCRITTA))
 	return col
 

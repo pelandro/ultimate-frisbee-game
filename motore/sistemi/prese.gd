@@ -140,6 +140,8 @@ func land_disc() -> void:
 		s.ganci.emetti("toast", ["Tuffo mancato", f["team"]])
 		d_l = d_l.filter(func(o: Dictionary) -> bool: return o["p"] != p)   # il difensore e' fuori posizione
 	if not a_l.is_empty() and d_l.is_empty():
+		if not out and _contesta_in_tuffo(f, l, a_l[0], def, reach):
+			return
 		try_catch(f, a_l[0], def, l)
 		return
 	if not d_l.is_empty() and a_l.is_empty():
@@ -155,6 +157,28 @@ func land_disc() -> void:
 		return
 	dive_chain(f, l, atk, def, reach)
 
+
+## Nel Torneo il difensore guidato può allungarsi anche se il ricevitore è già a portata.
+func _contesta_in_tuffo(f: Dictionary, l: Dictionary, ricevitore: Dictionary, def: Array, reach: Callable) -> bool:
+	var p: GiocatoreSim = g.ctrl
+	if not g.opt.get("difesa_torneo", false) or f["team"] != 1 or p == null or not def.has(p) or g.auto or g.skip == true:
+		return false
+	var d: float = MathJs.hypot(p.x - l["x"], p.y - l["y"])
+	if d > reach.call(p) + s.punto.dr_of(p) or not g.opt.get("cine", false) or not s.ganci.acceso("cine"):
+		return false
+	var base: float = _dive_p_of({"p": p, "d": d}, reach) * 0.65
+	var tiro: float = s.rng.prossimo()
+	var resolve: Callable = func(bonus: float) -> bool:
+		return tiro < base + bonus * 0.18
+	var apply: Callable = func(preso: bool) -> void:
+		if preso:
+			g.st["dive"][p.t] += 1
+			p.m["tuf"] += 1
+			finish_turn(f, p, "Blocco in tuffo!", l, "tuf")
+		else:
+			try_catch(f, ricevitore, def, l)
+	s.ganci.emetti("cine", [{"kind": "dive", "diver": p, "att": false, "p": base, "timing": true, "chase": true, "resolve": resolve, "apply": apply}])
+	return true
 
 ## PWA: catchBy(f,p,msg,ck). Il ricevitore ha preso il disco: nuovo portatore, statistiche, meta se e' nella meta che attacca.
 func catch_by(f: Dictionary, p: GiocatoreSim, msg: String, ck: String = "") -> void:
@@ -470,32 +494,39 @@ func duel(f: Dictionary, a: Dictionary, d: Dictionary, reach: Callable) -> void:
 	var mine: String = "att" if a["p"].t == 0 else "def"
 	var free: bool = MathJs.hypot(a["p"].x - d["p"].x, a["p"].y - d["p"].y) > SOLO_R
 	var won: bool = resolve.call(0.0) == mine
-	if hi and not free and not won and g.opt.get("cine", false) and not g.no_cine and s.ganci.acceso("cine") and s.punto.def_evt(f):
+	var difesa_torneo: bool = g.opt.get("difesa_torneo", false) and f["team"] == 1
+	var con_tempismo: bool = (d["p"] == g.ctrl and not g.auto and g.skip != true) if difesa_torneo else not won
+	if hi and not free and con_tempismo and g.opt.get("cine", false) and not g.no_cine and s.ganci.acceso("cine") and s.punto.def_evt(f):
 		s.ganci.emetti("cine", [{"kind": "jump", "a": a["p"], "d": d["p"], "run_a": jump_run(a["p"], f), "run_d": jump_run(d["p"], f), "resolve": resolve, "apply": apply}])
 	else:
 		apply.call(resolve.call(0.0))
 
 
 ## PWA: fieldDive(p,L). Il giocatore si butta sul campo (lo disegna l'interfaccia); se e' una presa in meta, la meta aspetta DIVE_GOAL_WAIT secondi.
-func field_dive(p: GiocatoreSim, l: Dictionary) -> void:
+func field_dive(p: GiocatoreSim, l: Dictionary, preso: bool = true) -> void:
 	p.dv = {"t0": _tick(), "dir": 1 if l["x"] >= p.x else -1, "end": _tick() + 0.3}
-	g.dive_goal = {"p": p, "gt": _gt()}   # diveGoal vale solo per la presa di questo stesso istante
+	if preso or RegolePwa.solo_pwa:
+		g.dive_goal = {"p": p, "gt": _gt()}   # solo la presa di questo istante può ritardare la meta
 	if not RegolePwa.solo_pwa:
-		_prepara_scivolata(p, l)
+		_prepara_scivolata(p, l, preso)
 
 
-## Novita' dell'app (docs/DIFFERENZE-NOTE.md). Nella PWA chi prendeva in tuffo restava dov'era (fino a 5 m dal disco): il disco tornava indietro da lui,
-## e il tuffo, disegnato sempre in orizzontale, poteva lasciare il disco ai piedi o sul corpo (punto della presa piu' in alto, piu' in basso o vicino).
-## Qui il giocatore scivola durante il tuffo fin dove le sue mani tese (TUFFO_MANI metri davanti, nel verso del tuffo) arrivano sul punto della presa.
-const TUFFO_T: float = 0.3      # secondi di gioco della scivolata (come il disegno del tuffo)
-const TUFFO_MANI: float = 2.2   # metri in orizzontale tra il corpo disteso e le mani (20 pixel del disegno a 9 pixel per metro)
+const TUFFO_T: float = 0.3      # secondi di gioco della scivolata
+const TUFFO_MANI: float = 2.2   # portata delle braccia tese davanti al corpo
+const TUFFO_CORTO: float = 1.5  # chi manca il disco si ferma prima del punto di presa
 
 
-func _prepara_scivolata(p: GiocatoreSim, l: Dictionary) -> void:
-	var verso: float = float(p.dv["dir"])
-	var tx: float = clampf(float(l["x"]) - verso * TUFFO_MANI, 0.0, FIELD_L)
-	var ty: float = clampf(float(l["y"]), 0.0, FIELD_W)
-	p.dv["scivola"] = {"sx": p.x, "sy": p.y, "tx": tx, "ty": ty, "gt0": _gt()}
+func _prepara_scivolata(p: GiocatoreSim, l: Dictionary, preso: bool) -> void:
+	# Sui dischi quasi di traverso il corpo non deve arretrare per compensare le braccia.
+	var dx: float = float(l["x"]) - p.x
+	var tx: float = p.x + signf(dx) * maxf(0.0, absf(dx) - TUFFO_MANI)
+	var ty: float = float(l["y"])
+	if not preso:
+		var distanza: float = MathJs.hypot(tx - p.x, ty - p.y)
+		var quota: float = maxf(0.0, distanza - TUFFO_CORTO) / distanza if distanza > 0.0 else 0.0
+		tx = lerpf(p.x, tx, quota)
+		ty = lerpf(p.y, ty, quota)
+	p.dv["scivola"] = {"sx": p.x, "sy": p.y, "tx": clampf(tx, 0.0, FIELD_L), "ty": clampf(ty, 0.0, FIELD_W), "gt0": _gt()}
 
 
 ## La scivolata in corso (vedi _prepara_scivolata). Dopo il movimento di tutti: nessun altro sistema sposta il tuffatore.
@@ -514,7 +545,7 @@ func scivola_tuffi() -> void:
 			if g.holder == p and g.flight == null:
 				g.disc["x"] = p.x
 				g.disc["y"] = p.y
-			if u >= 1.0:
+			if u >= 1.0 and g.goal_wait == null:   # in meta restano a terra fino alla fine della presa
 				p.dv.erase("scivola")
 
 
@@ -558,10 +589,14 @@ func _dive_step(c: Dictionary, i: int) -> void:
 	used[i] = true
 	# un attaccante e un difensore che si tuffano insieme: un'unica azione, vince chi arriva (a parita' il piu' vicino)
 	var show: bool = (g.opt.get("cine", false) or g.primi == "catchDive") and not g.no_cine and s.ganci.acceso("cine") and (f["team"] == 0 or s.defman())   # in difesa automatica i tuffi oltre la portata si risolvono da soli
+	var difesa_torneo: bool = g.opt.get("difesa_torneo", false) and f["team"] == 1
 	var j: int = -1
 	if show:
 		for k in range(i + 1, lst.size()):
-			if not used.has(k) and lst[k]["att"] != o["att"]:
+			var altro: Dictionary = lst[k]
+			if used.has(k) or altro["att"] == o["att"]:
+				continue
+			if not difesa_torneo or (g.ctrl == (altro["p"] if o["att"] else o["p"]) and not g.auto and g.skip != true):
 				j = k
 				break
 	if j >= 0:
@@ -592,14 +627,13 @@ func _dive_step(c: Dictionary, i: int) -> void:
 			else:
 				s.ganci.emetti("toast", ["Tuffi mancati", 1 - int(f["team"])])
 				_dive_step(c, i + 1)
-		if resolve2.call(0.0) == ("att" if mine2["att"] else "def"):
-			field_dive(a_o["p"], l)
-			field_dive(d_o["p"], l)   # lo prende comunque: niente scena, il tuffo si vede sul campo
-			if resolve2.call(0.0) != "att":
+		var esito: Variant = resolve2.call(0.0)
+		if not difesa_torneo and esito == ("att" if mine2["att"] else "def"):
+			field_dive(d_o["p"], l, esito == "def")
+			field_dive(a_o["p"], l, esito == "att")
+			if esito == "def":
 				g.dive_goal = null
-			else:
-				g.dive_goal["p"] = a_o["p"]
-			apply2.call(resolve2.call(0.0))
+			apply2.call(esito)
 			return
 		s.ganci.emetti("cine", [{"kind": "dive2", "a": a_o["p"], "d": d_o["p"], "diver": mine2["p"], "att": mine2["att"], "timing": true, "resolve": resolve2, "apply": apply2}])
 		return
@@ -620,8 +654,10 @@ func _dive_step(c: Dictionary, i: int) -> void:
 			_dive_step(c, i + 1)
 	# la scena si apre solo per un tuo tuffo non gia' riuscito; quelli degli avversari da soli si vedono sul campo.
 	# chase: un avversario era vicino al tuffatore e lo insegue anche nella scena; da solo resta solo
-	if show and mine and not resolve.call(0.0):
+	var preso: bool = resolve.call(0.0)
+	var tempismo: bool = o["p"] == g.ctrl and not g.auto and g.skip != true if difesa_torneo else not preso
+	if show and mine and tempismo:
 		s.ganci.emetti("cine", [{"kind": "dive", "diver": o["p"], "att": o["att"], "p": p0, "timing": true, "chase": opp_near(o["p"], SOLO_R), "resolve": resolve, "apply": apply}])
 		return
-	field_dive(o["p"], l)
-	apply.call(resolve.call(0.0))
+	field_dive(o["p"], l, preso)
+	apply.call(preso)

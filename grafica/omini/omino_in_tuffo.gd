@@ -3,7 +3,7 @@ extends RefCounted
 ## L'omino disteso in tuffo (fuori da disegno_omini.gd per non farlo crescere troppo).
 
 ## PWA: puppetDive(x,y,un,lk,d,lift). Omino in tuffo: disteso in orizzontale, braccia tese in avanti.
-static func disegna(p: Pittore, xf: float, yf: float, un: Dictionary, lk: Dictionary, d: int, lift: float) -> void:
+static func disegna(p: Pittore, xf: float, yf: float, un: Dictionary, lk: Dictionary, d: int, lift: float) -> Vector2i:
 	var x: int = _ri(xf)
 	var y: int = _ri(yf) - _ri(lift)
 	var ops: Array = []
@@ -44,6 +44,8 @@ static func disegna(p: Pittore, xf: float, yf: float, un: Dictionary, lk: Dictio
 		p.rett(o[0] - 1, o[1] - 1, o[2] + 2, o[3] + 2, out)
 	for o in ops:
 		p.rett(o[0], o[1], o[2], o[3], Pittore.colore(o[4]))
+	# Ultimo pixel della mano tesa sulla stessa griglia del disegno.
+	return Vector2i(x + (12 if d > 0 else -13), y - 5)
 
 
 static func _ri(x: float) -> int:

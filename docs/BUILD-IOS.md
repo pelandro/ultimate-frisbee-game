@@ -1,7 +1,7 @@
 # Build iOS
 
-**Stato (tappa M2)**: preset, strumenti e workflow sono scritti, ma **nulla è stato eseguito su macOS**: iOS si compila solo con macOS e Xcode e la sessione di sviluppo era Linux. Provati: il caricamento del preset da parte di Godot, i controlli dei valori inseriti in CI e la validità del workflow (`actionlint`).
-Il primo avvio di `ios.yml` su GitHub è la prova vera; i passi di firma richiedono un account Apple e vanno rifiniti con il primo giro reale.
+**Stato (tappa M2)**: preset, strumenti e workflow sono scritti. Su GitHub sono stati eseguiti la verifica senza firma e la firma ad hoc (11/12/2026); l'invio a TestFlight è scritto ma **non ancora provato** (vedi la sezione TestFlight). Provati: il caricamento del preset da parte di Godot, i controlli dei valori inseriti in CI e la validità del workflow (`actionlint`).
+Il primo avvio di ogni modalità su GitHub è la prova vera.
 
 **Primo giro su GitHub (07/12/2026)**: l'esportazione del progetto Xcode con Godot 4.7.2 riesce. La compilazione con Xcode 16.4 (immagine `macos-15`, SDK iOS 18.5) si è fermata al collegamento: mancavano simboli di iOS 26 (`_CADynamicRange*`, `_MTLTensorDomain`) usati dalle librerie di Godot. Il workflow ora sceglie l'Xcode 26 installato sul computer di GitHub prima di esportare. Se l'immagine non lo ha, il passo si ferma e scrive quali Xcode ci sono.
 
@@ -35,6 +35,26 @@ Un IPA ad hoc si installa **solo sui dispositivi i cui UDID sono nel profilo**.
 2. Sul portale Apple: Devices › registra l'UDID; poi modifica il profilo ad hoc e aggiungi il dispositivo.
 3. Scarica il profilo aggiornato, convertilo in base64 e sostituisci il secret `IOS_PROVISIONING_PROFILE_BASE64`.
 4. Rilancia manualmente la build ad hoc e condividi l’IPA firmata con i tester autorizzati. Per il flusso ShipThis demo vedi [MOBILE_CI.md](MOBILE_CI.md).
+
+## TestFlight (installare senza cavo)
+
+Il workflow ha l'opzione `testflight`: firma l'IPA con il profilo **App Store** e lo carica su App Store Connect. Si avvia **solo a mano e solo da `main`** (il numero di build è il numero di commit e deve crescere: Apple rifiuta un numero già usato o più basso). L'opzione `testflight` ha la precedenza su `firma`.
+
+Prima volta, da fare una sola volta sul sito di Apple:
+
+1. **Scheda dell'app**: App Store Connect › Apps › **+** › Nuova app. Piattaforma iOS, nome, lingua, **Bundle ID** uguale a `APP_BUNDLE_ID_IOS` (deve comparire nell'elenco: si registra prima su developer.apple.com › Identifiers), un codice SKU a scelta.
+2. **Profilo App Store**: developer.apple.com › Profiles › **+** › Distribution › **App Store Connect**. Scegli l'App ID e il certificato Apple Distribution (lo stesso della firma ad hoc). Non ha dispositivi. Scaricalo e mettilo in base64 nel secret `IOS_APPSTORE_PROVISIONING_PROFILE_BASE64`.
+3. **Chiave API**: App Store Connect › Utenti e accessi › Integrazioni › API App Store Connect (il titolare dell'account deve prima chiedere l'accesso). Crea una chiave di team con ruolo **App Manager**. Il file `.p8` si scarica **una volta sola**. Servono tre secret: `APP_STORE_CONNECT_API_KEY_P8_BASE64` (il `.p8` in base64), `APP_STORE_CONNECT_KEY_ID` e `APP_STORE_CONNECT_ISSUER_ID` (li mostra la stessa pagina).
+
+Poi: **Actions › iOS manuale · Xcode / firma Apple › Run workflow**, ramo `main`, spunta **testflight**. Se manca un valore il workflow si ferma e scrive quale. Se per errore si usa un profilo ad hoc, un controllo sull'IPA lo rifiuta prima dell'invio.
+
+Dopo l'invio Apple elabora la build per alcuni minuti. In App Store Connect › TestFlight:
+
+- la scheda può chiedere la **conformità all'esportazione** (crittografia): la risposta è una dichiarazione del proprietario e non la scrive il workflow;
+- i **tester interni** sono le persone del team in App Store Connect (fino a 100) e non richiedono revisione; i tester esterni richiedono la revisione beta di Apple;
+- l'installazione si fa dall'app TestFlight sull'iPhone.
+
+Possibili ostacoli del primo giro: l'icona (ora Godot usa quella del progetto, 512×512 senza trasparenza: se Apple la rifiuta serve una 1024×1024), il manifesto della privacy (vedi sotto) e `altool` di Xcode 26, mai provato qui. Un errore di Apple compare nel log del passo «Invio a TestFlight».
 
 ## Da fare nelle tappe successive
 

@@ -11,16 +11,24 @@ const SCUSE_MAX: float = 0.5
 const SCUSE_FIT: int = 10
 const SCUSE_RAISE: float = 0.2
 const SCUSE_NO: float = 6.0
+## Solo app (docs/DIFFERENZE-NOTE.md): le scuse sono imprevisti, non un appuntamento fisso. Nella PWA con il morale a 30 arrivavano dopo una
+## partita su tre e allo stesso giocatore anche piu' volte. Qui la probabilita' e' moltiplicata per SCUSE_K_APP, tra una scusa e l'altra
+## passano almeno SCUSE_PAUSA_APP partite e ogni giocatore ne trova al massimo una a stagione (Imprevisti).
+const SCUSE_K_APP: float = 0.5
+const SCUSE_PAUSA_APP: int = 4
 const HANG_RAVE: float = 0.15
 const HANG_FUMO: float = 0.2
 # per ogni scusa: soglia di morale, chi puo' capitare (adulti, salta, senza aumento)
 const SCUSE: Dictionary = {
 	"rave": {"mor": 55.0, "adulti": true},
 	"judo": {"mor": 50.0, "salta": true},
-	"basket": {"mor": 45.0, "salta": true},
-	"fumo": {"mor": 40.0, "adulti": true},
-	"ferie": {"mor": 35.0, "adulti": true, "senza_aumento": true},
+	"basket": {"mor": 50.0, "salta": true},
+	"fumo": {"mor": 55.0, "adulti": true},
+	"ferie": {"mor": 40.0, "adulti": true, "senza_aumento": true},
 }
+
+# Le soglie originali servono alle prove di parità con la PWA.
+const SOGLIE_PWA: Dictionary = {"basket": 45.0, "fumo": 40.0, "ferie": 35.0}
 
 
 ## PWA: scuseTierK(). Quanto pesa il livello del campionato: 1 nell'ultima serie, 0,8 in quelle di mezzo, 0,6 nella principale.
@@ -52,8 +60,9 @@ static func chi(sv: StatoCarriera, ctx: ContestoCarriera, o: Dictionary) -> Vari
 			sani += 1
 	if o.get("salta") and sani < SCUSE_FIT:
 		return null
+	var gia: Array = [] if RegolePwa.solo_pwa else Imprevisti.di_stagione(sv, "scuse")   # solo app: una scusa a testa per stagione
 	var ok: Array = sv.squad.filter(func(p: Dictionary) -> bool:
-		return int(p.get("inj", 0)) == 0 and not p.get("hang") and (not o.get("adulti") or p["age"] >= 18) and (not o.get("senza_aumento") or not p.get("raise")))
+		return int(p.get("inj", 0)) == 0 and not p.get("hang") and (not o.get("adulti") or p["age"] >= 18) and (not o.get("senza_aumento") or not p.get("raise")) and not gia.has(p["full"]))
 	var lo: Array = sv.d.get("lineO", [])
 	var ld: Array = sv.d.get("lineD", [])
 	var in_l: Array = ok.filter(func(p: Dictionary) -> bool: return lo.has(p["full"]) or ld.has(p["full"]))
@@ -168,9 +177,14 @@ static func applica(sv: StatoCarriera, id: String, a: Dictionary, i: int) -> Str
 
 ## PWA: rollScusa(force). Dopo ogni partita di campionato, se non c'e' gia' un imprevisto in attesa.
 static func roll(sv: StatoCarriera, ctx: ContestoCarriera, force: bool = false) -> void:
+	var app: bool = not RegolePwa.solo_pwa
+	if app and sv.event == "camp":
+		Imprevisti.conta_partita(sv)
 	if sv.d.get("evt") or sv.event != "camp" or sv.d.get("done", false) or sv.d.get("fired"):
 		return
-	var pr: float = chance(sv)
+	if app and not force and Imprevisti.partite_dall_ultima_scusa(sv) < SCUSE_PAUSA_APP:
+		return
+	var pr: float = chance(sv) * (SCUSE_K_APP if app else 1.0)
 	if not force:
 		if pr == 0.0:
 			return
@@ -178,10 +192,14 @@ static func roll(sv: StatoCarriera, ctx: ContestoCarriera, force: bool = false) 
 			return
 	var ids: Array = []
 	for k in SCUSE:
-		if sv.mor < SCUSE[k]["mor"] and chi(sv, ctx, SCUSE[k]) != null:
+		var scusa: Dictionary = SCUSE[k]
+		var soglia: float = SOGLIE_PWA.get(k, scusa["mor"]) if RegolePwa.solo_pwa else scusa["mor"]
+		if sv.mor < soglia and chi(sv, ctx, scusa) != null:
 			ids.append(k)
 	if ids.is_empty():
 		return
 	var k2: String = ids[int(floorf(ctx.rng.prossimo() * ids.size()))]
 	var a: Variant = chi(sv, ctx, SCUSE[k2])
 	sv.d["evt"] = {"id": "sc_" + k2, "a": a}
+	if app:
+		Imprevisti.segna_scusa(sv, str((a as Dictionary)["f"]))

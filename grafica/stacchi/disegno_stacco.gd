@@ -15,11 +15,9 @@ var g: StatoPartita
 var cam: CameraPartita
 var fx: Effetti
 var benefit_ora: bool = false
-## Se non e' null, `disegna_atleta` chiede qui l'immagine (AtletiInParallelo) invece di calcolarla.
-var fornitore: Variant = null
-## Chiede i risultati invece di disegnare: elenca gli omini che servono (prova a vuoto per il calcolo in parallelo).
-var solo_richieste: bool = false
-var richieste: Array = []
+var fornitore: AtletiInParallelo
+var _comandi_atleti: Array = []  # pose e linee di velocità, nell'ordine in cui si sovrappongono
+var _richieste_atleti: Array = []
 ## Se valido, lo sfondo lo disegna un altro strato: riceve i dati dello sfondo e la scossa al posto del disegno diretto.
 var sfondo_a_parte: Callable
 
@@ -52,15 +50,27 @@ static func slow_t(rt: float, ct: float) -> float:
 	return rt if rt < a else (a + (rt - a) * 0.5 if rt < b else rt - (b - a) * 0.5)
 
 
-## Disegna un omino: dalla memoria dei calcoli in parallelo, oppure subito.
+## Usa la stessa posa per preparare l'immagine in parallelo e disegnarla.
 func disegna_atleta(x: float, gy: float, hip: float, face: int, pose: Variant, rot: float, tt: float, hu: float, alpha: Variant, ghost: bool, who: Variant) -> void:
-	if solo_richieste:
-		richieste.append([face, pose, rot, tt, hu, ghost, who])
-		return
+	var richiesta: Array = [face, pose, rot, tt, hu, ghost, who]
+	_richieste_atleti.append(richiesta)
+	_comandi_atleti.append([richiesta, x, gy, hip, alpha])
+
+
+func _disegna_atleti() -> void:
 	if fornitore != null:
-		(fornitore as AtletiInParallelo).disegna(atleta, p, kits, x, gy, hip, face, pose, rot, tt, hu, alpha, ghost, who)
-	else:
-		atleta.disegna(p, kits, x, gy, hip, face, pose, rot, tt, hu, alpha, ghost, who)
+		fornitore.prepara(_richieste_atleti, kits)
+	for comando in _comandi_atleti:
+		if comando is Vector3i:
+			p.px(comando.x, comando.y, comando.z, 1, "rgba(255,255,255,.55)")
+			continue
+		var r: Array = comando[0]
+		if fornitore != null:
+			fornitore.disegna(atleta, p, kits, comando[1], comando[2], comando[3], r[0], r[1], r[2], r[3], r[4], comando[4], r[5], r[6])
+		else:
+			atleta.disegna(p, kits, comando[1], comando[2], comando[3], r[0], r[1], r[2], r[3], r[4], comando[4], r[5], r[6])
+	_richieste_atleti.clear()
+	_comandi_atleti.clear()
 
 
 ## PWA: outlined(txt,x,y,size,fill,sc,al). Testo a pixel col contorno, centrato in (x, y).
@@ -183,7 +193,7 @@ func disegna(c: Dictionary) -> void:
 	var cv: float = -1.0 if aim else vtn   # tempo dello stacco (per scossa e lampo)
 	var aim_r: bool = c["phase"] == "aim"   # la fase vera della scena (nel Greatest la presa e' gia' in «risultato» mentre la seconda barra e' ancora in «mira»)
 	var vfx: float = (ct + float(c["rt"])) if (greatest and not aim_r and int(c["stage"]) == 2) else vt   # per la folla e per il testo dell'esito
-	if not solo_richieste and cv >= ct and cv < ct + 0.3:
+	if cv >= ct and cv < ct + 0.3:
 		var a: float = (1.0 - (cv - ct) / 0.3) * u * 0.1
 		shx = _ri((fx.rng.prossimo() - 0.5) * a)
 		shy = _ri((fx.rng.prossimo() - 0.5) * a)
@@ -193,11 +203,10 @@ func disegna(c: Dictionary) -> void:
 	var b_h: int = _ri(0.75 * u)
 	var b_y: int = gy - _ri(0.3 * u) - b_h   # cartelloni: il loro bordo basso e' l'inizio del prato
 	var gt: int = b_y + b_h
-	if not solo_richieste:
-		if sfondo_a_parte.is_valid():
-			sfondo_a_parte.call([w, b_y, b_h, u, SD, not aim and vfx >= ct and benefit_ora, vfx], Vector2(shx, shy))
-		else:
-			tribune.disegna(w, b_y, b_h, u, SD, not aim and vfx >= ct and benefit_ora, vfx)
+	if sfondo_a_parte.is_valid():
+		sfondo_a_parte.call([w, b_y, b_h, u, SD, not aim and vfx >= ct and benefit_ora, vfx], Vector2(shx, shy))
+	else:
+		tribune.disegna(w, b_y, b_h, u, SD, not aim and vfx >= ct and benefit_ora, vfx)
 	# prato: erba del campo, strisce di taglio che scorrono, puntini
 	p.px(-4, gt, w + 8, h - gt + 4, pal["grass"])
 	var sw: int = _ri(2.6 * u)
@@ -259,8 +268,6 @@ func disegna(c: Dictionary) -> void:
 			var jr: float = clampf((v - TK) / (2.0 * (ct - TK)), 0.0, 1.0)   # stacco in corsa: il punto piu' alto e' nell'istante del contatto
 			return {"x": x, "hip": 0.9 + MathJs.pow(sin(PI * jr), 0.7) * amp, "pose": "up", "rot": lean + 0.12, "fc": 1, "tt": c["t"]}
 		var wk: String = "a" if win_a else "d"
-		var wz: Dictionary = jst.call(wk, ct)
-		var C: Dictionary = Atleta.held_at(wz["x"], gyk[wk], wz["hip"], wz["fc"], wz["rot"], huk[wk], "up")   # il disco arriva nella mano di chi lo tocca, nell'istante del contatto
 		var v: float = -1.0 if aim else vt
 		var za: Dictionary = jst.call("a", v)
 		var zd: Dictionary = jst.call("d", v)
@@ -279,6 +286,9 @@ func disegna(c: Dictionary) -> void:
 		for par2 in ([["a", za, A]] if solo else [["a", za, A], ["d", zd, Dd]]):
 			var z2: Dictionary = par2[1]
 			disegna_atleta(z2["x"], gyk[par2[0]], z2["hip"], z2["fc"], z2["pose"], z2["rot"], z2["tt"], huk[par2[0]], null, false, par2[2])
+		_disegna_atleti()
+		var wz: Dictionary = jst.call(wk, ct)
+		var C: Dictionary = Atleta.held_at(wz["x"], gyk[wk], wz["hip"], wz["fc"], wz["rot"], huk[wk], "up")   # il disco arriva nella mano di chi lo tocca, nell'istante del contatto
 		var wcur: Dictionary = za if win_a else zd
 		var P0: Vector2 = Vector2(cx - W * 0.38, gy - 5.4 * u)
 		var P1: Vector2 = Vector2(cx - W * 0.14, gy - 6.4 * u)
@@ -305,9 +315,8 @@ func disegna(c: Dictionary) -> void:
 			DisegnoGreatest.volo(self, c, Vector2((dp["volo"] as Dictionary)["x"], (dp["volo"] as Dictionary)["y"]), gy, u)
 		elif dp.has("held"):
 			var hd: Array = dp["held"]
-			if not solo_richieste:
-				Atleta.held_disc(p, hd[0], hd[1], hd[2], hd[3], hd[4], hd[5], hd[6], hd[7], c["t"] * 9.0, greatest and int(c["stage"]) == 2)
-		elif not solo_richieste:
+			Atleta.held_disc(p, hd[0], hd[1], hd[2], hd[3], hd[4], hd[5], hd[6], hd[7], c["t"] * 9.0, greatest and int(c["stage"]) == 2)
+		else:
 			Atleta.disc_sprite(p, dp["x"], dp["y"], 0.17 * u, c["t"] * 9.0)
 		plates = [{"x": cx - 2.7 * u, "p": A, "col": kits[A.t].get("man", kits[A.t]["shirt"])}, {"x": cx + 2.7 * u, "p": Dd, "col": kits[Dd.t].get("man", kits[Dd.t]["shirt"])}]
 		if greatest:
@@ -330,13 +339,6 @@ func disegna(c: Dictionary) -> void:
 			var xs: float = cx - (2.5 if who == Aa else 2.8) * u
 			var end: float = ((0.0 if who == win else 0.9) if win != null else 0.54) * u
 			return Atleta.dive_mo(vv, xs, Atleta.dive_at(Tt.x, hu_of.call(who)) - end, SD * 11.0 + (0.0 if who == Aa else 1.3))
-		var Ce: Vector2
-		if win != null:
-			var zz: Dictionary = dpose.call(win, Atleta.DV_CT)
-			var ha: Dictionary = Atleta.held_at(zz["dx"], gy_of.call(win), zz["hip"], 1, zz["rot"], hu_of.call(win), zz["pose"])
-			Ce = Vector2(ha["x"], ha["y"])   # punto della presa: la mano di chi arriva prima
-		else:
-			Ce = Tt
 		var vq: float = -1.0 if aim else vt
 		var dps: Dictionary = {"a": dpose.call(Aa, vq), "d": dpose.call(Dd2, vq)}
 		for who in [Aa, Dd2]:   # prima tutte le scie, poi i corpi: le scie di uno non coprono l'altro
@@ -349,15 +351,22 @@ func disegna(c: Dictionary) -> void:
 					if vt - gk * 0.04 <= 0.0:
 						continue
 					disegna_atleta(qq["dx"], gyw, qq["hip"], 1, qq["pose"], qq["rot"], c["t"], hu, 0.1 + (3 - gk) * 0.07, true, who)
-				if not solo_richieste:
-					for k in 5:
-						var yy: int = _ri(gyw - (0.2 + k * 0.2) * u)
-						var xx: int = _ri(dz["dx"] - u * (0.6 + ((k * 37) % 7) / 7.0 * 1.2))
-						var ln: int = _ri(u * (0.8 + ((k * 53) % 5) / 5.0))
-						p.px(xx - ln, yy, ln, 1, "rgba(255,255,255,.55)")
+				for k in 5:
+					var yy: int = _ri(gyw - (0.2 + k * 0.2) * u)
+					var xx: int = _ri(dz["dx"] - u * (0.6 + ((k * 37) % 7) / 7.0 * 1.2))
+					var ln: int = _ri(u * (0.8 + ((k * 53) % 5) / 5.0))
+					_comandi_atleti.append(Vector3i(xx - ln, yy, ln))
 		for who2 in [Aa, Dd2]:
 			var dz2: Dictionary = dps["a"] if who2 == Aa else dps["d"]
 			disegna_atleta(dz2["dx"], gy_of.call(who2), dz2["hip"], 1, dz2["pose"], dz2["rot"], (SD * 11.0 + (0.0 if who2 == Aa else 1.3)) if dz2["pose"] is String and dz2["pose"] == "run" else c["t"], hu_of.call(who2), null, false, who2)
+		_disegna_atleti()
+		var Ce: Vector2
+		if win != null:
+			var zz: Dictionary = dpose.call(win, Atleta.DV_CT)
+			var ha: Dictionary = Atleta.held_at(zz["dx"], gy_of.call(win), zz["hip"], 1, zz["rot"], hu_of.call(win), zz["pose"])
+			Ce = Vector2(ha["x"], ha["y"])   # punto della presa: la mano di chi arriva prima
+		else:
+			Ce = Tt
 		var dp2: Dictionary
 		var pd2: Variant = null
 		if aim:
@@ -378,11 +387,10 @@ func disegna(c: Dictionary) -> void:
 			_scia(P0b, P1b, Ce, pd2)
 		if dp2.has("held"):
 			var hd2: Array = dp2["held"]
-			if not solo_richieste:
-				Atleta.held_disc(p, hd2[0], hd2[1], hd2[2], hd2[3], hd2[4], hd2[5], hd2[6], hd2[7], c["t"] * 9.0)
-		elif not solo_richieste:
+			Atleta.held_disc(p, hd2[0], hd2[1], hd2[2], hd2[3], hd2[4], hd2[5], hd2[6], hd2[7], c["t"] * 9.0)
+		else:
 			Atleta.disc_sprite(p, dp2["x"], dp2["y"], 0.17 * u, c["t"] * 9.0)
-		if not aim and vt > 0.4 and not solo_richieste:
+		if not aim and vt > 0.4:
 			_polvere(vt, [Vector2((dps["a"])["dx"], gy_of.call(Aa)), Vector2((dps["d"])["dx"], gy_of.call(Dd2))], u)
 		plates = [{"x": cx - 2.2 * u, "p": Aa, "col": kits[Aa.t].get("man", kits[Aa.t]["shirt"])}, {"x": cx + 2.2 * u, "p": Dd2, "col": kits[Dd2.t].get("man", kits[Dd2.t]["shirt"])}]
 		impact = Ce if win != null else null
@@ -398,10 +406,6 @@ func disegna(c: Dictionary) -> void:
 		var P0c: Vector2 = Vector2(cx - W * 0.42, gy - 3.6 * u)
 		var P1c: Vector2 = Vector2(cx - W * 0.1, gy - 3.4 * u)
 		var dpose2: Callable = func(vv: float) -> Dictionary: return Atleta.dive_mo(vv, xs2, Atleta.dive_at(Tt2.x, u), SD * 11.0)
-		if ok:
-			var z3: Dictionary = dpose2.call(Atleta.DV_CT)
-			var ha3: Dictionary = Atleta.held_at(z3["dx"], gy, z3["hip"], 1, z3["rot"], u, z3["pose"])
-			E = Vector2(ha3["x"], ha3["y"])   # presa: il disco arriva nella mano
 		var dpz: Dictionary = dpose2.call(-1.0 if aim else vt)
 		if greatest:
 			dpz = DisegnoGreatest.ritocca(dpz, c, false, vtn, ct, u)   # dopo la presa: carica e bracciata del lancio
@@ -411,12 +415,11 @@ func disegna(c: Dictionary) -> void:
 				if vt - gk * 0.04 <= 0.0:
 					continue
 				disegna_atleta(qq2["dx"], gy, qq2["hip"], 1, qq2["pose"], qq2["rot"], c["t"], u, 0.1 + (3 - gk) * 0.07, true, dv)
-			if not solo_richieste:
-				for i in 7:
-					var yy2: int = _ri(gy - (0.2 + i * 0.17) * u)
-					var l: int = _ri(u * (0.8 + ((i * 53) % 5) / 5.0 * 1.2))
-					var xx2: int = _ri(dpz["dx"] - u * (0.6 + ((i * 37) % 7) / 7.0 * 1.2))
-					p.px(xx2 - l, yy2, l, 1, "rgba(255,255,255,.55)")
+			for i in 7:
+				var yy2: int = _ri(gy - (0.2 + i * 0.17) * u)
+				var l: int = _ri(u * (0.8 + ((i * 53) % 5) / 5.0 * 1.2))
+				var xx2: int = _ri(dpz["dx"] - u * (0.6 + ((i * 37) % 7) / 7.0 * 1.2))
+				_comandi_atleti.append(Vector3i(xx2 - l, yy2, l))
 		disegna_atleta(dpz["dx"], gy, dpz["hip"], 1, dpz["pose"], dpz["rot"], (SD * 11.0) if (dpz["pose"] is String and dpz["pose"] == "run") else c["t"], u, null, false, dv)
 		var rs: float = 1.0 if aim else clampf(1.0 - vt / 0.7, 0.0, 1.0)
 		if Js.vero(sp.get("chase")):   # l'avversario che insegue c'e' solo se era vicino in campo
@@ -424,6 +427,11 @@ func disegna(c: Dictionary) -> void:
 			chi.t = 1 - dv.t
 			chi.look = Aspetto.make_look("comp" + str(dv.t) + dv.name, false)
 			disegna_atleta(xs2 - 1.2 * u + (0.0 if aim else vt * u * 2.2), gy + _ri(0.55 * u), 0.9, 1, "run" if rs > 0.15 else "ready", 0.0, (SD * 11.0 + 1.3) if rs > 0.15 else c["t"], u * 1.07, null, false, chi)
+		_disegna_atleti()
+		if ok:
+			var z3: Dictionary = dpose2.call(Atleta.DV_CT)
+			var ha3: Dictionary = Atleta.held_at(z3["dx"], gy, z3["hip"], 1, z3["rot"], u, z3["pose"])
+			E = Vector2(ha3["x"], ha3["y"])   # presa: il disco arriva nella mano
 		var dp3: Dictionary
 		var pd3: Variant = null
 		if aim:
@@ -447,11 +455,10 @@ func disegna(c: Dictionary) -> void:
 			DisegnoGreatest.volo(self, c, Vector2((dp3["volo"] as Dictionary)["x"], (dp3["volo"] as Dictionary)["y"]), gy, u)
 		elif dp3.has("held"):
 			var hd3: Array = dp3["held"]
-			if not solo_richieste:
-				Atleta.held_disc(p, hd3[0], hd3[1], hd3[2], hd3[3], hd3[4], hd3[5], hd3[6], hd3[7], c["t"] * 9.0, greatest and int(c["stage"]) == 2)
-		elif not solo_richieste:
+			Atleta.held_disc(p, hd3[0], hd3[1], hd3[2], hd3[3], hd3[4], hd3[5], hd3[6], hd3[7], c["t"] * 9.0, greatest and int(c["stage"]) == 2)
+		else:
 			Atleta.disc_sprite(p, dp3["x"], dp3["y"], 0.17 * u, c["t"] * 9.0)
-		if not aim and vt > 0.4 and not solo_richieste and not tieni:
+		if not aim and vt > 0.4 and not tieni:
 			_polvere(vt, [Vector2(dpz["dx"], gy)], u)
 		plates = [{"x": cx - 1.6 * u, "p": dv, "col": kits[dv.t].get("man", kits[dv.t]["shirt"])}]
 		impact = Vector2(E.x, E.y) if ok else Vector2(Tt2.x, Tt2.y)
@@ -462,8 +469,6 @@ func disegna(c: Dictionary) -> void:
 		var es: Dictionary = DisegnoGreatest.esito(c)   # l'esito del Greatest dipende da tutte e due le barre
 		benefit = es["benefit"]
 		result = es["result"]
-	if solo_richieste:
-		return
 	benefit_ora = benefit
 	# impatto: anello e raggi a pixel
 	if impact != null and not aim and vtn >= ct and vtn - ct < 0.4:

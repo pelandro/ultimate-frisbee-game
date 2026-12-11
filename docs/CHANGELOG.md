@@ -5,7 +5,30 @@ Ogni pull request aggiunge una riga in cima alla sezione «Non ancora pubblicato
 
 ## Non ancora pubblicato
 
+- **TestFlight per iOS**. Il workflow iOS manuale ha l'opzione `testflight`: firma con il profilo App Store e carica la build su App Store Connect, solo da `main`. Servono profilo App Store e chiave API nei Secret (guida in `docs/BUILD-IOS.md`).
+- **Tuffi e salti**. Le scene laterali calcolano le pose una volta per fotogramma e riusano le immagini più recenti. Nei tuffi contesi in campo chi manca la presa si ferma prima, e nel replay della meta il disco segue la mano di chi lo ha preso.
+- **Real Player**. I traguardi si distanziano man mano che sale il punteggio. Il primo premio arriva a 1100, il primo Super pacchetto a 3100. Rivisti i prezzi del negozio di Real Player. I premi già riscossi restano nel salvataggio.
+
+- **Difesa sperimentale in Torneo**. Controlli il marcatore del portatore e passi al marcatore del ricevitore al rilascio del disco. L’handblock resta sul campo. Salti e tuffi da giocare si risolvono nelle scene laterali.
+
+- **Riconoscimenti**. Il codice dispositivo nella scheda Altro si può selezionare e copiare con un pulsante.
+
+- **Scelta del campionato**. Nella divisione femminile le schede dei campionati mostrano solo il nome del paese.
+
+- **Scuse in carriera**. Serata tecno e Testa tra le nuvole compaiono sotto 55 di morale, Lezione di judo e Baskettino sotto 50, Vacanza sotto 40.
+
+- **Schede giocatore**. La rosa online usa la stessa scheda della carriera, con attributi raggruppati e frecce di navigazione. L’avviso di contratto in scadenza è più grande, in fondo alla tessera accanto ad Attacco e Difesa.
+
+- **Skin in tutte le modalità**. Le scene laterali di salto e tuffo mostrano la skin scelta. Acquisti, divisa personalizzata e gemme sono condivisi fra le modalità, anche nei backup. Le partite giocate fuori da Ultimate Team danno 20 gemme per una vittoria o 5 per una sconfitta.
+
+- **Sfide online e priorità di allenamento**. Il negozio mostra le skin sul campo e in tuffo. La classifica ospita il riepilogo della stagione, un podio e il resto della Top 10. La rosa online ha una vista a carte e una a tabella, con vendita e potenziamenti nella scheda del giocatore. Le priorità di carriera si cambiano con la stella accanto al nome in Allena.
+
+- **Squadra e allenamento**. Le linee accettano un sostituto prima di togliere il titolare e segnalano quando superano sette giocatori. Le tessere hanno tasti gialli per le linee selezionate e un punto esclamativo rosso per i contratti in scadenza. Completate le traduzioni della posizione in classifica, degli avvisi sulla rosa e dei riepiloghi dell’allenamento.
+
+- **Anteprima della rosa**. La freccia di scorrimento della scelta del club resta dietro la finestra della rosa.
+
 - **Attività di squadra e litigi**. Dopo una cena o una vacanza devono passare tre partite prima di organizzare un’altra attività. Gli interventi automatici del club arrivano in Posta senza addebiti, con un avviso anche quando viene ceduto un giocatore.
+- **Ritocchi dopo la prova su iPhone**. Aprendo una finestra (per esempio la rosa di una squadra quando scegli la carriera) non si vede più anche la freccetta di scorrimento della schermata sotto: ogni freccia ora resta nella sua lista. Il Mercato e la Squadra non «scattano» più tornando indietro: la lista compare già nella posizione in cui l'avevi lasciata. Le finestre (anche gli Schemi in partita) restano dentro i margini del notch e della Dynamic Island, e la barra laterale della carriera lascia meno spazio vuoto verso il bordo. Nella scheda del giocatore vengono prima le azioni (riposo, colloquio, rinnova, cedi...) e il confronto parte vuoto: scegli tu con chi confrontarlo. Nella Posta «Avvisi» non è più attaccato alla riga sopra; nella Squadra «Linee consigliate» e «Cambi intelligenti» stanno sempre affiancati; nella festa del titolo «Campioni di...» e il nome della squadra sono più grandi. Gli imprevisti (feste, testa tra le nuvole, foto falsa...) sono più rari: passano almeno 4 partite tra una scusa e l'altra e ogni giocatore ne combina al massimo una a stagione. Tra i giovani del Mercato ogni tanto compare un ragazzo inventato un po' più forte di quelli veri. Le squadre storiche come la Fotta non calano più per anni quando smettono i loro veterani: vanno sul mercato a rinforzarsi.
 
 - **Controllo delle schermate: quattro ritocchi grafici**. Su schermi stretti (667 punti, come iPhone SE) la scheda Impostazioni › Comandi era più larga dello schermo e tagliava a destra «Generali» e «Molto veloce»: le cinque misure dei pulsanti di gioco ora vanno su due righe. Nel Mercato le carte di una stessa riga hanno prezzo, potenziale e pulsanti alla stessa altezza anche quando un nome o una motivazione vanno a capo, e la riga «ruolo · età · tipo (squadra)» non si interrompe più a metà parola. In Lega › Statistiche e nel tabellone del Torneo i nomi di squadra troppo lunghi finiscono con «…» invece di essere tagliati di netto.
 

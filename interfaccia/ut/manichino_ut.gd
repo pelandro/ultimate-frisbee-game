@@ -8,6 +8,9 @@ const H: int = 54
 const COLORI_RARITA: Array = ["#9aa8a0", "#4da3ff", "#b36bff"]
 
 var divisa_campo: Dictionary = {}
+var sul_campo: bool = false
+var in_tuffo: bool = false
+var ritratto_skin: Texture2D
 var kit: Dictionary = EquipaggiamentoUt.EQ_KIT0.duplicate():
 	set(v):
 		kit = v
@@ -26,18 +29,39 @@ var on: Dictionary = {}:
 func _init() -> void:
 	custom_minimum_size = Vector2(120, 200)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _ombra(c: String, k: float) -> Color:
 	return Pittore.colore(Pittore.shade(c, k))
 
 
+func _disegna_divisa() -> void:
+	var scala: float = maxf(1.0, floorf(minf(size.x / (34.0 if in_tuffo else 20.0), size.y / 30.0)))
+	if sul_campo:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(Stadio.PAL_BASE["grass"]))
+		draw_rect(Rect2(Vector2(size.x * 0.75, 0), Vector2(size.x * 0.25, size.y)), Color(Stadio.PAL_BASE["grass2"]))
+		draw_line(Vector2(size.x * 0.75, 0), Vector2(size.x * 0.75, size.y), Color(Stadio.PAL_BASE["line"]), 2.0)
+	if ritratto_skin != null:
+		var originale: Vector2 = ritratto_skin.get_size()
+		var fattore: float = minf((size.x - 12.0) / originale.x, (size.y - 12.0) / originale.y)
+		var misura: Vector2 = (originale * fattore).round()
+		draw_texture_rect(ritratto_skin, Rect2(((size - misura) / 2.0).round(), misura), false)
+		return
+	var base: Vector2 = Vector2(roundf(size.x / 2.0), roundf(size.y / 2.0 + (4.0 if in_tuffo else 10.0) * scala))
+	draw_set_transform(base, 0.0, Vector2.ONE * scala)
+	var pittore: Pittore = Pittore.new(self)
+	if in_tuffo:
+		OminoInTuffo.disegna(pittore, -1.0, 0.0, divisa_campo, DisegnoOmini.DEF_LOOK, 1, 3.0)
+		pittore.rett(13, -9, 3, 1, Color.WHITE)
+	else:
+		DisegnoOmini.new(pittore, null, null).puppet(0, 0, divisa_campo, DisegnoOmini.DEF_LOOK, 1, "idle", 0, 0, 0, {"view": 2})
+	draw_set_transform(Vector2.ZERO)
+
+
 func _draw() -> void:
 	if not divisa_campo.is_empty():
-		var scala: float = maxf(1.0, floorf(minf(size.x / 20.0, size.y / 30.0)))
-		draw_set_transform(Vector2(roundf(size.x / 2.0), roundf((size.y + 20.0 * scala) / 2.0)), 0.0, Vector2.ONE * scala)
-		DisegnoOmini.new(Pittore.new(self), null, null).puppet(0, 0, divisa_campo, DisegnoOmini.DEF_LOOK, 1, "idle", 0, 0, 0, {"view": 2})
-		draw_set_transform(Vector2.ZERO)
+		_disegna_divisa()
 		return
 	var g: Array = []
 	for y in H:

@@ -348,6 +348,7 @@ func _tabellone(col: VBoxContainer) -> void:
 			_mostra())
 		r.add_child(sim)
 		col.add_child(r)
+		_nota_in(col, "Difesa sperimentale · Trascina per muovere il difensore. Sul passaggio guidi il marcatore del ricevitore.")
 	else:
 		col.add_child(_finale(T))
 	if Torneo.messaggio != "":

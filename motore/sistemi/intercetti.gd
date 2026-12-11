@@ -98,12 +98,15 @@ func lane_check(f: Dictionary, pt: Dictionary, z: float) -> bool:
 		f["lnm"] = {}
 	var m: Dictionary = f["lnm"]
 	for q in t[1 - int(f["team"])]:
+		var dh: float = MathJs.hypot(q.x - pt["x"], q.y - pt["y"])
+		if s.ia_def.in_anticipo(q) and dh <= lane_r(q, false) and z <= 1.8:
+			_intercetta(f, pt, z, q)
+			return true
 		var e: Variant = m.get(q)
 		if e != null and e.get("done", false):
 			continue
 		var r: float = lane_r(q, zone)
 		var rz: float = reach_z(q)
-		var dh: float = MathJs.hypot(q.x - pt["x"], q.y - pt["y"])
 		var inside: bool = dh <= r and z <= rz
 		if inside and (e == null or dh < e["d"]):
 			m[q] = {"d": dh, "z": z, "t": f["t"], "R": r, "rz": rz}
@@ -117,11 +120,15 @@ func lane_check(f: Dictionary, pt: Dictionary, z: float) -> bool:
 		var fast: float = clampf(1.3 - f["sp"]["v"] / 40.0, 0.55, 1.0)
 		var late: float = 0.5 if e["t"] < react_of(q) else 1.0
 		if s.rng.prossimo() < LANE_P * fd * close * high * fast * late * (LANE_ZONE if zone else 1.0) * maxf(0.2, 1.0 + IaDifesa.ADAPT_LANE * s.ia_def.adapt_of(1 - q.t) + IaDifesa.FIT_LANE * s.ia_def.sch_fit(1 - q.t)):
-			g.st["lane"][q.t] += 1
-			s.punto.end_dive()
-			g.hold = false
-			g.sprint = null
-			g.ai_sprint = []
-			s.prese.finish_turn(f, q, "Intercetto in salto!" if e["z"] > 2.3 else "Intercetto!", {"x": pt["x"], "y": pt["y"]})
+			_intercetta(f, pt, e["z"], q)
 			return true
 	return false
+
+
+func _intercetta(f: Dictionary, pt: Dictionary, z: float, q: GiocatoreSim) -> void:
+	g.st["lane"][q.t] += 1
+	s.punto.end_dive()
+	g.hold = false
+	g.sprint = null
+	g.ai_sprint = []
+	s.prese.finish_turn(f, q, "Intercetto in salto!" if z > 2.3 else "Intercetto!", {"x": pt["x"], "y": pt["y"]})

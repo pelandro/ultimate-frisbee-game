@@ -354,22 +354,28 @@ func test_vignette_e_battute() -> void:
 
 func test_finta_e_soglia_facile() -> void:
 	vicino("sopra 40 non salta mai", 0.0, FintaAllenamento.probabilita(40.0))
-	vicino("a 30 la probabilita' sale", 0.06 + 10.0 * 0.007, FintaAllenamento.probabilita(30.0))
+	vicino("a 30 la probabilita' sale", 0.04 + 10.0 * 0.004, FintaAllenamento.probabilita(30.0))
 	vicino("la probabilita' ha un tetto", FintaAllenamento.P_MAX, FintaAllenamento.probabilita(0.0))
 	var sv: StatoCarriera = _carriera()
 	sv.mor = 0.0
 	var ctx: ContestoCarriera = ContestoCarriera.new(3)
 	var salti: int = 0
+	var furbi: Array = []
 	for i in 60:
 		sv.mor = 10.0
-		if FintaAllenamento.prova(sv, ctx, sv.squad[0]):
+		sv.round = i
+		var p: Dictionary = sv.squad[i % sv.squad.size()]
+		if FintaAllenamento.prova(sv, ctx, p):
 			salti += 1
+			ok("il giocatore %s fa il furbo una volta sola a stagione" % p["full"], not furbi.has(p["full"]))
+			furbi.append(p["full"])
 			vicino("la multa abbassa il morale", 10.0 - FintaAllenamento.MULTA_MORALE, sv.mor)
 	ok("con il morale a 10 qualche seduta viene saltata", salti > 0 and salti < 60)
 	ok("nasce la vignetta della foto finta", sv.d["vig"]["k"] == "finta")
 	sv.mor = 80.0
 	var ancora: bool = false
 	for i in 40:
+		sv.round = 100 + i
 		ancora = ancora or FintaAllenamento.prova(sv, ctx, sv.squad[0])
 	ok("con il morale alto nessuno fa il furbo", not ancora)
 	sv.d["diff"] = "easy"
@@ -418,3 +424,39 @@ func test_bilanciamento_spogliatoio() -> void:
 	sv.chem = 100.0
 	ok("al massimo non si può spendere ancora", not Economia.organizza_attivita(sv, "vacanza"))
 	ok("i malus crescono con la gravità", Litigi.PENA == [1.5, 2.5, 3.5, 5.0])
+
+
+func test_imprevisti_rari() -> void:
+	var sv: StatoCarriera = _carriera()
+	var chi: String = str(sv.squad[0]["full"])
+	ok("all'inizio la foto falsa e' possibile", Imprevisti.finta_possibile(sv, chi))
+	Imprevisti.segna_finta(sv, chi)
+	ok("nella stessa settimana non ne arriva un'altra", not Imprevisti.finta_possibile(sv, str(sv.squad[1]["full"])))
+	sv.round += 1
+	ok("la settimana dopo puo' toccare a un altro", Imprevisti.finta_possibile(sv, str(sv.squad[1]["full"])))
+	ok("ma non di nuovo allo stesso giocatore", not Imprevisti.finta_possibile(sv, chi))
+	sv.season += 1
+	ok("nella stagione nuova il registro riparte", Imprevisti.finta_possibile(sv, chi))
+	# Scuse: con il morale a zero e la pausa rispettata ne arriva una; la partita dopo no, e allo stesso giocatore mai due volte in stagione.
+	sv = _carriera()
+	sv.event = "camp"
+	sv.mor = 0.0
+	var ctx: ContestoCarriera = ContestoCarriera.new(5)
+	var avute: Array = []
+	var partite: Array = []
+	for g in 80:
+		sv.d.erase("evt")
+		Scuse.roll(sv, ctx)
+		if sv.d.get("evt"):
+			var a: Dictionary = sv.d["evt"]["a"]
+			ok("scusa a un giocatore nuovo (%s)" % a["f"], not avute.has(a["f"]))
+			avute.append(a["f"])
+			partite.append(g)
+	ok("con il morale a zero le scuse arrivano", partite.size() >= 2)
+	var pausa_ok: bool = true
+	for i in range(1, partite.size()):
+		pausa_ok = pausa_ok and int(partite[i]) - int(partite[i - 1]) >= Scuse.SCUSE_PAUSA_APP
+	ok("tra una scusa e l'altra passano almeno %d partite" % Scuse.SCUSE_PAUSA_APP, pausa_ok)
+	sv.d.erase("evt")
+	Scuse.roll(sv, ctx, true)
+	ok("la scusa forzata (prova) ignora la pausa", sv.d.get("evt") != null or avute.size() >= sv.squad.size())

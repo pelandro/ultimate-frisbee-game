@@ -165,8 +165,6 @@ static func lanciato(c: Dictionary) -> bool:
 
 ## Il disco rilanciato: parte dalla mano in un arco verso sinistra (verso il campo) ed esce dalla scena; il resto si vede dall'alto, sul campo.
 static func volo(d: DisegnoStacco, c: Dictionary, da: Vector2, gy: int, u: float) -> void:
-	if d.solo_richieste:
-		return
 	var f: float = clampf((float(c["t"]) - rilascio(c)) / T_LANCIO, 0.0, 1.0)
 	var fine: Vector2 = Vector2(-4.0 * u, gy - 3.2 * u)
 	var alto: Vector2 = Vector2((da.x + fine.x) / 2.0, minf(da.y, fine.y) - 1.2 * u)
@@ -181,8 +179,6 @@ static func volo(d: DisegnoStacco, c: Dictionary, da: Vector2, gy: int, u: float
 ## Nel tuffo il mondo scorre come il prato (sd), cosi' la linea si avvicina a chi corre; la posizione e' scelta perche' chi si tuffa stacchi sempre prima di pestarla
 ## e, dopo il lancio, abbia i piedi oltre la linea. Nel salto (sfondo fermo) la linea sta ferma.
 static func fuori_campo(d: DisegnoStacco, u: float, gt: int, cx: int, w: float, h: float, salto: bool, sd: float) -> void:
-	if d.solo_richieste:
-		return
 	var xl: float = cx - 0.65 * u if salto else cx + 1.8 * u - 1.4 * u * sd
 	d.p.px(_ri(xl) - 1, gt, maxi(7, _ri(0.16 * u)), _ri(h) - gt, "#ffffff")
 	_muro(d, u, gt, w, h)

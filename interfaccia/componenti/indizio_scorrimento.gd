@@ -1,8 +1,10 @@
 class_name IndizioScorrimento
-extends Control
+extends Node2D
 ## Il segno che una lista continua sotto il bordo: una freccetta verso il basso in fondo alla lista. Si vede solo se c'e' altro
 ## sotto e sparisce quando si arriva in fondo. Lo aggiunge a ogni lista che scorre in verticale l'autoload «Scorrimento».
-## E' un figlio «top_level» della lista: i contenitori non lo impaginano e la lista continua ad avere un solo contenuto. Si ridisegna solo quando la lista
+## E' un Node2D figlio interno della lista: i contenitori impaginano solo i Control, quindi la lista non lo tratta come contenuto e non lo
+## sposta quando scorre. Non e' «top_level» (come era prima): un elemento top_level si disegna sopra tutto, e la freccia della schermata
+## sotto passava sopra le finestre aperte (due frecce). Cosi' una finestra aperta dopo lo copre. Si ridisegna solo quando la lista
 ## scorre o cambia misura (niente lavoro a ogni fotogramma).
 
 const ALTEZZA: float = 34.0
@@ -10,6 +12,7 @@ const ALTEZZA: float = 34.0
 const MARGINE_FONDO: float = 16.0
 
 var _lista: ScrollContainer
+var _larghezza: float
 
 
 static func aggiungi(id: int) -> void:
@@ -23,8 +26,6 @@ static func aggiungi(id: int) -> void:
 
 func _ready() -> void:
 	name = "indizio_scorrimento"
-	top_level = true
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_lista.resized.connect(_aggiorna)
 	_lista.item_rect_changed.connect(_aggiorna)
 	_lista.visibility_changed.connect(_aggiorna)
@@ -42,9 +43,8 @@ func _aggiorna() -> void:
 	var resta: float = barra.max_value - barra.page - barra.value - fondo
 	var serve: bool = _lista.is_visible_in_tree() and resta > MARGINE_FONDO and _lista.size.y > ALTEZZA * 3.0
 	if serve:
-		var r: Rect2 = _lista.get_global_rect()
-		global_position = Vector2(r.position.x, r.end.y - fondo - ALTEZZA)
-		size = Vector2(r.size.x, ALTEZZA)
+		position = Vector2(0.0, _lista.size.y - fondo - ALTEZZA)
+		_larghezza = _lista.size.x
 	if visible != serve:
 		visible = serve
 	elif serve:
@@ -52,8 +52,8 @@ func _aggiorna() -> void:
 
 
 func _draw() -> void:
-	var w: float = size.x
-	var h: float = size.y
+	var w: float = _larghezza
+	var h: float = ALTEZZA
 	# solo la freccetta (un triangolo giallo come gli accenti del gioco, con il bordo scuro): la sfumatura scura sotto si vedeva come una fascia nera sopra le carte
 	var cx: float = roundf(w / 2.0)
 	var y: float = h - 15.0

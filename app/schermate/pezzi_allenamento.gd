@@ -96,7 +96,7 @@ static func indirizzo(nome: String, righe: Array, scelto: bool, attiva: bool) ->
 
 
 ## Una riga dell'elenco dei giocatori (.prow): spunta, nome, ruolo, eta', Overall e potenziale, condizione.
-static func giocatore(p: Dictionary, scelto: bool, bloccato: bool) -> SchedaScelta:
+static func giocatore(p: Dictionary, scelto: bool, bloccato: bool, priorita: Callable) -> SchedaScelta:
 	var r: HBoxContainer = HBoxContainer.new()
 	r.add_theme_constant_override("separation", 10)
 	var b: SchedaScelta = SchedaScelta.new(r, "", Vector2(10, 7), 52.0)
@@ -120,24 +120,43 @@ static func giocatore(p: Dictionary, scelto: bool, bloccato: bool) -> SchedaScel
 	r.add_child(nomi)
 	var pot: Array = Progressione.pot_range(p)
 	var potenziale: String = str(int(pot[0])) if pot[0] == pot[1] else "%d–%d" % [int(pot[0]), int(pot[1])]
-	for pezzo in [[str(p.get("label", p["name"])), 21, TemaPixel.INK], ["%s · %d anni · OVR %d · pot. %s" % [Overall.POS_NAME[Overall.pos_of(p)], int(p["age"]), Overall.ovr(p), potenziale], 15, Color(1, 1, 1, 0.85)]]:
-		var l: Label = _fisso(pezzo[0], pezzo[1], pezzo[2])
-		l.clip_text = true
-		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		nomi.add_child(l)
+	var intestazione: HBoxContainer = HBoxContainer.new()
+	intestazione.add_theme_constant_override("separation", 6)
+	nomi.add_child(intestazione)
+	var nome: Label = _fisso(str(p.get("label", p["name"])), 21, TemaPixel.INK)
+	nome.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	nome.clip_text = true
+	nome.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	intestazione.add_child(nome)
+	var dati: Label = _fisso("%s · %d anni · OVR %d · pot. %s" % [Overall.POS_NAME[Overall.pos_of(p)], int(p["age"]), Overall.ovr(p), potenziale], 15, Color(1, 1, 1, 0.85))
+	dati.clip_text = true
+	dati.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nomi.add_child(dati)
 	r.add_child(SegniGiocatore.barra(float(p.get("cond", 100)), 44.0, 8.0))
 	var segno: Array = []
 	if int(p.get("inj", 0)) > 0:
 		segno = ["Inf. %d" % int(p["inj"]), TemaPixel.BAD]
 	elif Js.vero(p.get("tr")):
 		segno = ["Fatto", TemaPixel.GOOD]
-	elif Js.vero(p.get("pri")):
-		segno = ["★ priorità", TemaPixel.ACCENT]
 	if not segno.is_empty():
 		r.add_child(_fisso(segno[0], 14, segno[1]))
 	if bloccato:
-		r.modulate.a = 0.55
+		for pezzo in [spunta, nome, dati]:
+			pezzo.modulate.a = 0.55
 	_ignora(r)
+	var scelta_prioritaria: bool = Js.vero(p.get("pri"))
+	var stella: Button = TemaPixel.pulsante("★", "sec")
+	stella.name = "priorita"
+	stella.flat = true
+	stella.custom_minimum_size = Vector2(26, 26)
+	stella.add_theme_font_size_override("font_size", 17)
+	for stato in ["font_color", "font_hover_color", "font_pressed_color"]:
+		stella.add_theme_color_override(stato, TemaPixel.ACCENT if scelta_prioritaria else TemaPixel.MUTE)
+	stella.tooltip_text = Traduttore.tr_testo("Togli priorità" if scelta_prioritaria else "Segna come priorità")
+	stella.pressed.connect(priorita)
+	intestazione.add_child(stella)
+	intestazione.move_child(stella, 0)
 	return b
 
 

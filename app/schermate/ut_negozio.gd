@@ -24,6 +24,7 @@ func _ready() -> void:
 	if not UtApp.caricata():
 		Navigazione.apri.call_deferred("res://app/schermate/ut_modalita.tscn")
 		return
+	ArchivioUt.aggiorna_cosmetici(UtApp.ut)
 	_skin = UltimateTeam.shop_list(UtApp.ut).is_empty()
 	costruisci("Negozio", UtApp.casa())
 	_mostra()
@@ -94,7 +95,7 @@ func _pacchetto(ut: Dictionary, it: Dictionary) -> Control:
 	var spazio: Control = Control.new()
 	spazio.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(spazio)
-	var c: int = int(it["cost"][1 if Js.vero(ut.get("rp")) else 0])
+	var c: int = UltimateTeam.prezzo_pacchetto(ut, it)
 	var b: Button = TemaPixel.pulsante("Compra · %s %s" % ["∞" if _illimitato else str(c), TraduzioneGioco.MONETA], "go")
 	b.name = "compra_%s" % it["k"]
 	b.add_theme_font_size_override("font_size", 16)
@@ -136,27 +137,11 @@ func _mostra_skin(scorri: ScrollContainer, e: Dictionary) -> void:
 		var nome: Label = TemaPixel.etichetta(str(voce[0]), 17, TemaPixel.INK)
 		nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		interno.add_child(nome)
-		var ritratto: Texture2D = RITRATTI_SKIN.get(id)
-		if ritratto != null:
-			var immagine: TextureRect = TextureRect.new()
-			immagine.texture = ritratto
-			immagine.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			immagine.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			immagine.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			immagine.custom_minimum_size = Vector2(70, 108)
-			interno.add_child(immagine)
-		else:
-			var modello: ManichinoUt = ManichinoUt.new()
-			modello.custom_minimum_size = Vector2(70, 108)
-			var stato: Dictionary = {"skin": id, "kit": e["kit"]}
-			if id == EquipaggiamentoUt.SKIN_TIFOSO:
-				modello.divisa_campo = Stadio.divisa_ut(stato)
-			else:
-				modello.kit = EquipaggiamentoUt.divisa(stato)
-			interno.add_child(modello)
+		var stato: Dictionary = {"skin": id, "kit": e["kit"]}
+		interno.add_child(_anteprima(stato, false, Vector2(86, 90)))
 		var bottone: Button = TemaPixel.pulsante(testo, "acceso" if indossata else "sec")
 		bottone.name = "skin_%s" % id
-		bottone.disabled = (indossata and id != "colori") or (not posseduta and not _illimitato and int(e["gemme"]) < int(voce[1]))
+		bottone.disabled = indossata and id != "colori"
 		bottone.pressed.connect(func() -> void:
 			var scegli: Callable = func() -> void:
 				if EquipaggiamentoUt.scegli_skin(e, id, _illimitato):
@@ -168,9 +153,37 @@ func _mostra_skin(scorri: ScrollContainer, e: Dictionary) -> void:
 			if posseduta:
 				scegli.call()
 			else:
-				var esempio: ManichinoUt = ManichinoUt.new()
-				esempio.name = "anteprima_campo"
-				esempio.custom_minimum_size = Vector2(90, 110)
-				esempio.divisa_campo = Stadio.divisa_ut({"skin": id, "kit": e["kit"]})
-				conferma(str(voce[0]), prezzo, "Conferma", false, scegli, [esempio]))
+				_mostra_anteprima(stato, str(voce[0]), prezzo, _illimitato or int(e["gemme"]) >= int(voce[1]), scegli))
 		interno.add_child(bottone)
+
+
+func _anteprima(stato: Dictionary, tuffo: bool, misura: Vector2) -> ManichinoUt:
+	var modello: ManichinoUt = ManichinoUt.new()
+	modello.custom_minimum_size = misura
+	modello.divisa_campo = Stadio.divisa_ut(stato)
+	modello.sul_campo = true
+	modello.in_tuffo = tuffo
+	if not tuffo:
+		modello.ritratto_skin = RITRATTI_SKIN.get(stato["skin"])
+	return modello
+
+
+func _mostra_anteprima(stato: Dictionary, titolo: String, prezzo: String, acquistabile: bool, scegli: Callable) -> void:
+	var pose: HBoxContainer = HBoxContainer.new()
+	pose.name = "anteprima_campo"
+	pose.add_theme_constant_override("separation", 8)
+	for tuffo: bool in [false, true]:
+		var col: VBoxContainer = VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pose.add_child(col)
+		col.add_child(TemaPixel.etichetta("In tuffo" if tuffo else "In piedi", 15, TemaPixel.MUTE))
+		col.add_child(_anteprima(stato, tuffo, Vector2(120, 110)))
+	if acquistabile:
+		conferma(titolo, prezzo, "Conferma", false, scegli, [pose])
+	else:
+		var col: VBoxContainer = finestra(titolo, prezzo)
+		col.add_child(pose)
+		col.add_child(TemaPixel.etichetta("Gemme insufficienti.", 16, TemaPixel.MUTE))
+		var chiudi: Button = TemaPixel.pulsante("Chiudi", "sec")
+		chiudi.pressed.connect(chiudi_finestra)
+		col.add_child(chiudi)

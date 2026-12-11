@@ -12,6 +12,11 @@ const DISTANZA_TASTI: int = 20
 ## Le risoluzioni di prova (orizzontale: il gioco e' solo a schermo largo): telefono piccolo (iPhone 8), telefono 16:9, telefono lungo (20:9), tablet 4:3, computer, telefono con l'interfaccia ingrandita.
 const RISOLUZIONI: Array = [Vector2i(667, 375), Vector2i(844, 390), Vector2i(2400, 1080), Vector2i(1024, 768), Vector2i(1280, 720), Vector2i(675, 305)]
 
+## Quanto del margine sicuro di iOS in orizzontale va oltre il ritaglio: iOS riserva circa 59 punti, ma la Dynamic Island finisce a circa 49 dal bordo
+## (11 di distacco piu' 37 di spessore) e il notch dei modelli precedenti ancora prima. Lo usano solo gli elementi alti e stretti lungo il lato,
+## come la colonna della carriera, per non lasciare una striscia vuota troppo larga senza finire sotto l'isola.
+const OLTRE_RITAGLIO: int = 9
+
 ## Per le prove: margini finti al posto di quelli del sistema (vuoto = quelli veri).
 static var forzati: Dictionary = {}
 
@@ -49,7 +54,21 @@ static func dal_bordo(lato: String, minimo: int) -> int:
 	return maxi(minimo, int(sicuri().get(lato, 0)))
 
 
+## Come dal_bordo, ma senza la parte del margine sicuro che va oltre il ritaglio (OLTRE_RITAGLIO): per la colonna della carriera.
+## iOS non dice da quale lato sta l'isola (riserva lo stesso spazio a destra e a sinistra), quindi la colonna resta comunque fuori dall'isola.
+static func accanto_al_ritaglio(lato: String, minimo: int) -> int:
+	var sicuro: int = int(sicuri().get(lato, 0))
+	return maxi(minimo, sicuro - OLTRE_RITAGLIO if sicuro > OLTRE_RITAGLIO else sicuro)
+
+
 ## Applica i margini sicuri a un MarginContainer.
 static func applica(m: MarginContainer) -> void:
 	for lato in ["left", "right", "top", "bottom"]:
 		m.add_theme_constant_override("margin_" + lato, margine(lato))
+
+
+## La larghezza massima del contenuto di una finestra centrata (velo scuro e riquadro): quella voluta, ma senza entrare nella parte che il telefono
+## si riserva ai lati (isola, notch). Prima le finestre larghe quasi quanto lo schermo (Schemi, Pausa, cambi) finivano sotto la Dynamic Island.
+## `cornice`: lo spazio che il riquadro aggiunge intorno al contenuto (bordo e margini interni). Su computer e telefoni senza ritaglio resta 8 per lato.
+static func larghezza_finestra(voluta: float, larghezza_vista: float, cornice: float) -> float:
+	return minf(voluta, larghezza_vista - float(dal_bordo("left", 8) + dal_bordo("right", 8)) - cornice)
