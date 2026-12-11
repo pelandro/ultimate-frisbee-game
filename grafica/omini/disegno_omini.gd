@@ -266,38 +266,10 @@ func cattura(s: MatchSim) -> Dictionary:
 	return {"p": lista, "d": [d["x"], d["y"], d["z"]], "h": holder, "kind": g.flight["kind"] if g.flight != null else null}
 
 
-## PWA: renderReplay(frame,dt), la parte degli omini e del disco (il campo e la camera sono quelli di sempre). Immediato: dura pochi secondi.
 func disegna_replay(frame: Dictionary, look: Dictionary) -> void:
 	pal = look["pal"]
 	uni = look["uni"]
-	var lista: Array = frame["p"]
-	var ordine: Array = range(lista.size())
-	ordine = Js.ordina_stabile(ordine, func(a: int, b: int) -> float: return lista[a]["y"] - lista[b]["y"])
-	var disco_in_mano: Vector2i
-	var portatore: int = frame["h"]
-	for idx in ordine:
-		var q: Dictionary = lista[idx]
-		var x: int = cam.sxw(q["x"])
-		var y: int = cam.syw(q["y"])
-		p.pell(x + 1, y, 5, 1, "rgba(10,30,10,.28)")
-		if idx == portatore:
-			p.pring(x, y, 9, 3, pal["gold"], 1)
-		var mano: Vector2i
-		var verso: int = q["dir"] if q["dive"] > 0.0 else q["face"]
-		if q["dive"] > 0.45:
-			mano = puppet_dive(x + verso * 6 * q["dive"], y, uni[q["team"]], q["look"], verso, 2.0 + 7.0 * q["air"])
-		else:
-			var posa: String = "reach" if q["dive"] > 0.0 else q["pose"]
-			mano = puppet(x, y, uni[q["team"]], q["look"], verso, posa, q["phase"], minf(1.0, q["speed"] / 6.0), 0.0, {"hero": q.get("hero"), "sc": q.get("scale", 1.0)})
-		if idx == portatore:
-			disco_in_mano = _disco_sulla_mano(mano, verso)
-	if portatore >= 0 and portatore < lista.size():
-		pdisc_sprite(disco_in_mano.x, disco_in_mano.y, _tick * 3.0, 0, 0, false)
-		return
-	var d: Array = frame["d"]
-	var lift: float = d[2] * cam.s * 0.5
-	p.pell(cam.sxw(d[0]), cam.syw(d[1]), 3, 1, "rgba(10,30,10,.28)")
-	pdisc_sprite(cam.sxw(d[0]), cam.syw(d[1]) - lift - 2, _tick * 22.0, 2 if lift > 10.0 else 1, 0, frame["kind"] == "hammer")
+	DisegnoReplay.disegna(self, frame, _tick)
 
 
 # ---------------------------------------------------------------- tuffo
